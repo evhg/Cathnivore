@@ -1,0 +1,16 @@
+diff --git a/index.html b/index.html
+index 78b9e056..8fe71989 100644
+--- a/index.html
++++ b/index.html
+@@ -14,7 +14,10 @@
+     <meta property="og:image" content="/social-preview.png" />
+   </head>
+   <body>
+-    <div id="root"></div>
++    <!-- Gate 7 (2026-11-28): the title's own top as static HTML, so the first paint needs only the critical stylesheet,
++         not the entry script (~2 s on a throttled phone). Same classes as App.tsx's title, so it draws where the live
++         title will; the app's first render replaces it. -->
++    <div id="root"><main class="title title-screen title-boot"><div class="title-hero"><div class="title-copy"><p class="title-kicker">A cooperative strategy game</p><h1 class="title-wordmark">Cathnivore</h1><p class="title-tagline">A cooperative engine-builder against two very polite conglomerates.</p></div></div></main></div>
+     <script type="module" src="/src/main.tsx"></script>
+   </body>
+ </html>
