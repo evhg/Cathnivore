@@ -2324,3 +2324,13 @@ html.no-animations .title-beat *, html.no-animations .title-cath[data-beat] .tit
     box-shadow: 0 -6px 14px -6px color-mix(in srgb, var(--ink) 28%, transparent), 0 10px 14px -4px color-mix(in srgb, var(--ink) 30%, transparent), inset 0 -6px 0 color-mix(in srgb, var(--soil) 45%, transparent);
   }
 }
+
+/* Plan item 760 (gate 7): on a phone the title's board is about 280 px wide, so its idle life (folk a few px tall,
+   grazing sheep, gulls, stirring awnings) can't be seen, yet every frame of it repaints the whole 1,900-node board
+   and the page never goes idle (Lighthouse: no TTI, blocking time 450-700 ms). There it holds the pose a hidden tab
+   holds (item 249); the vans still drive, the attract beat still plays, Cath still breathes. Desktop is unchanged. */
+@media (max-width: 760px) {
+  .title-map-wrap :is([data-idle], .idle-sheep-head, .awning-stir, .folk-walk, .folk-walk .folk-face[data-dir], .amb-bob, .amb-glide, .amb-lamp, .amb-sway, .amb-sails, .amb-smoke circle) {
+    animation-play-state: paused;
+  }
+}
