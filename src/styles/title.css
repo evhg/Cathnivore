@@ -2058,13 +2058,17 @@ html.no-animations .sq-walk, html.no-animations .sq-walk .sq-face, html.no-anima
   .title-screen[data-opening='run'] .title-board [data-sign='rivermead'] { animation-delay: 620ms; }
   .title-screen[data-opening='run'] .title-board [data-sign='oakvale'],
   .title-screen[data-opening='run'] .title-board [data-sign='shingleBay'] { animation-delay: 670ms; }
+  /* Item 760: a phone's first-visit board is a picture (TitleArt's boardPicture): the cloth settles as above and the
+     name plates drop onto it as one layer, as the live plates do (moved, never unpainted). */
+  .title-screen[data-opening='run'] .title-board .title-board-pic-names { animation: title-names-drop 320ms var(--ease-settle) both 520ms; }
   /* skipped or finished: everything rests where it ends (the everyday entrance doesn't replay) */
   .title-screen[data-opening='done'] .title-art.title-table .title-cath,
   .title-screen[data-opening='done'] .title-art.title-table .title-cath-line,
   .title-screen[data-opening='done'] .title-menu > *,
   .title-screen[data-opening='done'] .title-art.title-table .title-board,
   .title-screen[data-opening='done'] .title-board .piece-tray,
-  .title-screen[data-opening='done'] .title-board .region-sign { animation: none; }
+  .title-screen[data-opening='done'] .title-board .region-sign,
+  .title-screen[data-opening='done'] .title-board .title-board-pic-names { animation: none; }
 }
 @media (max-width: 600px) and (min-height: 721px) and (prefers-reduced-motion: reduce) {
   .title-screen[data-opening='run'] .title-hero { animation: title-opening-fade 300ms ease both !important; }
@@ -2101,6 +2105,11 @@ html.no-animations .sq-walk, html.no-animations .sq-walk .sq-face, html.no-anima
 }
 @keyframes title-plate-deal {
   from { transform: scale(0.4); }
+}
+@keyframes title-names-drop {
+  0% { transform: translateY(-12px); }
+  70% { transform: translateY(1px); }
+  100% { transform: none; }
 }
 @keyframes title-opening-fade {
   from { opacity: 0; }

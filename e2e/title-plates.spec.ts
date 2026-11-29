@@ -11,8 +11,10 @@ test.beforeEach(async ({ page }, testInfo) => {
 type Box = { x: number; y: number; width: number; height: number }
 const meets = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
 
+// Item 760: a first visit's phone board is a picture shot from the live board, so the plates and the deal are checked
+// on the live board (`?liveboard`), and the picture path has a test of its own below.
 test('Cath\'s face is clear of the board and all seven regions wear a readable plate', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?liveboard')
   await page.locator('.title-cath svg').waitFor()
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(300)
@@ -52,7 +54,7 @@ test('Cath\'s face is clear of the board and all seven regions wear a readable p
 })
 
 test('the opening deals the board in over 400 ms or more; reduced motion fades', async ({ page }) => {
-  await page.goto('/?opening')
+  await page.goto('/?opening&liveboard')
   await page.locator('.title-cath svg').waitFor()
   const deal = await page.evaluate(() => {
     const parts = [...document.querySelectorAll('.title-board .piece-tray, .title-board .region-sign')]
@@ -68,7 +70,7 @@ test('the opening deals the board in over 400 ms or more; reduced motion fades',
   expect(deal.end).toBeLessThanOrEqual(1200)
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/?opening')
+  await page.goto('/?opening&liveboard')
   await page.locator('.title-cath svg').waitFor()
   const still = await page.evaluate(() => ({
     hero: getComputedStyle(document.querySelector('.title-hero')!).animationName,
@@ -76,4 +78,30 @@ test('the opening deals the board in over 400 ms or more; reduced motion fades',
   }))
   expect(still.hero).toBe('title-opening-fade')
   for (const n of still.parts) expect(n).toBe('none')
+})
+
+test('a first visit draws the board as its picture: in the live board\'s box, clear of her face, plates dealt in', async ({ page }) => {
+  await page.goto('/?opening')
+  const pic = page.locator('.title-board [data-board-pic]')
+  await expect(pic).toHaveCount(1)
+  await expect(page.locator('.title-board .region-hex')).toHaveCount(0)
+  // the names layer drops in with the opening (moved, never unpainted)
+  expect(await page.locator('.title-board-pic-names').evaluate((e) => getComputedStyle(e).animationName)).toBe('title-names-drop')
+  const loaded = await page.locator('.title-board-pic-img').evaluateAll((imgs) => Promise.all((imgs as HTMLImageElement[]).map((i) => i.decode().then(() => i.naturalWidth))))
+  for (const w of loaded) expect(w).toBeGreaterThan(200) // density-corrected: 557 px at 2x reads 278
+  await expect(page.locator('.title-screen')).toHaveAttribute('data-opening', 'done', { timeout: 4000 }) // the cloth has settled
+  const face = (await page.locator('.title-cath .cath-features').first().boundingBox())!
+  const box = (await pic.boundingBox())!
+  expect(meets(face, box)).toBe(false)
+  // the picture and the vans' svg share one box, the box the live board takes
+  const svg = (await page.locator('.title-board svg.map').boundingBox())!
+  for (const k of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(svg[k] - box[k])).toBeLessThan(1)
+  await page.goto('/?liveboard')
+  const live = (await page.locator('.title-board svg.map').boundingBox())!
+  for (const k of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(live[k] - box[k]), k).toBeLessThan(1.5)
+  // anything but a fresh light save draws the live board
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/')
+  await expect(page.locator('.title-board .region-hex').first()).toBeVisible()
+  await expect(page.locator('[data-board-pic]')).toHaveCount(0)
 })

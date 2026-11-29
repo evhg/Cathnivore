@@ -3,9 +3,10 @@ import { expect, test } from '@playwright/test'
 // Plan item 503: the title's board previews the next chapter. About every 10 s the next unwon chapter's region
 // flips green, holds and eases back while Cath points and names it; after a beat the board is the save's again.
 // Under webdriver it runs only with `?attract`; reduced motion keeps a still highlight and animates nothing.
+// Item 760: at P on a first visit the board is a picture with the beat in its live svg layer; the svg is read either way.
 const boardHtml = (page: import('@playwright/test').Page) =>
   page.evaluate(() => {
-    const map = document.querySelector('.title-board .map')!.cloneNode(true) as Element
+    const map = document.querySelector('.title-board svg.map')!.cloneNode(true) as Element
     map.querySelectorAll('.title-movers').forEach((m) => m.remove())
     return map.innerHTML
   })
@@ -14,7 +15,7 @@ test('a beat previews the next chapter, then the board is the save again', async
   test.skip(!['phone', 'desktop-chromium'].includes(testInfo.project.name), 'P and D')
   test.setTimeout(60_000)
   await page.goto('/?attract')
-  await page.locator('.title-board .map').waitFor()
+  await page.locator('.title-board svg.map').waitFor()
   const rest = await boardHtml(page)
   const beat = page.locator('[data-attract-beat]')
   await expect(beat).toHaveAttribute('data-attract-beat', 'brindleHills', { timeout: 15_000 })
@@ -61,7 +62,7 @@ test('a beat costs no long task at 4x CPU throttle', async ({ page }, testInfo) 
   test.skip(testInfo.project.name !== 'desktop-chromium', 'Chromium CDP')
   test.setTimeout(60_000)
   await page.goto('/?attract')
-  await page.locator('.title-board .map').waitFor()
+  await page.locator('.title-board svg.map').waitFor()
   await page.waitForLoadState('load')
   const cdp = await page.context().newCDPSession(page)
   await page.evaluate(() => {

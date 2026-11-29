@@ -12,9 +12,15 @@
     <meta property="og:title" content="Cathnivore" />
     <meta property="og:description" content="A cooperative engine-building strategy game." />
     <meta property="og:image" content="/social-preview.png" />
+    <!-- Item 760: a phone's first title draws its board as these pictures (TitleArt's boardPicture: the tiles, and the name plates over them), found here, not after the script. -->
+    <link rel="preload" as="image" href="/title-board/board@3x.webp" imagesrcset="/title-board/board@2x.webp 2x, /title-board/board@3x.webp 3x" media="(max-width: 480px) and (prefers-color-scheme: light)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/title-board/board-names@3x.webp" imagesrcset="/title-board/board-names@2x.webp 2x, /title-board/board-names@3x.webp 3x" media="(max-width: 480px) and (prefers-color-scheme: light)" fetchpriority="high" />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Gate 7 (2026-11-28): the title's own top as static HTML, so the first paint needs only the critical stylesheet,
+         not the entry script (~2 s on a throttled phone). Same classes as App.tsx's title, so it draws where the live
+         title will; the app's first render replaces it. -->
+    <div id="root"><main class="title title-screen title-boot"><div class="title-hero"><div class="title-copy"><p class="title-kicker">A cooperative strategy game</p><h1 class="title-wordmark">Cathnivore</h1><p class="title-tagline">A cooperative engine-builder against two very polite conglomerates.</p></div></div></main></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

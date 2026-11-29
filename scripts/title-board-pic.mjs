@@ -10,7 +10,9 @@ import { chromium } from 'playwright'
 import { TITLE_BOARD_MANIFEST, titleBoardHash } from './keyart-sources.mjs'
 
 const url = process.env.TITLE_URL ?? 'http://localhost:4173/'
-const out = 'public/title-board'
+const out = process.env.OUT ?? 'public/title-board'
+const QUALITY = Number(process.env.QUALITY ?? 0.7)
+const SCALES = (process.env.SCALES ?? '3,2').split(',').map(Number)
 const VIEW_W = 500
 const VIEW_H = 476
 
@@ -45,20 +47,20 @@ try {
     const png = await page.screenshot({ clip, omitBackground: true })
     await tag.evaluate((t) => t.remove())
     // webp at 3x and 2x, encoded by the browser's canvas (alpha kept), as scripts/keyart.mjs does.
-    const files = await page.evaluate(async ([b64, w, h]) => {
+    const files = await page.evaluate(async ([b64, w, h, scales, q]) => {
       const img = new Image()
       img.src = `data:image/png;base64,${b64}`
       await img.decode()
-      return [3, 2].map((x) => {
+      return scales.map((x) => {
         const c = document.createElement('canvas')
         c.width = Math.round(w * x)
         c.height = Math.round(h * x)
         const g = c.getContext('2d')
         g.imageSmoothingQuality = 'high'
         g.drawImage(img, 0, 0, c.width, c.height)
-        return [x, c.toDataURL('image/webp', 0.7).split(',')[1]]
+        return [x, c.toDataURL('image/webp', q).split(',')[1]]
       })
-    }, [png.toString('base64'), clip.width, clip.height])
+    }, [png.toString('base64'), clip.width, clip.height, SCALES, QUALITY])
     for (const [x, data] of files) {
       const file = `${out}/${name}@${x}x.webp`
       writeFileSync(file, Buffer.from(data, 'base64'))

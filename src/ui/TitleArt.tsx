@@ -248,13 +248,14 @@ function TitleMovers({ held }: { held: boolean }) {
  * first long task and held its first paint behind the entry script. On a phone (480 px or less: the 280 px board whose
  * idle life holds still there anyway), on a fresh save in the light theme with the default board, the board is
  * `public/title-board/` (shot from this same board by `scripts/title-board-pic.mjs`, checked for staleness by
- * tests/title-board-pic.test.ts): the tiles under, the name plates over, the vans and the beat live between them, as
- * on the live board (item 98). Anything else (progress, dark, patterns, a tablet) draws the live board. Until the specs move over, only `?boardpic` turns it on.
+ * tests/keyart-fresh.test.ts): the tiles under, the name plates over, the vans and the beat live between them, as
+ * on the live board (item 98). Anything else (progress, dark, patterns, a tablet) draws the live board, as does `?liveboard`
+ * (the specs that read the board's own parts). With index.html's shell and the pictures' preload, Lighthouse mobile
+ * read 89/89/89 here (FCP 1.9 s, LCP 2.8 s; 80/81 before).
  */
 function boardPicture(completed: readonly string[]): boolean {
   if (typeof window === 'undefined' || completed.length > 0) return false
-  // Not on by default yet (2026-11-29): the phone title specs still read the live board, and gate 7 read 77-86 with it.
-  if (!new URLSearchParams(window.location.search).has('boardpic')) return false
+  if (new URLSearchParams(window.location.search).has('liveboard')) return false
   const settings = loadSettings()
   if (settings.colourBlindPatterns || settings.theme === 'dark') return false
   if (settings.theme === 'system' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) return false
