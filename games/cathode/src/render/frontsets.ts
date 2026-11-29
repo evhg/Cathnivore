@@ -104,6 +104,74 @@ function blinds(g: CanvasRenderingContext2D, X: (m: number) => number, Y: (m: nu
   g.fillRect(X((x0 + x1) / 2) - s, Y(y1), Math.max(1, 2 * s), Y(y0) - Y(y1));
 }
 
+/** Plan item 767: a blade sign down a building across the street, HOTEL in neon letters stacked, a halo round it. */
+function hotelNeon(g: CanvasRenderingContext2D, X: (m: number) => number, Y: (m: number) => number, s: number, x: number, y0: number, y1: number, tube: string, halo: string): void {
+  const h = Y(y0) - Y(y1);
+  const w = h * 0.24;
+  glow(g, X(x), Y((y0 + y1) / 2), h * 0.75, halo, 0.4);
+  g.fillStyle = "#07060a";
+  g.fillRect(X(x) - w / 2, Y(y1), w, h);
+  g.strokeStyle = tube;
+  g.lineWidth = Math.max(1, 2 * s);
+  g.strokeRect(X(x) - w / 2 + 3 * s, Y(y1) + 3 * s, w - 6 * s, h - 6 * s);
+  g.font = `bold ${Math.round(h * 0.13)}px sans-serif`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  const word = "HOTEL";
+  for (let i = 0; i < word.length; i++) {
+    const cy = Y(y1) + h * (0.13 + (i * 0.74) / (word.length - 1));
+    g.fillStyle = tube;
+    g.globalAlpha = 0.45;
+    g.fillText(word[i]!, X(x) + s, cy + s);
+    g.globalAlpha = 1;
+    g.fillStyle = "#ffe0ee";
+    g.fillText(word[i]!, X(x), cy);
+  }
+  g.textAlign = "start";
+  g.textBaseline = "alphabetic";
+}
+
+/**
+ * Plan item 767: a window onto the street, a hotel's blade sign across the road behind rain on the glass, so the set's
+ * left (behind the list at D) has a lit practical, not a black band. `sky` is the street's glow at the top of the glass.
+ */
+function streetWindow(g: CanvasRenderingContext2D, X: (m: number) => number, Y: (m: number) => number, s: number, x0: number, x1: number, y0: number, y1: number, sky: string, seed: number): void {
+  const r = rng(seed);
+  g.fillStyle = "#030304";
+  g.fillRect(X(x0) - 8 * s, Y(y1) - 8 * s, X(x1) - X(x0) + 16 * s, Y(y0) - Y(y1) + 16 * s);
+  g.fillStyle = vgrad(g, Y(y1), Y(y0), [
+    [0, sky],
+    [1, "#08070c"],
+  ]);
+  g.fillRect(X(x0), Y(y1), X(x1) - X(x0), Y(y0) - Y(y1));
+  // The building opposite: a dark block with a few lit windows, the sign on its face.
+  g.fillStyle = "#0a090e";
+  g.fillRect(X(x0), Y(y0 + (y1 - y0) * 0.78), X(x1) - X(x0), Y(y0) - Y(y0 + (y1 - y0) * 0.78));
+  for (let k = 0; k < 7; k++) {
+    g.fillStyle = r() < 0.6 ? "#e8b860" : "#9fd8ff";
+    const wx = x0 + 0.08 + r() * (x1 - x0 - 0.2);
+    const wy = y0 + 0.1 + r() * (y1 - y0) * 0.35;
+    g.fillRect(X(wx), Y(wy + 0.08), 6 * s, 8 * s);
+  }
+  hotelNeon(g, X, Y, s, x0 + (x1 - x0) * 0.68, y0 + (y1 - y0) * 0.2, y1 - (y1 - y0) * 0.08, "#ff4fa0", "rgba(255,70,150,A)");
+  // Rain on the glass: runs with a bright bead at their foot.
+  for (let k = 0; k < 40; k++) {
+    const x = x0 + r() * (x1 - x0);
+    const yt = y0 + r() * (y1 - y0);
+    const len = 0.08 + r() * 0.3;
+    g.fillStyle = "rgba(220,230,255,0.22)";
+    g.fillRect(X(x), Y(yt), Math.max(1, s), Y(Math.max(y0, yt - len)) - Y(yt));
+    g.fillStyle = "rgba(255,240,250,0.5)";
+    g.fillRect(X(x) - s, Y(Math.max(y0, yt - len)) - 2 * s, Math.max(2, 3 * s), Math.max(2, 3 * s));
+  }
+  // The frame's mullion (left of the sign, so it never cuts a letter), and the sill catching the sign's pink.
+  g.fillStyle = "#030304";
+  g.fillRect(X(x0 + (x1 - x0) * 0.38) - 4 * s, Y(y1), 8 * s, Y(y0) - Y(y1));
+  g.fillStyle = "#c04a80";
+  g.fillRect(X(x0) - 10 * s, Y(y0), X(x1) - X(x0) + 20 * s, 4 * s);
+  glow(g, X((x0 + x1) / 2), Y(y0), (X(x1) - X(x0)) * 0.8, "rgba(255,80,150,A)", 0.22);
+}
+
 /** A roll-up steel shutter, ribbed, left a hand's height off the sill so a line of the room's light shows under it. */
 function shutter(g: CanvasRenderingContext2D, X: (m: number) => number, Y: (m: number) => number, s: number, x0: number, x1: number, y0: number, y1: number, rib: string, gap: string): void {
   g.fillStyle = gap;
@@ -178,6 +246,8 @@ const ghost: Paint = (g, X, Y, s) => {
   for (let y = 2.75; y < 3.5; y += 0.22) g.fillRect(X(tx - 0.55), Y(y), X(tx + 0.55) - X(tx - 0.55), 2 * s);
   // An aircraft lamp on its cone.
   glow(g, X(tx), Y(4.08), 22 * s, "rgba(255,70,80,A)", 0.9);
+  // Plan item 767: a hotel's blade sign on the nearer block, in front of the water tower's legs, pink against the cyan.
+  hotelNeon(g, X, Y, s, -3.3, 1.15, 2.35, "#ff4fa0", "rgba(255,70,150,A)");
   // The parapet she stands behind, its coping lit cyan, and the roof's bulkhead round the door.
   g.fillStyle = "#061116";
   g.fillRect(0, Y(0.95), X(FW / 2), Y(0) - Y(0.95));
@@ -261,6 +331,8 @@ const butcher: Paint = (g, X, Y, s) => {
   for (let x = -FW / 2; x < FW / 2; x += t) g.fillRect(X(x), 0, 2 * s, Y(0));
   // A red-lit band of the key across the middle.
   glow(g, X(0.2), Y(2.4), 260 * s, "rgba(255,30,80,A)", 0.27);
+  // Plan item 767: a window onto the street behind the rail, the sides of meat hung against its glow.
+  streetWindow(g, X, Y, s, -3.85, -2.6, 0.95, 2.45, "#3a1424", 24);
   // The rail and its hooks, the sides of meat on them.
   g.fillStyle = "#0c0102";
   g.fillRect(0, Y(3.45), X(FW / 2), 7 * s);
@@ -538,6 +610,9 @@ const fixer: Paint = (g, X, Y, s) => {
     g.fillText(r() < 0.5 ? "FRAGILE" : "No. 7", X(x + 0.15), Y(y + h * 0.45));
   }
   glow(g, X(-3.9), Y(2.6), 160 * s, "rgba(100,220,60,A)", 0.18);
+  // Plan item 767: a work lamp clamped over the crates, so the stack left of the door reads lit, not a black band.
+  glow(g, X(-3.3), Y(1.7), 200 * s, "rgba(255,225,150,A)", 0.42);
+  bulb(g, X, Y, s, -3.3, 2.45, "rgba(255,230,170,A)", 0.5, 0.35);
   // Plan item 514: the workshop's roll-up door left of her, down to a gap of the yard's sodium light; a caged lamp.
   shutter(g, X, Y, s, -2.45, -1.2, 0.0, 2.4, "rgba(150,230,110,0.2)", "#ffb860");
   glow(g, X(-1.82), Y(0.06), 110 * s, "rgba(255,170,80,A)", 0.3);
