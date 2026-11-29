@@ -1,3 +1,4 @@
+import { fieldFace } from "./cathface";
 import { plotLooks } from "./plotlook";
 import { LANDMARKS, landmarkKinds } from "./landmarks";
 import "../../../shared/ui/base.css";
@@ -381,7 +382,12 @@ if (!data.xp && Object.keys(data.stars).length) {
 }
 wear(outfitFor(data));
 ui.hostFace.innerHTML = cath("smirk");
-ui.heroFace.innerHTML = cathSvg({ framing: "face", expression: "determined", outfit: art() });
+/** Item 761: the HUD portrait wears the field's face (cathface.ts); the smirk until a round says otherwise. */
+function syncHeroFace(face: CathExpression, outfit = art()): void {
+  ui.heroFace.innerHTML = cathSvg({ framing: "face", expression: face, outfit });
+  ui.heroFace.dataset.expression = face;
+}
+syncHeroFace("smirk");
 
 // Plan item 116: `?keyart` is the site poster's frame (scripts/keyart.mjs): the field alone, no HUD, panel,
 // controls or Cath's lines (styles.css "key art").
@@ -6071,6 +6077,13 @@ function frame(now: number): void {
   // Plan item 162: her pose on the stage (rest, cheer after a clean round, worried after a leak), for tests and CSS.
   const pose = (renderer as { heroMood?: string } | null)?.heroMood;
   if (pose && ui.stage.dataset.cathPose !== pose) ui.stage.dataset.cathPose = pose;
+  const face = fieldFace({
+    down: g.hero.down > 0,
+    mood: pose ?? null,
+    lowGoodwill: g.goodwill <= g.maxGoodwill / 3 && g.phase === "wave",
+    boss: g.enemies.some((e) => isBig(e.kind)),
+  });
+  if (ui.heroFace.dataset.expression !== face) syncHeroFace(face);
   // Plan item 492: her run level (a resumed run starts where it was).
   if (ui.stage.dataset.heroLevel !== String(g.hero.level)) ui.stage.dataset.heroLevel = String(g.hero.level);
   syncDepots(g);
@@ -7738,7 +7751,7 @@ function renderWardrobe(): void {
       shareOutfit(o);
       save(data);
       ui.cathPortrait.innerHTML = cath("delighted");
-      ui.heroFace.innerHTML = cathSvg({ framing: "face", expression: "determined", outfit: o.art });
+      syncHeroFace((ui.heroFace.dataset.expression as CathExpression | undefined) ?? "smirk", o.art);
       renderCathButton();
       sfx.playUpgrade();
       renderWardrobe();

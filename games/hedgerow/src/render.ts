@@ -40,6 +40,7 @@ import {
   type Enemy,
   type Level,
 } from "./engine";
+import { fieldFace } from "./cathface";
 import { PUFF, fireTint } from "./firetint";
 import { cathSvg } from "../../../shared/cath/cath";
 import { crayonNextBillboard, gateSignRect, isWonLevel, paintBackground, rng, themeFor } from "./theme";
@@ -308,6 +309,7 @@ export class Renderer {
   private heroPxAt: { h: number; w: number } | null = null;
   private face: HTMLImageElement | null = null;
   private faceWorried: HTMLImageElement | null = null;
+  private faceSet: HTMLImageElement | null = null;
   private faceCheer: HTMLImageElement | null = null;
   /** Seconds left of Cath's cheer after a clean wave. */
   private cheer = 0;
@@ -397,7 +399,9 @@ export class Renderer {
     const ellipse = this.ctx.ellipse.bind(this.ctx);
     this.ctx.ellipse = (x: number, y: number, rx: number, ry: number, rot: number, a0: number, a1: number, ccw?: boolean) =>
       ellipse(x, y, Math.max(0, rx), Math.max(0, ry), rot, a0, a1, ccw);
-    this.face = svgImage(cathSvg({ framing: "face", expression: "determined" }));
+    // Item 761: the smirk is her resting face on the field; "determined" is kept for a boss on the field.
+    this.face = svgImage(cathSvg({ framing: "face", expression: "smirk" }));
+    this.faceSet = svgImage(cathSvg({ framing: "face", expression: "determined" }));
     this.faceWorried = svgImage(cathSvg({ framing: "face", expression: "worried" }));
     this.faceCheer = svgImage(cathSvg({ framing: "face", expression: "delighted" }));
     try {
@@ -1752,11 +1756,14 @@ export class Renderer {
           // Plan item 114: she stands a head taller than the towers she leads (she was their height).
           s * this.heroScale(),
           t,
-          h.down > 0 || mood === "worried" || (game.goodwill <= game.maxGoodwill / 3 && game.phase === "wave")
-            ? this.faceWorried
-            : this.cheer > 0 || mood === "cheer"
-              ? this.faceCheer
-              : this.face,
+          ({ worried: this.faceWorried, delighted: this.faceCheer, determined: this.faceSet, smirk: this.face, wink: this.face } as const)[
+            fieldFace({
+              down: h.down > 0,
+              mood: this.cheer > 0 && mood !== "worried" ? "cheer" : mood,
+              lowGoodwill: game.goodwill <= game.maxGoodwill / 3 && game.phase === "wave",
+              boss: game.enemies.some((e) => isBig(e.kind)),
+            })
+          ],
         );
         // Plan item 492: on the Fleet, where she grows through a run, her level is an inked rosette at her feet.
         if (level.rules === "fleet") this.levelRosette(X(h.x) + s * this.heroScale() * 0.2, Y(h.y + 0.22) - s * 0.02, s, h.level);
