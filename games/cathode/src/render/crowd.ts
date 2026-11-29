@@ -444,7 +444,7 @@ export function addStandingCrowd(
       place(t);
     },
     snapshot() {
-      return states.map((st, i) => ({ x: st.x, y: standers[i]!.y, z: st.z, mood: st.mood, role: "rally" }));
+      return states.map((st, i) => ({ x: st.x, y: standers[i]!.y, z: st.z, mood: st.mood, role: "rally", umbrella: standers[i]!.kind === 0 }));
     },
   };
 }

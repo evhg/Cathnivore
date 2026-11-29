@@ -94,7 +94,7 @@ export interface StreetLifeHandle {
    * crossing a metre from the lens filled the phone's frame for seconds); null lets them all show. */
   keepClear(at: { x: number; z: number; r: number } | null): void;
   /** Where everyone is, for tests (`window.cathode` reads it through world.street). */
-  snapshot(): Array<{ x: number; y: number; z: number; mood: string; role: string }>;
+  snapshot(): Array<{ x: number; y: number; z: number; mood: string; role: string; umbrella: boolean }>;
 }
 
 export function addStreetLife(
@@ -281,7 +281,7 @@ export function addStreetLife(
       clear = at;
     },
     snapshot() {
-      return states.map((s, i) => ({ x: s.x, y: ground(s.x, s.z), z: s.z, mood: s.mood, role: plan.agents[i]!.role }));
+      return states.map((s, i) => ({ x: s.x, y: ground(s.x, s.z), z: s.z, mood: s.mood, role: plan.agents[i]!.role, umbrella: plan.agents[i]!.umbrella }));
     },
   };
 }

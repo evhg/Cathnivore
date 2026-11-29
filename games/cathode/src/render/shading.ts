@@ -188,11 +188,32 @@ const VOLUME_LIGHT = /* glsl */ `
 {
   vec3 cWorldN = inverseTransformDirection( normal, viewMatrix );
   vec3 vol = cathodeVolume( vFogWorld + cWorldN * 0.55 ) * uVolGain;
+  #ifdef CATHODE_SHAPE
+  // Plan item 768: the street's people modelled by the light around them, not lit evenly all round. The volume's
+  // cells are a metre or so, so the light a side faces is read 1.3 m out from it (at chest height) against the light
+  // the same distance behind: the side toward the lamp or sign brightens, the far side falls off, and an underside
+  // (a sleeve, the hem, a canopy's lining) takes less than a top.
+  float cShape = 1.0;
+  {
+    vec3 cHN = vec3( cWorldN.x, 0.0, cWorldN.z );
+    float cHL = length( cHN );
+    cHN = cHL > 1e-3 ? cHN / cHL : vec3( 0.0 );
+    vec3 cAt = vFogWorld + vec3( 0.0, 0.35, 0.0 );
+    float cLf = dot( cathodeVolume( cAt + cHN * 1.3 ), vec3( 0.2126, 0.7152, 0.0722 ) );
+    float cLb = dot( cathodeVolume( cAt - cHN * 1.3 ), vec3( 0.2126, 0.7152, 0.0722 ) );
+    float cSide = ( cLf - cLb ) / max( cLf + cLb, 1e-5 );
+    cShape = clamp( 1.0 + cSide * CATHODE_SHAPE * cHL, 0.22, 2.0 ) * mix( 0.62, 1.12, smoothstep( -0.7, 0.7, cWorldN.y ) );
+  }
+  vol *= cShape;
+  #endif
   irradiance += vol * CATHODE_VOL_SCALE;
   #ifdef CATHODE_RIM
   // Plan item 724: the lamp's or sign's light catching the edge (light from above and the sides, sampled a metre up).
   float cRim = pow( 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 ), 3.5 );
   vec3 cRimVol = cathodeVolume( vFogWorld + vec3( 0.0, 0.9, 0.0 ) + cWorldN * 0.8 ) * uVolGain;
+  #ifdef CATHODE_SHAPE
+  cRim *= cShape;
+  #endif
   totalEmissiveRadiance += cRimVol * cRim * CATHODE_RIM;
   #endif
   #ifdef CATHODE_FAR
@@ -201,6 +222,9 @@ const VOLUME_LIGHT = /* glsl */ `
   // passer-by at 20 m still reads as a lit figure.
   float cFar = smoothstep( 9.0, 22.0, length( vViewPosition ) );
   vec3 cFarVol = cathodeVolume( vFogWorld + vec3( 0.0, 0.9, 0.0 ) + cWorldN * 0.8 ) * uVolGain;
+  #ifdef CATHODE_SHAPE
+  cFarVol *= cShape;
+  #endif
   totalEmissiveRadiance += ( cFarVol * 0.8 + vec3( 0.022, 0.026, 0.034 ) ) * cFar * CATHODE_FAR;
   #endif
 }
@@ -224,6 +248,9 @@ export interface PatchOptions {
   rim?: number;
   /** Plan item 737: the street's people on a phone: a lift that grows with distance from the camera (0 or unset: none). */
   far?: number;
+  /** Plan item 768: the street's people: how strongly the side facing the volume's light outshines the far side (0 or
+   * unset: lit evenly all round). */
+  shape?: number;
 }
 
 /**
@@ -240,7 +267,9 @@ export function patchMaterial(mat: THREE.MeshStandardMaterial, s: SharedUniforms
   if (o.rim) mat.defines.CATHODE_RIM = rim;
   const far = (o.far ?? 0).toFixed(3);
   if (o.far) mat.defines.CATHODE_FAR = far;
-  mat.customProgramCacheKey = () => `cathode-${o.kind}-${volScale}-${wet}-${bias}-${o.roadLines ? 1 : 0}-${rim}-${far}`;
+  const shape = (o.shape ?? 0).toFixed(3);
+  if (o.shape) mat.defines.CATHODE_SHAPE = shape;
+  mat.customProgramCacheKey = () => `cathode-${o.kind}-${volScale}-${wet}-${bias}-${o.roadLines ? 1 : 0}-${rim}-${far}-${shape}`;
   mat.onBeforeCompile = (shader) => {
     bindShared(shader, s);
     let fs = shader.fragmentShader;

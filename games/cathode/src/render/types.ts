@@ -189,7 +189,7 @@ export interface World {
   liveLight?(l: { pos: THREE.Vector3; color: THREE.Color; intensity: number; range: number }): () => void;
   /** Plan item 57: the street's people (walkers, vendors, riders) and where they are; absent indoors. */
   readonly street?: {
-    snapshot(): Array<{ x: number; y: number; z: number; mood: string; role: string }>;
+    snapshot(): Array<{ x: number; y: number; z: number; mood: string; role: string; umbrella?: boolean }>;
     shot(x: number, z: number, suppressed?: boolean): void;
     keepClear?(at: { x: number; z: number; r: number } | null): void;
   };
