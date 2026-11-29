@@ -346,8 +346,8 @@ button {
      valley's footpath overlay painted over the track and the fill showed alone as a stray blue bar at D */
   position: relative;
   height: 8px;
-  width: min(320px, 70%);
-  margin: 0 auto;
+  flex: 1 1 auto;
+  min-width: 0;
   border-radius: 99px;
   /* Item 766: empty, the pale pill read as a stray white bar on the valley (plan1129a runnel-D); it is a dug channel
      the water fills as the board solves: the trough's own bed, sunk under a lip. */
@@ -356,6 +356,36 @@ button {
     inset 0 2px 2px color-mix(in srgb, var(--ink) 30%, transparent),
     0 1px 0 color-mix(in srgb, var(--paper) 55%, transparent);
   overflow: hidden;
+}
+
+/* Plan item 773: the bar alone under the board still read as a dark progress pill on the valley (plan1129b runnel-D):
+   at D it sits on a small paper tag with its name and the count, the way the valley's signs do (a phone keeps the
+   bare bar: its foot has Cath and Bea's garden sign beside it). */
+.progress-tag {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: min(320px, 70%);
+  margin: 0 auto;
+}
+.progress-label, .progress-count { display: none; }
+@media (min-width: 1100px) and (min-height: 640px) {
+  .progress-tag {
+    gap: 10px;
+    width: min(400px, 80%);
+    /* (the negative block margin keeps the bar's old 8 px share of the column, so the board keeps its size) */
+    margin-block: -8px;
+    padding: 3px 12px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 25%, transparent);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .progress-label { display: inline; font-weight: 700; letter-spacing: .04em; }
+  .progress-count { display: inline; font-variant-numeric: tabular-nums; min-width: 3.5em; text-align: right; }
 }
 
 .progress-fill {
@@ -2519,7 +2549,7 @@ body {
 /* Plan item 22: the first-visit lesson. Only the board and Cath: the puzzle's tabs, clock and progress wait
    until today's field opens. The one tile she asks for glows and breathes; the others sit back. */
 .in-lesson .modes,
-.in-lesson .progress,
+.in-lesson .progress-tag,
 .in-lesson .foot .btn {
   visibility: hidden;
 }
@@ -4360,7 +4390,7 @@ body[data-mode='practice'] #week-slot {
 [data-keyart] .host,
 [data-keyart] .foot,
 [data-keyart] .rail,
-[data-keyart] .progress,
+[data-keyart] .progress-tag,
 [data-keyart] .farm-sign,
 [data-keyart] .win-strip,
 [data-keyart] .valley-cath,
@@ -5544,10 +5574,10 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 /* Plan item 650: at D, once every field is watered, the watering bar has said its piece (the result says the rest):
    it fades out of the valley instead of hanging full under the board (its box stays, so nothing moves). */
 @media (min-width: 1100px) and (min-height: 640px) {
-  .progress { transition: opacity 400ms ease 600ms; }
-  .progress:has(.progress-fill.done) { opacity: 0; }
+  .progress-tag { transition: opacity 400ms ease 600ms; }
+  .progress-tag:has(.progress-fill.done) { opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .progress { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .progress-tag { transition: none; } }
 /* (and 'The month' tab: its name on one line, centred with the summary beside it) */
 .rail-more-tab { align-items: center; }
 .rail-more-tab > span:first-child { white-space: nowrap; }

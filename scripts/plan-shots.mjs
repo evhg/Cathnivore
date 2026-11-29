@@ -32,7 +32,10 @@ const jobs = {
     await p.waitForTimeout(2500); await p.screenshot({ path: `${out}/cath-game-${s}.png` })
     try {
       await p.goto(`${base}/cathnivore/`); await p.waitForTimeout(1200)
-      await p.getByText('Campaign', { exact: false }).first().click(); await p.waitForTimeout(1500)
+      await p.getByText('Campaign', { exact: false }).first().click()
+      // Item 773: the click leaves the pointer over chapter 1's stop, which pins its ticket by design (item 689): park it.
+      if (s === 'D') await p.mouse.move(2, 2)
+      await p.waitForTimeout(1500)
       await p.screenshot({ path: `${out}/cath-campaign-${s}.png` })
     } catch (e) { console.log('campaign', s, String(e).split('\n')[0]) }
   },

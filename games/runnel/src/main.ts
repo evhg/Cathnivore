@@ -1426,6 +1426,8 @@ function render(): void {
   const springs = puzzle.cells.filter((c) => c.kind === 'spring').length
   ui.progress.style.setProperty('--progress', String(Math.max(0, flow.wet.size - springs) / Math.max(1, playable - springs)))
   ui.progress.classList.toggle('done', flow.solved)
+  const count = document.getElementById('progress-count')
+  if (count) count.textContent = `${Math.max(0, flow.wet.size - springs)}/${Math.max(1, playable - springs)}`
   // Plan item 308: a solved board greens the valley's fields over, in a wave (styles.css).
   document.getElementById('valley-paint')?.toggleAttribute('data-greened', flow.solved)
   // Plan item 567: each valley plot follows the board's field tile nearest it on screen: watered, it greens (styles.css).

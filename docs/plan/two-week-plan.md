@@ -7215,7 +7215,7 @@ Planning 2026-11-29 14:05 lane A: shots `e2e/screenshots/plan1129b` (P 390x844, 
 - **Accept:** OKLab difference channel floor vs tile between 15 and 30 (measure today's first); channels no longer 40%+ of board pixels in the darkest tone class; route-traceable spec passes; shots P and D, unsolved and solved.
 - **Size:** 1-2
 
-## 773. [ ] Critique bug batch (plan1129b) *(lane A, in progress)*
+## 773. [x] Critique bug batch (plan1129b) *(done 2026-11-29 14:20, lane A: **Runnel D bar** now a 'Fields watered' gauge on a paper tag with its count (D only; the phone keeps the bare bar beside Cath), e2e-site runnel-valley 'named and counted at D only'; **setup D** the week's notice hangs 10 px lower, clear of the stall's board; **Hedgerow 'More seeds'** 14 px in full ink (costs measured 13-14 px bold on their stamps: kept). Closed by measurement or decision: the l27 D gate is whole (depot 805-879 inside the field's 888 bottom; the critique read its kerb as a cut); the campaign's second 'Start here' was the shot's pointer left over chapter 1's stop, which pins its ticket by design (item 689): plan-shots parks the pointer; Cath's bark over l34's watermill is a 3 s line that keeps off lanes, plots and UI, scenery isn't avoided by design. Shots e2e/screenshots/plan1129b-after)*
 - Runnel D (740-1060 x 850-862): the 766 'dug channel' at the board's foot still reads as a dark progress pill.
 - Hedgerow l34 2D D (25-235 x 255-315): Cath's speech bubble covers the left watermill's roof and wheel.
 - Hedgerow l27 2D D (520-595 x 815-890): the Hollowell gate cut by the field's bottom edge (whole at P).

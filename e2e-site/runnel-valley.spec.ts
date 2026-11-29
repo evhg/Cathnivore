@@ -95,3 +95,20 @@ test('the progress track is drawn under its fill', async ({ page }) => {
   await probe.close()
   for (let i = 0; i < 3; i++) expect(Math.abs(got[i]! - want[i]!), `track ${got} vs ${want}`).toBeLessThanOrEqual(16)
 })
+
+// Plan item 773: at D the watering bar is a labelled gauge on a paper tag (alone it read as a stray dark pill under the
+// board, plan1129b runnel-D); a phone keeps the bare bar, its foot being Cath's and the garden sign's.
+test('the watering bar is named and counted at D only', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/runnel/?nohelp')
+  await expect(page.locator('.tiles > g.cell').first()).toBeVisible()
+  await expect(page.locator('.progress-label')).toHaveText('Fields watered')
+  await expect(page.locator('.progress-count')).toHaveText(/^\d+\/\d+$/)
+  const tag = (await page.locator('.progress-tag').boundingBox())!
+  const bar = (await page.locator('.progress').boundingBox())!
+  expect(bar.x).toBeGreaterThan(tag.x)
+  expect(bar.x + bar.width).toBeLessThan(tag.x + tag.width)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('.progress-label')).toBeHidden()
+  await expect(page.locator('.progress-count')).toBeHidden()
+})

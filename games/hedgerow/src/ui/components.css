@@ -5743,7 +5743,8 @@ body:has(#dlg-pause[open]) .paused-note {
     gap: 8px;
     text-align: start;
   }
-  .play .tray-wrap .tray > .tray-later .tray-later-words { max-width: 9em; }
+  /* (item 773: at 12 px the note read as fine print beside the packets, plan1129b hedge-l34-2d-D; 14 px, full ink) */
+  .play .tray-wrap .tray > .tray-later .tray-later-words { max-width: 9em; font-size: var(--fs-small); color: var(--ink); }
   /* Plan item 692: four to a row the note keeps to the packets' height (its margins made the last row 18 px taller,
      so Seed Cannon and Market Stall stood on deep empty bands). */
   .play .tray-wrap .tray:has(> .tray-tower:nth-child(10)) > .tray-later { margin-block: 0; padding-block: 2px; }

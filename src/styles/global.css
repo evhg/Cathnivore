@@ -5437,7 +5437,8 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
   .setup[data-steps] .market-event[data-flyer] {
     justify-self: stretch;
     width: auto;
-    margin: 100px 10px 0;
+    /* (110, was 100: the stall's board sat on the notice's band, plan1129b cath-setup-D; item 773) */
+    margin: 110px 10px 0;
     padding: 0 0 8px;
     transform: rotate(-.6deg);
     transform-origin: 50% 0;
