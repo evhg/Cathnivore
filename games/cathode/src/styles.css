@@ -460,6 +460,9 @@ fieldset label:has(input:focus-visible) span::after { transform: none; }
 .loading.has-map .ld-map { opacity: 1; }
 .ld-map svg { display: block; height: 56vh; width: auto; }
 .ld-map .dmap-halo { animation: none; }
+/* plan item 762: on the small sheet the callouts' leaders are drawn in pen, not hairline, and the stamp prints bolder */
+.ld-map .dmap-leader { stroke-width: .3; stroke-dasharray: .8 .5; }
+.ld-map .dmap-leader-goal, .ld-map .dmap-leader-cath { stroke-width: .45; stroke-dasharray: none; }
 /* Her photograph: the title poster's 3D frame cropped to her under the umbrella (x 540-830, y 120-600 of 960). */
 .ld-print { right: calc(var(--ld-x) + 3vw); top: calc(var(--safe-y) + 8vh); width: 21vw; --tilt: 2.5deg; }
 .ld-photo {

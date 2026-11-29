@@ -125,13 +125,16 @@ class Placer {
     const size = this.size(kind);
     const w = labelWidth(kind, text, size);
     const mid = size * 0.3;
-    const spots: [number, number][] = [
+    // Plan item 762: the briefing's callouts sit in one column east of the canal, at the nearest free row
+    const col = Number.isFinite(this.eastOf) ? Math.max(this.eastOf + 0.4, px + gap) : NaN;
+    const rows = [0, ...Array.from({ length: 80 }, (_, i) => (i % 2 ? -1 : 1) * Math.ceil((i + 1) / 2) * 0.5)];
+    const spots: [number, number][] = Number.isFinite(col) ? rows.map((dz): [number, number] => [col, pz + mid + dz]) : [
       [px + gap, pz + mid],
       [px - gap - w, pz + mid],
       [px - w / 2, pz - gap],
       [px - w / 2, pz + gap + size * 0.8],
     ];
-    for (let r = 2; r <= 60; r += 1.5) {
+    for (let r = 2; r <= 60 && !Number.isFinite(col); r += 1.5) {
       for (const dz of [0, -r, r]) {
         spots.push([px + gap + r * 0.6, pz + mid + dz], [px - gap - w - r * 0.6, pz + mid + dz]);
       }
@@ -264,7 +267,8 @@ export function mapPlan({ district, at, objective, jobsDone, colliders, brief = 
     ground = marketGround(bounds);
     plots = plotsOf(ground.filter((g) => g.kind === "block").map((g) => g.r));
     // the far bank: a strip of warehouses mirrored from the near block, set back from the water's edge
-    farBank = plotsOf([{ x0: bounds.x1 + 1.5 - 18, z0: bounds.z0 + 2, x1: bounds.x1 + 1.5, z1: bounds.z1 - 2 }]).map((r) => ({ x0: round(2 * bounds.x1 + 3 - r.x1), z0: r.z0, x1: round(Math.min(sheet.x1 - 1, 2 * bounds.x1 + 3 - r.x0)), z1: r.z1 }));
+    // (the briefing's sheet only: on the full map the wings take that bank as the acts open)
+    if (wide) farBank = plotsOf([{ x0: bounds.x1 + 1.5 - 18, z0: bounds.z0 + 2, x1: bounds.x1 + 1.5, z1: bounds.z1 - 2 }]).map((r) => ({ x0: round(2 * bounds.x1 + 3 - r.x1), z0: r.z0, x1: round(Math.min(sheet.x1 - 1, 2 * bounds.x1 + 3 - r.x0)), z1: r.z1 }));
     flyover = { x0: sheet.x0, z0: -1, x1: sheet.x1, z1: 13 };
     const fw = labelWidth("fly", "Flyover overhead");
     place.fixed("fly", "Flyover overhead", sheet.x1 - fw - 1, -1 + 2.8);
@@ -287,13 +291,14 @@ export function mapPlan({ district, at, objective, jobsDone, colliders, brief = 
       tips.push({ x: s.x, z: s.z });
       place.near("tip", "Mulvey's tip", s.x, s.z, 2.2);
     }
-    for (const l of LANDMARKS) {
-      if (l.needs && !jobsDone.includes(l.needs)) continue;
-      glyphs.push({ id: l.id, x: l.x, z: l.z });
-      place.near("landmark", l.name, l.x, l.z, 2.4);
+    // (the briefing places its callouts in street order, north to south, so their leaders never cross)
+    const calls: { kind: LabelKind; id: string; name: string; x: number; z: number }[] = LANDMARKS.filter((l) => !l.needs || jobsDone.includes(l.needs)).map((l) => ({ kind: "landmark", id: l.id, name: l.name, x: l.x, z: l.z }));
+    calls.push({ kind: "exit", id: "taxi", name: "Water taxi", x: 6.6, z: -60.5 });
+    if (wide) calls.sort((a, b) => a.z - b.z);
+    for (const c of calls) {
+      glyphs.push({ id: c.id, x: c.x, z: c.z });
+      place.near(c.kind, c.name, c.x, c.z, 3.4);
     }
-    glyphs.push({ id: "taxi", x: 6.6, z: -60.5 });
-    place.near("exit", "Water taxi", 6.6, -60.5, 2.4);
   } else {
     ground = [{ kind: "floor", r: bounds }];
     for (const [name, x, z] of districtLabels(district)) place.fixed("room", name, x, z, true);
