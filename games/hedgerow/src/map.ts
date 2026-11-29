@@ -1820,7 +1820,34 @@ function boxIn(el: HTMLElement, root: HTMLElement): Box {
  * reading order; one that would land on something already placed drops below it (the row grows, the flags
  * stay in line), with a short tie line back up to its flag. Run before the lane is threaded through the stops.
  */
+/**
+ * Plan item 756: how far the stops step off their rows (styles.css). The wave (`--wave-k`) only where the rows stand
+ * far enough apart for the bottom row's 24 px lift (the act in play; a folded act's rows are 154 px apart at 1440x900,
+ * and its names would meet the next row's coins); the lean into the band (`--dip-k`, 40 px more) only where they're
+ * far apart (Saltmarsh at 1440x900, 390 px; not Brindle Hills under its cottage, 230). Measured flat.
+ */
+function setDips(trails: HTMLElement[]): void {
+  // Batched (every write, then every read, then every write) so ten acts cost one layout, not ten; none at all where
+  // the stagger doesn't apply (styles.css's media query: phones, tablets).
+  for (const t of trails) {
+    t.style.setProperty("--wave-k", "0");
+    t.style.setProperty("--dip-k", "0");
+  }
+  if (!matchMedia("(min-width: 900px) and (min-height: 600px)").matches) return;
+  const gaps = trails.map((trail) => {
+    const a = trail.querySelector<HTMLElement>(".stop.r1 .level-num");
+    const b = trail.querySelector<HTMLElement>(".stop.r2 .level-num");
+    return !a || !b || a.offsetWidth < 1 ? 0 : boxIn(b, trail).top - boxIn(a, trail).top;
+  });
+  const k = (v: number) => String(Math.round(Math.max(0, Math.min(1, v)) * 100) / 100);
+  trails.forEach((t, i) => {
+    t.style.setProperty("--wave-k", k((gaps[i]! - 160) / 15));
+    t.style.setProperty("--dip-k", k((gaps[i]! - 234) / 40));
+  });
+}
+
 export function placeBanners(list: HTMLElement): void {
+  setDips([...list.querySelectorAll<HTMLElement>(".trail")]);
   for (const trail of list.querySelectorAll<HTMLElement>(".trail")) {
     const names = [...trail.querySelectorAll<HTMLElement>(".node .level-name")];
     for (const n of names) {

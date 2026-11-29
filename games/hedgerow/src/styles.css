@@ -486,6 +486,26 @@ button {
 .c5 { grid-column: 5; }
 .r1 { grid-row: 1; }
 .r2 { grid-row: 2; }
+/* Plan item 756: on a desktop the stops step up and down along the lane, so it snakes through the act instead of
+   running two flat rows of buttons. Where the rows have room (map.ts `--wave-k`: the act in play), every column takes
+   the same wave in both rows (`--wave`, 48 px between neighbours, the bottom row 24 px higher); where they stand far
+   apart (`--dip-k`), alternate stops also lean into the band between them (`--dip`). Offsets move the stop, not the
+   grid, and map.ts reads stops by their offsets, so the lane, names and props follow. Landscape phones and tablets
+   keep the flat rows (no room). */
+@media (min-width: 900px) and (min-height: 600px) {
+  #screen-select .trail > .stop { --wave: -24px; top: calc((var(--wave) + var(--dip, 0px) * var(--dip-k, 0)) * var(--wave-k, 0)); }
+  #screen-select .trail > .stop.c2,
+  #screen-select .trail > .stop.c4 { --wave: 24px; }
+  /* The bottom row never steps down onto the hedge at the act's foot: its wave sits 24 px higher. */
+  #screen-select .trail > .stop.r2 { --wave: -48px; }
+  #screen-select .trail > .stop.r2.c2,
+  #screen-select .trail > .stop.r2.c4 { --wave: 0px; }
+  #screen-select .trail > .stop.r1.c2,
+  #screen-select .trail > .stop.r1.c4 { --dip: 40px; }
+  #screen-select .trail > .stop.r2.c1,
+  #screen-select .trail > .stop.r2.c3,
+  #screen-select .trail > .stop.r2.c5 { --dip: -40px; }
+}
 .node {
   position: relative;
   display: grid;

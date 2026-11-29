@@ -745,8 +745,10 @@ test('plan item 377: big stops, and landmarks at scene scale between the rows', 
         const coins = [...li.querySelectorAll('.stop .level-num')].map((e) => e.getBoundingClientRect().width)
         const names = [...li.querySelectorAll('.stop .level-name')].map((e) => parseFloat(getComputedStyle(e).fontSize))
         const stops = [...li.querySelectorAll('.stop')].map((e) => e.getBoundingClientRect())
-        const top = Math.max(...stops.slice(0, 5).map((r) => r.bottom))
-        const bottom = Math.min(...stops.slice(5).map((r) => r.top))
+        // Plan item 756: the stops step up and down along the lane, so "between the rows" is the band from the
+        // highest row-1 foot to the lowest row-2 head (the placer keeps props off every coin and name).
+        const top = Math.min(...stops.slice(0, 5).map((r) => r.bottom))
+        const bottom = Math.max(...stops.slice(5).map((r) => r.top))
         const big = [...li.querySelectorAll('.scenery .prop:not([hidden])')]
           .map((e) => e.getBoundingClientRect())
           .filter((r) => r.top >= top - 10 && r.bottom <= bottom + 10 && r.width >= 100).length
@@ -764,6 +766,7 @@ test('plan item 377: big stops, and landmarks at scene scale between the rows', 
 // the lines above the map landed after the first layout and left Bea's Beehive under the card).
 test('plan item 471: on a phone the next stop opens clear of the level card', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'site-phone', 'phone layout')
+  test.setTimeout(60_000) // four seeded reloads: it ran 30.5 s against the default 30 s on an idle machine (item 756)
   for (const n of [0, 3, 5, 13]) {
     await seed(page, n)
     await page.waitForTimeout(1200)
