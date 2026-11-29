@@ -7191,13 +7191,13 @@ Planning 2026-11-29 14:05 lane A: shots `e2e/screenshots/plan1129b` (P 390x844, 
 - **Accept:** across 20 figures, lit side vs shadow side mean luminance differs 25%+; 30%+ carry umbrellas; cathode-perf alone within its draw-call budget; shots P and D.
 - **Size:** 2
 
-## 769. [ ] Cathnivore phone table: Cath and the speaking producer staged at a counter *(lane A, in progress)*
+## 769. [x] Cathnivore phone table: Cath and the speaking producer staged at a counter *(done 2026-11-29 15:10, lane A, e72c7f7b, cd1b225b: on a tall phone Cath 144 px (was 120); whoever speaks, else whoever's turn it is, stands half-length at the bench's near end (102 px, `data-lead`, their face on `data-expression`), the balloon's tail on them; the other keeps the bust; Bea's drawing propped on the counter in front of Cath; Pell's 56 px medallion 3 px higher so it ends where the board begins (it was already in the papers rail; kept at 56 px, items 237/383). The board's rect unchanged (390x371 at 390x844); D unchanged. e2e phone-counter 'the counter stages Cath and the speaker' L/D. Shots scratchpad s769)*
 - **Why:** critique (plan1129b cath-game-P 0-390 x 455-595): Cath about 85 px and cut at the knees, Mara and Tomas 45 px chips, Tomas's line in a plain card; Hollowell's portrait (0-70 x 60-125) and Bea's drawing (10-60 x 130-170) pinned over the board's top-left. VISION: characters with presence, at the size most players use.
 - **Build (`src/ui/Game.tsx`, the table CSS):** a counter band: Cath half-length at 120 px+ with the last event's expression, the speaking producer half-length with a real balloon; Hollowell into the plan strip, Bea's drawing onto the counter.
 - **Accept:** at 390x844 Cath >= 120 px tall, speaker >= 90 px; the board's rect does not shrink and nothing overlays it; expression as a data attribute checked by e2e; shots light and dark, P and D (D unchanged).
 - **Size:** 2
 
-## 770. [ ] Hedgerow 2D Saltmarsh: plots and the swing bridge drawn, not slabs
+## 770. [ ] Hedgerow 2D Saltmarsh: plots and the swing bridge drawn, not slabs *(lane A, in progress)*
 - **Why:** critique (plan1129b hedge-l27-2d-D 280-775 x 110-160, 340-520 x 360-420, 600-650 x 620-740): empty plots are dark slate-teal slabs with dots, unfinished beside l34's crop fields; the swing bridge (D 462-525 x 300-360) is a brown slatted rectangle with a blue box.
 - **Build (`games/hedgerow/src/render.ts` set pieces, `terrain.ts`, `sprites.ts`):** a salt-marsh plot family (samphire tufts, creek channels, mud-to-grass gradient, wading birds, seeded per cell); the bridge a timber deck with rails, pivot post and counterweight, raised and red while open.
 - **Accept:** empty Saltmarsh plots mean luminance >= 0.30, not one repeated texture (variance per 60x60 window); bridge has 4+ parts, unit-tested open and shut; keyart-fresh; shots P and D.
