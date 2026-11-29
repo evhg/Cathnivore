@@ -233,6 +233,25 @@ for (const level of [1, 12, 27, 34]) {
   })
 }
 
+// Plan item 771: the farmhouse (house, roof, chimney and porch) stands whole inside the opening view at P and D.
+type HGH = HGF & { farmhouseFrame(): { box: [number, number, number, number]; inside: number } | null }
+for (const level of [1, 27]) {
+  test(`the farmhouse stands whole in the opening view (level ${level})`, async ({ page }) => {
+    test.setTimeout(120_000)
+    await page.goto('/hedgerow/?sandbox=1')
+    await page.evaluate((l) => {
+      const stars: Record<string, number> = {}
+      for (let i = 1; i < l; i++) stars[String(i)] = 3
+      localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars, seenBefore: { [String(l)]: true }, seen: {}, tips: { all: true } }))
+    }, level)
+    await page.goto(`/hedgerow/?sandbox=1&level=${level}`)
+    await page.waitForFunction(() => !!(window as unknown as { hedgerow?: HGH }).hedgerow?.farmhouseFrame(), null, { timeout: 90_000 })
+    await expect.poll(() => page.evaluate(() => (window as unknown as { hedgerow: HGH }).hedgerow.camSettled()), { timeout: 60_000 }).toBe(true)
+    const f = (await page.evaluate(() => (window as unknown as { hedgerow: HGH }).hedgerow.farmhouseFrame()))!
+    expect(f.inside, JSON.stringify(f.box)).toBeGreaterThanOrEqual(0.98)
+  })
+}
+
 // Plan item 735: the phone's 3D field isn't washed out against D. The mean linear luminance of the empty plots (a
 // 7x7 px patch at each one's centre, off the lanes and clear of the HUD) sits within 10% of the desktop's at levels 1, 12 and 27; at 34
 // the flood meadow's crops fill most of each plot's patch and the bound is 15%.

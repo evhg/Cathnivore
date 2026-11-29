@@ -1396,7 +1396,20 @@ export class Renderer3D {
   }
   depotFrames(): Array<{ box: [number, number, number, number]; inside: number }> {
     const depots = (this.ground?.group.userData.depots as THREE.Object3D[] | undefined) ?? [];
-    return depots.map((o) => new THREE.Box3().setFromObject(o)).filter((b) => !b.isEmpty()).map((b) => {
+    return depots.map((o) => new THREE.Box3().setFromObject(o)).filter((b) => !b.isEmpty()).map((b) => this.frameOf(b));
+  }
+
+  /** Plan item 771: the farmhouse's box (house, roof and chimney; not its smoke or the doorstep's parcels) as the live
+   *  camera projects it, as `depotFrames` does. */
+  farmhouseFrame(): { box: [number, number, number, number]; inside: number } | null {
+    const house = this.ground?.farmhouse.userData.body as THREE.Object3D | undefined;
+    if (!house) return null;
+    const b = new THREE.Box3().setFromObject(house);
+    return b.isEmpty() ? null : this.frameOf(b);
+  }
+
+  private frameOf(b: THREE.Box3): { box: [number, number, number, number]; inside: number } {
+    {
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for (let i = 0; i < 8; i++) {
         const p = this.v1.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(this.camera);
@@ -1406,7 +1419,7 @@ export class Renderer3D {
       const iw = Math.max(0, Math.min(x1, this.w) - Math.max(x0, 0)), ih = Math.max(0, Math.min(y1, this.h) - Math.max(y0, 0));
       const area = Math.max(1e-6, (x1 - x0) * (y1 - y0));
       return { box: [x0, y0, x1, y1].map((v) => Math.round(v)) as [number, number, number, number], inside: Math.round(((iw * ih) / area) * 100) / 100 };
-    });
+    }
   }
 
   fieldShare(): number {
@@ -4272,6 +4285,9 @@ export class Renderer3D {
       const k = this.depotOpen * this.depotOpen * (3 - 2 * this.depotOpen);
       sh.scale.y = Math.max(0.04, 1 - k * 0.96);
       sh.position.y = 0.08 + 0.6 * (1 - sh.scale.y);
+      // Plan item 771: the bay's barrier arm swings up with it.
+      const arm = d.userData.barrier as THREE.Object3D | undefined;
+      if (arm) arm.rotation.x = -k * 1.35;
     }
   }
   /** Plan item 179 (tests): how far the depots' shutters are up (0 shut, 1 open). */

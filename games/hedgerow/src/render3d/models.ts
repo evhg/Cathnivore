@@ -2652,48 +2652,182 @@ export function liftCath(root: THREE.Group): void {
 
 // ---- landmarks ----
 
+/** Plan item 771: a canvas texture drawn once and shared under `key` (an empty key draws a fresh one each call, for
+ *  type that may not have loaded yet), or null without a 2D context, as under a unit test. */
+const texCache = new Map<string, THREE.CanvasTexture | null>();
+function paintedTexture(key: string, w: number, h: number, paint: (cx: CanvasRenderingContext2D, w: number, h: number) => void): THREE.CanvasTexture | null {
+  if (key && texCache.has(key)) return texCache.get(key)!;
+  let t: THREE.CanvasTexture | null = null;
+  const c = typeof document === "undefined" ? null : document.createElement("canvas");
+  const cx = c?.getContext("2d");
+  if (c && cx) {
+    c.width = w;
+    c.height = h;
+    paint(cx, w, h);
+    t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+  }
+  if (key) texCache.set(key, t);
+  return t;
+}
+/** A seeded 0..1 noise for the painted textures (the same tiles every load). */
+function texRand(seed: number): () => number {
+  let x = seed >>> 0 || 1;
+  return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296);
+}
+/** Plan item 771: clay pantiles, row on row, each a slightly different terracotta, shaded at its lower lip, with
+ *  lichen and moss on a few: the field camera mostly sees the farmhouse's roof (it read as a striped red sheet). */
+function clayTiles(): THREE.Material {
+  const tex = paintedTexture("clay", 512, 256, (cx, w, h) => {
+    const r = texRand(771);
+    cx.fillStyle = "#6e2f22";
+    cx.fillRect(0, 0, w, h);
+    const cols = 16, rows = 8, tw = w / cols, th = h / rows;
+    for (let y = 0; y < rows; y++) for (let x = -1; x < cols + 1; x++) {
+      const ox = x * tw + (y % 2 ? tw / 2 : 0);
+      const l = 40 + r() * 12, hue = 10 + r() * 8;
+      const g = cx.createLinearGradient(0, y * th, 0, (y + 1) * th);
+      g.addColorStop(0, `hsl(${hue} 52% ${l + 8}%)`);
+      g.addColorStop(0.75, `hsl(${hue} 55% ${l}%)`);
+      g.addColorStop(1, `hsl(${hue} 50% ${l - 16}%)`);
+      cx.fillStyle = g;
+      cx.beginPath();
+      cx.roundRect(ox + 1.5, y * th + 1, tw - 3, th - 2, [2, 2, 7, 7]);
+      cx.fill();
+      // A highlight down the tile's roll.
+      cx.fillStyle = "rgba(255,226,200,0.16)";
+      cx.fillRect(ox + tw * 0.3, y * th + 3, tw * 0.16, th - 8);
+      if (r() < 0.12) {
+        cx.fillStyle = r() < 0.5 ? "rgba(150,160,90,0.55)" : "rgba(214,206,160,0.5)";
+        cx.beginPath();
+        cx.ellipse(ox + tw * (0.3 + r() * 0.4), y * th + th * (0.3 + r() * 0.4), 3 + r() * 5, 2 + r() * 3, 0, 0, Math.PI * 2);
+        cx.fill();
+      }
+    }
+  });
+  return tex ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.78, metalness: 0 }) : matte(C.red, 0.7);
+}
+
+/** Plan item 771: the farmhouse timber-framed: a stone plinth, cream render between dark oak posts, rails and
+ *  braces, a pantiled roof with a ridge and barge boards, a brick chimney with pots (its smoke rises from
+ *  `userData.chimney`), shuttered windows, a porch over the green door with a lamp, and roses by the porch. The
+ *  house (`userData.body`) sits in an outer group so the doorstep's parcels can hang on it without counting as it. */
 export function buildFarmhouse(): THREE.Group {
   const g = new THREE.Group();
-  // Whitewashed walls, a pitched red roof of two slabs, gable ends, a chimney, a green door, lit windows.
-  g.add(box(0.74, 0.46, 0.56, matte(C.cream, 0.8)));
-  const roofMat = matte(C.red, 0.7);
+  const oak = matte("#4a3324", 0.8);
+  const render = matte(C.cream, 0.8);
+  // A low stone plinth, then the rendered walls.
+  g.add(box(0.8, 0.06, 0.62, matte("#a59c8b", 0.9), 0, 0, 0));
+  g.add(box(0.74, 0.46, 0.56, render, 0, 0, 0));
+  // The timber frame: corner posts, a sill rail and a wall plate on every face, and braces in the front's bays and
+  // the gable ends (all proud of the render by a hair).
+  for (const x of [-0.37, 0.37]) for (const z of [-0.28, 0.28]) g.add(box(0.035, 0.46, 0.035, oak, x, 0.02, z));
+  for (const z of [-0.285, 0.285]) {
+    g.add(box(0.76, 0.03, 0.012, oak, 0, 0.06, z), box(0.76, 0.035, 0.012, oak, 0, 0.43, z));
+    for (const x of [-0.13, 0.13]) g.add(box(0.026, 0.38, 0.012, oak, x, 0.06, z));
+  }
+  for (const x of [-0.375, 0.375]) {
+    g.add(box(0.012, 0.03, 0.58, oak, x, 0.06, 0), box(0.012, 0.035, 0.58, oak, x, 0.43, 0));
+    g.add(box(0.012, 0.38, 0.026, oak, x, 0.06, 0));
+  }
+  // Braces: a diagonal in each outer front bay and each gable bay.
+  const brace = (len: number, x: number, z: number, ry: number, tilt: number) => {
+    const m = bx(0.022, len, 0.012, oak, x, 0.25, z);
+    m.rotation.set(0, ry, tilt);
+    g.add(m);
+  };
+  for (const sz of [-1, 1]) for (const x of [-0.31, 0.31]) brace(0.36, x, sz * 0.287, 0, x > 0 ? 0.62 : -0.62);
+  for (const sx of [-1, 1]) for (const z of [-0.14, 0.14]) brace(0.36, sx * 0.377, z, Math.PI / 2, z > 0 ? 0.62 : -0.62);
+  // The roof: two pantiled slopes, a ridge of half-round tiles and dark barge boards up each gable.
+  const roofMat = clayTiles();
   for (const side of [-1, 1]) {
-    const slab = box(0.84, 0.04, 0.38, roofMat, 0, 0, 0);
-    slab.position.set(0, 0.6, side * 0.15);
+    const slab = box(0.86, 0.04, 0.4, roofMat, 0, 0, 0);
+    slab.position.set(0, 0.6, side * 0.155);
     slab.rotation.x = side * 0.72;
     g.add(slab);
-    // Plan item 81: tile courses across each slab, so the roof reads as tiles.
-    for (let k = 0; k < 4; k++) slab.add(bx(0.86, 0.012, 0.016, matte("#a83a2c", 0.7), 0, 0.026, -0.14 + k * 0.093));
+    // Eaves: a dark fascia board along the slope's lower edge.
+    slab.add(bx(0.88, 0.05, 0.02, oak, 0, -0.005, side * 0.2));
+    for (const x of [-0.435, 0.435]) slab.add(bx(0.022, 0.06, 0.42, oak, x, 0.005, 0));
   }
+  const ridge = new THREE.Mesh(geo("ridge771", () => new THREE.CylinderGeometry(0.03, 0.03, 0.88, 8, 1, false, 0, Math.PI)), matte("#7a3324", 0.75));
+  ridge.rotation.set(0, 0, Math.PI / 2);
+  ridge.position.set(0, 0.735, 0);
+  g.add(ridge);
   const gable = new THREE.Shape();
   gable.moveTo(-0.28, 0);
   gable.lineTo(0, 0.26);
   gable.lineTo(0.28, 0);
   gable.lineTo(-0.28, 0);
   const gableGeo = new THREE.ExtrudeGeometry(gable, { depth: 0.72, bevelEnabled: false });
-  const gables = mesh(gableGeo, matte(C.cream, 0.8), -0.36, 0.46, 0);
+  const gables = mesh(gableGeo, render, -0.36, 0.46, 0);
   gables.rotation.y = Math.PI / 2;
   g.add(gables);
-  g.add(box(0.1, 0.28, 0.1, matte("#8a5a35"), 0.2, 0.55, -0.1));
+  // A king post and two struts in each gable.
+  for (const sx of [-1, 1]) {
+    g.add(box(0.012, 0.24, 0.026, oak, sx * 0.362, 0.46, 0));
+    for (const sz of [-1, 1]) {
+      const st = bx(0.012, 0.2, 0.022, oak, sx * 0.362, 0.55, sz * 0.09);
+      st.rotation.x = sz * -0.9;
+      g.add(st);
+    }
+  }
+  // The brick chimney through the back slope, with a stone cap and two pots.
+  const brick = matte("#8c4a36", 0.9);
+  g.add(box(0.11, 0.32, 0.11, brick, 0.2, 0.52, -0.1));
+  for (const y of [0.62, 0.7, 0.78]) g.add(box(0.114, 0.008, 0.114, matte("#6e3a2b", 0.9), 0.2, y, -0.1));
+  g.add(box(0.13, 0.025, 0.13, matte("#b9b0a0", 0.85), 0.2, 0.84, -0.1));
+  for (const dz of [-0.025, 0.025]) g.add(cyl(0.017, 0.02, 0.05, matte("#b5603e", 0.8), 0.2, 0.865, -0.1 + dz, 8));
+  // The green door under a porch: two oak posts, a little pitched roof of the same tiles, a lamp beside the door.
   g.add(box(0.14, 0.26, 0.01, matte(C.leaf), 0, 0, 0.285));
+  g.add(box(0.02, 0.02, 0.012, matte("#d8b25a", 0.4), 0.045, 0.13, 0.292));
+  g.add(box(0.18, 0.02, 0.06, matte("#b8ad98"), 0, 0, 0.3));
+  for (const x of [-0.11, 0.11]) g.add(box(0.022, 0.3, 0.022, oak, x, 0.02, 0.4));
+  for (const side of [-1, 1]) {
+    const p = box(0.15, 0.018, 0.16, roofMat, side * 0.06, 0, 0.35);
+    p.position.y = 0.34;
+    p.rotation.z = side * -0.55;
+    g.add(p);
+  }
+  g.add(box(0.26, 0.02, 0.012, oak, 0, 0.31, 0.4));
+  g.add(box(0.03, 0.05, 0.03, matte("#2f2a26", 0.6), 0.1, 0.3, 0.3), box(0.022, 0.032, 0.022, duskLamps.windows, 0.1, 0.305, 0.3));
+  // Roses up the porch posts: pink heads over dark leaves.
+  const roseLeaf = matte(C.leafDark, 0.9);
+  const rose = matte("#e8748b", 0.6);
+  for (const x of [-0.11, 0.11]) for (let k = 0; k < 3; k++) {
+    g.add(ball(0.035, roseLeaf, x + (k % 2 ? 0.02 : -0.02), 0.06 + k * 0.09, 0.4, 0));
+    g.add(ball(0.016, rose, x + (k % 2 ? 0.035 : -0.03), 0.08 + k * 0.09, 0.425, 0));
+  }
+  // Windows: lit panes in white frames with glazing bars, sage shutters and a window box of flowers.
+  const fr = matte("#f6f1e6");
+  const shutter = matte("#6f8f6a", 0.7);
   for (const x of [-0.24, 0.24]) {
     g.add(box(0.12, 0.12, 0.01, duskLamps.windows, x, 0.22, 0.285));
-    // A white frame and a cross of glazing bars on each window.
-    const fr = matte("#f6f1e6");
     g.add(box(0.14, 0.014, 0.014, fr, x, 0.34, 0.29), box(0.014, 0.12, 0.014, fr, x - 0.063, 0.22, 0.29), box(0.014, 0.12, 0.014, fr, x + 0.063, 0.22, 0.29));
     g.add(box(0.008, 0.12, 0.012, fr, x, 0.22, 0.292), box(0.12, 0.008, 0.012, fr, x, 0.276, 0.292));
+    for (const sx of [-1, 1]) g.add(box(0.05, 0.13, 0.01, shutter, x + sx * 0.1, 0.215, 0.292));
+    g.add(box(0.14, 0.04, 0.05, matte("#8a5a35"), x, 0.17, 0.3));
+    for (const dx of [-0.045, 0, 0.045]) g.add(ball(0.022, rose, x + dx, 0.215, 0.305, 0));
   }
-  g.add(box(0.18, 0.02, 0.06, matte("#b8ad98"), 0, 0, 0.3));
   // A window in each gable end too: from the field's camera the side wall is often the one in view.
   for (const sd of [-1, 1]) {
-    const fr = matte("#f6f1e6");
     const x = sd * 0.375;
     g.add(box(0.01, 0.12, 0.12, duskLamps.windows, x, 0.22, 0));
     g.add(box(0.014, 0.014, 0.14, fr, x + sd * 0.004, 0.34, 0), box(0.014, 0.12, 0.014, fr, x + sd * 0.004, 0.22, -0.063), box(0.014, 0.12, 0.014, fr, x + sd * 0.004, 0.22, 0.063));
     g.add(box(0.012, 0.12, 0.008, fr, x + sd * 0.006, 0.22, 0), box(0.012, 0.008, 0.12, fr, x + sd * 0.006, 0.276, 0));
-    g.add(box(0.05, 0.04, 0.14, matte("#e8748b", 0.6), x + sd * 0.02, 0.14, 0));
+    for (const sz of [-1, 1]) g.add(box(0.01, 0.13, 0.05, shutter, x + sd * 0.008, 0.215, sz * 0.1));
+    g.add(box(0.05, 0.04, 0.14, matte("#8a5a35"), x + sd * 0.02, 0.14, 0));
+    for (const dz of [-0.045, 0, 0.045]) g.add(ball(0.022, rose, x + sd * 0.025, 0.185, dz, 0));
   }
-  for (const x of [-0.24, 0.24]) g.add(box(0.14, 0.04, 0.05, matte("#e8748b", 0.6), x, 0.14, 0.3));
+  // A water butt at the back corner and a log pile against the far gable.
+  g.add(cyl(0.05, 0.05, 0.12, matte("#3f5a4a", 0.6), -0.32, 0, -0.33, 10));
+  for (let k = 0; k < 5; k++) {
+    const log = cyl(0.022, 0.022, 0.16, matte(k % 2 ? "#9a6a42" : "#7d5434", 0.9), 0.42, 0, -0.18 + (k % 3) * 0.045, 7);
+    log.rotation.x = Math.PI / 2;
+    log.position.y = 0.025 + Math.floor(k / 3) * 0.04;
+    log.position.z = -0.12 + ((k % 3) - 1) * 0.045;
+    g.add(log);
+  }
   g.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) {
       o.castShadow = true;
@@ -2701,8 +2835,11 @@ export function buildFarmhouse(): THREE.Group {
     }
   });
   bake(g);
-  g.userData.chimney = new THREE.Vector3(0.2, 0.86, -0.1);
-  return g;
+  const outer = new THREE.Group();
+  outer.add(g);
+  outer.userData.chimney = new THREE.Vector3(0.2, 0.9, -0.1);
+  outer.userData.body = g;
+  return outer;
 }
 
 /** Plan item 157: Hollowell's depot by the gate, facing +x (the renderer turns it to face the lane). About 1.6 x 1.1
@@ -2724,7 +2861,36 @@ export function buildDepot(): THREE.Group {
   // the depot read as an orange box): a white membrane inside a chrome parapet, two grey plant units, lit skylight
   // strips and Hollowell's logotype painted large and backlit across the roof, so it reads as their building from above.
   // Plan item 410: a glossy white membrane (it was matte and read as a grey box from the field camera).
-  g.add(box(1.46, 0.05, 1.66, plastic("#eef2f5", 0.18), 0, 0.92, 0));
+  // Plan item 771: the membrane laid in pale grey sheets with welded seams, a yellow-lined walkway to the plant and
+  // drain outlets (from the field camera it read as one flat white slab).
+  const roofTex = paintedTexture("depot-roof", 256, 256, (cx, w, h) => {
+    const r = texRand(1771);
+    cx.fillStyle = "#e4e9ee";
+    cx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 8; i++) {
+      cx.fillStyle = `rgba(${150 + r() * 30},${160 + r() * 30},${172 + r() * 30},${0.12 + r() * 0.1})`;
+      cx.fillRect(0, i * 32, w, 32);
+    }
+    cx.strokeStyle = "rgba(120,132,145,0.55)";
+    cx.lineWidth = 1.5;
+    for (let i = 1; i < 8; i++) { cx.beginPath(); cx.moveTo(0, i * 32); cx.lineTo(w, i * 32); cx.stroke(); }
+    cx.strokeStyle = "#e0b62c";
+    cx.lineWidth = 3;
+    cx.strokeRect(150, 10, 26, h - 20);
+    cx.fillStyle = "#5a636c";
+    for (const [x, y] of [[30, 40], [30, 216], [226, 128]] as const) { cx.beginPath(); cx.arc(x, y, 5, 0, Math.PI * 2); cx.fill(); }
+  });
+  g.add(box(1.46, 0.05, 1.66, roofTex ? new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.35 }) : plastic("#eef2f5", 0.18), 0, 0.92, 0));
+  // Plan item 771: the walls in grey-jointed cladding panels with a dark glazed band under the brand stripe.
+  const joint = matte("#a9b3bd", 0.5);
+  for (const sz of [-1, 1]) {
+    for (let k = -3; k <= 3; k++) g.add(box(0.012, 0.5, 0.008, joint, k * 0.2, 0.06, sz * 0.803));
+    g.add(box(1.38, 0.012, 0.008, joint, 0, 0.3, sz * 0.803));
+  }
+  for (const sx of [-1]) for (let k = -3; k <= 3; k++) g.add(box(0.008, 0.5, 0.012, joint, sx * 0.703, 0.06, k * 0.22));
+  const ribbon = glass("#1d2d3b");
+  for (const sz of [-1, 1]) g.add(box(1.2, 0.1, 0.012, ribbon, 0, 0.42, sz * 0.806));
+  g.add(box(0.012, 0.1, 1.4, ribbon, -0.706, 0.42, 0));
   const chrome = gloss("#cfd6dc", 0.6);
   for (const x of [-0.72, 0.72]) g.add(box(0.04, 0.08, 1.66, chrome, x, 0.95, 0));
   for (const z of [-0.81, 0.81]) g.add(box(1.46, 0.08, 0.04, chrome, 0, 0.95, z));
@@ -2734,11 +2900,8 @@ export function buildDepot(): THREE.Group {
     g.add(cyl(0.08, 0.08, 0.02, matte("#3b4148"), -0.42, 1.11, z));
   }
   for (const z of [-0.55, 0.55]) g.add(box(0.2, 0.025, 0.1, glow("#dff1ff", 0.6), -0.1, 0.97, z));
-  const logo = document.createElement("canvas");
-  logo.width = 512;
-  logo.height = 160;
-  const lc = logo.getContext("2d");
-  if (lc) {
+  // Plan item 771: drawn through paintedTexture, so the model also builds where there is no canvas (unit tests).
+  const logoTex = paintedTexture("", 512, 160, (lc) => {
     lc.fillStyle = "#ef7a2a";
     lc.beginPath();
     lc.roundRect(6, 6, 500, 148, 22);
@@ -2750,13 +2913,10 @@ export function buildDepot(): THREE.Group {
     lc.textAlign = "center";
     lc.textBaseline = "middle";
     lc.fillText("HOLLOWELL", 256, 88, 470);
-  }
-  const logoTex = new THREE.CanvasTexture(logo);
-  logoTex.colorSpace = THREE.SRGBColorSpace;
-  logoTex.anisotropy = 4;
+  });
   const roofLogo = new THREE.Mesh(
     new THREE.PlaneGeometry(1.3, 0.4),
-    new THREE.MeshStandardMaterial({ map: logoTex, emissive: "#ffffff", emissiveMap: logoTex, emissiveIntensity: 0.35, transparent: true }),
+    new THREE.MeshStandardMaterial({ map: logoTex, emissive: "#ffffff", emissiveMap: logoTex, emissiveIntensity: logoTex ? 0.35 : 0, transparent: true }),
   );
   roofLogo.rotation.x = -Math.PI / 2;
   roofLogo.rotation.z = Math.PI / 2;
@@ -2764,7 +2924,7 @@ export function buildDepot(): THREE.Group {
   g.add(roofLogo);
   // Plan item 410: the logotype backlit on the brand band's two long sides too (the camera sees a side and the
   // roof), so the depot reads as Hollowell's lit fascia, not a plain box with an orange stripe.
-  const sideMat = new THREE.MeshStandardMaterial({ map: logoTex, emissive: "#ffffff", emissiveMap: logoTex, emissiveIntensity: 0.9, roughness: 0.25, transparent: true });
+  const sideMat = new THREE.MeshStandardMaterial({ map: logoTex, emissive: "#ffffff", emissiveMap: logoTex, emissiveIntensity: logoTex ? 0.9 : 0, roughness: 0.25, transparent: true });
   for (const side of [-1, 1]) {
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.19), sideMat);
     sign.position.set(-0.05, 0.7, side * 0.823);
@@ -2811,6 +2971,26 @@ export function buildDepot(): THREE.Group {
     g.add(box(0.02, 0.38, 0.2, matte("#c3ccd5", 0.4), 0.715, 0.12, z));
     g.add(box(0.025, 0.34, 0.16, pane, 0.72, 0.14, z));
   }
+  // Plan item 771: the bay's gate: a guard booth with a lit window, and a barrier arm striped red and white across
+  // the bay's mouth on a yellow post; bollards along the bay's sides and a totem bearing the logotype.
+  const booth = matte("#dfe4e9", 0.4);
+  g.add(box(0.2, 0.3, 0.22, booth, 1.62, 0, -0.84));
+  g.add(box(0.012, 0.13, 0.18, glass("#2b4a5e"), 1.725, 0.13, -0.84));
+  g.add(box(0.24, 0.03, 0.26, duskLamps.neon, 1.62, 0.3, -0.84));
+  g.add(box(0.06, 0.24, 0.06, matte("#f2c230", 0.5), 1.7, 0, -0.64));
+  const arm = new THREE.Group();
+  for (let k = 0; k < 8; k++) arm.add(bx(0.03, 0.03, 0.14, k % 2 ? matte("#f6f6f4", 0.4) : matte("#d23a2e", 0.45), 0, 0, 0.07 + k * 0.14));
+  arm.position.set(1.7, 0.2, -0.64);
+  g.add(arm);
+  g.userData.barrier = arm;
+  const bollard = matte("#f2c230", 0.5);
+  for (const z of [-0.72, 0.72]) for (const x of [0.95, 1.25, 1.55]) g.add(cyl(0.022, 0.022, 0.09, bollard, x, 0, z, 8));
+  g.add(box(0.06, 0.62, 0.22, gloss("#2e3a44", 0.5), 1.68, 0, 0.92));
+  const totem = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.062), sideMat);
+  totem.rotation.y = Math.PI / 2;
+  totem.position.set(1.712, 0.52, 0.92);
+  g.add(totem);
+  g.add(box(0.062, 0.04, 0.222, duskLamps.neon, 1.68, 0.62, 0.92));
   g.userData.depot = true;
   // Where the round's count docks: the fascia's top edge, in the depot's own frame.
   g.userData.fascia = new THREE.Vector3(0.77, 0.94, 0);
