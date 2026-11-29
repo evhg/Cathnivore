@@ -7,10 +7,10 @@ import { SET_CLASSES } from "../games/cathode/src/render/frontsets";
 describe("class pick set dressing", () => {
   const all = SET_CLASSES.map((c) => ({ cls: c, b: buildSetProps(c) }));
 
-  it("gives every class 4 props of its own, the stoop's first", () => {
+  it("gives every class 6 props of its own, the stoop's first", () => {
     const seen = new Set<string>();
     for (const { cls, b } of all) {
-      expect(b.names.length, cls).toBeGreaterThanOrEqual(4);
+      expect(b.names.length, cls).toBeGreaterThanOrEqual(6);
       expect(b.names[0]).toBe(STOOP_PROP[cls]);
       for (const n of b.names) {
         expect(seen.has(n), `${cls} ${n}`).toBe(false);

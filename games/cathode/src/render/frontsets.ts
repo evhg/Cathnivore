@@ -586,9 +586,11 @@ function paintFlat(cls: string, phone: boolean): THREE.CanvasTexture {
     PAINT[cls]?.(g, X, Y, s);
     sinkMids(g, W, H);
     // The edges fall away into the night, so the flat never shows a border.
-    const v = g.createRadialGradient(W / 2, H * 0.62, H * 0.3, W / 2, H * 0.62, W * 0.62);
+    // Plan item 767: softer and further out (it was 0.85 from a third of the height): the whole frame round her read
+    // as a black void at D, the set's left half (behind the list) lost entirely.
+    const v = g.createRadialGradient(W / 2, H * 0.6, H * 0.55, W / 2, H * 0.6, W * 0.66);
     v.addColorStop(0, "rgba(0,0,0,0)");
-    v.addColorStop(1, "rgba(0,0,0,0.85)");
+    v.addColorStop(1, "rgba(0,0,0,0.6)");
     g.fillStyle = v;
     g.fillRect(0, 0, W, H);
   }
@@ -683,7 +685,8 @@ export function buildFrontSets(feet: THREE.Vector3, yaw: number, groundY: number
         const a = st.k * st.k * (3 - 2 * st.k) * pick;
         st.group.visible = a > 0.001;
         st.flat.opacity = a;
-        st.pool.opacity = 0.32 * a;
+        // Plan item 767: the key's pool on the floor brighter (was 0.32), so she stands in a lit room.
+        st.pool.opacity = 0.5 * a;
         st.halo.opacity = (HALO_CLASS[c] ?? HALO_A) * a;
       }
       if (cls) first = false;

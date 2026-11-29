@@ -22,7 +22,9 @@ export interface FrontStoop {
 }
 
 /** Plan item 498: how strongly the set's dressing glows in the class's key (emissive gain on its own colour). */
-const PROP_SELF = 0.35;
+// Plan item 767: 0.35 left the dressing black at D (the parapet, the crates, the vent unreadable): its baked key
+// (frontsetprops.ts) now shapes it, so it can carry more.
+const PROP_SELF = 0.75;
 
 /** A tungsten bulb's warm white (linear). */
 const BULB = new THREE.Color(1.0, 0.62, 0.3);

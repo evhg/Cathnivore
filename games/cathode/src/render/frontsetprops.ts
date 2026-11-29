@@ -1,6 +1,7 @@
 // Plan item 498: each class's set dressed with its own props in 3D, round her on the pick's stage, so the set reads
 // as a place (the critique saw a grey box with a tripod, a bottle and a crate). The stoop's one prop per class (item
-// 338) stays; these add three more each:
+// 338) stays; these add three more each (plan item 767: and two more,
+// so six each):
 //   Ghost: a wet parapet ledge, a rooftop gooseneck vent and a rifle case leaning on the ledge.
 //   Butcher: an overhead rail of hooks with sides on them, a steel locker and a chopping block with its cleaver.
 //   Gunslinger: a card table (cards, chips) under a hanging green-shaded lamp, and a bentwood chair.
@@ -58,10 +59,14 @@ class Kit {
     if (glow) this.c.multiplyScalar(glow);
     const n = geo.getAttribute("position").count;
     const col = new Float32Array(n * 3);
+    // Plan item 767: the lit parts bake a key from above and in front into their colour (tops full, fronts 0.8,
+    // sides and undersides down to 0.45), so a box reads as a solid with a lit top edge, not a flat grey cut-out.
+    const nor = glow ? null : geo.getAttribute("normal");
     for (let i = 0; i < n; i++) {
-      col[i * 3] = this.c.r;
-      col[i * 3 + 1] = this.c.g;
-      col[i * 3 + 2] = this.c.b;
+      const f = nor ? Math.min(1, 0.45 + 0.55 * Math.max(0, nor.getY(i)) + 0.35 * Math.max(0, nor.getZ(i))) : 1;
+      col[i * 3] = this.c.r * f;
+      col[i * 3 + 1] = this.c.g * f;
+      col[i * 3 + 2] = this.c.b * f;
     }
     geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
     (glow ? this.glow : this.body).push(geo);
@@ -134,7 +139,31 @@ function ghost(k: Kit): string[] {
   k.box(0.26, 1.15, 0.09, 0x3a3e42, [-0.75, 0.56, -1.25], [0, 0.2, 0.22]);
   k.box(0.05, 0.03, 0.1, STEEL, [-0.78, 0.72, -1.2], [0, 0.2, 0.22]);
   k.box(0.05, 0.03, 0.1, STEEL, [-0.68, 0.32, -1.2], [0, 0.2, 0.22]);
-  return ["parapet-ledge", "gooseneck-vent", "rifle-case"];
+  // Plan item 767: it read as a grey slab at D: a darker moulded rim round its face, a carry handle, a stencilled
+  // band and a strip of the city's cyan along its lit edge.
+  k.box(0.28, 1.17, 0.05, 0x1c1f22, [-0.75, 0.56, -1.28], [0, 0.2, 0.22]);
+  k.box(0.2, 0.06, 0.012, 0xd8c890, [-0.735, 0.88, -1.205], [0, 0.2, 0.22]);
+  k.box(0.2, 0.02, 0.012, 0x2a2d30, [-0.72, 0.52, -1.205], [0, 0.2, 0.22]);
+  k.add(new THREE.TorusGeometry(0.05, 0.012, 6, 10, Math.PI), 0x1c1f22, [-0.62, 0.9, -1.22], [0, 0.2, -1.35]);
+  k.box(0.006, 1.1, 0.006, 0x5fd6ee, [-0.635, 0.57, -1.2], [0, 0.2, 0.22], 1.4);
+  // Plan item 767: two more, so the roof reads as a place: a tarped stack of crates at her left and a TV aerial on its
+  // mast at her right with a lamp on its crown.
+  k.begin("tarp-crates");
+  k.box(0.6, 0.45, 0.5, 0x4a3a28, [-1.75, 0.225, -1.95], [0, 0.15, 0]);
+  k.box(0.5, 0.4, 0.45, 0x5a4630, [-1.7, 0.65, -1.95], [0, -0.1, 0]);
+  k.box(0.66, 0.05, 0.56, 0x1f4a52, [-1.72, 0.88, -1.95], [0.04, 0, 0.06]);
+  k.box(0.04, 0.6, 0.5, 0x1f4a52, [-2.05, 0.6, -1.95], [0, 0, 0.12]);
+  k.box(0.5, 0.012, 0.012, 0xc8b070, [-1.72, 0.7, -1.69]);
+  k.begin("aerial-mast");
+  k.cyl(0.025, 0.03, 2.6, STEEL, [1.6, 1.3, -2.25], [0, 0, 0], 8);
+  for (const [y, w] of [
+    [2.35, 0.9],
+    [2.15, 0.7],
+    [1.95, 0.5],
+  ] as const)
+    k.box(w, 0.018, 0.018, STEEL, [1.6, y, -2.25], [0, 0.5, 0]);
+  k.add(new THREE.SphereGeometry(0.03, 8, 6), 0xff3040, [1.6, 2.62, -2.25], [0, 0, 0], 6);
+  return ["parapet-ledge", "gooseneck-vent", "rifle-case", "tarp-crates", "aerial-mast"];
 }
 
 function butcher(k: Kit): string[] {
@@ -169,7 +198,23 @@ function butcher(k: Kit): string[] {
   k.cyl(0.235, 0.235, 0.02, 0xb07a50, [cx, 0.73, cz], [0, 0, 0], 16);
   k.box(0.26, 0.15, 0.012, 0xd0d6dc, [cx + 0.05, 0.81, cz], [0, 0.4, -0.15]);
   k.box(0.14, 0.03, 0.03, 0x2a1810, [cx + 0.22, 0.89, cz + 0.08], [0, 0.4, -0.15]);
-  return ["hook-rail", "steel-locker", "chopping-block"];
+  // Plan item 767: a hanging scale by the rail at her left, its dial lit, and steel ice tubs at her right.
+  k.begin("hanging-scale");
+  k.cyl(0.006, 0.006, 0.4, STEEL, [-2.1, 2.3, -1.6], [0, 0, 0], 4);
+  k.cyl(0.16, 0.16, 0.06, 0xd8dde0, [-2.1, 1.98, -1.6], [Math.PI / 2, 0, 0], 20);
+  k.cyl(0.13, 0.13, 0.005, 0xfff2e0, [-2.1, 1.98, -1.565], [Math.PI / 2, 0, 0], 20, 1.6);
+  k.add(new THREE.TorusGeometry(0.05, 0.01, 6, 10), STEEL, [-2.1, 1.75, -1.6]);
+  k.cyl(0.006, 0.006, 0.25, STEEL, [-2.1, 1.6, -1.6], [0, 0, 0], 4);
+  k.cyl(0.22, 0.18, 0.04, STEEL, [-2.1, 1.47, -1.6], [0, 0, 0], 16);
+  k.begin("ice-tubs");
+  for (const [x, z] of [
+    [1.45, -1.7],
+    [1.95, -1.85],
+  ] as const) {
+    k.box(0.5, 0.42, 0.4, 0x9aa2a8, [x, 0.21, z]);
+    k.box(0.44, 0.03, 0.34, 0xdff4ff, [x, 0.41, z], [0, 0, 0], 1.4);
+  }
+  return ["hook-rail", "steel-locker", "chopping-block", "hanging-scale", "ice-tubs"];
 }
 
 function gunslinger(k: Kit): string[] {
@@ -213,7 +258,31 @@ function gunslinger(k: Kit): string[] {
   k.add(new THREE.ConeGeometry(0.24, 0.15, 18, 1, true), 0x2a9a50, [cx, 1.85, cz]);
   k.add(new THREE.SphereGeometry(0.05, 10, 8), 0xffd890, [cx, 1.78, cz], [0, 0, 0], 8);
   k.cyl(0.2, 0.2, 0.003, 0xffc860, [cx, 0.483, cz], [0, 0, 0], 20, 0.45);
-  return ["card-table", "bentwood-chair", "hanging-lamp"];
+  // Plan item 767: a back-bar shelf of bottles at her right, lit gold from below, and a coat stand at her far left
+  // with a hat and a coat on it.
+  k.begin("bottle-shelf");
+  const sx = 1.65;
+  const sz = -2.2;
+  for (const y of [1.25, 1.65]) {
+    k.box(1.1, 0.03, 0.22, 0x4a2a16, [sx, y, sz]);
+    k.box(1.0, 0.006, 0.02, 0xffc060, [sx, y + 0.02, sz + 0.1], [0, 0, 0], 2.4);
+    for (let i = 0; i < 7; i++) {
+      const hex = [0x6a3a10, 0x1f5a34, 0x8a6a20, 0x3a1a10][i % 4] ?? 0x6a3a10;
+      const bh = 0.2 + ((i * 5) % 3) * 0.04;
+      k.cyl(0.03, 0.035, bh, hex, [sx - 0.45 + i * 0.15, y + 0.015 + bh / 2, sz], [0, 0, 0], 8);
+      k.cyl(0.01, 0.015, 0.06, hex, [sx - 0.45 + i * 0.15, y + bh + 0.045, sz], [0, 0, 0], 6);
+    }
+  }
+  k.begin("coat-stand");
+  const hx = -2.1;
+  const hz = -1.7;
+  k.cyl(0.02, 0.025, 1.8, 0x3a2010, [hx, 0.9, hz], [0, 0, 0], 8);
+  for (const a of [0, 2.1, 4.2]) k.cyl(0.015, 0.015, 0.35, 0x3a2010, [hx + Math.cos(a) * 0.12, 0.08, hz + Math.sin(a) * 0.12], [Math.sin(a) * 1.2, 0, -Math.cos(a) * 1.2], 6);
+  const coat = new THREE.CylinderGeometry(0.12, 0.26, 1.0, 12, 1, true);
+  k.add(coat, 0x2a1c14, [hx + 0.05, 1.2, hz + 0.05]);
+  k.cyl(0.13, 0.2, 0.02, 0x4a3420, [hx, 1.84, hz], [0, 0, 0.2], 14);
+  k.cyl(0.08, 0.09, 0.1, 0x4a3420, [hx, 1.9, hz], [0, 0, 0.2], 12);
+  return ["card-table", "bentwood-chair", "hanging-lamp", "bottle-shelf", "coat-stand"];
 }
 
 function wirewitch(k: Kit): string[] {
@@ -279,7 +348,23 @@ function wirewitch(k: Kit): string[] {
       if (lit > 2) continue;
       k.box(0.03, 0.02, 0.01, lit === 0 ? 0x5ff6e8 : lit === 1 ? 0x40ff70 : 0xff9a30, [-1.45 + c * 0.1, 0.4 + r * 0.17, -1.545], [0, 0, 0], 4);
     }
-  return ["cable-runs", "crt-terminal", "server-rack"];
+  // Plan item 767: a stack of monitors at her far left, their screens glowing, and a satellite dish bracketed high
+  // on the wall at her right.
+  k.begin("monitor-stack");
+  for (const [x, y, ry, hex] of [
+    [-2.05, 0.25, 0.2, 0x40ffd0],
+    [-1.75, 0.25, -0.1, 0xe05cff],
+    [-1.9, 0.68, 0.05, 0x5ff6e8],
+  ] as const) {
+    k.box(0.36, 0.36, 0.32, 0x2a2c30, [x, y, -2.0], [0, ry, 0]);
+    k.box(0.28, 0.22, 0.01, hex, [x + Math.sin(ry) * 0.165, y + 0.01, -2.0 + Math.cos(ry) * 0.165], [0, ry, 0], 1.8);
+  }
+  k.begin("satellite-dish");
+  const dish = new THREE.SphereGeometry(0.4, 16, 8, 0, Math.PI * 2, 0, 0.7);
+  k.add(dish, 0xb8bcc0, [1.75, 2.25, -2.1], [Math.PI / 2 + 0.5, 0, 0.4]);
+  k.cyl(0.012, 0.012, 0.4, STEEL, [1.75, 2.25, -1.9], [Math.PI / 2 + 0.5, 0, 0.4], 6);
+  k.box(0.06, 0.4, 0.06, DARK, [1.75, 1.95, -2.25]);
+  return ["cable-runs", "crt-terminal", "server-rack", "monitor-stack", "satellite-dish"];
 }
 
 function fixer(k: Kit): string[] {
@@ -318,7 +403,31 @@ function fixer(k: Kit): string[] {
     k.box(0.16, 0.04, 0.05, 0x2a2a2a, [x, 0.47, z], [0, ry, 0]);
     k.cyl(0.03, 0.03, 0.06, 0xc8b040, [x + 0.08, 0.48, z], [0, ry, 0], 8);
   }
-  return ["workbench", "charges", "jerrycans"];
+  // Plan item 767: gas cylinders chained at her far left and an oil drum at her right with a work lamp on it.
+  k.begin("gas-cylinders");
+  for (const [x, hex] of [
+    [-2.15, 0x2a6a3a],
+    [-1.85, 0x8a8f94],
+  ] as const) {
+    k.cyl(0.11, 0.11, 1.1, hex, [x, 0.55, -2.05], [0, 0, 0], 14);
+    k.add(new THREE.SphereGeometry(0.11, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), hex, [x, 1.1, -2.05]);
+    k.cyl(0.03, 0.03, 0.12, 0xc8a040, [x, 1.25, -2.05], [0, 0, 0], 8);
+  }
+  k.tube(
+    [
+      [-2.3, 0.8, -1.95],
+      [-2.0, 0.76, -1.92],
+      [-1.7, 0.8, -1.95],
+    ],
+    0.012,
+    STEEL,
+  );
+  k.begin("oil-drum");
+  k.cyl(0.29, 0.29, 0.88, 0x2a4a7a, [1.6, 0.44, -1.7], [0, 0, 0], 18);
+  for (const y of [0.2, 0.68]) k.cyl(0.3, 0.3, 0.03, 0x1a2a40, [1.6, y, -1.7], [0, 0, 0], 18);
+  k.cyl(0.08, 0.1, 0.12, 0x2a2a2a, [1.6, 0.94, -1.7], [0, 0, 0], 10);
+  k.add(new THREE.SphereGeometry(0.05, 10, 8), 0xfff0c0, [1.6, 1.02, -1.66], [0, 0, 0], 6);
+  return ["workbench", "charges", "jerrycans", "gas-cylinders", "oil-drum"];
 }
 
 const BUILD: Record<string, (k: Kit) => string[]> = { ghost, butcher, gunslinger, wirewitch, fixer };

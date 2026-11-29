@@ -1,6 +1,7 @@
 import { expect, test } from './own-gpu'
 
-// Plan item 498: each class's set on the pick is dressed with props of its own (the stoop's one and three more);
+// Plan item 498: each class's set on the pick is dressed with props of its own (the stoop's one and three more; plan
+// item 767: five more, and the title's street (lamp cone, passer-by) hidden in front of the set);
 // each class's set has its own, no prop is shared, and at D at least two of the dressing props stand in view (half of
 // their box or more clear of the list and the sheet, or a third for the set-wide ones).
 type Box = { name: string; left: number; top: number; right: number; bottom: number }
@@ -26,7 +27,7 @@ test('each class pick set shows props of its own, in view', async ({ page, hasTo
     await page.waitForFunction(() => (window as unknown as F).cathodeFront?.ready === true, null, { timeout: 150_000 })
     await expect(canvas).toHaveAttribute('data-class', cls)
     const names = ((await canvas.getAttribute('data-set-props')) ?? '').split(' ').filter(Boolean)
-    expect(names.length, cls).toBeGreaterThanOrEqual(4)
+    expect(names.length, cls).toBeGreaterThanOrEqual(6)
     for (const n of names) {
       expect(seen.get(n), `${n} on ${cls}`).toBeUndefined()
       seen.set(n, cls)
@@ -50,6 +51,11 @@ test('each class pick set shows props of its own, in view', async ({ page, hasTo
         return { name: b.name, share: vis / n, ok: vis / n >= (wide ? 0.25 : 0.4) }
       })
     })
+    const street = await page.evaluate(() => {
+      const sc = (window as unknown as { cathodeFront: { scene: () => { world: { scene: { getObjectByName(n: string): { visible: boolean } | undefined } } } } }).cathodeFront.scene()
+      return ['front-diorama', 'front-street'].map((n) => sc.world.scene.getObjectByName(n)?.visible ?? false)
+    })
+    expect(street, `${cls}: the title's street hidden on the pick`).toEqual([false, false])
     expect(inView.filter((p) => p.ok).length, `${cls} ${JSON.stringify(inView)}`).toBeGreaterThanOrEqual(2)
     const slung = await page.evaluate(() => (window as unknown as F).cathodeFront!.scene()!.slungBox())
     if (slung) {

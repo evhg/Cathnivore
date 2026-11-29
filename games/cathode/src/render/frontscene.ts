@@ -1046,6 +1046,11 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
     cath.update(dt, time, world.wind);
     // The rain round the sign dims as the wardrobe's class key takes over.
     neon.update(time, o.still, cam, 1 - 0.7 * wd.w);
+    // Plan item 767: the title's street (the sodium lamp's cone, the passer-by's umbrella) stands between the lens and
+    // the pick's set, so on the pick it read as a dark wedge and a black disc over the room behind her: hidden there.
+    const onPick = wd.w > 0.5;
+    diorama.group.visible = !onPick;
+    street.group.visible = !onPick;
     diorama.update(time, o.still, cam.position);
     street.update(time, o.still);
     stoop.update(wd.w, wd.cls);
