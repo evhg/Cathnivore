@@ -666,17 +666,18 @@ button {
   opacity: 0;
 }
 /* ...and the cut edge ragged with the spoil thrown past it, in the lip's soil. */
+/* (plan item 772: stones set along the cut, the pebble's grey over the ground's soil) */
 .lip-crumb {
-  stroke: var(--lip-fallow);
-  stroke-width: 2.2;
+  stroke: color-mix(in srgb, var(--pebble) 70%, var(--lip-fallow));
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-dasharray: 0.6 2.4 1.8 3.6 0.9 5.2 2.4 2.8;
   opacity: 0.85;
   transition: stroke 380ms ease var(--delay, 0ms);
 }
-.ground-meadow .lip-crumb { stroke: var(--lip-meadow); }
-.ground-field .lip-crumb { stroke: var(--lip-field); }
-.cell.wet .lip-crumb { stroke: var(--lip-wet); }
+.ground-meadow .lip-crumb { stroke: color-mix(in srgb, var(--pebble) 70%, var(--lip-meadow)); }
+.ground-field .lip-crumb { stroke: color-mix(in srgb, var(--pebble) 70%, var(--lip-field)); }
+.cell.wet .lip-crumb { stroke: color-mix(in srgb, var(--pebble) 55%, var(--lip-wet)); }
 /* Plan item 97: the shaded wall's top in the cut edge's shadow; the sunlit side has none. */
 .bank-cast {
   stroke: var(--groove-bed);
@@ -694,6 +695,20 @@ button {
 .wet .groove-bed {
   stroke: var(--groove-bed-wet);
 }
+/* Plan item 772: the dry floor's crack, a dark hairline in the baked earth (darker than the floor, so the trench
+   keeps its 3:1 off the tile: runnel-route) */
+.bed-crack {
+  fill: none;
+  stroke: color-mix(in srgb, var(--groove-floor, var(--groove-bed)) 45%, var(--bank-shade));
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  stroke-dasharray: 5 1.4 2.6 1.8;
+  opacity: 0.75;
+  transition: opacity 380ms ease var(--delay, 0ms);
+}
+.wet .bed-crack {
+  opacity: 0;
+}
 .pebble {
   fill: color-mix(in srgb, var(--pebble) 70%, var(--groove-bed));
 }
@@ -703,10 +718,12 @@ button {
 .hub-basin {
   fill: var(--bank-shade);
   /* Plan item 323: a rim of wooden planks, the dashes' gaps its dark seams (was a grey stone washer) */
-  stroke: var(--stake);
+  /* Plan item 772: set stones, not planks (the plank rim and wheel read with the channels as a timber frame) */
+  stroke: color-mix(in srgb, var(--pebble) 75%, var(--bank-shade));
   /* Plan item 466: a quieter hub (3 -> 1.8), so the channels lead the eye, not the sluice's ring */
-  stroke-width: 1.8;
-  stroke-dasharray: 4.4 0.9;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 2.2 1.1;
 }
 /* Plan item 675: ...and its little mill wheel, wood on the dark basin: stopped while dry, turning once watered (still
    under reduced motion) */

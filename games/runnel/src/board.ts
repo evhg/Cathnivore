@@ -394,6 +394,17 @@ export class Board {
         crumb.style.setProperty('stroke-dashoffset', `${((seed >>> (d * 3 + (side > 0 ? 1 : 0))) % 7) * 0.9}`)
       }
       el('line', { x1: st.x, y1: st.y, x2: end.x, y2: end.y, class: 'groove-bed' }, grooves)
+      // Plan item 772: the dry floor cracked: a seeded hairline wandering down the bed (gone once the water runs).
+      {
+        const pts: string[] = []
+        const n = 6
+        for (let k = 0; k <= n; k++) {
+          const t = k / n
+          const j = k === 0 || k === n ? 0 : (((seed >>> ((d * 5 + k) % 29)) & 7) / 7 - 0.5) * 2.2 * CW
+          pts.push(`${(st.x + (end.x - st.x) * t + nx * j).toFixed(2)},${(st.y + (end.y - st.y) * t + ny * j).toFixed(2)}`)
+        }
+        el('polyline', { points: pts.join(' '), class: 'bed-crack' }, grooves)
+      }
       // Plan item 97: a few small stones lie in the damp bed (on the banks they read as bolts on a plank).
       const h = (seed >>> (d * 4)) & 0xff
       if (h % 3 !== 0) {
