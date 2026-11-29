@@ -112,3 +112,11 @@ test('the sessions figure matches the track', async ({ page }) => {
   await expect(stat.locator('[data-count]')).toHaveAttribute('data-count', String(sessions))
   await expect(stat.locator('[data-count]')).toHaveText(String(sessions), { timeout: 5000 })
 })
+
+test('a day only one lane built draws one row, not an empty second one (item 766)', async ({ page }) => {
+  await open(page, { ...FIXTURE, sessions: FIXTURE.sessions.filter((s) => s.lane === 'A') })
+  const track = page.locator('[data-studio-track]')
+  await expect(track.locator('.studio-row')).toHaveCount(1)
+  await expect(track.locator('.studio-row[data-lane="A"] .notch')).toHaveCount(2)
+  await expect(page.locator('.studio-key-lanes')).toHaveText('Lane A')
+})

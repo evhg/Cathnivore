@@ -105,14 +105,17 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
     key.dataset.game = g
     legend.append(key)
   }
-  legend.append(el('span', 'studio-key-lanes', 'Rows: lane A, lane B'))
+  // Item 766: a day one lane sat out drew an empty second row that read as broken (plan1129a portfolio-D): only the
+  // lanes that built get a row, and the key names them.
+  const lanes = (['A', 'B'] as const).filter((l) => sessions.some((s) => s.lane === l))
+  legend.append(el('span', 'studio-key-lanes', lanes.length > 1 ? 'Rows: lane A, lane B' : `Lane ${lanes[0]}`))
   head.append(title, legend)
 
   const track = el('div', 'studio-track')
   track.setAttribute('data-studio-track', '')
   track.setAttribute('role', 'group')
   track.setAttribute('aria-label', 'Build sessions in the last 24 hours, oldest first')
-  for (const lane of ['A', 'B'] as const) {
+  for (const lane of lanes) {
     const row = el('div', 'studio-row')
     row.dataset.lane = lane
     track.append(row)

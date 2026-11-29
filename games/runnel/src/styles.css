@@ -349,7 +349,12 @@ button {
   width: min(320px, 70%);
   margin: 0 auto;
   border-radius: 99px;
-  background: var(--paper-2);
+  /* Item 766: empty, the pale pill read as a stray white bar on the valley (plan1129a runnel-D); it is a dug channel
+     the water fills as the board solves: the trough's own bed, sunk under a lip. */
+  background: var(--groove-bed, var(--paper-2));
+  box-shadow:
+    inset 0 2px 2px color-mix(in srgb, var(--ink) 30%, transparent),
+    0 1px 0 color-mix(in srgb, var(--paper) 55%, transparent);
   overflow: hidden;
 }
 
