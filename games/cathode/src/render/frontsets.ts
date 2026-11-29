@@ -619,6 +619,175 @@ const fixer: Paint = (g, X, Y, s) => {
   bulb(g, X, Y, s, -1.82, 2.75, "rgba(200,255,150,A)", 0.35, 0.12);
 };
 
+/**
+ * Plan item 767, slice 4: a phone's pick sees the flat only from about x -1.6 to +0.5 (measured: the upright frame's
+ * left third is x -1.6..-0.75, y 1.0..2.8), so the practicals placed for D sat off its frame and its left band read as a
+ * black wall beside her. Each set gets its own lit thing there, drawn after the set and before the mids are sunk.
+ */
+type M = (m: number) => number;
+/** A lit panel: a dark frame, a face graded from `top` to `bottom`, and a halo of `halo` on the wall round it. */
+function lightbox(g: CanvasRenderingContext2D, X: M, Y: M, s: number, x0: number, x1: number, y0: number, y1: number, top: string, bottom: string, halo: string, a = 0.5): void {
+  glow(g, X((x0 + x1) / 2), Y((y0 + y1) / 2), (X(x1) - X(x0)) * 1.1, halo, a);
+  g.fillStyle = "#040406";
+  g.fillRect(X(x0) - 4 * s, Y(y1) - 4 * s, X(x1) - X(x0) + 8 * s, Y(y0) - Y(y1) + 8 * s);
+  g.fillStyle = vgrad(g, Y(y1), Y(y0), [
+    [0, top],
+    [1, bottom],
+  ]);
+  g.fillRect(X(x0), Y(y1), X(x1) - X(x0), Y(y0) - Y(y1));
+}
+/** Where each class's band piece sits from where it was drawn (m), measured on the phone's pick (P, ?shot). */
+const BAND_AT: Partial<Record<string, [number, number]>> = { butcher: [0.3, -0.45], gunslinger: [0.25, -0.27], wirewitch: [0.3, -0.35] };
+const BAND: Record<string, Paint> = {
+  // A lit sign on the bulkhead's wall (an ad for the city's own cloud: a pale disc and two lines), and a roof unit's
+  // grille on the parapet catching the cyan.
+  ghost(g, X, Y, s) {
+    // Shot plain pale it read as a flat slab: the ad is a night skyline under a big cyan disc, the brand in a lit bar.
+    lightbox(g, X, Y, s, -1.36, -0.86, 1.55, 2.08, "#0c3a4c", "#2a8aa4", "rgba(120,230,255,A)", 0.4);
+    g.save();
+    g.beginPath();
+    g.rect(X(-1.36), Y(2.08), X(-0.86) - X(-1.36), Y(1.55) - Y(2.08));
+    g.clip();
+    glow(g, X(-1.05), Y(1.9), 46 * s, "rgba(200,250,255,A)", 0.95);
+    g.fillStyle = "#e8fcff";
+    g.beginPath();
+    g.arc(X(-1.05), Y(1.9), 13 * s, 0, Math.PI * 2);
+    g.fill();
+    const rr = rng(5);
+    g.fillStyle = "#04141c";
+    for (let x = -1.36; x < -0.86; ) {
+      const w = 0.04 + rr() * 0.05;
+      g.fillRect(X(x), Y(1.62 + rr() * 0.2), X(x + w) - X(x) + 1, Y(1.55) - Y(1.82));
+      x += w;
+    }
+    g.fillStyle = "#ff4fa0";
+    g.fillRect(X(-1.36), Y(1.64), X(-0.86) - X(-1.36), Y(1.55) - Y(1.64));
+    g.fillStyle = "#ffe0ee";
+    for (let k = 0; k < 5; k++) g.fillRect(X(-1.32 + k * 0.07), Y(1.615), X(-1.28 + k * 0.07) - X(-1.32 + k * 0.07), Math.max(1, 2 * s));
+    g.restore();
+    g.strokeStyle = "#7fe8ff";
+    g.lineWidth = Math.max(1, 2 * s);
+    g.strokeRect(X(-1.36), Y(2.08), X(-0.86) - X(-1.36), Y(1.55) - Y(2.08));
+    g.fillStyle = "#0a1c22";
+    g.fillRect(X(-1.38), Y(1.38), X(-0.84) - X(-1.38), Y(0.95) - Y(1.38));
+    g.fillStyle = "rgba(110,225,250,0.55)";
+    for (let y = 1.0; y < 1.32; y += 0.05) g.fillRect(X(-1.33), Y(y), X(-0.89) - X(-1.33), Math.max(1, 2 * s));
+    g.fillStyle = "#3fc4dc";
+    g.fillRect(X(-1.38), Y(1.38), X(-0.84) - X(-1.38), 2 * s);
+  },
+  // A strip light over a knife rack: the tube pink-white, the blades on their magnet catching it.
+  butcher(g, X, Y, s) {
+    glow(g, X(-1.28), Y(2.5), 120 * s, "rgba(255,200,220,A)", 0.5);
+    g.fillStyle = "#1a0d10";
+    g.fillRect(X(-1.62), Y(2.6), X(-0.98) - X(-1.62), Y(2.5) - Y(2.6));
+    g.fillStyle = "#fff0f4";
+    g.fillRect(X(-1.58), Y(2.57), X(-1.02) - X(-1.58), Y(2.53) - Y(2.57));
+    g.fillStyle = "#0a0406";
+    g.fillRect(X(-1.56), Y(2.0), X(-1.04) - X(-1.56), 6 * s);
+    let i = 0;
+    for (let x = -1.52; x < -1.08; x += 0.09, i++) {
+      const len = 0.22 + (i % 3) * 0.07;
+      g.fillStyle = "#1c1012";
+      g.fillRect(X(x), Y(2.08), X(x + 0.04) - X(x), Y(2.0) - Y(2.08));
+      g.fillStyle = "#c9b8bc";
+      g.beginPath();
+      g.moveTo(X(x), Y(2.0));
+      g.lineTo(X(x + 0.05), Y(2.0));
+      g.lineTo(X(x + 0.03), Y(2.0 - len));
+      g.lineTo(X(x), Y(2.0 - len * 0.9));
+      g.fill();
+      g.fillStyle = "#fff4f6";
+      g.fillRect(X(x + 0.04), Y(2.0), Math.max(1, 1.5 * s), Y(2.0 - len) - Y(2.0));
+    }
+    // The day's orders clipped below it.
+    for (const [x, y] of [[-1.5, 1.42], [-1.32, 1.46], [-1.16, 1.4]] as const) {
+      g.fillStyle = "#e8d8da";
+      g.fillRect(X(x), Y(y + 0.2), X(x + 0.13) - X(x), Y(y) - Y(y + 0.2));
+      g.fillStyle = "rgba(60,10,20,0.6)";
+      for (let k = 0.04; k < 0.17; k += 0.035) g.fillRect(X(x + 0.02), Y(y + 0.2 - k), X(x + 0.1) - X(x + 0.02), Math.max(1, s));
+    }
+  },
+  // A dartboard under the sconce, three darts in it.
+  gunslinger(g, X, Y, s) {
+    const cx = X(-1.3), cy = Y(1.72), R = X(-1.1) - X(-1.3);
+    glow(g, cx, cy, R * 2.2, "rgba(255,210,110,A)", 0.4);
+    g.fillStyle = "#0c0703";
+    g.beginPath();
+    g.arc(cx, cy, R * 1.12, 0, Math.PI * 2);
+    g.fill();
+    for (let k = 0; k < 20; k++) {
+      const a0 = (k / 20) * Math.PI * 2, a1 = ((k + 1) / 20) * Math.PI * 2;
+      for (const [r0, r1, odd, even] of [
+        [0.9, 1.0, "#b02018", "#1f6a2a"],
+        [0.55, 0.9, "#f0e2bc", "#1a1208"],
+        [0.5, 0.55, "#b02018", "#1f6a2a"],
+        [0.08, 0.5, "#f0e2bc", "#1a1208"],
+      ] as const) {
+        g.fillStyle = k % 2 ? odd : even;
+        g.beginPath();
+        g.arc(cx, cy, R * r1, a0, a1);
+        g.arc(cx, cy, R * r0, a1, a0, true);
+        g.fill();
+      }
+    }
+    g.fillStyle = "#b02018";
+    g.beginPath();
+    g.arc(cx, cy, R * 0.08, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#f4e6c0";
+    g.lineWidth = Math.max(1, 2 * s);
+    for (const [dx, dy] of [[0.1, -0.2], [-0.3, 0.15], [0.25, 0.35]] as const) {
+      g.beginPath();
+      g.moveTo(cx + dx * R, cy + dy * R);
+      g.lineTo(cx + dx * R + 10 * s, cy + dy * R - 7 * s);
+      g.stroke();
+    }
+  },
+  // A monitor on a wall arm, its screen scrolling green-violet, and a junction box blinking above it, cable dropping.
+  wirewitch(g, X, Y, s) {
+    g.strokeStyle = "#050208";
+    g.lineWidth = 5 * s;
+    g.beginPath();
+    g.moveTo(X(-1.3), Y(3.0));
+    g.quadraticCurveTo(X(-1.55), Y(2.7), X(-1.42), Y(2.52));
+    g.stroke();
+    g.fillStyle = "#120a1c";
+    g.fillRect(X(-1.6), Y(2.52), X(-1.18) - X(-1.6), Y(2.22) - Y(2.52));
+    for (let k = 0; k < 6; k++) {
+      g.fillStyle = k % 3 ? "#b67cff" : "#5ad8ff";
+      g.fillRect(X(-1.56 + k * 0.06), Y(2.3), Math.max(2, 3 * s), Math.max(2, 3 * s));
+    }
+    g.fillStyle = "#08050c";
+    g.fillRect(X(-1.06), Y(1.75), X(-0.98) - X(-1.06), 5 * s);
+    lightbox(g, X, Y, s, -1.62, -1.06, 1.46, 1.92, "#3a1a7a", "#6a3ad0", "rgba(170,110,255,A)", 0.5);
+    for (let y = 1.86, k = 0; y > 1.5; y -= 0.045, k++) {
+      g.fillStyle = k % 4 === 1 ? "#7fffd0" : "#e0c8ff";
+      g.fillRect(X(-1.58), Y(y), X(-1.58 + 0.12 + ((k * 37) % 29) / 100) - X(-1.58), Math.max(1, 2 * s));
+    }
+    g.fillStyle = "rgba(10,0,30,0.3)";
+    for (let y = Y(1.92); y < Y(1.46); y += 3 * s) g.fillRect(X(-1.62), y, X(-1.06) - X(-1.62), Math.max(1, s));
+  },
+  // A breaker panel by the shutter, its door open on a green pilot light, a clipboard on a nail beside it.
+  fixer(g, X, Y, s) {
+    glow(g, X(-0.95), Y(1.7), 70 * s, "rgba(200,255,150,A)", 0.3);
+    g.fillStyle = "#1c2a14";
+    g.fillRect(X(-1.12), Y(2.0), X(-0.8) - X(-1.12), Y(1.45) - Y(2.0));
+    g.fillStyle = "#0a1006";
+    for (let y = 1.52; y < 1.95; y += 0.07) g.fillRect(X(-1.08), Y(y + 0.04), X(-0.84) - X(-1.08), Y(y) - Y(y + 0.04));
+    g.fillStyle = "#cfe8b8";
+    for (let y = 1.53; y < 1.95; y += 0.07) g.fillRect(X(-1.0), Y(y + 0.03), 3 * s, Y(y + 0.01) - Y(y + 0.03));
+    glow(g, X(-0.88), Y(1.96), 34 * s, "rgba(120,255,90,A)", 1);
+    glow(g, X(-0.88), Y(1.96), 8 * s, "rgba(235,255,220,A)", 1);
+    g.fillStyle = "#e6dcc0";
+    g.fillRect(X(-1.1), Y(1.35), X(-0.9) - X(-1.1), Y(1.05) - Y(1.35));
+    g.fillStyle = "#3a2a14";
+    g.fillRect(X(-1.1), Y(1.35), X(-0.9) - X(-1.1), 5 * s);
+    // Its lines thick enough to survive the pick's depth of field (thin ones blurred it to a pale slab).
+    g.fillStyle = "rgba(30,40,20,0.75)";
+    for (let k = 0.08; k < 0.28; k += 0.05) g.fillRect(X(-1.08), Y(1.35 - k), X(-0.93 - (k * 7) % 0.06) - X(-1.08), Math.max(2, 3 * s));
+  },
+};
+
 const PAINT: Record<string, Paint> = { ghost, butcher, gunslinger, wirewitch, fixer };
 /** Each set's pool on the floor (sRGB), its key colour. */
 // The Butcher's red leans crimson and the Gunslinger's gold toward yellow, so their sets sit 30 degrees or more apart
@@ -659,6 +828,8 @@ function paintFlat(cls: string, phone: boolean): THREE.CanvasTexture {
     const X = (m: number) => ((m + FW / 2) / FW) * W;
     const Y = (m: number) => H - (m / FH) * H;
     PAINT[cls]?.(g, X, Y, s);
+    const [bx, by] = BAND_AT[cls] ?? [0, 0];
+    BAND[cls]?.(g, (m) => X(m + bx), (m) => Y(m + by), s);
     sinkMids(g, W, H);
     // The edges fall away into the night, so the flat never shows a border.
     // Plan item 767: softer and further out (it was 0.85 from a third of the height): the whole frame round her read

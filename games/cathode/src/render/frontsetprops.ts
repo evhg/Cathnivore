@@ -177,10 +177,21 @@ function butcher(k: Kit): string[] {
   for (const x of [-1.3, 0.85]) {
     const side = new THREE.SphereGeometry(0.22, 12, 10);
     side.scale(1, 2.4, 0.45);
-    k.add(side, 0x8a2a24, [x, 1.55, -1.35]);
+    // A deeper red (at D the side, a smooth ellipsoid, read as a pale pink disc under the key), its ribs across it.
+    k.add(side, 0x6a1c18, [x, 1.55, -1.35]);
+    // Plan item 767, slice 4: the fat was a pale oval half the side's width, and at P and D it read as a flat pale
+    // slab: now a narrow cream edge down the side's outer curve, and the ribs in pale bars across the red.
     const fat = new THREE.SphereGeometry(0.2, 10, 8);
-    fat.scale(0.4, 2.2, 0.5);
-    k.add(fat, 0xe6d6c0, [x + 0.12, 1.53, -1.3]);
+    fat.scale(0.2, 2.1, 0.5);
+    k.add(fat, 0xc8ae96, [x + 0.13, 1.55, -1.33]);
+    for (const [dy, w] of [
+      [0.3, 0.2],
+      [0.15, 0.27],
+      [0.0, 0.3],
+      [-0.15, 0.28],
+      [-0.3, 0.22],
+    ] as const)
+      k.box(w, 0.022, 0.03, 0xd2b4a0, [x + 0.01, 1.55 + dy, -1.26], [0, 0, 0.22]);
   }
   k.begin("steel-locker");
   // A tall steel locker right of the door, two doors, vents, a padlock.
