@@ -187,7 +187,9 @@ export default function Setup({ onStart }: Props) {
                 <rect className="chair-seat" x="3" y="30" width="34" height="5" rx="2" />
               </svg>
               <span className="pc-portrait" aria-hidden="true">
-                <Portrait character={id} size={112} />
+                {/* Plan item 763: at D each producer is a half-length portrait card (the story cast's figure, at the
+                    window's scale), glad when picked; the phone keeps the bust. */}
+                {rail ? <Figure character={id} expression={producers.includes(id) ? 'delighted' : 'smirk'} /> : <Portrait character={id} size={112} />}
                 {/* Plan item 507: at D the power plays on the opening board instead, over their home region; a home off this map plays here. */}
                 {rail && preview?.ids.includes(id) && !layoutHas(layout, PRODUCERS[id].home) && <AbilityPreview key={preview.n} producer={id} n={preview.n} />}
               </span>
