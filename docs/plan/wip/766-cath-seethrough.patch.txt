@@ -1,0 +1,128 @@
+diff --git a/games/hedgerow/src/main.ts b/games/hedgerow/src/main.ts
+index 09b266dd..b9da25bc 100644
+--- a/games/hedgerow/src/main.ts
++++ b/games/hedgerow/src/main.ts
+@@ -955,6 +955,7 @@ if (SANDBOX)
+     // Plan item 360: the 3D sun's cast shadows off or on (false in 2D).
+     shadows3d: (on: boolean) => (renderer && is3D(renderer) ? (renderer.setShadows(on), true) : false),
+     cam3d: () => (renderer && is3D(renderer) ? renderer.camState() : null),
++    seeThrough3d: () => (renderer && is3D(renderer) ? renderer.seeThrough3d() : null),
+     biome3d: () => (renderer && is3D(renderer) ? renderer.biome : null),
+     // Plan item 201: the far houses' boxes (canvas px); empty in 2D.
+     farHouses3d: () => (renderer && is3D(renderer) ? renderer.farRects() : []),
+diff --git a/games/hedgerow/src/render3d/folk.ts b/games/hedgerow/src/render3d/folk.ts
+index b26c6a33..091af486 100644
+--- a/games/hedgerow/src/render3d/folk.ts
++++ b/games/hedgerow/src/render3d/folk.ts
+@@ -441,3 +441,58 @@ export class FolkMeshes {
+     }
+   }
+ }
++
++let throughMat: THREE.MeshBasicMaterial | null = null;
++/** Plan item 766 (critique plan1129a, l27 P: Cath hidden behind a Radio Mast): where a tower or anything else stands
++ *  between her and the camera, her figure shows through as a pale silhouette. Her parts write 1 to the stencil; each
++ *  carries a copy drawn only where it is behind something (GreaterDepth) and not over her own front (stencil != 1),
++ *  so her near arm never ghosts over her coat. Needs a stencil buffer on the render target. */
++export function seeThrough(root: THREE.Object3D, own: ReadonlySet<THREE.Material> = new Set()): void {
++  throughMat ??= Object.assign(
++    new THREE.MeshBasicMaterial({
++      color: "#fff1cf",
++      transparent: true,
++      opacity: 0.5,
++      depthWrite: false,
++      depthFunc: THREE.GreaterDepth,
++      stencilWrite: true,
++      stencilRef: 1,
++      stencilFunc: THREE.NotEqualStencilFunc,
++      stencilFail: THREE.KeepStencilOp,
++      stencilZFail: THREE.KeepStencilOp,
++      stencilZPass: THREE.KeepStencilOp,
++    }),
++    { shared: true },
++  );
++  const parts: THREE.Mesh[] = [];
++  root.traverse((o) => {
++    const m = o as THREE.Mesh;
++    if (m.isMesh && !o.userData.ink && !o.userData.through) parts.push(m);
++  });
++  // her own materials write the stencil; a shared one (a palette colour a tower also wears) is copied first, or the
++  // tower would mark the stencil too and hide her silhouette behind it
++  const copies = new Map<THREE.Material, THREE.Material>();
++  const mark = (mat: THREE.Material): THREE.Material => {
++    let next = copies.get(mat);
++    if (!next) {
++      next = own.has(mat) ? mat : mat.clone();
++      next.stencilWrite = true;
++      next.stencilRef = 1;
++      next.stencilFunc = THREE.AlwaysStencilFunc;
++      next.stencilZPass = THREE.ReplaceStencilOp;
++      copies.set(mat, next);
++    }
++    return next;
++  };
++  for (const m of parts) {
++    m.material = Array.isArray(m.material) ? m.material.map(mark) : mark(m.material);
++    const first = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.Material | undefined;
++    if (!first || first.transparent) continue;
++    const t = new THREE.Mesh(m.geometry, throughMat);
++    t.userData.through = true;
++    t.castShadow = false;
++    t.receiveShadow = false;
++    t.renderOrder = 10;
++    m.add(t);
++  }
++}
+diff --git a/games/hedgerow/src/render3d/index.ts b/games/hedgerow/src/render3d/index.ts
+index 6ac50930..d10e5e65 100644
+--- a/games/hedgerow/src/render3d/index.ts
++++ b/games/hedgerow/src/render3d/index.ts
+@@ -60,7 +60,7 @@ import { ABREAST, columnNear, GAP_3D, layOutField, SLOT_LEN, noConvoy, placeOnLa
+ import { enemyIcon } from "../icons";
+ import { gateQueue, type GateQueue } from "../gatequeue";
+ import { FarmFolk, type Folk } from "../farmfolk";
+-import { FolkMeshes, inkFigure } from "./folk";
++import { FolkMeshes, inkFigure, seeThrough } from "./folk";
+ import { clearUnder, shadowUpright } from "./upright";
+ import { Doorstep3D } from "./doorstep";
+ import type { DoorstepView } from "../doorstepart";
+@@ -460,7 +460,7 @@ export class Renderer3D {
+     this.overlayEl = overlay;
+     // Plan item 469: the composer draws into a multisampled target (the renderer's own antialias does nothing once
+     // a composer renders the scene, so every hedge, kerb and roof edge stair-stepped and the phone frame read soft).
+-    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
++    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, stencilBuffer: true }));
+     this.composer.addPass(new RenderPass(this.scene, this.camera));
+     // Plan item 561: a light bloom (0.35 over 0.88, was 0.7 over 0.8): only lamps, logos and magic glow now; the old
+     // strength lifted the whole sunlit field into a milky haze, so plots, hedges and the lane shared one brightness.
+@@ -706,6 +706,9 @@ export class Renderer3D {
+     liftCath(this.cath);
+     // Plan item 255: her figure inked like the 2D field's people, on her eight largest parts.
+     inkFigure(this.cath, 8, 0.02);
++    // Plan item 766: behind a tower she shows through as a pale silhouette (her outfit's materials kept, dressCath tints them)
++    const dress = this.cath.userData.dress as { mats: Record<string, THREE.Material>; lapel?: THREE.Material } | undefined;
++    seeThrough(this.cath, new Set([...Object.values(dress?.mats ?? {}), ...(dress?.lapel ? [dress.lapel] : [])]));
+     this.dynamic.add(this.cath);
+     this.findOffField(game.level.cols, game.level.rows);
+     this.clipFieldShadows();
+@@ -2926,6 +2929,20 @@ export class Renderer3D {
+     this.printMesh.visible = this.prints3.length > 0;
+     this.printMesh.instanceMatrix.needsUpdate = true;
+   }
++  /** Plan item 766, test hook: Cath's see-through copies, how many are opaque-backed, and whether the frame keeps a stencil. */
++  seeThrough3d(): { parts: number; transparentParts: number; stencil: boolean } {
++    let parts = 0;
++    let transparentParts = 0;
++    this.cath?.traverse((o) => {
++      if (!o.userData.through) return;
++      parts++;
++    });
++    this.cath?.traverse((o) => {
++      const m = o as THREE.Mesh;
++      if (m.isMesh && !o.userData.through && !o.userData.ink && (m.material as THREE.Material).transparent) transparentParts++;
++    });
++    return { parts, transparentParts, stencil: this.composer.renderTarget1.stencilBuffer };
++  }
+   private syncHero(game: Game, dt: number, t: number): void {
+     // Plan item 102: a warm key on her face when the camera comes in close to her (a lift of the face's own
+     // material, not another scene light: no extra cost per pixel and no shader change as it fades).
