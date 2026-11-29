@@ -207,3 +207,22 @@ test('the route map is an inked street plan, and her route strokes on', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' })
   expect(await reveal.evaluate((e) => getComputedStyle(e).animationName)).toBe('none')
 })
+
+// Plan item 766 (critique plan1129a): the furled umbrella lies on the desk on any frame (on a short landscape phone it
+// overhung the desk's top edge) and never meets the cup's ring (on a phone its tip ran into it).
+for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
+  test(`the umbrella lies on the desk, clear of the cup ring, at ${vp.width}x${vp.height}`, async ({ page }) => {
+    test.setTimeout(180_000)
+    await open(page, vp)
+    const m = await page.evaluate(() => {
+      const q = (s: string) => document.querySelector(`#loading ${s}`)!.getBoundingClientRect()
+      const b = q('.ld-brolly'), d = q('.ld-desk'), g = q('.ld-ring')
+      return { b: [b.left, b.top, b.right, b.bottom], d: [d.top, d.bottom], meet: !(g.right <= b.left || g.left >= b.right || g.bottom <= b.top || g.top >= b.bottom) }
+    })
+    expect(m.b[1]).toBeGreaterThanOrEqual(m.d[0])
+    expect(m.b[3]).toBeLessThanOrEqual(m.d[1])
+    expect(m.b[0]).toBeGreaterThanOrEqual(0)
+    expect(m.b[2]).toBeLessThanOrEqual(vp.width)
+    expect(m.meet).toBe(false)
+  })
+}
