@@ -242,6 +242,7 @@ export function valleyLayers(seed: string, weather: Sky['weather'], season: Seas
         trees.push(`<g class="vl-tree"><ellipse class="vl-tree-shade" cx="${(x + 9 * s2).toFixed(0)}" cy="${(ty + 13 * s2).toFixed(0)}" rx="${(16 * s2).toFixed(0)}" ry="${(5 * s2).toFixed(0)}"/><ellipse cx="${x.toFixed(0)}" cy="${ty.toFixed(0)}" rx="${(15 * s2).toFixed(0)}" ry="${(14 * s2).toFixed(0)}"/><ellipse class="vl-tree-lit" cx="${(x - 5 * s2).toFixed(0)}" cy="${(ty - 5 * s2).toFixed(0)}" rx="${(7 * s2).toFixed(0)}" ry="${(6 * s2).toFixed(0)}"/></g>`)
       }
   }
+  const keeps = marginKeeps(rnd, slope, season)
   const rain =
     weather === 'drizzle' ? '<rect class="vl-rain" x="0" y="0" width="1000" height="1000" fill="url(#vl-rain)" mask="url(#vl-rain-mask)"/>' : ''
   return (
@@ -256,15 +257,131 @@ export function valleyLayers(seed: string, weather: Sky['weather'], season: Seas
     '<linearGradient id="vl-break" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset=".62" stop-color="#fff" stop-opacity=".25"/><stop offset=".8" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff"/></linearGradient>' +
     '<mask id="vl-rain-mask"><rect x="0" y="0" width="1000" height="1000" fill="url(#vl-break)"/></mask>' +
     '</defs>' +
-    '<rect class="vl-sky" width="1000" height="140" fill="url(#vl-sky)"/>' +
-    '<path class="vl-hill vl-hill-far" d="M0 62C120 40 220 50 330 56S560 34 700 46 900 58 1000 38V130H0Z"/>' +
-    '<path class="vl-hill vl-hill-near" d="M0 90C150 72 260 88 420 81S700 66 820 80 960 86 1000 76V140H0Z"/>' +
-    '<rect class="vl-ground" y="110" width="1000" height="890" fill="url(#vl-ground)"/>' +
+    // Plan item 764: no sky band: the valley is seen from the board's own top-down angle all the way up, the far
+    // edge a wood (crowns from above) where the spring rises, so nothing above the fields breaks the projection.
+    '<rect class="vl-ground" y="0" width="1000" height="1000" fill="url(#vl-ground)"/>' +
     `<g class="vl-fields">${parts.join('')}</g>` +
     `<g class="vl-puddles">${puddles.join('')}</g>` +
     `<path class="vl-hedge" d="${hedges.join('')}"/>` +
     `<g class="vl-trees">${trees.join('')}</g>` +
     '<path class="vl-trail" d="M160 960C330 985 560 975 700 950S860 930 900 930"/>' +
+    `<g class="vl-keeps">${keeps}</g>` +
+    woodsEdge(rnd) +
     rain
   )
+}
+
+type Rnd = (k: number) => number
+const f0 = (v: number) => v.toFixed(0)
+
+/**
+ * Plan item 764: the valley's far edge as a wood seen from above: a dark floor with a ragged lower edge, crowded with
+ * crowns in three greens (each lit on its sunward side), so the top of the frame is land, not a band of sky.
+ */
+export function woodsEdge(rnd: Rnd): string {
+  const edge: string[] = []
+  for (let x = -20; x <= 1020; x += 40) edge.push(`${f0(x)},${f0(96 + rnd(1200 + x) * 26)}`)
+  const crowns: string[] = []
+  let k = 0
+  for (const [y0, step] of [[8, 30], [42, 34], [78, 38]] as const)
+    for (let x = -10 + (k % 2) * 14; x <= 1020; x += step + rnd(1300 + k) * 12, k++) {
+      const y = y0 + rnd(1400 + k) * 22, r = 15 + rnd(1500 + k) * 9 - (y0 > 60 ? 3 : 0)
+      const tone = ['a', 'b', 'c'][Math.floor(rnd(1600 + k) * 3)]
+      crowns.push(
+        `<circle class="vl-crown vl-crown-${tone}" cx="${f0(x)}" cy="${f0(y)}" r="${f0(r)}"/>` +
+          `<circle class="vl-tree-lit" cx="${f0(x - r * 0.3)}" cy="${f0(y - r * 0.32)}" r="${f0(r * 0.45)}"/>`,
+      )
+    }
+  return (
+    `<g class="vl-woods"><polygon class="vl-wood-floor" points="-20,-20 1020,-20 ${[...edge].reverse().join(' ')}"/>` +
+    `${crowns.join('')}</g>`
+  )
+}
+
+/** A small working figure from above-and-front (about 18 units tall), its feet at (x, y): a valley hand at work. */
+function worker(px: number, py: number, tool: 'fork' | 'veil' | 'crook'): string {
+  const x = Math.round(px), y = Math.round(py)
+  const t =
+    tool === 'fork'
+      ? `<path class="vl-tool" d="M${x + 4} ${y - 12}l9 -8m-1 -2l3 3"/>`
+      : tool === 'crook'
+        ? `<path class="vl-tool" d="M${x + 5} ${y}V${y - 19}q0 -4 3 -3"/>`
+        : ''
+  return (
+    `<g class="vl-worker">${t}<path class="vl-worker-coat${tool === 'veil' ? ' vl-worker-veil' : ''}" d="M${x - 4} ${y}l1.5 -10h5l1.5 10z"/>` +
+    `<circle class="vl-worker-head${tool === 'veil' ? ' vl-worker-veil' : ''}" cx="${x}" cy="${y - 13}" r="3.2"/></g>`
+  )
+}
+
+/**
+ * Plan item 764: the margins either side of the board are farmed, not just striped: each side holds a few seeded keeps
+ * (bales with a hand forking them, a pond with reeds, a stone sheepfold with a shepherd, an orchard block, hives with a
+ * veiled keeper) and a footpath down the right side with a stile at each hedge it crosses.
+ */
+export function marginKeeps(rnd: Rnd, slope: (row: number, x: number) => number, season: Season): string {
+  const kinds = ['bales', 'pond', 'fold', 'orchard', 'hives'] as const
+  const order = [...kinds].sort((a, b) => rnd(2000 + kinds.indexOf(a)) - rnd(2000 + kinds.indexOf(b)))
+  // Spots in the margins the board's hex outline leaves open (its corners), left then right, clear of the stream.
+  // (the board's middle rows reach within ~75 units of either side, so the keeps take its four corners)
+  const spots: Array<[number, number]> = [[160, 790], [872, 222], [232, 886], [912, 650]]
+  const out: string[] = []
+  spots.forEach(([sx, sy], i) => {
+    const kind = order[i % order.length]!
+    const x = sx + (rnd(2100 + i) - 0.5) * 30, y = sy + (rnd(2200 + i) - 0.5) * 30
+    if (kind === 'bales') {
+      const n = 3 + Math.floor(rnd(2300 + i) * 3)
+      for (let b = 0; b < n; b++) {
+        const bx = x - 34 + b * 20 + rnd(2310 + b) * 6, by = y - 8 + (b % 2) * 16 + rnd(2320 + b) * 6
+        out.push(`<ellipse class="vl-shade" cx="${f0(bx + 4)}" cy="${f0(by + 6)}" rx="10" ry="5"/><circle class="vl-bale" cx="${f0(bx)}" cy="${f0(by)}" r="8.5"/><path class="vl-bale-wrap" d="M${f0(bx - 4)} ${f0(by)}a4 4 0 1 1 4 4"/>`)
+      }
+      out.push(worker(x + 42, y + 14, 'fork'))
+    } else if (kind === 'pond') {
+      const rim = Array.from({ length: 9 }, (_, k) => {
+        const a = (k / 9) * Math.PI * 2, f = 0.8 + rnd(2400 + i * 9 + k) * 0.35
+        return `${f0(x + Math.cos(a) * 46 * f)},${f0(y + Math.sin(a) * 30 * f)}`
+      })
+      out.push(`<polygon class="vl-pond-bank" points="${rim.join(' ')}"/>`)
+      out.push(`<ellipse class="vl-pond" cx="${f0(x)}" cy="${f0(y)}" rx="36" ry="22"/><path class="vl-pond-glint" d="M${f0(x - 20)} ${f0(y - 10)}q14 -6 28 -2"/>`)
+      out.push(`<path class="vl-reeds" d="${[0, 1, 2, 3, 4].map((k) => `M${f0(x + 24 + k * 4)} ${f0(y + 14 - k)}l${k % 2 ? 2 : -2} -12`).join('')}"/>`)
+      out.push(`<ellipse class="vl-lily" cx="${f0(x - 8)}" cy="${f0(y + 6)}" rx="5" ry="3.5"/><ellipse class="vl-lily" cx="${f0(x + 6)}" cy="${f0(y + 10)}" rx="4" ry="3"/>`)
+    } else if (kind === 'fold') {
+      out.push(`<rect class="vl-fold" x="${f0(x - 40)}" y="${f0(y - 26)}" width="80" height="52" rx="10"/><path class="vl-fold-gate" d="M${f0(x + 30)} ${f0(y + 26)}h-16"/>`)
+      for (let k = 0; k < 4; k++) {
+        const fx = x - 22 + k * 14 + rnd(2500 + k) * 6, fy = y - 10 + rnd(2510 + k) * 20
+        out.push(`<ellipse class="vl-sheep" cx="${f0(fx)}" cy="${f0(fy)}" rx="6" ry="4.5"/><circle class="vl-sheep-head" cx="${f0(fx + 6)}" cy="${f0(fy - 1)}" r="2.2"/>`)
+      }
+      out.push(worker(x + 52, y + 24, 'crook'))
+    } else if (kind === 'orchard') {
+      for (let oy = -1; oy <= 1; oy++)
+        for (let ox = -2; ox <= 2; ox++) {
+          const tx = x + ox * 22 + oy * 8, ty = y + oy * 24
+          out.push(`<g class="vl-tree vl-orchard"><ellipse class="vl-tree-shade" cx="${f0(tx + 4)}" cy="${f0(ty + 7)}" rx="8" ry="3"/><circle cx="${f0(tx)}" cy="${f0(ty)}" r="8"/><circle class="vl-tree-lit" cx="${f0(tx - 2)}" cy="${f0(ty - 2)}" r="3.5"/>${season === 'autumn' || season === 'summer' ? `<circle class="vl-fruit" cx="${f0(tx + 3)}" cy="${f0(ty + 2)}" r="1.6"/>` : ''}</g>`)
+        }
+    } else {
+      out.push(`<rect class="vl-hive-stand" x="${f0(x - 30)}" y="${f0(y + 6)}" width="60" height="5" rx="2"/>`)
+      for (let k = 0; k < 3; k++) out.push(`<rect class="vl-hive" x="${f0(x - 28 + k * 20)}" y="${f0(y - 8)}" width="14" height="16" rx="2"/><path class="vl-hive-roof" d="M${f0(x - 30 + k * 20)} ${f0(y - 8)}l9 -6 9 6z"/>`)
+      out.push(worker(x + 42, y + 12, 'veil'))
+    }
+  })
+  // Alders and reeds along the stream's banks down the left margin (its run there is the same at every size), so the
+  // narrow strip between the frame and the board's middle rows is a riverbank, not a stripe of field.
+  const bank: Array<[number, number]> = [[47, 340], [52, 450], [58, 560], [48, 640], [40, 690], [46, 760], [55, 850]]
+  for (let k = 0; k < bank.length - 1; k++)
+    for (let t = 0; t < 1; t += 0.5) {
+      const [ax, ay] = bank[k]!, [bx, by] = bank[k + 1]!
+      const x = ax + (bx - ax) * t, y = ay + (by - ay) * t, side = (k * 2 + t * 2) % 2 ? 1 : -1
+      const tx = x + side * (24 + rnd(2600 + k * 2 + t * 2) * 10), r = 11 + rnd(2700 + k * 2 + t * 2) * 6
+      out.push(`<g class="vl-tree"><ellipse class="vl-tree-shade" cx="${f0(tx + 6)}" cy="${f0(y + 9)}" rx="${f0(r)}" ry="${f0(r * 0.4)}"/><circle class="vl-crown vl-crown-${side > 0 ? 'b' : 'c'}" cx="${f0(tx)}" cy="${f0(y)}" r="${f0(r)}"/><circle class="vl-tree-lit" cx="${f0(tx - r * 0.3)}" cy="${f0(y - r * 0.3)}" r="${f0(r * 0.42)}"/></g>`)
+      out.push(`<path class="vl-reeds" d="${[0, 1, 2].map((j) => `M${f0(x - side * (12 + j * 3))} ${f0(y + 26)}l${j - 1} -9`).join('')}"/>`)
+    }
+  // The footpath down the right margin, from the wood to Bea's gate, with a stile where it crosses each row's hedge.
+  const pathX = (y: number) => 968 + Math.sin(y / 120) * 10
+  let d = ''
+  for (let y = 110; y <= 860; y += 25) d += `${d ? 'L' : 'M'}${f0(pathX(y))} ${f0(y)}`
+  out.push(`<path class="vl-footpath" d="${d}"/>`)
+  for (let r = 1; r <= 4; r++) {
+    const sy = slope(r, 968), x = pathX(sy)
+    out.push(`<g class="vl-stile"><path d="M${f0(x - 9)} ${f0(sy - 4)}v10M${f0(x + 9)} ${f0(sy - 4)}v10M${f0(x - 11)} ${f0(sy)}h22"/></g>`)
+  }
+  return out.join('')
 }

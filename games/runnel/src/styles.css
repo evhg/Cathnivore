@@ -2828,7 +2828,7 @@ body {
   .sh-shade { fill: var(--plinth); }
   .sh-wall { fill: var(--stone-2); stroke: var(--soil); stroke-width: 2; }
   .sh-stones { fill: none; stroke: var(--stone); stroke-width: 1.5; }
-  .sh-roof { fill: var(--wheat); stroke: var(--soil); stroke-width: 2; stroke-linejoin: round; }
+  .sh-roof { fill: color-mix(in srgb, var(--stone) 72%, var(--soil)); stroke: var(--soil); stroke-width: 2; stroke-linejoin: round; }
   .sh-thatch { fill: none; stroke: var(--soil); stroke-width: 1.5; opacity: 0.55; }
   .sh-door { fill: var(--soil); }
   /* Plan item 229: the spring house's window; lit warm at dusk and on a rain day, someone's in. */
@@ -2838,6 +2838,13 @@ body {
     filter: drop-shadow(0 0 4px color-mix(in srgb, var(--sky-golden) 80%, transparent));
   }
   .sh-water { fill: none; stroke: var(--water); stroke-width: 4; stroke-linecap: round; }
+  .sh-slates { fill: none; stroke: color-mix(in srgb, var(--soil) 55%, var(--stone)); stroke-width: 1.2; opacity: .55; }
+  .sh-ridge { fill: none; stroke: var(--soil); stroke-width: 3; stroke-linecap: round; }
+  .sh-chimney { fill: var(--stone); stroke: var(--soil); stroke-width: 1.5; }
+  .sh-culvert { fill: var(--stone); stroke: var(--soil); stroke-width: 1.5; }
+  .sh-mouth { fill: color-mix(in srgb, var(--soil) 80%, var(--ink)); }
+  .sh-trough { fill: color-mix(in srgb, var(--water) 60%, var(--stone)); stroke: var(--soil); stroke-width: 1.5; }
+  .sh-moss { fill: none; stroke: color-mix(in srgb, var(--vl-hedge, var(--pasture-deep)) 80%, transparent); stroke-width: 3; stroke-linecap: round; }
 
   .farm-sign {
     margin: 0;
@@ -4024,6 +4031,41 @@ body[data-mode='practice'] #week-slot {
   .vl-tree { fill: color-mix(in srgb, color-mix(in srgb, var(--vl-hedge) 70%, var(--vl-meadow)) var(--vk), var(--paper)); }
   .vl-tree-lit { fill: color-mix(in srgb, var(--vl-crop) 70%, var(--vl-hedge)); opacity: 0.7; }
   .vl-tree-shade { fill: color-mix(in srgb, var(--vl-hedge) 40%, transparent); }
+  /* Plan item 764: the far wood from above (its floor in shade, crowns in three greens) and the margins' keeps. */
+  .vl-wood-floor { fill: color-mix(in srgb, color-mix(in srgb, var(--vl-hedge) 80%, var(--ink)) var(--vk), var(--paper)); }
+  .vl-crown-a { fill: color-mix(in srgb, var(--vl-hedge) var(--vk), var(--paper)); }
+  .vl-crown-b { fill: color-mix(in srgb, color-mix(in srgb, var(--vl-hedge) 70%, var(--vl-meadow)) var(--vk), var(--paper)); }
+  .vl-crown-c { fill: color-mix(in srgb, color-mix(in srgb, var(--vl-hedge) 75%, var(--vl-kale)) var(--vk), var(--paper)); }
+  .vl-crown { stroke: color-mix(in srgb, var(--vl-hedge) 60%, var(--ink)); stroke-width: 1; stroke-opacity: .35; }
+  .vl-shade { fill: color-mix(in srgb, var(--vl-hedge) 35%, transparent); }
+  .vl-bale { fill: color-mix(in srgb, var(--vl-wheat) var(--vk), var(--paper)); stroke: color-mix(in srgb, var(--soil) 55%, var(--vl-wheat)); stroke-width: 1.4; }
+  .vl-bale-wrap { fill: none; stroke: color-mix(in srgb, var(--soil) 45%, var(--vl-wheat)); stroke-width: 1.2; }
+  .vl-pond-bank { fill: color-mix(in srgb, color-mix(in srgb, var(--vl-hedge) 55%, var(--vl-meadow)) var(--vk), var(--paper)); }
+  .vl-pond { fill: color-mix(in srgb, color-mix(in srgb, var(--water) 70%, var(--vl-meadow)) var(--vk), var(--paper)); }
+  .vl-pond-glint { fill: none; stroke: color-mix(in srgb, var(--paper) 70%, transparent); stroke-width: 2; stroke-linecap: round; }
+  .vl-reeds { fill: none; stroke: color-mix(in srgb, var(--vl-hedge) 85%, var(--ink)); stroke-width: 1.6; stroke-linecap: round; }
+  .vl-lily { fill: color-mix(in srgb, var(--vl-crop) 80%, var(--vl-hedge)); }
+  .vl-fold { fill: color-mix(in srgb, var(--vl-meadow) var(--vk), var(--paper)); stroke: color-mix(in srgb, var(--stone) var(--vk), var(--soil)); stroke-width: 5; stroke-dasharray: 5 2; }
+  .vl-fold-gate { stroke: color-mix(in srgb, var(--soil) 80%, var(--vl-wheat)); stroke-width: 3; }
+  .vl-sheep { fill: var(--paper); stroke: color-mix(in srgb, var(--soil) 40%, transparent); stroke-width: 1; }
+  .vl-sheep-head { fill: var(--soil); }
+  .vl-fruit { fill: var(--ga-yellow, var(--vl-rapeseed)); }
+  .vl-hive-stand { fill: var(--soil); }
+  .vl-hive { fill: var(--paper); stroke: color-mix(in srgb, var(--soil) 55%, transparent); stroke-width: 1.2; }
+  .vl-hive-roof { fill: color-mix(in srgb, var(--stone) 70%, var(--soil)); }
+  .vl-worker-coat { fill: var(--water); stroke: var(--soil); stroke-width: 1; }
+  .vl-worker-head { fill: var(--ga-skin); stroke: var(--soil); stroke-width: 1; }
+  .vl-worker-veil { fill: var(--paper); }
+  .vl-tool { fill: none; stroke: var(--soil); stroke-width: 1.6; stroke-linecap: round; }
+  .vl-footpath {
+    fill: none;
+    stroke: color-mix(in srgb, var(--vl-fallow) 70%, var(--paper));
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 2 7;
+    vector-effect: non-scaling-stroke;
+  }
+  .vl-stile { fill: none; stroke: var(--soil); stroke-width: 2.4; stroke-linecap: round; }
   .vl-trail {
     fill: none;
     stroke: color-mix(in srgb, var(--vl-wheat) 75%, var(--paper));
@@ -5078,13 +5120,17 @@ body[data-mode='sunday'] .rail > .cal-title:first-of-type {
 @media (min-width: 1100px) {
   [data-tile-e] .bea-garden .bea-runner { --bea-h: 94px; right: 38px; bottom: -8px; }
 }
-.stage[data-tile-e] { --sh: clamp(40px, calc(var(--tile-e) * 1.2), 116px); }
-.stage[data-tile-e] .spring-house { width: var(--sh); left: calc(134px - var(--sh)); top: calc(106.8px - var(--sh) * .8); }
+/* Plan item 764: at D the spring house is a building, 160 px+ wide, its culvert (62.5% across, 72.5% of its width down)
+   on the stream's D start (main.ts STREAM_D: 14% across, 17.2% down the valley); its sign hangs on its front wall. */
+.stage[data-tile-e] { --sh: clamp(160px, calc(var(--tile-e) * 2.8), 196px); }
+.stage[data-tile-e] .spring-house { width: var(--sh); left: calc(14% - var(--sh) * .625); top: calc(17.2% - var(--sh) * .725); }
+.stage[data-tile-e] .spring-sign { left: calc(14% - var(--sh) * .58); top: calc(17.2% + 4px); }
 [data-tile-e] .valley-feature { width: calc(var(--tile-e) * .8); height: calc(var(--tile-e) * .8); }
 [data-tile-e] .valley-feature.valley-prop { width: calc(var(--tile-e) * .24); height: calc(var(--tile-e) * .24); }
 @media (max-width: 600px) and (orientation: portrait) and (min-height: 700px) {
   .stage[data-tile-e] { --sh: clamp(42px, calc(var(--tile-e) * 1.2), 60px); }
   .stage[data-tile-e] .spring-house { left: calc(66px - var(--sh)); top: calc(52px - var(--sh) * .8); }
+  .stage[data-tile-e] .spring-sign { left: 70px; top: 26px; }
 }
 /* Plan item 389: the terrace's turf lip a soft bank of earth under grass, not a dark green frame round a plate, and
    no ledge shadow under it: the cut is the apron's own inner shade. */

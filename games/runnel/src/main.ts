@@ -692,7 +692,19 @@ function setGrain(): number {
   return grain
 }
 
+/** Plan item 764: at D the spring house is a stone building at the wood's edge (160 px+), so the stream rises lower,
+ *  at its culvert; the phone keeps the stream's old start beside its small house. */
+const STREAM_TAIL = 'S60 560 40 680 55 850 120 885 300 912 520 908 820 902 880 898'
+const STREAM = `M128 128C175 190 70 215 45 330${STREAM_TAIL}`
+const STREAM_D = `M140 172C185 228 72 244 47 340${STREAM_TAIL}`
+function setStream(): void {
+  const d = matchMedia('(min-width: 1100px)').matches ? STREAM_D : STREAM
+  for (const path of document.querySelectorAll<SVGPathElement>('.valley :is(.vl-bed, .vl-trickle, .vl-water)'))
+    if (path.getAttribute('d') !== d) path.setAttribute('d', d)
+}
+
 function placeValleyFolk(): void {
+  setStream()
   placeDitch()
   placeFeeder()
   const stage = document.querySelector<HTMLElement>('.stage')
