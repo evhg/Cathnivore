@@ -202,6 +202,9 @@ const VOLUME_LIGHT = /* glsl */ `
     float cLf = dot( cathodeVolume( cAt + cHN * 2.2 ), vec3( 0.2126, 0.7152, 0.0722 ) );
     float cLb = dot( cathodeVolume( cAt - cHN * 2.2 ), vec3( 0.2126, 0.7152, 0.0722 ) );
     float cSide = ( cLf - cLb ) / max( cLf + cLb, 1e-5 );
+    // ...and where the light is even either side (a figure facing a lamp, or between two), an illustrator's key from
+    // the frame's left still gives it a lit side and a shadow side (front-lit people read as flat cut-outs).
+    cSide = clamp( cSide - 0.45 * normal.x * ( 1.0 - abs( cSide ) ), -1.0, 1.0 );
     cShape = clamp( 1.0 + cSide * CATHODE_SHAPE * cHL, 0.22, 2.0 ) * mix( 0.62, 1.12, smoothstep( -0.7, 0.7, cWorldN.y ) );
   }
   vol *= cShape;
@@ -213,6 +216,8 @@ const VOLUME_LIGHT = /* glsl */ `
   vec3 cRimVol = cathodeVolume( vFogWorld + vec3( 0.0, 0.9, 0.0 ) + cWorldN * 0.8 ) * uVolGain;
   #ifdef CATHODE_SHAPE
   cRim *= cShape;
+  // (the key's lit side takes a share of the light above it as a wrap, so the split survives fog and the far ramp)
+  totalEmissiveRadiance += cRimVol * 0.3 * smoothstep( 0.2, 0.9, - normal.x ) * CATHODE_RIM;
   #endif
   totalEmissiveRadiance += cRimVol * cRim * CATHODE_RIM;
   #endif
