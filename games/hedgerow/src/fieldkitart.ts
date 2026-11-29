@@ -315,8 +315,8 @@ function line(ctx: C, a: [number, number], b: [number, number]): void {
 }
 
 /**
- * Plan item 770: one Saltmarsh plot's ground under its plants: soft pale silt patches where the tide reaches, a creek winding across about half the plots (dark water with a
- * sky sheen and a silt edge), and on about one plot in five a little egret wading in it or standing in the sward.
+ * Plan item 770: one Saltmarsh plot's ground under its plants: soft pale silt patches where the tide reaches, a
+ * creek winding across about half the plots (dark water with a sky sheen and a silt edge), and on about one plot in five a little egret wading in it or standing in the sward.
  */
 export function marshGround(ctx: C, look: BedLook, x: number, y: number, s: number, r01: () => number): void {
   // Soft pale silt where the tide reaches, in one or two patches feathered to nothing (no edge, so plots don't tile).
@@ -504,27 +504,38 @@ function scatter(ctx: C, look: BedLook, x: number, y: number, s: number, r01: ()
       line(ctx, [tx, ty], [tx, ty - s * 0.02]);
     }
   } else if (look === "seakale") {
-    // Pebbles, then sea kale: crinkled blue-grey leaves round a head of white flowers.
-    for (let j = 0; j < 12; j++) {
-      const g = 150 + Math.floor(r01() * 60);
-      ctx.fillStyle = `rgba(${g},${g - 4},${g - 12},0.9)`;
+    // Plan item 770: shingle, not a grey slab: a thick scatter of pebbles in several greys, then two or three sea kale
+    // plants big enough to read: crinkled glaucous leaves in a rosette (each with a lit midrib) round white flowers.
+    for (let j = 0; j < 44; j++) {
+      const g = 128 + Math.floor(r01() * 104);
+      const rr = s * (0.016 + r01() * 0.02);
+      ctx.fillStyle = `rgba(${g},${g - 4},${g - 14},0.92)`;
       ctx.beginPath();
-      ctx.ellipse(px(), py(), s * 0.02, s * 0.014, r01() * 3, 0, Math.PI * 2);
+      ctx.ellipse(px(), py(), rr, rr * 0.72, r01() * 3, 0, Math.PI * 2);
       ctx.fill();
     }
-    for (let j = 0; j < 3; j++) {
+    const plants = 2 + Math.floor(r01() * 2);
+    for (let j = 0; j < plants; j++) {
       const cx = px(), cy = py();
-      for (let k = 0; k < 5; k++) {
-        const a = (k / 5) * Math.PI * 2 + r01() * 0.4;
-        ctx.fillStyle = k % 2 ? "rgba(120,160,164,0.97)" : "rgba(96,140,150,0.97)";
+      ctx.fillStyle = "rgba(40,52,56,0.25)";
+      ctx.beginPath();
+      ctx.ellipse(cx + s * 0.01, cy + s * 0.02, s * 0.11, s * 0.06, 0, 0, Math.PI * 2);
+      ctx.fill();
+      for (let k = 0; k < 6; k++) {
+        const ang = (k / 6) * Math.PI * 2 + r01() * 0.5;
+        const lx = cx + Math.cos(ang) * s * 0.055, ly = cy + Math.sin(ang) * s * 0.035;
+        ctx.fillStyle = k % 2 ? "rgba(132,174,176,0.98)" : "rgba(104,150,160,0.98)";
         ctx.beginPath();
-        ctx.ellipse(cx + Math.cos(a) * s * 0.04, cy + Math.sin(a) * s * 0.03, s * 0.04, s * 0.025, a, 0, Math.PI * 2);
+        ctx.ellipse(lx, ly, s * 0.06, s * 0.036, ang, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = "rgba(206,230,226,0.75)";
+        ctx.lineWidth = Math.max(1, s * 0.01);
+        line(ctx, [cx, cy], [cx + Math.cos(ang) * s * 0.09, cy + Math.sin(ang) * s * 0.058]);
       }
-      ctx.fillStyle = "rgba(252,250,240,0.97)";
-      for (let k = 0; k < 4; k++) {
+      ctx.fillStyle = "rgba(252,250,240,0.98)";
+      for (let k = 0; k < 6; k++) {
         ctx.beginPath();
-        ctx.arc(cx + (r01() - 0.5) * s * 0.04, cy - s * 0.01 + (r01() - 0.5) * s * 0.03, s * 0.012, 0, Math.PI * 2);
+        ctx.arc(cx + (r01() - 0.5) * s * 0.05, cy - s * 0.015 + (r01() - 0.5) * s * 0.035, s * 0.014, 0, Math.PI * 2);
         ctx.fill();
       }
     }
