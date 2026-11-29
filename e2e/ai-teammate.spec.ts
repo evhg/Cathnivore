@@ -85,10 +85,21 @@ test('AI teammate decision stays under 1 second with 4x CPU throttling (SPEC 11.
   await graft()
   await graft()
 
-  const t0 = Date.now()
+  // The hand-over is stamped in the page the moment the name changes (a MutationObserver): `expect`'s polling
+  // backs off (checks at 0, 100, 350, 850 ms), which read a ~400 ms hand-over as ~850-1070 ms (2026-11-29). The
+  // start is still taken before Playwright resolves and clicks the button, so its own throttled work counts.
+  await page.evaluate((name) => {
+    const w = window as unknown as { __handOverAt?: number }
+    new MutationObserver((_, obs) => {
+      if (document.querySelector('.active-producer strong')?.textContent?.trim() === name) return
+      w.__handOverAt = performance.now()
+      obs.disconnect()
+    }).observe(document.body, { subtree: true, childList: true, characterData: true })
+  }, firstName)
+  const t0 = await page.evaluate(() => performance.now())
   await graft() // Mara's 3rd and final action — hands the turn to Tomas, the AI teammate.
   await expect(page.locator('.active-producer strong')).not.toHaveText(firstName, { timeout: 15_000 })
-  const elapsedMs = Date.now() - t0
+  const elapsedMs = (await page.evaluate(() => (window as unknown as { __handOverAt: number }).__handOverAt)) - t0
 
   await client.send('Emulation.setCPUThrottlingRate', { rate: 1 })
   expect(elapsedMs).toBeLessThan(1000)
