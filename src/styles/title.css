@@ -1530,6 +1530,8 @@ html.no-animations .title-screen * {
       radial-gradient(26% 70% at 80% 0, var(--lamp-glow), transparent);
     mix-blend-mode: screen;
   }
+  /* the Daily's slate sits over the pools: lit, its chalk fell to 3.5:1 after 19:00 (daily-ritual spec, item 342) */
+  .title-screen[data-sky='evening'] .ritual-board { position: relative; z-index: var(--z-raised); }
 }
 /* a short desktop: the board starts just under the bunting, so the street's band is shorter (its houses scale down) */
 @media (min-width: 1024px) and (max-height: 859px) {
