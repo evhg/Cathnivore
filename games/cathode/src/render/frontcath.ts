@@ -1655,7 +1655,9 @@ export function buildFrontCath(phone: boolean): FrontCath {
         // Plan item 289: the blush higher, on the apples of the cheeks.
         // Plan item 319: softer, warmer and wider (0.74 rose in a 2x1.3 cm oval): after the skin light's saturation
         // lift, the far cheek's blush in a three-quarter view read as a red blotch (a bruise on the class pick).
-        blob(0.039 * sx, -0.01, 0.025, 0.016, "rgba(228,124,124,A)", 0.5);
+        // Plan item 752: the near cheek (her right, sx -1, the side the title's three-quarter view turns to the lens)
+        // read +5.7 a* over the forehead against the far cheek's +8.4: a little more rose on that apple, a touch wider.
+        blob(0.039 * sx, -0.01, sx < 0 ? 0.027 : 0.025, sx < 0 ? 0.017 : 0.016, "rgba(228,124,124,A)", sx < 0 ? 0.74 : 0.5);
         blob(0.045 * sx, -0.034, 0.016, 0.01, "rgba(120,70,62,A)", 0.22);
         blob(0.026 * sx, 0.011, 0.016, 0.009, "rgba(92,58,62,A)", 0.45);
       }
@@ -1896,10 +1898,12 @@ export function buildFrontCath(phone: boolean): FrontCath {
         g.fillStyle = "#fffaf4";
         g.beginPath();
         // Plan item 275: two small, sharp catchlights (item 9's broad ones washed the iris to grey at title distance).
-        g.ellipse(ix - 0.0026 * E, ey + 0.0026 * E, 0.0019 * E, 0.0016 * E, 0, 0, Math.PI * 2);
+        // Plan item 752: half as large again (0.0019 -> 0.0028, the second 0.0009 -> 0.0018): on the 1440 poster each
+        // read as a 1 px speck, so the eyes held no light; now 2-3 px each, still clear of the pupil's centre.
+        g.ellipse(ix - 0.0028 * E, ey + 0.0026 * E, 0.0028 * E, 0.0024 * E, 0, 0, Math.PI * 2);
         g.fill();
         g.beginPath();
-        g.ellipse(ix + 0.0026 * E, ey - 0.0024 * E, 0.0009 * E, 0.0008 * E, 0, 0, Math.PI * 2);
+        g.ellipse(ix + 0.003 * E, ey - 0.0026 * E, 0.0018 * E, 0.0015 * E, 0, 0, Math.PI * 2);
         g.fill();
         g.restore();
         g.save();
@@ -1915,9 +1919,13 @@ export function buildFrontCath(phone: boolean): FrontCath {
         // over the lid, no visible wing). The line is about two-thirds of item 205's depth; the wing runs further out and up.
         // Plan item 319 slice 101: the wing longer and fuller at its root (0.0118 -> 0.0136 out, 2.45 -> 2.6 up, its
         // underside from 1.0 -> 1.2): the 11-22 critique read the liner as barely there at the title.
-        g.lineTo(ox + 0.0136 * E * sx, ey + hh * 2.6);
-        g.lineTo(ox - 0.001 * E * sx, ey + hh * 1.2);
-        g.bezierCurveTo(ex + hw * 0.45 * sx, ey + hh * 3.0, ex - hw * 0.5 * sx, ey + hh * 2.2, ex - hw * sx * 1.02, ey - 0.0002);
+        // Plan item 752: a bolder wing again (0.0136 -> 0.0164 out, 2.6 -> 2.95 up, its root 1.2 -> 1.45 deep): the
+        // critique still read the liner as faint at title D; the wing is what carries a made-up eye at 70 px.
+        g.lineTo(ox + 0.0164 * E * sx, ey + hh * 2.95);
+        g.lineTo(ox - 0.0016 * E * sx, ey + hh * 1.45);
+        // Plan item 752: the line itself a fifth deeper over the lid (3.0/2.2 -> 3.4/2.5), so it holds as black at 70 px
+        // rather than filtering to a brown hairline.
+        g.bezierCurveTo(ex + hw * 0.45 * sx, ey + hh * 3.4, ex - hw * 0.5 * sx, ey + hh * 2.5, ex - hw * sx * 1.02, ey - 0.0002);
         g.closePath();
         g.fill();
         // Plan item 260: three lashes flicked out from the outer half of the lid, so the liner reads as lashes too.
@@ -2049,6 +2057,12 @@ export function buildFrontCath(phone: boolean): FrontCath {
       }
       // The gloss on the lower lip.
       blob(0.003, my - 0.0032, 0.0066, 0.0019, "rgba(255,236,240,A)", 0.95);
+      // Plan item 752: the gloss's hot core, a catch-light-white texel (#fffaf4, which the face's shader keys as a
+      // specular point) so the lower lip holds one wet glint under the key instead of a matte rose.
+      g.fillStyle = "#fffaf4";
+      g.beginPath();
+      g.ellipse(0.0036, my - 0.0031, 0.0036, 0.0012, -0.08, 0, Math.PI * 2);
+      g.fill();
       g.restore();
     }
   };
