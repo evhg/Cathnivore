@@ -7191,7 +7191,7 @@ Planning 2026-11-29 14:05 lane A: shots `e2e/screenshots/plan1129b` (P 390x844, 
 - **Accept:** across 20 figures, lit side vs shadow side mean luminance differs 25%+; 30%+ carry umbrellas; cathode-perf alone within its draw-call budget; shots P and D.
 - **Size:** 2
 
-## 769. [ ] Cathnivore phone table: Cath and the speaking producer staged at a counter
+## 769. [ ] Cathnivore phone table: Cath and the speaking producer staged at a counter *(lane A, in progress)*
 - **Why:** critique (plan1129b cath-game-P 0-390 x 455-595): Cath about 85 px and cut at the knees, Mara and Tomas 45 px chips, Tomas's line in a plain card; Hollowell's portrait (0-70 x 60-125) and Bea's drawing (10-60 x 130-170) pinned over the board's top-left. VISION: characters with presence, at the size most players use.
 - **Build (`src/ui/Game.tsx`, the table CSS):** a counter band: Cath half-length at 120 px+ with the last event's expression, the speaking producer half-length with a real balloon; Hollowell into the plan strip, Bea's drawing onto the counter.
 - **Accept:** at 390x844 Cath >= 120 px tall, speaker >= 90 px; the board's rect does not shrink and nothing overlays it; expression as a data attribute checked by e2e; shots light and dark, P and D (D unchanged).
