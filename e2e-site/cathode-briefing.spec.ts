@@ -217,12 +217,12 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { w
     const m = await page.evaluate(() => {
       const q = (s: string) => document.querySelector(`#loading ${s}`)!.getBoundingClientRect()
       const b = q('.ld-brolly'), d = q('.ld-desk'), g = q('.ld-ring')
-      return { b: [b.left, b.top, b.right, b.bottom], d: [d.top, d.bottom], meet: !(g.right <= b.left || g.left >= b.right || g.bottom <= b.top || g.top >= b.bottom) }
+      return { l: b.left, t: b.top, r: b.right, btm: b.bottom, dt: d.top, db: d.bottom, meet: !(g.right <= b.left || g.left >= b.right || g.bottom <= b.top || g.top >= b.bottom) }
     })
-    expect(m.b[1]).toBeGreaterThanOrEqual(m.d[0])
-    expect(m.b[3]).toBeLessThanOrEqual(m.d[1])
-    expect(m.b[0]).toBeGreaterThanOrEqual(0)
-    expect(m.b[2]).toBeLessThanOrEqual(vp.width)
+    expect(m.t).toBeGreaterThanOrEqual(m.dt)
+    expect(m.btm).toBeLessThanOrEqual(m.db)
+    expect(m.l).toBeGreaterThanOrEqual(0)
+    expect(m.r).toBeLessThanOrEqual(vp.width)
     expect(m.meet).toBe(false)
   })
 }
