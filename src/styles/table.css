@@ -6932,6 +6932,39 @@ html.no-animations .table-cath-figure { animation: none; }
   }
 }
 
+/* Plan item 769: the tall phone's counter stages Cath and whoever is speaking: she is 144 px (was 120), the speaker (else
+   whoever's turn it is) stands half-length at the bench's near end, 102 px, rising over the counter's back like her,
+   so the balloon over her slate points at a person, not a 56 px chip; the other producer keeps the bust. Bea's
+   drawing is propped on the counter in front of Cath's waist, not pinned over the board's corner. */
+@media (max-width: 599.98px) and (min-height: 830px) and (orientation: portrait) {
+  .map-wrap .cath-dock[data-figure] .cath-dock-bust { left: -10px; width: 96px; height: 144px; }
+  .counter-bench .table-producer[data-lead] {
+    order: -1;
+    width: 64px;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .counter-bench .table-producer[data-lead] > svg {
+    top: auto;
+    bottom: -3px;
+    left: -2px;
+    width: 68px;
+    height: 102px;
+    filter: drop-shadow(0 2px 3px rgb(var(--shadow-ink) / .35));
+  }
+  .counter-bench .table-producer[data-lead] .table-producer-name { z-index: var(--z-lift); }
+  .map-wrap .cath-dock > .beas-drawing {
+    top: auto;
+    bottom: 1px;
+    left: 4px;
+    width: 46px;
+    rotate: -7deg;
+    z-index: var(--z-lift);
+  }
+}
+
 /* Plan item 708: on a big desktop the readings are the players' ledger and Pell faces it at full size. The readings
    are a page of ruled paper, a line each (the label, then a 22 px figure at the right), so the column is 176 px and
    Pell's medallion grows to 120 px in the cloth's top-left corner, still clear of Highmoor (its edge from ~645 px at

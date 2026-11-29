@@ -1,0 +1,11 @@
+import { chromium } from '@playwright/test'
+const [base, tag, scheme='light'] = process.argv.slice(2)
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' })
+const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: scheme, deviceScaleFactor: 2 })).newPage()
+await p.goto(base + '/'); await p.getByText('Quick Game').click(); await p.getByRole('button', { name: 'Start' }).click()
+await p.waitForTimeout(2000)
+await p.screenshot({ path: `${tag}-zoom-speak.png`, clip: { x: 0, y: 400, width: 390, height: 190 } })
+await p.waitForTimeout(4000)
+await p.screenshot({ path: `${tag}-zoom-quiet.png`, clip: { x: 0, y: 400, width: 390, height: 190 } })
+console.log(JSON.stringify(await p.evaluate(() => { const r=(s)=>{const e=document.querySelector(s);const b=e.getBoundingClientRect();return [b.x,b.y,b.width,b.height].map(Math.round)}; return { map: r('.map-wrap svg.map'), lead: r('.counter-bench [data-lead] > svg'), face: r('.papers-placard-face') } })))
+await b.close()

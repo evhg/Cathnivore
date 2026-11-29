@@ -4032,7 +4032,8 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
             <CathArt framing="half" pose={cathPose} expression={cathReaction.expression} />
           </span>
         )}
-        <BeasDrawing />
+        {/* Plan item 769: on a tall phone Bea's drawing is propped on the counter in front of Cath (CathDock), off the board. */}
+        {!(phoneTableCath && phoneCathFigure) && <BeasDrawing />}
         <ProduceCrates />
         {/* Plan item 144: the week's market event pinned to the table: its name and its rule. */}
         {state.config.marketEvent && (
@@ -4224,7 +4225,11 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
                 board: 72 px busts side by side with a name plate in their colour; whoever's turn it is sits up, lit, the
                 other back in the counter's shade. A tap opens the Farm. (They were medallions pinned on the board's edge.) */}
             <span className="table-producers table-producers-phone counter-bench">
-              {state.config.producers.map((id) => (
+              {state.config.producers.map((id) => {
+                // Plan item 769: on a tall phone whoever is speaking (else whoever's turn it is) stands half-length at
+                // the counter, beside Cath's line, so the balloon's tail always reaches them; the other keeps a bust.
+                const lead = phoneCathFigure && id === (producerLine?.producer ?? state.activeProducer)
+                return (
                 <button
                   type="button"
                   key={id}
@@ -4234,16 +4239,23 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
                   data-pose={producerPose[id]}
                   data-active={id === state.activeProducer ? '' : undefined}
                   data-speaking={producerLine?.producer === id ? '' : undefined}
+                  data-lead={lead ? '' : undefined}
                   aria-label={`${PRODUCERS[id].name}${id === state.activeProducer ? ', playing now' : ''}: open the Farm`}
                   onClick={() => setShowFarm(true)}
                 >
-                  <Portrait character={id} size={72} expression={faceExpression(producerFaces[id])} />
+                  {lead ? (
+                    <Figure character={id} expression={faceExpression(producerFaces[id])} pose={producerPose[id]} />
+                  ) : (
+                    <Portrait character={id} size={72} expression={faceExpression(producerFaces[id])} />
+                  )}
                   <span className="table-producer-name" aria-hidden="true">{PRODUCERS[id].name.split(' ')[0]}</span>
                 </button>
-              ))}
+                )
+              })}
               {/* Plan item 489: the busts clip to their frames, so the reply hangs from the bench above them. */}
               {producerLine && <ProducerLineBubble key={producerLine.n} reply={producerLine} />}
             </span>
+            {phoneCathFigure && <BeasDrawing />}
           </CathDock>
         )}
       </section>
@@ -4448,7 +4460,8 @@ function ProducerLineBubble({ reply }: { reply: ProducerReply & { n: number } })
         el.dataset.placed = 'dock'
         // Item 586: the tail can only reach the nearest bust; when the far one speaks it goes, and their name and lit
         // bust say who it is (the tail pointed Tomas's line at Mara).
-        const nearest = el.closest('.counter-bench')?.querySelector('[data-table-producer]')
+        // Plan item 769: on a tall phone the speaker stands first at the bench (data-lead), so the tail reaches them.
+        const nearest = el.closest('.counter-bench')?.querySelector('[data-lead]') ?? el.closest('.counter-bench')?.querySelector('[data-table-producer]')
         el.dataset.tail = nearest?.getAttribute('data-table-producer') === reply.producer ? 'near' : 'none'
         return
       }

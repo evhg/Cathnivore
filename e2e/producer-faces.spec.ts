@@ -21,6 +21,9 @@ test('the active producer reacts to the turn', async ({ page }) => {
     // Plan item 374: on a desktop table the active producer stands half length; their face is on the seat.
     const standing = await page.locator('.table-producers-desk .table-producer[data-active]:not([data-unseated])').getAttribute('data-expression', { timeout: 50 }).catch(() => null)
     if (standing) seen.add(standing)
+    // Plan item 769: on a tall phone the active producer stands half length at the counter; their face is on the seat.
+    const lead = await page.locator('.counter-bench .table-producer[data-active][data-lead]').getAttribute('data-expression', { timeout: 50 }).catch(() => null)
+    if (lead) seen.add(lead)
     // The board's miniatures react with them: the art drawn inside a standee swaps its face (since gate 7's 2026-11-26
     // cut, a <use> of the board's one portrait per producer and face).
     const drawn = await page.locator('.producer-mini use').evaluateAll((els) =>

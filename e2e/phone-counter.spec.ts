@@ -213,3 +213,45 @@ test("the rail's medallion clears the tally and the table's drawing", async ({ p
     for (const f of m.plates) expect(f).toBeGreaterThanOrEqual(13)
   }
 })
+
+// Plan item 769: on a tall phone the counter stages Cath (120 px+) and whoever is speaking, else whoever's turn it is,
+// standing half-length (90 px+) beside her line, their faces as data attributes; Bea's drawing is on the counter, and
+// nothing of the counter's cast lies over a region's hex. The board keeps its rect (371 px at 390x844 before the item).
+for (const scheme of ['light', 'dark'] as const) {
+  test(`the counter stages Cath and the speaker (${scheme})`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the upright phone')
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+    await page.getByText('Quick Game').click()
+    await page.getByRole('button', { name: 'Start' }).click()
+    await page.locator('.game .cath-dock[data-figure]').waitFor()
+    const lead = page.locator('.counter-bench [data-lead]')
+    await expect(lead).toHaveCount(1)
+    await expect(lead).toHaveAttribute('data-expression', /\w+/)
+    await expect(page.locator('.cath-dock')).toHaveAttribute('data-expression', /\w+/)
+    const m = await page.evaluate(() => {
+      const r = (e: Element) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width, height: b.height } }
+      return {
+        cath: r(document.querySelector('.cath-dock-bust')!),
+        lead: r(document.querySelector('.counter-bench [data-lead] > svg')!),
+        bea: r(document.querySelector('.beas-drawing')!),
+        beaInDock: !!document.querySelector('.cath-dock .beas-drawing'),
+        board: r(document.querySelector('.map-wrap svg.map')!),
+        plates: [...document.querySelectorAll('.map .region-plaque')].map(r),
+        hexes: [...document.querySelectorAll('.region-hex polygon')].map(r).filter((b) => b.width > 0),
+      }
+    })
+    type B = { x: number; y: number; width: number; height: number }
+    const meets = (a: B, b: B) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+    expect(m.cath.height).toBeGreaterThanOrEqual(120)
+    expect(m.lead.height).toBeGreaterThanOrEqual(90)
+    expect(m.beaInDock).toBe(true)
+    expect(m.board.height).toBeGreaterThanOrEqual(371)
+    for (const h of m.hexes) expect(meets(m.bea, h), JSON.stringify(m.bea)).toBe(false)
+    for (const p of m.plates) {
+      expect(meets(m.cath, p)).toBe(false)
+      expect(meets(m.lead, p)).toBe(false)
+    }
+  })
+}
