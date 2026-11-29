@@ -43,6 +43,20 @@ describe('Runnel valley layers', () => {
     expect(valleyLayers('daily-2026-11-05', 'clear')).not.toBe(a)
     expect(valleyLayers('daily-2026-11-04', 'clear')).toBe(a)
   })
+  // Plan item 764: one top-down landscape: no sky band or hills, a wood along the far edge, and farmed margins (four
+  // different keeps, three at work with a hand, and a stile wherever the footpath crosses a row's hedge).
+  it('has no sky band: a wood of crowns along the top, keeps and a stiled footpath in the margins', () => {
+    for (const seed of ['daily-2026-11-04', 'daily-2026-11-29', 'lesson'])
+      for (const season of ['spring', 'summer', 'autumn', 'winter'] as const) {
+        const v = valleyLayers(seed, 'clear', season)
+        expect(v).not.toMatch(/vl-sky|vl-hill/)
+        expect((v.match(/class="vl-crown /g) ?? []).length).toBeGreaterThan(60)
+        const kinds = new Set([...v.matchAll(/[" ]vl-(bale|pond|fold|orchard|hive)"/g)].map((m) => m[1]))
+        expect(kinds.size).toBe(4)
+        expect((v.match(/class="vl-stile"/g) ?? []).length).toBe(4)
+        expect(v).toContain('vl-footpath')
+      }
+  })
   it('draws rain on a drizzly day', () => {
     expect(valleyLayers('x', 'drizzle')).toContain('class="vl-rain"')
   })

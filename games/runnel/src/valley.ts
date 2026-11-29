@@ -247,7 +247,6 @@ export function valleyLayers(seed: string, weather: Sky['weather'], season: Seas
     weather === 'drizzle' ? '<rect class="vl-rain" x="0" y="0" width="1000" height="1000" fill="url(#vl-rain)" mask="url(#vl-rain-mask)"/>' : ''
   return (
     '<defs>' +
-    '<linearGradient id="vl-sky" x1="0" y1="0" x2="0" y2="1"><stop class="vl-sky-top" offset="0"/><stop class="vl-sky-low" offset="1"/></linearGradient>' +
     '<linearGradient id="vl-ground" x1="0" y1="0" x2="0" y2="1"><stop class="vl-g-near" offset="0"/><stop class="vl-g-meadow" offset=".12"/><stop class="vl-g-low" offset="1"/></linearGradient>' +
     '<pattern id="vl-rows-h" width="24" height="12" patternUnits="userSpaceOnUse"><path class="vl-row" d="M0 6h24"/></pattern>' +
     '<pattern id="vl-rows-d" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path class="vl-row" d="M0 9h18"/></pattern>' +

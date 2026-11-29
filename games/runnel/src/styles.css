@@ -2828,7 +2828,7 @@ body {
   .sh-shade { fill: var(--plinth); }
   .sh-wall { fill: var(--stone-2); stroke: var(--soil); stroke-width: 2; }
   .sh-stones { fill: none; stroke: var(--stone); stroke-width: 1.5; }
-  .sh-roof { fill: color-mix(in srgb, var(--stone) 72%, var(--soil)); stroke: var(--soil); stroke-width: 2; stroke-linejoin: round; }
+  .sh-roof { fill: color-mix(in srgb, var(--stone) 58%, var(--soil)); stroke: var(--soil); stroke-width: 2; stroke-linejoin: round; }
   .sh-thatch { fill: none; stroke: var(--soil); stroke-width: 1.5; opacity: 0.55; }
   .sh-door { fill: var(--soil); }
   /* Plan item 229: the spring house's window; lit warm at dusk and on a rain day, someone's in. */
@@ -3967,10 +3967,6 @@ body[data-mode='practice'] #week-slot {
   .vl-focus { pointer-events: none; }
   .vl-focus-in { stop-color: var(--bank-shade); stop-opacity: 0; }
   .vl-focus-out { stop-color: var(--bank-shade); stop-opacity: .3; }
-  .vl-sky-top { stop-color: color-mix(in srgb, var(--vl-sky-top, var(--band)) var(--vk), var(--vk-to, var(--paper))); }
-  .vl-sky-low { stop-color: color-mix(in srgb, var(--vl-sky-low, var(--band-2)) var(--vk), var(--vk-to, var(--paper))); }
-  .vl-hill-far { fill: color-mix(in srgb, var(--vl-far, var(--lip-meadow)) var(--vk), var(--vk-to, var(--paper))); }
-  .vl-hill-near,
   .vl-g-near { fill: color-mix(in srgb, var(--vl-near, var(--lip-meadow)) var(--vk), var(--vk-to, var(--paper))); stop-color: color-mix(in srgb, var(--vl-near, var(--lip-meadow)) var(--vk), var(--vk-to, var(--paper))); }
   .vl-g-meadow { stop-color: color-mix(in srgb, var(--vl-meadow, var(--lip-meadow)) var(--vk), var(--vk-to, var(--paper))); }
   .vl-g-low { stop-color: color-mix(in srgb, var(--vl-meadow-low, var(--lip-meadow)) var(--vk), var(--vk-to, var(--paper))); }
