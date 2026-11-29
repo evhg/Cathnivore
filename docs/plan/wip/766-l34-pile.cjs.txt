@@ -1,0 +1,18 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  await p.goto('http://localhost:4186/hedgerow/?sandbox=1&2d');
+  const tips = { build: true, hero: true, early: true, pie: true, spec: true, neighbours: true, rally: true, move: true };
+  const stars = {}; for (let i = 1; i < 40; i++) stars[i] = 3;
+  await p.evaluate(([t, s]) => localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars: s, seenBefore: { 34: true }, tips: t })), [tips, stars]);
+  await p.goto('http://localhost:4186/hedgerow/?sandbox=1&2d&level=34');
+  await p.waitForFunction(() => !!window.hedgerow?.game(), null, { timeout: 60000 });
+  
+  const tag = process.argv[3] || 'a';
+  console.log(await p.evaluate(() => { const h = window.hedgerow; const g = h.game(); const out = [];
+    for (const [k, c, r] of [['beehive',0,6],['stall',1,6],['beehive',2,6],['scarecrow',3,6],['stall',0,7],['beehive',1,7],['silo',2,7],['cannon',3,7],['stall',0,5],['beehive',1,5]]) { try { out.push(k+c+r+':'+JSON.stringify(h.place(g, k, c, r))); } catch (e) { out.push(String(e)); } }
+    h.sendWave(g, true); return out; }));
+  for (const t of [4, 8, 12, 16]) { await p.waitForTimeout(4000); await p.screenshot({ path: `${process.argv[2]}/l34-${tag}-${t}.png` }); }
+  await b.close();
+})();
