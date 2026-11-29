@@ -7145,7 +7145,7 @@ Planning 2026-11-29 06:10 lane A: shots `e2e/screenshots/plan1129a` (P 390x844, 
 - **Accept:** at least 6 named landmarks and a water fill distinct from the street; e2e checks the route's stroke animates; `tests/cathode-type.test.ts` and ui-css-lint pass; shots at P, D and L.
 - **Size:** 2
 
-## 763. [ ] Cathnivore Quick Game D: the setup as one tabletop, not a form column
+## 763. [ ] Cathnivore Quick Game D: the setup as one tabletop, not a form column *(lane A, in progress)*
 - **Why:** critique (plan1129a cath-setup-D 100-370 x 110-760): five control styles crammed into a 270 px column (seat tickets, layout thumbnails, three memo stamps plus a duplicate memo receipt, a pins ribbon); producers (270-1010 x 125-225) are cramped head-in-circle chips. P's step ribbon (cath-setup-P 15-375 x 180-230) is clearer.
 - **Build (`src/ui/Setup.tsx`):** P's step ribbon on D, each step one tabletop object; producers as half-length portrait cards with their ability tag; difficulty stamps and memo merged into one Hollowell memo that changes its stamp; pins as a pinned card row under the board.
 - **Accept:** the left column has at most 3 control styles; producer portraits >= 90 px tall at D; keyboard order unchanged and the setup e2e passes; shots P and D, light and dark.
