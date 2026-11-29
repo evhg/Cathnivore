@@ -62,6 +62,7 @@ import { gateQueue, type GateQueue } from "../gatequeue";
 import { FarmFolk, type Folk } from "../farmfolk";
 import { FolkMeshes, inkFigure } from "./folk";
 import { clearUnder, shadowUpright } from "./upright";
+import { fadeTower, hidesFrom } from "./occlude";
 import { Doorstep3D } from "./doorstep";
 import type { DoorstepView } from "../doorstepart";
 import { driverFace } from "../fleetfaces";
@@ -78,6 +79,10 @@ interface TowerView {
   top?: number;
   /** The build-up in progress (null once it has finished, or with reduced motion). */
   build: BuildUp | null;
+  /** Plan item 766: 0 solid, 1 faded out of the way because it stands between the camera and Cath. */
+  fade?: number;
+  /** Its world box, measured once it has finished going up (for the occlusion test). */
+  box?: THREE.Box3;
 }
 
 /** A tower going up: the plinth is laid, then its parts rise into place from the bottom up. */
@@ -1253,6 +1258,11 @@ export class Renderer3D {
     }
     return out;
   }
+  /** Plan item 766: each tower's fade (0 solid, 1 a ghost because it hides Cath), for specs. */
+  towerFades(): Array<{ id: number; fade: number }> {
+    return [...this.towers].map(([id, v]) => ({ id, fade: v.fade ?? 0 }));
+  }
+
   cathScreenBox(): Rect | null {
     if (!this.cath?.visible) return null;
     const r = this.canvas.getBoundingClientRect();
@@ -2406,6 +2416,7 @@ export class Renderer3D {
     this.camera.lookAt(look);
     this.camera.updateMatrixWorld();
     this.faceGateSigns();
+    this.fadeOccluders(dt);
     this.composer.render(dt);
     this.floaters.update(dt, this.camera, this.w, this.h);
   }
@@ -2422,6 +2433,37 @@ export class Renderer3D {
     });
   }
 
+  /** Sandbox A/B (plan item 766): false keeps every tower solid. */
+  occluderFade = true;
+  /** Plan item 766 (critique plan1129a, l27 P: Cath hidden behind a Radio Mast): a tower standing between the camera
+   *  and her fades to a ghost of itself while it does, so she never vanishes behind her own defences. Its meshes swap
+   *  to translucent copies of their materials (made once per tower) and back once she's clear. */
+  private fadeOccluders(dt: number): void {
+    const c = this.cath;
+    const show = !!c?.visible;
+    const cam = this.camera.position;
+    const k = this.reducedMotion ? 1 : Math.min(1, dt * 6);
+    const s = c ? c.scale.y : 1;
+    const at = c ? [0.55, CATH_HEAD_Y * 0.92].map((y) => new THREE.Vector3(c.position.x, c.position.y + y * s, c.position.z)) : [];
+    for (const v of this.towers.values()) {
+      let want = 0;
+      if (show && c && !v.build && this.occluderFade) {
+        v.box ??= new THREE.Box3().setFromObject(v.obj);
+        if (hidesFrom(v.box, cam, at)) want = 1;
+      }
+      const was = v.fade ?? 0;
+      const f = Math.abs(want - was) < 0.01 ? want : was + (want - was) * k;
+      v.fade = f;
+      if (f === 0 && was === 0) continue;
+      fadeTower(v.obj, f);
+    }
+  }
+
+  private dropTower(v: TowerView): void {
+    this.dynamic.remove(v.obj);
+    v.obj.traverse((o) => (o.userData.ghostMat as THREE.Material | undefined)?.dispose());
+  }
+
   private syncTowers(game: Game, dt: number, t: number): void {
     const seen = new Set<number>();
     for (const tw of game.towers) {
@@ -2429,7 +2471,7 @@ export class Renderer3D {
       const sig = `${tw.kind}:${tw.tier}:${tw.spec ?? ""}:${tw.mega ?? ""}:${tw.path?.join("") ?? ""}:${tw.crown ?? ""}`;
       let v = this.towers.get(tw.id);
       if (!v || v.sig !== sig) {
-        if (v) this.dynamic.remove(v.obj);
+        if (v) this.dropTower(v);
         let obj: THREE.Group;
         if (tw.mega && tw.annex) {
           // A megastructure stands across both its plots, its long side running from one to the other.
@@ -2472,7 +2514,7 @@ export class Renderer3D {
     }
     for (const [id, v] of this.towers)
       if (!seen.has(id)) {
-        this.dynamic.remove(v.obj);
+        this.dropTower(v);
         this.debris.emit(v.obj.position.x, v.obj.position.y + 0.2, v.obj.position.z, ["#8a6a43", "#cfc5af"], 14, 0.07, 2);
         this.towers.delete(id);
       }

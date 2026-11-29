@@ -967,6 +967,8 @@ if (SANDBOX)
     // Plan item 360: the 3D sun's cast shadows off or on (false in 2D).
     shadows3d: (on: boolean) => (renderer && is3D(renderer) ? (renderer.setShadows(on), true) : false),
     cam3d: () => (renderer && is3D(renderer) ? renderer.camState() : null),
+    towerFades3d: () => (renderer && is3D(renderer) ? renderer.towerFades() : []),
+    occluderFade3d: (on: boolean) => (renderer && is3D(renderer) ? ((renderer.occluderFade = on), true) : false),
     biome3d: () => (renderer && is3D(renderer) ? renderer.biome : null),
     // Plan item 201: the far houses' boxes (canvas px); empty in 2D.
     farHouses3d: () => (renderer && is3D(renderer) ? renderer.farRects() : []),
