@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-11-29 13:55 UTC
+Planning: lane A, 2026-11-29 13:55 UTC (done 14:10: items 767-773)
 
 
 
@@ -7174,5 +7174,53 @@ Planning 2026-11-29 06:10 lane A: shots `e2e/screenshots/plan1129a` (P 390x844, 
 - Runnel D (740-1060 x 852-860): a stray white bar near the board's bottom edge.
 - Cathnivore campaign D (150-400 x 730-835): the map's chapter ticket repeats the rail's selected card (two CTAs, "Play" vs "Start here").
 - Hedgerow menu D (1160-1385 x 92-245): the briefing's 3D thumbnail too dark to read.
+- **Accept:** each closed by a fix with a spec assertion, or by a logged measurement or decision. Shots P and D.
+- **Size:** 2
+
+Planning 2026-11-29 14:05 lane A: shots `e2e/screenshots/plan1129b` (P 390x844, NIGHT SHIFT and Hedgerow at 2x; D 1440x900; every game), one subagent critique against VISION.md, told to skip 319/543/752 and to check items 730-766 first. Rated already at the bar: Cathnivore title D, setup, phone campaign, /games/, Runnel solved, the NIGHT SHIFT briefing, Hedgerow menu. Follow-up noted, not an item: the portfolio's full-length Cath (D 1260-1370 x 180-550) could be re-posed three-quarter length.
+
+## 767. [ ] NIGHT SHIFT class pick: a dressed, lit room, not a void
+- **Why:** critique (plan1129b ns-play-D 0-960 x 0-900, ns-play-P 0-780 x 150-1000): the pick is the one NIGHT SHIFT screen without a set: a near-black void, a black wedge (D 330-560 x 120-560) and a grey untextured slab behind Cath (560-640 x 395-560); only a crate, a bottle and a tripod. VISION: every screen an illustration or a scene.
+- **Build (`games/cathode/src/render/frontsets.ts`, `frontsetprops.ts`, `frontscene.ts`, `src/ui/classpick.ts`):** Luna's back room: a lit pegboard wall holding each role's kit, a rain-streaked window with the LUNA neon behind it, a key light and a floor pool; remove the stray wedge and slab.
+- **Accept:** 6+ named set props; no untextured flat plane over 40x40 px in frame; background luminance standard deviation 2x today's and mean >= 0.12 (measured on shots); cathode-perf alone within budget; shots P and D.
+- **Size:** 2
+
+## 768. [ ] NIGHT SHIFT street: the crowd lit by the street
+- **Why:** critique (plan1129b ns-street-P 590-720 x 350-500, 1170-1310 x 360-500): item 745 varied the crowd, but at play distance the figures are flat, evenly self-lit pink and white blocks: paper cut-outs against wet neon.
+- **Build (`render/crowd.ts`, `streetlife.ts`, `shading.ts`):** crowd materials through the street's lights, fog and wet shading; a neon/lamp rim term; umbrellas on a share; a cheap idle sway; per-figure value variation.
+- **Accept:** across 20 figures, lit side vs shadow side mean luminance differs 25%+; 30%+ carry umbrellas; cathode-perf alone within its draw-call budget; shots P and D.
+- **Size:** 2
+
+## 769. [ ] Cathnivore phone table: Cath and the speaking producer staged at a counter
+- **Why:** critique (plan1129b cath-game-P 0-390 x 455-595): Cath about 85 px and cut at the knees, Mara and Tomas 45 px chips, Tomas's line in a plain card; Hollowell's portrait (0-70 x 60-125) and Bea's drawing (10-60 x 130-170) pinned over the board's top-left. VISION: characters with presence, at the size most players use.
+- **Build (`src/ui/Game.tsx`, the table CSS):** a counter band: Cath half-length at 120 px+ with the last event's expression, the speaking producer half-length with a real balloon; Hollowell into the plan strip, Bea's drawing onto the counter.
+- **Accept:** at 390x844 Cath >= 120 px tall, speaker >= 90 px; the board's rect does not shrink and nothing overlays it; expression as a data attribute checked by e2e; shots light and dark, P and D (D unchanged).
+- **Size:** 2
+
+## 770. [ ] Hedgerow 2D Saltmarsh: plots and the swing bridge drawn, not slabs
+- **Why:** critique (plan1129b hedge-l27-2d-D 280-775 x 110-160, 340-520 x 360-420, 600-650 x 620-740): empty plots are dark slate-teal slabs with dots, unfinished beside l34's crop fields; the swing bridge (D 462-525 x 300-360) is a brown slatted rectangle with a blue box.
+- **Build (`games/hedgerow/src/render.ts` set pieces, `terrain.ts`, `sprites.ts`):** a salt-marsh plot family (samphire tufts, creek channels, mud-to-grass gradient, wading birds, seeded per cell); the bridge a timber deck with rails, pivot post and counterweight, raised and red while open.
+- **Accept:** empty Saltmarsh plots mean luminance >= 0.30, not one repeated texture (variance per 60x60 window); bridge has 4+ parts, unit-tested open and shut; keyart-fresh; shots P and D.
+- **Size:** 2
+
+## 771. [ ] Hedgerow 3D: the farmhouse and the Hollowell depot modelled, and framed
+- **Why:** critique (plan1129b hedge-l27-3d-D 815-1000 x 690-840, 60-220 x 400-530): the farmhouse is a white box with a red roof, cut by the frame's corner; the depot an untextured white box. The story's two anchors look like blockout.
+- **Build (`render3d/models.ts`, `doorstep.ts`, camera in `render3d/index.ts`):** the farmhouse timber-framed with chimney smoke, windows and a porch, framed inside the view; the depot a glossy corporate kiosk with signage and a barrier arm (Hollowell's clinical style against the farm).
+- **Accept:** the farmhouse's box projects fully inside the canvas at P and D; the depot uses 5+ materials; no flat-white run over 60 px on either; hedgerow-3dframe passes; shots P and D.
+- **Size:** 2
+
+## 772. [ ] Runnel D unsolved: dry channels read as ditches, not timber beams
+- **Why:** critique (plan1129b runnel-D 650-1330 x 40-830): after item 747 the dry channels still read as heavy dark-brown beams with wheel hubs at junctions; the unsolved board looks like a pile of planks.
+- **Build (`games/runnel/src/tileFaces.ts`, `board.ts`, `styles.css`):** lower the channel-to-tile contrast; a lighter stone-edged lip with pebbles, a cracked dry floor; sluice stones instead of hub wheels.
+- **Accept:** OKLab difference channel floor vs tile between 15 and 30 (measure today's first); channels no longer 40%+ of board pixels in the darkest tone class; route-traceable spec passes; shots P and D, unsolved and solved.
+- **Size:** 1-2
+
+## 773. [ ] Critique bug batch (plan1129b) *(lane A, in progress)*
+- Runnel D (740-1060 x 850-862): the 766 'dug channel' at the board's foot still reads as a dark progress pill.
+- Hedgerow l34 2D D (25-235 x 255-315): Cath's speech bubble covers the left watermill's roof and wheel.
+- Hedgerow l27 2D D (520-595 x 815-890): the Hollowell gate cut by the field's bottom edge (whole at P).
+- Cathnivore setup D (1125-1300 x 105-165): the "Cath's stall" sign overlaps the "THIS WEEK AT THE MARKET" band's text line.
+- Cathnivore campaign D: two "Start here" calls in the default state (map ticket 285-405 x 780-830, rail 1240-1360 x 290-330); 766 covered hover/focus only.
+- Hedgerow 2D D (1335-1385 x 250-290): "More seeds at level 36" and the tower costs about 11 px grey on beige.
 - **Accept:** each closed by a fix with a spec assertion, or by a logged measurement or decision. Shots P and D.
 - **Size:** 2
