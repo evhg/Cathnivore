@@ -34,7 +34,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 - Critique bugs from the 2026-11-03, 11-05 and 11-08 shots: all closed 2026-11-21 01:35 (lane B, checked on today's build): Cathnivore P title keys 16 px; Hedgerow l34 2D D no count over a farmer; NIGHT SHIFT D poster's LUNA sign whole, P FIXER tab whole (item 575's photo tabs), P class pick renders; /games/ hero not ghosted; Hedgerow map P no Hollowell boards by the stop names (item 569), D map clean. Shots scratchpad hm/, games-D, h34-D.
 - Critique bug seen 2026-11-04 13:30 (lane A, 1280x800): a Not-yet name cut on a 1280 desktop. Fixed 2026-11-04 14:15 (item 104 slice 1).
 ## Blocked
-The daily release (gate 7, Lighthouse 74-78 against 85 on 2026-11-28; see Now). Otherwise none (Vercel deployed 9aee11e on 2026-10-12). (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
+The daily release (gate 7: Lighthouse fixed by 760, 88 and 85 on 2026-11-29; the AI-teammate 4x-throttle check now fails, 1014 and 1695 ms; see Now). Otherwise none (Vercel deployed 9aee11e on 2026-10-12). (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
 
 ## Known limitations (not blockers; the owner confirmed on 2026-09-28 that none of these hold up work)
 - **Git tag pushes fail with HTTP 403** from session credentials. Tags are only bookmarks: skip them and keep the release list below.
