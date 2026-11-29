@@ -238,6 +238,7 @@ for (const scheme of ['light', 'dark'] as const) {
         bea: r(document.querySelector('.beas-drawing')!),
         beaInDock: !!document.querySelector('.cath-dock .beas-drawing'),
         board: r(document.querySelector('.map-wrap svg.map')!),
+        pell: r(document.querySelector('.papers-placard-face')!),
         plates: [...document.querySelectorAll('.map .region-plaque')].map(r),
         hexes: [...document.querySelectorAll('.region-hex polygon')].map(r).filter((b) => b.width > 0),
       }
@@ -248,6 +249,8 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(m.lead.height).toBeGreaterThanOrEqual(90)
     expect(m.beaInDock).toBe(true)
     expect(m.board.height).toBeGreaterThanOrEqual(371)
+    // Hollowell's medallion sits on the papers rail and ends where the board begins.
+    expect(m.pell.y + m.pell.height).toBeLessThanOrEqual(m.board.y + 0.5)
     for (const h of m.hexes) expect(meets(m.bea, h), JSON.stringify(m.bea)).toBe(false)
     for (const p of m.plates) {
       expect(meets(m.cath, p)).toBe(false)

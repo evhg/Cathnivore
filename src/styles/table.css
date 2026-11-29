@@ -4876,7 +4876,9 @@ html.no-animations .table-cath-line { animation: none; }
   .papers-placard-face {
     width: 56px;
     height: 56px;
-    margin-block: 12px -12px;
+    /* Plan item 769: 3 px higher than item 383 hung it, so its face ends where the board's frame begins (the board is
+       the hero; only its outer ring meets the cloth's empty corner) and its ring still clears the tally's foot. */
+    margin-block: 9px -9px;
     margin-inline-start: -2px;
     box-shadow:
       0 0 0 2px color-mix(in srgb, var(--hollowell-ink) 30%, black),
