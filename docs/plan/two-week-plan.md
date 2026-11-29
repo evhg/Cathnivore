@@ -7157,7 +7157,7 @@ Planning 2026-11-29 06:10 lane A: shots `e2e/screenshots/plan1129a` (P 390x844, 
 - **Accept:** no 200x200 window outside the board is one flat stripe pattern (a variance measure); spring house >= 160 px wide at D; Runnel e2e and keyart-fresh pass; shots P and D, unsolved and solved.
 - **Size:** 2
 
-## 765. [ ] NIGHT SHIFT phone title: the Ledger and the List keep their story
+## 765. [ ] NIGHT SHIFT phone title: the Ledger and the List keep their story *(lane A, in progress)*
 - **Why:** critique (plan1129a ns-title-P, 2x): at D the headline, mugshot and the List's teaser lines are the hook; at P they shrink to a "The Ledger READ" chip (30-310 x 985-1075), the five List cards say "Withheld" four times (25-745 x 1420-1610), and the umbrella makes ~40% of the frame black mass behind the title (0-780 x 0-560).
 - **Build:** the Ledger as a folded newspaper under the menu (headline and mugshot visible, tap to unfold); the List a swipeable strip with one teaser line per card; the phone poster reframed so her face sits in the upper third (posters re-rendered with `scripts/cathode-poster.mjs`).
 - **Accept:** at P the headline and at least 2 teaser lines read without a tap; Cath's face in the top 45% of the frame; cathode-type and keyart-fresh pass; shots P and D.
