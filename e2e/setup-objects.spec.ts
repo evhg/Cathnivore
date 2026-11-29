@@ -28,14 +28,15 @@ for (const [width, height] of [[1440, 900], [1280, 800]] as const) {
     await expect(page.getByRole('radio', { name: /hot-seat/i })).toHaveCount(1)
     await expect(page.getByRole('radio', { name: /hard/i })).toHaveCount(1)
 
-    // Picking lifts or pins within 250 ms: the hard memo upright and pinned, the delta map opened, the cups set.
+    // Picking inks or lifts within 250 ms. Plan item 763: the difficulty is one Hollowell memo whose three stamps sit
+    // along its top; the picked one is inked solid (the others a dashed pencil outline), and there is one memo, not four.
     const hard = page.locator('.price-tag[data-tag="hard"]')
-    const pinOpacity = () => hard.evaluate((el) => Number(getComputedStyle(el, '::after').opacity))
-    expect(await pinOpacity()).toBe(0)
+    const inked = () => hard.locator('.memo-slip-stamp').evaluate((el) => getComputedStyle(el).borderTopStyle)
+    expect(await inked()).toBe('dashed')
     await hard.click()
     await page.waitForTimeout(250)
-    expect(await pinOpacity()).toBeGreaterThan(0.9)
-    expect(await hard.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).f)).toBeLessThan(-1)
+    expect(await inked()).toBe('solid')
+    await expect(page.locator('.setup-difficulty .memo-head:visible, .setup-difficulty .memo-slip-head:visible')).toHaveCount(1)
     const delta = page.locator('.layout-tile[data-layout="delta"]')
     await delta.click()
     await page.waitForTimeout(250)

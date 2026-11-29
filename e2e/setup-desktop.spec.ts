@@ -74,7 +74,9 @@ test('desktop Setup: the Difficulty and Map panels end at their content', async 
     await page.locator('.setup-difficulty').waitFor()
     const feet = await page.evaluate(() =>
       [...document.querySelectorAll('.setup-difficulty, .setup-seed')].map((s) => {
-        const kids = [...s.children].filter((c) => getComputedStyle(c).display !== 'none').map((c) => c.getBoundingClientRect().bottom)
+        // a display: contents child (item 763's memo sheet, whose lines sit on the memo itself) counts by its own children
+        const flat = (el: Element): Element[] => [...el.children].flatMap((c) => (getComputedStyle(c).display === 'contents' ? flat(c) : [c]))
+        const kids = flat(s).filter((c) => getComputedStyle(c).display !== 'none').map((c) => c.getBoundingClientRect().bottom)
         return s.getBoundingClientRect().bottom - Math.max(...kids)
       }),
     )

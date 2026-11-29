@@ -5486,3 +5486,52 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
   .setup[data-steps] .setup-table[data-setup-table] .producer-card .pc-portrait { height: 90px; }
   .setup[data-steps] .setup-table[data-setup-table] .producer-card .pc-portrait > svg { top: -11px; width: 100px; }
 }
+
+/* Plan item 763 slice 2: at D the difficulty is one Hollowell memo, not three slips over a second memo: the letterhead,
+   then EASY / NORMAL / HARD as three rubber stamps along its top (the picked one inked and pressed, the others a faint
+   pencil outline), then the numbers written on its lines. The sheet's own paper, pin and stamp step aside. */
+@media (min-width: 1100px) {
+  .setup[data-steps] .setup-table[data-setup-table] .setup-step[data-step='3'] .setup-difficulty {
+    position: relative; display: flex; flex-direction: column; gap: 0; padding: 9px 12px 10px; border-radius: 1px;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 calc(1.35em - 1px), color-mix(in srgb, var(--focus) 14%, transparent) calc(1.35em - 1px) 1.35em) 0 5.4em / 100% calc(100% - 5.4em) no-repeat,
+      var(--mat-paper);
+    box-shadow: 0 0 0 1px var(--rule), 0 6px 10px color-mix(in srgb, var(--ink) 16%, transparent);
+    transform: rotate(-0.8deg);
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-step[data-step='3'] .setup-difficulty::before {
+    content: ''; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--hollowell-highlight), var(--hollowell-lo) 60%, var(--hollowell-ink));
+    box-shadow: 1px 2px 2px color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .difficulty-sheet { display: contents; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .difficulty-sheet::before { content: none; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .memo-head { order: -1; margin: 0; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .memo-head .memo-stamp { display: none; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty dl { margin-top: 2px; }
+
+  /* the stamps: no slip, no pin, no lift; a stamp's ink is the pick */
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .segmented { gap: 4px; padding: 0; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .segmented label.price-tag,
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .segmented label.price-tag:is(:hover, :has(input:checked)) {
+    height: 44px; min-height: 44px; background: none; box-shadow: none; transform: none;
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .price-tag::after { content: none; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .memo-slip { padding: 0; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .memo-slip > :is(.memo-slip-head, .memo-slip-lines) { display: none; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .memo-slip > .memo-slip-stamp,
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .price-tag[data-tag] .memo-slip > .memo-slip-stamp {
+    top: 50%; padding: 2px 7px; border-style: dashed; border-color: color-mix(in srgb, var(--ink) 40%, transparent); background: none;
+    color: color-mix(in srgb, var(--ink) 55%, transparent); font-size: var(--fs-small);
+    transform: translate(-50%, -50%) rotate(-3deg); opacity: 1; transition: transform 160ms var(--ease-settle), color 160ms var(--ease-settle);
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .price-tag:hover .memo-slip > .memo-slip-stamp { color: var(--ink); border-color: var(--ink); }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .price-tag:has(input:checked) .memo-slip > .memo-slip-stamp {
+    border-style: solid; border-color: var(--short-ink-shelf); color: var(--short-ink-shelf);
+    background: color-mix(in srgb, var(--short-ink-shelf) 8%, transparent); transform: translate(-50%, -50%) rotate(-8deg);
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .price-tag:has(input:focus-visible) { outline: var(--focus-w, 3px) solid var(--focus); outline-offset: 1px; }
+}
+@media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .memo-slip > .memo-slip-stamp { transition: none; }
+}

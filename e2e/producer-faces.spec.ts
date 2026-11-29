@@ -34,7 +34,8 @@ test('the active producer reacts to the turn', async ({ page }) => {
 })
 
 // Plan item 80: the Setup draws every producer's face, with the page not scrolling. Item 507 made the opening board
-// the D Setup's focal point and each producer card a nameplate (a 58x70 portrait; 120 px before), so the bound is 56.
+// the D Setup's focal point and each producer card a nameplate (a 58x70 portrait; 120 px before). Plan item 763 made
+// each card a half-length portrait window, 90 px tall or more at both desktop sizes, the board keeping its share.
 test('Setup producer portraits are drawn on every card', async ({ page }, testInfo) => {
   // Plan item 513: an upright phone draws the pair once, on the producer chips, and gives the height to the opening
   // board (setup-opening measures that), so this is a D check now.
@@ -48,7 +49,7 @@ test('Setup producer portraits are drawn on every card', async ({ page }, testIn
     const sel = '.producer-card .pc-portrait'
     const boxes = await page.locator(sel).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))
     expect(boxes.length, `${width}x${height} portraits`).toBe(4)
-    for (const h of boxes) expect(h, `${width}x${height}`).toBeGreaterThanOrEqual(56)
+    for (const h of boxes) expect(h, `${width}x${height}`).toBeGreaterThanOrEqual(90)
     expect(await page.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight)).toBeLessThanOrEqual(1)
   }
 })
