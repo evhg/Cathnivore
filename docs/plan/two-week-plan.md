@@ -7203,7 +7203,7 @@ Planning 2026-11-29 14:05 lane A: shots `e2e/screenshots/plan1129b` (P 390x844, 
 - **Accept:** empty Saltmarsh plots mean luminance >= 0.30, not one repeated texture (variance per 60x60 window); bridge has 4+ parts, unit-tested open and shut; keyart-fresh; shots P and D.
 - **Size:** 2
 
-## 771. [ ] Hedgerow 3D: the farmhouse and the Hollowell depot modelled, and framed
+## 771. [ ] Hedgerow 3D: the farmhouse and the Hollowell depot modelled, and framed *(lane A, in progress)*
 - **Why:** critique (plan1129b hedge-l27-3d-D 815-1000 x 690-840, 60-220 x 400-530): the farmhouse is a white box with a red roof, cut by the frame's corner; the depot an untextured white box. The story's two anchors look like blockout.
 - **Build (`render3d/models.ts`, `doorstep.ts`, camera in `render3d/index.ts`):** the farmhouse timber-framed with chimney smoke, windows and a porch, framed inside the view; the depot a glossy corporate kiosk with signage and a barrier arm (Hollowell's clinical style against the farm).
 - **Accept:** the farmhouse's box projects fully inside the canvas at P and D; the depot uses 5+ materials; no flat-white run over 60 px on either; hedgerow-3dframe passes; shots P and D.
