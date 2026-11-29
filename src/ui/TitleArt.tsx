@@ -262,7 +262,8 @@ function boardPicture(completed: readonly string[]): boolean {
   return window.matchMedia?.('(max-width: 480px)').matches === true
 }
 
-const BOARD_PICTURE = '/title-board/board'
+// Under the site build the game is served from /cathnivore/ (CATHNIVORE_BASE): the pictures sit under the base too.
+const BOARD_PICTURE = `${import.meta.env.BASE_URL}title-board/board`
 
 function TitleBoardPicture({ state, children }: { state: GameState; children: ReactNode }) {
   const frame = boardFrame(state)
