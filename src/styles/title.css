@@ -541,6 +541,21 @@ html.no-animations .title-screen * {
   width: 100%;
   height: auto;
 }
+/* Item 760: a phone's first title draws the board as its picture (TitleArt's boardPicture): the tiles, the live vans
+   and beat in the board's own viewBox over them, then the name plates, all in the one box the live board would take. */
+.title-board-pic {
+  position: relative;
+}
+.title-board .title-board-pic-img {
+  object-fit: contain;
+}
+.title-board .title-board-pic-live,
+.title-board .title-board-pic-names {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  max-height: none;
+}
 @media (max-width: 600px) {
   .title-art.title-table {
     grid-template-columns: minmax(0, 0.36fr) minmax(0, 1fr);

@@ -40,3 +40,19 @@ export function posterHash(root = '.') {
   }
   return h.digest('hex').slice(0, 16)
 }
+
+// Item 760: the title board's picture (public/title-board/, a phone's first title) is shot from the live board by
+// scripts/title-board-pic.mjs, which records this hash; tests/keyart-fresh.test.ts fails when the board's art changes.
+export const TITLE_BOARD_MANIFEST = 'public/title-board/board.json'
+export const TITLE_BOARD_SOURCES = [
+  'src/ui/Map.tsx', 'src/ui/titleBoard.ts', 'src/ui/RegionGroundArt.tsx', 'src/ui/Landmark.tsx', 'src/ui/regionGround.ts',
+  'src/ui/RegionFolk.tsx', 'src/ui/regionFolk.ts', 'src/ui/pieceLayout.ts', 'src/ui/landmarkSpot.ts', 'src/content/map.ts',
+]
+export function titleBoardHash(root = '.') {
+  const h = createHash('sha256')
+  for (const f of TITLE_BOARD_SOURCES) {
+    h.update(f)
+    h.update(readFileSync(`${root}/${f}`, 'utf8').replace(/\r\n/g, '\n'))
+  }
+  return h.digest('hex').slice(0, 16)
+}

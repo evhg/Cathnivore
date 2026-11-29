@@ -138,6 +138,19 @@ interface Props {
   onHoverRegion?: (region: RegionId | null) => void
 }
 
+/**
+ * Item 760: the board's frame (its viewBox and the fit's transform), so a layer drawn outside Map, over a picture of
+ * the board, lands where the board's own layers would.
+ */
+// eslint-disable-next-line react-refresh/only-export-components -- shared with the title's board picture (item 760)
+export function boardFrame(state: GameState): { viewBox: string; transform: string | undefined } {
+  const fit = layoutFit(placedLayout(state.config.layout ?? 'ring', state.config.placement), state.config.activeRegions)
+  return {
+    viewBox: `${-SIZE} ${-SIZE + 12} ${SIZE * 2} ${SIZE * 2 - 24}`,
+    transform: fit.k === 1 && fit.tx === 0 && fit.ty === 0 ? undefined : `translate(${fit.tx} ${fit.ty}) scale(${fit.k})`,
+  }
+}
+
 // STYLE.md 2.3 "shape before colour" / 3.2's "texture pattern at 8% ink" per region type — a second,
 // low-opacity fill on top of the flat colour so each region type is still identifiable without colour
 // (greyscale, colour blindness). Patterns are defined once in <defs> and referenced by every hex of that

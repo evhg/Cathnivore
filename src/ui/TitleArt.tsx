@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
-import Map, { GAP_SCALE, HEX_R, hexCenter, hexPoints } from './Map'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import Map, { boardFrame, GAP_SCALE, HEX_R, hexCenter, hexPoints } from './Map'
 import { nextChapterBeat, titleBoardState, titleLine } from './titleBoard'
 import { attractOn, startTitleBeats, useTitleBeat } from './titleBeat'
 import type { RegionId } from '../engine/types'
 import { BeasDrawing, CoinPile, JamJar, ProduceCrates } from './TableProps'
 import { lightForHour } from './tableLight'
 import { loadCampaign } from '../platform/storage'
+import { loadSettings } from '../platform/settings'
+import type { GameState } from '../engine/types'
 import CathArt from './CathArt'
 import { SCREEN_POSE } from '../../shared/cath/screenposes'
 import type { CathExpression } from '../../shared/cath/cath'
@@ -37,6 +39,14 @@ export default function TitleArt() {
   const line = ritual.line ?? titleLine(completed)
   // Plan item 671: on a phone the board keeps its names, as short plates (the full ones ran together).
   const small = useNarrow()
+  // Item 760: a phone's first visit draws the board as its picture, with only the vans and the beat live over it.
+  const picture = useMemo(() => boardPicture(completed), [completed])
+  const movers = (
+    <>
+      <TitleMovers held={Object.values(state.regions).some((r) => !r.liberated)} />
+      {beat && <TitleBeatTile region={beat.region} still={still} />}
+    </>
+  )
   return (
     <div className="title-art title-table" aria-hidden="true" data-free={Object.values(state.regions).filter((r) => r.liberated).length}>
       {/* Plan item 453: the stall's striped awning over her on a tall phone (it unrolls in the day's opening). */}
@@ -54,16 +64,11 @@ export default function TitleArt() {
         </div>
         <div className="title-map-wrap">
           {/* Plan item 98: the vans drive under the region name plates (one sat on Kingsmarket's in early frames). */}
-          <Map
-            state={state}
-            shortNames={small}
-            underNames={
-              <>
-                <TitleMovers held={Object.values(state.regions).some((r) => !r.liberated)} />
-                {beat && <TitleBeatTile region={beat.region} still={still} />}
-              </>
-            }
-          />
+          {picture ? (
+            <TitleBoardPicture state={state}>{movers}</TitleBoardPicture>
+          ) : (
+            <Map state={state} shortNames={small} underNames={movers} />
+          )}
         </div>
       </div>
       {/* Plan item 133: on a phone the Daily's receipt is pinned to the table's lip in front of her (outside her
@@ -235,6 +240,40 @@ function TitleMovers({ held }: { held: boolean }) {
         </g>
       ))}
     </g>
+  )
+}
+
+/**
+ * Item 760 (gate 7): the title's live board is 1,950 nodes, and on a phone its style, layout and paint were the page's
+ * first long task and held its first paint behind the entry script. On a phone (480 px or less: the 280 px board whose
+ * idle life holds still there anyway), on a fresh save in the light theme with the default board, the board is
+ * `public/title-board/` (shot from this same board by `scripts/title-board-pic.mjs`, checked for staleness by
+ * tests/title-board-pic.test.ts): the tiles under, the name plates over, the vans and the beat live between them, as
+ * on the live board (item 98). Anything else (progress, dark, patterns, a tablet) draws the live board. Until the specs move over, only `?boardpic` turns it on.
+ */
+function boardPicture(completed: readonly string[]): boolean {
+  if (typeof window === 'undefined' || completed.length > 0) return false
+  // Not on by default yet (2026-11-29): the phone title specs still read the live board, and gate 7 read 77-86 with it.
+  if (!new URLSearchParams(window.location.search).has('boardpic')) return false
+  const settings = loadSettings()
+  if (settings.colourBlindPatterns || settings.theme === 'dark') return false
+  if (settings.theme === 'system' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) return false
+  return window.matchMedia?.('(max-width: 480px)').matches === true
+}
+
+const BOARD_PICTURE = '/title-board/board'
+
+function TitleBoardPicture({ state, children }: { state: GameState; children: ReactNode }) {
+  const frame = boardFrame(state)
+  const src = (layer: string, x: number) => `${BOARD_PICTURE}${layer}@${x}x.webp`
+  return (
+    <div className="title-board-pic" data-board-pic="">
+      <img className="map title-board-pic-img" src={src('', 3)} srcSet={`${src('', 2)} 2x, ${src('', 3)} 3x`} width={500} height={476} alt="" />
+      <svg className="map title-board-pic-live" viewBox={frame.viewBox} aria-hidden="true" focusable="false">
+        <g transform={frame.transform}>{children}</g>
+      </svg>
+      <img className="map title-board-pic-img title-board-pic-names" src={src('-names', 3)} srcSet={`${src('-names', 2)} 2x, ${src('-names', 3)} 3x`} width={500} height={476} alt="" />
+    </div>
   )
 }
 
