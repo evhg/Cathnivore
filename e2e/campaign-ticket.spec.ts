@@ -150,3 +150,30 @@ test("desktop campaign: no chapter's ticket meets a region name", async ({ page 
     }
   }
 })
+
+// Plan item 766 (critique plan1129a): pointing at the rail's open card pinned a second copy of the same chapter on the
+// atlas, two keys side by side ('Play' on the ticket, 'Start here' on the card). The rail's open card pins none (its stop
+// still lights), and a ticket's key uses the rail's words.
+test('desktop campaign: the rail\'s open card pins no second copy on the atlas', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-chromium', 'desktop layout')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  await page.getByText('Campaign', { exact: false }).first().click()
+  const ticket = page.locator('.cmp-ticket')
+  const card = page.locator('.cmp-stop[data-chapter="fresh-meat"] .cmp-card')
+  await card.hover()
+  await expect(page.locator('.cmp-stop[data-chapter="fresh-meat"]')).toHaveClass(/is-linked/)
+  await page.waitForTimeout(300)
+  await expect(ticket).toHaveCount(0)
+  await card.focus()
+  await page.waitForTimeout(300)
+  await expect(ticket).toHaveCount(0)
+  // pointing at its stop on the atlas pins it, with the rail's own words on the key
+  await card.blur()
+  await page.locator('.cmp-pin[data-chapter="fresh-meat"] .cmp-pin-disc').hover()
+  await expect(ticket).toHaveAttribute('data-chapter', 'fresh-meat')
+  await expect(page.locator('.cmp-ticket-play')).toHaveText('Start here')
+  // another chapter's card in the rail still moves the ticket (item 659)
+  await page.locator('.cmp-stop[data-chapter="word-of-mouth"] .cmp-card').hover()
+  await expect(ticket).toHaveAttribute('data-chapter', 'word-of-mouth')
+})

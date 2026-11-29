@@ -556,12 +556,17 @@ export default function CampaignScreen({
   const [hovered, setHovered] = useState<string | null>(null)
   const [focused, setFocused] = useState<string | null>(null)
   const pointed = focused ?? hovered
+  // Plan item 766: whether the pointing came from the rail (a card hovered or focused) rather than the atlas or the
+  // bunting: the rail's open card already carries the next chapter's goal and its Start, so the atlas pins no copy.
+  const [railHover, setRailHover] = useState(false)
+  const fromRail = focused !== null || railHover
   // Plan item 659: the pointer leaving a stop lets the ticket go after a beat (so it can be reached for Play), and
   // while the pointer rests on the ticket it holds still.
   const [held, setHeld] = useState<string | null>(null)
   const unpoint = useRef(0)
-  const point = (id: string | null) => {
+  const point = (id: string | null, rail = false) => {
     window.clearTimeout(unpoint.current)
+    if (id) setRailHover(rail)
     if (id) setHovered(id)
     else unpoint.current = window.setTimeout(() => setHovered(null), 450)
   }
@@ -649,13 +654,17 @@ export default function CampaignScreen({
   const ticketAt = chapters.findIndex((c) => c.id === ticketId)
   // Plan item 689: at rest the next chapter is already open in the rail (its card, goal and Play), so the atlas pins
   // no second copy of it; pointing at any chapter (the next one too) pins its ticket by its stop.
-  const resting = !held && !pointed && ticketId === next?.id
+  // Plan item 766: pointing at that open card in the rail doesn't pin one either (the critique read the pair as two
+  // CTAs, 'Play' beside 'Start here'); its stop still lights.
+  const resting = !held && ticketId === next?.id && (!pointed || fromRail)
   const ticket =
     ticketAt >= 0 && !resting ? (
       <CampaignTicket
         chapter={chapters[ticketAt]!}
         index={ticketAt}
         state={stateOf(ticketAt)}
+        // the same words as the rail's key for that chapter (item 766)
+        startHere={ticketAt === 0 && !!chapters[0]!.guided && !tutorialDone && stateOf(0) === 'current'}
         onStart={start}
         onHold={(h) => setHeld(h ? ticketId : null)}
       />
@@ -862,7 +871,7 @@ export default function CampaignScreen({
                 data-no={i + 1}
                 onClick={() => start(chapter)}
                 // (through point(), so a stop's pending let-go can't clear the card the pointer has moved onto)
-                onPointerEnter={() => point(chapter.id)}
+                onPointerEnter={() => point(chapter.id, true)}
                 onPointerLeave={() => {
                   window.clearTimeout(unpoint.current)
                   setHovered(null)

@@ -13,12 +13,15 @@ export default function CampaignTicket({
   chapter,
   index,
   state,
+  startHere = false,
   onStart,
   onHold,
 }: {
   chapter: Chapter
   index: number
   state: 'done' | 'current' | 'locked'
+  /** Chapter 1 before its tutorial: the rail's key reads 'Start here', so the ticket's does too. */
+  startHere?: boolean
   onStart(chapter: Chapter): void
   /** The pointer rests on the ticket: hold it where it is while the player reaches for Play. */
   onHold(held: boolean): void
@@ -166,7 +169,7 @@ export default function CampaignTicket({
           <span className="cmp-ticket-sealed">Win chapter {index} to open</span>
         ) : (
           <button type="button" className="cmp-ticket-play" onClick={() => onStart(chapter)} aria-label={`Chapter ${index + 1}, ${chapter.title}: ${state === 'done' ? 'replay' : 'play'}`}>
-            {state === 'done' ? 'Play again' : 'Play'}
+            {state === 'done' ? 'Play again' : startHere ? 'Start here' : 'Play'}
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
               <path d="M5 3l5 5-5 5" />
             </svg>
