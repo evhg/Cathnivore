@@ -7179,7 +7179,7 @@ Planning 2026-11-29 06:10 lane A: shots `e2e/screenshots/plan1129a` (P 390x844, 
 
 Planning 2026-11-29 14:05 lane A: shots `e2e/screenshots/plan1129b` (P 390x844, NIGHT SHIFT and Hedgerow at 2x; D 1440x900; every game), one subagent critique against VISION.md, told to skip 319/543/752 and to check items 730-766 first. Rated already at the bar: Cathnivore title D, setup, phone campaign, /games/, Runnel solved, the NIGHT SHIFT briefing, Hedgerow menu. Follow-up noted, not an item: the portfolio's full-length Cath (D 1260-1370 x 180-550) could be re-posed three-quarter length.
 
-## 767. [ ] NIGHT SHIFT class pick: a dressed, lit room, not a void
+## 767. [ ] NIGHT SHIFT class pick: a dressed, lit room, not a void *(lane A, in progress)*
 - **Why:** critique (plan1129b ns-play-D 0-960 x 0-900, ns-play-P 0-780 x 150-1000): the pick is the one NIGHT SHIFT screen without a set: a near-black void, a black wedge (D 330-560 x 120-560) and a grey untextured slab behind Cath (560-640 x 395-560); only a crate, a bottle and a tripod. VISION: every screen an illustration or a scene.
 - **Build (`games/cathode/src/render/frontsets.ts`, `frontsetprops.ts`, `frontscene.ts`, `src/ui/classpick.ts`):** Luna's back room: a lit pegboard wall holding each role's kit, a rain-streaked window with the LUNA neon behind it, a key light and a floor pool; remove the stray wedge and slab.
 - **Accept:** 6+ named set props; no untextured flat plane over 40x40 px in frame; background luminance standard deviation 2x today's and mean >= 0.12 (measured on shots); cathode-perf alone within budget; shots P and D.
