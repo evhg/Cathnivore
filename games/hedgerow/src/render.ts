@@ -47,6 +47,7 @@ import { crayonNextBillboard, gateSignRect, isWonLevel, paintBackground, rng, th
 import { LIVE_PIECES, drawMarginLife, lastMargin, type Placed } from "./margins";
 import { cropOf, occupiedPlots, ripeCount, shownCrops } from "./growth";
 import { drawCrop } from "./cropart";
+import { drawSwingBridge } from "./bridgeart";
 import { swarms, type Swarm } from "./swarm";
 import { layOutField, noConvoy, placeOnLane, type Convoy, type ConvoyColumn } from "./convoy";
 import { gateQueue, type GateQueue } from "./gatequeue";
@@ -2040,23 +2041,10 @@ export class Renderer {
     if (bridge) {
       const bp = enemyPoint(level, { dist: bridge.dist, lane: bridge.lane });
       const open = bridgeOpen(game);
-      ctx.save();
-      ctx.translate(X(bp.x), Y(bp.y));
-      ctx.fillStyle = "#4f93b8";
-      ctx.fillRect(-s * 0.5, -s * 0.5, s, s);
-      ctx.fillStyle = open ? "#c4433a" : "#8a5a35";
-      ctx.strokeStyle = "#2b2320";
-      ctx.lineWidth = 2;
-      if (open) {
-        ctx.fillRect(-s * 0.48, -s * 0.12, s * 0.96, s * 0.16);
-        ctx.strokeRect(-s * 0.48, -s * 0.12, s * 0.96, s * 0.16);
-      } else {
-        for (let i = 0; i < 5; i++) {
-          ctx.fillRect(-s * 0.45 + i * s * 0.18, -s * 0.45, s * 0.16, s * 0.9);
-          ctx.strokeRect(-s * 0.45 + i * s * 0.18, -s * 0.45, s * 0.16, s * 0.9);
-        }
-      }
-      ctx.restore();
+      // Plan item 770: a timber swing bridge over its creek (bridgeart.ts), turned along the lane.
+      const a = enemyPoint(level, { dist: Math.max(0, bridge.dist - 0.2), lane: bridge.lane });
+      const z = enemyPoint(level, { dist: bridge.dist + 0.2, lane: bridge.lane });
+      drawSwingBridge(ctx, X(bp.x), Y(bp.y), s, Math.atan2(z.y - a.y, z.x - a.x), open, t);
     }
 
     // Thorn piles on the lane (Blackthorn path): a heap of cut thorn, smaller as its hits run out.
