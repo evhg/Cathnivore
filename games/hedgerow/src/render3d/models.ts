@@ -2900,6 +2900,22 @@ export function buildDepot(): THREE.Group {
     g.add(cyl(0.08, 0.08, 0.02, matte("#3b4148"), -0.42, 1.11, z));
   }
   for (const z of [-0.55, 0.55]) g.add(box(0.2, 0.025, 0.1, glow("#dff1ff", 0.6), -0.1, 0.97, z));
+  // Plan item 771: a solar array on the roof's free middle (two rows of three dark-blue panels on grey racks, tilted
+  // to the sun) and a glazed atrium strip down the roof's front edge, so the roof the camera sees isn't a pale slab.
+  const cell = glass("#1f3c6e");
+  const rack = matte("#7d8791", 0.5);
+  for (const x of [-0.56, -0.28]) for (const z of [-0.24, 0, 0.24]) {
+    const p = bx(0.2, 0.016, 0.22, cell, x, 1.0, z);
+    p.rotation.z = 0.32;
+    g.add(p, box(0.02, 0.05, 0.2, rack, x + 0.07, 0.945, z));
+    for (const dx of [-0.05, 0.05]) {
+      const line = bx(0.006, 0.019, 0.215, rack, x + dx * Math.cos(0.32), 1.0 + dx * Math.sin(0.32), z);
+      line.rotation.z = 0.32;
+      g.add(line);
+    }
+  }
+  g.add(box(0.12, 0.03, 1.3, glass("#7fb3d6"), 0.12, 0.94, 0));
+  for (let k = -4; k <= 4; k++) g.add(box(0.13, 0.034, 0.012, chrome, 0.12, 0.94, k * 0.15));
   // Plan item 771: drawn through paintedTexture, so the model also builds where there is no canvas (unit tests).
   const logoTex = paintedTexture("", 512, 160, (lc) => {
     lc.fillStyle = "#ef7a2a";
