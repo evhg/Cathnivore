@@ -3339,7 +3339,9 @@ float reliefShade( vec2 uv ) {
             chest.rotation.y += 0.26 * e;
             headPivot.rotation.y += 0.12 * e;
             headPivot.rotation.x -= 0.06 * e;
-            umb.rotation.x -= 0.32 * e;
+            // Plan item 767: tipped only a little to the lens (was 0.32): further, the canopy's unlit underside faced the
+            // camera as a dark disc behind her head over the pick's set; now it reads as a ribbed dome over her, like the Butcher's.
+            umb.rotation.x -= 0.08 * e;
             umb.rotation.z += 0.3 * e;
             // Plan item 235: hip-shot, her weight thrown onto the holster side.
             pelvis.rotation.z -= 0.06 * e;
