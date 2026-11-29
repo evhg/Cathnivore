@@ -1,5 +1,4 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
-Planning: lane A, 2026-11-29T05:53Z
 
 
 
@@ -7130,4 +7129,48 @@ Planning 2026-11-28 18:30 lane A: shots `e2e/screenshots/plan1128c` (P 390x844, 
 - **Why:** the daily release failed gate 7 three times on 2026-11-28 (Lighthouse mobile 87, 78, 74 against 85). **Measured 2026-11-28 22:30 by lane A** (local `vite preview`, Lighthouse `--preset=perf` mobile, `scripts`-equivalent of gates.ts): head reads 67/76 (FCP = LCP 3.0-3.7 s, TBT 490-510 ms). The title's board (TitleArt's `<Map>` on `titleBoardState`) is 1,947 of the title's 2,949 DOM nodes; 85 animations run on the title; Map.tsx's `measure` (getScreenCTM in a layout effect) forces a full layout before paint and its `setHexPx` re-renders the whole board; long tasks after mount at +0.8-2.3 s are the board's second pass and paint. **With a static title shell** (`docs/plan/wip/760-title-shell.patch`: the title's kicker/wordmark/tagline as HTML in `#root` with the title's own classes, critical CSS styles it, the first render replaces it) FCP drops to 1.7 s but TBT rises to 1.2-1.4 s (TBT counts from FCP, so the 0.8 s first-render task now counts): score 64-68. **Shell plus no board:** 90 and 81 (FCP 1.6, LCP 2.4-2.6, TBT 300-600). So the board is the cost; the shell only pays once the board is light.
 - **Build:** a title board that costs a fraction of the game's: either (a) a pre-rendered board picture (webp per theme/size, re-shot by a script and checked for staleness like key art) with the live layers (TitleMovers, TitleBeatTile, the opening's deal) as a small SVG over it; or (b) a `lite` Map mode for the title (no trays' per-piece nodes, no landmarks' detail, no ResizeObserver/measure pass: a fixed hexPx from the title's CSS size) under ~400 nodes. Then apply the shell patch. Map.tsx then leaves the entry chunk if nothing else eager imports it.
 - **Accept:** **measure first.** The title looks the same at P and D (shots before/after, light and dark, the opening and rest); gate 7's Lighthouse reads >= 88 on three runs in a row on an idle machine; title-* e2e and the board-scales/critique specs pass; key art fresh.
+- **Size:** 2
+
+Planning 2026-11-29 06:10 lane A: shots `e2e/screenshots/plan1129a` (P 390x844, NIGHT SHIFT and Hedgerow at 2x; D 1440x900; every game), one subagent critique against VISION.md, told to skip 730-760 and 319/543/752. Its top find, the phone title with no board, was real broken work on `build` (item 760's picture loaded from the site root, not `/cathnivore/`): fixed at once in 93c6fae8 with an e2e-site spec, before any release shipped it.
+
+## 761. [ ] Hedgerow: Cath warm at field scale, and her face follows the round
+- **Why:** critique (plan1129a hedge-l27-2d-P 595-650 x 605-690, hedge-l34-2d-D 895-940 x 280-365, HUD portrait hedge-l27-3d-P 40-150 x 1440-1530 and -D 1060-1115 x 740-790): at 40-60 px she scowls everywhere a player looks. The field face defaults to `determined` (games/hedgerow/src/render.ts ~400); her raised brow reads as anger at that size. VISION's bible: a warm smirk by default, and she reacts.
+- **Build:** default face `smirk` (`determined` only on boss rounds); a small-scale face in `shared/cath/` for 60 px and under (catch-lights, thicker liner, a clear smile curve, brow lift halved); the face follows existing moods (leak worried, round cleared delighted, perfect round a wink, idle smirk); the HUD portrait follows the same mood with a short crossfade.
+- **Accept:** a unit test maps each game event to an expression; at rest the field and HUD faces are `smirk` (e2e data attribute); shots l27/l34 at P and D, 2D and 3D HUD, at 100% zoom; key art fresh.
+- **Size:** 1-2
+
+## 762. [ ] NIGHT SHIFT: the briefing's route map drawn as an inked street plan
+- **Why:** critique (plan1129a ns-street-D 585-860 x 150-670): the map is grey hatched bars and a dashed line, the canal a grey stripe, no buildings, stalls or water: the one un-illustrated object on item 755's crafted desk, and it carries the job's whole plan.
+- **Build:** rework `games/cathode/src/ui/districtmap.ts`/`mapplan.ts` into an inked A-to-Z plan: canal in blue-black ink with ripple hatching, building footprints, condensed-caps names, landmark glyphs (noodle bar, fish stalls, flyover); Cath's route in red grease pencil that strokes on (~800 ms) after the prints land (reduced motion: drawn at once); paper wear (fold crease, stamp).
+- **Accept:** at least 6 named landmarks and a water fill distinct from the street; e2e checks the route's stroke animates; `tests/cathode-type.test.ts` and ui-css-lint pass; shots at P, D and L.
+- **Size:** 2
+
+## 763. [ ] Cathnivore Quick Game D: the setup as one tabletop, not a form column
+- **Why:** critique (plan1129a cath-setup-D 100-370 x 110-760): five control styles crammed into a 270 px column (seat tickets, layout thumbnails, three memo stamps plus a duplicate memo receipt, a pins ribbon); producers (270-1010 x 125-225) are cramped head-in-circle chips. P's step ribbon (cath-setup-P 15-375 x 180-230) is clearer.
+- **Build (`src/ui/Setup.tsx`):** P's step ribbon on D, each step one tabletop object; producers as half-length portrait cards with their ability tag; difficulty stamps and memo merged into one Hollowell memo that changes its stamp; pins as a pinned card row under the board.
+- **Accept:** the left column has at most 3 control styles; producer portraits >= 90 px tall at D; keyboard order unchanged and the setup e2e passes; shots P and D, light and dark.
+- **Size:** 2
+
+## 764. [ ] Runnel D: the valley round the board as one composed landscape
+- **Why:** critique (plan1129a runnel-D, runnel-solved-D): a dusk sky band squashed into the top 100 px (390-1410 x 20-130) breaks the top-down view; the left third (390-640 x 130-880) is plain striped fields; the spring house, the water's source, is a 70 px icon (445-515 x 75-130); Bea's garden is the only authored spot.
+- **Build (`games/runnel/src/valley.ts`, `ground.ts`, `sky.ts`):** a distant-hills horizon in the same projection (or no sky band); the spring house a stone building about 3x larger with its culvert to the inlet; the margins filled with hedges, an orchard row, a stile and footpath and valley folk at work; lit by the day's scheme; key art re-shot.
+- **Accept:** no 200x200 window outside the board is one flat stripe pattern (a variance measure); spring house >= 160 px wide at D; Runnel e2e and keyart-fresh pass; shots P and D, unsolved and solved.
+- **Size:** 2
+
+## 765. [ ] NIGHT SHIFT phone title: the Ledger and the List keep their story
+- **Why:** critique (plan1129a ns-title-P, 2x): at D the headline, mugshot and the List's teaser lines are the hook; at P they shrink to a "The Ledger READ" chip (30-310 x 985-1075), the five List cards say "Withheld" four times (25-745 x 1420-1610), and the umbrella makes ~40% of the frame black mass behind the title (0-780 x 0-560).
+- **Build:** the Ledger as a folded newspaper under the menu (headline and mugshot visible, tap to unfold); the List a swipeable strip with one teaser line per card; the phone poster reframed so her face sits in the upper third (posters re-rendered with `scripts/cathode-poster.mjs`).
+- **Accept:** at P the headline and at least 2 teaser lines read without a tap; Cath's face in the top 45% of the frame; cathode-type and keyart-fresh pass; shots P and D.
+- **Size:** 1-2
+
+## 766. [ ] Critique bug batch (plan1129a)
+- Cathnivore game D (cath-game-D 345-495 x 255-450): Cath's quote card text pale on pink paper, check AA; Bea's drawing (480-545 x 670-725) over Cath's feet.
+- Hedgerow l27 3D P (640-700 x 680-780): Cath on the field hidden behind the Radio Mast.
+- Hedgerow l34 2D D (330-680 x 740-850): vehicles, beehive, stall and hit effects pile into one mass at the junction.
+- NIGHT SHIFT briefing D (1150-1225 x 855-875): the coffee ring a thin even ellipse that reads as a glitch; the umbrella cut by the frame's bottom edge.
+- Portfolio D (100-1340 x 790-810): the timeline's lane B row empty (lane B idle since 11-23): hide an empty row or label it.
+- Runnel D (740-1060 x 852-860): a stray white bar near the board's bottom edge.
+- Cathnivore campaign D (150-400 x 730-835): the map's chapter ticket repeats the rail's selected card (two CTAs, "Play" vs "Start here").
+- Hedgerow menu D (1160-1385 x 92-245): the briefing's 3D thumbnail too dark to read.
+- **Accept:** each closed by a fix with a spec assertion, or by a logged measurement or decision. Shots P and D.
 - **Size:** 2
