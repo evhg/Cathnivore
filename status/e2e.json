@@ -1,6 +1,6 @@
 {
   "workflow": "e2e",
-  "commit": "26c2e1d964e8b90b59498f3ee278f853dfc7399e",
-  "success": true,
-  "time": "2026-11-29T00:03:21Z"
+  "commit": "edf3ecdf85b27af6341508b5cd27a4e50e02d555",
+  "success": false,
+  "time": "2026-11-29T01:01:47Z"
 }
