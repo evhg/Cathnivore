@@ -7133,7 +7133,7 @@ Planning 2026-11-28 18:30 lane A: shots `e2e/screenshots/plan1128c` (P 390x844, 
 
 Planning 2026-11-29 06:10 lane A: shots `e2e/screenshots/plan1129a` (P 390x844, NIGHT SHIFT and Hedgerow at 2x; D 1440x900; every game), one subagent critique against VISION.md, told to skip 730-760 and 319/543/752. Its top find, the phone title with no board, was real broken work on `build` (item 760's picture loaded from the site root, not `/cathnivore/`): fixed at once in 93c6fae8 with an e2e-site spec, before any release shipped it.
 
-## 761. [ ] Hedgerow: Cath warm at field scale, and her face follows the round
+## 761. [ ] Hedgerow: Cath warm at field scale, and her face follows the round *(lane A, in progress)*
 - **Why:** critique (plan1129a hedge-l27-2d-P 595-650 x 605-690, hedge-l34-2d-D 895-940 x 280-365, HUD portrait hedge-l27-3d-P 40-150 x 1440-1530 and -D 1060-1115 x 740-790): at 40-60 px she scowls everywhere a player looks. The field face defaults to `determined` (games/hedgerow/src/render.ts ~400); her raised brow reads as anger at that size. VISION's bible: a warm smirk by default, and she reacts.
 - **Build:** default face `smirk` (`determined` only on boss rounds); a small-scale face in `shared/cath/` for 60 px and under (catch-lights, thicker liner, a clear smile curve, brow lift halved); the face follows existing moods (leak worried, round cleared delighted, perfect round a wink, idle smirk); the HUD portrait follows the same mood with a short crossfade.
 - **Accept:** a unit test maps each game event to an expression; at rest the field and HUD faces are `smirk` (e2e data attribute); shots l27/l34 at P and D, 2D and 3D HUD, at 100% zoom; key art fresh.
