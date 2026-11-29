@@ -981,6 +981,22 @@ body:has(#dlg-pause[open]) .paused-note {
 .play .ability-face {
   overflow: hidden;
 }
+/* Plan item 761: a change of mood crossfades; the old face sits over the new one and fades out (main.ts syncHeroFace). */
+.play .ability-face:has(> .face-out) {
+  display: grid;
+}
+.play .ability-face:has(> .face-out) > svg {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+.play .ability-face > svg.face-out {
+  animation: face-out var(--dur-2) ease-out forwards;
+}
+@keyframes face-out {
+  to {
+    opacity: 0;
+  }
+}
 .play .ability > * {
   grid-column: 1;
 }

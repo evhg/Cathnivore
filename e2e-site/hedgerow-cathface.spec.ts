@@ -14,4 +14,6 @@ test("Cath's HUD face rests on the smirk", async ({ page }) => {
   const face = page.locator('#hero-face')
   await expect(face).toHaveAttribute('data-expression', 'smirk')
   await expect(face.locator('svg')).toHaveCount(1)
+  // the 52 px chip draws the small-scale face
+  await expect(face.locator('svg.cath-small')).toHaveCount(1)
 })

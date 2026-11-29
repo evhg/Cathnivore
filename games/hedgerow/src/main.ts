@@ -384,8 +384,20 @@ wear(outfitFor(data));
 ui.hostFace.innerHTML = cath("smirk");
 /** Item 761: the HUD portrait wears the field's face (cathface.ts); the smirk until a round says otherwise. */
 function syncHeroFace(face: CathExpression, outfit = art()): void {
-  ui.heroFace.innerHTML = cathSvg({ framing: "face", expression: face, outfit });
+  // Plan item 761: the small-scale face (a 52 px chip), and a change of mood crossfades over the old face (CSS
+  // .face-out) rather than cutting; an outfit change or the first face just swaps.
+  const svg = cathSvg({ framing: "face", expression: face, outfit, small: true });
+  const old = ui.heroFace.querySelector<SVGElement>("svg.cath:not(.face-out)");
+  const fade = !!old && ui.heroFace.dataset.outfit === outfit && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  ui.heroFace.querySelectorAll("svg.face-out").forEach((n) => n.remove());
+  if (fade && old) {
+    old.classList.add("face-out");
+    old.addEventListener("animationend", () => old.remove(), { once: true });
+    window.setTimeout(() => old.remove(), 400);
+    ui.heroFace.insertAdjacentHTML("afterbegin", svg);
+  } else ui.heroFace.innerHTML = svg;
   ui.heroFace.dataset.expression = face;
+  ui.heroFace.dataset.outfit = outfit;
 }
 syncHeroFace("smirk");
 

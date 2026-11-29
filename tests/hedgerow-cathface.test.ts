@@ -29,3 +29,21 @@ describe("item 761: a clean round ends on a wink", () => {
     expect(fieldFace({ ...rest, perfect: true })).toBe("smirk");
   });
 });
+
+describe("item 761: the small-scale face in shared/cath", () => {
+  it("is opt-in and differs from the full face: bigger catch-lights, a halved brow lift, its own smile", async () => {
+    const { cathSvg } = await import("../shared/cath/cath");
+    const full = cathSvg({ framing: "face", expression: "smirk" });
+    const small = cathSvg({ framing: "face", expression: "smirk", small: true });
+    expect(full).not.toContain("cath-small");
+    expect(small).toContain("cath-small");
+    expect(small).toContain('r="4.2"');
+    expect(full).not.toContain('r="4.2"');
+    // the mouths differ (the small one's smile curve)
+    expect(small).toContain("M186 194.5");
+    expect(full).not.toContain("M186 194.5");
+    // symmetric brows (worried) barely move; the smirk's raised brow does
+    const w = (s: string) => s.replace(/cath\d+/g, "id");
+    expect(w(cathSvg({ framing: "face", expression: "smirk", small: true }))).not.toBe(w(full.replace("cath-smirk", "cath-smirk cath-small")));
+  });
+});

@@ -403,11 +403,11 @@ export class Renderer {
     this.ctx.ellipse = (x: number, y: number, rx: number, ry: number, rot: number, a0: number, a1: number, ccw?: boolean) =>
       ellipse(x, y, Math.max(0, rx), Math.max(0, ry), rot, a0, a1, ccw);
     // Item 761: the smirk is her resting face on the field; "determined" is kept for a boss on the field.
-    this.face = svgImage(cathSvg({ framing: "face", expression: "smirk" }));
-    this.faceSet = svgImage(cathSvg({ framing: "face", expression: "determined" }));
-    this.faceWorried = svgImage(cathSvg({ framing: "face", expression: "worried" }));
-    this.faceCheer = svgImage(cathSvg({ framing: "face", expression: "delighted" }));
-    this.faceWink = svgImage(cathSvg({ framing: "face", expression: "wink" }));
+    this.face = svgImage(cathSvg({ framing: "face", expression: "smirk", small: true }));
+    this.faceSet = svgImage(cathSvg({ framing: "face", expression: "determined", small: true }));
+    this.faceWorried = svgImage(cathSvg({ framing: "face", expression: "worried", small: true }));
+    this.faceCheer = svgImage(cathSvg({ framing: "face", expression: "delighted", small: true }));
+    this.faceWink = svgImage(cathSvg({ framing: "face", expression: "wink", small: true }));
     try {
       this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     } catch {

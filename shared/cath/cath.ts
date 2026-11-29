@@ -44,6 +44,9 @@ export interface CathOptions {
   height?: number
   /** Idle animation: blink, hair sway, breathing (needs shared/cath/cath.css). */
   animate?: boolean
+  /** Plan item 761: the face drawn for 60 px and under (a field sprite, a HUD chip): bigger catch-lights, thicker
+   *  liner, a clear smile curve and her brow lift halved, since at that size the arched brow read as a scowl. */
+  small?: boolean
 }
 
 // OWNER.md sets her hair and skin colours.
@@ -237,7 +240,7 @@ export function cathSvg(options: CathOptions = {}): string {
   const a11y = options.title
     ? `role="img" aria-label="${escapeAttr(options.title)}"`
     : 'aria-hidden="true" focusable="false"'
-  const cls = `cath cath-${expression} cath-${outfit} cath-pose-${pose}${options.animate ? ' cath-animate' : ''}${options.className ? ` ${options.className}` : ''}`
+  const cls = `cath cath-${expression} cath-${outfit} cath-pose-${pose}${options.small ? ' cath-small' : ''}${options.animate ? ' cath-animate' : ''}${options.className ? ` ${options.className}` : ''}`
   const size = `${options.width ? ` width="${options.width}"` : ''}${options.height ? ` height="${options.height}"` : ''}`
   // Plan items 442 and 524: at full length her head (and the hair round it) is drawn at FULL_HEAD about the collar, so
   // with the longer legs she stands about 7.5 heads tall (it was 1:4.9, a chibi's, then six heads); the bust and half framings keep the big,
@@ -258,7 +261,7 @@ ${headOpen}<g class="cath-head">
 ${neck(id)}
 ${NECKWEAR[outfit](id)}
 ${face(id)}
-${features(id, expression)}
+${features(id, expression, options.small)}
 ${hairFront(id)}
 ${accessories(id, outfit)}
 ${options.pin ? `<g class="cath-pin" transform="translate(164 74) scale(1.5)">${pinSvg(options.pin)}</g>` : ''}
@@ -556,7 +559,7 @@ function face(id: string): string {
 
 type EyeVariant = 'open' | 'closed-happy' | 'closed-wink' | 'narrow'
 
-function eye(id: string, cx: number, flip: 1 | -1, variant: EyeVariant): string {
+function eye(id: string, cx: number, flip: 1 | -1, variant: EyeVariant, small = false): string {
   // flip = -1 for her right eye (viewer's left) so the liner wing and lashes point outwards. Plan item 442 (critique):
   // one solid tapered wing past the outer corner, the bible's 'neat winged liner', and a single outer lash (three lash
   // ticks read as grey fur at title size); the lid crease fainter.
@@ -566,7 +569,7 @@ function eye(id: string, cx: number, flip: 1 | -1, variant: EyeVariant): string 
   if (variant === 'closed-happy' || variant === 'closed-wink') {
     const lift = variant === 'closed-happy' ? -7 : -5
     return `<ellipse cx="${x(0)}" cy="${y0 - 4}" rx="17" ry="7" fill="url(#${id}-lid)"/>
-${brush(p(-13, y0), p(0, y0 + lift), p(13.5, y0), 1, 3.8, 2.4, C.liner)}
+${brush(p(-13, y0), p(0, y0 + lift), p(13.5, y0), 1, small ? 5.6 : 3.8, small ? 3.6 : 2.4, C.liner)}
 ${brush(p(12.5, y0 - 0.5), p(16, y0 - 2.5), p(19, y0 - 5.5), 2.2, 1.4, 0.2, C.liner)}
 ${brush(p(8, y0 - 3), p(9.5, y0 - 6), p(12, y0 - 8.5), 1.6, 1, 0.2, C.liner)}
 ${brush(p(-9, y0 + 3), p(0, y0 + 6), p(9, y0 + 3), 0.2, 1, 0.2, C.skinDeep, ' opacity="0.8"')}`
@@ -586,18 +589,18 @@ ${brush(p(-11, top - 1), p(0, top - 7), p(13, y0 - 9), 0.2, 1.1, 0.2, C.skinLine
 <circle cx="${x(1)}" cy="${y0 + 0.5}" r="8.6" fill="none" stroke="#24140D" stroke-width="1" opacity="0.8"/>
 <circle cx="${x(1)}" cy="${y0 + 0.5}" r="4" fill="${C.liner}"/>
 <ellipse cx="${x(1)}" cy="${top + 1}" rx="15" ry="6" fill="#3A2018" opacity="0.4"/>
-<circle cx="${x(-2.4)}" cy="${y0 - 3.2}" r="2.9" fill="${C.white}"/>
-<circle cx="${x(4.4)}" cy="${y0 + 3.8}" r="1.7" fill="${C.white}" opacity="0.95"/>
+<circle cx="${x(-2.4)}" cy="${y0 - 3.2}" r="${small ? 4.2 : 2.9}" fill="${C.white}"/>
+<circle cx="${x(4.4)}" cy="${y0 + 3.8}" r="${small ? 2.4 : 1.7}" fill="${C.white}" opacity="0.95"/>
 </g>
-${brush(p(-14.5, y0 - 0.2), p(-1, top - 3), p(14.5, y0 - 1.5), 1.2, 3.4, 3.8, C.liner)}
-${brush(p(12.5, y0 - 1.6), p(17.5, y0 - 4.2), p(23, y0 - 8.6), 3.8, 2.2, 0.2, C.liner)}
+${small ? brush(p(-15, y0 - 0.4), p(-1, top - 3.6), p(15, y0 - 1.8), 2, 5.2, 5.4, C.liner) : brush(p(-14.5, y0 - 0.2), p(-1, top - 3), p(14.5, y0 - 1.5), 1.2, 3.4, 3.8, C.liner)}
+${small ? brush(p(12.5, y0 - 1.6), p(18.5, y0 - 4.8), p(25, y0 - 9.6), 5.4, 3.2, 0.3, C.liner) : brush(p(12.5, y0 - 1.6), p(17.5, y0 - 4.2), p(23, y0 - 8.6), 3.8, 2.2, 0.2, C.liner)}
 ${brush(p(11, y0 - 6.5), p(13, y0 - 9.2), p(15.5, y0 - 11.2), 1.6, 1, 0.2, C.liner)}
 ${brush(p(6, y0 + 7), p(11, y0 + 5.6), p(14, y0 + 1.6), 0.2, 0.9, 0.3, C.liner, ' opacity="0.45"')}
 <path class="cath-lids" opacity="0" fill="${C.skinShade}" stroke="${C.liner}" stroke-width="2.4" d="M${n1(x(-15))} ${y0} Q${n1(x(-1))} ${top - 3} ${n1(x(15))} ${y0 - 1} Q${n1(x(1))} ${y0 + 10.5} ${n1(x(-15))} ${y0} Z"/>
 </g>`
 }
 
-function brows(expression: CathExpression): string {
+function brows(expression: CathExpression, small = false): string {
   // Viewer's left then right. Her viewer-right brow sits a touch higher by default (she's sharp, not just
   // sweet). Determined and worried push their control points well away from smirk's baseline, so the two
   // stay readable at companion/portrait scale (a gate-8 finding). Each brow is a filled brush stroke: full
@@ -611,13 +614,20 @@ function brows(expression: CathExpression): string {
     determined: [[159, 124], [173, 130], [187, 140], [213, 140], [227, 130], [241, 124]],
     worried: [[160, 138], [172, 130], [186, 120], [214, 120], [228, 130], [240, 138]],
   }
-  const [a, b, c, d, e, f] = shapes[expression]
+  const [a, b, c] = shapes[expression]
+  let [, , , d, e, f] = shapes[expression]
+  // Plan item 761: at 60 px and under the right brow's lift is halved toward the left one's mirror, so the arch reads
+  // as a raised brow, not as a frown on one side.
+  if (small) {
+    const half = (q: Pt, m: Pt): Pt => [q[0], (q[1] + m[1]) / 2]
+    ;[d, e, f] = [half(d, c), half(e, b), half(f, a)]
+  }
   return `${brush(a, b, c, 0.8, 3, 3.2, C.brow, ' opacity="0.95"')}
 ${brush(d, e, f, 3.2, 3, 0.8, C.brow, ' opacity="0.95"')}
 ${brush([c[0] - 9, c[1] - 1], [c[0] - 4, c[1] - 2], [c[0], c[1]], 0.4, 1.4, 0.4, '#6A4A3C', ' opacity="0.5"')}`
 }
 
-function mouth(id: string, expression: CathExpression): string {
+function mouth(id: string, expression: CathExpression, small = false): string {
   const lips = `fill="url(#${id}-lip)" stroke="${C.lipLine}" stroke-width="1.1" stroke-linejoin="round"`
   const philtrum = `<path fill="${C.skinShade}" opacity="0.6" d="M197 186 Q200 189 203 186 L202 191 Q200 192 198 191 Z"/>`
   switch (expression) {
@@ -641,6 +651,12 @@ ${brush([186.5, 197.6], [200, 198.6], [213.5, 197.6], 0.3, 1.3, 0.3, C.lipLine)}
 <ellipse cx="202" cy="199.6" rx="3.6" ry="0.9" fill="${C.lipShine}"/>
 <ellipse cx="200" cy="206" rx="6" ry="1.8" fill="${C.skinShade}" opacity="0.7"/>`
     default:
+      // Plan item 761: at 60 px and under a clear smile curve, both corners up (the right still higher) and tucked in.
+      if (small)
+        return `${philtrum}<path ${lips} d="M186 194.5 Q193 193 200 195 Q207 192 216 191.5 Q210 205 200 204.5 Q191 204 186 194.5 Z"/>
+${brush([186, 194.2], [200, 202], [215.8, 191.4], 0.6, 2.2, 0.6, C.lipLine)}
+<ellipse cx="203" cy="200.8" rx="4" ry="1.3" fill="${C.lipShine}"/>
+${brush([183.5, 192], [184, 194.5], [186.5, 196.5], 0.3, 1.6, 0.2, C.skinDeep)}${brush([216, 189.5], [220, 190.5], [219, 195], 0.3, 1.6, 0.2, C.skinDeep)}`
       // A warm smirk: the viewer-right corner lifts.
       return `${philtrum}<path ${lips} d="M187 197 Q194 192.5 200 195 Q207 191.5 215.5 192.5 Q209 203.5 200 203 Q192 203 187 197 Z"/>
 ${brush([187.5, 197], [200, 199.4], [215, 193], 0.3, 1.3, 0.4, C.lipLine)}
@@ -660,19 +676,19 @@ ${brush([194, 178.5], [200, 182.5], [206, 178], 0.3, 1.5, 0.3, C.skinLine)}
 <ellipse cx="201.4" cy="160" rx="1" ry="5" fill="${C.white}" opacity="0.35"/>`
 }
 
-function features(id: string, expression: CathExpression): string {
+function features(id: string, expression: CathExpression, small = false): string {
   const leftEye: EyeVariant = expression === 'delighted' ? 'closed-happy' : expression === 'determined' ? 'narrow' : 'open'
   const rightEye: EyeVariant =
     expression === 'delighted' ? 'closed-happy' : expression === 'wink' ? 'closed-wink' : expression === 'determined' ? 'narrow' : 'open'
-  const blushOpacity = expression === 'delighted' || expression === 'wink' ? 0.95 : 0.65
+  const blushOpacity = expression === 'delighted' || expression === 'wink' ? 0.95 : small ? 0.85 : 0.65
   return `<g class="cath-features">
 <ellipse cx="165" cy="181" rx="15" ry="8.5" fill="url(#${id}-blush)" opacity="${blushOpacity}"/>
 <ellipse cx="235" cy="181" rx="15" ry="8.5" fill="url(#${id}-blush)" opacity="${blushOpacity}"/>
-${eye(id, 171, -1, leftEye)}
-${eye(id, 229, 1, rightEye)}
-${brows(expression)}
+${eye(id, 171, -1, leftEye, small)}
+${eye(id, 229, 1, rightEye, small)}
+${brows(expression, small)}
 ${nose()}
-${mouth(id, expression)}
+${mouth(id, expression, small)}
 </g>`
 }
 
