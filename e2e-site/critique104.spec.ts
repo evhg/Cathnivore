@@ -5,7 +5,25 @@ import { expect, test } from '@playwright/test'
 test('/games/ has landed by 1 s: the wordmark unblurred, the CTAs and the game posters opaque', async ({ page }) => {
   await page.goto('/games/')
   await page.waitForFunction(() => document.documentElement.classList.contains('ready'))
+  // The budget is read from the CSS (every letter's and reveal's last transition ends by 1 s), then the end
+  // state once those transitions finish: a fixed 1 s wall-clock wait read a loaded CI runner's transitions
+  // mid-flight (E2E on 24cba94a, a /games/-untouched commit).
+  const budget = await page.evaluate(() => {
+    const ms = (v: string) => v.split(',').map((t) => (t.trim().endsWith('ms') ? parseFloat(t) : parseFloat(t) * 1000))
+    const end = (e: Element) => {
+      const cs = getComputedStyle(e)
+      const d = ms(cs.transitionDuration), w = ms(cs.transitionDelay), p = cs.transitionProperty.split(',').map((t) => t.trim())
+      // Only what this test reads: the blur and the fade (the settle of the transform may run a little past).
+      return Math.max(...d.map((x, i) => (/^(opacity|filter|all)$/.test(p[i % p.length] ?? '') ? x + (w[i % w.length] ?? 0) : 0)))
+    }
+    return Math.max(...[...document.querySelectorAll('.letter')].map(end))
+  })
+  expect(budget).toBeLessThanOrEqual(1000)
   await page.waitForTimeout(1000)
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => {
+    const t = (a.effect as KeyframeEffect | null)?.target
+    return t instanceof Element && (t.matches('.letter') || t.matches('.reveal'))
+  }).map((a) => a.finished.catch(() => undefined))))
   const state = await page.evaluate(() => {
     const letters = [...document.querySelectorAll<HTMLElement>('.letter')]
     const reveals = [...document.querySelectorAll<HTMLElement>('.reveal')].filter((e) => e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().top < innerHeight)

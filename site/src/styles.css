@@ -236,7 +236,8 @@ body {
     opacity 480ms var(--ease-out),
     transform 560ms var(--ease-out),
     filter 480ms var(--ease-out);
-  transition-delay: calc(60ms + var(--i) * 30ms);
+  /* 24 ms a letter: at 30 ms the 17th (item 648 made the space a letter) cleared its blur at 1,020 ms, past the 1 s budget (critique104). */
+  transition-delay: calc(60ms + var(--i) * 24ms);
 }
 
 .ready .letter {
