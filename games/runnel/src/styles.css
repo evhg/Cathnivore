@@ -730,8 +730,15 @@ button {
 .mill-paddle { fill: var(--stake-hi); stroke: var(--stake); stroke-width: 0.7; }
 .mill-cap { fill: var(--stake-hi); stroke: var(--stake); stroke-width: 0.9; }
 .mill-wheel { transform-box: view-box; transform-origin: 0 0; }
+/* Plan item 772: a dry hub is a sluice of set stones round a dark basin; the little mill wheel stands in it only once
+   the water reaches it (the wheels on a dry board read, with the channels, as a cart's timber frame). */
+.mill { transition: opacity 380ms ease var(--delay, 0ms); }
+.cell:not(.wet) .mill { opacity: 0; }
 .wet .mill-wheel { animation: mill-turn 7s linear infinite; }
 @keyframes mill-turn { to { rotate: 360deg; } }
+/* Plan item 772: the ditch's walls wander and its earth is mottled (board.ts #ditch-rough), dry or wet: the water
+   ribbon (its own layer, drawn true) covers the bed, so a solve doesn't snap the banks straight. */
+.grooves { filter: url(#ditch-rough); }
 @media (prefers-reduced-motion: reduce) { .wet .mill-wheel { animation: none; } }
 .hub-bed {
   fill: var(--groove-bed);

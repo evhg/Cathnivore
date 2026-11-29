@@ -148,6 +148,16 @@ export class Board {
     el('stop', { offset: '0', class: 'tc-shade' }, cut)
     el('stop', { offset: '0.45', class: 'tc-mid' }, cut)
     el('stop', { offset: '1', class: 'tc-lit' }, cut)
+    // Plan item 772: a dug ditch's edges aren't ruled: the dry channels are drawn through a little turbulence (a
+    // 3-unit wobble), so their walls wander like cut earth instead of reading as milled timber...
+    const rough = el('filter', { id: 'ditch-rough', filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', x: -S * 1.2, y: -S * 1.2, width: S * 2.4, height: S * 2.4, 'color-interpolation-filters': 'sRGB' }, defs)
+    el('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.11', numOctaves: '2', seed: '7', result: 'n' }, rough)
+    el('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: '3.4', xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' }, rough)
+    // ...and the earth mottled, lighter and darker clods (+-6%), so the floor isn't one milled plank of brown.
+    el('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.09', numOctaves: '3', seed: '3', result: 'm' }, rough)
+    el('feColorMatrix', { in: 'm', type: 'matrix', values: '0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 0 1', result: 'g' }, rough)
+    el('feComposite', { in: 'd', in2: 'g', operator: 'arithmetic', k1: '0', k2: '1', k3: '0.12', k4: '-0.06', result: 'mo' }, rough)
+    el('feComposite', { in: 'mo', in2: 'd', operator: 'in' }, rough)
     const tileClip = el('clipPath', { id: 'tile-clip' }, defs)
     el('polygon', { points: hexPoints(S * 0.965 - 2.6) }, tileClip)
     const tiles = el('g', { class: 'tiles' }, svg)

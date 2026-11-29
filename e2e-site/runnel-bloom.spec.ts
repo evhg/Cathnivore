@@ -83,7 +83,7 @@ test('fields, the spring and channels are told apart by their faces', async ({ p
 
 // Plan item 675: a dry tile's hub is a little mill wheel (six spokes with paddles), not a gate board across a ring
 // (which read as a 'no entry' sign on an unwatered board); it turns only once the water reaches it.
-test('every hub is a six-spoked mill wheel, still until watered', async ({ page }) => {
+test('every hub is a six-spoked mill wheel, still and hidden until watered', async ({ page }) => {
   await page.goto('/runnel/?nohelp')
   await expect(page.locator('#board polygon.tile').first()).toBeVisible()
   const m = await page.evaluate(() => {
@@ -94,8 +94,17 @@ test('every hub is a six-spoked mill wheel, still until watered', async ({ page 
       spokes: Math.min(...wheels.map((w) => w.querySelectorAll('.mill-spoke').length)),
       bars: document.querySelectorAll('.sluice-board').length,
       dryTurning: wheels.filter((w) => !w.closest('.wet') && getComputedStyle(w).animationName !== 'none').length,
+      // Plan item 772: a dry hub is a stone sluice; its wheel stands in it once the water comes (opacity, so it fades in)
+      dryShown: wheels.filter((w) => !w.closest('.wet') && Number(getComputedStyle(w.closest('.mill')!).opacity) > 0.01).length,
+      wetShown: wheels.filter((w) => w.closest('.wet') && Number(getComputedStyle(w.closest('.mill')!).opacity) > 0.99).length,
+      wet: wheels.filter((w) => w.closest('.wet')).length,
+      // ...and every ditch is drawn through the rough-earth filter (cut earth, not milled timber)
+      rough: [...document.querySelectorAll('.tiles > g.cell .grooves')].every((g) => getComputedStyle(g).filter.includes('ditch-rough')),
     }
   })
+  expect(m.dryShown).toBe(0)
+  expect(m.wetShown).toBe(m.wet)
+  expect(m.rough).toBe(true)
   expect(m.wheels).toBeGreaterThan(0)
   expect(m.spokes).toBeGreaterThanOrEqual(6)
   expect(m.bars).toBe(0)
