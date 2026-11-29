@@ -7133,7 +7133,7 @@ Planning 2026-11-28 18:30 lane A: shots `e2e/screenshots/plan1128c` (P 390x844, 
 
 Planning 2026-11-29 06:10 lane A: shots `e2e/screenshots/plan1129a` (P 390x844, NIGHT SHIFT and Hedgerow at 2x; D 1440x900; every game), one subagent critique against VISION.md, told to skip 730-760 and 319/543/752. Its top find, the phone title with no board, was real broken work on `build` (item 760's picture loaded from the site root, not `/cathnivore/`): fixed at once in 93c6fae8 with an e2e-site spec, before any release shipped it.
 
-## 761. [ ] Hedgerow: Cath warm at field scale, and her face follows the round *(lane A, in progress)*
+## 761. [ ] Hedgerow: Cath warm at field scale, and her face follows the round *(handed back 2026-11-29 06:30 by lane A after slices 1-2, 7fba3734 and b98d1e6f: `games/hedgerow/src/cathface.ts` fieldFace() (worried: down, a leak, goodwill <= 1/3; delighted: a cheer; wink: the last 1.2 s of a no-leak round's cheer; determined: a boss on the field; else smirk) drives the 2D field sprite and the HUD portrait (`#hero-face[data-expression]`); unit hedgerow-cathface, e2e-site hedgerow-cathface (rest = smirk); l34 2D D and l27 3D D crops before/after: scowl to warm smirk; key art re-shot. **Left:** the small-scale face variant in `shared/cath/` (catch-lights, thicker liner, brow lift halved: touches every game's small Cath, so shoot them all), the HUD crossfade, and a P look at 100% zoom)*
 - **Why:** critique (plan1129a hedge-l27-2d-P 595-650 x 605-690, hedge-l34-2d-D 895-940 x 280-365, HUD portrait hedge-l27-3d-P 40-150 x 1440-1530 and -D 1060-1115 x 740-790): at 40-60 px she scowls everywhere a player looks. The field face defaults to `determined` (games/hedgerow/src/render.ts ~400); her raised brow reads as anger at that size. VISION's bible: a warm smirk by default, and she reacts.
 - **Build:** default face `smirk` (`determined` only on boss rounds); a small-scale face in `shared/cath/` for 60 px and under (catch-lights, thicker liner, a clear smile curve, brow lift halved); the face follows existing moods (leak worried, round cleared delighted, perfect round a wink, idle smirk); the HUD portrait follows the same mood with a short crossfade.
 - **Accept:** a unit test maps each game event to an expression; at rest the field and HUD faces are `smirk` (e2e data attribute); shots l27/l34 at P and D, 2D and 3D HUD, at 100% zoom; key art fresh.
@@ -7163,7 +7163,7 @@ Planning 2026-11-29 06:10 lane A: shots `e2e/screenshots/plan1129a` (P 390x844, 
 - **Accept:** at P the headline and at least 2 teaser lines read without a tap; Cath's face in the top 45% of the frame; cathode-type and keyart-fresh pass; shots P and D.
 - **Size:** 1-2
 
-## 766. [ ] Critique bug batch (plan1129a)
+## 766. [ ] Critique bug batch (plan1129a) *(lane A, in progress)*
 - Cathnivore game D (cath-game-D 345-495 x 255-450): Cath's quote card text pale on pink paper, check AA; Bea's drawing (480-545 x 670-725) over Cath's feet.
 - Hedgerow l27 3D P (640-700 x 680-780): Cath on the field hidden behind the Radio Mast.
 - Hedgerow l34 2D D (330-680 x 740-850): vehicles, beehive, stall and hit effects pile into one mass at the junction.
