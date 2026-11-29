@@ -21,3 +21,11 @@ describe("item 761: Cath's field face follows the round", () => {
     expect(fieldFace({ ...rest, down: true, boss: true })).toBe("worried");
   });
 });
+
+describe("item 761: a clean round ends on a wink", () => {
+  it("winks at the tail of a no-leak cheer, never over trouble", () => {
+    expect(fieldFace({ ...rest, mood: "cheer", perfect: true })).toBe("wink");
+    expect(fieldFace({ ...rest, mood: "worried", perfect: true })).toBe("worried");
+    expect(fieldFace({ ...rest, perfect: true })).toBe("smirk");
+  });
+});

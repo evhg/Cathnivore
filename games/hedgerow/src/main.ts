@@ -6077,7 +6077,8 @@ function frame(now: number): void {
   // Plan item 162: her pose on the stage (rest, cheer after a clean round, worried after a leak), for tests and CSS.
   const pose = (renderer as { heroMood?: string } | null)?.heroMood;
   if (pose && ui.stage.dataset.cathPose !== pose) ui.stage.dataset.cathPose = pose;
-  const face = fieldFace({
+  // the 2D renderer knows the round's cheer (a wink after a clean round); the 3D one falls back to the field state
+  const face = (renderer as { heroFace?: CathExpression } | null)?.heroFace ?? fieldFace({
     down: g.hero.down > 0,
     mood: pose ?? null,
     lowGoodwill: g.goodwill <= g.maxGoodwill / 3 && g.phase === "wave",

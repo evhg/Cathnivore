@@ -42,7 +42,7 @@ import {
 } from "./engine";
 import { fieldFace } from "./cathface";
 import { PUFF, fireTint } from "./firetint";
-import { cathSvg } from "../../../shared/cath/cath";
+import { cathSvg, type CathExpression } from "../../../shared/cath/cath";
 import { crayonNextBillboard, gateSignRect, isWonLevel, paintBackground, rng, themeFor } from "./theme";
 import { LIVE_PIECES, drawMarginLife, lastMargin, type Placed } from "./margins";
 import { cropOf, occupiedPlots, ripeCount, shownCrops } from "./growth";
@@ -310,6 +310,9 @@ export class Renderer {
   private face: HTMLImageElement | null = null;
   private faceWorried: HTMLImageElement | null = null;
   private faceSet: HTMLImageElement | null = null;
+  private faceWink: HTMLImageElement | null = null;
+  /** Item 761: her face this frame (cathface.ts), read by main.ts for the HUD portrait. */
+  heroFace: CathExpression = "smirk";
   private faceCheer: HTMLImageElement | null = null;
   /** Seconds left of Cath's cheer after a clean wave. */
   private cheer = 0;
@@ -404,6 +407,7 @@ export class Renderer {
     this.faceSet = svgImage(cathSvg({ framing: "face", expression: "determined" }));
     this.faceWorried = svgImage(cathSvg({ framing: "face", expression: "worried" }));
     this.faceCheer = svgImage(cathSvg({ framing: "face", expression: "delighted" }));
+    this.faceWink = svgImage(cathSvg({ framing: "face", expression: "wink" }));
     try {
       this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     } catch {
@@ -1756,13 +1760,15 @@ export class Renderer {
           // Plan item 114: she stands a head taller than the towers she leads (she was their height).
           s * this.heroScale(),
           t,
-          ({ worried: this.faceWorried, delighted: this.faceCheer, determined: this.faceSet, smirk: this.face, wink: this.face } as const)[
-            fieldFace({
+          ({ worried: this.faceWorried, delighted: this.faceCheer, determined: this.faceSet, smirk: this.face, wink: this.faceWink } as const)[
+            (this.heroFace = fieldFace({
               down: h.down > 0,
               mood: this.cheer > 0 && mood !== "worried" ? "cheer" : mood,
               lowGoodwill: game.goodwill <= game.maxGoodwill / 3 && game.phase === "wave",
               boss: game.enemies.some((e) => isBig(e.kind)),
-            })
+              // the last 1.2 s of a no-leak round's 2.5 s cheer
+              perfect: this.cheer > 0 && this.cheer < 1.2,
+            }))
           ],
         );
         // Plan item 492: on the Fleet, where she grows through a run, her level is an inked rosette at her feet.

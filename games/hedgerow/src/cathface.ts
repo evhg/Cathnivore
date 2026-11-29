@@ -10,6 +10,8 @@ export interface FaceCue {
   lowGoodwill: boolean;
   /** A boss (a big enemy) is on the field. */
   boss: boolean;
+  /** The tail of a no-leak round's cheer: she winks at the player. */
+  perfect?: boolean;
 }
 
 /**
@@ -19,7 +21,7 @@ export interface FaceCue {
  */
 export function fieldFace(c: FaceCue): CathExpression {
   if (c.down || c.mood === "worried" || c.lowGoodwill) return "worried";
-  if (c.mood === "cheer") return "delighted";
+  if (c.mood === "cheer") return c.perfect ? "wink" : "delighted";
   if (c.boss) return "determined";
   return "smirk";
 }
