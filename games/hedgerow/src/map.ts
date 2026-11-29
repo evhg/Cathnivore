@@ -27,6 +27,9 @@ import { isUnlocked, medalsOf, remixMedalsOf, DIFFICULTY_MEDALS, REMIX_MEDALS, t
 const SW = 480;
 const SH = 300;
 let sceneSeq = 0;
+/** Plan item 766: the level card's 3D still is lifted by this gamma (feComponentTransfer), one filter per plate. */
+export const STILL_GAMMA = 0.7;
+let stillLifts = 0;
 
 type Stop = [number, string, number?];
 type Pt = [number, number];
@@ -2515,8 +2518,19 @@ function levelCard(data: SaveData, play: (lv: Level) => void): LevelCard {
           for (const svg of thumb.querySelectorAll<SVGSVGElement>("svg")) {
             svg.setAttribute("viewBox", "0 0 400 275");
             svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+            // Plan item 766 (critique plan1129a): the 3D stills' shadows went to mud at thumbnail size (a quarter of
+            // their pixels under 15% luminance, three quarters on the night levels): a gamma lift opens the shadows
+            // (1% left on level 1) and leaves the highlights where they were (nothing more clips).
+            const lift = `lcard-lift-${++stillLifts}`;
+            svg.insertAdjacentHTML(
+              "beforeend",
+              `<filter id="${lift}" color-interpolation-filters="sRGB"><feComponentTransfer>` +
+                ["R", "G", "B"].map((c) => `<feFunc${c} type="gamma" exponent="${STILL_GAMMA}"/>`).join("") +
+                `</feComponentTransfer></filter>`,
+            );
             const img = document.createElementNS("http://www.w3.org/2000/svg", "image");
             img.setAttribute("class", "lcard-still");
+            img.setAttribute("filter", `url(#${lift})`);
             img.setAttribute("href", stillUrl);
             img.setAttribute("width", "400");
             img.setAttribute("height", "275");

@@ -68,4 +68,12 @@ test('the level card shows a 3D still of its level', async ({ page }, info) => {
     expect(plate[0]![0]).toBeGreaterThanOrEqual(230)
     expect(plate[0]![1]).toBeGreaterThanOrEqual(158)
   }
+  // Plan item 766: the still's shadows are lifted (a gamma filter on each plate's image, every channel under 1)
+  const lift = await still.first().evaluate((img) => {
+    const id = /url\(#([^)]+)\)/.exec(img.getAttribute('filter') ?? '')?.[1]
+    const f = id ? img.closest('svg')?.querySelector(`filter#${id}`) : null
+    return [...(f?.querySelectorAll('feFuncR, feFuncG, feFuncB') ?? [])].map((e) => (e.getAttribute('type') === 'gamma' ? Number(e.getAttribute('exponent')) : 1))
+  })
+  expect(lift).toHaveLength(3)
+  for (const g of lift) expect(g).toBeLessThan(1)
 })
