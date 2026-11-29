@@ -217,3 +217,6 @@ Newest at the bottom. At most 5 lines per entry, under 250 lines in all (SPEC 16
 - 2026-11-29 06:10 lane A (planning): planned 761-766 from plan1129a; the critique's bug 1 (board missing) was fixed at once rather than batched.
 - 2026-11-29 06:30 lane A (761): her default field face is the smirk; 'determined' is kept for a boss on the field (not a boss round), and the wink is the tail of a no-leak round's cheer rather than a separate perfect-round event. The small-scale face in shared/cath waits for a session that can shoot every game.
 - 2026-11-29 06:30 lane A: no release this session: E2E on the fixed head (93c6fae8+) wasn't through; the 06:51 session releases it.
+- 2026-11-29 07:30 lane A: `npm run release` was denied by the permission classifier; per CLAUDE.md not retried, logged under Blocked; the next lane A session tries again first.
+- 2026-11-29 07:35 lane A (763): Cath's pins stay under the memo, not moved under the board: they are a trophy display, not a control (the acceptance counts control styles), and every free corner of the board cloth meets a hex on one of the three maps.
+- 2026-11-29 07:35 lane A (763): the producer card shows the cast's half-length figure (the bust ends at the neck), first name only on its tag (full name stays for readers and the rules slip), so the top strip keeps its height and the board item 507's 30%.
