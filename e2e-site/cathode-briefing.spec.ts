@@ -150,3 +150,60 @@ test('the prints land one by one, and reduced motion fades them in', async ({ pa
   )
   expect(names).toEqual(['ld-deal-fade', 'ld-deal-fade', 'ld-deal-fade', 'none'])
 })
+
+// Plan item 762: the route map is an inked street plan: building footprints, the canal in blue-black ink (not the
+// street's paper), at least six landmarks named beside their glyphs, a fold and a stamp, and her route in red grease
+// pencil that strokes on after the prints land (drawn at once in a still or under reduced motion).
+test('the route map is an inked street plan, and her route strokes on', async ({ page }) => {
+  test.setTimeout(180_000)
+  await open(page, { width: 1440, height: 900 })
+  await expect(page.locator('#loading.has-map')).toHaveCount(1, { timeout: 60_000 })
+  const map = await page.locator('#loading .ld-map svg').evaluate((svg) => {
+    const shown = (e: Element) => getComputedStyle(e).display !== 'none'
+    const fill = (s: string) => getComputedStyle(svg.querySelector(s)!).fill
+    return {
+      plots: svg.querySelectorAll('.dmap-plot').length,
+      names: [...svg.querySelectorAll('.dmap-labels .dmap-t-landmark, .dmap-labels .dmap-t-exit')].filter(shown).map((t) => t.textContent),
+      glyphs: svg.querySelectorAll('.dmap-glyph').length,
+      water: fill('.dmap-water'),
+      road: fill('.dmap-road'),
+      fold: svg.querySelectorAll('.dmap-fold').length,
+      stamp: svg.querySelector('.dmap-stamp')?.textContent ?? '',
+      route: getComputedStyle(svg.querySelector('.ld-route')!).stroke,
+      red: getComputedStyle(svg.querySelector('.dmap-cath')!).fill,
+    }
+  })
+  expect(map.plots).toBeGreaterThanOrEqual(12)
+  expect(map.names.length).toBeGreaterThanOrEqual(6)
+  expect(map.glyphs).toBeGreaterThanOrEqual(6)
+  expect(map.water).not.toBe(map.road)
+  expect(map.fold).toBe(2)
+  expect(map.stamp).toContain('SURVEYED')
+  expect(map.route).toBe(map.red)
+  // every landmark name readable at 13 px and off the street (east of the canal)
+  const names = await page.locator('#loading .ld-map svg').evaluate((svg) => {
+    // (in the sheet's own metres: the sheet is pinned at a tilt, so screen boxes lean)
+    const canal = [...svg.querySelectorAll<SVGGraphicsElement>('.dmap-water')].map((w) => w.getBBox()).sort((a, b) => b.height - a.height)[0]!
+    return [...svg.querySelectorAll<SVGGraphicsElement>('.dmap-labels .dmap-t-landmark, .dmap-labels .dmap-t-exit')].map((t) => {
+      const b = t.getBBox()
+      return { text: t.textContent, h: t.getBoundingClientRect().height, east: b.x >= canal.x + canal.width || `${b.x} < ${canal.x + canal.width}` }
+    })
+  })
+  for (const n of names) expect(n.east, n.text!).toBe(true)
+  for (const n of names) expect(n.h).toBeGreaterThanOrEqual(13)
+  // the stroke: still under ?shot; let the board play and the route's reveal animates, ending fully drawn
+  const reveal = page.locator('#loading .ld-route-reveal')
+  expect(await reveal.evaluate((e) => getComputedStyle(e).animationName)).toBe('none')
+  await page.locator('#loading').evaluate((r) => r.classList.remove('is-still'))
+  const offsets: number[] = []
+  for (let i = 0; i < 8; i++) {
+    offsets.push(await reveal.evaluate((e) => parseFloat(getComputedStyle(e).strokeDashoffset)))
+    await page.waitForTimeout(250)
+  }
+  expect(await reveal.evaluate((e) => getComputedStyle(e).animationName)).toBe('ld-string-in')
+  expect(Math.max(...offsets)).toBeGreaterThan(0.5)
+  await expect.poll(() => reveal.evaluate((e) => parseFloat(getComputedStyle(e).strokeDashoffset)), { timeout: 5000 }).toBeLessThan(0.01)
+  // reduced motion draws it at once
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await reveal.evaluate((e) => getComputedStyle(e).animationName)).toBe('none')
+})

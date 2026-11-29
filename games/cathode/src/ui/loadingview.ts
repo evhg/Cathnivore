@@ -205,7 +205,7 @@ export function openLoading(root: HTMLElement, card: LoadingCard, o: { still: bo
     .then(({ drawPlan }) => {
       if (closed) return;
       const r = ROUTE[district] ?? ROUTE.market!;
-      const plan = drawPlan({ district, at: { x: r.from[0], z: r.from[1] }, objective: r.to ? { x: r.to[0], z: r.to[1] } : null, jobsDone: [], colliders: [] });
+      const plan = drawPlan({ district, at: { x: r.from[0], z: r.from[1] }, objective: r.to ? { x: r.to[0], z: r.to[1] } : null, jobsDone: [], colliders: [], brief: true });
       plan.removeAttribute("role");
       sheet.prepend(plan);
       label(plan);
@@ -279,14 +279,19 @@ export function openLoading(root: HTMLElement, card: LoadingCard, o: { still: bo
     const mz = (z0 + z1) / 2;
     const d = `M${x0} ${z0 - 2.4} C${x0 + 1.6} ${mz + (z0 - mz) * 0.4} ${x1 - 1.6} ${mz - (mz - z1) * 0.4} ${x1} ${z1 + 2.8}`;
     const g = plan.querySelector(".dmap-labels");
-    const p = svg("path", { d, class: "ld-route", pathLength: 1 }, plan);
+    // Plan item 762: red grease pencil, stroked on in 800 ms once the prints are down (a mask drawn by the string's
+    // own animation), and never further than the load has got (the path's own dash follows the load).
+    const mask = svg("mask", { id: "ld-route-mask", maskUnits: "userSpaceOnUse", style: "mask-type: alpha" }, plan.querySelector("defs") ?? plan);
+    svg("path", { d, class: "ld-route-reveal", pathLength: 1 }, mask);
+    const p = svg("path", { d, class: "ld-route", pathLength: 1, mask: "url(#ld-route-mask)" }, plan);
     if (g) plan.insertBefore(p, g);
     return p as SVGPathElement;
   }
   // Plan item 638: the survey sheet is drawn small here, so its labels read at 7-8 px: the loader keeps the names
   // that tell the route (the areas, the objective, Cath), each set to 13 px or more on screen, and
   // leaves the small print (landmarks, rooms, tips; they ran into the route at 13 px) to the full map.
-  const KEEP = new Set(["zone", "goal", "cath"]);
+  // Plan item 762: the landmarks and the water taxi are named too, set east of the canal on the briefing's wider sheet.
+  const KEEP = new Set(["zone", "goal", "cath", "landmark", "exit"]);
   function legible(plan: SVGSVGElement): void {
     // viewBox units per screen pixel from the drawn transform (the box's width overstates it where the sheet letterboxes)
     const m = plan.getScreenCTM();

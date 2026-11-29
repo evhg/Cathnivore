@@ -46,6 +46,14 @@ export interface Plan {
   dividers: number[];
   /** Solid things at body height, as footprints. */
   solids: Rect[];
+  /** Plan item 762: the buildings along the street, one footprint per plot (the market's west block). */
+  plots: Rect[];
+  /** Plan item 762: the far bank's warehouses east of the canal, outlined but not surveyed (dashed). */
+  farBank: Rect[];
+  /** Plan item 762: an inked glyph at each named landmark (and the water taxi), keyed by the landmark's id. */
+  glyphs: { id: string; x: number; z: number }[];
+  /** Plan item 762: the surveyor's stamp in the bottom-left margin (a label keep-out). */
+  stamp: { x: number; z: number };
   secrets: { x: number; z: number; kind: string }[];
   /** Plan item 14: secrets a talk pointed her to and she hasn't taken yet, crossed in red pencil. */
   tips: { x: number; z: number }[];
@@ -58,7 +66,7 @@ export interface Plan {
 }
 
 /** Rough advance width per character, as a share of the font size (condensed caps; serif italic). */
-const ADVANCE: Record<LabelKind, number> = { zone: 0.62, sub: 0.5, room: 0.62, landmark: 0.56, goal: 0.66, cath: 0.66, exit: 0.6, wing: 0.62, fly: 0.56, tip: 0.5 };
+const ADVANCE: Record<LabelKind, number> = { zone: 0.62, sub: 0.5, room: 0.62, landmark: 0.62, goal: 0.66, cath: 0.66, exit: 0.62, wing: 0.62, fly: 0.56, tip: 0.5 };
 export const LABEL_SIZE: Record<LabelKind, number> = { zone: 2.7, sub: 2.3, room: 3, landmark: 2.4, goal: 2.5, cath: 2.5, exit: 2.3, wing: 2.3, fly: 2.1, tip: 2.3 };
 
 export function labelWidth(kind: LabelKind, text: string, size = LABEL_SIZE[kind]): number {
@@ -81,7 +89,17 @@ function inside(r: Rect, s: Rect): boolean {
 /** Greedy placement: the first candidate spot near the point that clears every placed label and keep-out. */
 class Placer {
   readonly labels: PlanLabel[] = [];
-  constructor(private readonly sheet: Rect, private readonly keepOut: Rect[] = []) {}
+  constructor(
+    private readonly sheet: Rect,
+    private readonly keepOut: Rect[] = [],
+    private readonly sizes: Partial<Record<LabelKind, number>> = {},
+    /** Plan item 762: on the briefing's sheet, callouts only to the east of this x (the far bank). */
+    private readonly eastOf = -Infinity,
+  ) {}
+
+  private size(kind: LabelKind): number {
+    return this.sizes[kind] ?? LABEL_SIZE[kind];
+  }
 
   free(r: Rect): boolean {
     return inside(r, this.sheet) && !this.labels.some((l) => overlaps(l.box, r)) && !this.keepOut.some((k) => overlaps(k, r));
@@ -89,7 +107,7 @@ class Placer {
 
   /** Places a label exactly (zones, rooms): it is pushed down a little until it clears. */
   fixed(kind: LabelKind, text: string, x: number, z: number, centred = false): PlanLabel | undefined {
-    const size = LABEL_SIZE[kind];
+    const size = this.size(kind);
     const w = labelWidth(kind, text, size);
     const x0 = Math.min(this.sheet.x1 - w - 0.4, Math.max(this.sheet.x0 + 0.4, centred ? x - w / 2 : x));
     for (let dz = 0; dz <= 12; dz += 0.6) {
@@ -104,7 +122,7 @@ class Placer {
 
   /** Places a label beside a point: right, left, above, below, then further out with a leader line. */
   near(kind: LabelKind, text: string, px: number, pz: number, gap = 1.6): PlanLabel | undefined {
-    const size = LABEL_SIZE[kind];
+    const size = this.size(kind);
     const w = labelWidth(kind, text, size);
     const mid = size * 0.3;
     const spots: [number, number][] = [
@@ -113,14 +131,14 @@ class Placer {
       [px - w / 2, pz - gap],
       [px - w / 2, pz + gap + size * 0.8],
     ];
-    for (let r = 2; r <= 30; r += 1.5) {
+    for (let r = 2; r <= 60; r += 1.5) {
       for (const dz of [0, -r, r]) {
         spots.push([px + gap + r * 0.6, pz + mid + dz], [px - gap - w - r * 0.6, pz + mid + dz]);
       }
     }
     for (const [x, z] of spots) {
       const box = boxOf(x, z, w, size);
-      if (!this.free(box)) continue;
+      if (box.x0 < this.eastOf || !this.free(box)) continue;
       const far = Math.min(Math.abs(box.x0 - px), Math.abs(box.x1 - px)) > gap + 1 || Math.min(Math.abs(box.z0 - pz), Math.abs(box.z1 - pz)) > gap + 1;
       return this.push({ kind, text, x, z, size, box, leader: far ? { x: px, z: pz } : undefined });
     }
@@ -169,15 +187,42 @@ function marketGround(b: Rect): Plan["ground"] {
   ];
 }
 
+/** Plan item 762: the west block cut into building plots along the pavement, deterministic, each set back a little
+ * differently (a terrace, a warehouse, a yard), so the sheet reads as a street of buildings, not a hatched bar. */
+export function plotsOf(blocks: readonly Rect[]): Rect[] {
+  const fronts = [6, 9, 5, 7, 11, 6, 8, 5, 10, 7];
+  const depths = [12, 14.5, 10, 13, 15, 11, 12.5, 9.5, 14, 11.5];
+  const out: Rect[] = [];
+  let i = 0;
+  for (const b of blocks) {
+    let z = b.z0 + 0.6;
+    while (z < b.z1 - 2.5) {
+      const w = Math.min(fronts[i % fronts.length]!, b.z1 - 0.6 - z);
+      const d = Math.min(depths[(i * 3) % depths.length]!, b.x1 - b.x0 - 1.2);
+      const set = (i * 7) % 3 === 0 ? 0.9 : 0.4;
+      if (w >= 2.5) out.push({ x0: round(b.x1 - set - d), z0: round(z), x1: round(b.x1 - set), z1: round(z + w) });
+      z += w + 0.8;
+      i++;
+    }
+  }
+  return out;
+}
+
 export interface PlanInput {
   district: string;
   at: { x: number; z: number };
   objective: { x: number; z: number } | null;
   jobsDone: readonly string[];
   colliders: readonly { min: { x: number; y: number; z: number }; max: { x: number; y: number; z: number } }[];
+  /** Plan item 762: the case briefing's sheet: the market's paper runs on east past the canal, where the landmarks
+   * are named at the briefing's 13 px floor with leaders to their glyphs, so no name sits on the street. */
+  brief?: boolean;
 }
 
-export function mapPlan({ district, at, objective, jobsDone, colliders }: PlanInput): Plan {
+/** The briefing's label sizes, in metres: 13 px on its sheet at 800 px tall and up (56vh of 152 m). */
+const BRIEF_SIZES: Partial<Record<LabelKind, number>> = { goal: 4.5, cath: 4.5, landmark: 4.5, exit: 4.5 };
+
+export function mapPlan({ district, at, objective, jobsDone, colliders, brief = false }: PlanInput): Plan {
   const local = districtBounds(district);
   const market = !local;
   const bounds: Rect = local ? { x0: local.xMin, z0: local.zMin, x1: local.xMax, z1: local.zMax } : { x0: MAP_BOUNDS.xMin, z0: MAP_BOUNDS.zMin, x1: MAP_BOUNDS.xMax, z1: MAP_BOUNDS.zMax };
@@ -187,7 +232,10 @@ export function mapPlan({ district, at, objective, jobsDone, colliders }: PlanIn
   const minW = Math.max(bounds.x1 - bounds.x0 + 4, h * (market ? 0.5 : 0.52));
   const extra = (minW - (bounds.x1 - bounds.x0)) / 2;
   const sheet: Rect = { x0: bounds.x0 - extra, z0: bounds.z0 - 4, x1: bounds.x1 + extra, z1: bounds.z1 + 12 };
+  const wide = brief && market;
+  if (wide) sheet.x1 = sheet.x0 + h * 0.78;
   const legend = { x: sheet.x1 - 3, z: sheet.z1 - 3 };
+  const stamp = { x: sheet.x0 + 9, z: sheet.z1 - 5.5 };
   const cath = { x: Math.min(bounds.x1, Math.max(bounds.x0, at.x)), z: Math.min(bounds.z1, Math.max(bounds.z0, at.z)) };
   const goal = objective ? { x: Math.min(bounds.x1, Math.max(bounds.x0, objective.x)), z: Math.min(bounds.z1, Math.max(bounds.z0, objective.z)) } : undefined;
   // Markers and the legend are keep-outs for labels.
@@ -196,7 +244,10 @@ export function mapPlan({ district, at, objective, jobsDone, colliders }: PlanIn
     { x0: legend.x - 17, z0: legend.z - 9, x1: sheet.x1, z1: sheet.z1 },
   ];
   if (goal) keep.push({ x0: goal.x - 3.4, z0: goal.z - 3.4, x1: goal.x + 3.4, z1: goal.z + 3.4 });
-  const place = new Placer(sheet, keep);
+  keep.push({ x0: stamp.x - 8, z0: stamp.z - 4, x1: stamp.x + 8, z1: stamp.z + 4 });
+  // the briefing keeps every name off the street and the canal (her route runs there)
+  if (wide) keep.push({ x0: -10.5, z0: sheet.z0, x1: bounds.x1 + 0.8, z1: sheet.z1 });
+  const place = new Placer(sheet, keep, wide ? BRIEF_SIZES : {}, wide ? bounds.x1 + 1 : -Infinity);
   if (goal) place.near("goal", "Objective", goal.x, goal.z, 4.4);
   place.near("cath", "Cath", cath.x, cath.z, 1.8);
 
@@ -204,10 +255,16 @@ export function mapPlan({ district, at, objective, jobsDone, colliders }: PlanIn
   const tips: Plan["tips"] = [];
   const wings: Rect[] = [];
   const dividers: number[] = [];
+  const glyphs: Plan["glyphs"] = [];
+  let plots: Rect[] = [];
+  let farBank: Rect[] = [];
   let ground: Plan["ground"];
   let flyover: Rect | undefined;
   if (market) {
     ground = marketGround(bounds);
+    plots = plotsOf(ground.filter((g) => g.kind === "block").map((g) => g.r));
+    // the far bank: a strip of warehouses mirrored from the near block, set back from the water's edge
+    farBank = plotsOf([{ x0: bounds.x1 + 1.5 - 18, z0: bounds.z0 + 2, x1: bounds.x1 + 1.5, z1: bounds.z1 - 2 }]).map((r) => ({ x0: round(2 * bounds.x1 + 3 - r.x1), z0: r.z0, x1: round(Math.min(sheet.x1 - 1, 2 * bounds.x1 + 3 - r.x0)), z1: r.z1 }));
     flyover = { x0: sheet.x0, z0: -1, x1: sheet.x1, z1: 13 };
     const fw = labelWidth("fly", "Flyover overhead");
     place.fixed("fly", "Flyover overhead", sheet.x1 - fw - 1, -1 + 2.8);
@@ -232,14 +289,16 @@ export function mapPlan({ district, at, objective, jobsDone, colliders }: PlanIn
     }
     for (const l of LANDMARKS) {
       if (l.needs && !jobsDone.includes(l.needs)) continue;
-      place.near("landmark", l.name, l.x, l.z);
+      glyphs.push({ id: l.id, x: l.x, z: l.z });
+      place.near("landmark", l.name, l.x, l.z, 2.4);
     }
-    place.near("exit", "Water taxi", 6.6, -60.5);
+    glyphs.push({ id: "taxi", x: 6.6, z: -60.5 });
+    place.near("exit", "Water taxi", 6.6, -60.5, 2.4);
   } else {
     ground = [{ kind: "floor", r: bounds }];
     for (const [name, x, z] of districtLabels(district)) place.fixed("room", name, x, z, true);
     place.fixed("exit", "Way out", (bounds.x0 + bounds.x1) / 2, bounds.z1 + 3, true);
   }
   const solids = solidsFrom(colliders, bounds).map((r) => ({ x0: round(r.x0), z0: round(r.z0), x1: round(r.x1), z1: round(r.z1) }));
-  return { sheet, bounds, ground, flyover, dividers, solids, secrets, tips, wings, goal, cath, labels: place.labels, legend };
+  return { sheet, bounds, ground, flyover, dividers, solids, plots, farBank, glyphs, stamp, secrets, tips, wings, goal, cath, labels: place.labels, legend };
 }

@@ -426,7 +426,9 @@ fieldset label:has(input:focus-visible) span::after { transform: none; }
 .ld-obj-where { margin-top: calc(var(--u) * 8) !important; font: 700 var(--fs-2)/1.2 var(--font-ui); font-stretch: var(--wdth-head); text-transform: uppercase; letter-spacing: .02em; }
 .ld-obj-what { margin-top: calc(var(--u) * 8) !important; font: italic 400 var(--fs-2)/1.35 var(--font-voice); text-wrap: pretty; }
 /* the load: a pencil line drawn along the street from where she arrives to the ring */
-.ld-route { fill: none; stroke: var(--card-ink); stroke-opacity: .8; stroke-width: .9; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+/* plan item 762: red grease pencil, waxy (a touch translucent where it crosses the ink) */
+.ld-route-reveal { fill: none; stroke: var(--card-ink); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; animation: ld-string-in 800ms cubic-bezier(.5, 0, .3, 1) 1180ms both; }
+.ld-route { fill: none; stroke: var(--stamp-red); stroke-opacity: .88; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .ld-untyped { visibility: hidden; }
 .ld-lamps { fill: none; stroke: var(--card-ink); stroke-width: .28; stroke-linecap: round; }
 .ld-lamps circle { fill: var(--card-paper); }
@@ -488,12 +490,12 @@ fieldset label:has(input:focus-visible) span::after { transform: none; }
 .ld-string path { animation: ld-string-in 800ms cubic-bezier(.5, 0, .3, 1) 1180ms both; }
 @keyframes ld-string-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes ld-deal-move { from { transform: translateY(-4vh) rotate(calc(var(--tilt) * -2)) scale(1.04); } }
-.loading.is-still :is(.ld-still, .ld-print, .ld-map, .ld-obj, .ld-string path) { animation: none; }
+.loading.is-still :is(.ld-still, .ld-print, .ld-map, .ld-obj, .ld-string path, .ld-route-reveal) { animation: none; }
 /* Plan item 755: reduced motion fades the prints in where they lie (same order), no drop, no overshoot */
-:root.reduce-motion :is(.ld-map, .ld-string path) { animation: none; }
+:root.reduce-motion :is(.ld-map, .ld-string path, .ld-route-reveal) { animation: none; }
 :root.reduce-motion :is(.ld-still, .ld-print, .ld-obj) { animation-name: ld-deal-fade; animation-timing-function: ease-out; }
 @media (prefers-reduced-motion: reduce) {
-  :is(.ld-map, .ld-string path) { animation: none; }
+  :is(.ld-map, .ld-string path, .ld-route-reveal) { animation: none; }
   :is(.ld-still, .ld-print, .ld-obj) { animation-name: ld-deal-fade; animation-timing-function: ease-out; }
 }
 @keyframes ld-deal-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -2671,14 +2673,26 @@ fieldset label:has(input:focus-visible) span::after { transform: none; }
 .dmap-grid { fill: url(#dmap-grid); }
 .dmap-grid-line { fill: none; stroke: var(--card-rule); stroke-width: .12; }
 .dmap-hatch-line { stroke: var(--card-ink-2); stroke-width: .18; stroke-opacity: .55; }
-.dmap-wave { fill: none; stroke: var(--card-ink-2); stroke-width: .16; stroke-opacity: .7; }
+.dmap-wave { fill: none; stroke: var(--map-ripple); stroke-width: .2; stroke-linecap: round; stroke-opacity: .75; }
 .dmap-g { stroke: none; }
-.dmap-block { fill: var(--card-paper); }
+.dmap-block { fill: color-mix(in srgb, var(--card-paper) 80%, var(--card-ink-2)); stroke: var(--card-ink-2); stroke-width: .15; }
+/* plan item 762: the street's buildings, one inked footprint each */
+.dmap-plot { fill: url(#dmap-hatch); stroke: var(--card-ink); stroke-width: .3; }
+.dmap-plots .dmap-plot:nth-child(3n) { fill: color-mix(in srgb, var(--card-ink-2) 22%, var(--print-paper)); }
+.dmap-far { fill: none; stroke: var(--card-ink-2); stroke-opacity: .55; stroke-width: .22; stroke-dasharray: .9 .6; }
+.dmap-glyph-plate { fill: var(--print-paper); stroke: var(--card-ink); stroke-width: .22; }
+.dmap-glyph-ink { fill: none; stroke: var(--card-ink); stroke-width: .3; stroke-linecap: round; stroke-linejoin: round; }
+.dmap-fold { stroke: var(--card-ink); stroke-opacity: .12; stroke-width: .3; }
+.dmap-fold-lit { stroke: var(--print-paper); stroke-opacity: .7; stroke-width: .25; }
+.dmap-stamp { opacity: .72; }
+.dmap-stamp-box { fill: none; stroke: var(--stamp-red); stroke-width: .45; stroke-dasharray: 3 .35 5 .25; }
+.dmap-stamp-t { font-family: var(--font-ui); font-weight: 800; letter-spacing: .06em; font-stretch: var(--wdth-label); fill: var(--stamp-red); }
 .dmap-hatch { fill: url(#dmap-hatch); stroke: var(--card-ink); stroke-width: .25; }
 .dmap-pavement { fill: var(--card-paper); stroke: var(--card-ink-2); stroke-width: .15; }
 .dmap-road { fill: var(--print-paper); stroke: var(--card-ink); stroke-width: .25; }
 .dmap-quay { fill: var(--card-paper); stroke: var(--card-ink); stroke-width: .3; }
-.dmap-water, .dmap-flood { fill: var(--card-rule); }
+.dmap-water { fill: var(--map-water); }
+.dmap-flood { fill: color-mix(in srgb, var(--map-water) 45%, var(--print-paper)); }
 .dmap-waves { fill: url(#dmap-waves); }
 .dmap-floor { fill: var(--print-paper); }
 .dmap-walls { fill: none; stroke: var(--card-ink); stroke-width: .6; }
@@ -2697,7 +2711,9 @@ fieldset label:has(input:focus-visible) span::after { transform: none; }
 .dmap-t { font-family: var(--font-ui); font-weight: 600; fill: var(--card-ink); paint-order: stroke; stroke: var(--print-paper); stroke-width: .5; stroke-linejoin: round; }
 .dmap-t-zone, .dmap-t-room { font-weight: 800; letter-spacing: .04em; text-transform: uppercase; font-stretch: var(--wdth-label); }
 .dmap-t-sub { font-family: var(--font-voice); font-style: italic; font-weight: 400; fill: var(--card-ink-2); }
-.dmap-t-landmark, .dmap-t-exit, .dmap-t-fly, .dmap-t-scale { font-weight: 500; fill: var(--card-ink-2); }
+.dmap-t-fly, .dmap-t-scale { font-weight: 500; fill: var(--card-ink-2); }
+/* plan item 762: an A-to-Z's condensed caps for the places */
+.dmap-t-landmark, .dmap-t-exit { font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-stretch: var(--wdth-label); fill: var(--card-ink-2); }
 .dmap-t-goal, .dmap-t-cath, .dmap-t-tip { font-weight: 800; letter-spacing: .05em; text-transform: uppercase; fill: var(--stamp-red); }
 .dmap-t-wing { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .dmap-t-north { font-weight: 800; }

@@ -59,6 +59,9 @@
   --card-ink-2: #4a443b;
   --card-rule: rgb(29 26 22 / .18);
   --stamp-red: #b3122b;
+  /* plan item 762: the survey sheet's water, blue-black ink, and the paper showing through its ripples */
+  --map-water: #1d2a36;
+  --map-ripple: #8fa3b3;
   /* --- colour: jobs --- */
   --blood: #c8102e;      /* fills only */
   --blood-hot: #ff3b55;  /* danger text and numbers */
