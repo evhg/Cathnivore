@@ -1,0 +1,38 @@
+import { chromium } from '@playwright/test'
+const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH })
+const page = await b.newPage({ viewport: { width: 1440, height: 900 } })
+const client = await page.context().newCDPSession(page)
+await client.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+await page.goto('http://localhost:4173/' + (process.argv[2] ?? ''))
+await page.getByText('Quick Game').click()
+await page.getByRole('button', { name: 'Start' }).click()
+await page.locator('.active-producer').waitFor()
+const first = (await page.locator('.active-producer strong').innerText()).trim()
+const g = () => page.getByRole('button', { name: /^Graft:/ }).click({ force: true })
+await g(); await g()
+await page.waitForTimeout(1500)
+await client.send('Profiler.enable'); await client.send('Profiler.setSamplingInterval', { interval: 200 }); await client.send('Profiler.start')
+await client.send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline', transferMode: 'ReturnAsStream' }).catch(()=>{})
+await g()
+await page.waitForFunction((f) => document.querySelector('.active-producer strong')?.textContent?.trim() !== f, first, { timeout: 15000 })
+await page.waitForTimeout(300)
+const { profile } = await client.send('Profiler.stop')
+const ev = []
+const done = new Promise((res) => client.once('Tracing.tracingComplete', res))
+await client.send('Tracing.end'); const tc = await done
+let s = ''; if (tc.stream) { for (;;) { const r = await client.send('IO.read', { handle: tc.stream }); s += r.data; if (r.eof) break } }
+const evs = JSON.parse(s).traceEvents ?? JSON.parse(s)
+const agg = {}
+for (const e of evs) if (e.ph === 'X' && e.dur > 2000 && ['UpdateLayoutTree','Layout','Paint','PrePaint','Layerize','Commit','FunctionCall','EventDispatch','RunTask','v8.compile','ParseHTML','HitTest','UpdateLayer','ScheduleStyleRecalculation','Recalculate'].some(n=>e.name.includes(n))) { agg[e.name] = (agg[e.name] ?? 0) + e.dur / 1000 }
+console.log('trace', JSON.stringify(Object.fromEntries(Object.entries(agg).map(([k,v])=>[k,Math.round(v)]))))
+for (const e of evs) if (e.name==='UpdateLayoutTree' && e.dur>5000) console.log('style', Math.round(e.dur/1000), JSON.stringify(e.args?.elementCount ?? e.args))
+const self = {}
+const dt = profile.timeDeltas; const byId = new Map(profile.nodes.map(n=>[n.id,n]))
+profile.samples.forEach((id, i) => { const n = byId.get(id); const k = `${n.callFrame.functionName||'(anon)'} ${n.callFrame.url.split('/').pop()}:${n.callFrame.lineNumber}`; self[k] = (self[k] ?? 0) + (dt[i] ?? 0) / 1000 })
+console.log(Object.entries(self).sort((a,b)=>b[1]-a[1]).slice(0,25).map(([k,v])=>`${v.toFixed(0).padStart(5)} ${k}`).join('\n'))
+const parent = new Map(); for (const n of profile.nodes) for (const c of n.children ?? []) parent.set(c, n)
+const st = {}
+profile.samples.forEach((id, i) => { let n = byId.get(id); if (n.callFrame.functionName !== 'removeChild') return; const ch = []; for (let k=0;k<8 && n;k++){ ch.push(`${n.callFrame.functionName||'anon'}@${n.callFrame.url.split('/').pop()}:${n.callFrame.lineNumber}:${n.callFrame.columnNumber}`); n = parent.get(n.id) } const key = ch.join(' < '); st[key]=(st[key]??0)+(dt[i]??0)/1000 })
+console.log(Object.entries(st).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>v.toFixed(0)+' '+k).join('\n'))
+await page.evaluate(() => console.log(document.querySelectorAll('*').length))
+await b.close()

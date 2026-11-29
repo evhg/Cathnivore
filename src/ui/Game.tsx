@@ -1859,6 +1859,13 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
     // Undo is scoped to "the current turn" (SPEC 4.6) — the moment the active producer changes, whatever
     // was undoable before belongs to a turn that's now over.
     if (next.activeProducer !== from.activeProducer) undoStackRef.current = []
+    // Gate 7: a hand-over unmounts the pressed move's button, and the browser's focus fix-up inside that commit's
+    // removeChild cost ~50 ms at 4x throttle (blur on a tree mid-update); dropping the focus now, on a clean tree,
+    // costs ~13 ms. Focus lands on the body either way, as it did when the button went.
+    if (next.activeProducer !== from.activeProducer && typeof document !== 'undefined') {
+      const f = document.activeElement
+      if (f instanceof HTMLElement && f.closest('.actions, .table-hand')) f.blur()
+    }
     const events = enemyTurnEvents(from, next)
     // Plan item 36: a buy flies the card into the farmstead and counts the Marks out.
     // Not when the buy hands a hot-seat device over (the pass screen covers the table).
