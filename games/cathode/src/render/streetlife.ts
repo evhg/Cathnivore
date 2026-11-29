@@ -15,6 +15,9 @@ import { dressStreet, hearShot, initialState, stepStreet, streetLife, visible, t
  * navy. Plan item 745: deeper and more saturated than before (the sodium light warms them all toward beige). */
 const STREET_COATS = ["#8a6238", "#4e5a26", "#6e1c22", "#2a4c8a", "#a87a1a", "#1e6058", "#34343c", "#6a2e5e", "#9a4426", "#1c2c58"];
 
+/** Plan item 768: the spread of a coat's value about its swatch (low, high multipliers). */
+export const COAT_VALUE: [number, number] = [0.72, 1.18];
+
 /** Plan item 745: a coat's light: the people's volume light, but half the rim and less wet sheen. The rim (lamp
  * colour, added over any albedo) and the white sheen were what washed every coat to the same pale beige. */
 export const COAT_LIGHT = { rim: 0.7, wet: 0.3 };
@@ -135,7 +138,15 @@ export function addStreetLife(
     mesh.receiveShadow = false;
     mesh.frustumCulled = false;
     mesh.name = "streetlife";
-    if (palette) who.forEach((a, i) => mesh.setColorAt(i, c.set(palette[pick ? pick(a) : Math.floor(hash(plan.agents[a]!.seed * 13 + salt) * palette.length)]!)));
+    if (palette) {
+      who.forEach((a, i) => {
+        c.set(palette[pick ? pick(a) : Math.floor(hash(plan.agents[a]!.seed * 13 + salt) * palette.length)]!);
+        // Plan item 768: each coat its own value (worn, soaked or new), 0.72 to 1.18 of the swatch, so two in the
+        // same colour still read as two people.
+        if (palette === STREET_COATS) c.multiplyScalar(COAT_VALUE[0] + hash(plan.agents[a]!.seed * 5.7 + 3.1) * (COAT_VALUE[1] - COAT_VALUE[0]));
+        mesh.setColorAt(i, c);
+      });
+    }
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     scene.add(mesh);
     partsList.push({ mesh, who, onBike });

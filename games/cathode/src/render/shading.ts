@@ -199,8 +199,8 @@ const VOLUME_LIGHT = /* glsl */ `
     float cHL = length( cHN );
     cHN = cHL > 1e-3 ? cHN / cHL : vec3( 0.0 );
     vec3 cAt = vFogWorld + vec3( 0.0, 0.35, 0.0 );
-    float cLf = dot( cathodeVolume( cAt + cHN * 1.3 ), vec3( 0.2126, 0.7152, 0.0722 ) );
-    float cLb = dot( cathodeVolume( cAt - cHN * 1.3 ), vec3( 0.2126, 0.7152, 0.0722 ) );
+    float cLf = dot( cathodeVolume( cAt + cHN * 2.2 ), vec3( 0.2126, 0.7152, 0.0722 ) );
+    float cLb = dot( cathodeVolume( cAt - cHN * 2.2 ), vec3( 0.2126, 0.7152, 0.0722 ) );
     float cSide = ( cLf - cLb ) / max( cLf + cLb, 1e-5 );
     cShape = clamp( 1.0 + cSide * CATHODE_SHAPE * cHL, 0.22, 2.0 ) * mix( 0.62, 1.12, smoothstep( -0.7, 0.7, cWorldN.y ) );
   }
