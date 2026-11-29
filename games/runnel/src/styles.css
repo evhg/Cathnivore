@@ -666,18 +666,17 @@ button {
   opacity: 0;
 }
 /* ...and the cut edge ragged with the spoil thrown past it, in the lip's soil. */
-/* (plan item 772: stones set along the cut, the pebble's grey over the ground's soil) */
 .lip-crumb {
-  stroke: color-mix(in srgb, var(--pebble) 70%, var(--lip-fallow));
-  stroke-width: 2.6;
+  stroke: var(--lip-fallow);
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-dasharray: 0.6 2.4 1.8 3.6 0.9 5.2 2.4 2.8;
   opacity: 0.85;
   transition: stroke 380ms ease var(--delay, 0ms);
 }
-.ground-meadow .lip-crumb { stroke: color-mix(in srgb, var(--pebble) 70%, var(--lip-meadow)); }
-.ground-field .lip-crumb { stroke: color-mix(in srgb, var(--pebble) 70%, var(--lip-field)); }
-.cell.wet .lip-crumb { stroke: color-mix(in srgb, var(--pebble) 55%, var(--lip-wet)); }
+.ground-meadow .lip-crumb { stroke: var(--lip-meadow); }
+.ground-field .lip-crumb { stroke: var(--lip-field); }
+.cell.wet .lip-crumb { stroke: var(--lip-wet); }
 /* Plan item 97: the shaded wall's top in the cut edge's shadow; the sunlit side has none. */
 .bank-cast {
   stroke: var(--groove-bed);
