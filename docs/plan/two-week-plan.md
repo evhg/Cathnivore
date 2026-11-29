@@ -7209,7 +7209,7 @@ Planning 2026-11-29 14:05 lane A: shots `e2e/screenshots/plan1129b` (P 390x844, 
 - **Accept:** the farmhouse's box projects fully inside the canvas at P and D; the depot uses 5+ materials; no flat-white run over 60 px on either; hedgerow-3dframe passes; shots P and D.
 - **Size:** 2
 
-## 772. [ ] Runnel D unsolved: dry channels read as ditches, not timber beams
+## 772. [ ] Runnel D unsolved: dry channels read as ditches, not timber beams *(lane A, in progress)*
 - **Why:** critique (plan1129b runnel-D 650-1330 x 40-830): after item 747 the dry channels still read as heavy dark-brown beams with wheel hubs at junctions; the unsolved board looks like a pile of planks.
 - **Build (`games/runnel/src/tileFaces.ts`, `board.ts`, `styles.css`):** lower the channel-to-tile contrast; a lighter stone-edged lip with pebbles, a cracked dry floor; sluice stones instead of hub wheels.
 - **Accept:** OKLab difference channel floor vs tile between 15 and 30 (measure today's first); channels no longer 40%+ of board pixels in the darkest tone class; route-traceable spec passes; shots P and D, unsolved and solved.
