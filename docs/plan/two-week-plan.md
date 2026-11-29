@@ -7095,7 +7095,7 @@ Planning 2026-11-28 18:30 lane A: shots `e2e/screenshots/plan1128c` (P 390x844, 
 - **Accept:** **measure first** (the dark share at D and P). No 200x200 window at D has mean luminance under 0.04 (pixel); 3+ distinct materials behind the cards; e2e: cards arrive in order; NIGHT SHIFT CSS lint (`tests/cathode-type.test.ts`); shots P/D.
 - **Size:** 2
 
-## 756. [ ] Hedgerow act map: stops as landmarks along one lane, not rows of bubbles
+## 756. [ ] Hedgerow act map: stops as landmarks along one lane, not rows of bubbles *(lane A, in progress)*
 - **Why:** critique (plan1128c hedge-menu-D 285-1060 x 320-440 and 60-1060 x 710-850): ten alike medallions in two straight rows read as a button grid; the middle band (220-1110 x 470-700) is decor the path doesn't use; at P the path is a column of buttons.
 - **Build:** in `games/hedgerow/src/map.ts` (`stopart.ts`, `stopland.ts`), one hedge-lined lane snakes through the act; each stop is its landmark on its own patch of land; locked stops under morning mist; Cath's pin walks the lane to the next stop when one is cleared.
 - **Also (from 759):** at P each stop's name sits on one side, by its stop ('Sandbag Sunday' sat 80 px up-left of stop 32).
