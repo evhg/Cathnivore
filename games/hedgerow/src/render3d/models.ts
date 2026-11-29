@@ -2988,25 +2988,26 @@ export function buildDepot(): THREE.Group {
     g.add(box(0.025, 0.34, 0.16, pane, 0.72, 0.14, z));
   }
   // Plan item 771: the bay's gate: a guard booth with a lit window, and a barrier arm striped red and white across
-  // the bay's mouth on a yellow post; bollards along the bay's sides and a totem bearing the logotype.
+  // the bay's mouth on a yellow post; bollards along the bay's sides and a totem bearing the logotype. All of it
+  // inside the shed's own depth (|z| <= 0.86), so the depot's box doesn't grow over the field (e2e hedgerow-depot3d).
   const booth = matte("#dfe4e9", 0.4);
-  g.add(box(0.2, 0.3, 0.22, booth, 1.62, 0, -0.84));
-  g.add(box(0.012, 0.13, 0.18, glass("#2b4a5e"), 1.725, 0.13, -0.84));
-  g.add(box(0.24, 0.03, 0.26, duskLamps.neon, 1.62, 0.3, -0.84));
-  g.add(box(0.06, 0.24, 0.06, matte("#f2c230", 0.5), 1.7, 0, -0.64));
+  g.add(box(0.2, 0.3, 0.2, booth, 1.62, 0, -0.75));
+  g.add(box(0.012, 0.13, 0.16, glass("#2b4a5e"), 1.725, 0.13, -0.75));
+  g.add(box(0.24, 0.03, 0.2, duskLamps.neon, 1.62, 0.3, -0.75));
+  g.add(box(0.06, 0.24, 0.06, matte("#f2c230", 0.5), 1.7, 0, -0.6));
   const arm = new THREE.Group();
   for (let k = 0; k < 8; k++) arm.add(bx(0.03, 0.03, 0.14, k % 2 ? matte("#f6f6f4", 0.4) : matte("#d23a2e", 0.45), 0, 0, 0.07 + k * 0.14));
-  arm.position.set(1.7, 0.2, -0.64);
+  arm.position.set(1.7, 0.2, -0.6);
   g.add(arm);
   g.userData.barrier = arm;
   const bollard = matte("#f2c230", 0.5);
-  for (const z of [-0.72, 0.72]) for (const x of [0.95, 1.25, 1.55]) g.add(cyl(0.022, 0.022, 0.09, bollard, x, 0, z, 8));
-  g.add(box(0.06, 0.62, 0.22, gloss("#2e3a44", 0.5), 1.68, 0, 0.92));
+  for (const z of [-0.72, 0.72]) for (const x of [0.95, 1.25]) g.add(cyl(0.022, 0.022, 0.09, bollard, x, 0, z, 8));
+  g.add(box(0.06, 0.62, 0.2, gloss("#2e3a44", 0.5), 1.68, 0, 0.75));
   const totem = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.062), sideMat);
   totem.rotation.y = Math.PI / 2;
-  totem.position.set(1.712, 0.52, 0.92);
+  totem.position.set(1.712, 0.52, 0.75);
   g.add(totem);
-  g.add(box(0.062, 0.04, 0.222, duskLamps.neon, 1.68, 0.62, 0.92));
+  g.add(box(0.062, 0.04, 0.2, duskLamps.neon, 1.68, 0.62, 0.75));
   g.userData.depot = true;
   // Where the round's count docks: the fascia's top edge, in the depot's own frame.
   g.userData.fascia = new THREE.Vector3(0.77, 0.94, 0);
