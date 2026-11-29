@@ -7185,7 +7185,7 @@ Planning 2026-11-29 14:05 lane A: shots `e2e/screenshots/plan1129b` (P 390x844, 
 - **Accept:** 6+ named set props; no untextured flat plane over 40x40 px in frame; background luminance standard deviation 2x today's and mean >= 0.12 (measured on shots); cathode-perf alone within budget; shots P and D.
 - **Size:** 2
 
-## 768. [ ] NIGHT SHIFT street: the crowd lit by the street
+## 768. [ ] NIGHT SHIFT street: the crowd lit by the street *(lane A, in progress)*
 - **Why:** critique (plan1129b ns-street-P 590-720 x 350-500, 1170-1310 x 360-500): item 745 varied the crowd, but at play distance the figures are flat, evenly self-lit pink and white blocks: paper cut-outs against wet neon.
 - **Build (`render/crowd.ts`, `streetlife.ts`, `shading.ts`):** crowd materials through the street's lights, fog and wet shading; a neon/lamp rim term; umbrellas on a share; a cheap idle sway; per-figure value variation.
 - **Accept:** across 20 figures, lit side vs shadow side mean luminance differs 25%+; 30%+ carry umbrellas; cathode-perf alone within its draw-call budget; shots P and D.
