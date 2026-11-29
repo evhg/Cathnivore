@@ -1245,6 +1245,48 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
   .mug.is-sealed .mug-photo { background: color-mix(in srgb, var(--card-ink) 72%, rgb(var(--white-rgb))); } .mug.is-sealed .mug-photo svg { opacity: .9; }
 }
 
+/* Plan item 765: on an upright phone the List keeps its story: a swipeable strip of wider prints, each with Cath's
+   teaser line beside its photo (five frames of 'Withheld' told nothing); a sealed print shows the line, not the word. */
+@media (max-width: 600px) and (orientation: portrait) and (min-height: 600px) {
+  .the-list { right: max(var(--safe-x), var(--frame-x) + var(--safe-x)); }
+  .the-list-wall {
+    gap: 10px; /* px-ok */
+    margin-top: 2px; /* px-ok */
+    padding: 10px 2px 8px; /* px-ok: room for the pins and the tilt */
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .the-list-wall::-webkit-scrollbar { display: none; }
+  .mug {
+    flex: 0 0 auto;
+    grid-template: "photo name" auto "photo line" 1fr / 56px minmax(0, 1fr); /* px-ok: plan item 99's 56 px frame */
+    column-gap: 7px; /* px-ok */
+    row-gap: 2px; /* px-ok */
+    width: 168px; /* px-ok: two prints and their lines in view at 390 */
+    padding: 5px 7px 5px 5px; /* px-ok */
+    scroll-snap-align: start;
+    rotate: calc(var(--tilt, 0deg) / 2);
+  }
+  .mug-photo { grid-area: photo; align-self: start; }
+  .mug-name { grid-area: name; text-align: left; }
+  .mug.is-sealed .mug-name { display: none; }
+  .the-list-wall .mug.is-sealed .rumour { grid-row: name / line; }
+  .the-list-wall .mug { z-index: var(--z-lift-3); }
+  .the-list-wall .list-string { z-index: auto; }
+  .the-list-wall .mug-stamp { scale: .72; transform-origin: 100% 100%; }
+  .the-list-wall .rumour {
+    grid-area: line;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font: italic 500 var(--fs-1) / 1.12 var(--font-voice);
+    color: var(--card-ink);
+  }
+}
+
 /* Plan item 89: the case dossier beside the menu at D, slid in while New Case or Continue has the focus: a pinned
    polaroid of who the case is after, where it lands and its tag. Phones keep the one-line hint. */
 .dossier { display: none; }
@@ -1491,7 +1533,7 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
   position: absolute;
   inset: 0;
   z-index: var(--z-lift-2);
-  width: 100%;
+  width: var(--string-w, 100%);
   height: 100%;
   overflow: visible;
   pointer-events: none;
@@ -1936,6 +1978,30 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
   .ledger-tab .lt-title { font: italic 800 var(--fs-2) / 1 var(--font-voice); white-space: nowrap; }
   .ledger-tab .lt-act { font: 700 var(--fs-1) / 1 var(--font-ui); font-stretch: var(--wdth-label); letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--blood) 72%, var(--card-ink)); }
   .ledger-tab:focus-visible { outline: 2px solid var(--blood); outline-offset: 3px; } /* px-ok */
+  /* Plan item 765: the fold shows the front: the story's booking photo, the masthead over the headline, then Read. */
+  .ledger-tab:has(.lt-front) {
+    display: inline-grid;
+    grid-template: "photo title act" auto "photo front act" auto / auto minmax(0, 1fr) auto;
+    column-gap: 10px; /* px-ok */
+    row-gap: 3px; /* px-ok */
+    max-width: min(100%, 300px); /* px-ok */
+    padding-block: 6px; /* px-ok */
+    text-align: left;
+  }
+  .ledger-tab .lt-photo { grid-area: photo; position: relative; width: 40px; aspect-ratio: 200 / 240; overflow: hidden; background: var(--card-ink); } /* px-ok */
+  .ledger-tab .lt-photo :is(svg, img) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.1); }
+  .ledger-tab:has(.lt-front) .lt-title { grid-area: title; font-size: var(--fs-1); }
+  .ledger-tab .lt-front {
+    grid-area: front;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font: 900 var(--fs-2) / 1 var(--font-ui);
+    font-stretch: var(--wdth-head);
+    text-wrap: balance;
+  }
+  .ledger-tab:has(.lt-front) .lt-act { grid-area: act; align-self: center; }
   .dossier.front-page.is-open:not(.is-unfolded) { opacity: 0; visibility: hidden; }
   .dossier.front-page.is-open.is-unfolded { visibility: visible; pointer-events: auto; cursor: pointer; }
   .title-col:has(.ledger-tab:not([hidden])) #menu-hint { visibility: visible; }

@@ -507,6 +507,8 @@ test('the List and the dossier are painted mugshots', async ({ page, hasTouch })
   expect(n).toBeGreaterThanOrEqual(5)
   for (let i = 0; i < n; i++) {
     const ph = photos.nth(i)
+    // (plan item 765: the phone's List is a swipeable strip; a print past the edge is swiped into view first)
+    await ph.scrollIntoViewIfNeeded()
     const box = (await ph.boundingBox())!
     if (hasTouch) expect(box.width).toBeGreaterThanOrEqual(56)
     const png = (await page.screenshot({ clip: box })).toString('base64')
@@ -985,7 +987,13 @@ test('upright, the open case is a pinned card and the List names each print', as
         listTop: r('.the-list').top,
         photo: r('.dossier-photo').height,
         text: [...document.querySelectorAll('#dossier .dossier-kicker, #dossier .dossier-target, #dossier .dossier-place, #dossier .dossier-tag')].map((e) => parseFloat(getComputedStyle(e).fontSize)),
-        names: [...document.querySelectorAll('.mug-name')].map((e) => ({ t: e.textContent, size: parseFloat(getComputedStyle(e).fontSize), h: (e as HTMLElement).offsetHeight })),
+        // Plan item 765: a sealed print carries Cath's teaser line in its name's place ('Withheld' four times told
+        // nothing), so each print's line is its name where shown, else its rumour.
+        names: [...document.querySelectorAll('#the-list-wall .mug')].map((m) => {
+          const name = m.querySelector<HTMLElement>('.mug-name')!
+          const e = name.offsetHeight ? name : m.querySelector<HTMLElement>('.rumour')!
+          return { t: e.textContent, size: parseFloat(getComputedStyle(e).fontSize), h: e.offsetHeight }
+        }),
       }
     })
     const s = JSON.stringify({ size, m })

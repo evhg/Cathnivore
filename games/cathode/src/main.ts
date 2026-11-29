@@ -385,6 +385,26 @@ function showDossier(d: ReturnType<typeof dossierFor>): void {
   el("span", "dossier-tag", where, d.tag);
   el("p", "fp-classified", col, page.classified);
   placeDossier(box);
+  // Plan item 765: the folded paper shows its front without a tap: the story's photo and headline on the fold.
+  if (fold) foldFront(fold, page.headline, photo.innerHTML);
+}
+
+/** Plan item 765: the phone's folded Ledger carries the front page's photo and headline (it was a bare 'The Ledger
+ *  READ' chip), so the story reads from the title; a tap still opens the whole paper. */
+function foldFront(tab: HTMLButtonElement, headline: string, photo: string): void {
+  let front = tab.querySelector<HTMLElement>(".lt-front");
+  if (!front) {
+    const pic = document.createElement("span");
+    pic.className = "lt-photo";
+    pic.setAttribute("aria-hidden", "true");
+    tab.prepend(pic);
+    front = document.createElement("span");
+    front.className = "lt-front";
+    tab.querySelector(".lt-title")!.after(front);
+  }
+  tab.querySelector<HTMLElement>(".lt-photo")!.innerHTML = photo;
+  front.textContent = headline;
+  tab.setAttribute("aria-label", `The Ledger: ${headline}`);
 }
 
 /** Plan item 652: an upright phone's folded Ledger: a tab under the menu that opens the paper (and folds it
@@ -566,7 +586,8 @@ function stringWall(wall: HTMLElement, open: number): void {
   const draw = (): void => {
     wall.querySelector(":scope > .list-string")?.remove();
     const mugs = Array.from(wall.querySelectorAll<HTMLElement>(":scope > .mug"));
-    const w = wall.clientWidth;
+    // (plan item 765: the phone's strip scrolls, so the string spans every print, not only those in view)
+    const w = wall.scrollWidth;
     const h = wall.clientHeight;
     if (!w || !h || mugs.length < 2) return;
     const pin = (m: HTMLElement): [number, number] => [m.offsetLeft + m.offsetWidth / 2, m.offsetTop];
@@ -576,6 +597,7 @@ function stringWall(wall: HTMLElement, open: number): void {
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.setAttribute("preserveAspectRatio", "none");
+    svg.style.setProperty("--string-w", `${w}px`);
     mugs.forEach((m, i) => {
       if (i === open) return;
       const [x, y] = pin(m);
