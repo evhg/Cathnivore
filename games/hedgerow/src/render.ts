@@ -96,6 +96,23 @@ export function fieldReach(kind: TowerKind, tier: number, path?: readonly number
   return { up: r.up * FIELD_TOWER * fit.scale + fit.lift, half: r.half * FIELD_TOWER * fit.scale * fit.squeeze, fit };
 }
 
+/**
+ * Plan item 766: how much a field tower shrinks (about its foot) when the plot straight above it is built, so its top
+ * stops about 0.7 of a cell above its plot's centre instead of covering the foot of the tower above. 1 otherwise.
+ */
+const STACK_UP = 0.7;
+export function stackScale(
+  towers: readonly { col: number; row: number; annex?: readonly [number, number] | null }[],
+  tw: { col: number; row: number },
+  up: number,
+): number {
+  const above = towers.some(
+    (o) => o !== tw && ((o.col === tw.col && o.row === tw.row - 1) || (!!o.annex && o.annex[0] === tw.col && o.annex[1] === tw.row - 1)),
+  );
+  if (!above || up <= STACK_UP) return 1;
+  return Math.max(0.64, STACK_UP / up);
+}
+
 interface Shot {
   kind: TowerKind;
   spec: 0 | 1 | null;
@@ -1321,7 +1338,11 @@ export class Renderer {
       this.fired.set(tw.id, since + dt);
       const reach = fieldReach(tw.kind, tw.tier, tw.path);
       const fit = reach.fit;
-      const up = Math.max(1.05, reach.up) * s;
+      // Plan item 766: a tower with a built plot straight above it stands a little shorter, so a column of towers
+      // reads as a row of separate buildings (at l34 a beehive, stall and beehive down one column each covered the
+      // foot of the one above, with the lorries queueing over all three).
+      const stack = stackScale(game.towers, tw, reach.up);
+      const up = Math.max(1.05, reach.up * stack) * s;
       const half = Math.max(0.5, reach.half) * s;
       const cover = { x: X(tw.col + 0.5) - half, y: Y(tw.row + 0.5) - up, w: half * 2, h: s * 0.5 + up };
       this.towerCovers.push(cover);
@@ -1366,6 +1387,14 @@ export class Renderer {
             ctx.scale(fit.squeeze, 1);
             ctx.translate(-X(tw.col + 0.5), -Y(tw.row + 0.5));
           }
+          if (stack !== 1) {
+            // shrunk about its foot (drawTower's base is 0.3 of its size below the plot's centre)
+            const footY = Y(tw.row + 0.5) + 0.3 * s * FIELD_TOWER * fit.scale;
+            ctx.save();
+            ctx.translate(X(tw.col + 0.5), footY);
+            ctx.scale(stack, stack);
+            ctx.translate(-X(tw.col + 0.5), -footY);
+          }
           drawTower(
             ctx,
             {
@@ -1383,6 +1412,7 @@ export class Renderer {
             s * FIELD_TOWER * fit.scale,
             t + tw.id * 0.37,
           );
+          if (stack !== 1) ctx.restore();
           if (fitted) ctx.restore();
           if (tw.crown !== undefined) {
             // A Crown (M5): a gold ring under the tower and a little crown over it.
