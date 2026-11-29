@@ -3766,7 +3766,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
         )}
       </aside>
 
-      <main className="game">
+      <main className="game" data-table-cath={tableCath ? '' : undefined}>
       {/* ROADMAP 8 "the table, part 1: layout": SPEC 10.2's phone "Bottom panel (fixed)" — the active
           producer, actions and Undo/sheet buttons below — must stay visible without scrolling the page to
           reach it (previously all of this just sat at the end of one long scrolling column, so only the
@@ -4012,7 +4012,10 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       <Rival mood={pellBeat ?? rivalMood(cathReaction.expression)} />
       </div>
 
-      <section className="map-wrap" data-light={lightFor(state.round)}>
+      {/* Gate 7 (2026-11-29): the close-up's lean-in is marked on the frame itself, and the hand-over of Cath's table on
+          `.game` (data-table-cath), not found by `:has()`: those two `:has()` rules restyled the whole page (3,000+ nodes)
+          on every DOM change under them, six times per move. Same conditions as the old selectors. */}
+      <section className="map-wrap" data-light={lightFor(state.round)} data-zoom={closeUp && state.config.activeRegions.includes(closeUp) ? '' : undefined}>
         {/* Plan item 28: as the round turns, the new light sweeps across the table once. */}
         {roundTick > 0 && <div key={`sweep-${roundTick}`} className="table-sweep" aria-hidden="true" />}
         {/* Plan item 276: on an upright phone her reaction pops in over the board's lower-left corner (about 140 px tall)

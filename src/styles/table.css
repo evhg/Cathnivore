@@ -2304,8 +2304,8 @@ html.no-animations .cath-companion .cameo {
 .game .map-wrap svg.map.map[data-zoom][data-zoom] { scale: 1.32; translate: var(--zoom-dx, 0) var(--zoom-dy, 0); }
 .map-wrap svg.map { transition: scale 220ms cubic-bezier(0.2, 0.8, 0.2, 1), translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 /* while it leans in, the frame clips it and its own chrome (the plan strip, the key, the dock) steps aside */
-.map-wrap:has(> svg.map[data-zoom]) { overflow: clip; }
-.map-wrap:has(> svg.map[data-zoom]) > :not(svg.map, .sheet-overlay) { opacity: 0; transition: opacity 160ms linear; }
+section.map-wrap.map-wrap[data-zoom] { overflow: clip; }
+section.map-wrap.map-wrap[data-zoom] > :not(svg.map, .sheet-overlay) { opacity: 0; transition: opacity 160ms linear; }
 /* the close-up's scrim lets the leaned-in board read above the sheet: no blur, a lighter wash */
 .sheet-overlay.region-closeup-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--scrim) 45%, transparent); }
 @media (prefers-reduced-motion: reduce) {
@@ -3541,7 +3541,7 @@ html.no-animations .table-cath-line { animation: none; }
   .game-layout .table-hand:not([data-rows]) .action-item.action-item:not(.action-family) { --lift-scale: 1.7; }
   /* the board's foot rose 30 px with the hand, and Cath with it: her bubble settles 26 px onto her hair (never her face,
      table-cath-face) so it stays under the market event's ticket */
-  .game:has(.table-head.with-table-cath) .table-cath .table-cath-line { margin-bottom: -26px; z-index: var(--z-raised); }
+  .game.game[data-table-cath] .table-cath .table-cath-line { margin-bottom: -26px; z-index: var(--z-raised); }
 }
 @media (min-width: 1240px) and (min-height: 760px) {
   /* Plan item 320: in rows the picture runs full-bleed down the card's left side, half its width. */
@@ -5066,7 +5066,7 @@ html.no-animations .table-cath-line { animation: none; }
    and shares one row with tomorrow's papers and Pell, so the cloth takes that row's height back and the hexes
    (sized by height) grow with it. Everything else in the column keeps its own full-width row. */
 @media (min-width: 1240px) and (min-height: 760px) {
-  .game:has(.table-head.with-table-cath) {
+  .game.game[data-table-cath] {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     /* One row of readings and papers, as tall as a memo whose two region tags wrap to a second line (77 px), so
@@ -5074,52 +5074,52 @@ html.no-animations .table-cath-line { animation: none; }
     grid-template-rows: minmax(78px, auto) minmax(0, 1fr) auto;
     column-gap: var(--sp-2);
   }
-  .game:has(.table-head.with-table-cath) :is(.game-scroll, .action-tray) > * { grid-column: 1 / -1; }
-  .game:has(.table-head.with-table-cath) .market-board { grid-column: 1; grid-row: 1; align-self: center; }
-  .game:has(.table-head.with-table-cath) .table-head { grid-column: 2; grid-row: 1; align-self: center; }
-  .game:has(.table-head.with-table-cath) .map-wrap { grid-row: 2; min-height: 0; }
-  .game:has(.table-head.with-table-cath) .table-hand { grid-row: 3; }
+  .game.game[data-table-cath] :is(.game-scroll, .action-tray) > * { grid-column: 1 / -1; }
+  .game.game[data-table-cath] .market-board { grid-column: 1; grid-row: 1; align-self: center; }
+  .game.game[data-table-cath] .table-head { grid-column: 2; grid-row: 1; align-self: center; }
+  .game.game[data-table-cath] .map-wrap { grid-row: 2; min-height: 0; }
+  .game.game[data-table-cath] .table-hand { grid-row: 3; }
 
-  .game:has(.table-head.with-table-cath) .market-board {
+  .game.game[data-table-cath] .market-board {
     grid-template-columns: 80px 74px auto;
     grid-template-rows: 1fr 1fr;
     grid-auto-flow: row;
     padding: 0 2px 0 0;
   }
-  .game:has(.table-head.with-table-cath) .board-cell {
+  .game.game[data-table-cath] .board-cell {
     padding: 2px var(--sp-2) 2px 6px;
     gap: 0;
   }
-  .game:has(.table-head.with-table-cath) .board-cell:nth-child(3) { box-shadow: inset 0 1px 0 var(--ink-a15); }
-  .game:has(.table-head.with-table-cath) .board-cell:nth-child(4) { box-shadow: inset 1px 0 0 var(--ink-a15), inset 0 1px 0 var(--ink-a15); }
-  .game:has(.table-head.with-table-cath) .board-head {
+  .game.game[data-table-cath] .board-cell:nth-child(3) { box-shadow: inset 0 1px 0 var(--ink-a15); }
+  .game.game[data-table-cath] .board-cell:nth-child(4) { box-shadow: inset 1px 0 0 var(--ink-a15), inset 0 1px 0 var(--ink-a15); }
+  .game.game[data-table-cath] .board-head {
     grid-template-columns: 34px auto auto;
     grid-template-areas: "icon label num";
     column-gap: 6px;
   }
-  .game:has(.table-head.with-table-cath) .board-head > svg.board-object { height: 27px; justify-self: center; }
-  .game:has(.table-head.with-table-cath) .board-num { font-size: var(--fs-body); }
-  .game:has(.table-head.with-table-cath) .board-menu { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+  .game.game[data-table-cath] .board-head > svg.board-object { height: 27px; justify-self: center; }
+  .game.game[data-table-cath] .board-num { font-size: var(--fs-body); }
+  .game.game[data-table-cath] .board-menu { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
   /* The words go to the tooltips (as on a phone): the objects and figures carry the readings, so the papers keep their width. */
-  .game:has(.table-head.with-table-cath) .market-board .board-label {
+  .game.game[data-table-cath] .market-board .board-label {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
   }
 }
 @media (min-width: 1240px) and (min-height: 760px) {
   /* The memos are narrower beside the readings: the (i) sits tighter to the edge. */
-  .game:has(.table-head.with-table-cath) .plan-strip-item > button:first-child {
+  .game.game[data-table-cath] .plan-strip-item > button:first-child {
     padding-right: 26px;
     column-gap: 4px;
   }
-  .game:has(.table-head.with-table-cath) .plan-strip-headline { letter-spacing: .02em; }
-  .game:has(.table-head.with-table-cath) .plan-strip-dateline { margin-left: 4px; }
-  .game:has(.table-head.with-table-cath) .plan-strip-item svg.plan-art { width: 24px; height: 24px; }
-  .game:has(.table-head.with-table-cath) .plan-strip-item > .tooltip-trigger { right: 3px; }
+  .game.game[data-table-cath] .plan-strip-headline { letter-spacing: .02em; }
+  .game.game[data-table-cath] .plan-strip-dateline { margin-left: 4px; }
+  .game.game[data-table-cath] .plan-strip-item svg.plan-art { width: 24px; height: 24px; }
+  .game.game[data-table-cath] .plan-strip-item > .tooltip-trigger { right: 3px; }
 }
 @media (min-width: 1240px) and (min-height: 760px) {
   /* The taller cloth widens the hexes (sized by height) into Cath's waist-up box at the left: the map stands
      44 px in, so the board centres 22 px right of the cloth's middle, still clear of the portraits on the right. */
-  .game:has(.table-head.with-table-cath) .map { margin-left: 44px; width: calc(100% - 44px); }
+  .game.game[data-table-cath] .map { margin-left: 44px; width: calc(100% - 44px); }
 }
 
 /* Plan item 249: the tiles' idle life (Map.tsx TerrainArt, `data-idle`): a sheep grazes along its pasture, the
@@ -5162,19 +5162,19 @@ html.no-animations .terrain-art .idle-sheep-head { animation: none; }
 @media (min-width: 1240px) and (min-height: 760px) {
   /* The memos beside the readings are about 205 px: the dial and stage tag drop to the target's line, so the
      headline and its effect keep the first line whole (a two-region target wraps to a third line, 77 px). */
-  .game:has(.table-head.with-table-cath) .plan-strip-item > button:first-child {
+  .game.game[data-table-cath] .plan-strip-item > button:first-child {
     grid-template-columns: auto auto minmax(0, 1fr) auto;
     grid-template-areas:
       "art head eff eff"
       "tgt tgt tgt date";
   }
-  .game:has(.table-head.with-table-cath) .plan-strip-dateline { align-self: end; }
+  .game.game[data-table-cath] .plan-strip-dateline { align-self: end; }
 }
 @media (min-width: 1240px) and (max-width: 1399px) and (min-height: 760px) {
   /* At 1280 a memo is about 235 px: 'SQUEEZE Coast' with its dial and stage cut the effect by 2 px at .06em. */
   .table-head.with-table-cath .plan-strip-headline { letter-spacing: .03em; }
   /* 'SQUEEZE Empty' ran 4 px past its memo's effect column (plan-cards at 1280x800): the art steps down 24 -> 20 px. */
-  .game:has(.table-head.with-table-cath) .plan-strip-item svg.plan-art { width: 20px; height: 20px; }
+  .game.game[data-table-cath] .plan-strip-item svg.plan-art { width: 20px; height: 20px; }
 }
 
 /* Plan item 276: on an upright phone Cath's reaction pops up over the board's lower-left corner, about 140 px tall, rises
@@ -5601,22 +5601,22 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear; 
    new player couldn't tell Trust from Land): each label sits over its figure beside a smaller object, in the same
    80 + 74 px columns, so the papers keep their width and the board its box. 'Land left' says 'Land' here. */
 @media (min-width: 1240px) and (min-height: 760px) {
-  .game:has(.table-head.with-table-cath) .board-cell { padding: 2px 4px; }
-  .game:has(.table-head.with-table-cath) .board-head {
+  .game.game[data-table-cath] .board-cell { padding: 2px 4px; }
+  .game.game[data-table-cath] .board-head {
     grid-template-columns: 24px minmax(0, 1fr);
     grid-template-areas: "icon label" "icon num";
     column-gap: 5px;
     row-gap: 1px;
   }
-  .game:has(.table-head.with-table-cath) .board-head > svg.board-object { width: 24px; height: 24px; }
-  .game:has(.table-head.with-table-cath) .market-board .board-label {
+  .game.game[data-table-cath] .board-head > svg.board-object { width: 24px; height: 24px; }
+  .game.game[data-table-cath] .market-board .board-label {
     position: static; width: auto; height: auto; overflow: visible; clip: auto;
     letter-spacing: 0;
     line-height: 1;
     color: var(--chalk-dim);
   }
-  .game:has(.table-head.with-table-cath) .market-board .board-label-more { display: none; }
-  .game:has(.table-head.with-table-cath) .board-num { line-height: 1; }
+  .game.game[data-table-cath] .market-board .board-label-more { display: none; }
+  .game.game[data-table-cath] .board-num { line-height: 1; }
 }
 
 /* Plan item 366 slice 3: the tally is a chalk slate in a wooden frame (the players' own reckoning, chalked up), and
@@ -5645,8 +5645,8 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear; 
   .market-board .board-num { color: var(--chalk); font-variant-numeric: tabular-nums lining-nums; }
   .market-board .board-of { color: var(--chalk-dim); }
   .market-board .board-cell + .board-cell { box-shadow: inset 1px 0 0 var(--chalk-line); }
-  .game:has(.table-head.with-table-cath) .market-board .board-cell:nth-child(3) { box-shadow: inset 0 1px 0 var(--chalk-line); }
-  .game:has(.table-head.with-table-cath) .market-board .board-cell:nth-child(4) { box-shadow: inset 1px 0 0 var(--chalk-line), inset 0 1px 0 var(--chalk-line); }
+  .game.game[data-table-cath] .market-board .board-cell:nth-child(3) { box-shadow: inset 0 1px 0 var(--chalk-line); }
+  .game.game[data-table-cath] .market-board .board-cell:nth-child(4) { box-shadow: inset 1px 0 0 var(--chalk-line), inset 0 1px 0 var(--chalk-line); }
   .market-board .board-cell:first-child { padding-left: 9px; }
 
   /* the gantry: one beam through the cards' middle, out past both ends */
@@ -6330,8 +6330,8 @@ html.no-animations .producer-line { animation-name: producer-line-fade; }
 @media (min-width: 1240px) and (max-width: 1399.98px) and (min-height: 760px) {
   .table-head.with-table-cath .rival { min-width: 100px; }
   .table-head.with-table-cath .rival-frame { margin-inline: -8px -12px; }
-  .game:has(.table-head.with-table-cath) .market-board { grid-template-columns: 72px 68px auto; }
-  .game:has(.table-head.with-table-cath) .plan-strip-item > button:first-child { padding-right: 22px; }
+  .game.game[data-table-cath] .market-board { grid-template-columns: 72px 68px auto; }
+  .game.game[data-table-cath] .plan-strip-item > button:first-child { padding-right: 22px; }
   /* The short line is region chips, one a line beside the dial: Chromium's line clamp reports the one-line width as
      overflow there, so it's held to two lines by its height instead. */
   .table-head.with-table-cath .plan-strip-target-full[data-long] + .plan-strip-target-short {
@@ -6340,7 +6340,7 @@ html.no-animations .producer-line { animation-name: producer-line-fade; }
   }
   /* The board stands 30 px in (44 at 1400 px+): clear of Cath's box on the left, and the producers on the right keep
      Cath's scale (item 374: three quarters of her height or more). */
-  .game:has(.table-head.with-table-cath) .map { margin-left: 30px; width: calc(100% - 30px); }
+  .game.game[data-table-cath] .map { margin-left: 30px; width: calc(100% - 30px); }
 }
 
 /* Plan item 501: on the table's desktop (1280x760 up; 1240-1279 keeps the rail, so a big deal there still takes two rows) the rail's 72 px column goes to the table: the Market, Cath's
@@ -6386,9 +6386,9 @@ html.no-animations .producer-line { animation-name: producer-line-fade; }
   /* plan item 528: the pile sat over the hand's last card (1345-1410 x 795-885 at 1440x900): the hand ends short of it */
   :root:has(.desktop-rail .hand-later) .game-layout .table-hand { padding-right: 76px; }
   .table-head.with-table-cath { padding-right: 96px; }
-  .game:has(.table-head.with-table-cath) .table-hand { --hand-foot: 6px; padding-bottom: 6px; }
+  .game.game[data-table-cath] .table-hand { --hand-foot: 6px; padding-bottom: 6px; }
   /* the papers, the cloth and the hand 4 px apart (were 10): the cloth's 12 px are the hexes' (sized by height) */
-  .game:has(.table-head.with-table-cath) { row-gap: 4px; }
+  .game.game[data-table-cath] { row-gap: 4px; }
   /* the event ticket pins in the cloth's top-left corner over Cath's line about it: the grown board leaves no gap
      clear of the hexes beside Pell any more */
   .event-ticket { right: auto; left: var(--sp-4); }
@@ -6403,25 +6403,25 @@ html.no-animations .producer-line { animation-name: producer-line-fade; }
   .table-head.with-table-cath .plan-strip-target-short .plan-chip { font-size: var(--fs-label); padding-inline: 3px; }
   /* a card whose regions show as chips drops the dial the chips covered (the
      turns stay in its accessible name and tooltip) */
-  .game:has(.table-head.with-table-cath) .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-dial { display: none; }
-  .game:has(.table-head.with-table-cath) .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) { position: relative; grid-template-areas: "art head eff eff" "tgt tgt tgt tgt"; }
+  .game.game[data-table-cath] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-dial { display: none; }
+  .game.game[data-table-cath] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) { position: relative; grid-template-areas: "art head eff eff" "tgt tgt tgt tgt"; }
   /* its stage tag a tab in the card's top-right corner, so the chips have the whole line */
-  .game:has(.table-head.with-table-cath) .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-dateline { position: absolute; left: auto; right: 0; top: 0; }
+  .game.game[data-table-cath] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-dateline { position: absolute; left: auto; right: 0; top: 0; }
   /* plan item 540: the tab hangs inside the card's top-right corner (it rode over the card's top edge, -6 px, and
      collided with the rail); the (i) below it is raised only to the tab's foot */
   /* plan item 754: 14 px (was 10): the 15 px tab sat on the head line's caps (STAGE I on Pasture's "re" at 1440x900) */
-  .game:has(.table-head.with-table-cath) .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) { padding-top: 14px; }
-  .game:has(.table-head.with-table-cath) .plan-strip[data-corp] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-stage { height: 15px; padding-block: 0; line-height: 15px; border-radius: 0 9px 0 6px; padding-inline-end: 7px; }
+  .game.game[data-table-cath] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) { padding-top: 14px; }
+  .game.game[data-table-cath] .plan-strip[data-corp] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-stage { height: 15px; padding-block: 0; line-height: 15px; border-radius: 0 9px 0 6px; padding-inline-end: 7px; }
   /* plan item 560: the tab's top-right corner follows the card's own 9 px rounding (its square corner stood past the
      card's edge and read as laid over the border) */
   /* plan item 532: as a corner tab the lone numeral read as a stray 'I': the tab says 'Stage I' (the word was hidden
      to save width in the line, which the tab no longer takes) */
-  .game:has(.table-head.with-table-cath) .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-stage-word { display: inline; font-size: var(--fs-label); text-transform: uppercase; letter-spacing: .04em; }
-  .game:has(.table-head.with-table-cath) .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-stage { white-space: nowrap; gap: 3px; grid-auto-flow: column; }
-  .game:has(.table-head.with-table-cath) .plan-strip-item:has(.plan-strip-target-full[data-long]) > .tooltip-trigger { translate: 0 calc(-50% - 4px); }
+  .game.game[data-table-cath] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-stage-word { display: inline; font-size: var(--fs-label); text-transform: uppercase; letter-spacing: .04em; }
+  .game.game[data-table-cath] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-stage { white-space: nowrap; gap: 3px; grid-auto-flow: column; }
+  .game.game[data-table-cath] .plan-strip-item:has(.plan-strip-target-full[data-long]) > .tooltip-trigger { translate: 0 calc(-50% - 4px); }
   /* the chips' line runs on under the raised (i) into the card's right padding: at 1280 'Shingle Bay' and
      'Saltmarsh' are 150 px against the 135 px between the paddings (plan-cards) */
-  .game:has(.table-head.with-table-cath) .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-target-short { margin-right: -16px; }
+  .game.game[data-table-cath] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-target-short { margin-right: -16px; }
 }
 
 /* Plan item 531: on a desktop Hollowell's three moves are one quarterly-plan plaque, not three tickets on a beam:
@@ -6514,21 +6514,21 @@ html.no-animations .producer-line { animation-name: producer-line-fade; }
   .plan-plaque-tab,
   .table-head .plan-strip[data-corp] .plan-strip-target .plan-chip,
   .table-head .plan-strip[data-corp] .plan-strip-stage,
-  .game:has(.table-head.with-table-cath) .plan-strip[data-corp] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-stage-word {
+  .game.game[data-table-cath] .plan-strip[data-corp] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-stage-word {
     font-size: var(--fs-caption);
   }
   .table-head .plan-strip[data-corp] .plan-strip-target .plan-chip { padding-inline: 2px; }
   /* plan item 565: the corner tab's slate slab still read as laid on the card's border (the critique, three times:
      items 540, 560); the stage is now the card's own ink lettering inside its top-right corner, clear of the edge */
-  .game:has(.table-head.with-table-cath) .plan-strip[data-corp] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-dateline { top: 3px; right: 8px; }
-  .game:has(.table-head.with-table-cath) .plan-strip[data-corp] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-stage {
+  .game.game[data-table-cath] .plan-strip[data-corp] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-dateline { top: 3px; right: 8px; }
+  .game.game[data-table-cath] .plan-strip[data-corp] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-stage {
     background: none;
     color: var(--corp-slate);
     padding-inline: 0;
     height: auto;
     line-height: 1;
   }
-  .game:has(.table-head.with-table-cath) .plan-strip[data-corp] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-target-short {
+  .game.game[data-table-cath] .plan-strip[data-corp] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-target-short {
     gap: 2px;
     margin-right: -22px;
   }
@@ -6815,10 +6815,10 @@ html.no-animations .table-cath-figure { animation: none; }
    corner (beside Saltmarsh, over Rivermead's shoulder) and Pell beside the Market Board in its top-left, so the map
    runs from the table's top edge to the hand and the hexes (sized by height) grow into it. */
 @media (min-width: 1400px) and (min-height: 860px) {
-  .game:has(.table-head.with-table-cath) { position: relative; }
-  .game:has(.table-head.with-table-cath) .map-wrap { grid-row: 1 / 3; }
-  .game:has(.table-head.with-table-cath) .market-board { z-index: var(--z-raised); align-self: start; margin-top: 4px; }
-  .game:has(.table-head.with-table-cath) .table-head {
+  .game.game[data-table-cath] { position: relative; }
+  .game.game[data-table-cath] .map-wrap { grid-row: 1 / 3; }
+  .game.game[data-table-cath] .market-board { z-index: var(--z-raised); align-self: start; margin-top: 4px; }
+  .game.game[data-table-cath] .table-head {
     grid-row: 1 / 3;
     align-self: start;
     justify-self: end;
@@ -6828,14 +6828,14 @@ html.no-animations .table-cath-figure { animation: none; }
     margin: 8px 66px 0 0;
     padding: 0;
   }
-  .game:has(.table-head.with-table-cath) .table-head .plan-strip {
+  .game.game[data-table-cath] .table-head .plan-strip {
     grid-template-columns: minmax(0, 1fr);
     gap: 7px;
     padding: 4px 3px 3px;
   }
-  .game:has(.table-head.with-table-cath) .table-head .plan-strip-item { rotate: none; }
-  .game:has(.table-head.with-table-cath) .plan-strip[data-corp]::before { right: -6px; border-radius: 16px; }
-  .game:has(.table-head.with-table-cath) .table-head .rival {
+  .game.game[data-table-cath] .table-head .plan-strip-item { rotate: none; }
+  .game.game[data-table-cath] .plan-strip[data-corp]::before { right: -6px; border-radius: 16px; }
+  .game.game[data-table-cath] .table-head .rival {
     position: absolute;
     top: 6px;
     left: 222px;
@@ -6843,22 +6843,22 @@ html.no-animations .table-cath-figure { animation: none; }
   }
   /* plan item 656: at 120 px his medallion and plate clipped Highmoor's top-left corner (557-677 x 14-144 over the hex
      from 640 px at 1440x900): 98 px (90 at 1400 px), butted to the Market Board's edge, the plate under him left of centre */
-  .game:has(.table-head.with-table-cath) .table-head .rival { --pell: clamp(90px, calc(90px + (100vw - 1400px) * .2), 98px); left: 206px; min-width: var(--pell); }
-  .game:has(.table-head.with-table-cath) .table-head .rival-frame { width: var(--pell); height: var(--pell); margin: 0; }
-  .game:has(.table-head.with-table-cath) .table-head .rival-plate { top: calc(var(--pell) - 10px); translate: calc(-50% - 20px) 0; }
-  .game:has(.table-head.with-table-cath) .event-ticket { top: 82px; }
-  .game-layout .game:has(.table-head.with-table-cath) .map-wrap > .map-key { top: 300px; }
+  .game.game[data-table-cath] .table-head .rival { --pell: clamp(90px, calc(90px + (100vw - 1400px) * .2), 98px); left: 206px; min-width: var(--pell); }
+  .game.game[data-table-cath] .table-head .rival-frame { width: var(--pell); height: var(--pell); margin: 0; }
+  .game.game[data-table-cath] .table-head .rival-plate { top: calc(var(--pell) - 10px); translate: calc(-50% - 20px) 0; }
+  .game.game[data-table-cath] .event-ticket { top: 82px; }
+  .game-layout .game.game[data-table-cath] .map-wrap > .map-key { top: 300px; }
   /* the plaque's tab names the plan under the stack, inside its width */
-  .game:has(.table-head.with-table-cath) .table-head .plan-plaque-tab { max-width: 100%; gap: 5px; padding-inline: 4px; font-size: .8125rem; letter-spacing: .01em; overflow: hidden; }
-  .game:has(.table-head.with-table-cath) .table-head .plan-plaque-tab > * { letter-spacing: inherit; }
+  .game.game[data-table-cath] .table-head .plan-plaque-tab { max-width: 100%; gap: 5px; padding-inline: 4px; font-size: .8125rem; letter-spacing: .01em; overflow: hidden; }
+  .game.game[data-table-cath] .table-head .plan-plaque-tab > * { letter-spacing: inherit; }
   /* her bubble keeps clear of Brindle Hills' left edge */
-  .game:has(.table-head.with-table-cath) .table-cath-line { margin-right: 14px; }
+  .game.game[data-table-cath] .table-cath-line { margin-right: 14px; }
   /* she stands clear of Brindle Hills' left edge (the board's box reaches 522 px at 1440x900 since item 664's tray, its
      glow ring 515: her box 180 px, was 192; her drawing keeps its 206 px, overflowing where the hex's edge slants away) */
-  .game:has(.table-head.with-table-cath) .table-cath { width: 180px; }
-  .game:has(.table-head.with-table-cath) .table-cath-figure :is(.cath-art, svg) { width: 206px; }
+  .game.game[data-table-cath] .table-cath { width: 180px; }
+  .game.game[data-table-cath] .table-cath-figure :is(.cath-art, svg) { width: 206px; }
   /* plan item 638: in the stack the (i) sat 4 px into the 'Stage I' tab above it: it hangs clear under the tab's foot */
-  .game:has(.table-head.with-table-cath) .plan-strip-item:has(.plan-strip-target-full[data-long]) > .tooltip-trigger { translate: 0 calc(-50% + 2px); }
+  .game.game[data-table-cath] .plan-strip-item:has(.plan-strip-target-full[data-long]) > .tooltip-trigger { translate: 0 calc(-50% + 2px); }
 }
 
 /* Plan item 650: the phone's swiped hand fades at its right edge while more cards lie past it (Game.tsx data-more). */
@@ -6937,7 +6937,7 @@ html.no-animations .table-cath-figure { animation: none; }
    Pell's medallion grows to 120 px in the cloth's top-left corner, still clear of Highmoor (its edge from ~645 px at
    1440x900). Docking him on the plan slab instead ran the right-hand stack to 390 px, over Rivermead and the map key. */
 @media (min-width: 1400px) and (min-height: 860px) {
-  .game:has(.table-head.with-table-cath) .market-board {
+  .game.game[data-table-cath] .market-board {
     --chalk: var(--ink-on-fixed-fill);
     --chalk-dim: color-mix(in srgb, var(--ink-on-fixed-fill) 80%, var(--paper-on-fixed-fill));
     --chalk-line: color-mix(in srgb, var(--corp-slate) 22%, transparent);
@@ -6957,43 +6957,43 @@ html.no-animations .table-cath-figure { animation: none; }
       0 2px 3px rgb(var(--shadow-ink) / .2),
       var(--e2);
   }
-  .game:has(.table-head.with-table-cath) .market-board .board-cell,
-  .game:has(.table-head.with-table-cath) .market-board .board-cell:first-child {
+  .game.game[data-table-cath] .market-board .board-cell,
+  .game.game[data-table-cath] .market-board .board-cell:first-child {
     grid-column: 1;
     display: flex;
     align-items: center;
     padding: 0 6px 0 16px;
     box-shadow: inset 0 -1px 0 var(--chalk-line);
   }
-  .game:has(.table-head.with-table-cath) .market-board .board-cell:nth-child(3),
-  .game:has(.table-head.with-table-cath) .market-board .board-cell:nth-child(4),
-  .game:has(.table-head.with-table-cath) .market-board .board-cell + .board-cell { box-shadow: inset 0 -1px 0 var(--chalk-line); }
-  .game:has(.table-head.with-table-cath) .market-board .board-cell:nth-child(4) { box-shadow: none; }
-  .game:has(.table-head.with-table-cath) .market-board .board-cell > .tooltip-trigger,
-  .game:has(.table-head.with-table-cath) .market-board .board-cell .tooltip-trigger-button { display: flex; flex: 1 1 auto; width: 100%; max-width: none; min-width: 0; justify-content: stretch; text-align: left; }
-  .game:has(.table-head.with-table-cath) .market-board .board-head {
+  .game.game[data-table-cath] .market-board .board-cell:nth-child(3),
+  .game.game[data-table-cath] .market-board .board-cell:nth-child(4),
+  .game.game[data-table-cath] .market-board .board-cell + .board-cell { box-shadow: inset 0 -1px 0 var(--chalk-line); }
+  .game.game[data-table-cath] .market-board .board-cell:nth-child(4) { box-shadow: none; }
+  .game.game[data-table-cath] .market-board .board-cell > .tooltip-trigger,
+  .game.game[data-table-cath] .market-board .board-cell .tooltip-trigger-button { display: flex; flex: 1 1 auto; width: 100%; max-width: none; min-width: 0; justify-content: stretch; text-align: left; }
+  .game.game[data-table-cath] .market-board .board-head {
     width: 100%;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "label num";
     align-items: baseline;
     column-gap: 6px;
   }
-  .game:has(.table-head.with-table-cath) .market-board .board-head > svg.board-object { display: none; }
-  .game:has(.table-head.with-table-cath) .market-board .board-label {
+  .game.game[data-table-cath] .market-board .board-head > svg.board-object { display: none; }
+  .game.game[data-table-cath] .market-board .board-label {
     font: 700 var(--fs-label)/1 var(--font-ui);
     letter-spacing: .08em;
     text-transform: uppercase;
   }
-  .game:has(.table-head.with-table-cath) .market-board .board-num { font: 700 1.375rem/1 var(--font-num); font-variant-numeric: tabular-nums lining-nums; }
-  .game:has(.table-head.with-table-cath) .market-board .board-of { font-size: .8125rem; }
-  .game:has(.table-head.with-table-cath) .market-board .board-menu { grid-column: 2; grid-row: 1; align-self: start; color: var(--ink-on-fixed-fill); }
+  .game.game[data-table-cath] .market-board .board-num { font: 700 1.375rem/1 var(--font-num); font-variant-numeric: tabular-nums lining-nums; }
+  .game.game[data-table-cath] .market-board .board-of { font-size: .8125rem; }
+  .game.game[data-table-cath] .market-board .board-menu { grid-column: 2; grid-row: 1; align-self: start; color: var(--ink-on-fixed-fill); }
 
-  .game:has(.table-head.with-table-cath) .table-head .rival { --pell: 120px; left: 178px; }
-  .game:has(.table-head.with-table-cath) .table-head .rival-plate { translate: -50% 0; }
-  .game:has(.table-head.with-table-cath) .event-ticket { top: 146px; }
+  .game.game[data-table-cath] .table-head .rival { --pell: 120px; left: 178px; }
+  .game.game[data-table-cath] .table-head .rival-plate { translate: -50% 0; }
+  .game.game[data-table-cath] .event-ticket { top: 146px; }
   /* A chapter's seal card hangs under the ledger, not over its readings and the menu key (CI E2E red, tutorial
      desktop: its summary took the Menu click at 1440x900). */
-  .game:has(.table-head.with-table-cath) .seal-card { top: 152px; rotate: -1deg; }
+  .game.game[data-table-cath] .seal-card { top: 152px; rotate: -1deg; }
 }
 
 /* Plan item 717: the market's shoppers (RegionFolk.tsx). Each strolls to the far end of its walk, browses, turns and
