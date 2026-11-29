@@ -7139,7 +7139,7 @@ Planning 2026-11-29 06:10 lane A: shots `e2e/screenshots/plan1129a` (P 390x844, 
 - **Accept:** a unit test maps each game event to an expression; at rest the field and HUD faces are `smirk` (e2e data attribute); shots l27/l34 at P and D, 2D and 3D HUD, at 100% zoom; key art fresh.
 - **Size:** 1-2
 
-## 762. [ ] NIGHT SHIFT: the briefing's route map drawn as an inked street plan
+## 762. [ ] NIGHT SHIFT: the briefing's route map drawn as an inked street plan *(lane A, in progress)*
 - **Why:** critique (plan1129a ns-street-D 585-860 x 150-670): the map is grey hatched bars and a dashed line, the canal a grey stripe, no buildings, stalls or water: the one un-illustrated object on item 755's crafted desk, and it carries the job's whole plan.
 - **Build:** rework `games/cathode/src/ui/districtmap.ts`/`mapplan.ts` into an inked A-to-Z plan: canal in blue-black ink with ripple hatching, building footprints, condensed-caps names, landmark glyphs (noodle bar, fish stalls, flyover); Cath's route in red grease pencil that strokes on (~800 ms) after the prints land (reduced motion: drawn at once); paper wear (fold crease, stamp).
 - **Accept:** at least 6 named landmarks and a water fill distinct from the street; e2e checks the route's stroke animates; `tests/cathode-type.test.ts` and ui-css-lint pass; shots at P, D and L.
