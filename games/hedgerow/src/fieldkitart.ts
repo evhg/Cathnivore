@@ -116,6 +116,9 @@ export function paintKitBed(ctx: C, x: number, y: number, s: number, look: BedLo
   ctx.lineCap = "round";
   // Long-way rows (drains, swathes, cress channels) run the whole field, not plot by plot.
   if (look === "meadow" || look === "swathe" || look === "cress" || look === "turnips" || look === "lazybed" || look === "beet" || look === "lettuce" || look === "turf" || look === "salad" || look === "polytunnel" || look === "allotment") rows(ctx, look, bx, by, bw, bh, s, across, rng(seed + 5));
+  // Plan item 770: Saltmarsh's beds are marsh, not slabs: each plot its own ground first (seeded per cell).
+  if (look === "samphire" || look === "lavender" || look === "saltgrass")
+    for (let row = 0; row < m; row++) for (let cell = 0; cell < n; cell++) marshGround(ctx, look, x + cell * s, y + row * s, s, rng(seed + cell * 131 + row * 977 + 23));
   for (let row = 0; row < m; row++) for (let cell = 0; cell < n; cell++) scatter(ctx, look, x + cell * s, y + row * s, s, rng(seed + cell * 131 + row * 977));
   ctx.restore();
   if (n === 1 && m === 1) {
@@ -309,6 +312,104 @@ function line(ctx: C, a: [number, number], b: [number, number]): void {
   ctx.moveTo(a[0], a[1]);
   ctx.lineTo(b[0], b[1]);
   ctx.stroke();
+}
+
+/**
+ * Plan item 770: one Saltmarsh plot's ground under its plants: soft pale silt patches where the tide reaches, a creek winding across about half the plots (dark water with a
+ * sky sheen and a silt edge), and on about one plot in five a little egret wading in it or standing in the sward.
+ */
+export function marshGround(ctx: C, look: BedLook, x: number, y: number, s: number, r01: () => number): void {
+  // Soft pale silt where the tide reaches, in one or two patches feathered to nothing (no edge, so plots don't tile).
+  const silt = look === "lavender" ? "184,178,156" : "196,188,146";
+  const patches = 1 + Math.floor(r01() * 2);
+  for (let k = 0; k < patches; k++) {
+    const cx = x + s * (0.15 + r01() * 0.7), cy = y + s * (0.15 + r01() * 0.7), rr = s * (0.3 + r01() * 0.25);
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rr);
+    g.addColorStop(0, `rgba(${silt},0.42)`);
+    g.addColorStop(0.6, `rgba(${silt},0.16)`);
+    g.addColorStop(1, `rgba(${silt},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
+  }
+  // Pools of standing water in the silt: two or three small pans.
+  const pans = 1 + Math.floor(r01() * 3);
+  for (let k = 0; k < pans; k++) {
+    const cx = x + s * (0.2 + r01() * 0.6), cy = y + s * (0.2 + r01() * 0.6);
+    ctx.fillStyle = "rgba(122,150,150,0.5)";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, s * (0.04 + r01() * 0.04), s * (0.02 + r01() * 0.015), r01() * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const creek = r01() < 0.5;
+  let wade: [number, number] | null = null;
+  if (creek) {
+    // A creek winding across the plot, entering and leaving on opposite edges.
+    const across = r01() < 0.5;
+    const pts: Array<[number, number]> = [];
+    const a0 = 0.2 + r01() * 0.6, a1 = 0.2 + r01() * 0.6;
+    for (let k = 0; k <= 6; k++) {
+      const u = k / 6;
+      const v = a0 + (a1 - a0) * u + Math.sin(u * Math.PI * 2 + r01() * 0.6) * 0.08;
+      pts.push(across ? [x + s * u, y + s * v] : [x + s * v, y + s * u]);
+    }
+    const stroke = (style: string, w: number, dy = 0) => {
+      ctx.strokeStyle = style;
+      ctx.lineWidth = Math.max(1, s * w);
+      ctx.beginPath();
+      ctx.moveTo(pts[0]![0], pts[0]![1] + dy);
+      for (let k = 1; k < pts.length - 1; k++) {
+        const [ax, ay] = pts[k]!, [bx, by] = pts[k + 1]!;
+        ctx.quadraticCurveTo(ax, ay + dy, (ax + bx) / 2, (ay + by) / 2 + dy);
+      }
+      const last = pts[pts.length - 1]!;
+      ctx.lineTo(last[0], last[1] + dy);
+      ctx.stroke();
+    };
+    stroke("rgba(196,186,150,0.7)", 0.11);
+    stroke("rgba(52,84,96,0.85)", 0.07);
+    stroke("rgba(196,224,232,0.55)", 0.018, -s * 0.012);
+    wade = pts[3]!;
+  }
+  if (r01() < 0.2) {
+    const [ex, ey] = wade ?? [x + s * (0.3 + r01() * 0.4), y + s * (0.4 + r01() * 0.3)];
+    paintEgret(ctx, ex, ey, s * 0.22, r01() < 0.5);
+  }
+}
+
+/** A little egret, `h` px tall, standing (in water to its ankles when on a creek), facing left or right. */
+function paintEgret(ctx: C, x: number, y: number, h: number, left: boolean): void {
+  const f = left ? -1 : 1;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(30,30,28,0.85)";
+  ctx.lineWidth = Math.max(1, h * 0.06);
+  line(ctx, [x - h * 0.06, y], [x - h * 0.04, y - h * 0.38]);
+  line(ctx, [x + h * 0.06, y], [x + h * 0.04, y - h * 0.38]);
+  ctx.fillStyle = "rgba(30,40,40,0.22)";
+  ctx.beginPath();
+  ctx.ellipse(x, y + h * 0.02, h * 0.22, h * 0.06, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#fbfaf4";
+  ctx.strokeStyle = "rgba(90,96,92,0.7)";
+  ctx.lineWidth = Math.max(1, h * 0.03);
+  ctx.beginPath();
+  ctx.ellipse(x, y - h * 0.5, h * 0.24, h * 0.13, f * -0.35, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = "#fbfaf4";
+  ctx.lineWidth = Math.max(1.2, h * 0.08);
+  ctx.beginPath();
+  ctx.moveTo(x + f * h * 0.14, y - h * 0.58);
+  ctx.quadraticCurveTo(x + f * h * 0.08, y - h * 0.8, x + f * h * 0.2, y - h * 0.92);
+  ctx.stroke();
+  ctx.fillStyle = "#fbfaf4";
+  ctx.beginPath();
+  ctx.arc(x + f * h * 0.2, y - h * 0.93, h * 0.06, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(30,30,28,0.9)";
+  ctx.lineWidth = Math.max(1, h * 0.035);
+  line(ctx, [x + f * h * 0.25, y - h * 0.93], [x + f * h * 0.42, y - h * 0.9]);
+  ctx.restore();
 }
 
 function scatter(ctx: C, look: BedLook, x: number, y: number, s: number, r01: () => number): void {
