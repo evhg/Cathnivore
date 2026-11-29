@@ -7151,7 +7151,7 @@ Planning 2026-11-29 06:10 lane A: shots `e2e/screenshots/plan1129a` (P 390x844, 
 - **Accept:** the left column has at most 3 control styles; producer portraits >= 90 px tall at D; keyboard order unchanged and the setup e2e passes; shots P and D, light and dark.
 - **Size:** 2
 
-## 764. [ ] Runnel D: the valley round the board as one composed landscape
+## 764. [ ] Runnel D: the valley round the board as one composed landscape *(lane A, in progress)*
 - **Why:** critique (plan1129a runnel-D, runnel-solved-D): a dusk sky band squashed into the top 100 px (390-1410 x 20-130) breaks the top-down view; the left third (390-640 x 130-880) is plain striped fields; the spring house, the water's source, is a 70 px icon (445-515 x 75-130); Bea's garden is the only authored spot.
 - **Build (`games/runnel/src/valley.ts`, `ground.ts`, `sky.ts`):** a distant-hills horizon in the same projection (or no sky band); the spring house a stone building about 3x larger with its culvert to the inlet; the margins filled with hedges, an orchard row, a stile and footpath and valley folk at work; lit by the day's scheme; key art re-shot.
 - **Accept:** no 200x200 window outside the board is one flat stripe pattern (a variance measure); spring house >= 160 px wide at D; Runnel e2e and keyart-fresh pass; shots P and D, unsolved and solved.
