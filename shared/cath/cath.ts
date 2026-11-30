@@ -36,6 +36,10 @@ export interface CathOptions {
    *  own space (0 = the viewer's right, -90 = straight up), clamped to -85..15. Omitted, the classic raised
    *  finger. */
   pointAt?: number
+  /** Plan item 778: with pose 'point' and pointAt, she holds a slim gallery pointer this long (SVG units, from her
+   *  fist along the arm's line) and may aim down to 60 deg; the fist is `[data-cath-hand]`, the brass tip
+   *  `[data-cath-tip]`. */
+  wand?: number
   /** Accessible name. Omit for decorative use (the SVG is then aria-hidden). */
   title?: string
   className?: string
@@ -256,7 +260,7 @@ export function cathSvg(options: CathOptions = {}): string {
 ${defs(id)}
 ${framing === 'full' ? `<g class="cath-figure"><g class="cath-lower">${lowerBody(id, outfit, pose)}</g>` : ''}
 ${headOpen}<g class="cath-hair-back">${hairBack(id)}</g>${headClose}
-${slimOpen}<g class="cath-body">${outfit === 'field' && framing === 'full' ? fieldOutfit(id, true) : OUTFITS[outfit](id)}${poseLayer(pose, outfit, 'back', options.pointAt)}</g>${slimClose}
+${slimOpen}<g class="cath-body">${outfit === 'field' && framing === 'full' ? fieldOutfit(id, true) : OUTFITS[outfit](id)}${poseLayer(pose, outfit, 'back', options.pointAt, options.wand)}</g>${slimClose}
 ${headOpen}<g class="cath-head">
 ${neck(id)}
 ${NECKWEAR[outfit](id)}
@@ -1089,6 +1093,24 @@ function hand(kind: HandKind, x: number, y: number, rot: number, cloth: Cloth): 
   return `<g transform="translate(${x} ${y}) rotate(${rot})">${body}</g>`
 }
 
+/** Plan item 778: a gallery host's pointer through her fist at (x, y): an ebony rod a little behind the fist and `len`
+ *  units ahead along angle `a` (radians), a gold ferrule at her grip and a brass tip (`[data-cath-tip]`). */
+function galleryWand(x: number, y: number, a: number, len: number): string {
+  const f = (n: number) => n.toFixed(1)
+  const c = Math.cos(a), s = Math.sin(a)
+  const bx = x - c * 10, by = y - s * 10
+  const tx = x + c * len, ty = y + s * len
+  return (
+    `<g class="cath-wand">` +
+    `<path fill="none" stroke="#14110E" stroke-width="7" stroke-linecap="round" d="M${f(bx)} ${f(by)} L${f(tx)} ${f(ty)}"/>` +
+    `<path fill="none" stroke="#D9AE55" stroke-width="1.8" stroke-linecap="round" d="M${f(bx - s * 1.6)} ${f(by + c * 1.6)} L${f(tx - s * 1.6)} ${f(ty + c * 1.6)}" opacity="0.85"/>` +
+    `<path fill="none" stroke="#C99A3E" stroke-width="6" stroke-linecap="butt" d="M${f(x + c * 11)} ${f(y + s * 11)} L${f(x + c * 15)} ${f(y + s * 15)}"/>` +
+    `<circle data-cath-tip="" cx="${f(tx)}" cy="${f(ty)}" r="6" fill="#E2B85A" stroke="#6B4A1C" stroke-width="1.4"/>` +
+    `<circle cx="${f(tx - c * 1.2 - s * 1.2)}" cy="${f(ty - s * 1.2 + c * 1.2)}" r="1.4" fill="#FFF3CF" opacity="0.85"/>` +
+    `</g>`
+  )
+}
+
 /** A wicker market basket with the week's produce: apples, greens and a loaf. Handle top at about y 396. */
 function basket(): string {
   const body = 'M126 428 C160 420 240 420 274 428 L262 494 C228 502 172 502 138 494 Z'
@@ -1146,7 +1168,7 @@ function seedPacket(): string {
 </g>`
 }
 
-function poseLayer(pose: CathPoseId, outfit: CathOutfit, layer: 'back' | 'front', pointAt?: number): string {
+function poseLayer(pose: CathPoseId, outfit: CathOutfit, layer: 'back' | 'front', pointAt?: number, wand?: number): string {
   const cl = CLOTH[outfit]
   // Plan item 442 (critique: the hanging hand read as a limp claw): her free hand in her jacket pocket, the forearm
   // angling in to it and the cuff disappearing under the pocket's flap (redrawn over it in the outfit's cloth).
@@ -1180,7 +1202,8 @@ function poseLayer(pose: CathPoseId, outfit: CathOutfit, layer: 'back' | 'front'
     case 'point':
       if (layer === 'back' && pointAt !== undefined && Number.isFinite(pointAt)) {
         // Plan item 122: the arm reaches from her shoulder toward a thing on screen, the finger along it.
-        const a = (Math.min(Math.max(pointAt, -85), 15) * Math.PI) / 180
+        const held = wand !== undefined && Number.isFinite(wand) && wand > 0
+        const a = (Math.min(Math.max(pointAt, -85), held ? 60 : 15) * Math.PI) / 180
         const sx = 266, sy = 300, len = 58
         const ex = sx + Math.cos(a) * len, ey = sy + Math.sin(a) * len
         // A soft elbow, bent below the straight line.
@@ -1190,7 +1213,10 @@ function poseLayer(pose: CathPoseId, outfit: CathOutfit, layer: 'back' | 'front'
         return (
           restLeft +
           sleeve(`M${sx} ${sy} Q${f(qx)} ${f(qy)} ${f(ex)} ${f(ey)}`, 24, cl, `M${f(cx)} ${f(cy)} L${f(ex)} ${f(ey)}`) +
-          hand('point', +f(ex + Math.cos(a) * 16), +f(ey + Math.sin(a) * 16), +f((a * 180) / Math.PI + 90), cl)
+          (held
+            ? galleryWand(ex + Math.cos(a) * 16, ey + Math.sin(a) * 16, a, wand!) +
+              `<g data-cath-hand="">${hand('grip', +f(ex + Math.cos(a) * 16), +f(ey + Math.sin(a) * 16), +f((a * 180) / Math.PI + 90), cl)}</g>`
+            : `<g data-cath-hand="">${hand('point', +f(ex + Math.cos(a) * 16), +f(ey + Math.sin(a) * 16), +f((a * 180) / Math.PI + 90), cl)}</g>`)
         )
       }
       // A raised finger up and out to the viewer's right ("here's the thing"), kept inside the bust frame.

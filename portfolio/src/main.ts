@@ -4,7 +4,7 @@ import './tokens.css'
 import './styles.css'
 import '../../shared/cath/cath.css'
 import { watchCathLines } from '../../shared/cath/lines'
-import { cathSvg } from '../../shared/cath/cath'
+import { cathSvg, type CathExpression } from '../../shared/cath/cath'
 import { SCREEN_POSE } from '../../shared/cath/screenposes'
 import { startField } from './hero'
 import { cards, counters, kinetic, pulse, shippedLine, viewTransitionNames, words } from './fx'
@@ -89,21 +89,17 @@ function presentWork(cath: HTMLElement, cards: HTMLElement[], endTour: () => voi
     if (!card || !wall.matches) {
       cath.innerHTML = resting
       delete cath.dataset.facing
+      delete cath.dataset.cathPoints
       if (say) say.textContent = rest
       document.querySelector('#show-say')?.removeAttribute('data-game')
       return
     }
-    // She stands right of the wall, so she turns to face left (mirrored) and aims her arm at the print's centre from
-    // her shoulder (about a fifth of the way down her figure); the angle is in her mirrored SVG space.
-    const c = cath.getBoundingClientRect()
-    const t = card.getBoundingClientRect()
-    const dx = c.left + c.width / 2 - (t.left + t.width / 2)
-    const dy = t.top + t.height / 2 - (c.top + c.height * 0.22)
-    const pointAt = (Math.atan2(dy, Math.max(1, dx)) * 180) / Math.PI
-    cath.innerHTML = cathSvg({ framing: 'full', expression: 'delighted', pose: 'point', pointAt, animate: !reduced })
-    if (reduced) cath.querySelector('svg.cath')?.classList.remove('cath-animate')
-    cath.dataset.facing = card.dataset.game ?? ''
+    // She stands right of the wall, so she turns to face left (mirrored) and aims at the print from her shoulder
+    // (about a fifth of the way down her figure); the angle is in her mirrored SVG space.
     const game = card.dataset.game ?? ''
+    cath.dataset.facing = game
+    aimAt(cath, card, PRESENT_FACE[game] ?? 'delighted')
+    cath.dataset.cathPoints = game
     if (say) say.textContent = SHOW_LINES[game] ?? rest
     document.querySelector('#show-say')?.setAttribute('data-game', game)
   }
@@ -120,6 +116,44 @@ function presentWork(cath: HTMLElement, cards: HTMLElement[], endTour: () => voi
   }
   wall.addEventListener('change', () => face(null))
   return face
+}
+
+/** Plan item 778: her face follows the print she presents. */
+const PRESENT_FACE: Record<string, CathExpression> = { cathnivore: 'smirk', runnel: 'delighted', nightshift: 'wink', hedgerow: 'delighted' }
+
+/** Plan item 778: she presents a print with a gallery pointer, its brass tip a quarter of the way into the print from
+ *  its near side. Her arm can't reach the far column, so the pointer can: the angle and length are fitted by measuring
+ *  the drawn fist and tip (her figure is drawn slimmed and mirrored, so the SVG's angles aren't the screen's). */
+function aimAt(cath: HTMLElement, card: HTMLElement, expression: CathExpression): void {
+  const t = card.getBoundingClientRect()
+  const centre = (sel: string) => {
+    const r = cath.querySelector(sel)!.getBoundingClientRect()
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+  }
+  // (trial drawings are measured turned, without the turn's animation; the last one plays it)
+  const draw = (pointAt: number, wand: number, still = true) => {
+    cath.innerHTML = cathSvg({ framing: 'full', expression, pose: 'point', pointAt, wand, animate: !reduced })
+    const svg = cath.querySelector<SVGElement>('svg.cath')
+    if (reduced) svg?.classList.remove('cath-animate')
+    if (still) svg?.classList.add('is-measured')
+  }
+  const c = cath.getBoundingClientRect()
+  const sx = c.left + c.width / 2, sy = c.top + c.height * 0.22
+  const target = (y: number) => ({ x: t.right - t.width * 0.25, y: Math.min(Math.max(y, t.top + t.height * 0.3), t.bottom - t.height * 0.3) })
+  let goal = target(sy)
+  let a = (Math.atan2(goal.y - sy, Math.max(1, sx - goal.x)) * 180) / Math.PI
+  const TRIAL = 100
+  for (let i = 0; i < 4; i++) {
+    draw(a, TRIAL)
+    const h = centre('[data-cath-hand]'), p = centre('[data-cath-tip]')
+    goal = target(h.y)
+    const want = Math.atan2(goal.y - h.y, h.x - goal.x), now = Math.atan2(p.y - h.y, h.x - p.x)
+    a = Math.min(60, Math.max(-85, a + ((want - now) * 180) / Math.PI))
+  }
+  draw(a, TRIAL)
+  const h = centre('[data-cath-hand]'), p = centre('[data-cath-tip]')
+  const per = Math.hypot(p.x - h.x, p.y - h.y) / TRIAL
+  draw(a, Math.max(12, Math.hypot(goal.x - h.x, goal.y - h.y) / Math.max(0.01, per)), false)
 }
 
 /** Plan item 718: on a phone the prints play in turn and her bubble names the one playing, in a short line; back to

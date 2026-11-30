@@ -31,8 +31,32 @@ test('Cath presents the print you point at', async ({ page }) => {
   await expect(page.locator('#hero-cath svg.cath')).toHaveClass(/cath-pose-point/)
   // she faces the wall (mirrored, as she stands right of it)
   await expect.poll(() => page.locator('#hero-cath svg').evaluate((el) => getComputedStyle(el).transform)).toContain('matrix(-1')
+  // Plan item 778: she stands 420 px or taller, her face follows the print, and she presents it with a gallery
+  // pointer: its tip inside the print; for the near column her fist itself is within 40 px of the print.
+  for (const game of ['nightshift', 'runnel', 'hedgerow', 'cathnivore']) {
+    await page.locator(`.show-card[data-game="${game}"]`).hover()
+    await expect(page.locator('[data-cath-points]')).toHaveAttribute('data-cath-points', game)
+    const measure = () => page.evaluate((g) => {
+      const b = (e: Element) => e.getBoundingClientRect()
+      const card = b(document.querySelector(`.show-card[data-game="${g}"]`)!)
+      const tip = b(document.querySelector('#hero-cath [data-cath-tip]')!)
+      const hand = b(document.querySelector('#hero-cath [data-cath-hand]')!)
+      const x = tip.left + tip.width / 2, y = tip.top + tip.height / 2
+      const gap = Math.max(card.left - hand.right, hand.left - card.right, 0) + Math.max(card.top - hand.bottom, hand.top - card.bottom, 0)
+      return { inside: x > card.left && x < card.right && y > card.top && y < card.bottom, gap, tall: b(document.querySelector('#hero-cath svg')!).height }
+    }, game)
+    // (she turns to it in 260 ms: read her once the pointer has settled)
+    const near = game === 'runnel' || game === 'hedgerow'
+    let last = {}
+    await expect.poll(async () => { const m = await measure(); last = m; return m.inside && (!near || m.gap <= 40) }, { timeout: 5_000 }).toBe(true).catch(() => { throw new Error(`${game} ${JSON.stringify(last)}`) })
+    const m = await measure()
+    expect(m.inside, `${game} ${JSON.stringify(m)}`).toBe(true)
+    if (near) expect(m.gap, game).toBeLessThanOrEqual(40)
+    expect(m.tall).toBeGreaterThanOrEqual(420)
+  }
   await page.mouse.move(5, 880)
   await expect(page.locator('#hero-cath')).not.toHaveAttribute('data-facing')
+  await expect(page.locator('#hero-cath')).not.toHaveAttribute('data-cath-points')
   await expect(say).toContainText('Pick one')
   // keyboard: focusing a print is the same as pointing at it, and it links to the game
   await page.locator('.show-a').focus()
