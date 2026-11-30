@@ -215,14 +215,18 @@ function butcher(k: Kit): string[] {
   k.cyl(0.235, 0.235, 0.02, 0xb07a50, [cx, 0.73, cz], [0, 0, 0], 16);
   k.box(0.26, 0.15, 0.012, 0xd0d6dc, [cx + 0.05, 0.81, cz], [0, 0.4, -0.15]);
   k.box(0.14, 0.03, 0.03, 0x2a1810, [cx + 0.22, 0.89, cz + 0.08], [0, 0.4, -0.15]);
-  // Plan item 767: a hanging scale by the rail at her left, its dial lit, and steel ice tubs at her right.
+  // Plan item 767: a hanging scale from the rail, its dial lit, and steel ice tubs at her right. (Slice 6: at her
+  // left, x -2.1, it hung behind the D list's icons and over the painted EXIT sign once the props drew over the
+  // flat: now on the rail at her right, its lit dial against the locker's grey, in frame at P and D.)
   k.begin("hanging-scale");
-  k.cyl(0.006, 0.006, 0.4, STEEL, [-2.1, 2.3, -1.6], [0, 0, 0], 4);
-  k.cyl(0.16, 0.16, 0.06, 0xd8dde0, [-2.1, 1.98, -1.6], [Math.PI / 2, 0, 0], 20);
-  k.cyl(0.13, 0.13, 0.005, 0xfff2e0, [-2.1, 1.98, -1.565], [Math.PI / 2, 0, 0], 20, 1.6);
-  k.add(new THREE.TorusGeometry(0.05, 0.01, 6, 10), STEEL, [-2.1, 1.75, -1.6]);
-  k.cyl(0.006, 0.006, 0.25, STEEL, [-2.1, 1.6, -1.6], [0, 0, 0], 4);
-  k.cyl(0.22, 0.18, 0.04, STEEL, [-2.1, 1.47, -1.6], [0, 0, 0], 16);
+  const sx = 0.32;
+  const sz = -1.42;
+  k.cyl(0.006, 0.006, 0.4, STEEL, [sx, 2.3, sz], [0, 0, 0], 4);
+  k.cyl(0.16, 0.16, 0.06, 0xd8dde0, [sx, 1.98, sz], [Math.PI / 2, 0, 0], 20);
+  k.cyl(0.13, 0.13, 0.005, 0xfff2e0, [sx, 1.98, sz + 0.035], [Math.PI / 2, 0, 0], 20, 1.6);
+  k.add(new THREE.TorusGeometry(0.05, 0.01, 6, 10), STEEL, [sx, 1.75, sz]);
+  k.cyl(0.006, 0.006, 0.25, STEEL, [sx, 1.6, sz], [0, 0, 0], 4);
+  k.cyl(0.22, 0.18, 0.04, STEEL, [sx, 1.47, sz], [0, 0, 0], 16);
   k.begin("ice-tubs");
   for (const [x, z] of [
     [1.45, -1.7],
@@ -372,16 +376,24 @@ function wirewitch(k: Kit): string[] {
       if (lit > 2) continue;
       k.box(0.03, 0.02, 0.01, lit === 0 ? 0x5ff6e8 : lit === 1 ? 0x40ff70 : 0xff9a30, [-1.45 + c * 0.1, 0.4 + r * 0.17, -1.545], [0, 0, 0], 4);
     }
-  // Plan item 767: a stack of monitors at her far left, their screens glowing, and a satellite dish bracketed high
-  // on the wall at her right.
+  // Plan item 767: a stack of monitors at the rack's foot, their screens glowing, and a satellite dish bracketed high
+  // on the wall at her right. (Slice 6: once the props drew over the painted flat, the stack at x -2.05..-1.75 stood
+  // behind the D list's gun icons as two lit squares: moved in front of the rack, clear of the list.)
   k.begin("monitor-stack");
+  const mz = -1.38;
   for (const [x, y, ry, hex] of [
-    [-2.05, 0.25, 0.2, 0x40ffd0],
-    [-1.75, 0.25, -0.1, 0xe05cff],
-    [-1.9, 0.68, 0.05, 0x5ff6e8],
+    [-1.3, 0.19, 0.2, 0x40ffd0],
+    [-0.98, 0.19, -0.1, 0xe05cff],
+    [-1.14, 0.57, 0.05, 0x5ff6e8],
   ] as const) {
-    k.box(0.36, 0.36, 0.32, 0x2a2c30, [x, y, -2.0], [0, ry, 0]);
-    k.box(0.28, 0.22, 0.01, hex, [x + Math.sin(ry) * 0.165, y + 0.01, -2.0 + Math.cos(ry) * 0.165], [0, ry, 0], 1.8);
+    k.box(0.36, 0.36, 0.32, 0x2a2c30, [x, y, mz], [0, ry, 0]);
+    // In front of the flat the 1.8x screens read as flat pastel slabs: dimmer, with dark scan rows of text on them.
+    const at = (d: number, ox = 0, oy = 0): [number, number, number] => [x + Math.sin(ry) * d + Math.cos(ry) * ox, y + 0.01 + oy, mz + Math.cos(ry) * d - Math.sin(ry) * ox];
+    k.box(0.28, 0.22, 0.01, hex, at(0.165), [0, ry, 0], 1.0);
+    for (let r = 0; r < 5; r++) {
+      const w = 0.08 + ((r * 37 + Math.round(x * 100)) % 11) * 0.012;
+      k.box(w, 0.014, 0.004, 0x0c1418, at(0.172, -0.11 + w / 2, 0.075 - r * 0.036), [0, ry, 0]);
+    }
   }
   k.begin("satellite-dish");
   const dish = new THREE.SphereGeometry(0.4, 16, 8, 0, Math.PI * 2, 0, 0.7);
@@ -430,8 +442,9 @@ function fixer(k: Kit): string[] {
   // Plan item 767: gas cylinders chained at her far left and an oil drum at her right with a work lamp on it.
   k.begin("gas-cylinders");
   for (const [x, hex] of [
-    [-2.15, 0x2a6a3a],
-    [-1.85, 0x8a8f94],
+    // Slice 6: 0.35 m nearer her (were -2.15/-1.85), clear of the D list's icons.
+    [-1.8, 0x2a6a3a],
+    [-1.5, 0x8a8f94],
   ] as const) {
     k.cyl(0.11, 0.11, 1.1, hex, [x, 0.55, -2.05], [0, 0, 0], 14);
     k.add(new THREE.SphereGeometry(0.11, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), hex, [x, 1.1, -2.05]);
@@ -439,9 +452,9 @@ function fixer(k: Kit): string[] {
   }
   k.tube(
     [
-      [-2.3, 0.8, -1.95],
-      [-2.0, 0.76, -1.92],
-      [-1.7, 0.8, -1.95],
+      [-1.95, 0.8, -1.95],
+      [-1.65, 0.76, -1.92],
+      [-1.35, 0.8, -1.95],
     ],
     0.012,
     STEEL,

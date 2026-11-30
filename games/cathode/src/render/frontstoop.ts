@@ -102,10 +102,13 @@ export function buildFrontStoop(feet: THREE.Vector3, yaw: number, groundY: numbe
     mat: THREE.Material & { opacity: number };
     base: number;
     decal?: boolean;
+    /** Stays in the transparent pass (depth-written), so its renderOrder places it after the class's painted flat. */
+    sorted?: boolean;
   }> = [];
-  const fade = <M extends THREE.Material & { opacity: number }>(mat: M, decal = false): M => {
+  const fade = <M extends THREE.Material & { opacity: number }>(mat: M, decal = false, sorted = false): M => {
     mat.transparent = true;
-    fading.push({ mat, base: mat.opacity, decal });
+    if (sorted) mat.depthWrite = true;
+    fading.push({ mat, base: mat.opacity, decal, sorted });
     disposables.push(mat);
     return mat;
   };
@@ -609,7 +612,11 @@ export function buildFrontStoop(feet: THREE.Vector3, yaw: number, groundY: numbe
   // Plan item 498: and each class's set dressed round her (frontsetprops.ts), two draw calls a class.
   // The set's key falls on them: each part glows faintly in its own colour times the class's key (the street's lights
   // barely reach past the stoop, and unlit they read as black shapes on the painted set).
-  const propGlow = fade(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
+  // Plan item 767: the set's painted flat (frontsets.ts) hangs at z -1.29, in front of most of these (z -1.5..-2.25),
+  // and draws in the transparent pass: settled opaque, the props drew first and the flat painted over them (the
+  // Wirewitch's CRT a navy cube, the rack's LEDs dim). So they stay sorted transparents, depth-written, drawn after
+  // the flat (renderOrder -2) and before the halo (-1), whose glow still falls on them.
+  const propGlow = fade(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), false, true);
   const names = new Map<string, string[]>();
   const boxes = new Map<string, Record<string, THREE.Box3>>();
   for (const [cls, g] of props) {
@@ -624,13 +631,21 @@ export function buildFrontStoop(feet: THREE.Vector3, yaw: number, groundY: numbe
         metalness: 0.25,
         emissive: new THREE.Color(1, 1, 1).lerp(key, 0.55).multiplyScalar(PROP_SELF),
       }),
+      false,
+      true,
     );
     propBody.onBeforeCompile = (sh) => {
       sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= vColor.rgb;");
     };
     propBody.customProgramCacheKey = () => "set-props-self";
-    put(g, new THREE.Mesh(geo(b.body), propBody), 0, 0, 0).name = `set-props-${cls}`;
-    if (b.glow) put(g, new THREE.Mesh(geo(b.glow), propGlow), 0, 0, 0).name = `set-glow-${cls}`;
+    const pb = put(g, new THREE.Mesh(geo(b.body), propBody), 0, 0, 0);
+    pb.name = `set-props-${cls}`;
+    pb.renderOrder = -1.5;
+    if (b.glow) {
+      const pg = put(g, new THREE.Mesh(geo(b.glow), propGlow), 0, 0, 0);
+      pg.name = `set-glow-${cls}`;
+      pg.renderOrder = -1.5;
+    }
   }
 
   let shown = -1;
@@ -665,7 +680,7 @@ export function buildFrontStoop(feet: THREE.Vector3, yaw: number, groundY: numbe
         f.mat.opacity = f.base * k;
         // Settled, the solid parts draw opaque (sorted and depth-written like the street); the additive glows and
         // the normal-blend decals (the contact shadow) must always stay transparent, or they draw as solid panels.
-        if (!f.decal && f.mat.blending !== THREE.AdditiveBlending && f.mat.transparent !== k < 0.999) {
+        if (!f.decal && !f.sorted && f.mat.blending !== THREE.AdditiveBlending && f.mat.transparent !== k < 0.999) {
           f.mat.transparent = k < 0.999;
           f.mat.depthWrite = k >= 0.999;
           f.mat.needsUpdate = true;
