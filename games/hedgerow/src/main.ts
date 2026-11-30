@@ -1886,6 +1886,8 @@ function renderPanelInner(force = false): void {
  * Phones hide these lines anyway.
  */
 const PREVIEW_SPARE = [
+  // Plan item 782: Cath's forecast line under Coming up goes first (the ticket keeps her line for this round)
+  ".forecast-say",
   ".preview-then",
   ".twist-line",
   ".field-warn .warn-key",
@@ -2699,6 +2701,24 @@ function fieldIntel(g: Game): HTMLElement {
     detail.id = "round-detail";
     detail.onclick = () => open(null);
     box.append(tl, detail);
+    // Plan item 782: Cath's one line on the hardest round ahead the field can't comfortably take, and what to build
+    // for it (the round's own advice). The first thing a short desktop column drops (PREVIEW_SPARE).
+    const worst = ahead
+      .map((groups, i) => ({ groups, w: g.wave + 1 + i, t: roundThreat(g, g.wave + 1 + i) }))
+      .filter((r) => r.t.level !== "ok")
+      .sort((a, b) => b.t.ratio - a.t.ratio)[0];
+    if (worst) {
+      const adv = roundAdvice(waveSpawns(g, worst.groups, worst.w + 1), g.level.towers, g.towers.map((x) => x.kind));
+      if (adv) {
+        const say = document.createElement("p");
+        say.className = "forecast-say";
+        say.dataset.threat = worst.t.level;
+        const who = document.createElement("b");
+        who.textContent = "Cath";
+        say.append(who, ` ${Word(g)} ${waveNo(g, worst.w + 1)} ${worst.t.level === "over" ? "would leak" : "is tight"} as things stand. ${adv.line}`);
+        box.append(say);
+      }
+    }
     if (openRound && chips.some((c) => c.dataset.key === openRound)) open(openRound);
   }
   return box;

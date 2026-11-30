@@ -5935,3 +5935,18 @@ body:has(#dlg-pause[open]) .paused-note {
   background: var(--threat);
 }
 .round-chip-btn .threat-word { flex: none; }
+/* Cath's line on the hardest round ahead: her name in her colour, the sentence in the notebook's hand */
+.field-intel .forecast-say {
+  margin: 6px 2px 0;
+  padding: 4px 0 0 8px;
+  border-left: 3px solid color-mix(in srgb, var(--brass-mid) 70%, var(--ink));
+  font: 600 var(--fs-small) / 1.3 var(--font-ui);
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.field-intel .forecast-say[data-threat="over"] { border-left-color: var(--goodwill); }
+.field-intel .forecast-say b {
+  margin-right: 2px;
+  font-weight: 800;
+  color: var(--cath);
+}

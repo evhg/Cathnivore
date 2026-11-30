@@ -22,6 +22,20 @@ test('Coming up weighs each round against the field', async ({ page, isMobile },
   // nothing on the field deals damage: it leaks
   await expect(first).toHaveAttribute('data-threat', 'over')
   await expect(first.locator('.threat-word')).toHaveText('Leaks')
+  // Cath names the round and what to build for it (a phone's sheet has the room; a short desktop column drops it)
+  const say = page.locator('.field-intel .forecast-say')
+  await expect(say).toHaveCount(1)
+  await expect(say).toHaveAttribute('data-threat', 'over')
+  await expect(say).toContainText(/^Cath Round \d+ would leak as things stand\. \S/)
+  if (phone) await expect(say).toBeVisible()
+  else {
+    const shown = await say.evaluate((e) => !e.classList.contains('fit-dropped'))
+    if (shown) {
+      // shown only when it fits the column whole
+      const r = await say.evaluate((e) => ({ b: e.getBoundingClientRect().bottom, pb: e.closest('.panel')!.getBoundingClientRect().bottom }))
+      expect(r.b).toBeLessThanOrEqual(r.pb)
+    }
+  }
   // build a field, then the card matches the computation for round 16 (the Round Book numbers it: wave index 2)
   const want = await page.evaluate(() => {
     const hg = (window as unknown as W).hedgerow!

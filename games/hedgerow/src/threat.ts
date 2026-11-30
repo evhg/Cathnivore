@@ -56,7 +56,8 @@ export function laneCover(path: Level["path"], col: number, row: number, range: 
 /** Round `wave` (0-based) against the field as it stands. */
 export function roundThreat(game: Game, wave: number): RoundThreat {
   const groups = game.level.waves[wave] ?? [];
-  const spawns = groups.length ? waveSpawns(game, groups, wave) : [];
+  // (waveSpawns numbers the round from 1, as sendWave does)
+  const spawns = groups.length ? waveSpawns(game, groups, wave + 1) : [];
   const fleet = isFleet(game.level);
   let hp = 0;
   let weighted = 0;
