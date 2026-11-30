@@ -2,9 +2,11 @@ import { expect, test } from '@playwright/test'
 
 // Plan item 710: at D the week's notice hangs inside Cath's stall, under its board: clear of the setup table's frame,
 // of her bubble and of her head, its deal three lines or fewer (it was a 128 px column of six lines over the frame).
+// (Item 779: at 1440x900 the 264 px figure raised her bubble into the notice on a long quote; 1920x1080 checked too.)
 for (const [width, height] of [
   [1440, 900],
   [1280, 800],
+  [1920, 1080],
 ] as const) {
   test(`the week's notice hangs in the stall at ${width}x${height}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-chromium', 'the desktop setup')

@@ -5452,7 +5452,13 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
   .setup[data-steps] .setup-cath-stand .cath-art { margin-bottom: -62px; }
 }
 @media (min-width: 1280px) and (max-height: 860px) {
-  .setup[data-steps] .setup-cath-stand .cath-art { margin-bottom: -106px; }
+  /* (250 px, was 262: a long quote met the notice by 2 px at 1280x800; standing deeper scrolled the page, item 779) */
+  .setup[data-steps] .setup-cath-stand .cath-art { width: 250px; margin-bottom: -106px; }
+}
+/* Item 779: on a taller screen her 314 px figure raised her bottom-anchored bubble 43 px into the week's notice
+   (1440x900), so she stands deeper behind the counter there; her face and bust stay above it. */
+@media (min-width: 1280px) and (min-height: 861px) {
+  .setup[data-steps] .setup-cath-stand .cath-art { margin-bottom: -118px; }
 }
 
 /* Plan item 763: at D each producer is a half-length portrait card: the figure in an arched window filling the card
