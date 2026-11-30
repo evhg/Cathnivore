@@ -7301,7 +7301,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D x5.
 - **Size:** 3
 
-## 782. [ ] Hedgerow: "Coming up" as an illustrated convoy forecast *(lane A, in progress)*
+## 782. [ ] Hedgerow: "Coming up" as an illustrated convoy forecast *(slice 1 done 2026-11-30 lane A, handed back: each round's trait is a named chip (icon + word, e.g. "Airborne") across its card's foot, the count beside the round flag; hedgerow-round-chips checks the name is visible and whole. Shots scratchpad h782b/h782a (l27/l34 D). **Left:** road stretches with >= 28 px sprites, the "Every trait covered" dots as named chips, the threat bar (`data-threat`, unit value for l27 round 16), Cath's line, the P bottom sheet; shots P/D 2D/3D)*
 - **Today** (plan1130b hedge-l27-*-D 1065-1410 x 540-700, hedge-l34-2d-D): the next three rounds are 20 px glyph stacks with bare HP numbers and an unexplained ⓣ. "Every trait covered" is 7 unlabelled 18 px dots. On P it is only a "NEXT: ROUND n ▲" tab.
 - **Spec:**
   - A `ForecastStrip`: three short stretches of road, each with its convoy drawn from item 707's sprites (about 32 px a vehicle, up to 4 kinds, ×N chips).

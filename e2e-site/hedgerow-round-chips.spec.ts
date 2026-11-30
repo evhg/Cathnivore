@@ -49,6 +49,17 @@ test('the rounds ahead are chips with their mix, the flood round bannered', asyn
     expect(m.word?.length).toBeGreaterThan(2)
     for (const z of m.sizes) expect(z).toBeGreaterThanOrEqual(13)
     expect(m.cut).toBe(false)
+    // Plan item 782: a round's trait chip says its name (it was an icon badge, its word only on hover)
+    const badge = c.locator('.round-badge')
+    if (await badge.count()) {
+      const t = await badge.evaluate((e) => {
+        const n = e.querySelector('.trait-name') as HTMLElement
+        return { text: n.textContent ?? '', w: n.getBoundingClientRect().width, sw: n.scrollWidth, cw: n.clientWidth }
+      })
+      expect(t.text.length, JSON.stringify(t)).toBeGreaterThan(2)
+      expect(t.w, JSON.stringify(t)).toBeGreaterThan(20)
+      expect(t.sw, JSON.stringify(t)).toBeLessThanOrEqual(t.cw + 1)
+    }
     const sum = await c.locator('.mix-bar').evaluate((bar) => {
       const w = bar.getBoundingClientRect().width
       return ([...bar.querySelectorAll('i')] as HTMLElement[]).reduce((a, i) => a + i.getBoundingClientRect().width, 0) / w

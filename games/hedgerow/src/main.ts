@@ -2660,7 +2660,8 @@ function fieldIntel(g: Game): HTMLElement {
       // Plan item 599: the trait is an icon badge; its word for a reader and on hover
       if (trait) {
         word.title = PROPERTIES[trait].name;
-        word.replaceChildren(img(propIcon(trait), "trait-icon"), Object.assign(document.createElement("span"), { className: "sr-only", textContent: PROPERTIES[trait].name }));
+        // Plan item 782: and its name beside the icon (an unexplained ⓣ badge was a code to learn).
+        word.replaceChildren(img(propIcon(trait), "trait-icon"), Object.assign(document.createElement("span"), { className: "trait-name", textContent: PROPERTIES[trait].name }));
         word.classList.add("round-badge");
       }
       b.append(bar, count, word);

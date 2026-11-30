@@ -5335,8 +5335,9 @@ body:has(#dlg-pause[open]) .paused-note {
 /* ================================================================= The bench as pictures (plan item 599) */
 /* Each round ahead is a little convoy: its lead in front at full size, the next kinds behind it, smaller, as if further
    down the lane; the count on a tag under it and the trait as an icon badge (its word for a reader and on hover). */
+/* Plan item 782: the count beside the round's flag and the trait a named chip across the card's foot */
 .round-chip-btn {
-  grid-template-areas: "no no" "convoy convoy" "road road" "count trait";
+  grid-template-areas: "no count" "convoy convoy" "road road" "trait trait";
   align-items: center;
   row-gap: 2px;
 }
@@ -5402,22 +5403,29 @@ body:has(#dlg-pause[open]) .paused-note {
 }
 .round-chip-btn .round-trait.round-badge {
   grid-area: trait;
-  justify-self: start;
-  display: grid;
-  place-items: center;
-  width: 21px;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
   height: 21px;
-  padding: 0;
+  padding: 0 7px 0 2px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 999px;
   background: var(--paper-hi);
-  box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--trait, var(--ink-3)) 80%, var(--ink));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--trait, var(--ink-3)) 80%, var(--ink));
+  font: 700 var(--fs-rack) / 1 var(--font-ui);
 }
 .round-chip-btn .round-trait.round-badge .trait-icon {
+  flex: none;
   width: 16px;
   height: 16px;
   margin: 0;
   vertical-align: 0;
+}
+.round-chip-btn .round-trait.round-badge .trait-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* a round without a trait: the convoy already shows its lead; its name is for a reader and on hover */
 .round-chip-btn .round-trait.round-lead {
@@ -5429,10 +5437,7 @@ body:has(#dlg-pause[open]) .paused-note {
   padding: 0;
   border: 0;
 }
-.round-chip-btn:has(.round-lead) .round-count {
-  grid-column: 1 / -1;
-  justify-self: center;
-}
+
 @media (max-width: 899.98px), (max-height: 520px) {
   .round-chip-btn .round-convoy .chip-icon,
   .play .panel .intel-timeline .round-convoy .chip-icon {
@@ -5448,7 +5453,6 @@ body:has(#dlg-pause[open]) .paused-note {
     height: 21px;
   }
   .round-chip-btn .round-trait.round-badge {
-    width: 22px;
     height: 22px;
   }
 }
