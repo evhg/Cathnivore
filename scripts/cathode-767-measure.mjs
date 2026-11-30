@@ -49,6 +49,13 @@ for (const s of (process.env.VPS ?? 'D,P').split(',')) {
       const mean = sum / L.length
       let v = 0
       for (const x of L) v += (x - mean) ** 2
+      // The critique's region (plan1129b: D x 0-960, P x 0-390 y 75-500 in CSS px), where the void was read.
+      const [rx0, ry0, rx1, ry1] = c.width > 900 ? [0, 0, 960, c.height] : [0, 75, 390, 500]
+      let rs = 0, rn = 0
+      for (let y = ry0; y < ry1; y++) for (let x = rx0; x < rx1; x++) { rs += L[y * c.width + x]; rn++ }
+      const rmean = rs / rn
+      let rv = 0
+      for (let y = ry0; y < ry1; y++) for (let x = rx0; x < rx1; x++) rv += (L[y * c.width + x] - rmean) ** 2
       let flat = 0
       for (let by = 0; by + 40 <= c.height; by += 20)
         for (let bx = 0; bx + 40 <= c.width; bx += 20) {
@@ -62,7 +69,7 @@ for (const s of (process.env.VPS ?? 'D,P').split(',')) {
             }
           if (hi - lo < 0.01 && s2 / 1600 > 0.06) flat++
         }
-      return { mean: +mean.toFixed(3), sd: +Math.sqrt(v / L.length).toFixed(3), flat }
+      return { mean: +mean.toFixed(3), sd: +Math.sqrt(v / L.length).toFixed(3), flat, rmean: +rmean.toFixed(3), rsd: +Math.sqrt(rv / rn).toFixed(3) }
     }, `data:image/png;base64,${png.toString('base64')}`)
     console.log(s, cls, JSON.stringify(m))
     await p.close()
