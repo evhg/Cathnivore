@@ -8,7 +8,7 @@ import { PELL_EVENT_POSE, pellPoseFor, rivalMood, type PellEvent } from './portr
 import type { PellPose } from './portraits/ExecPortrait'
 import ExecPortrait from './portraits/ExecPortrait'
 import { lightFor } from './tableLight'
-import { BeasDrawing, ProduceCrates } from './TableProps'
+import { BeasDrawing, CathCounterArt, ProduceCrates } from './TableProps'
 import { awardPin, chosenPin, pinForEvent, PINS, type CathPin } from '../../shared/cath/pins'
 import { applyAction, currentDecision, legalActions } from '../engine/api'
 import { resolveRules } from '../engine/rules'
@@ -3733,6 +3733,16 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
     </footer>
   )
 
+  const eventTicket = state.config.marketEvent ? (
+    <p className="event-ticket" data-event={state.config.marketEvent}>
+      <b>
+        <span className="event-name">{MARKET_EVENTS[state.config.marketEvent].name}</span>
+        <span className="event-name-short" aria-hidden="true">{EVENT_SHORT[state.config.marketEvent]}</span>
+      </b>
+      <span className="event-rule">{eventRule(state.config.marketEvent)}</span>
+      <span className="event-rule-short" aria-hidden="true">{eventRule(state.config.marketEvent, true)}</span>
+    </p>
+  ) : null
   return (
     // Gate 7: the wide left column for a big turn is an attribute here, not a `:has()` on the layout (each
     // hand-over re-matched it across the table).
@@ -4033,19 +4043,12 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
           </span>
         )}
         {/* Plan item 769: on a tall phone Bea's drawing is propped on the counter in front of Cath (CathDock), off the board. */}
-        {!(phoneTableCath && phoneCathFigure) && <BeasDrawing />}
+        {/* Plan item 774: at a desktop table it is propped at the end of Cath's counter. */}
+        {!(phoneTableCath && phoneCathFigure) && !deskTableCath && <BeasDrawing />}
         <ProduceCrates />
-        {/* Plan item 144: the week's market event pinned to the table: its name and its rule. */}
-        {state.config.marketEvent && (
-          <p className="event-ticket" data-event={state.config.marketEvent}>
-            <b>
-              <span className="event-name">{MARKET_EVENTS[state.config.marketEvent].name}</span>
-              <span className="event-name-short" aria-hidden="true">{EVENT_SHORT[state.config.marketEvent]}</span>
-            </b>
-            <span className="event-rule">{eventRule(state.config.marketEvent)}</span>
-            <span className="event-rule-short" aria-hidden="true">{eventRule(state.config.marketEvent, true)}</span>
-          </p>
-        )}
+        {/* Plan item 144: the week's market event pinned to the table: its name and its rule. Plan item 774: at a desktop
+            table it is pinned to the front of Cath's counter instead. */}
+        {!deskTableCath && eventTicket}
         {seals && <SealCard seals={seals} />}
         {/* Plan item 190: full length now, head to boots, since the papers' ticker gave the table its height. */}
         {/* Plan item 118: on a desktop Cath stands at the table's left edge, half-length, her face following the
@@ -4054,6 +4057,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
         {deskTableCath && (
           <section
             className="table-cath"
+            data-cath-stage="counter"
             data-expression={cathReaction.expression}
             data-pose={cathPose ?? SCREEN_POSE['cathnivore:game']}
             data-beat={cathBeat.kind}
@@ -4075,6 +4079,13 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
             <span className="table-cath-figure" aria-hidden="true" key={`${cathPose ?? 'rest'}-${cathBeat.n}-${cathReaction.expression}`}>
               <CathArt framing="half" pose={cathPose ?? SCREEN_POSE['cathnivore:game']} expression={cathReaction.expression} animate />
             </span>
+            {/* Plan item 774: her own counter in front of her (the producers have their crates), the week's event note
+                pinned to its front and Bea's drawing propped at its end. */}
+            <div className="cath-counter">
+              <CathCounterArt />
+              {eventTicket}
+              <BeasDrawing />
+            </div>
           </section>
         )}
         {/* Plan item 155: the producers sit at the table too, opposite Cath, their faces following the turn (an

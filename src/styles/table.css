@@ -7110,3 +7110,43 @@ html.no-animations .folk-walk, html.no-animations .folk-walk .folk-face[data-dir
   box-shadow: 0 0 0 3px var(--paper-hi), 0 0 0 4px var(--ink-a15);
 }
 .sheet .card-list .card-framed:has(> .card-vignette[data-card-art]) .card-head-name strong { font-size: max(1.0625rem, 1em); }
+
+/* Plan item 774: at a desktop table Cath stands at her own counter (the producers have their crates opposite): a plank
+   counter across her waist with a jar, a balance and a punnet on it, the week's event note pinned to its front (it
+   was pinned over her bubble at the cloth's top-left) and Bea's drawing propped at its end, past her shoulder. */
+@media (min-width: 1240px) and (min-height: 760px) {
+  .table-cath .cath-counter {
+    position: absolute;
+    left: -4px;
+    bottom: 0;
+    width: 270px;
+    aspect-ratio: 270 / 132;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 3px rgb(var(--shadow-ink) / .2));
+  }
+  .cath-counter-art { display: block; width: 100%; height: 100%; }
+  .game.game[data-table-cath] .cath-counter .event-ticket {
+    top: auto;
+    right: auto;
+    left: 16px;
+    bottom: 9%;
+    max-width: 168px;
+    padding: 5px 10px 6px;
+    rotate: -2deg;
+    text-wrap: balance;
+  }
+  /* she stands up behind it, so its top cuts her at the waist, not the chest */
+  .game.game[data-table-cath] .table-cath .table-cath-figure { margin-bottom: 44px; }
+  /* her bubble leans out toward the board, its tail at her cheek on the board's side */
+  .game.game[data-table-cath] .table-cath .table-cath-line { margin-right: -8px; }
+  .game.game[data-table-cath] .table-cath .table-cath-line::after { left: 73%; }
+  .game.game[data-table-cath] .cath-counter .beas-drawing {
+    top: auto;
+    left: auto;
+    right: 2px;
+    bottom: 61%;
+    width: 56px;
+    rotate: 6deg;
+    filter: none;
+  }
+}

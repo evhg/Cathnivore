@@ -91,3 +91,50 @@ export function CoinPile() {
     </svg>
   )
 }
+
+/** Plan item 774: at a desktop table Cath's own counter, in front of her at the cloth's left edge (the producers have
+ *  their crates opposite): a plank top and front, a jar of Marrow jam, a brass balance with a weight in one pan, and
+ *  a punnet of apples. The week's event note is pinned to its front and Bea's drawing propped at its end (Game.tsx). */
+export function CathCounterArt() {
+  return (
+    <svg className="cath-counter-art" viewBox="0 0 270 132" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false">
+      {/* the jar of jam, left of centre on the top */}
+      <g transform="translate(8 -4) scale(1.4)">
+        <path d="M5 16h22v20a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="var(--clay-deep)" stroke="var(--ink)" strokeWidth="1" />
+        <path d="M8.5 19v14" stroke="var(--paper)" strokeWidth="2" strokeLinecap="round" opacity=".45" />
+        <rect x="10" y="23" width="12" height="9" rx="1" fill="var(--paper)" stroke="var(--ink)" strokeWidth=".6" />
+        <path d="M12 27.5h8" stroke="var(--clay-deep)" strokeWidth="1.2" strokeLinecap="round" />
+        <path d="M3 12c4-3 22-3 26 0l-1 5H4z" fill="var(--clay)" stroke="var(--ink)" strokeWidth="1" strokeLinejoin="round" />
+        <path d="M8 10.5v6M13 9.6v7M18 9.6v7M23 10.5v6" stroke="var(--paper)" strokeWidth="1.3" opacity=".8" />
+      </g>
+      {/* a punnet of apples */}
+      <g transform="translate(170 17) scale(1.35)">
+        <circle cx="9" cy="10" r="6" fill="var(--clay)" stroke="var(--ink)" strokeWidth=".8" />
+        <circle cx="20" cy="9" r="6" fill="var(--pasture)" stroke="var(--ink)" strokeWidth=".8" />
+        <circle cx="31" cy="10" r="6" fill="var(--clay)" stroke="var(--ink)" strokeWidth=".8" />
+        <path d="M9 4.5l1-2.5M20 3.5l1-2.5M31 4.5l1-2.5" stroke="var(--wood-lo)" strokeWidth="1.2" strokeLinecap="round" />
+        <path d="M1 12h38l-3 14H4z" fill="var(--wheat)" stroke="var(--wood-lo)" strokeWidth="1" strokeLinejoin="round" />
+        <path d="M6 16l2 10M14 16l1 10M22 16v10M30 16l-1 10M36 16l-2 10" stroke="var(--wood-lo)" strokeWidth=".8" opacity=".7" />
+      </g>
+      {/* the brass balance: a post, a beam, two pans, a weight in one */}
+      <g transform="translate(92 -3) scale(1.4)">
+        <path d="M24 38V10" stroke="var(--wood-lo)" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M14 39h20" stroke="var(--wood-lo)" strokeWidth="3" strokeLinecap="round" />
+        <path d="M6 12L42 8" stroke="var(--wheat)" strokeWidth="2.4" strokeLinecap="round" />
+        <circle cx="24" cy="10" r="2.6" fill="var(--wheat)" stroke="var(--ink)" strokeWidth=".7" />
+        <path d="M6 12L1 25M6 12l5 13M42 8l-5 13M42 8l5 13" stroke="var(--ink-a60)" strokeWidth=".7" />
+        <path d="M-1 25h14a7 4 0 0 1-14 0z" fill="var(--wheat)" stroke="var(--ink)" strokeWidth=".8" />
+        <path d="M35 21h14a7 4 0 0 1-14 0z" fill="var(--wheat)" stroke="var(--ink)" strokeWidth=".8" />
+        <rect x="39" y="15" width="6" height="6" rx="1" fill="var(--wood-lo)" stroke="var(--ink)" strokeWidth=".6" />
+      </g>
+      {/* the counter: a shadow on the cloth, the front's planks, the top's lit edge */}
+      <ellipse cx="135" cy="129" rx="134" ry="3.5" fill="var(--ink-a15)" />
+      <rect x="4" y="56" width="262" height="72" rx="2" fill="var(--wood)" stroke="var(--wood-lo)" strokeWidth="1.4" />
+      <path d="M48 58v68M92 58v68M136 58v68M180 58v68M224 58v68" stroke="var(--wood-lo)" strokeWidth="1.2" opacity=".55" />
+      <path d="M10 72c20 1.5 40-1 60 .5M120 96c24 1.4 50-1 74 .4M30 112c18 1 36-.8 54 .3M200 76c16 1 34-.6 50 .4" fill="none" stroke="var(--wood-lo)" strokeWidth=".8" opacity=".4" />
+      <rect x="0" y="48" width="270" height="10" rx="2.5" fill="var(--wood)" stroke="var(--wood-lo)" strokeWidth="1.4" />
+      <path d="M3 50.5h264" stroke="var(--paper)" strokeWidth="1.4" strokeLinecap="round" opacity=".35" />
+      <path d="M4 58h262" stroke="var(--wood-lo)" strokeWidth="2" opacity=".6" />
+    </svg>
+  )
+}
