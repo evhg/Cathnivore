@@ -7285,7 +7285,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P (unchanged) and D, light and dark.
 - **Size:** 3
 
-## 781. [ ] NIGHT SHIFT class pick: switching class is a staged costume change *(lane A, in progress)*
+## 781. [ ] NIGHT SHIFT class pick: switching class is a staged costume change *(slice 1 done 2026-11-30 lane A, 59f47bf8, handed back: the phase machine, dossier re-stamp, 400 ms dial tween, gun photo develop, the stage key's dip (render/keydip.ts), reduced motion fades only; spec e2e-site/cathode-classswap.spec.ts on Playwright's paused clock (`?front=classpick&shot&live`). **Left:** her umbrella furled indoors (canopy box clear of LUNA and her head in every class), cathode-perf phone alone, shots P/D x5)*
 - **Today** (scratchpad cp before-D-*, after-P-*): a class swaps instantly. In every class she holds the street umbrella in the indoor room: D butcher's canopy cuts the LUNA neon (845-935 x 105-145), D wirewitch's tangles with the holo ring, and on P it crowds her head.
 - **Spec:**
   - A `pickSwap()` phase machine (`[data-swap-phase]`: out, dark, in, settled, 600-1000 ms). The key light dips and returns in the class colour, the dossier re-stamps (120 ms), the dials tween from the old to the new values over 400 ms, and the gun photo develops from 0.2 to 1 brightness.
