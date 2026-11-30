@@ -74,6 +74,8 @@ test('the actions are a hand of cards at the table edge at D', async ({ page }, 
     await page.mouse.move(5, 5)
     const cards = page.locator('.table-hand [data-hand-card]')
     await expect(cards.first()).toBeVisible()
+    // Plan item 779: the cards are dealt in (they rise from about 92 px over ~300 ms); read them once the deal settles.
+    await page.waitForFunction(() => [...document.querySelectorAll('.table-hand [data-hand-card]')].every((c) => !c.getAnimations({ subtree: true }).some((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)), null, { timeout: 10_000 })
     const n = await cards.count()
     expect(n, `${width}x${height}`).toBeGreaterThanOrEqual(3)
     await expect(page.locator('.actions [data-hand-card]')).toHaveCount(0)

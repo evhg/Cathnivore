@@ -1209,12 +1209,16 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
   })
   // Plan item 149: the hand fans out from its middle: outer cards tilt and dip a little, like cards held.
   const fanKeyRef = useRef('')
+  // Plan item 779: the tight-name check below runs after the fan in the same commit and can change a card's name size
+  // (16 px to 14 px at 1440x900); the fan is laid out again then, so its strip and overlap checks read the real faces.
+  const refanRef = useRef<(() => void) | null>(null)
   useLayoutEffect(() => {
     if (!handOnTable) {
       fanKeyRef.current = ''
       return
     }
-    const fan = () => {
+    // (`again`: the re-lay after the tight-name check keeps the first lay's one row or rows)
+    const fan = (again = false): void => {
     const hand = document.querySelector<HTMLElement>('.table-hand')
     const cards = [...document.querySelectorAll<HTMLElement>('.table-hand .action-item')]
     if (!hand || cards.length === 0) return
@@ -1254,6 +1258,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       // Item 218: a name that runs three lines under the picture window can still spill from a wide card; set it tighter.
       for (const c of cards) if (c.dataset.wide !== undefined && overflows(c)) c.dataset.dense = ''
     }
+    const wasRows = hand.dataset.rows !== undefined
     delete hand.dataset.rows
     hand.style.removeProperty('--hand-card-w')
     // Plan item 393: one row's cards are dealt as wide as the row allows at about an eighth's overlap (124 to 168 px), so a
@@ -1268,7 +1273,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       widths = cards.map((c) => c.offsetWidth)
       rows = plan(1, widths)
     }
-    if (!fits(rows, widths)) {
+    if (again ? wasRows : !fits(rows, widths)) {
       hand.dataset.rows = '2'
       widen()
       widths = cards.map((c) => c.offsetWidth)
@@ -1367,13 +1372,15 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       }
     }
     }
+    refanRef.current = () => fan(true)
     const key = handKey(document.querySelector<HTMLElement>('.table-hand'), [...document.querySelectorAll<HTMLElement>('.table-hand .action-item')])
     if (!key || key !== fanKeyRef.current) {
       fanKeyRef.current = key
       fan()
     }
-    window.addEventListener('resize', fan)
-    return () => window.removeEventListener('resize', fan)
+    const onResize = () => fan()
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
   })
   // Plan item 155: each seated producer takes the free spot in the map frame furthest from Cath (and from the
   // other producer), clear of every hex, name plaque, prop, the event ticket, the map key and Cath herself.
@@ -1645,6 +1652,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
     const key = `${isDesktop}|${handKey(hand, [...(hand?.querySelectorAll<HTMLElement>('.action-item') ?? [])])}`
     if (hand && key === tightKeyRef.current) return
     tightKeyRef.current = key
+    const wasTight = buttons.filter((b) => b.hasAttribute('data-tight'))
     for (const b of buttons) b.removeAttribute('data-tight')
     const tight = buttons.filter((b) => {
       if (isDesktop) return [...b.children].some((c) => c instanceof HTMLElement && c.offsetTop + c.offsetHeight > b.clientHeight - 2)
@@ -1652,6 +1660,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       return b.scrollHeight > b.clientHeight + 1 || [...b.children].some((c) => c.getBoundingClientRect().bottom > bottom + 1)
     })
     for (const b of tight) b.setAttribute('data-tight', '')
+    if (isDesktop && (tight.length !== wasTight.length || tight.some((b) => !wasTight.includes(b)))) refanRef.current?.()
   })
   // Plan item 141: on a phone the card strip scrolls sideways, so after each move the card Cath suggests is
   // brought into view if it's off the strip (never fighting the player's own scroll between moves).

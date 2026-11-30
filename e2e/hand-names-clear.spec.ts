@@ -1,0 +1,38 @@
+import { test, expect } from '@playwright/test'
+import { fillSeed } from './setupSeed'
+
+// Plan item 779: the fan was laid out before the tight-name check changed the names' size (16 to 14 px at 1440x900),
+// so its strip checks read faces the player never sees: in seed 13's nine-card hand 'Supply 1 Outlet' ran 13 px under
+// Injunction. Every name's text ends short of the card laid over it.
+test('a big desktop hand keeps every name clear of the next card', async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 1100, 'the desktop table hand')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/?e2eHandFan=1')
+  await page.getByText('Quick Game').click()
+  await fillSeed(page, '13')
+  await page.getByRole('button', { name: 'Start' }).click()
+  await page.locator('.game').waitFor()
+  await page.mouse.move(2, 2)
+  await page.waitForTimeout(1200)
+  const r = await page.evaluate(() => {
+    const items = [...document.querySelectorAll<HTMLElement>('.table-hand .action-item')]
+    const under: string[] = []
+    items.forEach((it, i) => {
+      const next = items[i + 1]
+      const label = it.querySelector('.action-label')
+      if (!next || !label) return
+      let right = -Infinity
+      const walk = document.createTreeWalker(label, NodeFilter.SHOW_TEXT)
+      const range = document.createRange()
+      while (walk.nextNode()) {
+        range.selectNodeContents(walk.currentNode)
+        for (const q of range.getClientRects()) if (q.width > 0) right = Math.max(right, q.right)
+      }
+      const nl = next.getBoundingClientRect().left
+      if (right > nl + 1) under.push(`${label.textContent} ${Math.round(right - nl)} px`)
+    })
+    return { n: items.length, rows: document.querySelector('.table-hand')?.hasAttribute('data-rows'), under }
+  })
+  expect(r.n).toBe(9)
+  expect(r.under).toEqual([])
+})
