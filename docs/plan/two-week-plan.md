@@ -7268,7 +7268,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement assertion, or by a logged decision. Shots P and D.
 - **Size:** 2
 
-## 780. [ ] Cathnivore D: Hollowell's boardroom desk, one corporate presence at the table
+## 780. [ ] Cathnivore D: Hollowell's boardroom desk, one corporate presence at the table *(lane A, in progress)*
 - **Today** (plan1130b cath-game-D): Hollowell is split in two. His medallion (510-635 x 15-145) is wedged between the round ledger and Highmoor's label. His Quarterly Plan is a separate dark widget (1135-1340 x 15-255) boxed in by the Market/Plan/Log tabs, and Tomas's bubble is squeezed to a 135 px column (5 lines for 9 words).
 - **Spec:**
   - `[data-hollowell-stage="desk"]` at D >= 1280 wide: one glossy, over-lit plastic desk at top right.
