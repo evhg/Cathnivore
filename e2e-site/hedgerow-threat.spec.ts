@@ -22,6 +22,12 @@ test('Coming up weighs each round against the field', async ({ page, isMobile },
   // nothing on the field deals damage: it leaks
   await expect(first).toHaveAttribute('data-threat', 'over')
   await expect(first.locator('.threat-word')).toHaveText('Leaks')
+  // where a short desktop column dropped the gauges, a leaking round keeps a red top edge on its card
+  const edge = await first.evaluate((li) => {
+    const g = li.querySelector('.round-threat')!
+    return { dropped: g.classList.contains('fit-dropped'), shadow: getComputedStyle(li.querySelector('.round-chip-btn')!).boxShadow }
+  })
+  if (edge.dropped) expect(edge.shadow).toMatch(/inset.*0px 4px 0px|0px 4px 0px.*inset/)
   // each round's lead vehicle is drawn 28 px wide or more (24 on a phone)
   // (polled: each car is an image sized by its height, so it is 0 wide until it decodes; skipped when a short desktop
   // column dropped the whole tabbed card, which it does before the round's own ticket)

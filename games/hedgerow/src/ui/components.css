@@ -5935,6 +5935,16 @@ body:has(#dlg-pause[open]) .paused-note {
   background: var(--threat);
 }
 .round-chip-btn .threat-word { flex: none; }
+/* When a short desktop column drops the gauges (PREVIEW_SPARE), a round that won't hold keeps a cue: its card's top
+   edge in the gauge's colour (brass for tight, Goodwill's red for a leak); a round that holds stays plain. */
+.round-chip[data-threat="tight"] { --threat-edge: var(--brass-mid); }
+.round-chip[data-threat="over"] { --threat-edge: var(--goodwill); }
+.round-chip[data-threat]:not([data-threat="ok"]) .round-chip-btn:has(> .round-threat.fit-dropped) {
+  box-shadow: inset 0 4px 0 var(--threat-edge);
+}
+.round-chip[data-threat]:not([data-threat="ok"]) .round-chip-btn[aria-expanded="true"]:has(> .round-threat.fit-dropped) {
+  box-shadow: inset 0 4px 0 var(--threat-edge), inset 0 0 0 2px var(--brass);
+}
 /* Cath's line on the hardest round ahead: her name in her colour, the sentence in the notebook's hand */
 .field-intel .forecast-say {
   margin: 6px 2px 0;
