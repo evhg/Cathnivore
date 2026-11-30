@@ -7347,7 +7347,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P (unchanged) and D, light and dark.
 - **Size:** 2
 
-## 785. [ ] Critique bug batch (plan1130b)
+## 785. [ ] Critique bug batch (plan1130b) *(lane A, in progress)*
 - hedge-l27-2d-P (CSS 103-133 x 72-95): a coin "+1" pop draws over Cath's bubble text; pops belong under the bubble's layer.
 - hedge-l27/l34-P (CSS 288-340 x 710-775): the 4th seed card (Radio Mast) is cut under the "›" arrow, only its icon showing.
 - cath-game-D (510-635 x 15-145): Hollowell's medallion has no gutter to the round ledger (fold into 780 if 780 lands first).
