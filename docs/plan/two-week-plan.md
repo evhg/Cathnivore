@@ -7333,7 +7333,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D, light and dark, unsolved and solved.
 - **Size:** 2
 
-## 784. [ ] Cathnivore Quick Game D: the producers you pick come out to the stall
+## 784. [ ] Cathnivore Quick Game D: the producers you pick come out to the stall *(lane A, in progress)*
 - **Today** (plan1130b cath-setup-D): the producers are 170x105 thumbnails with 10 px power tags. The left column ends at y 710 over bare gingham (90-385 x 715-880), and the chosen pair is never met as characters.
 - **Spec:**
   - `[data-pair-cards]` under Cath's pins: the chosen pair's two power cards (>= 270x75 px each, an icon, the name and a one-line example, >= 14 px).
