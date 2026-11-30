@@ -7333,7 +7333,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D, light and dark, unsolved and solved.
 - **Size:** 2
 
-## 784. [ ] Cathnivore Quick Game D: the producers you pick come out to the stall *(lane A, in progress)*
+## 784. [x] Cathnivore Quick Game D: the producers you pick come out to the stall *(done 2026-11-30 18:20, lane A: 948c19b1 the pair's power cards (icon, name, one-line example at 14 px) under Cath's pins on a tall desktop, the column's content to 867 px at 1440x900 (was 710), size-contained so Hard squeezes them; a pick slides in from its post with an overshoot (300 ms). fab37ca8 the new pick greets in the stall's bubble (2.6 s), an unpicked figure fades out. Cards are the column's width (~262 px, not 270: the column is that wide). e2e setup-pair-cards; setup-* P+D pass. Shots scratchpad s784 (before/a5 D/D2/P light+dark, hello-1440/1280))*
 - **Today** (plan1130b cath-setup-D): the producers are 170x105 thumbnails with 10 px power tags. The left column ends at y 710 over bare gingham (90-385 x 715-880), and the chosen pair is never met as characters.
 - **Spec:**
   - `[data-pair-cards]` under Cath's pins: the chosen pair's two power cards (>= 270x75 px each, an icon, the name and a one-line example, >= 14 px).
