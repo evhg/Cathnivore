@@ -337,11 +337,17 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
   const targetUpright = toWorld(TARGET_UPRIGHT[0], 0, TARGET_UPRIGHT[1]);
   targetUpright.y = world.floorAt?.(targetUpright.x, feet.y + 1, targetUpright.z) ?? feet.y;
   // ...on an oil drum, so it clears the horizon: a floor-standing crate can't rise above the stage's foot.
+  // Plan item 767: a painted, hooped oil drum (a plain dark cylinder read as a flat black slab beside her hip on a
+  // phone): a lathe with rolling hoops and rims, chipped red paint, rust runs and a stencilled label toward the lens,
+  // and a faint self-light from its own paint, as the crate has.
   const drum = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.27, 0.27, TARGET_UPRIGHT[2], 18),
-    new THREE.MeshStandardMaterial({ color: 0x46413b, roughness: 0.55, metalness: 0.55 }),
+    drumGeometry(TARGET_UPRIGHT[2]),
+    (() => {
+      const map = drumTexture();
+      return new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: 0x8a6a5a, roughness: 0.6, metalness: 0.25 });
+    })(),
   );
-  drum.position.copy(targetUpright).setY(targetUpright.y + TARGET_UPRIGHT[2] / 2);
+  drum.position.copy(targetUpright);
   drum.visible = false;
   world.scene.add(drum);
   targetUpright.y += TARGET_UPRIGHT[2];
@@ -1677,6 +1683,87 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
 
 /** Plan item 538: the test-fire crate's boards (a canvas, shared by its six faces): three slatted planks with gaps
  * and grain, darker battens at each end, a nail head at each crossing. */
+/** Plan item 767: an oil drum's profile (rims and two rolling hoops), height h, its UVs' v by height (the lathe's own
+ *  v runs by profile point, which would squeeze the paint into the hoops). Base at y 0. */
+function drumGeometry(h: number): THREE.BufferGeometry {
+  const r = 0.27;
+  const prof: Array<[number, number]> = [[0, 0.004], [r - 0.012, 0.004], [r + 0.004, 0.012], [r + 0.004, 0.03], [r, 0.04]];
+  for (const f of [1 / 3, 2 / 3]) prof.push([r, h * f - 0.03], [r + 0.012, h * f - 0.012], [r + 0.012, h * f + 0.012], [r, h * f + 0.03]);
+  prof.push([r, h - 0.04], [r + 0.004, h - 0.03], [r + 0.004, h - 0.006], [r - 0.012, h], [r - 0.03, h - 0.012], [0, h - 0.012]);
+  const geo = new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 28);
+  const pos = geo.getAttribute("position");
+  const uv = geo.getAttribute("uv");
+  for (let i = 0; i < uv.count; i++) uv.setY(i, Math.min(1, Math.max(0, pos.getY(i) / h)));
+  uv.needsUpdate = true;
+  return geo;
+}
+
+/** Plan item 767: the drum's paint: oxide red, worn bright on the hoops, rust running from the rim, a pale stencilled
+ *  label at u 0.5, high (the lathe's -z, toward the pick's lens). */
+function drumTexture(): THREE.Texture {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 128;
+  const g = c.getContext("2d");
+  if (g) {
+    const body = g.createLinearGradient(0, 0, 256, 0);
+    // a cylinder's shade baked in: u 0.5 faces the lens, so its turning edges (u 0.25, 0.75) fall dark
+    body.addColorStop(0, "#3a100c");
+    body.addColorStop(0.24, "#4a160f");
+    body.addColorStop(0.42, "#8e2c1e");
+    body.addColorStop(0.5, "#a3361f");
+    body.addColorStop(0.58, "#8e2c1e");
+    body.addColorStop(0.76, "#4a160f");
+    body.addColorStop(1, "#3a100c");
+    g.fillStyle = body;
+    g.fillRect(0, 0, 256, 128);
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    // the hoops and rims worn to bare steel along their crowns (v 1/3, 2/3, and the ends)
+    g.fillStyle = "rgba(170,150,135,0.55)";
+    for (const y of [128 / 3, 256 / 3]) for (let x = 0; x < 256; x += 2) if (rnd() > 0.35) g.fillRect(x, y - 1 - rnd() * 1.5, 2, 2 + rnd() * 2);
+    g.fillStyle = "#3a120c";
+    g.fillRect(0, 0, 256, 4);
+    g.fillRect(0, 124, 256, 4);
+    // rust runs down from the top rim and pooled at the foot
+    for (let i = 0; i < 26; i++) {
+      const x = rnd() * 256;
+      const len = 10 + rnd() * 50;
+      const grd = g.createLinearGradient(0, 4, 0, 4 + len);
+      grd.addColorStop(0, "rgba(120,60,24,0.85)");
+      grd.addColorStop(1, "rgba(120,60,24,0)");
+      g.fillStyle = grd;
+      g.fillRect(x, 4, 1.5 + rnd() * 3, len);
+    }
+    g.fillStyle = "rgba(70,34,16,0.6)";
+    for (let i = 0; i < 40; i++) g.fillRect(rnd() * 256, 110 + rnd() * 14, 2 + rnd() * 6, 1 + rnd() * 3);
+    // chips to the dark primer
+    g.fillStyle = "rgba(30,14,10,0.7)";
+    for (let i = 0; i < 60; i++) g.fillRect(rnd() * 256, rnd() * 128, 1 + rnd() * 3, 1 + rnd() * 2);
+    // the stencilled label toward the lens: a pale panel, a hazard diamond and stencil bars
+    g.fillStyle = "rgba(226,214,190,0.85)";
+    // (in the top band, between the rim and the first hoop: on a phone the lower drum sits under her line)
+    g.fillRect(110, 10, 36, 28);
+    g.fillStyle = "#e8b020";
+    g.beginPath();
+    g.moveTo(128, 13);
+    g.lineTo(137, 22);
+    g.lineTo(128, 31);
+    g.lineTo(119, 22);
+    g.closePath();
+    g.fill();
+    g.fillStyle = "#1c120c";
+    g.fillRect(125, 19, 6, 6);
+    g.fillRect(113, 34, 30, 2);
+    g.fillStyle = "rgba(226,214,190,0.8)";
+    for (let i = 0; i < 5; i++) g.fillRect(110 + i * 8, 52, 5, 6);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
 function crateTexture(): THREE.Texture {
   const c = document.createElement("canvas");
   c.width = 128;
