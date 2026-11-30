@@ -7317,7 +7317,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D, l27 and l34, 2D and 3D.
 - **Size:** 3
 
-## 783. [ ] Runnel D: dry ditches in pale cracked clay, the contrast carried by ink
+## 783. [ ] Runnel D: dry ditches in pale cracked clay, the contrast carried by ink *(lane A, in progress)*
 - **Today** (plan1130b runnel-D 480-1310 x 45-815): the dry channels are near-black brown bars (600-730 x 70-200, 1180-1305 x 400-470) that outweigh the water and read as logs, not ditches.
 - **Spec:**
   - The dry floor is a warm clay at OKLab L 0.62-0.70 with a seeded crackle; the walls are 2-3 px `--ink` lines, the lit wall a lighter clay.
