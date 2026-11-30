@@ -5895,3 +5895,43 @@ body:has(#dlg-pause[open]) .paused-note {
     letter-spacing: -0.015em;
   }
 }
+
+/* ================================================================= Coming up's threat gauge (plan item 782) */
+/* Each round ahead weighs its health against what the field can deal it as it crosses (threat.ts): a short gauge in
+   the field's green, the brass of a close call or Goodwill's red, and the verdict as a word. */
+.round-chip-btn {
+  grid-template-areas: "no count" "convoy convoy" "road road" "trait trait" "threat threat";
+  /* the trait's row is kept on a round without one, so every card's gauge sits on one line along the strip */
+  grid-template-rows: auto auto auto minmax(21px, auto) auto;
+}
+.round-chip-btn .round-threat {
+  grid-area: threat;
+  justify-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 2px 2px 0;
+  --threat: var(--path-2);
+  font: 800 var(--fs-rack) / 1 var(--font-ui);
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--threat) 70%, var(--ink));
+}
+.round-chip-btn .round-threat[data-threat="tight"] { --threat: var(--brass-mid); }
+.round-chip-btn .round-threat[data-threat="over"] { --threat: var(--goodwill); }
+.round-chip-btn .threat-meter {
+  flex: 1;
+  height: 6px;
+  min-width: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--threat) 18%, var(--paper-hi));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--threat) 45%, transparent);
+}
+.round-chip-btn .threat-meter i {
+  display: block;
+  width: calc(var(--fill, 0) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--threat);
+}
+.round-chip-btn .threat-word { flex: none; }

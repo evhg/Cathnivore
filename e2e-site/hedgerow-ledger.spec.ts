@@ -30,7 +30,9 @@ test('level 21 at D: the panel under the rack is a ruled ledger, not boxes', asy
   expect(boxed).toEqual([])
   const open = page.locator('.field-tab[aria-selected="true"]')
   expect(parseFloat(await open.evaluate((e) => getComputedStyle(e).borderBottomWidth))).toBeGreaterThanOrEqual(2)
-  await expect(page.locator('.intel-locks .intel-label')).toHaveText(/^(\d+|Not covered|Every trait covered)$/) // plan item 599: a round as its number flag
+  // plan item 599: a round as its number flag; plan item 782: the row is there only for a gap ('Every trait covered' went)
+  const lockLabel = page.locator('.intel-locks .intel-label')
+  if (await lockLabel.count()) await expect(lockLabel).toHaveText(/^(\d+|Not covered)$/)
 })
 
 // Plan item 460's count: at 1440x900 the panel holds at most 10 bordered containers (a box 60x24 px or larger with

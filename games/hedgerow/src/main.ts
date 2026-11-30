@@ -117,6 +117,7 @@ import {
   isRevealed,
 } from "./engine";
 import { livery, roundBanner, roundLead, roundMix } from "./roundchips";
+import { roundThreat } from "./threat";
 import { LIVE_CAP, P, PROPERTIES, RUNGS, fvOf, propsOf, type Property } from "./fleet";
 import { cardBody, damageLabel, leakReport as fleetLeakReport, lockLine, lossCauses, roundProps, towerBadges, unanswered, vehicleName, type Lock } from "./counters";
 import { roundFor } from "./rounds";
@@ -803,6 +804,8 @@ if (SANDBOX)
   (window as unknown as { hedgerow: object }).hedgerow = {
     game: () => game,
     place,
+    // Plan item 782: Coming up's threat for round `w` (0-based) on the field as it stands
+    threat: (w: number) => (game ? roundThreat(game, w) : null),
     upgrade,
     merge,
     sendWave: (g: Game, forced?: boolean) => {
@@ -1810,7 +1813,7 @@ function renderPanelInner(force = false): void {
   const g = game;
   const sel = selected;
   const t = sel ? towerAt(g, sel.col, sel.row) : undefined;
-  const key = [sel?.col, sel?.row, t?.id, t?.tier, t?.spec, t?.path?.join(""), t?.crown, t?.target, t?.mega, rankOf(t?.kills ?? 0), g.wave, g.phase, renderer?.heroSelected, aiming].join("|");
+  const key = [sel?.col, sel?.row, t?.id, t?.tier, t?.spec, t?.path?.join(""), t?.crown, t?.target, t?.mega, rankOf(t?.kills ?? 0), g.wave, g.phase, renderer?.heroSelected, aiming, g.towers.length, g.towers.reduce((a, x) => a + x.tier, 0)].join("|");
   if (!force && key === panelKey) return;
   panelKey = key;
   const p = ui.panel;
@@ -2478,7 +2481,9 @@ function fieldIntel(g: Game): HTMLElement {
   box.append(h);
   const locks = levelLocks(g.level);
   const gaps = unanswered(g, locks);
-  if (locks) {
+  // Plan item 782: only a gap gets a row. "Every trait covered" was seven unlabelled dots, and each round's card now
+  // names its trait, so a covered field says nothing here and the rounds get the room.
+  if (locks && gaps.length) {
     const row = document.createElement("div");
     row.className = "intel-locks";
     const lab = document.createElement("span");
@@ -2541,7 +2546,7 @@ function fieldIntel(g: Game): HTMLElement {
         row.append(more);
       }
       row.setAttribute("aria-label", `Still unanswered: ${gaps.map(say).join("; ")}`);
-    } else row.append(propRow(locks, "chip-props"));
+    }
     box.append(row);
   }
   // Plan item 168: the rounds after this one as chips: the round, its lead vehicle, a stacked bar of its mix in each
@@ -2664,7 +2669,28 @@ function fieldIntel(g: Game): HTMLElement {
         word.replaceChildren(img(propIcon(trait), "trait-icon"), Object.assign(document.createElement("span"), { className: "trait-name", textContent: PROPERTIES[trait].name }));
         word.classList.add("round-badge");
       }
-      b.append(bar, count, word);
+      // Plan item 782: the round's weight against what the field can put into it, as a gauge and a word.
+      const th = roundThreat(g, w);
+      li.dataset.threat = th.level;
+      const gauge = document.createElement("span");
+      gauge.className = "round-threat";
+      gauge.dataset.threat = th.level;
+      const meter = document.createElement("span");
+      meter.className = "threat-meter";
+      meter.setAttribute("aria-hidden", "true");
+      const fill = document.createElement("i");
+      fill.style.setProperty("--fill", String(Math.min(1, Number.isFinite(th.ratio) ? th.ratio / 1.5 : 1)));
+      meter.append(fill);
+      const say = document.createElement("span");
+      say.className = "threat-word";
+      say.textContent = th.level === "ok" ? "Holds" : th.level === "tight" ? "Tight" : "Leaks";
+      gauge.title =
+        th.capacity > 0
+          ? `This round brings about ${th.hp.toLocaleString("en-GB")} health; your field can deal about ${th.capacity.toLocaleString("en-GB")} as it crosses.`
+          : `This round brings about ${th.hp.toLocaleString("en-GB")} health, and nothing on your field deals damage yet.`;
+      gauge.append(meter, say);
+      b.setAttribute("aria-label", `${b.getAttribute("aria-label")}. ${th.level === "ok" ? "Your field should hold it" : th.level === "tight" ? "Tight for your field" : "Likely to leak past your field"}`);
+      b.append(bar, count, word, gauge);
       b.onclick = () => open(openRound === b.dataset.key ? null : b.dataset.key!);
       chips.push(b);
       li.append(b);
