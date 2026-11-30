@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-11-30 06:22 UTC
+Planning: lane A, 2026-11-30 06:22 UTC (done 06:25: items 774-779)
 
 
 
@@ -7223,4 +7223,47 @@ Planning 2026-11-29 14:05 lane A: shots `e2e/screenshots/plan1129b` (P 390x844, 
 - Cathnivore campaign D: two "Start here" calls in the default state (map ticket 285-405 x 780-830, rail 1240-1360 x 290-330); 766 covered hover/focus only.
 - Hedgerow 2D D (1335-1385 x 250-290): "More seeds at level 36" and the tower costs about 11 px grey on beige.
 - **Accept:** each closed by a fix with a spec assertion, or by a logged measurement or decision. Shots P and D.
+- **Size:** 2
+
+Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, NIGHT SHIFT and Hedgerow at 2x; D 1440x900; every game), one subagent critique against VISION.md, told to skip 319/543 and to check items 730-773 first. Rated already at the bar: /games/, Cathnivore title, Quick Game P, campaign P, Hedgerow act map, l27 3D D, Runnel D/P unsolved and solved, NIGHT SHIFT briefing D and class pick. Dropped: the l34 junction pile-up (worked in 736, 743, 766). 767's leftovers join the bug batch (779).
+
+## 774. [ ] Cathnivore D table: Cath staged at her own counter, facing the board
+- **Why:** critique (plan1130a cath-game-D 343-495 x 150-735): Cath is a 130 px figure in a strip under three stacked paper notes; the Harvest Festival note (350-485 x 155-245) overlaps her quote card (343-495 x 245-455); the hand cuts her at y 735. The producers get a stall with crates (1150-1400 x 520-740), she gets nothing. P has had a counter since item 769.
+- **Build (`src/ui/Game.tsx`, `CathCompanion.tsx`, `TableProps.tsx`, `sceneStaging.ts`, reusing 769's counter):** her own counter (a jar, a scale, Bea's drawing), Cath three-quarter turned to the board, her line one bubble aimed at the board, the event note pinned to the counter's front.
+- **Accept:** `[data-cath-stage="counter"]` at D; Cath >= 300 px tall, her head clear of the hand; no two notes overlap (e2e compares rects); her bubble's tail within 60 px of the board's edge; shots P and D (P unchanged).
+- **Size:** 2
+
+## 775. [ ] Cathnivore campaign D: Cath walks the route between the map and the chapters
+- **Why:** critique (plan1130a cath-campaign-D 740-1000 x 140-880): a 260 px column of blank paper; Cath 140 px tall behind crates (790-930 x 600-880), her bubble floating above; the map's stop and its ticket aren't linked.
+- **Build (`src/ui/CampaignScreen.tsx`, `CampaignMap.tsx`, `CampaignTicket.tsx`):** a dotted route from the selected chapter's stop across the column to its ticket; Cath stands on it at presence size holding the chapter's pennant, her bubble by her head.
+- **Accept:** `[data-route-link]` endpoints within 12 px of the stop and the ticket; Cath >= 340 px tall; no 150 px empty run in the column; shots P and D (P unchanged).
+- **Size:** 1
+
+## 776. [ ] NIGHT SHIFT phone title: one composed vertical poster
+- **Why:** critique (plan1130a ns-title-P, 2x; CSS px): 130 px of near-black between the Ledger strip and THE LIST (0-390 x 560-690); the menu card covers her arm and her face is an 85 px spot (235-320 x 300-380); the List's third card is cut at the right edge (372-390 x 720-800) with no scroll cue.
+- **Build (`games/cathode/src/ui/menu.ts`, `frontcopy.ts`, `src/main.ts`; posters via `scripts/cathode-poster.mjs`):** Cath framed waist-up under the umbrella, the menu in the left third, the List in the empty band as pinned photos that snap, with a peek and dots.
+- **Accept:** no vertical gap over 48 px between blocks; her face >= 120 px wide; the menu clear of her head's box; the List has scroll-snap and a 24 px+ peek of the next card; keyart-fresh passes; shots P and D.
+- **Size:** 1
+
+## 777. [ ] NIGHT SHIFT street: near passers-by modelled as people
+- **Why:** critique (plan1130a ns-street-P 2x, 470-530 x 360-480 and 1170-1300 x 360-500): item 745 varied the coats but up close the figures are pale blocks: no head shape, hair mass, hands or hem; shop dummies, not market folk.
+- **Build (`games/cathode/src/render/crowd.ts`, `streetlife.ts`):** a near level of detail within 15 m: a shaped head with hair and eye darks, hands, a coat with a skirt flare, a carried prop (bag, fish, lantern); far figures keep today's mesh.
+- **Accept:** a unit test that a near figure has head, hair, hands and hem parts; cathode-perf phone alone <= 256 calls; cathode-street passes; shots L and D.
+- **Size:** 2
+
+## 778. [ ] Portfolio D: Cath presents the work at the craft of /games/
+- **Why:** critique (plan1130a portfolio-D 1255-1375 x 175-510): Cath a stiff, flat 120 px doll with a blank face, smaller than any print; her bubble (890-1360 x 82-125) 60 px above her. On /games/ she is a richly illustrated stallholder.
+- **Build (`portfolio/src/main.ts`, `studio.ts`, `styles.css`; `shared/cath/scene.ts`, `screenposes.ts`):** a shared pose lit by the stage spotlight, her pointing hand reaching the active or hovered print, her expression following it.
+- **Accept:** Cath >= 420 px tall at D; `[data-cath-points]` is the active app's id; her hand within 40 px of that print's rect; reduced motion fades only; e2e-site portfolio passes; shots P and D.
+- **Size:** 1
+
+## 779. [ ] Critique bug batch (plan1130a) *(lane A, in progress)*
+- cath-setup-D 1062-1360 x 285-300: the week's notice (1072-1352 x 165-292) slices the first line of Cath's quote (item 773 lowered it 10 px).
+- cath-game-D 640-775 x 815-850: "Scheme: Reconnaissance" runs past its card under Graft.
+- runnel-D 16-185 x 610-740: Cath's bubble 170 px wide wraps to a word or two a line; her figure cut by the viewport at y 900.
+- hedge-l34-2d-D 565-775 x 148-180: the convoy readout chip over the windmill's vanes and range ring.
+- hedge-l27-3d-D 300-335 x 118-140: the "+45" gain touches Cath's bark bubble; hedge-l27-2d-P (2x) 405-470 x 825-855: a ghosted "+34" over the lane's bend and the scarecrow's hat.
+- portfolio-P 16-372 x 552-844: NIGHT SHIFT's print reads near black beside the three bright prints.
+- NIGHT SHIFT class pick (767 leftovers, scratchpad s11): P Gunslinger's top-left band x 0-110 y 60-195 near-black; P Butcher 5 props and a near-black lower-left x 0-110 y 330-480; the D hero crate in the same spot (830-970 x 590-790) for every class and the phone's red cabinet (280-390 x 330-480) in every class.
+- **Accept:** each closed by a fix with a spec or measurement assertion, or by a logged decision. Shots P and D.
 - **Size:** 2
