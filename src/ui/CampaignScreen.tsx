@@ -138,6 +138,39 @@ const CHAPTER_POSE: Record<string, CathPoseId> = {
 }
 const VIG_H = 88
 
+/** Plan item 775: at a desktop Cath carries the chosen chapter's standard: a banner in the chapter's colour hung from
+ *  a crossbar at the top of her column, its pole down to her crates, so the column reads as her place on the route
+ *  from its top (it was 300 px of blank paper over her bubble). It follows the route's chapter. */
+const STANDARD_INK = ['var(--clay)', 'var(--sea)', 'var(--pasture)', 'var(--wheat-ink)', 'var(--p-sol)', 'var(--p-mara)']
+function ChapterStandard({ id, n }: { id: string; n: number }) {
+  const ink = { stroke: 'var(--ink)', strokeWidth: 1.4, strokeLinejoin: 'round' as const }
+  return (
+    <div className="cmp-standard" data-standard={id} aria-hidden="true" style={{ '--standard': STANDARD_INK[(n - 1) % STANDARD_INK.length] } as React.CSSProperties}>
+      <svg className="cmp-standard-banner" viewBox="0 0 96 206" focusable="false">
+        {/* the pole's head: a brass finial over the crossbar, cords to the banner's corners */}
+        <rect x={45.5} y={8} width={5} height={198} rx={2} fill="var(--wood)" {...ink} strokeWidth={1.2} />
+        <circle cx={48} cy={8} r={6} fill="var(--wheat)" {...ink} strokeWidth={1.2} />
+        <path d="M10 20 H86" stroke="var(--wood-lo)" strokeWidth={4.5} strokeLinecap="round" />
+        <circle cx={10} cy={20} r={3.2} fill="var(--wheat)" {...ink} strokeWidth={1} />
+        <circle cx={86} cy={20} r={3.2} fill="var(--wheat)" {...ink} strokeWidth={1} />
+        {/* the banner: cloth with a swallowtail foot and a soft fold, a fringe band over the tail */}
+        <path className="cmp-standard-cloth" d="M14 22 H82 V172 L65 198 L48 180 L31 198 L14 172 Z" fill="var(--standard)" {...ink} />
+        <path d="M14 22 H82 V34 H14 Z" fill="color-mix(in srgb, var(--standard) 70%, var(--ink))" />
+        <path d="M30 34 V172 M66 34 V172" stroke="color-mix(in srgb, var(--standard) 78%, var(--ink))" strokeWidth={6} opacity={0.35} />
+        <path d="M14 160 H82 M14 166 H82" stroke="var(--wheat)" strokeWidth={3} strokeDasharray="4 3" />
+        <text x={48} y={60} textAnchor="middle" className="cmp-standard-label">CHAPTER</text>
+        <circle cx={48} cy={100} r={23} fill="var(--paper-hi)" {...ink} />
+        <circle cx={48} cy={100} r={18.5} fill="none" stroke="var(--standard)" strokeWidth={1.5} />
+        <path d="M48 128 V150 M48 134 q-7 -2 -9 -8 M48 134 q7 -2 9 -8 M48 142 q-7 -2 -9 -8 M48 142 q7 -2 9 -8" stroke="var(--wheat)" strokeWidth={2} fill="none" strokeLinecap="round" />
+        <text x={48} y={110} textAnchor="middle" className="cmp-standard-n">
+          {n}
+        </text>
+      </svg>
+      <span className="cmp-standard-pole" />
+    </div>
+  )
+}
+
 /** Plan item 775: at a desktop a dotted route runs from the chosen chapter's stop on the atlas, past Cath's feet in her
  *  column (she stands on it, behind her crates), to its card in the rail, so the stop and the card read as one place.
  *  Drawn in the screen's own coordinates from the parts' boxes; redrawn on resize and when the rail scrolls. */
@@ -850,6 +883,7 @@ export default function CampaignScreen({
         // Plan item 607: at rest a desktop lights the next chapter's regions too, as the phone lights its open one.
         lit={pointed ?? (phone ? open : next?.id)}
         host={wide ? host : undefined}
+        standard={wide && !departing ? <ChapterStandard id={ticketId} n={ticketAt + 1} /> : undefined}
         onPick={phone ? (c) => pick(c.id) : undefined}
         picked={phone ? open : undefined}
         onPoint={phone ? undefined : point}

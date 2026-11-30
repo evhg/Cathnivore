@@ -41,5 +41,15 @@ for (const [width, height] of [[1440, 900], [1280, 800]] as const) {
     const other = await check('the-plan')
     expect(other.a).toBeLessThanOrEqual(12)
     expect(other.b).toBeLessThanOrEqual(12)
+    // her chapter's standard follows the route; its banner tops her column and ends above her bubble
+    await expect(page.locator('[data-standard]')).toHaveAttribute('data-standard', 'the-plan')
+    const box = await page.evaluate(() => {
+      const r = (s: string) => document.querySelector(s)!.getBoundingClientRect()
+      return { banner: r('.cmp-standard-banner'), line: r('.cmp-map-host .cmp-cath-line'), map: r('.cmp-map'), pole: r('.cmp-standard-pole') }
+    })
+    expect(box.banner.top - box.map.top).toBeLessThanOrEqual(40)
+    expect(box.banner.bottom).toBeLessThanOrEqual(box.line.top)
+    expect(box.banner.height).toBeGreaterThanOrEqual(150)
+    expect(box.pole.bottom).toBeGreaterThan(box.line.bottom + 150)
   })
 }
