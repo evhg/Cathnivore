@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-11-30 21:32 UTC
+Planning: lane A, 2026-11-30 21:32 UTC (done 21:58: items 786-791)
 
 
 
@@ -7354,4 +7354,75 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - ns class pick D wirewitch: the CTA wraps to two lines ("WALK IN AS / THE WIREWITCH", 1000-1160 x 770-825) and the "GHOST IN THE WIRE" tag wraps (998-1125 x 577-620); every other class fits one line.
 - portfolio-D (925-1215 x 265-312): Cath's gallery pointer lies as a dark stick across the Runnel print's top on its way to Cathnivore's; aim at the nearest print or route it under the frames.
 - **Accept:** each is closed by a fix with a spec or measurement assertion, or by a logged decision. Shots P and D.
+- **Size:** 2
+
+## 786. [ ] Runnel: the solve plays out into Bea's garden before the card
+- **Today** (plan1130c runnel-solved-D 450-1090 x 640-880): the result card covers the lower third of the board, the outflow and most of Bea's garden; at P (648-844) the garden is a 100x70 sliver. Nothing is staged: the water stops at the board's edge.
+- **Spec:**
+  - A 1.6-2.4 s solve: the water runs from the spring tile by tile, then along the outflow to the garden; Bea comes out and the beds bloom with the day's crop; Cath's delighted pose fires as the water arrives.
+  - On D the card docks clear of the board and the garden; on P it rises as a short sheet after the garden beat, with the garden whole in view.
+  - Reduced motion: a cross-fade to the final state.
+- **Accept:**
+  - At solve +2.5 s the card's rect meets neither the board's nor the garden's rect (D).
+  - On P the garden is >= 140x90 px and wholly in view before the card shows.
+  - The card appears >= 1.4 s after the last tap (not under reduced motion); reduced motion runs opacity only.
+  - Shots P and D.
+- **Size:** 2
+
+## 787. [ ] Cathnivore: the hand as a real fanned hand, every title readable
+- **Today** (plan1130c cath-game-D 490-632 x 825-860, 1180-1330): titles run under the next card ("Buy Letterpress Flyers"), the last card overhangs the table's right edge; at P three cards show, cut by the nav bar, with "‹ 3 more"/"9 more ›" tags over the card tops.
+- **Spec:**
+  - The D fan's arc and spacing follow the count so every title is whole at rest; hover/focus lifts ~24 px to the front.
+  - P: a snap row with peeking edges and a count pill set apart from the cards; each card's title and cost above the nav bar.
+  - Playable cards upright with a soft glow; unaffordable ones muted with a red cost.
+- **Accept:**
+  - Every title has scrollWidth <= clientWidth and elementFromPoint at its centre hits the title (D, 1440 and 1280).
+  - On P no card's bottom passes the nav bar's top; the count pills meet no card.
+  - Arrow keys move focus and the focused card's translateY < 0.
+  - hand specs pass; shots P and D.
+- **Size:** 2
+
+## 788. [ ] Hedgerow: the seed shop as a market stall shelf
+- **Today** (plan1130c hedge-l27-2d-D 1065-1415 x 85-370): a dense 4x3 grid of small tiles with 10 px labels and "For ⓣ" codes; the locked slot is a sentence. At P the 4th card hides under the arrow with no count.
+- **Spec:**
+  - A wooden shelf of seed packets: each tower's picture >= 56 px, its price a paper tag.
+  - The role as a plain word (Slows, Splash, Reaches air) instead of the bare ⓣ code.
+  - Unaffordable: the packet greys and the tag turns red; newly affordable: a 300 ms bounce.
+  - P: a snap row with an "n/11" counter.
+- **Accept:**
+  - Tower pictures >= 56x56 px at D; no shop text under 12 px.
+  - `data-affordable` follows a Marks change within one frame.
+  - hedgerow-tray specs pass; shots P and D, 2D and 3D.
+- **Size:** 2
+
+## 789. [ ] Hedgerow act map: nodes with readable state
+- **Today** (plan1130c hedge-menu-D 285-400 x 385-500, 505-620 x 630-745): every level but one is the same grey glass dome; locked, played and starred read alike on a pale map.
+- **Spec:**
+  - Each state its own look: locked (sepia, padlock tag), next (gold, Cath's pin), cleared (full colour, a 1-3 star ribbon with the level number).
+  - Unlocking is a 600 ms moment: the colour washes in and the lane's ink draws.
+- **Accept:**
+  - Nodes carry `data-state` locked/next/cleared, and the computed filter differs between locked and cleared.
+  - Each name's centre within 70 px of its node's (P and D).
+  - Reduced motion: opacity only. Shots P and D.
+- **Size:** 2
+
+## 790. [ ] NIGHT SHIFT: Cath's hair and hood sculpted, no clipping (folds into 543 where it overlaps)
+- **Today** (plan1130c ns-title-P 90-390 x 245-560; ns-play-D 650-760 x 80-200): the hair reads as flat stepped ribbons with a strand across her face; the hood is a stiff cone with hair poking through.
+- **Spec:**
+  - Layered hair clumps with soft waves and the bible's shine band, centre part, leaf clip kept.
+  - A hood-up variant with the hair tucked in and two front locks: nothing clips the hood.
+  - Within cathode-perf budgets.
+- **Accept:**
+  - A mesh test finds no hair vertex outside the hood volume in the hood-up variant.
+  - Draw calls +4 at most; phone firefight-12 within budget.
+  - Posters re-rendered, keyart-fresh passes; shots P and D of the title and the class pick.
+- **Size:** 3
+
+## 791. [ ] Critique bug batch (plan1130c)
+- hedge-l27-3d-D (1313-1395 x 635-652): the round card's trait reads "Airbor…" (2D shows it whole).
+- hedge-l34-2d-D (25-235 x 258-318): Cath's "Look at them go!" bubble covers the left water-mill.
+- hedge-l27-2d-D (520-592 x 815-890): the bottom Hollowell depot is cut by the field frame.
+- cath-title-P (95-305 x 145-375): board names cut short ("Moor", "Salt", "Kings"); "Brindle" crowds its "2" badge.
+- cath-game-D (1140-1340 x 103-162): Hollowell's plan: "STAGE I" jammed against the Expand row; region chips run into the info button.
+- **Accept:** each closed by a fix with a spec or measurement assertion, or by a logged decision. Shots P and D.
 - **Size:** 2
