@@ -7268,7 +7268,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement assertion, or by a logged decision. Shots P and D.
 - **Size:** 2
 
-## 780. [ ] Cathnivore D: Hollowell's boardroom desk, one corporate presence at the table *(lane A, in progress)*
+## 780. [x] Cathnivore D: Hollowell's boardroom desk, one corporate presence at the table *(done 2026-11-30 15:30, lane A, 85d72f19: at >= 1400x860 one graphite desk in the top-right corner, the memos on it under the plan's name strip, the drawer tabs on its outer edge, Pell's 150 px portrait under glass in its wing down the right edge (a portrait over the memos covered Rivermead); the map key takes his old spot. Producer bubble beside the wing 200 px, 3 lines, over Rivermead's outer corner while it speaks, never a plate or Pell. At 1280x800 the plaque wraps his medallion (100 px; no room for 150 on the short table). Expressions: the existing smug/rattled/gloat poses with item 467's 250 ms ease (data-mood; e2e hollowell-desk scripts a liberation). Memos slide in 250 ms on a change. Tomas's bubble at 1280 and 1920 stays the column it had (155/170 px, 3 lines). Shots scratchpad s780 before/after P, D 1440/1280/1920/1400, light and dark)*
 - **Today** (plan1130b cath-game-D): Hollowell is split in two. His medallion (510-635 x 15-145) is wedged between the round ledger and Highmoor's label. His Quarterly Plan is a separate dark widget (1135-1340 x 15-255) boxed in by the Market/Plan/Log tabs, and Tomas's bubble is squeezed to a 135 px column (5 lines for 9 words).
 - **Spec:**
   - `[data-hollowell-stage="desk"]` at D >= 1280 wide: one glossy, over-lit plastic desk at top right.
