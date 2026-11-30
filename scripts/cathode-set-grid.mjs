@@ -5,11 +5,14 @@
 import { chromium } from '@playwright/test'
 const [out, classes='ghost,butcher,gunslinger,wirewitch,fixer'] = process.argv.slice(2)
 const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] })
-const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true })
+// VP=1440x900 maps the desktop frame instead (quality high, no touch).
+const [vw, vh] = (process.env.VP ?? '390x844').split('x').map(Number)
+const desk = vw > 900
+const ctx = await b.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: 1, hasTouch: !desk })
 await ctx.addInitScript(() => localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full' })))
 for (const cls of classes.split(',')) {
   const p = await ctx.newPage()
-  await p.goto(`http://localhost:4186/nightshift/?front=classpick&shot&t=8&quality=phone&class=${cls}`, { timeout: 180_000 })
+  await p.goto(`http://localhost:4186/nightshift/?front=classpick&shot&t=8&quality=${desk ? 'high' : 'phone'}&class=${cls}`, { timeout: 180_000 })
   await p.waitForFunction(() => window.cathodeFront?.ready, null, { timeout: 400_000 })
   await p.evaluate(() => {
     const sc = window.cathodeFront.scene()
@@ -27,7 +30,7 @@ for (const cls of classes.split(',')) {
     sc.setTime(8)
   })
   await p.waitForTimeout(2500)
-  await p.screenshot({ path: `${out}/grid-${cls}.png`, timeout: 300_000 })
+  await p.screenshot({ path: `${out}/grid-${desk ? 'D-' : ''}${cls}.png`, timeout: 300_000 })
   await p.close()
 }
 await b.close()

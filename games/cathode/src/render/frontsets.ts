@@ -637,7 +637,7 @@ function lightbox(g: CanvasRenderingContext2D, X: M, Y: M, s: number, x0: number
   g.fillRect(X(x0), Y(y1), X(x1) - X(x0), Y(y0) - Y(y1));
 }
 /** Where each class's band piece sits from where it was drawn (m), measured on the phone's pick (P, ?shot). */
-const BAND_AT: Partial<Record<string, [number, number]>> = { butcher: [0.3, -0.45], gunslinger: [0.25, -0.27], wirewitch: [0.3, -0.35] };
+const BAND_AT: Partial<Record<string, [number, number]>> = { butcher: [0.3, -0.45], gunslinger: [0.25, -0.27], wirewitch: [0.3, -0.35], fixer: [-0.36, 0] };
 const BAND: Record<string, Paint> = {
   // A lit sign on the bulkhead's wall (an ad for the city's own cloud: a pale disc and two lines), and a roof unit's
   // grille on the parapet catching the cyan.
@@ -698,6 +698,40 @@ const BAND: Record<string, Paint> = {
       g.fill();
       g.fillStyle = "#fff4f6";
       g.fillRect(X(x + 0.04), Y(2.0), Math.max(1, 1.5 * s), Y(2.0 - len) - Y(2.0));
+    }
+    // Slice 5: right of her (at D, before the sheet) the cold room's door read as a dark flat: a frosted porthole lit
+    // from inside and the room's thermometer box glowing red under it (drawn 0.3 left, 0.45 up of where they sit).
+    {
+      const px = X(0.12), py = Y(1.78), pr = X(0.24) - X(0.12);
+      glow(g, px, py, pr * 2.4, "rgba(255,190,210,A)", 0.45);
+      g.fillStyle = "#2a1418";
+      g.beginPath();
+      g.arc(px, py, pr * 1.25, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#b8a0a8";
+      g.beginPath();
+      g.arc(px, py, pr * 1.1, 0, Math.PI * 2);
+      g.fill();
+      const pg = g.createRadialGradient(px - pr * 0.3, py - pr * 0.3, pr * 0.1, px, py, pr);
+      pg.addColorStop(0, "#fff6f8");
+      pg.addColorStop(0.6, "#f0c8d4");
+      pg.addColorStop(1, "#a06878");
+      g.fillStyle = pg;
+      g.beginPath();
+      g.arc(px, py, pr, 0, Math.PI * 2);
+      g.fill();
+      // A side of meat hung on the far side of the glass, a dark shape against the frost.
+      g.fillStyle = "rgba(90,20,34,0.7)";
+      g.beginPath();
+      g.ellipse(px + pr * 0.25, py + pr * 0.15, pr * 0.28, pr * 0.62, 0.1, 0, Math.PI * 2);
+      g.fill();
+      lightbox(g, X, Y, s, 0.04, 0.22, 1.3, 1.46, "#3a0408", "#1a0204", "rgba(255,40,60,A)", 0.5);
+      g.fillStyle = "#ff3a48";
+      for (let k = 0; k < 3; k++) g.fillRect(X(0.07 + k * 0.05), Y(1.42), X(0.105 + k * 0.05) - X(0.07 + k * 0.05), Y(1.34) - Y(1.42));
+      g.fillStyle = "#3a1a1e";
+      g.fillRect(X(-0.02), Y(1.2), X(0.28) - X(-0.02), Y(1.0) - Y(1.2));
+      g.fillStyle = "#e0b0b8";
+      g.fillRect(X(0.0), Y(1.19), X(0.26) - X(0.0), Math.max(2, 3 * s));
     }
     // The day's orders clipped below it.
     for (const [x, y] of [[-1.5, 1.42], [-1.32, 1.46], [-1.16, 1.4]] as const) {

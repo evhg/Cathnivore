@@ -136,7 +136,7 @@ function ghost(k: Kit): string[] {
   k.add(new THREE.SphereGeometry(0.035, 8, 6), 0xff3040, [vx + 0.16, 1.8, vz], [0, 0, 0], 6);
   k.begin("rifle-case");
   // The rifle case leaning on the left wall, its latches catching the light.
-  k.box(0.26, 1.15, 0.09, 0x3a3e42, [-0.75, 0.56, -1.25], [0, 0.2, 0.22]);
+  k.box(0.26, 1.15, 0.09, 0x2a2e32, [-0.75, 0.56, -1.25], [0, 0.2, 0.22]);
   k.box(0.05, 0.03, 0.1, STEEL, [-0.78, 0.72, -1.2], [0, 0.2, 0.22]);
   k.box(0.05, 0.03, 0.1, STEEL, [-0.68, 0.32, -1.2], [0, 0.2, 0.22]);
   // Plan item 767: it read as a grey slab at D: a darker moulded rim round its face, a carry handle, a stencilled
@@ -146,6 +146,12 @@ function ghost(k: Kit): string[] {
   k.box(0.2, 0.02, 0.012, 0x2a2d30, [-0.72, 0.52, -1.205], [0, 0.2, 0.22]);
   k.add(new THREE.TorusGeometry(0.05, 0.012, 6, 10, Math.PI), 0x1c1f22, [-0.62, 0.9, -1.22], [0, 0.2, -1.35]);
   k.box(0.006, 1.1, 0.006, 0x5fd6ee, [-0.635, 0.57, -1.2], [0, 0.2, 0.22], 1.4);
+  // Slice 5: still a grey wedge at D (the acceptance critique): the shell's face darker, ribbed across, steel corner
+  // caps top and bottom, and the latches big and bright, so it reads as a moulded hard case, not a slab.
+  const along = (t: number, dz = 0): [number, number, number] => [-0.75 - Math.sin(0.22) * t, 0.56 + Math.cos(0.22) * t, -1.2 + dz];
+  for (const t of [-0.38, -0.13, 0.12, 0.37]) k.box(0.27, 0.035, 0.03, 0x15181b, along(t, -0.005), [0, 0.2, 0.22]);
+  for (const t of [-0.55, 0.55]) k.box(0.3, 0.07, 0.12, 0xb8c0c6, along(t, -0.05), [0, 0.2, 0.22]);
+  for (const t of [-0.25, 0.25]) k.box(0.08, 0.045, 0.03, 0xe8eef2, along(t, 0.015), [0, 0.2, 0.22]);
   // Plan item 767: two more, so the roof reads as a place: a tarped stack of crates at her left and a TV aerial on its
   // mast at her right with a lamp on its crown.
   k.begin("tarp-crates");
@@ -350,6 +356,13 @@ function wirewitch(k: Kit): string[] {
   k.box(0.04, 0.3, 0.04, 0x222222, [tx + 0.3, 0.83, tz - 0.18]);
   k.box(0.46, 0.4, 0.42, 0xa89c84, [tx, 1.21, tz], [0, -0.3, 0]);
   k.box(0.36, 0.28, 0.01, 0x30ff9a, [tx + Math.sin(-0.3) * 0.215, 1.22, tz + Math.cos(-0.3) * 0.215], [0, -0.3, 0], 2.2);
+  // Slice 5: at D it read as a dark cube: rows of text across the screen, and the casing's top edge catching the key.
+  for (let r = 0; r < 5; r++) {
+    const w = 0.12 + ((r * 37) % 17) / 100;
+    const ox = -0.15 + w / 2;
+    k.box(w, 0.022, 0.01, 0xe8fff0, [tx + Math.sin(-0.3) * 0.226 + Math.cos(-0.3) * ox, 1.32 - r * 0.045, tz + Math.cos(-0.3) * 0.226 - Math.sin(-0.3) * ox], [0, -0.3, 0], 2.5);
+  }
+  k.box(0.46, 0.012, 0.012, 0xd8ccff, [tx + Math.sin(-0.3) * 0.21, 1.41, tz + Math.cos(-0.3) * 0.21], [0, -0.3, 0], 1.6);
   k.begin("server-rack");
   // A server rack at the left: a tall black cabinet with rows of status lights.
   k.box(0.6, 2.0, 0.6, 0x24272c, [-1.25, 1.0, -1.85]);
