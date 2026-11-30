@@ -7227,7 +7227,7 @@ Planning 2026-11-29 14:05 lane A: shots `e2e/screenshots/plan1129b` (P 390x844, 
 
 Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, NIGHT SHIFT and Hedgerow at 2x; D 1440x900; every game), one subagent critique against VISION.md, told to skip 319/543 and to check items 730-773 first. Rated already at the bar: /games/, Cathnivore title, Quick Game P, campaign P, Hedgerow act map, l27 3D D, Runnel D/P unsolved and solved, NIGHT SHIFT briefing D and class pick. Dropped: the l34 junction pile-up (worked in 736, 743, 766). 767's leftovers join the bug batch (779).
 
-## 774. [ ] Cathnivore D table: Cath staged at her own counter, facing the board
+## 774. [ ] Cathnivore D table: Cath staged at her own counter, facing the board *(lane A, in progress)*
 - **Why:** critique (plan1130a cath-game-D 343-495 x 150-735): Cath is a 130 px figure in a strip under three stacked paper notes; the Harvest Festival note (350-485 x 155-245) overlaps her quote card (343-495 x 245-455); the hand cuts her at y 735. The producers get a stall with crates (1150-1400 x 520-740), she gets nothing. P has had a counter since item 769.
 - **Build (`src/ui/Game.tsx`, `CathCompanion.tsx`, `TableProps.tsx`, `sceneStaging.ts`, reusing 769's counter):** her own counter (a jar, a scale, Bea's drawing), Cath three-quarter turned to the board, her line one bubble aimed at the board, the event note pinned to the counter's front.
 - **Accept:** `[data-cath-stage="counter"]` at D; Cath >= 300 px tall, her head clear of the hand; no two notes overlap (e2e compares rects); her bubble's tail within 60 px of the board's edge; shots P and D (P unchanged).
