@@ -22,6 +22,13 @@ test('Coming up weighs each round against the field', async ({ page, isMobile },
   // nothing on the field deals damage: it leaks
   await expect(first).toHaveAttribute('data-threat', 'over')
   await expect(first.locator('.threat-word')).toHaveText('Leaks')
+  // each round's lead vehicle is drawn 28 px wide or more (24 on a phone)
+  // (polled: each car is an image sized by its height, so it is 0 wide until it decodes; skipped when a short desktop
+  // column dropped the whole tabbed card, which it does before the round's own ticket)
+  const leads = page.locator('.round-strip .round-convoy .chip-icon')
+  await expect(leads).toHaveCount(3)
+  const cardShown = await page.locator('.field-tabs').evaluate((e) => !e.classList.contains('fit-dropped'))
+  if (cardShown) await expect.poll(() => leads.evaluateAll((els) => Math.min(...els.map((e) => e.getBoundingClientRect().width)))).toBeGreaterThanOrEqual(phone ? 24 : 28)
   // Cath names the round and what to build for it (a phone's sheet has the room; a short desktop column drops it)
   const say = page.locator('.field-intel .forecast-say')
   await expect(say).toHaveCount(1)
@@ -52,7 +59,8 @@ test('Coming up weighs each round against the field', async ({ page, isMobile },
   if (phone && !(await first.isVisible())) await page.locator('.drawer-handle').click()
   await expect(first).toHaveAttribute('data-threat', want.level)
   await expect(first.locator('.threat-word')).toHaveText({ ok: 'Holds', tight: 'Tight', over: 'Leaks' }[want.level])
-  // the word is visible and whole
+  // the word is visible and whole, when the column has room for the gauges (a short desktop drops them first)
+  if (await first.locator('.round-threat').evaluate((e) => !!e.closest('.fit-dropped'))) return
   const w = await first.locator('.threat-word').evaluate((e) => ({ w: e.getBoundingClientRect().width, sw: e.scrollWidth, cw: e.clientWidth, fs: parseFloat(getComputedStyle(e).fontSize) }))
   expect(w.w).toBeGreaterThan(20)
   expect(w.sw).toBeLessThanOrEqual(w.cw + 1)

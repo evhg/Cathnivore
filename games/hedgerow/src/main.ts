@@ -1888,6 +1888,9 @@ function renderPanelInner(force = false): void {
 const PREVIEW_SPARE = [
   // Plan item 782: Cath's forecast line under Coming up goes first (the ticket keeps her line for this round)
   ".forecast-say",
+  // then the rounds' threat gauges (each card keeps its data-threat and label), before any of this round's ticket
+  // lines go or the seed packets go tight (level 40's packet names cut at 1440x900 with them in)
+  ".field-tabs .round-threat",
   ".preview-then",
   ".twist-line",
   ".field-warn .warn-key",
