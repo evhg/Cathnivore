@@ -99,7 +99,8 @@ for (const [name, size, edgeMin] of [['P', { width: 390, height: 844 }, 2.5], ['
               // A fixed share of the tile (5.5%) stopped 1 px short of the shaded bank on a phone daily (2026-11-16),
               // since plan item 264 widened the cut to 25.2 units.
               const m = bed.getScreenCTM()!
-              const reach = Math.max(4, Math.ceil((25.2 / 2) * Math.hypot(m.a, m.b)) + 1)
+              // (plan item 783: the dry ditch's edge is the cut's ink line again, 33 units across)
+              const reach = Math.max(4, Math.ceil((33 / 2) * Math.hypot(m.a, m.b)) + 1)
               const along: number[] = []
               const lift: number[] = []
               for (let f0 = 0.35; f0 <= 0.8; f0 += 0.05) {

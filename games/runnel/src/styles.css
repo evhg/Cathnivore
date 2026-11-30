@@ -5985,3 +5985,26 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   /* Solved, the result's own strip tells the day; the foot keeps item 633's solved layout (Bea's garden its size). */
   .foot[data-solved] .pal { display: none; }
 }
+
+/* Plan item 783: in daylight a dry ditch is pale cracked clay (floor at OKLab L 0.67, the sunlit wall a lighter
+   clay, the shaded wall a darker one), and its 3:1 off the tile is carried by a 2-3 px ink edge either side
+   (the cut, hidden since item 747, returns as that line). Watered, the ditch keeps its wet earth and water as before. */
+@media (prefers-color-scheme: light) {
+  .cell:not(.wet) .groove { stroke: var(--ditch-clay-shade); }
+  .cell:not(.wet) .groove-bed { stroke: var(--ditch-clay); }
+  .cell:not(.wet) .bank { stroke: var(--ditch-clay-shade); }
+  .cell:not(.wet) .bank.sun { stroke: var(--ditch-clay-lit); }
+  .cell:not(.wet) .groove-cut { display: inline; stroke: var(--ditch-ink); stroke-width: 33; }
+  .cell:not(.wet) .cuts { filter: url(#ditch-rough); }
+  .cell:not(.wet) .hub-cut { fill: var(--ditch-ink); }
+  .cell:not(.wet) .hub-groove { fill: var(--ditch-clay-shade); }
+  .cell:not(.wet) .hub-bed { fill: var(--ditch-clay); }
+  /* (a dry sluice's basin is dry clay a shade down, not a black well) */
+  .cell:not(.wet) .hub-basin { fill: color-mix(in oklab, var(--ditch-clay-shade) 70%, var(--ditch-ink)); }
+  .cell:not(.wet) .bed-crack { stroke: color-mix(in srgb, var(--ditch-clay) 35%, var(--ditch-ink)); stroke-width: 1.1; opacity: 0.8; }
+}
+@media (prefers-color-scheme: light) {
+  .cell:not(.wet) .bed-crack { stroke-dasharray: none; }
+  .cell:not(.wet) .bed-spur { stroke-width: 0.8; }
+}
+.bed-spur { stroke-linecap: round; }

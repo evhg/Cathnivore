@@ -106,3 +106,26 @@ describe('Runnel watered ground (plan item 421)', () => {
     })
   }
 })
+
+// Plan item 783: in daylight a dry ditch is pale cracked clay, its floor at OKLab L 0.62-0.70 between a lighter lit wall
+// and a darker shaded one, and its 3:1 off every dry ground is carried by the ink edge (items 723/741's dark earth still
+// colours the wet bed's surrounds and the night palette).
+describe('Runnel clay ditch (plan item 783)', () => {
+  const okL = (hex: string): number => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) as [number, number, number]
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+    return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s
+  }
+  for (const name of ['summer', 'spring', 'autumn', 'winter'] as const) {
+    it(`${name}: the floor is pale clay and the ink edge stands 3:1 off every dry ground`, () => {
+      const p = palettes[name]!
+      expect(okL(p['--ditch-clay']!)).toBeGreaterThanOrEqual(0.62)
+      expect(okL(p['--ditch-clay']!)).toBeLessThanOrEqual(0.7)
+      expect(okL(p['--ditch-clay-lit']!)).toBeGreaterThan(okL(p['--ditch-clay']!))
+      expect(okL(p['--ditch-clay-shade']!)).toBeLessThan(okL(p['--ditch-clay']!))
+      for (const ground of ['--dry', '--dry-meadow', '--dry-field']) expect(contrast(p['--ditch-ink']!, p[ground]!), ground).toBeGreaterThanOrEqual(3)
+    })
+  }
+})

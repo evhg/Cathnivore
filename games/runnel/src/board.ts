@@ -414,6 +414,20 @@ export class Board {
           pts.push(`${(st.x + (end.x - st.x) * t + nx * j).toFixed(2)},${(st.y + (end.y - st.y) * t + ny * j).toFixed(2)}`)
         }
         el('polyline', { points: pts.join(' '), class: 'bed-crack' }, grooves)
+        // Plan item 783: ...crazed: short seeded spurs off the crack, so the pale clay floor reads baked, not ruled.
+        for (let k = 1; k < n; k++) {
+          const h2 = (seed >>> ((d * 7 + k * 3) % 27)) & 15
+          if (h2 % 3 === 0) continue
+          const [px, py] = pts[k]!.split(',').map(Number) as [number, number]
+          const side = h2 & 1 ? 1 : -1
+          const len = (2.2 + (h2 >> 1) * 0.35) * CW
+          const tx = (end.x - st.x) / Math.hypot(end.x - st.x, end.y - st.y)
+          const ty = (end.y - st.y) / Math.hypot(end.x - st.x, end.y - st.y)
+          const lean = ((h2 >> 2) - 1.5) * 0.35
+          const qx = px + (nx * side + tx * lean) * len
+          const qy = py + (ny * side + ty * lean) * len
+          el('line', { x1: px, y1: py, x2: qx.toFixed(2), y2: qy.toFixed(2), class: 'bed-crack bed-spur' }, grooves)
+        }
       }
       // Plan item 97: a few small stones lie in the damp bed (on the banks they read as bolts on a plank).
       const h = (seed >>> (d * 4)) & 0xff

@@ -51,6 +51,12 @@
      lit lip), so the cut reads as a carved trough with depth, not one flat dark bar; still 3:1+ off every tile face
      by its shaded wall (runnel-tiles). Water never runs on it: a wet ditch takes --groove-bed-wet. */
   --groove-floor: #624329;
+  /* Plan item 783 (light scheme only, styles.css): a dry ditch is pale cracked clay, its edge carried by an ink line.
+     The trench's dark earth (item 723) outweighed the water and read as logs; the floor sits at OKLab L 0.70 (the crackle brings its mean to about 0.6), the sunlit wall lit above the face (item 704). */
+  --ditch-clay: #c09468;
+  --ditch-clay-lit: #f3dfb4;
+  --ditch-clay-shade: #9a7350;
+  --ditch-ink: #2b1f15;
   --water-run: #3d8fc4;
   --groove-bed-wet: #3a2a1a;
   --bank-sun: #f2e2b6;
