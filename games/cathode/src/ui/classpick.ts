@@ -420,6 +420,25 @@ export function openClassPick(host: HTMLElement, onPick: (cls: ClassId) => void,
   void document.fonts?.ready.then(() => fitName());
 
   let countRaf = 0;
+  // Plan item 781: a class switch is a staged costume change, `[data-swap-phase]` out -> dark -> in -> settled over
+  // SWAP_MS: the sheet dims out, the stage's key dips (frontscene's `wardrobe`), the dossier re-stamps (120 ms) as the
+  // new class comes in, and the gun's photo develops from 0.2 to full brightness. Under reduced motion the same
+  // phases run as a cross-fade only (styles.css), no transform.
+  // (stepped by frames on performance.now(), the dials' clock, so the phases and the dials stay together)
+  const SWAP_AT: [number, string][] = [[820, "settled"], [300, "in"], [140, "dark"], [0, "out"]];
+  let swapRaf = 0;
+  function swapPhases(): void {
+    cancelAnimationFrame(swapRaf);
+    const t0 = performance.now();
+    const step = () => {
+      if (done) return;
+      const t = performance.now() - t0;
+      const phase = SWAP_AT.find(([at]) => t >= at)![1];
+      if (root.dataset.swapPhase !== phase) root.dataset.swapPhase = phase;
+      if (phase !== "settled") swapRaf = requestAnimationFrame(step);
+    };
+    step();
+  }
   let reelTimer = 0;
   let reelRetry = 0;
   let reelTries = 0;
@@ -493,11 +512,13 @@ export function openClassPick(host: HTMLElement, onPick: (cls: ClassId) => void,
     root.dataset.cls = cls;
     root.dataset.class = cls;
     sheet.dataset.class = cls;
-    if (was && was !== cls) {
+    const swapping = !!was && was !== cls;
+    if (swapping) {
       root.classList.remove("cp-swap");
       void root.offsetWidth;
       root.classList.add("cp-swap");
-    }
+      swapPhases();
+    } else if (!root.dataset.swapPhase) root.dataset.swapPhase = "settled";
     kicker.textContent = def.fantasy.replace(/\.$/, "");
     nameplate.textContent = def.name;
     fitName();
@@ -512,7 +533,7 @@ export function openClassPick(host: HTMLElement, onPick: (cls: ClassId) => void,
       e.classList.add("is-in");
     }
 
-    // The bars count up from where they were to the new class's numbers over 350 ms.
+    // The bars count up from where they were to the new class's numbers over 400 ms (item 781: the dials tween).
     const start = CLASS_START_ATTRIBUTES[cls];
     for (const [a, b] of bars) {
       const lead = Math.round(start[a] - b.mean);
@@ -524,7 +545,7 @@ export function openClassPick(host: HTMLElement, onPick: (cls: ClassId) => void,
     const t0 = performance.now();
     cancelAnimationFrame(countRaf);
     const step = () => {
-      const u = still ? 1 : Math.min(1, (performance.now() - t0) / 350);
+      const u = still ? 1 : Math.min(1, (performance.now() - t0) / 400);
       const e = 1 - Math.pow(1 - u, 3);
       for (const [a, b] of bars) {
         const v = from.get(a)! + (start[a] - from.get(a)!) * e;
@@ -557,6 +578,8 @@ export function openClassPick(host: HTMLElement, onPick: (cls: ClassId) => void,
       el("span", "cp-case-lamp", art).setAttribute("aria-hidden", "true");
       const prop = el("span", "cp-prop", art);
       prop.setAttribute("aria-hidden", "true");
+      // Plan item 781: on a switch the new gun's photo develops from 0.2 to full brightness (styles.css).
+      if (swapping) prop.classList.add("is-developing");
       clearInterval(reelTimer);
       const reel = hooks.gunReel?.(w.cls, cls, still) ?? null;
       if (reel && reel.frames.length > 0) {
@@ -808,6 +831,7 @@ export function openClassPick(host: HTMLElement, onPick: (cls: ClassId) => void,
   addEventListener("blur", onBlur);
   function cleanup(): void {
     cancelAnimationFrame(countRaf);
+    cancelAnimationFrame(swapRaf);
     clearInterval(reelTimer);
     clearTimeout(reelRetry);
     clearTimeout(iconTimer);

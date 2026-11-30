@@ -1236,8 +1236,9 @@ async function boot(): Promise<void> {
       const cls = (params.get("class") as ClassId | null) ?? "ghost";
       s?.wardrobe(cls, true);
       // (the previews and the test fire play on this still's street too, so a shot of a tree's look is the real one)
+      // Plan item 781: with &live the staged pick's sheet runs live (the costume change's phases), for its checks.
       openClassPick(document.body, () => undefined, cls, {
-        still: true,
+        still: !(params.has("live") && !still()),
         gunReel: pickGunReel,
         gunIcon: pickGunIcon,
         bookingPhoto: pickBookingPhoto,

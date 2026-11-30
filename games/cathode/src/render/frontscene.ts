@@ -10,6 +10,7 @@
 // person eye at the job's start. Then `handover` gives the world to the game session (Cath and the scene lights
 // leave it; the street, its build and its shaders stay warm), so no second load runs for the market.
 
+import { keyDip } from "./keydip";
 import { gunIcon, gunReel, type GunReel } from "./gunportrait";
 import { bookingPhoto } from "./bookingphoto";
 import { CATH_HERO } from "../game/armdress";
@@ -506,7 +507,7 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
   const up = new THREE.Vector3(0, 1, 0);
 
   // ---- the wardrobe (C14): its framing blends over the loop; its key light changes colour over 400 ms ----
-  const wd = { w: 0, target: 0, cls: null as string | null, turn: 0, flash: 0, cut: 0, cutCls: "ghost" };
+  const wd = { w: 0, target: 0, cls: null as string | null, turn: 0, flash: 0, dip: 0, cut: 0, cutCls: "ghost" };
   /**
    * Plan item 136: a class change is a 3 s audition. The lens cuts to the class's own angle (closer, and from below,
    * above or the side: the Ghost low and tight, the Butcher from under her fist, the Gunslinger squared off from her
@@ -525,6 +526,13 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
   const side = new THREE.Vector3();
   /** Plan item 129: a class change flashes her key (its 250 ms dolly became item 136's cut). */
   const FLASH_S = 0.32;
+  /**
+   * Plan item 781: a class switch is a costume change: the key dips to a fifth over the pick's 'out' and 'dark' phases
+   * (classpick.ts `swapPhases`), the key's colour turning to the new class's in the dark, and comes back up in it,
+   * ending in item 129's flash. Light only, so reduced motion keeps it.
+   */
+  const DIP_S = 0.46;
+  let lastDipMark = "";
   /** Plan item 42: a change of class turns her out and back to the lens over 400 ms (none under reduced motion). */
   const TURN_S = 0.4;
   const wPos = toWorld(...WARDROBE.pos);
@@ -572,11 +580,22 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
     keyAim.copy(keyPosWant).lerp(gunKey, 0.75 * smoother(gunSwing));
     key.pos.lerp(keyAim, 1 - Math.exp(-dt * KEY_EASE));
     // Plan item 129: the kit-on flash, the key light at 2.6x the moment the kit goes on, easing back over 320 ms.
+    if (wd.dip > 0) {
+      wd.dip = Math.max(0, wd.dip - dt);
+      if (wd.dip === 0) wd.flash = FLASH_S;
+    }
     if (wd.flash > 0) wd.flash = Math.max(0, wd.flash - dt);
     const flash = wd.flash > 0 ? 1.6 * Math.pow(wd.flash / FLASH_S, 2) : 0;
     // Close to the gun the light would blow it out at full strength: it steps down as it swings in.
     // Plan item 574: a fifth brighter (7/9 before), so she, not the set, is the lit thing on the pick.
-    key.intensity = (phone ? 8.4 : 10.8) * wd.w * (1 + flash) * (1 - 0.15 * gunSwing);
+    // (the dip: down to 0.2 by a third of the way, held through the dark, back up over its last 40%)
+    const du = wd.dip > 0 ? 1 - wd.dip / DIP_S : 1;
+    const dip = keyDip(du);
+    key.intensity = (phone ? 8.4 : 10.8) * wd.w * (1 + flash) * dip * (1 - 0.15 * gunSwing);
+    // in the dark the key takes the new class's colour outright, so it comes back up in it
+    if (du >= 0.3 && du < 0.6) key.color.copy(keyWant);
+    const dipMark = dip < 0.999 ? dip.toFixed(2) : "";
+    if (dipMark !== lastDipMark) world.renderer.domElement.dataset.keyDip = lastDipMark = dipMark;
     let yaw = Math.PI;
     if (wd.turn > 0) {
       wd.turn = Math.max(0, wd.turn - dt);
@@ -1396,7 +1415,8 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
           wd.cut = VIGNETTE_S;
           wd.cutCls = cls;
         }
-        wd.flash = FLASH_S;
+        wd.dip = DIP_S;
+        wd.flash = 0;
       }
       if (cls !== wd.cls) {
         bottle.visible = true;
