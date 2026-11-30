@@ -5713,7 +5713,7 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   .rail-host .valley-cath:not([hidden]) {
     left: auto;
     right: -6px;
-    top: 0;
+    top: var(--rc-top, 0px);
     bottom: auto;
     width: auto;
     height: var(--rc-h, 300px);

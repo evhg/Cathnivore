@@ -1015,6 +1015,8 @@ function placeRailCath(cath: HTMLElement): boolean {
       delete app.dataset.railCath
       box.hidden = true
       cath.style.removeProperty('--rc-h')
+      cath.style.removeProperty('--rc-top')
+      app.removeAttribute('data-rail-say-top')
       deco.prepend(cath)
       deco.append(say)
       say.hidden = true
@@ -1049,6 +1051,8 @@ function placeRailSay(): void {
   const rail = document.getElementById('rail')
   const text = document.getElementById('host-line')?.textContent ?? ''
   if (!app || !cath || !say || !box || !rail) return
+  cath.style.setProperty('--rc-top', '0px')
+  app.removeAttribute('data-rail-say-top')
   if (!text) {
     say.hidden = true
     return
@@ -1059,11 +1063,46 @@ function placeRailSay(): void {
   const face = { left: fig.left + fig.width * 0.3, top: fig.top + fig.height * 0.14, bottom: fig.top + fig.height * 0.42 }
   say.textContent = text
   say.hidden = false
-  const w = Math.max(140, Math.round(face.left - b.left - 14))
+  let w = Math.max(140, Math.round(face.left - b.left - 14))
   say.style.setProperty('--say-w', `${w}px`)
   say.style.setProperty('--say-l', '0px')
   say.style.setProperty('--say-t', '4px')
-  const sh = say.offsetHeight
+  let sh = say.offsetHeight
+  // Plan item 779: beside her face the bubble is about 170 px wide, so a long line wrapped a word or two a line
+  // (six lines at 1440x900). Past four lines it spans the rail above her instead, and she stands that much lower,
+  // still showing head and shoulders, the tail running down to her face.
+  const lineH = parseFloat(getComputedStyle(say).lineHeight) || 19.5
+  let drop = 0
+  if (sh > lineH * 4 + 24) {
+    const wTop = Math.round(b.width - 8)
+    say.style.setProperty('--say-w', `${wTop}px`)
+    const shTop = say.offsetHeight
+    const top = shTop + 14
+    if (b.height - top >= fig.height * 0.52) {
+      w = wTop
+      sh = shTop
+      drop = top
+    } else say.style.setProperty('--say-w', `${w}px`)
+  }
+  cath.style.setProperty('--rc-top', `${drop}px`)
+  app.toggleAttribute('data-rail-say-top', drop > 0)
+  if (drop) {
+    const fx = face.left + fig.width * 0.1 - b.left
+    const ax = Math.min(Math.max(fx, 24), w - 24)
+    const ay = 4 + sh - 2
+    const ey = face.top + drop - b.top - 4
+    const len = Math.max(Math.hypot(fx - ax, ey - ay), 12)
+    say.style.setProperty('--tail-x', `${ax}px`)
+    say.style.setProperty('--tail-y', `${sh - 2}px`)
+    say.style.setProperty('--tail-len', `${len}px`)
+    say.style.setProperty('--tail-a', `${Math.atan2(ey - ay, fx - ax)}rad`)
+    app.dataset.valleySay = ''
+    // Bea's drawing goes under the bubble, left of her.
+    rail.style.setProperty('--rc-doodle-top', `${4 + sh + 16}px`)
+    rail.style.setProperty('--rc-doodle-w', `${Math.max(120, Math.min(Math.round(face.left - b.left - 30), 190))}px`)
+    app.style.setProperty('--rc-fig-left', `${Math.round(fig.left - b.left)}px`)
+    return
+  }
   const fy = (face.top + face.bottom) / 2 - b.top
   const ty = Math.min(Math.max(fy - 4, 18), sh - 18)
   const len = Math.max(face.left - b.left - w + 6, 12)

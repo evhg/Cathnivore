@@ -91,3 +91,38 @@ test('on a short desktop she stays in the valley', async ({ page }) => {
   expect(await page.locator('.rail-host #valley-cath').count()).toBe(0)
   await expect(page.locator('.app')).not.toHaveAttribute('data-rail-cath', '')
 })
+
+// Plan item 779: a long line beside her face wrapped a word or two a line (six lines, 170 px wide, at 1440x900).
+// Past four lines it spans the rail above her; she stands lower, her head whole under it, the tail down to her.
+test('a long line spans the rail above her, not a word a line', async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 1100, 'the desktop rail')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  // (2026-11-30's daily opens on this six-line line)
+  await page.clock.setFixedTime(new Date('2026-11-30T12:50:00Z'))
+  await page.goto('/runnel/?nohelp')
+  await expect(page.locator('.rail-host #valley-say')).toBeVisible()
+  await page.waitForTimeout(600)
+  const m = await page.evaluate(() => {
+    const r = (q: string) => document.querySelector(q)!.getBoundingClientRect()
+    const meet = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1
+    const el = document.getElementById('valley-say')!
+    const say = r('#valley-say')
+    const head = r('#valley-cath .cath-head')
+    const rail = r('#rail')
+    return {
+      text: el.textContent,
+      lines: Math.round((say.height - 16) / parseFloat(getComputedStyle(el).lineHeight)),
+      sayOnHead: meet(say, head),
+      // (the head group runs down her long hair: her face and shoulders are its top 150 px)
+      headShown: head.top >= say.bottom && innerHeight - head.top >= 150,
+      headH: Math.round(head.height),
+      inRail: say.left >= rail.left - 1 && say.right <= rail.right + 1,
+      doodleOnSay: meet(r('#rail-doodle'), say),
+      scroll: document.scrollingElement!.scrollHeight - innerHeight,
+    }
+  })
+  expect(m.text).toContain('underperforming')
+  expect(m.lines).toBeLessThanOrEqual(4)
+  expect(m.headH).toBeGreaterThanOrEqual(60)
+  expect(m).toMatchObject({ sayOnHead: false, headShown: true, inRail: true, doodleOnSay: false, scroll: 0 })
+})
