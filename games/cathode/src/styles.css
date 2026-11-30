@@ -1311,7 +1311,10 @@ fieldset label:has(input:focus-visible) span::after { transform: none; }
   .cp {
     background:
       linear-gradient(180deg, rgb(var(--shade-rgb) / .84) 0%, rgb(var(--shade-rgb) / .74) calc(var(--top-band) * .7), transparent var(--top-band)),
-      linear-gradient(90deg, rgb(var(--shade-rgb) / .9) 0%, rgb(var(--shade-rgb) / .7) 24%, rgb(var(--shade-rgb) / .12) 40%, transparent 50%, rgb(var(--shade-rgb) / .14) 62%, rgb(var(--shade-rgb) / .74) 74%, rgb(var(--shade-rgb) / .9) 100%),
+      /* Plan item 767: only a light edge here. The desktop's side scrim (.9 at the edges, .7 a quarter in) shades the
+         list and the sheet beside her; on an upright phone nothing stands beside her, and it blacked out the set's
+         whole left band (its props measured 0.047 luma under it, 0.124 without). */
+      linear-gradient(90deg, rgb(var(--shade-rgb) / .42) 0%, rgb(var(--shade-rgb) / .12) 16%, transparent 30%, transparent 70%, rgb(var(--shade-rgb) / .12) 84%, rgb(var(--shade-rgb) / .42) 100%),
       linear-gradient(0deg, rgb(var(--shade-rgb) / .55) 0%, transparent 30%);
     --top-band: calc(max(20px, env(safe-area-inset-top)) + 96px); /* px-ok: the header's two lines and their gap */
   }

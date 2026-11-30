@@ -369,13 +369,19 @@ function wirewitch(k: Kit): string[] {
   k.box(0.46, 0.012, 0.012, 0xd8ccff, [tx + Math.sin(-0.3) * 0.21, 1.41, tz + Math.cos(-0.3) * 0.21], [0, -0.3, 0], 1.6);
   k.begin("server-rack");
   // A server rack at the left: a tall black cabinet with rows of status lights.
-  k.box(0.6, 2.0, 0.6, 0x24272c, [-1.25, 1.0, -1.85]);
-  for (let r = 0; r < 9; r++)
+  // Plan item 767, slice 7: at P this is the left band's whole dressing, and in near-black (0x24272c) with 3 cm LEDs
+  // it read as a void (self-light x3 lifted the band's luma 0.079 -> 0.089 only): a gunmetal cabinet, a lit edge of
+  // the room's violet down each upright, pale server faces in its bays and bigger lights.
+  k.box(0.6, 2.0, 0.6, 0x3a3f48, [-1.25, 1.0, -1.85]);
+  for (const x of [-1.535, -0.965]) k.box(0.012, 1.9, 0.012, 0xb48cff, [x, 1.0, -1.545], [0, 0, 0], 1.8);
+  for (let r = 0; r < 9; r++) {
+    k.box(0.5, 0.12, 0.012, r % 3 === 1 ? 0x6a707a : 0x50565e, [-1.25, 0.4 + r * 0.17, -1.548]);
     for (let c = 0; c < 4; c++) {
       const lit = (r * 7 + c * 3) % 5;
       if (lit > 2) continue;
-      k.box(0.03, 0.02, 0.01, lit === 0 ? 0x5ff6e8 : lit === 1 ? 0x40ff70 : 0xff9a30, [-1.45 + c * 0.1, 0.4 + r * 0.17, -1.545], [0, 0, 0], 4);
+      k.box(0.05, 0.03, 0.01, lit === 0 ? 0x5ff6e8 : lit === 1 ? 0x40ff70 : 0xff9a30, [-1.45 + c * 0.1, 0.4 + r * 0.17, -1.538], [0, 0, 0], 6);
     }
+  }
   // Plan item 767: a stack of monitors at the rack's foot, their screens glowing, and a satellite dish bracketed high
   // on the wall at her right. (Slice 6: once the props drew over the painted flat, the stack at x -2.05..-1.75 stood
   // behind the D list's gun icons as two lit squares: moved in front of the rack, clear of the list.)
