@@ -173,7 +173,9 @@ export function addStreetLife(
   // Plan item 777: the near figures, NEAR_MAX slots per part filled each frame with the nearest walkers it applies to.
   type NearPart = { mesh: THREE.InstancedMesh; take: (a: number) => boolean; paint: ((a: number) => THREE.Color) | null; slots: number[] };
   const nearList: NearPart[] = [];
-  const near = eye ? nearParts(lo) : null;
+  // Release gate 2026-11-30: every tier takes the phone's near cut (about 1.4k triangles a figure, not 5k): with the
+  // full cut even 4 near figures took desktop firefight-12 to 665k triangles against its 650k budget.
+  const near = eye ? nearParts(true) : null;
   const nearMax = lo ? NEAR_MAX.phone : NEAR_MAX.other;
   const mkNear = (geo: THREE.BufferGeometry, mat: THREE.Material, take: (a: number) => boolean, paint: ((a: number) => THREE.Color) | null, mirrored: boolean) => {
     const mesh = new THREE.InstancedMesh(geo, mat, nearMax);
