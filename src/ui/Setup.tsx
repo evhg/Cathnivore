@@ -326,6 +326,8 @@ export default function Setup({ onStart }: Props) {
             {difficultySection}
             {/* Plan item 367: Cath's pins, the prize for winning an event week, lie by Hollowell's tags. */}
             <PinTin week={marketEvent.id} />
+            {/* Plan item 784: on a tall desktop the chosen pair's power cards fill the column's foot under the pins. */}
+            <PairCards producers={producers} />
           </section>
         </div>
         <SetupCath producers={producers} difficulty={difficulty} event={marketEvent.banner} />
@@ -588,6 +590,36 @@ function Seat({ who, tag, ai }: { who: ProducerId; tag: string; ai: boolean }) {
       </span>
       <i className={`mode-tag ${ai ? 'is-ai' : 'is-you'}`}>{tag}</i>
     </span>
+  )
+}
+
+/** Plan item 784: each power as it plays at the table, in one short line (the full rule is on the producer's card). */
+const POWER_EXAMPLE: Record<ProducerId, string> = {
+  mara: "Hollowell's Expand skips a region you hold.",
+  tomas: 'A free Stall beside any Stall.',
+  ines: 'Clear 1 Doubt where you trade, free.',
+  sol: 'Public Trust +1, or 2 Goodwill.',
+}
+
+/** Plan item 784: the chosen pair's two power cards at D (CSS shows them on a tall desktop only). */
+function PairCards({ producers }: { producers: readonly ProducerId[] }) {
+  return (
+    <ul className="pair-cards" data-pair-cards aria-label="Your pair's powers">
+      {producers.slice(0, 2).map((id) => (
+        <li key={id} className="pair-card" data-producer={id}>
+          <span className="pair-card-icon" aria-hidden="true">
+            <RoleProducerContext.Provider value={id}>
+              <RoleArt size={30} />
+            </RoleProducerContext.Provider>
+          </span>
+          <b className="pair-card-name">
+            {shortName(PRODUCERS[id].name)}'s {powerName(PRODUCERS[id].roleName)}
+          </b>
+          <span className="pair-card-example">{POWER_EXAMPLE[id]}</span>
+        </li>
+      ))}
+      {producers.length < 2 && <li className="pair-card is-empty">Pick {producers.length ? 'one more' : 'two'} producer{producers.length ? '' : 's'} above.</li>}
+    </ul>
   )
 }
 
