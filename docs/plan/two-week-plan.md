@@ -7245,7 +7245,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** no vertical gap over 48 px between blocks; her face >= 120 px wide; the menu clear of her head's box; the List has scroll-snap and a 24 px+ peek of the next card; keyart-fresh passes; shots P and D.
 - **Size:** 1
 
-## 777. [ ] NIGHT SHIFT street: near passers-by modelled as people
+## 777. [ ] NIGHT SHIFT street: near passers-by modelled as people *(lane A, in progress)*
 - **Why:** critique (plan1130a ns-street-P 2x, 470-530 x 360-480 and 1170-1300 x 360-500): item 745 varied the coats but up close the figures are pale blocks: no head shape, hair mass, hands or hem; shop dummies, not market folk.
 - **Build (`games/cathode/src/render/crowd.ts`, `streetlife.ts`):** a near level of detail within 15 m: a shaped head with hair and eye darks, hands, a coat with a skirt flare, a carried prop (bag, fish, lantern); far figures keep today's mesh.
 - **Accept:** a unit test that a near figure has head, hair, hands and hem parts; cathode-perf phone alone <= 256 calls; cathode-street passes; shots L and D.
