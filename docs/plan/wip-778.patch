@@ -1,0 +1,222 @@
+diff --git a/e2e-site/portfolio-present.spec.ts b/e2e-site/portfolio-present.spec.ts
+index 2c0c7a97..d37340d8 100644
+--- a/e2e-site/portfolio-present.spec.ts
++++ b/e2e-site/portfolio-present.spec.ts
+@@ -31,8 +31,27 @@ test('Cath presents the print you point at', async ({ page }) => {
+   await expect(page.locator('#hero-cath svg.cath')).toHaveClass(/cath-pose-point/)
+   // she faces the wall (mirrored, as she stands right of it)
+   await expect.poll(() => page.locator('#hero-cath svg').evaluate((el) => getComputedStyle(el).transform)).toContain('matrix(-1')
++  // Plan item 778: she stands 420 px or taller, her face follows the print, and she presents it with a gallery
++  // pointer: its tip inside the print; for the near column her fist itself is within 40 px of the print.
++  for (const game of ['nightshift', 'runnel', 'hedgerow', 'cathnivore']) {
++    await page.locator(`.show-card[data-game="${game}"]`).hover()
++    await expect(page.locator('[data-cath-points]')).toHaveAttribute('data-cath-points', game)
++    const m = await page.evaluate((g) => {
++      const b = (e: Element) => e.getBoundingClientRect()
++      const card = b(document.querySelector(`.show-card[data-game="${g}"]`)!)
++      const tip = b(document.querySelector('#hero-cath [data-cath-tip]')!)
++      const hand = b(document.querySelector('#hero-cath [data-cath-hand]')!)
++      const x = tip.left + tip.width / 2, y = tip.top + tip.height / 2
++      const gap = Math.max(card.left - hand.right, hand.left - card.right, 0) + Math.max(card.top - hand.bottom, hand.top - card.bottom, 0)
++      return { inside: x > card.left && x < card.right && y > card.top && y < card.bottom, gap, tall: b(document.querySelector('#hero-cath svg')!).height }
++    }, game)
++    expect(m.inside, `${game} ${JSON.stringify(m)}`).toBe(true)
++    if (game === 'runnel' || game === 'hedgerow') expect(m.gap, game).toBeLessThanOrEqual(40)
++    expect(m.tall).toBeGreaterThanOrEqual(420)
++  }
+   await page.mouse.move(5, 880)
+   await expect(page.locator('#hero-cath')).not.toHaveAttribute('data-facing')
++  await expect(page.locator('#hero-cath')).not.toHaveAttribute('data-cath-points')
+   await expect(say).toContainText('Pick one')
+   // keyboard: focusing a print is the same as pointing at it, and it links to the game
+   await page.locator('.show-a').focus()
+diff --git a/portfolio/src/main.ts b/portfolio/src/main.ts
+index 977fe8a9..e2a77818 100644
+--- a/portfolio/src/main.ts
++++ b/portfolio/src/main.ts
+@@ -4,7 +4,7 @@ import './tokens.css'
+ import './styles.css'
+ import '../../shared/cath/cath.css'
+ import { watchCathLines } from '../../shared/cath/lines'
+-import { cathSvg } from '../../shared/cath/cath'
++import { cathSvg, type CathExpression } from '../../shared/cath/cath'
+ import { SCREEN_POSE } from '../../shared/cath/screenposes'
+ import { startField } from './hero'
+ import { cards, counters, kinetic, pulse, shippedLine, viewTransitionNames, words } from './fx'
+@@ -89,21 +89,17 @@ function presentWork(cath: HTMLElement, cards: HTMLElement[], endTour: () => voi
+     if (!card || !wall.matches) {
+       cath.innerHTML = resting
+       delete cath.dataset.facing
++      delete cath.dataset.cathPoints
+       if (say) say.textContent = rest
+       document.querySelector('#show-say')?.removeAttribute('data-game')
+       return
+     }
+-    // She stands right of the wall, so she turns to face left (mirrored) and aims her arm at the print's centre from
+-    // her shoulder (about a fifth of the way down her figure); the angle is in her mirrored SVG space.
+-    const c = cath.getBoundingClientRect()
+-    const t = card.getBoundingClientRect()
+-    const dx = c.left + c.width / 2 - (t.left + t.width / 2)
+-    const dy = t.top + t.height / 2 - (c.top + c.height * 0.22)
+-    const pointAt = (Math.atan2(dy, Math.max(1, dx)) * 180) / Math.PI
+-    cath.innerHTML = cathSvg({ framing: 'full', expression: 'delighted', pose: 'point', pointAt, animate: !reduced })
+-    if (reduced) cath.querySelector('svg.cath')?.classList.remove('cath-animate')
+-    cath.dataset.facing = card.dataset.game ?? ''
++    // She stands right of the wall, so she turns to face left (mirrored) and aims at the print from her shoulder
++    // (about a fifth of the way down her figure); the angle is in her mirrored SVG space.
+     const game = card.dataset.game ?? ''
++    cath.dataset.facing = game
++    aimAt(cath, card, PRESENT_FACE[game] ?? 'delighted')
++    cath.dataset.cathPoints = game
+     if (say) say.textContent = SHOW_LINES[game] ?? rest
+     document.querySelector('#show-say')?.setAttribute('data-game', game)
+   }
+@@ -122,6 +118,44 @@ function presentWork(cath: HTMLElement, cards: HTMLElement[], endTour: () => voi
+   return face
+ }
+ 
++/** Plan item 778: her face follows the print she presents. */
++const PRESENT_FACE: Record<string, CathExpression> = { cathnivore: 'smirk', runnel: 'delighted', nightshift: 'wink', hedgerow: 'delighted' }
++
++/** Plan item 778: she presents a print with a gallery pointer, its brass tip a quarter of the way into the print from
++ *  its near side. Her arm can't reach the far column, so the pointer can: the angle and length are fitted by measuring
++ *  the drawn fist and tip (her figure is drawn slimmed and mirrored, so the SVG's angles aren't the screen's). */
++function aimAt(cath: HTMLElement, card: HTMLElement, expression: CathExpression): void {
++  const t = card.getBoundingClientRect()
++  const centre = (sel: string) => {
++    const r = cath.querySelector(sel)!.getBoundingClientRect()
++    return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
++  }
++  // (trial drawings are measured turned, without the turn's animation; the last one plays it)
++  const draw = (pointAt: number, wand: number, still = true) => {
++    cath.innerHTML = cathSvg({ framing: 'full', expression, pose: 'point', pointAt, wand, animate: !reduced })
++    const svg = cath.querySelector<SVGElement>('svg.cath')
++    if (reduced) svg?.classList.remove('cath-animate')
++    if (still && svg) svg.style.animation = 'none'
++  }
++  const c = cath.getBoundingClientRect()
++  const sx = c.left + c.width / 2, sy = c.top + c.height * 0.22
++  const target = (y: number) => ({ x: t.right - t.width * 0.25, y: Math.min(Math.max(y, t.top + t.height * 0.3), t.bottom - t.height * 0.3) })
++  let goal = target(sy)
++  let a = (Math.atan2(goal.y - sy, Math.max(1, sx - goal.x)) * 180) / Math.PI
++  const TRIAL = 100
++  for (let i = 0; i < 4; i++) {
++    draw(a, TRIAL)
++    const h = centre('[data-cath-hand]'), p = centre('[data-cath-tip]')
++    goal = target(h.y)
++    const want = Math.atan2(goal.y - h.y, h.x - goal.x), now = Math.atan2(p.y - h.y, h.x - p.x)
++    a = Math.min(60, Math.max(-85, a + ((want - now) * 180) / Math.PI))
++  }
++  draw(a, TRIAL)
++  const h = centre('[data-cath-hand]'), p = centre('[data-cath-tip]')
++  const per = Math.hypot(p.x - h.x, p.y - h.y) / TRIAL
++  draw(a, Math.max(12, Math.hypot(goal.x - h.x, goal.y - h.y) / Math.max(0.01, per)), false)
++}
++
+ /** Plan item 718: on a phone the prints play in turn and her bubble names the one playing, in a short line; back to
+  *  her resting line when none plays (out of view, idle, a hidden tab). */
+ function phoneSay(game: string | null): void {
+diff --git a/portfolio/src/styles.css b/portfolio/src/styles.css
+index 45db875a..d18716af 100644
+--- a/portfolio/src/styles.css
++++ b/portfolio/src/styles.css
+@@ -1881,7 +1881,7 @@ h1 {
+      --cw: one print's width, so two prints, their gaps and her column fill the show plus that step. */
+   .hero-show {
+     --hang: min(12%, (100vw - min(var(--page), 100vw - 2 * var(--gutter))) / 2 - 32px);
+-    --cath-w: 23%;
++    --cath-w: max(23%, 178px); /* plan item 778: never under 178 px (about 445 px tall); the prints make room */
+     --cw: calc((100% + var(--hang) - var(--cath-w) - 5%) / 2);
+   }
+   .hero-show .show-card { pointer-events: auto; width: var(--cw); transition: translate 220ms var(--ease-out), box-shadow 220ms var(--ease-out), border-color 220ms; }
+@@ -1897,6 +1897,10 @@ h1 {
+   .hero-show .show-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+   /* As tall as the wall (her figure is about 0.41 as wide as tall). */
+   .show-cath { left: auto; right: calc(-1 * var(--hang)); top: 1%; width: var(--cath-w); }
++  /* her gallery pointer reaches out of her own drawing, across the wall to the print she presents (the drawing's
++     empty groups at its origin then spill 4 px past her mirrored right edge: the hero clips sideways ink) */
++  .show-cath svg { overflow: visible; }
++  .hero-show { overflow-x: clip; overflow-clip-margin: calc(var(--hang) + 24px); }
+   /* her dais under her alone, clear of the wall's last print */
+   /* Her dais and light stop 8 px past her (she ends 32 px or more short of the window), so nothing scrolls sideways. */
+   /* plan item 488: centred under her (left -12% with right -8px made a lopsided disc that read as cut by the window) */
+diff --git a/shared/cath/cath.ts b/shared/cath/cath.ts
+index 1b79ce70..32922ea2 100644
+--- a/shared/cath/cath.ts
++++ b/shared/cath/cath.ts
+@@ -36,6 +36,10 @@ export interface CathOptions {
+    *  own space (0 = the viewer's right, -90 = straight up), clamped to -85..15. Omitted, the classic raised
+    *  finger. */
+   pointAt?: number
++  /** Plan item 778: with pose 'point' and pointAt, she holds a slim gallery pointer this long (SVG units, from her
++   *  fist along the arm's line) and may aim down to 60 deg; the fist is `[data-cath-hand]`, the brass tip
++   *  `[data-cath-tip]`. */
++  wand?: number
+   /** Accessible name. Omit for decorative use (the SVG is then aria-hidden). */
+   title?: string
+   className?: string
+@@ -256,7 +260,7 @@ export function cathSvg(options: CathOptions = {}): string {
+ ${defs(id)}
+ ${framing === 'full' ? `<g class="cath-figure"><g class="cath-lower">${lowerBody(id, outfit, pose)}</g>` : ''}
+ ${headOpen}<g class="cath-hair-back">${hairBack(id)}</g>${headClose}
+-${slimOpen}<g class="cath-body">${outfit === 'field' && framing === 'full' ? fieldOutfit(id, true) : OUTFITS[outfit](id)}${poseLayer(pose, outfit, 'back', options.pointAt)}</g>${slimClose}
++${slimOpen}<g class="cath-body">${outfit === 'field' && framing === 'full' ? fieldOutfit(id, true) : OUTFITS[outfit](id)}${poseLayer(pose, outfit, 'back', options.pointAt, options.wand)}</g>${slimClose}
+ ${headOpen}<g class="cath-head">
+ ${neck(id)}
+ ${NECKWEAR[outfit](id)}
+@@ -1089,6 +1093,24 @@ function hand(kind: HandKind, x: number, y: number, rot: number, cloth: Cloth):
+   return `<g transform="translate(${x} ${y}) rotate(${rot})">${body}</g>`
+ }
+ 
++/** Plan item 778: a gallery host's pointer through her fist at (x, y): an ebony rod a little behind the fist and `len`
++ *  units ahead along angle `a` (radians), a gold ferrule at her grip and a brass tip (`[data-cath-tip]`). */
++function galleryWand(x: number, y: number, a: number, len: number): string {
++  const f = (n: number) => n.toFixed(1)
++  const c = Math.cos(a), s = Math.sin(a)
++  const bx = x - c * 10, by = y - s * 10
++  const tx = x + c * len, ty = y + s * len
++  return (
++    `<g class="cath-wand">` +
++    `<path fill="none" stroke="#14110E" stroke-width="7" stroke-linecap="round" d="M${f(bx)} ${f(by)} L${f(tx)} ${f(ty)}"/>` +
++    `<path fill="none" stroke="#D9AE55" stroke-width="1.8" stroke-linecap="round" d="M${f(bx - s * 1.6)} ${f(by + c * 1.6)} L${f(tx - s * 1.6)} ${f(ty + c * 1.6)}" opacity="0.85"/>` +
++    `<path fill="none" stroke="#C99A3E" stroke-width="6" stroke-linecap="butt" d="M${f(x + c * 11)} ${f(y + s * 11)} L${f(x + c * 15)} ${f(y + s * 15)}"/>` +
++    `<circle data-cath-tip="" cx="${f(tx)}" cy="${f(ty)}" r="6" fill="#E2B85A" stroke="#6B4A1C" stroke-width="1.4"/>` +
++    `<circle cx="${f(tx - c * 1.2 - s * 1.2)}" cy="${f(ty - s * 1.2 + c * 1.2)}" r="1.4" fill="#FFF3CF" opacity="0.85"/>` +
++    `</g>`
++  )
++}
++
+ /** A wicker market basket with the week's produce: apples, greens and a loaf. Handle top at about y 396. */
+ function basket(): string {
+   const body = 'M126 428 C160 420 240 420 274 428 L262 494 C228 502 172 502 138 494 Z'
+@@ -1146,7 +1168,7 @@ function seedPacket(): string {
+ </g>`
+ }
+ 
+-function poseLayer(pose: CathPoseId, outfit: CathOutfit, layer: 'back' | 'front', pointAt?: number): string {
++function poseLayer(pose: CathPoseId, outfit: CathOutfit, layer: 'back' | 'front', pointAt?: number, wand?: number): string {
+   const cl = CLOTH[outfit]
+   // Plan item 442 (critique: the hanging hand read as a limp claw): her free hand in her jacket pocket, the forearm
+   // angling in to it and the cuff disappearing under the pocket's flap (redrawn over it in the outfit's cloth).
+@@ -1180,7 +1202,8 @@ function poseLayer(pose: CathPoseId, outfit: CathOutfit, layer: 'back' | 'front'
+     case 'point':
+       if (layer === 'back' && pointAt !== undefined && Number.isFinite(pointAt)) {
+         // Plan item 122: the arm reaches from her shoulder toward a thing on screen, the finger along it.
+-        const a = (Math.min(Math.max(pointAt, -85), 15) * Math.PI) / 180
++        const held = wand !== undefined && Number.isFinite(wand) && wand > 0
++        const a = (Math.min(Math.max(pointAt, -85), held ? 60 : 15) * Math.PI) / 180
+         const sx = 266, sy = 300, len = 58
+         const ex = sx + Math.cos(a) * len, ey = sy + Math.sin(a) * len
+         // A soft elbow, bent below the straight line.
+@@ -1190,7 +1213,10 @@ function poseLayer(pose: CathPoseId, outfit: CathOutfit, layer: 'back' | 'front'
+         return (
+           restLeft +
+           sleeve(`M${sx} ${sy} Q${f(qx)} ${f(qy)} ${f(ex)} ${f(ey)}`, 24, cl, `M${f(cx)} ${f(cy)} L${f(ex)} ${f(ey)}`) +
+-          hand('point', +f(ex + Math.cos(a) * 16), +f(ey + Math.sin(a) * 16), +f((a * 180) / Math.PI + 90), cl)
++          (held
++            ? galleryWand(ex + Math.cos(a) * 16, ey + Math.sin(a) * 16, a, wand!) +
++              `<g data-cath-hand="">${hand('grip', +f(ex + Math.cos(a) * 16), +f(ey + Math.sin(a) * 16), +f((a * 180) / Math.PI + 90), cl)}</g>`
++            : `<g data-cath-hand="">${hand('point', +f(ex + Math.cos(a) * 16), +f(ey + Math.sin(a) * 16), +f((a * 180) / Math.PI + 90), cl)}</g>`)
+         )
+       }
+       // A raised finger up and out to the viewer's right ("here's the thing"), kept inside the bust frame.
