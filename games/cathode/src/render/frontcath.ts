@@ -4369,9 +4369,14 @@ float reliefShade( vec2 uv ) {
     cleaver.rotation.set(0, 0.25, 0.3);
     // Fixer: her briefcase, brass clasps and a handle. She carries it in her free hand while she holds her stance,
     // and stands it on the street against her left boot while she straightens her collar (the audition).
+    // Plan item 767: on the pick at D it read as an untextured black box at her boot: a warmer tan leather with a
+    // faint self-light (as the test-fire crate has), a dark lid seam and edge welts, brass corner caps and a pale
+    // luggage tag on the handle.
     const caseMats = [
-      kitMat(new THREE.MeshStandardMaterial({ color: 0x5a3a24, roughness: 0.38, metalness: 0.05 })),
-      kitMat(new THREE.MeshStandardMaterial({ color: 0xc9a050, roughness: 0.3, metalness: 0.85 })),
+      kitMat(new THREE.MeshStandardMaterial({ color: 0x8a5532, roughness: 0.42, metalness: 0.05, emissive: 0x24140a })),
+      kitMat(new THREE.MeshStandardMaterial({ color: 0xc9a050, roughness: 0.3, metalness: 0.85, emissive: 0x2a1e08 })),
+      kitMat(new THREE.MeshStandardMaterial({ color: 0x2e1a0e, roughness: 0.6 })),
+      kitMat(new THREE.MeshStandardMaterial({ color: 0xdcd0b0, roughness: 0.8, emissive: 0x2a261c })),
     ] as const;
     const briefcase = (parent: THREE.Object3D, name: string) => {
       const body = new THREE.BoxGeometry(0.4, 0.29, 0.09);
@@ -4381,7 +4386,11 @@ float reliefShade( vec2 uv ) {
       const g = new THREE.Group();
       g.name = name;
       addS(mergeGeos([body, grip]), caseMats[0], g);
-      addS(mergeGeos([-0.11, 0.11].map((x) => box(0.026, 0.02, 0.012, x, 0.255, 0.048))), caseMats[1], g);
+      const brass = [-0.11, 0.11].map((x) => box(0.026, 0.02, 0.012, x, 0.255, 0.048));
+      for (const x of [-0.19, 0.19]) for (const y of [0.012, 0.278]) brass.push(box(0.03, 0.026, 0.096, x, y, 0));
+      addS(mergeGeos(brass), caseMats[1], g);
+      addS(mergeGeos([box(0.404, 0.01, 0.094, 0, 0.215, 0), box(0.404, 0.012, 0.094, 0, 0.004, 0), box(0.404, 0.012, 0.094, 0, 0.286, 0)]), caseMats[2], g);
+      addS(mergeGeos([box(0.05, 0.075, 0.004, 0.06, 0.25, 0.05)]), caseMats[3], g);
       g.visible = false;
       parent.add(g);
       return g;

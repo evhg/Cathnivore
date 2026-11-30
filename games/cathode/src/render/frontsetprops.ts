@@ -136,7 +136,8 @@ function ghost(k: Kit): string[] {
   k.add(new THREE.SphereGeometry(0.035, 8, 6), 0xff3040, [vx + 0.16, 1.8, vz], [0, 0, 0], 6);
   k.begin("rifle-case");
   // The rifle case leaning on the left wall, its latches catching the light.
-  k.box(0.26, 1.15, 0.09, 0x2a2e32, [-0.75, 0.56, -1.25], [0, 0.2, 0.22]);
+  // (slice 9: an olive-drab shell, not grey: at D the grey sat at the wall's own value and read as a slab)
+  k.box(0.26, 1.15, 0.13, 0x5c5a3a, [-0.75, 0.56, -1.272], [0, 0.2, 0.22]);
   k.box(0.05, 0.03, 0.1, STEEL, [-0.78, 0.72, -1.2], [0, 0.2, 0.22]);
   k.box(0.05, 0.03, 0.1, STEEL, [-0.68, 0.32, -1.2], [0, 0.2, 0.22]);
   // Plan item 767: it read as a grey slab at D: a darker moulded rim round its face, a carry handle, a stencilled
@@ -149,7 +150,10 @@ function ghost(k: Kit): string[] {
   // Slice 5: still a grey wedge at D (the acceptance critique): the shell's face darker, ribbed across, steel corner
   // caps top and bottom, and the latches big and bright, so it reads as a moulded hard case, not a slab.
   const along = (t: number, dz = 0): [number, number, number] => [-0.75 - Math.sin(0.22) * t, 0.56 + Math.cos(0.22) * t, -1.2 + dz];
-  for (const t of [-0.38, -0.13, 0.12, 0.37]) k.box(0.27, 0.035, 0.03, 0x15181b, along(t, -0.005), [0, 0.2, 0.22]);
+  for (const t of [-0.38, -0.13, 0.12, 0.37]) k.box(0.27, 0.035, 0.03, 0x2c2a1a, along(t, -0.005), [0, 0.2, 0.22]);
+  // a red FRAGILE sticker and a pale stencilled serial between the ribs
+  k.box(0.12, 0.08, 0.008, 0xb83a28, along(0, 0.02), [0, 0.2, 0.22]);
+  k.box(0.16, 0.025, 0.008, 0xe0d8b8, along(-0.46, 0.02), [0, 0.2, 0.22]);
   for (const t of [-0.55, 0.55]) k.box(0.3, 0.07, 0.12, 0xb8c0c6, along(t, -0.05), [0, 0.2, 0.22]);
   for (const t of [-0.25, 0.25]) k.box(0.08, 0.045, 0.03, 0xe8eef2, along(t, 0.015), [0, 0.2, 0.22]);
   // Plan item 767: two more, so the roof reads as a place: a tarped stack of crates at her left and a TV aerial on its
@@ -439,7 +443,8 @@ function fixer(k: Kit): string[] {
   // Two jerrycans at her left.
   for (const [x, z, ry] of [
     [-0.8, -1.2, 0.3],
-    [-1.1, -1.45, -0.2],
+    // (slice 9: the second can moved from (-1.1, -1.45), the tool chest's spot)
+    [-0.5, -1.55, -0.2],
   ] as const) {
     k.box(0.3, 0.45, 0.16, 0x9a2018, [x, 0.225, z], [0, ry, 0]);
     k.box(0.16, 0.04, 0.05, 0x2a2a2a, [x, 0.47, z], [0, ry, 0]);
@@ -470,7 +475,29 @@ function fixer(k: Kit): string[] {
   for (const y of [0.2, 0.68]) k.cyl(0.3, 0.3, 0.03, 0x1a2a40, [1.6, y, -1.7], [0, 0, 0], 18);
   k.cyl(0.08, 0.1, 0.12, 0x2a2a2a, [1.6, 0.94, -1.7], [0, 0, 0], 10);
   k.add(new THREE.SphereGeometry(0.05, 10, 8), 0xfff0c0, [1.6, 1.02, -1.66], [0, 0, 0], 6);
-  return ["workbench", "charges", "jerrycans", "gas-cylinders", "oil-drum"];
+  // Slice 9: the phone's left band (set x -1.5..-0.8, y 0.5-1.9) was near-void for the Fixer: a red rolling tool chest
+  // with chrome drawer pulls, a radio on its lid, and a caged work lamp hung over it, glowing.
+  k.begin("tool-chest");
+  // (z -1.45: at -1.85 a wall of the street behind the set cut it off, as it does the gas cylinders on a phone)
+  const tx = -1.15;
+  const tz = -1.45;
+  k.box(0.5, 0.9, 0.42, 0xa82a1c, [tx, 0.5, tz]);
+  k.box(0.54, 0.04, 0.46, 0x3a3a3c, [tx, 0.97, tz]);
+  for (let i = 0; i < 5; i++) {
+    const y = 0.2 + i * 0.16;
+    k.box(0.48, 0.012, 0.01, 0x4a100a, [tx, y + 0.075, tz + 0.212]);
+    k.box(0.32, 0.018, 0.02, 0xd8dde2, [tx, y, tz + 0.22]);
+  }
+  for (const dx of [-0.2, 0.2]) k.cyl(0.04, 0.04, 0.03, 0x1b1c1f, [tx + dx, 0.04, tz + 0.15], [Math.PI / 2, 0, 0], 10);
+  k.box(0.24, 0.16, 0.1, 0x3a4a38, [tx + 0.08, 1.07, tz]);
+  k.cyl(0.04, 0.04, 0.012, 0xc8a040, [tx + 0.02, 1.07, tz + 0.055], [Math.PI / 2, 0, 0], 12);
+  k.box(0.01, 0.3, 0.01, STEEL, [tx + 0.2, 1.3, tz], [0, 0, -0.3]);
+  // the work lamp: a cord, its cage, and the bulb inside lit warm
+  k.box(0.008, 0.5, 0.008, 0x1b1c1f, [tx - 0.12, 1.85, tz + 0.05]);
+  k.cyl(0.07, 0.05, 0.16, 0x2a2a2a, [tx - 0.12, 1.55, tz + 0.05], [0, 0, 0], 10);
+  for (const ry of [0, Math.PI / 2]) k.box(0.13, 0.008, 0.008, 0x2a2a2a, [tx - 0.12, 1.47, tz + 0.05], [0, ry, 0]);
+  k.add(new THREE.SphereGeometry(0.045, 10, 8), 0xffd890, [tx - 0.12, 1.47, tz + 0.05], [0, 0, 0], 7);
+  return ["workbench", "charges", "jerrycans", "gas-cylinders", "oil-drum", "tool-chest"];
 }
 
 const BUILD: Record<string, (k: Kit) => string[]> = { ghost, butcher, gunslinger, wirewitch, fixer };
