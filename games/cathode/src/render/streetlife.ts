@@ -32,8 +32,9 @@ export const UMBRELLA_LIGHT = { volume: 1.4, wet: 0.15, rim: 0 };
 
 /** Plan item 777: within this many metres of the lens a passer-by is drawn as the near figure (crowd.ts nearParts). */
 export const NEAR_M = 15;
-/** At most this many near figures at once (the nearest win; the phone tier fewer); the rest keep the far figure. */
-export const NEAR_MAX = { phone: 4, other: 14 };
+/** At most this many near figures at once (the nearest win); the rest keep the far figure. Release gate 2026-11-30: 14 on
+ *  desktop took firefight-12 to 723k triangles against its 650k budget (zero-scaled instances still count), so 4 there too. */
+export const NEAR_MAX = { phone: 4, other: 4 };
 
 /** Plan item 777: what a near walker carries in the hand: nothing, a tote, a fish, a lantern. Not vendors, riders or
  * anyone under an umbrella (that hand holds the shaft). */
