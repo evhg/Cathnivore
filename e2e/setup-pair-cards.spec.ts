@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
 
 // Plan item 784: on a tall desktop the chosen pair's power cards fill the left column's foot under Cath's pins (it
-// ended over bare cloth), their text >= 14 px; a new pick steps into the stall within 500 ms and her line changes.
+// ended over bare cloth), their text >= 14 px; a new pick steps into the stall within 500 ms, greets in the stall's
+// bubble, and Cath's line changes.
 test('setup pair cards at 1440x900', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chromium', 'the desktop stall')
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -32,6 +33,9 @@ test('setup pair cards at 1440x900', async ({ page }, testInfo) => {
   expect(Date.now() - t0).toBeLessThan(500)
   await expect(page.locator('[data-pair-cards] .pair-card[data-producer="ines"]')).toContainText("Ines's Second Opinion")
   await expect(says).not.toHaveText(before!)
+  // she greets in the stall's bubble, then Cath has her say again
+  await expect(page.locator('.setup-cath-says .says-hello')).toContainText('Ines')
+  await expect(page.locator('.setup-cath-says .says-hello')).toHaveCount(0, { timeout: 4000 })
 })
 
 test('setup pair cards: hidden on a short desktop and a phone', async ({ page }, testInfo) => {

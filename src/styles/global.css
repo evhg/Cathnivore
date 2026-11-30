@@ -5426,6 +5426,22 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
   .setup[data-steps] .stall-pair-fig[data-side='right'] { --step-from: 40px; }
   /* (the right one's slide starts past the stall's post: clip it, so a narrow window never scrolls sideways mid-step) */
   .setup[data-steps] { overflow-x: clip; }
+  .setup[data-steps] .stall-pair-fig[data-leaving] { animation: stall-step-out 240ms ease-in both; }
+  /* Plan item 784: a new pick's hello in the stall's bubble, laid over Cath's line (hidden, so the bubble keeps its size) */
+  .setup[data-steps] .setup-cath-says[data-hello] .says-cath { animation: says-dim 2600ms ease both; }
+  .setup[data-steps] .says-hello {
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: inherit;
+    animation: stall-hello 2600ms ease both;
+  }
+  .setup[data-steps] .says-hello-who { font-family: var(--font-body); font-style: normal; font-size: var(--fs-label); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soil); }
+}
+@keyframes stall-step-out { to { opacity: 0; translate: 0 12px; } }
+@keyframes stall-hello { 0% { opacity: 0; translate: 0 6px; } 8%, 88% { opacity: 1; translate: 0 0; } 100% { opacity: 0; } }
+@keyframes says-dim { 0%, 100% { opacity: 1; } 8%, 88% { opacity: 0; } }
+@media (min-width: 1280px) and (prefers-reduced-motion: reduce) {
+  .setup[data-steps] .stall-pair-fig[data-leaving] { animation: none; opacity: 0; }
+  .setup[data-steps] .says-hello, .setup[data-steps] .setup-cath-says[data-hello] .says-cath { animation: none; }
+  .setup[data-steps] .setup-cath-says[data-hello] .says-cath { visibility: hidden; }
 }
 /* Plan item 784: under Cath's pins, the chosen pair's power cards fill the column's foot (it ended over bare cloth),
    a tall desktop only: under 861 px tall the column has no room for them. */

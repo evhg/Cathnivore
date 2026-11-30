@@ -601,6 +601,14 @@ const POWER_EXAMPLE: Record<ProducerId, string> = {
   sol: 'Public Trust +1, or 2 Goodwill.',
 }
 
+/** Plan item 784: what a producer says stepping into the stall, in their own voice (`producerLines.ts`). */
+const STALL_HELLO: Record<ProducerId, string> = {
+  mara: 'Count me in. Bring the paperwork.',
+  tomas: "Morning, Cath! Kettle's on.",
+  ines: 'Reporting for duty. Steady hands.',
+  sol: "We're live from the stall!",
+}
+
 /** Plan item 784: the chosen pair's two power cards at D (CSS shows them on a tall desktop only). */
 function PairCards({ producers }: { producers: readonly ProducerId[] }) {
   return (
@@ -716,12 +724,41 @@ const PRODUCER_NAMES = Object.fromEntries(ALL_PRODUCER_IDS.map((id) => [id, PROD
 /** Plan item 75: the desktop Setup's half-length Cath, her line and face following the picks (`setupCath`). */
 function SetupCath({ producers, difficulty, event }: { producers: readonly ProducerId[]; difficulty: GameConfig['difficulty']; event: string }) {
   const cath = setupCath(producers, difficulty, PRODUCER_NAMES)
+  // Plan item 784: a single new pick says hello from their post (2.6 s); an unpicked figure fades out (240 ms).
+  const prev = useRef(producers)
+  const [hello, setHello] = useState<ProducerId | null>(null)
+  const [leaving, setLeaving] = useState<Array<{ id: ProducerId; side: 'left' | 'right' }>>([])
+  useEffect(() => {
+    const was = prev.current
+    prev.current = producers
+    const added = producers.filter((id) => !was.includes(id))
+    const gone = was.slice(0, 2).flatMap((id, i) => (producers.includes(id) ? [] : [{ id, side: i === 0 ? ('left' as const) : ('right' as const) }]))
+    const timers: number[] = []
+    if (added.length === 1) {
+      setHello(added[0]!)
+      timers.push(window.setTimeout(() => setHello(null), 2600))
+    }
+    if (gone.length) {
+      setLeaving(gone)
+      timers.push(window.setTimeout(() => setLeaving([]), 240))
+    }
+    return () => timers.forEach((t) => window.clearTimeout(t))
+  }, [producers])
   return (
     <div className="setup-cath-stand">
       {/* Plan item 367: her bubble carries the week's event, then her advice on the pick. Plan item 390: as one thing
           she says (two quoted lines in one bubble read as two speakers). */}
-      <p className="setup-cath-says">
-        “<span className="says-event">{event}</span> <span className="says-pick" aria-live="polite">{cath.line}</span>”
+      <p className="setup-cath-says" data-hello={hello && producers.includes(hello) ? hello : undefined}>
+        <span className="says-cath">
+          “<span className="says-event">{event}</span> <span className="says-pick" aria-live="polite">{cath.line}</span>”
+        </span>
+        {/* Plan item 784: a new pick greets in the stall's bubble for a moment, over Cath's line (kept, so the bubble
+            keeps its size), then she has her say again. */}
+        {hello && producers.includes(hello) && (
+          <span key={hello} className="says-hello" aria-hidden="true">
+            <b className="says-hello-who">{shortName(PRODUCERS[hello].name)}</b> “{STALL_HELLO[hello]}”
+          </span>
+        )}
       </p>
       <CathArt framing="half" expression={cath.expression} pose={SCREEN_POSE['cathnivore:setup']} animate />
       {/* Plan item 693: at D the picked pair stand at her stall's posts, half length at her scale, and greet the pick
@@ -732,6 +769,13 @@ function SetupCath({ producers, difficulty, event }: { producers: readonly Produ
             <Figure character={id} expression={producers.length === 2 ? 'delighted' : 'smirk'} />
           </span>
         ))}
+        {leaving
+          .filter((l) => !producers.includes(l.id))
+          .map((l) => (
+            <span key={`gone-${l.id}`} className="stall-pair-fig" data-leaving data-side={l.side}>
+              <Figure character={l.id} expression="smirk" />
+            </span>
+          ))}
       </div>
     </div>
   )
