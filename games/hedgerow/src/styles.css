@@ -813,7 +813,7 @@ button {
   position: absolute;
   left: 0;
   top: 0;
-  z-index: var(--z-field-ui);
+  z-index: var(--z-say);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -880,7 +880,7 @@ button {
   position: absolute;
   left: 0;
   top: 0;
-  z-index: var(--z-field-ui);
+  z-index: var(--z-say);
   max-width: 228px;
   padding: 8px 12px 9px;
   border-radius: 16px;

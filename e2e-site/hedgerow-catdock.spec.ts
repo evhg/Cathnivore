@@ -115,3 +115,21 @@ test('a desktop has her line on the panel plate, not the field or the dock', asy
   await expect(page.locator('#cath-say')).toBeHidden()
   await expect(page.locator('#cath-dock')).toBeHidden()
 })
+
+// Plan item 785: a knockout's coin in flight passes under Cath's words (dock, bark, round line), still over the HUD.
+test("a coin in flight draws under Cath's bubbles", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 600, 'upright phone only')
+  test.setTimeout(90_000)
+  await open(page, 27)
+  const z = await page.evaluate(() => {
+    const coin = document.createElement('span')
+    coin.className = 'coin-fly'
+    document.body.append(coin)
+    const at = (e: Element | null) => (e ? Number(getComputedStyle(e).zIndex) : NaN)
+    const r = { coin: at(coin), dock: at(document.getElementById('cath-dock')), say: at(document.getElementById('cath-say')), bark: at(document.querySelector('.cath-bark')), hud: at(document.querySelector('.hud')) }
+    coin.remove()
+    return r
+  })
+  for (const k of ['dock', 'say', 'bark'] as const) expect(z.coin, k).toBeLessThan(z[k])
+  if (!Number.isNaN(z.hud)) expect(z.coin, 'over the HUD').toBeGreaterThanOrEqual(z.hud)
+})

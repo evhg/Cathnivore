@@ -149,6 +149,7 @@
   --z-fx: 10;
   --z-field-ui: 20;
   --z-hud: 30;
+  --z-say: 32; /* plan item 785: Cath's field bubbles, over a knockout's coin in flight (which rides the HUD's layer) */
   --z-panel: 40;
   --z-banner: 50;
   --z-toast: 55;

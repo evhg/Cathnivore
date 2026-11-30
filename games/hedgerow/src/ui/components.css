@@ -5240,12 +5240,13 @@ body:has(#dlg-pause[open]) .paused-note {
   .play .tray-wrap .tray:has(> .tray-tower:nth-child(10)) .tray-tower img { width: 44px; height: 44px; }
 }
 
-/* Plan item 468: a knockout's Marks fly to the purse (main.ts flyCoin). */
+/* Plan item 468: a knockout's Marks fly to the purse (main.ts flyCoin). Plan item 785: on the HUD's layer (appended
+   after it, so still over the purse), under Cath's bubbles (--z-say) and banners: a '+1' drew over her words. */
 .coin-fly {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: var(--z-banner);
+  z-index: var(--z-hud);
   display: inline-grid;
   place-items: center;
   min-width: 2.2em;
