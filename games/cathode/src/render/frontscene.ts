@@ -24,7 +24,7 @@ import type { Quality, World } from "./types";
 import { buildFrontCath, type FaceExpression, type HeldProp, type FrontCath } from "./frontcath";
 import { buildFrontNeon, NEON_H, NEON_W } from "./frontneon";
 import { buildFrontStoop } from "./frontstoop";
-import { buildTestTarget } from "./fronttarget";
+import { buildTestTarget, DRUM_PAINT, TARGET_CLASSES } from "./fronttarget";
 import { buildFrontSets } from "./frontsets";
 import { buildFrontWet } from "./frontwet";
 import { buildFrontDiorama, SODIUM } from "./frontdiorama";
@@ -326,13 +326,20 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
   // Plan item 767: a painted, hooped oil drum (a plain dark cylinder read as a flat black slab beside her hip on a
   // phone): a lathe with rolling hoops and rims, chipped red paint, rust runs and a stencilled label toward the lens,
   // and a faint self-light from its own paint, as the crate has.
-  const drum = new THREE.Mesh(
-    drumGeometry(TARGET_UPRIGHT[2]),
-    (() => {
-      const map = drumTexture();
-      return new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: 0x8a6a5a, roughness: 0.6, metalness: 0.25 });
-    })(),
-  );
+  // Plan item 779: each class paints its own drum (the critique saw one red drum in every class's phone pick): the
+  // Ghost's olive drab, the Butcher's steel lard drum, the Gunslinger's bourbon barrel, the Wirewitch's navy cable
+  // drum, the Fixer's red hazard drum.
+  const drumMaps = Object.fromEntries(TARGET_CLASSES.map((c) => [c, drumTexture(c)])) as Record<(typeof TARGET_CLASSES)[number], THREE.Texture>;
+  const drumMat = new THREE.MeshStandardMaterial({ map: drumMaps.fixer, emissiveMap: drumMaps.fixer, emissive: 0x8a6a5a, roughness: 0.6, metalness: 0.25 });
+  const dressDrum = (cls: string | null | undefined) => {
+    const map = drumMaps[(TARGET_CLASSES as readonly string[]).includes(cls ?? "") ? (cls as (typeof TARGET_CLASSES)[number]) : "fixer"];
+    drumMat.map = map;
+    drumMat.emissiveMap = map;
+    drumMat.roughness = cls === "gunslinger" ? 0.8 : 0.6;
+    drumMat.metalness = cls === "gunslinger" ? 0 : 0.25;
+  };
+  const drum = new THREE.Mesh(drumGeometry(TARGET_UPRIGHT[2]), drumMat);
+  drum.name = "target-drum";
   drum.position.copy(targetUpright);
   drum.visible = false;
   world.scene.add(drum);
@@ -1394,6 +1401,7 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
       if (cls !== wd.cls) {
         bottle.visible = true;
         testTarget.dress(cls);
+        dressDrum(cls);
         world.renderer.domElement.dataset.target = "standing";
         // a class switch ends a skill preview: its timers, its stage pieces, the camo and the slow time
         for (const t of previewTimers) clearTimeout(t);
@@ -1688,37 +1696,46 @@ function drumGeometry(h: number): THREE.BufferGeometry {
 
 /** Plan item 767: the drum's paint: oxide red, worn bright on the hoops, rust running from the rim, a pale stencilled
  *  label at u 0.5, high (the lathe's -z, toward the pick's lens). */
-function drumTexture(): THREE.Texture {
+function drumTexture(cls: (typeof TARGET_CLASSES)[number] = "fixer"): THREE.Texture {
+  const paint = DRUM_PAINT[cls];
   const c = document.createElement("canvas");
   c.width = 256;
   c.height = 128;
   const g = c.getContext("2d");
   if (g) {
+    const [edge, flank, near, face] = paint.shade;
     const body = g.createLinearGradient(0, 0, 256, 0);
     // a cylinder's shade baked in: u 0.5 faces the lens, so its turning edges (u 0.25, 0.75) fall dark
-    body.addColorStop(0, "#3a100c");
-    body.addColorStop(0.24, "#4a160f");
-    body.addColorStop(0.42, "#8e2c1e");
-    body.addColorStop(0.5, "#a3361f");
-    body.addColorStop(0.58, "#8e2c1e");
-    body.addColorStop(0.76, "#4a160f");
-    body.addColorStop(1, "#3a100c");
+    body.addColorStop(0, edge);
+    body.addColorStop(0.24, flank);
+    body.addColorStop(0.42, near);
+    body.addColorStop(0.5, face);
+    body.addColorStop(0.58, near);
+    body.addColorStop(0.76, flank);
+    body.addColorStop(1, edge);
     g.fillStyle = body;
     g.fillRect(0, 0, 256, 128);
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    if (paint.label === "brand") {
+      // a barrel's staves: dark seams down its length, a little grain between
+      g.fillStyle = "rgba(20,10,4,0.55)";
+      for (let x = 4; x < 256; x += 14) g.fillRect(x, 0, 1.5, 128);
+      g.fillStyle = "rgba(255,220,170,0.06)";
+      for (let i = 0; i < 90; i++) g.fillRect(rnd() * 256, rnd() * 128, 1, 6 + rnd() * 20);
+    }
     // the hoops and rims worn to bare steel along their crowns (v 1/3, 2/3, and the ends)
     g.fillStyle = "rgba(170,150,135,0.55)";
     for (const y of [128 / 3, 256 / 3]) for (let x = 0; x < 256; x += 2) if (rnd() > 0.35) g.fillRect(x, y - 1 - rnd() * 1.5, 2, 2 + rnd() * 2);
-    g.fillStyle = "#3a120c";
+    g.fillStyle = paint.rim;
     g.fillRect(0, 0, 256, 4);
     g.fillRect(0, 124, 256, 4);
-    // rust runs down from the top rim and pooled at the foot
-    for (let i = 0; i < 26; i++) {
+    // rust runs down from the top rim and pooled at the foot (a wooden barrel weeps darker, fewer)
+    for (let i = 0; i < (paint.label === "brand" ? 10 : 26); i++) {
       const x = rnd() * 256;
       const len = 10 + rnd() * 50;
       const grd = g.createLinearGradient(0, 4, 0, 4 + len);
-      grd.addColorStop(0, "rgba(120,60,24,0.85)");
+      grd.addColorStop(0, paint.label === "brand" ? "rgba(30,14,6,0.6)" : "rgba(120,60,24,0.85)");
       grd.addColorStop(1, "rgba(120,60,24,0)");
       g.fillStyle = grd;
       g.fillRect(x, 4, 1.5 + rnd() * 3, len);
@@ -1728,23 +1745,60 @@ function drumTexture(): THREE.Texture {
     // chips to the dark primer
     g.fillStyle = "rgba(30,14,10,0.7)";
     for (let i = 0; i < 60; i++) g.fillRect(rnd() * 256, rnd() * 128, 1 + rnd() * 3, 1 + rnd() * 2);
-    // the stencilled label toward the lens: a pale panel, a hazard diamond and stencil bars
-    g.fillStyle = "rgba(226,214,190,0.85)";
-    // (in the top band, between the rim and the first hoop: on a phone the lower drum sits under her line)
-    g.fillRect(110, 10, 36, 28);
-    g.fillStyle = "#e8b020";
-    g.beginPath();
-    g.moveTo(128, 13);
-    g.lineTo(137, 22);
-    g.lineTo(128, 31);
-    g.lineTo(119, 22);
-    g.closePath();
-    g.fill();
-    g.fillStyle = "#1c120c";
-    g.fillRect(125, 19, 6, 6);
-    g.fillRect(113, 34, 30, 2);
-    g.fillStyle = "rgba(226,214,190,0.8)";
-    for (let i = 0; i < 5; i++) g.fillRect(110 + i * 8, 52, 5, 6);
+    // the label toward the lens, in the top band between the rim and the first hoop (on a phone the lower drum sits
+    // under her line)
+    if (paint.label === "hazard") {
+      // a pale panel, a hazard diamond and stencil bars
+      g.fillStyle = "rgba(226,214,190,0.85)";
+      g.fillRect(110, 10, 36, 28);
+      g.fillStyle = "#e8b020";
+      g.beginPath();
+      g.moveTo(128, 13);
+      g.lineTo(137, 22);
+      g.lineTo(128, 31);
+      g.lineTo(119, 22);
+      g.closePath();
+      g.fill();
+      g.fillStyle = "#1c120c";
+      g.fillRect(125, 19, 6, 6);
+      g.fillRect(113, 34, 30, 2);
+      g.fillStyle = "rgba(226,214,190,0.8)";
+      for (let i = 0; i < 5; i++) g.fillRect(110 + i * 8, 52, 5, 6);
+    } else if (paint.label === "stencil") {
+      // a stencilled word across the band: the Ghost's lot number, the Butcher's LARD
+      g.fillStyle = cls === "ghost" ? "rgba(216,207,138,0.85)" : "rgba(168,38,30,0.9)";
+      g.font = "bold 20px sans-serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(cls === "ghost" ? "LOT 44" : "LARD", 128, 24);
+      g.fillRect(104, 52, 48, 3);
+    } else if (paint.label === "brand") {
+      // a burned-in brand: a ring and a star
+      g.strokeStyle = "rgba(14,6,2,0.85)";
+      g.lineWidth = 3;
+      g.beginPath();
+      g.arc(128, 24, 13, 0, Math.PI * 2);
+      g.stroke();
+      g.fillStyle = "rgba(14,6,2,0.85)";
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 ? 3.5 : 8.5;
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        g.lineTo(128 + r * Math.cos(a), 24 + r * Math.sin(a));
+      }
+      g.closePath();
+      g.fill();
+    } else {
+      // a cable drum's warning tape and a lit-looking tag
+      for (let x = 96; x < 160; x += 10) {
+        g.fillStyle = (x / 10) % 2 ? "#e8b020" : "#141414";
+        g.fillRect(x, 12, 10, 8);
+      }
+      g.fillStyle = "rgba(220,236,240,0.85)";
+      g.fillRect(112, 26, 32, 10);
+      g.fillStyle = "#0e1522";
+      g.fillRect(116, 30, 24, 2);
+    }
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;

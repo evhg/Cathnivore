@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { buildTestTarget, CRATE_LOOK, TARGET_CLASSES } from "../games/cathode/src/render/fronttarget";
+import { buildTestTarget, CRATE_LOOK, DRUM_PAINT, TARGET_CLASSES } from "../games/cathode/src/render/fronttarget";
 
 // Plan item 767: the test-fire target is dressed per class (its crate's paint and stencil, its glass piece), so the
 // five rooms don't share one crate and bottle in their best-lit spot. The glass piece stays the one named "bottle".
@@ -32,5 +32,15 @@ describe("class pick test-fire target", () => {
       expect(box.max.x - box.min.x, c).toBeLessThan(0.42);
     }
     expect(new Set(TARGET_CLASSES.map((c) => CRATE_LOOK[c].word)).size).toBe(TARGET_CLASSES.length);
+  });
+});
+
+// Plan item 779: on an upright phone the target stands on a drum, and each class paints its own (the critique saw one red
+// drum in every class): five different facing tones, the Gunslinger's a wooden barrel with a brand.
+describe("class pick target drum", () => {
+  it("gives each class its own paint", () => {
+    expect(new Set(TARGET_CLASSES.map((c) => DRUM_PAINT[c].shade[3])).size).toBe(TARGET_CLASSES.length);
+    expect(DRUM_PAINT.gunslinger.label).toBe("brand");
+    expect(DRUM_PAINT.fixer.label).toBe("hazard");
   });
 });

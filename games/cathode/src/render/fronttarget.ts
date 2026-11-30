@@ -20,6 +20,15 @@ export const CRATE_LOOK: Record<TargetClass, { slats: [string, string]; batten: 
   fixer: { slats: ["#7a5434", "#8a603a"], batten: "#5a3a20", word: "FRAGILE", ink: "#b8322a" },
 };
 
+/** Plan item 779: each class's drum paint: the cylinder's shade (turning edge, flank, near, facing), its rim, and its label. */
+export const DRUM_PAINT: Record<TargetClass, { shade: [string, string, string, string]; rim: string; label: "hazard" | "stencil" | "brand" | "cable" }> = {
+  ghost: { shade: ["#191d0e", "#232914", "#47522a", "#566234"], rim: "#1a1e0e", label: "stencil" },
+  butcher: { shade: ["#2a2c2e", "#3c3f42", "#7c8286", "#8f969a"], rim: "#2a2c2e", label: "stencil" },
+  gunslinger: { shade: ["#241208", "#341a0c", "#6e3e1c", "#7e4822"], rim: "#1a1410", label: "brand" },
+  wirewitch: { shade: ["#0e1522", "#162034", "#2c4664", "#355274"], rim: "#0e1522", label: "cable" },
+  fixer: { shade: ["#3a100c", "#4a160f", "#8e2c1e", "#a3361f"], rim: "#3a120c", label: "hazard" },
+};
+
 const isTargetClass = (c: string | null | undefined): c is TargetClass => !!c && (TARGET_CLASSES as readonly string[]).includes(c);
 
 function crateTexture(look: (typeof CRATE_LOOK)[TargetClass]): THREE.Texture {
