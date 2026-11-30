@@ -2242,3 +2242,37 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
 }
 :root.reduce-motion .campaign-screen .cmp-ticket { animation: cmp-fade 200ms ease both !important; }
 :root.reduce-motion .campaign-screen .cmp-ticket > * { animation: none !important; }
+
+/* Plan item 775: at a desktop the chosen chapter's stop and its card in the rail are joined by a dotted route that
+   crosses Cath's column at her feet (she stands on it, in front of it). */
+@media (min-width: 1100px) and (min-height: 640px) {
+  .campaign.campaign-screen { position: relative; }
+  /* she stands at 328 px or more (the most the gap between the atlas and the rail holds) without widening her column (the atlas keeps its width, so every chapter's ticket
+     still finds its place by its stop): the figure's empty margins overhang the column on both sides */
+  .campaign-screen > .cmp-map > .cmp-map-host .cmp-header-cath {
+    height: max(328px, var(--cmp-host-h));
+    margin-left: calc((var(--cmp-host-h) - max(328px, var(--cmp-host-h))) * 1.24 / 3);
+    margin-right: calc((var(--cmp-host-h) - max(328px, var(--cmp-host-h))) * .76 / 3);
+  }
+  .cmp-route-link {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: var(--z-raised);
+  }
+  .cmp-route-link-path {
+    fill: none;
+    stroke: var(--clay-deep);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 0 10;
+    opacity: .85;
+  }
+  .cmp-route-link-end { fill: var(--seal); stroke: var(--paper-hi); stroke-width: 1.5; }
+}
+@media (max-width: 1099.98px), (max-height: 639.98px) {
+  .cmp-route-link { display: none; }
+}

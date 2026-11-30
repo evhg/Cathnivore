@@ -137,6 +137,67 @@ const CHAPTER_POSE: Record<string, CathPoseId> = {
   kingsmarket: 'flag',
 }
 const VIG_H = 88
+
+/** Plan item 775: at a desktop a dotted route runs from the chosen chapter's stop on the atlas, past Cath's feet in her
+ *  column (she stands on it, behind her crates), to its card in the rail, so the stop and the card read as one place.
+ *  Drawn in the screen's own coordinates from the parts' boxes; redrawn on resize and when the rail scrolls. */
+function RouteLink({ chapter }: { chapter: string }) {
+  const ref = useRef<SVGSVGElement>(null)
+  const [geo, setGeo] = useState<{ d: string; a: [number, number]; b: [number, number] } | null>(null)
+  useLayoutEffect(() => {
+    const draw = () => {
+      const svg = ref.current
+      const main = svg?.parentElement
+      if (!svg || !main) return
+      const m = main.getBoundingClientRect()
+      const stop = main.querySelector(`.cmp-map-svg .cmp-pin[data-chapter="${chapter}"] .cmp-pin-disc`)
+      const card = main.querySelector(`li.cmp-stop[data-chapter="${chapter}"] .cmp-medallion`)
+      const stand = main.querySelector('.cmp-map-host .cmp-host-stand')
+      if (!stop || !card || !stand) return setGeo(null)
+      const s = stop.getBoundingClientRect()
+      const c = card.getBoundingClientRect()
+      const h = stand.getBoundingClientRect()
+      // from the stop it drops to the sea under the island, runs along it to her feet, then up the rail's side to the
+      // chapter's medallion
+      const a: [number, number] = [s.left + s.width / 2 - m.left, s.bottom - m.top]
+      const b: [number, number] = [c.left - m.left, c.top + c.height / 2 - m.top]
+      const f: [number, number] = [h.left + h.width / 2 - m.left, h.bottom - 34 - m.top]
+      const vx = b[0] - 8
+      const r = (n: number) => n.toFixed(1)
+      const drop = `M${r(a[0])} ${r(a[1])} C${r(a[0])} ${r(a[1] + (f[1] - a[1]) * 0.75)} ${r(Math.max(a[0], f[0] - 180))} ${r(f[1])} ${r(f[0])} ${r(f[1])}`
+      const rise =
+        b[1] > f[1] - 40
+          ? ` C${r(f[0] + 60)} ${r(f[1])} ${r(b[0] - 40)} ${r(b[1])} ${r(b[0])} ${r(b[1])}`
+          : ` L${r(vx - 16)} ${r(f[1])} Q${r(vx)} ${r(f[1])} ${r(vx)} ${r(f[1] - 16)} L${r(vx)} ${r(b[1] + 14)} Q${r(vx)} ${r(b[1])} ${r(vx + 8)} ${r(b[1])} L${r(b[0])} ${r(b[1])}`
+      const d = drop + rise
+      setGeo((g) => (g && g.d === d ? g : { d, a, b }))
+    }
+    draw()
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(draw)
+    const main = ref.current?.parentElement
+    if (main && ro) ro.observe(main)
+    window.addEventListener('resize', draw)
+    main?.addEventListener('scroll', draw, true)
+    // the rail's cards and the atlas settle a beat after mount (fonts, the map's fit)
+    const t = window.setTimeout(draw, 400)
+    return () => {
+      ro?.disconnect()
+      window.removeEventListener('resize', draw)
+      main?.removeEventListener('scroll', draw, true)
+      window.clearTimeout(t)
+    }
+  }, [chapter])
+  return (
+    <svg ref={ref} className="cmp-route-link" data-route-link={chapter} aria-hidden="true" focusable="false">
+      {geo && (
+        <>
+          <path className="cmp-route-link-path" d={geo.d} />
+          <circle className="cmp-route-link-end" data-end="card" cx={geo.b[0]} cy={geo.b[1]} r={4} />
+        </>
+      )}
+    </svg>
+  )
+}
 function vignetteRegions(chapter: Chapter): RegionId[] {
   const homes = CHAPTER_HOMES[chapter.id] ?? []
   const out: RegionId[] = [...homes]
@@ -779,6 +840,7 @@ export default function CampaignScreen({
           </div>
         )}
       </header>
+      {wide && !departing && <RouteLink chapter={ticketId} />}
       <CampaignMap
         chapters={chapters}
         completed={completed}
