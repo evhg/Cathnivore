@@ -3211,6 +3211,7 @@ float reliefShade( vec2 uv ) {
     chest.rotation.x = 0;
     chest.rotation.y = 0;
     umb.rotation.y = 0;
+    furled.rotation.y = 0;
     pelvis.rotation.y = 0;
     // C14 (S9.5): the class idle on top, a posed 1.2 s clip: in over the first quarter, held, out over the last
     // fifth, so it starts and ends on the breathing idle (and a held screenshot at 0.5 shows the pose itself).
@@ -3370,6 +3371,8 @@ float reliefShade( vec2 uv ) {
           case "wirewitch": {
             const sp = cu * cu * (3 - 2 * cu);
             umb.rotation.y += Math.PI * 2 * sp;
+            // Plan item 781: furled indoors, the twirl spins the furled umbrella on its crook, like a cane.
+            furled.rotation.y = Math.PI * 2 * sp;
             headPivot.rotation.z += 0.18 * e;
             headPivot.rotation.y += 0.28 * e;
             // Plan item 235: her free hand raised high into the rig's light, palm up, the halo's glow on it.

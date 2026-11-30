@@ -124,6 +124,8 @@ export interface FrontScene {
   figureMask(cell?: number): { w: number; h: number; cell: number; bits: string };
   /** Plan item 498: each prop of the current class's set, its projected box in CSS px (empty off the pick). */
   setPropBoxes(): Array<{ name: string; left: number; top: number; right: number; bottom: number }>;
+  /** Plan item 781: the open umbrella's projected box (canopy, shaft and all), in CSS px; null while it is furled. */
+  canopyBox(): { left: number; top: number; right: number; bottom: number } | null;
   /** Plan item 258: the neon sign's projected box (its tubes), in CSS px. */
   neonBox(): { left: number; top: number; right: number; bottom: number };
   /** Plan item 117: her face's projected box (chin to crown, ear to ear), in CSS px. */
@@ -1163,6 +1165,29 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
       }
       return { left, top, right, bottom };
     },
+    canopyBox() {
+      const umb = cath.umbrellaTop.parent;
+      if (!umb) return null;
+      for (let q: THREE.Object3D | null = umb; q; q = q.parent) if (!q.visible) return null;
+      const r = world.renderer.domElement.getBoundingClientRect();
+      let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+      cath.group.updateMatrixWorld(true);
+      umb.traverseVisible((o) => {
+        const m = o as THREE.Mesh;
+        const pos = m.isMesh ? (m.geometry.attributes.position as THREE.BufferAttribute | undefined) : undefined;
+        if (!pos) return;
+        for (let i = 0; i < pos.count; i += 3) {
+          corner.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).project(cam);
+          const x = r.left + ((corner.x + 1) / 2) * r.width;
+          const y = r.top + ((1 - corner.y) / 2) * r.height;
+          left = Math.min(left, x);
+          right = Math.max(right, x);
+          top = Math.min(top, y);
+          bottom = Math.max(bottom, y);
+        }
+      });
+      return left < right ? { left, top, right, bottom } : null;
+    },
     figureBox(body = false) {
       // Every vertex of her (and her umbrella), projected: a box hugging what is drawn, not her 3D bounds.
       const r = world.renderer.domElement.getBoundingClientRect();
@@ -1441,6 +1466,9 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
       // Plan item 180: and she keeps the class's pose once its audition is done (a cut under reduced motion).
       cath.stance(cls, instant || reduce || o.still);
       cath.kit(cls);
+      // Plan item 781: the class pick is indoors (the armoury room): the umbrella is furled in her fist in every class,
+      // so the canopy no longer cuts LUNA's neon or crowds her head; the title's street gets it back.
+      cath.indoors(cls != null);
       // Plan item 140: her face for the class (the title's smirk with none), on the canvas for the front's checks.
       const expr = cls ? CLASS_EXPRESSION[cls] ?? "smirk" : "smirk";
       cath.expression(expr);

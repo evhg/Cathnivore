@@ -91,3 +91,30 @@ test('under reduced motion the swap is a cross-fade: no transform animates', asy
   expect(moving).toEqual([])
   await expect(page.locator('.cp[data-swap-phase=settled]')).toHaveCount(1, { timeout: 1500 })
 })
+
+// Plan item 781: the pick is indoors, so in every class her umbrella is furled (no canopy to cut LUNA's neon or
+// crowd her head); back on the title's street it opens again.
+test('indoors on the pick the umbrella is furled in every class; the street opens it again', async ({ page, hasTouch }) => {
+  test.setTimeout(300_000)
+  await open(page, hasTouch)
+  type B = { left: number; top: number; right: number; bottom: number }
+  type S = { cathodeFront: { scene: () => { wardrobe(c: string | null, i: boolean): void; canopyBox(): B | null; faceBox(): B; neonBox(): B } } }
+  const meets = (a: B, b: B) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+  for (const cls of ['ghost', 'butcher', 'gunslinger', 'wirewitch', 'fixer']) {
+    const m = await page.evaluate((c) => {
+      const sc = (window as unknown as S).cathodeFront.scene()
+      sc.wardrobe(c, true)
+      return { canopy: sc.canopyBox(), face: sc.faceBox(), neon: sc.neonBox() }
+    }, cls)
+    const s = `${cls} ${JSON.stringify(m)}`
+    // furled: no open canopy anywhere, so none over LUNA or her head
+    expect(m.canopy, s).toBeNull()
+    if (m.canopy) for (const o of [m.face, m.neon]) expect(meets(m.canopy, o), s).toBe(false)
+  }
+  const street = await page.evaluate(() => {
+    const sc = (window as unknown as S).cathodeFront.scene()
+    sc.wardrobe(null, true)
+    return sc.canopyBox()
+  })
+  expect(street).not.toBeNull()
+})
