@@ -53,6 +53,15 @@ test('Cath presents the print you point at', async ({ page }) => {
     expect(m.inside, `${game} ${JSON.stringify(m)}`).toBe(true)
     if (near) expect(m.gap, game).toBeLessThanOrEqual(40)
     expect(m.tall).toBeGreaterThanOrEqual(420)
+    // Plan item 785: presenting a far print, the near print in its row stands over her (her pointer runs under its
+    // frame, not across its picture); presenting a near one, it doesn't (the tip lies on it)
+    const across = await page.evaluate((g) => {
+      const row = { cathnivore: '.show-b', nightshift: '.show-d', runnel: '.show-b', hedgerow: '.show-d' }[g]!
+      const z = (s: string) => Number(getComputedStyle(document.querySelector(s)!).zIndex) || 0
+      return z(row) - z('#hero-cath')
+    }, game)
+    if (near) expect(across, game).toBeLessThanOrEqual(0)
+    else expect(across, game).toBeGreaterThan(0)
   }
   await page.mouse.move(5, 880)
   await expect(page.locator('#hero-cath')).not.toHaveAttribute('data-facing')

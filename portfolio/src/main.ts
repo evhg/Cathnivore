@@ -90,6 +90,7 @@ function presentWork(cath: HTMLElement, cards: HTMLElement[], endTour: () => voi
       cath.innerHTML = resting
       delete cath.dataset.facing
       delete cath.dataset.cathPoints
+      cath.closest('.hero-show')?.removeAttribute('data-far')
       if (say) say.textContent = rest
       document.querySelector('#show-say')?.removeAttribute('data-game')
       return
@@ -97,6 +98,10 @@ function presentWork(cath: HTMLElement, cards: HTMLElement[], endTour: () => voi
     // She stands right of the wall, so she turns to face left (mirrored) and aims at the print from her shoulder
     // (about a fifth of the way down her figure); the angle is in her mirrored SVG space.
     const game = card.dataset.game ?? ''
+    // Plan item 785: presenting a print in the far column, her pointer passes under the near column's frames (they
+    // stand over her for it) rather than lying across the near print on its way.
+    const show = cath.closest<HTMLElement>('.hero-show')
+    if (show) show.toggleAttribute('data-far', card.matches('.show-a, .show-c'))
     cath.dataset.facing = game
     aimAt(cath, card, PRESENT_FACE[game] ?? 'delighted')
     cath.dataset.cathPoints = game

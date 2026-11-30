@@ -1912,6 +1912,8 @@ h1 {
   /* the lede ends clear of the wall at any width (it measured against the window, and ran under NIGHT SHIFT at 1920) */
   .hero .lede { max-width: min(600px, calc(100% - min(48.8vw, 702px) - 40px)); }
   .show-cath[data-facing] svg { transform: scaleX(-1); animation: cath-turn 260ms var(--ease-out) both; }
+  /* plan item 785: presenting a far print, the near column stands over her, so her pointer runs under its frames */
+  .hero-show[data-far] :is(.show-b, .show-d) { z-index: var(--z-2); }
   /* plan item 778: her trial drawings are measured where the turn ends */
   .show-cath[data-facing] svg.is-measured { animation: none; }
   .show-say {
