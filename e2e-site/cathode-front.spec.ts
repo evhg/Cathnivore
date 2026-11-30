@@ -987,7 +987,9 @@ test('upright, the open case is a pinned card and the List names each print', as
       return {
         card: { top: card.top, bottom: card.bottom, left: card.left, right: card.right },
         menuBottom: Math.max(...menu.map((b) => b.bottom)),
-        listTop: r('.the-list').top,
+        // Item 776: on a tall upright phone the open paper takes the polaroid List's band and the List steps aside
+        // (`.is-reading`, hidden after its fade) while it is read, so the paper's floor is the List's foot there, else its top.
+        listTop: document.querySelector('.front.is-reading') ? Math.min(innerHeight, r('.the-list').bottom) : r('.the-list').top,
         photo: r('.dossier-photo').height,
         text: [...document.querySelectorAll('#dossier .dossier-kicker, #dossier .dossier-target, #dossier .dossier-place, #dossier .dossier-tag')].map((e) => parseFloat(getComputedStyle(e).fontSize)),
         // Plan item 765: a sealed print carries Cath's teaser line in its name's place ('Withheld' four times told
