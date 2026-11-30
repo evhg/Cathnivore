@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-11-30 14:21 UTC
+Planning: lane A, 2026-11-30 14:21 UTC (done 14:38: items 780-785)
 
 
 
@@ -7266,4 +7266,92 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - portfolio-P 16-372 x 552-844: NIGHT SHIFT's print reads near black beside the three bright prints.
 - NIGHT SHIFT class pick (767 leftovers, scratchpad s11): P Gunslinger's top-left band x 0-110 y 60-195 near-black; P Butcher 5 props and a near-black lower-left x 0-110 y 330-480; the D hero crate in the same spot (830-970 x 590-790) for every class and the phone's red cabinet (280-390 x 330-480) in every class.
 - **Accept:** each closed by a fix with a spec or measurement assertion, or by a logged decision. Shots P and D.
+- **Size:** 2
+
+## 780. [ ] Cathnivore D: Hollowell's boardroom desk, one corporate presence at the table
+- **Today** (plan1130b cath-game-D): Hollowell is split in two. His medallion (510-635 x 15-145) is wedged between the round ledger and Highmoor's label. His Quarterly Plan is a separate dark widget (1135-1340 x 15-255) boxed in by the Market/Plan/Log tabs, and Tomas's bubble is squeezed to a 135 px column (5 lines for 9 words).
+- **Spec:**
+  - `[data-hollowell-stage="desk"]` at D >= 1280 wide: one glossy, over-lit plastic desk at top right.
+  - His portrait (>= 150 px, head and shoulders, rim light) sits behind a glass top, and the plan's three rows lie on it as laminated memos with a specular band.
+  - The tabs move into a strip on the desk's outer edge.
+  - He has three expressions (smug, annoyed at a liberation, delighted at a Squeeze), cross-faded over 200 ms (none under reduced motion).
+  - A changed plan slides its memo in (250 ms ease-out).
+  - The producers' bubble is at least 200 px wide.
+- **Accept:**
+  - The stage is present at 1440x900, 1280x800 and 1920x1080.
+  - The portrait is inside the desk, and the desk is clear of region labels, the ledger and the hand.
+  - The producer bubble is >= 200 px wide and <= 4 lines.
+  - The expression attribute changes after a scripted liberation.
+  - Shots P (unchanged) and D, light and dark.
+- **Size:** 3
+
+## 781. [ ] NIGHT SHIFT class pick: switching class is a staged costume change
+- **Today** (scratchpad cp before-D-*, after-P-*): a class swaps instantly. In every class she holds the street umbrella in the indoor room: D butcher's canopy cuts the LUNA neon (845-935 x 105-145), D wirewitch's tangles with the holo ring, and on P it crowds her head.
+- **Spec:**
+  - A `pickSwap()` phase machine (`[data-swap-phase]`: out, dark, in, settled, 600-1000 ms). The key light dips and returns in the class colour, the dossier re-stamps (120 ms), the dials tween from the old to the new values over 400 ms, and the gun photo develops from 0.2 to 1 brightness.
+  - Indoors her umbrella is furled (on her forearm or the door's hook).
+  - Reduced motion: a cross-fade only. P and D share it.
+  - Stay out of items 319 and 543 (her sculpt, hair and cloth).
+- **Accept:**
+  - Mid-swap (~200 ms) a dial reads strictly between the old and new values.
+  - The phase is settled within 1100 ms.
+  - The canopy's projected box misses LUNA's box and her head box in every class.
+  - Nothing animates a transform under reduced motion.
+  - cathode-perf phone is within budget (run alone).
+  - Shots P and D x5.
+- **Size:** 3
+
+## 782. [ ] Hedgerow: "Coming up" as an illustrated convoy forecast
+- **Today** (plan1130b hedge-l27-*-D 1065-1410 x 540-700, hedge-l34-2d-D): the next three rounds are 20 px glyph stacks with bare HP numbers and an unexplained ⓣ. "Every trait covered" is 7 unlabelled 18 px dots. On P it is only a "NEXT: ROUND n ▲" tab.
+- **Spec:**
+  - A `ForecastStrip`: three short stretches of road, each with its convoy drawn from item 707's sprites (about 32 px a vehicle, up to 4 kinds, ×N chips).
+  - Trait chips carry an icon and a name, one per trait; the dot row goes.
+  - A threat bar (the round's HP against the field's measured DPS × lane time) carries `data-threat` ok/tight/over.
+  - Cath gives one line on what to build.
+  - On P the tab opens a bottom sheet with the three rounds stacked. Data comes from `rounds.ts`.
+- **Accept:**
+  - Each round shows a sprite >= 28 px wide at D and >= 24 px at P.
+  - Every trait chip has visible text.
+  - `data-threat` matches a unit-computed value for l27 round 16.
+  - The P sheet is wholly on screen.
+  - Shots P and D, l27 and l34, 2D and 3D.
+- **Size:** 3
+
+## 783. [ ] Runnel D: dry ditches in pale cracked clay, the contrast carried by ink
+- **Today** (plan1130b runnel-D 480-1310 x 45-815): the dry channels are near-black brown bars (600-730 x 70-200, 1180-1305 x 400-470) that outweigh the water and read as logs, not ditches.
+- **Spec:**
+  - The dry floor is a warm clay at OKLab L 0.62-0.70 with a seeded crackle; the walls are 2-3 px `--ink` lines, the lit wall a lighter clay.
+  - A watered channel darkens to wet clay under unchanged water colours.
+  - Item 723's 3:1 is measured from the ink edge against the tile face (log it in DECISIONS).
+  - P only if its shots show the same fault.
+- **Accept:**
+  - The dry floor's mean L is >= 0.58 at 1440x900.
+  - The edge contrast is >= 3:1 (runnel-route).
+  - The L* < 30 share of the board is <= 4%.
+  - The water share is unchanged after a solve.
+  - runnel-tiles and runnel-route pass; key art re-shot.
+  - Shots P and D, light and dark, unsolved and solved.
+- **Size:** 2
+
+## 784. [ ] Cathnivore Quick Game D: the producers you pick come out to the stall
+- **Today** (plan1130b cath-setup-D): the producers are 170x105 thumbnails with 10 px power tags. The left column ends at y 710 over bare gingham (90-385 x 715-880), and the chosen pair is never met as characters.
+- **Spec:**
+  - `[data-pair-cards]` under Cath's pins: the chosen pair's two power cards (>= 270x75 px each, an icon, the name and a one-line example, >= 14 px).
+  - On a pick, that producer's figure slides into the stall (300 ms, slight overshoot) and greets in the stall bubble; an unpicked figure fades out.
+  - The thumbnails stay as the picker.
+- **Accept:**
+  - The left column's content reaches >= 850 px at 1440x900 (no bare run over 60 px).
+  - The power text is >= 14 px.
+  - After clicking Ines, her figure is in the stall within 500 ms and the bubble's text changes.
+  - setup-* pass.
+  - Shots P (unchanged) and D, light and dark.
+- **Size:** 2
+
+## 785. [ ] Critique bug batch (plan1130b)
+- hedge-l27-2d-P (CSS 103-133 x 72-95): a coin "+1" pop draws over Cath's bubble text; pops belong under the bubble's layer.
+- hedge-l27/l34-P (CSS 288-340 x 710-775): the 4th seed card (Radio Mast) is cut under the "›" arrow, only its icon showing.
+- cath-game-D (510-635 x 15-145): Hollowell's medallion has no gutter to the round ledger (fold into 780 if 780 lands first).
+- ns class pick D wirewitch: the CTA wraps to two lines ("WALK IN AS / THE WIREWITCH", 1000-1160 x 770-825) and the "GHOST IN THE WIRE" tag wraps (998-1125 x 577-620); every other class fits one line.
+- portfolio-D (925-1215 x 265-312): Cath's gallery pointer lies as a dark stick across the Runnel print's top on its way to Cathnivore's; aim at the nearest print or route it under the frames.
+- **Accept:** each is closed by a fix with a spec or measurement assertion, or by a logged decision. Shots P and D.
 - **Size:** 2
