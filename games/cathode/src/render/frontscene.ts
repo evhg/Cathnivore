@@ -35,6 +35,12 @@ import { buildFrontStreet } from "./frontstreet";
  * 1440x900 the Ghost's lit skyline read her face 1.00x, the Butcher's locker 0.93x, the Fixer's bench 1.12x. */
 const FACE_GAIN: Partial<Record<string, number>> = { ghost: 4.6, butcher: 3.3, fixer: 2.6 };
 
+/** Plan items 526 and 776: the upright title fits what lies above this fraction of her head's height (0.58 her waist; 776
+ *  her chest, so her face is 120 px+ wide at 390 px: at the waist it was 95). */
+const UPRIGHT_CUT = 0.72;
+/** Plan item 776: how much of the upright stage's width her chest-up box may take (606 held her to the right 58%,
+ *  clear of the menu's column; now only her head keeps clear of it and her shoulder may pass behind the menu card). */
+const UPRIGHT_SPAN = 0.76;
 /** Plan item 570: how much the upright title's brick glows in its own texture (0 is unlit). */
 const UPRIGHT_BRICK_GLOW = 0.25;
 
@@ -655,14 +661,15 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
     // her face then sits level with the other four's.
     // Plan item 422: an upright phone keeps 20 cm (8 over the hair): its stage is short, and the 40 held her to about
     // 35% of the screen's height; the faces still sit level, a little higher.
-    // (plan item 606: the upright title keeps 45 cm, so her face sits in the stage's middle third, under the wordmark's
+    // (plan item 606: the upright title keeps 45 cm, 36 since item 776 framed her chest up, so the Ledger's open paper
+    // clears her chin; her face sits in the stage's middle third, under the wordmark's
     // subtitle, not against it)
-    if (cloudBody || cam.aspect < 1) cloud.push(new THREE.Vector3(0, cam.aspect < 1 ? (cloudBody ? 0.2 : 0.45) : 0.4, 0).applyMatrix4(cath.head.matrixWorld).applyMatrix4(inv));
+    if (cloudBody || cam.aspect < 1) cloud.push(new THREE.Vector3(0, cam.aspect < 1 ? (cloudBody ? 0.2 : 0.36) : 0.4, 0).applyMatrix4(cath.head.matrixWorld).applyMatrix4(inv));
     // Plan item 526: the upright title frames her waist up, a portrait beside the menu rather than a small whole
     // figure: the fit measures only what lies above her waist (58% of her head's height), and the rest runs off the
     // stage's foot behind The List.
     if (!cloudBody && cam.aspect < 1) {
-      const waist = new THREE.Vector3().applyMatrix4(cath.head.matrixWorld).applyMatrix4(inv).y * 0.58;
+      const waist = new THREE.Vector3().applyMatrix4(cath.head.matrixWorld).applyMatrix4(inv).y * UPRIGHT_CUT;
       const upper = cloud.filter((v) => v.y >= waist);
       if (upper.length > 8) cloud.splice(0, cloud.length, ...upper);
     }
@@ -722,7 +729,7 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
       if (pass === 3) break;
       // Plan item 606: an upright title fits her width too, into the stage's right 58% (the menu's column holds
       // its left third), so the closer framing never runs her under the menu
-      d *= centred ? Math.max((bx.t - bx.b) / (nt - nb), (bx.r - bx.l) / (nr - nl)) : cam.aspect < 1 ? Math.max((bx.t - bx.b) / (nt - nb), (bx.r - bx.l) / ((nr - nl) * 0.58)) : (bx.t - bx.b) / (nt - nb);
+      d *= centred ? Math.max((bx.t - bx.b) / (nt - nb), (bx.r - bx.l) / (nr - nl)) : cam.aspect < 1 ? Math.max((bx.t - bx.b) / (nt - nb), (bx.r - bx.l) / ((nr - nl) * UPRIGHT_SPAN)) : (bx.t - bx.b) / (nt - nb);
       // Turn and tilt so the box's middle lands on the stage's (its right edge on the stage's right).
       const half = (bx.r - bx.l) / 2;
       const tx = centred ? (nl + nr) / 2 : Math.max(nl + half, nr - half);

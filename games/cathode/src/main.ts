@@ -554,6 +554,7 @@ function fillTitle(): void {
     if (i === open) li.dataset.open = "";
   });
   stringWall(wall, open);
+  listDots(wall);
   // Plan item 536 (reverses item 159's reserved row): Continue shows only with a case open, as a tag naming the
   // open lead; with no save it is absent, so the menu has no dead row.
   const cont = $<HTMLButtonElement>("btn-continue");
@@ -616,6 +617,26 @@ function stringWall(wall: HTMLElement, open: number): void {
   wallObserver.observe(wall);
 }
 let wallObserver: ResizeObserver | null = null;
+
+/**
+ * Plan item 776: under the phone's strip of prints, a dot per print, the one in view lit, so the strip reads as
+ * something to swipe (CSS shows it only on an upright phone). The prints' photos crop to the polaroid's frame.
+ */
+function listDots(wall: HTMLElement): void {
+  const mugs = [...wall.querySelectorAll<HTMLElement>(".mug")];
+  for (const svg of wall.querySelectorAll(".mug-photo svg")) svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  const host = wall.parentElement!;
+  const dots = host.querySelector<HTMLElement>(".list-dots") ?? el("div", "list-dots", host);
+  dots.setAttribute("aria-hidden", "true");
+  dots.replaceChildren(...mugs.map(() => document.createElement("i")));
+  const mark = () => {
+    const step = mugs.length > 1 ? mugs[1]!.offsetLeft - mugs[0]!.offsetLeft : 1;
+    const at = Math.min(mugs.length - 1, Math.max(0, Math.round(wall.scrollLeft / Math.max(1, step))));
+    dots.querySelectorAll("i").forEach((d, i) => d.classList.toggle("is-on", i === at));
+  };
+  mark();
+  wall.onscroll = mark;
+}
 
 /**
  * Plan item 148: on an upright phone the title gives her the screen above The List's photo strip, edge to edge, and

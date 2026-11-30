@@ -1287,6 +1287,38 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
   }
 }
 
+/* Plan item 776: on a tall upright phone the prints are pinned polaroids (the photo across the top, the name and her
+   line under it) that fill the band between the Ledger and the foot, snap one by one, show a 50 px peek of the next
+   and a row of dots. Shorter phones (375x667) keep item 765's strip: the polaroids ran into the menu's case line. */
+.list-dots { display: none; }
+@media (max-width: 600px) and (orientation: portrait) and (min-height: 760px) {
+  .the-list-wall {
+    gap: 12px; /* px-ok */
+    padding: 10px 2px 6px; /* px-ok: room for the pins and the tilt */
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px; /* px-ok */
+  }
+  .mug {
+    grid-template: "photo" auto "name" auto "line" auto / minmax(0, 1fr);
+    column-gap: 0;
+    row-gap: 3px; /* px-ok */
+    width: 150px; /* px-ok: two prints whole and a 50 px peek of the third at 390 */
+    padding: 6px 6px 8px; /* px-ok */
+  }
+  .mug-photo { aspect-ratio: 5 / 4; align-self: stretch; }
+  .mug-name { min-height: 0; -webkit-line-clamp: 1; }
+  .the-list-wall .rumour { -webkit-line-clamp: 3; min-height: 3.36em; }
+  .list-dots { display: flex; justify-content: center; gap: 8px; margin: 2px 0 0; } /* px-ok */
+  .list-dots i {
+    width: 6px; /* px-ok */
+    height: 6px; /* px-ok */
+    border-radius: 50%;
+    background: rgb(var(--white-rgb) / .32);
+    transition: background-color 200ms ease, scale 200ms ease;
+  }
+  .list-dots i.is-on { background: var(--blood-hot); scale: 1.35; }
+}
+
 /* Plan item 89: the case dossier beside the menu at D, slid in while New Case or Continue has the focus: a pinned
    polaroid of who the case is after, where it lands and its tag. Phones keep the one-line hint. */
 .dossier { display: none; }

@@ -45,6 +45,30 @@ test('at 390x844 the title frames her face in the upper middle, clear of the men
   for (const b of [folded.list!, folded.card!]) expect(b.top >= 0 && b.bottom <= 844 && b.left >= 0 && b.right <= 390, msg).toBe(true)
   expect(folded.scroll, msg).toBeLessThanOrEqual(0)
   expect(meets(folded.tab, folded.face), msg).toBe(false)
+  // Plan item 776: one composed poster: she is framed chest up (her face 120 px+ wide); the List's polaroids fill the
+  // band under the Ledger (no gap over 48 px), snap one by one with a 24 px+ peek of the next, and carry a dot each.
+  expect(folded.face.right - folded.face.left, msg).toBeGreaterThanOrEqual(120)
+  const strip = await page.evaluate(() => {
+    const wall = document.querySelector<HTMLElement>('#the-list-wall')!
+    const list = document.querySelector('.the-list')!.getBoundingClientRect()
+    const mugs = [...wall.querySelectorAll('.mug')].map((m) => m.getBoundingClientRect())
+    const firstCut = mugs.find((r) => r.right > list.right)
+    return {
+      snap: getComputedStyle(wall).scrollSnapType,
+      peek: firstCut ? list.right - firstCut.left : 0,
+      dots: document.querySelectorAll('.list-dots i').length,
+      on: document.querySelectorAll('.list-dots i.is-on').length,
+      mugs: mugs.length,
+      tabBottom: document.querySelector('#ledger-tab')!.getBoundingClientRect().bottom,
+      listTop: list.top,
+    }
+  })
+  const sm = JSON.stringify(strip)
+  expect(strip.snap, sm).toContain('x')
+  expect(strip.peek, sm).toBeGreaterThanOrEqual(24)
+  expect(strip.dots, sm).toBe(strip.mugs)
+  expect(strip.on, sm).toBe(1)
+  expect(strip.listTop - strip.tabBottom, sm).toBeLessThanOrEqual(48)
   expect(folded.tab.bottom - folded.tab.top, msg).toBeGreaterThanOrEqual(44)
   await expect(page.locator('#ledger-tab')).toHaveAttribute('aria-expanded', 'false')
 

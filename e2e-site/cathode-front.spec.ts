@@ -210,7 +210,7 @@ test('the front door has no letterbox bars at P and D', async ({ page }) => {
 // umbrella to shoes; plan item 526 frames her waist up instead, one composed portrait right of the menu plate: her
 // head and face on screen, the face clear of every menu entry and above The List's photo strip, her body off the
 // plate, the scene's key light named on the canvas, and the neon blade with its backlit rain.
-test('upright, she stands waist up beside the menu, her face clear of it and of The List', async ({ page, hasTouch }) => {
+test('upright, she stands chest up beside the menu, her face clear of it and of The List', async ({ page, hasTouch }) => {
   test.skip(!hasTouch, 'the upright phone framing')
   test.setTimeout(200_000)
   await page.setViewportSize({ width: 390, height: 844 })
@@ -243,8 +243,9 @@ test('upright, she stands waist up beside the menu, her face clear of it and of 
   expect(m.mugs.length).toBeGreaterThan(0)
   // Plan item 606: the upright title frames her, not her umbrella: the canopy may crop at the top; her body stays whole
   expect(m.body.top, JSON.stringify(m.body)).toBeGreaterThanOrEqual(0)
-  // her body keeps off the menu plate (item 526: the plate keeps to a narrower column)
-  expect(hits(m.body, m.plate), JSON.stringify({ body: m.body, plate: m.plate })).toBe(false)
+  // her head keeps off the menu plate (item 526: the plate keeps to a narrower column; item 776 framed her chest up,
+  // so her shoulder may pass behind the plate, her face never)
+  expect(hits(m.face, m.plate), JSON.stringify({ face: m.face, plate: m.plate })).toBe(false)
   // her face whole on screen, clear of every menu entry and mugshot, above the photo strip
   expect(m.face.left).toBeGreaterThanOrEqual(0)
   expect(m.face.right).toBeLessThanOrEqual(390)
@@ -259,7 +260,8 @@ test('upright, she stands waist up beside the menu, her face clear of it and of 
   expect(over(m.neon, m.fig) / area(m.fig), JSON.stringify({ neon: m.neon, fig: m.fig })).toBeLessThan(0.05)
   for (const r of [...m.rows, ...m.mugs]) expect(hits(m.neon, r), JSON.stringify({ neon: m.neon, r })).toBe(false)
   expect(m.neon.left).toBeGreaterThanOrEqual(0)
-  expect(m.neon.right - m.neon.left).toBeGreaterThan(100)
+  // (plan item 776: 72, was 100: chest up her coat takes more of the band, which item 652's Ledger tab covers anyway)
+  expect(m.neon.right - m.neon.left).toBeGreaterThan(72)
   expect(m.drops).toBeGreaterThan(100)
 })
 
@@ -339,10 +341,11 @@ test('the front menu: lit by the keys, no dead Continue, paper at D, clear of he
     type B = { left: number; top: number; right: number; bottom: number }
     const m = await page.evaluate(() => {
       const r = document.getElementById('menu')!.getBoundingClientRect()
-      const scene = (window as unknown as { cathodeFront: { scene(): { figureBox(body?: boolean): B } | null } }).cathodeFront.scene()
-      return { menu: { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, body: scene!.figureBox(true) }
+      const scene = (window as unknown as { cathodeFront: { scene(): { faceBox(): B } | null } }).cathodeFront.scene()
+      return { menu: { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, face: scene!.faceBox() }
     })
-    const hits = m.menu.left < m.body.right && m.menu.right > m.body.left && m.menu.top < m.body.bottom && m.menu.bottom > m.body.top
+    // Plan item 776: chest up, her shoulder may pass behind the menu; her face keeps clear of it
+    const hits = m.menu.left < m.face.right && m.menu.right > m.face.left && m.menu.top < m.face.bottom && m.menu.bottom > m.face.top
     expect(hits, JSON.stringify(m)).toBe(false)
     expect(m.menu.left).toBeGreaterThanOrEqual(0)
     // Plan item 177: the plate hangs in from the screen's edge, and the lit row's neon mark sits on the plate.
