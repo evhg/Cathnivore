@@ -362,6 +362,12 @@ export function marginKeeps(rnd: Rnd, slope: (row: number, x: number) => number,
       out.push(worker(x + 42, y + 12, 'veil'))
     }
   })
+  // A hedge copse in the field strip between the lower right keep and Bea's garden: on about one day in five the
+  // keep's seeded spread left that corner (D, right of the board's foot) a bare field band.
+  for (let k = 0; k < 3; k++) {
+    const tx = 790 + k * 38 + (rnd(2800 + k) - 0.5) * 8, ty = 724 + (k % 2) * 8 + (rnd(2810 + k) - 0.5) * 6, r = 10 + rnd(2820 + k) * 5
+    out.push(`<g class="vl-tree"><ellipse class="vl-tree-shade" cx="${f0(tx + 6)}" cy="${f0(ty + 8)}" rx="${f0(r)}" ry="${f0(r * 0.4)}"/><circle class="vl-crown vl-crown-${k % 2 ? 'b' : 'c'}" cx="${f0(tx)}" cy="${f0(ty)}" r="${f0(r)}"/><circle class="vl-tree-lit" cx="${f0(tx - r * 0.3)}" cy="${f0(ty - r * 0.3)}" r="${f0(r * 0.42)}"/></g>`)
+  }
   // Alders and reeds along the stream's banks down the left margin (its run there is the same at every size), so the
   // narrow strip between the frame and the board's middle rows is a riverbank, not a stripe of field.
   const bank: Array<[number, number]> = [[47, 340], [52, 450], [58, 560], [48, 640], [40, 690], [46, 760], [55, 850]]
