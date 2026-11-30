@@ -77,12 +77,19 @@ test('the title case file is the morning paper, and it reports the last case', a
   await expect(paper).toHaveAttribute('data-case', 'crispBoss')
   await expect(paper).not.toHaveClass(/is-fresh/)
 
-  // Clear of the menu's words, The List and the frame.
+  // Clear of the menu's words, The List and the frame, as the player reads it (on a phone, unfolded from its tab;
+  // item 776's polaroid List steps aside while the paper is open on a tall phone, so a hidden List doesn't count).
+  if (hasTouch) {
+    await page.locator('#ledger-tab').click()
+    await expect(paper).toHaveClass(/is-unfolded/)
+    await page.waitForTimeout(400)
+  }
   const m = await page.evaluate(() => {
     const r = (e: Element) => e.getBoundingClientRect()
     const card = r(document.querySelector('#dossier')!)
     const menu = [...document.querySelectorAll('#menu .menu-label')].map(r)
-    const wall = r(document.querySelector(innerWidth > 700 ? '#the-list-wall' : '.the-list')!)
+    const list = document.querySelector(innerWidth > 700 ? '#the-list-wall' : '.the-list')!
+    const wall = getComputedStyle(list).visibility === 'hidden' ? new DOMRect(-9e3, -9e3, 0, 0) : r(list)
     const meets = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
     return { menu: menu.some((b) => meets(card, b)), wall: meets(card, wall), left: card.left, right: card.right }
   })

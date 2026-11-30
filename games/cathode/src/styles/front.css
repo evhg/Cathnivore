@@ -1317,6 +1317,9 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
     transition: background-color 200ms ease, scale 200ms ease;
   }
   .list-dots i.is-on { background: var(--blood-hot); scale: 1.35; }
+  /* the open Ledger takes the List's band (the polaroids left it no room under the tab); folding brings it back */
+  .the-list { transition: opacity 220ms ease, visibility 0s; }
+  .front.is-reading .the-list { opacity: 0; visibility: hidden; transition: opacity 220ms ease, visibility 0s 220ms; }
 }
 
 /* Plan item 89: the case dossier beside the menu at D, slid in while New Case or Continue has the focus: a pinned

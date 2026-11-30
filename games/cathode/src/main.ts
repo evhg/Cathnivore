@@ -427,6 +427,7 @@ function ledgerTab(box: HTMLElement, on: boolean): HTMLButtonElement | null {
       box.setAttribute("aria-hidden", String(!open));
       tab!.setAttribute("aria-expanded", String(open));
       tab!.querySelector(".lt-act")!.textContent = open ? "Fold" : "Read";
+      reading(open);
       liftLedger(box, tab!);
     });
     // On a short phone the open paper may stand over the tab: a tap on the paper folds it too.
@@ -436,7 +437,15 @@ function ledgerTab(box: HTMLElement, on: boolean): HTMLButtonElement | null {
   }
   if (tab) tab.hidden = !on;
   if (on && box.classList.contains("is-unfolded")) box.setAttribute("aria-hidden", "false");
+  reading(on && box.classList.contains("is-unfolded"));
   return on ? tab : null;
+}
+
+/** Item 776's polaroid List (an upright phone 760 px+ tall) fills the band under the tab, so there the open paper
+ *  takes the List's band and the List steps aside while it is read (CSS `.is-reading`); folding brings it back. */
+const POLAROID_LIST = "(max-width: 600px) and (orientation: portrait) and (min-height: 760px)";
+function reading(on: boolean): void {
+  document.getElementById("screen-title")?.classList.toggle("is-reading", on);
 }
 
 /** Plan item 652: the open paper stands under its tab, lifted (over the tab) where its foot would meet The List on a
@@ -447,7 +456,8 @@ function liftLedger(box: HTMLElement, tab: HTMLElement): void {
   if (!parent || !list || tab.hidden) return;
   const p = parent.getBoundingClientRect().top;
   const want = tab.getBoundingClientRect().bottom + 8;
-  const room = list.getBoundingClientRect().top - 6 - box.offsetHeight;
+  const aside = box.classList.contains("is-unfolded") && matchMedia(POLAROID_LIST).matches;
+  const room = (aside ? list.getBoundingClientRect().bottom : list.getBoundingClientRect().top) - 6 - box.offsetHeight;
   const menu = Math.max(...[...document.querySelectorAll("#menu .menu-label")].map((e) => e.getBoundingClientRect().bottom)) + 6;
   box.style.setProperty("--dossier-top", `${Math.round(Math.max(menu, Math.min(want, room)) - p)}px`);
 }

@@ -1,12 +1,12 @@
 import { expect, test, type Page } from './own-gpu'
 
-// Plan item 283: the title street as a lit diorama. On an upright phone the menu stays clear of her body; the
+// Plan item 283: the title street as a lit diorama. On an upright phone the menu stays clear of her face (item 776); the
 // wordmark (and the class pick's header on a phone) keeps 4.5:1 against whatever the street puts behind it.
 
 test.setTimeout(180_000)
 
 type Box = { left: number; top: number; right: number; bottom: number }
-type Front = { cathodeFront?: { ready: boolean; scene?: () => { figureBox(body?: boolean): Box } | null } }
+type Front = { cathodeFront?: { ready: boolean; scene?: () => { figureBox(body?: boolean): Box; faceBox(): Box } | null } }
 
 async function open(page: Page, q = ''): Promise<void> {
   await page.goto('/nightshift/?shot')
@@ -56,11 +56,12 @@ test('the title wordmark keeps 4.5:1 over the dressed street', async ({ page }) 
   expect(await contrastBehind(page, '.logo')).toBeGreaterThanOrEqual(4.5)
 })
 
-test('on an upright phone the title menu stays clear of her body', async ({ page }) => {
+// Plan item 776 framed her chest up: her shoulder may pass behind the menu card, her face never.
+test('on an upright phone the title menu stays clear of her face', async ({ page }) => {
   test.skip(page.viewportSize()!.width > 700, 'upright phone only')
   await open(page)
   const menu = (await page.locator('.menu').boundingBox())!
-  const fig = await page.evaluate(() => (window as unknown as Front).cathodeFront!.scene!()!.figureBox(true))
+  const fig = await page.evaluate(() => (window as unknown as Front).cathodeFront!.scene!()!.faceBox())
   const overlapX = Math.min(menu.x + menu.width, fig.right) - Math.max(menu.x, fig.left)
   const overlapY = Math.min(menu.y + menu.height, fig.bottom) - Math.max(menu.y, fig.top)
   expect(overlapX <= 0 || overlapY <= 0, `menu ${JSON.stringify(menu)} vs her ${JSON.stringify(fig)}`).toBe(true)
