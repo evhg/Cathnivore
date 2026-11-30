@@ -7239,7 +7239,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** `[data-route-link]` endpoints within 12 px of the stop and the ticket; Cath >= 340 px tall; no 150 px empty run in the column; shots P and D (P unchanged).
 - **Size:** 1
 
-## 776. [ ] NIGHT SHIFT phone title: one composed vertical poster
+## 776. [ ] NIGHT SHIFT phone title: one composed vertical poster *(lane A, in progress)*
 - **Why:** critique (plan1130a ns-title-P, 2x; CSS px): 130 px of near-black between the Ledger strip and THE LIST (0-390 x 560-690); the menu card covers her arm and her face is an 85 px spot (235-320 x 300-380); the List's third card is cut at the right edge (372-390 x 720-800) with no scroll cue.
 - **Build (`games/cathode/src/ui/menu.ts`, `frontcopy.ts`, `src/main.ts`; posters via `scripts/cathode-poster.mjs`):** Cath framed waist-up under the umbrella, the menu in the left third, the List in the empty band as pinned photos that snap, with a peek and dots.
 - **Accept:** no vertical gap over 48 px between blocks; her face >= 120 px wide; the menu clear of her head's box; the List has scroll-snap and a 24 px+ peek of the next card; keyart-fresh passes; shots P and D.
