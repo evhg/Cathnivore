@@ -38,3 +38,6 @@ dist-site
 portfolio/work
 scripts/tmp/
 scripts/.tmp/
+
+# local throwaway shot scripts (never committed)
+scripts/tmp-local/
