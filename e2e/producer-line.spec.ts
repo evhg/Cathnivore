@@ -32,10 +32,18 @@ for (const [width, height] of sizes) {
     const line = await liberate(page)
     const box = (await line.boundingBox())!
     expect(await line.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(14)
-    for (const hex of await page.locator('.region-hex').all()) {
-      const h = (await hex.locator('polygon').first().boundingBox())!
-      expect(meets(box, h), `${await hex.getAttribute('data-region')}`).toBe(false)
-    }
+    // Plan item 780: beside Hollowell's desk wing (1440x900) the bubble is 200 px and may lie over the outer corner of
+    // the hex beside it while it speaks, never over a region's name plate or Pell.
+    const wingLoc = page.locator('[data-desk-wing] .rival')
+    const wing = (await wingLoc.count()) ? await wingLoc.boundingBox() : null
+    if (wing) {
+      expect(meets(box, wing), 'Pell').toBe(false)
+      for (const p of await page.locator('.map-wrap .region-plaque').all()) expect(meets(box, (await p.boundingBox())!), 'a region plate').toBe(false)
+    } else
+      for (const hex of await page.locator('.region-hex').all()) {
+        const h = (await hex.locator('polygon').first().boundingBox())!
+        expect(meets(box, h), `${await hex.getAttribute('data-region')}`).toBe(false)
+      }
     for (const card of await page.locator('.action-item[data-hand-card]').all()) {
       const c = await card.boundingBox()
       if (c) expect(meets(box, c), 'a hand card').toBe(false)

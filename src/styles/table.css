@@ -6304,7 +6304,7 @@ html.no-animations .producer-line { animation-name: producer-line-fade; }
 /* Placed by ProducerLineBubble from its measurements (custom properties: no real property on a style attribute,
    for the CSP); the doubled class outranks the seat rules above, as the inline style it replaces did. */
 .producer-line.producer-line[data-placed="dock"] { left: var(--pl-left); right: auto; top: var(--pl-top); bottom: auto; width: var(--pl-w); min-height: var(--pl-h); max-width: none; }
-.producer-line.producer-line[data-placed="map"] { left: var(--pl-left); right: auto; width: var(--pl-w); }
+.producer-line.producer-line[data-placed="map"] { left: var(--pl-left); right: auto; width: var(--pl-w); bottom: calc(100% + 4px - var(--pl-dy, 0px)); }
 .producer-line.producer-line[data-placed="map"]::after { right: auto; left: var(--pl-tail, calc(100% - 42px)); }
 /* item 553: on every hand card (the desktop table's too) the region takes its own line, so a wrap never leads with a
    stray '·' ('Supply 1 Outlet / · Brindle Hills' at 1440x900) */
@@ -7151,3 +7151,122 @@ html.no-animations .folk-walk, html.no-animations .folk-walk .folk-face[data-dir
     filter: none;
   }
 }
+
+/* Plan item 780: on a tall desktop Hollowell is one presence at the table: a glossy, over-lit graphite desk in the
+   cloth's top-right corner. The Quarterly Plan's three moves lie on its top under a name strip,
+   the drawer tabs stand on its outer edge, and Graham Pell's portrait (150 px, head and shoulders, rim-lit) sits
+   under a glass top in the desk's wing, which runs down the outer edge right of Rivermead (the memos already fill
+   the corner above the board, so a portrait over them covered Rivermead). His medallion no longer wedges between
+   the ledger and Highmoor. Game.tsx marks the stage; a shorter desktop keeps item 531's plaque with him docked in it. */
+@media (min-width: 1400px) and (min-height: 860px) {
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] {
+    --desk-out: 66px;
+    --desk-wing: 156px;
+    position: relative;
+    width: 212px;
+    margin: 6px 66px 0 0;
+    padding: 24px 0 2px 6px;
+  }
+  /* the desk's top: from the memos' left edge under the drawer tabs to the page's edge */
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"]::before,
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .rival::before {
+    content: '';
+    position: absolute;
+    z-index: var(--z-under);
+    background:
+      /* the over-lit studio gloss: a hard white line along the top edge, a cold sheen falling off it */
+      linear-gradient(180deg, color-mix(in srgb, var(--corp-plaque-hi) 72%, transparent) 0 1px, color-mix(in srgb, var(--corp-plaque-hi) 20%, transparent) 1px 10%, transparent 30%),
+      radial-gradient(70% 50% at 28% 0%, color-mix(in srgb, var(--corp-plaque-hi) 26%, transparent), transparent 70%),
+      linear-gradient(180deg, color-mix(in srgb, var(--corp-slate) 58%, var(--corp-chrome)), var(--corp-slate) 52%);
+    box-shadow:
+      inset 0 0 0 1px var(--corp-plaque-rim),
+      inset 0 0 0 3px var(--corp-chrome),
+      inset 0 0 0 4px color-mix(in srgb, var(--corp-plaque-hi) 50%, transparent),
+      0 10px 16px -4px rgb(var(--shadow-ink) / .4),
+      0 2px 3px rgb(var(--shadow-ink) / .3);
+  }
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"]::before {
+    inset: -4px calc(-1 * var(--desk-out)) 0 0;
+    border-radius: 18px 18px 0 18px;
+  }
+  /* the desk is the slab now: the plaque's own graphite under the moves goes */
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip[data-corp]::before { display: none; }
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip { gap: 6px; padding: 0 2px 0 0; }
+  /* the plan's name strip across the desk's top edge, over the memos (and a looked-at move's slogan in his voice) */
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-plaque-tab {
+    top: -21px;
+    left: 0;
+    max-width: 100%;
+    translate: none;
+    border-radius: 0 0 8px 8px;
+  }
+
+  /* the wing: his portrait window down the desk's outer edge */
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .rival {
+    --pell: 150px;
+    position: absolute;
+    top: calc(100% - 2px);
+    right: calc(-1 * var(--desk-out));
+    left: auto;
+    display: grid;
+    place-items: center;
+    width: var(--desk-wing);
+    min-width: 0;
+    margin: 0;
+    padding: 2px 0 10px;
+  }
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .rival::before {
+    inset: -6px 0 0;
+    border-radius: 0 0 18px 18px;
+    background:
+      linear-gradient(var(--hollowell), var(--hollowell-lo)) center bottom 7px / calc(100% - 32px) 2px no-repeat,
+      linear-gradient(180deg, var(--corp-slate), color-mix(in srgb, var(--corp-slate) 84%, var(--corp-chrome)));
+    box-shadow:
+      inset 1px 0 0 var(--corp-plaque-rim), inset -1px 0 0 var(--corp-plaque-rim), inset 0 -1px 0 var(--corp-plaque-rim),
+      inset 3px 0 0 var(--corp-chrome), inset -3px 0 0 var(--corp-chrome), inset 0 -3px 0 var(--corp-chrome),
+      0 10px 16px -4px rgb(var(--shadow-ink) / .4);
+  }
+  /* his portrait in a window set into the desk, under its glass top: rounded, recessed, rim-lit from behind */
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .rival-frame {
+    width: var(--pell);
+    height: var(--pell);
+    margin: 0;
+    border-radius: 14px;
+    background:
+      radial-gradient(60% 55% at 50% 42%, color-mix(in srgb, var(--hollowell-highlight) 70%, var(--corp-plaque-hi)) 0 30%, transparent 72%),
+      linear-gradient(180deg, color-mix(in srgb, var(--hollowell) 40%, var(--corp-slate)), var(--corp-slate));
+    box-shadow:
+      inset 0 3px 8px rgb(var(--shadow-ink) / .6),
+      0 0 0 2px var(--corp-chrome),
+      0 0 0 3px color-mix(in srgb, var(--corp-plaque-hi) 55%, transparent);
+  }
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .rival-frame svg.exec-portrait {
+    filter: drop-shadow(1.5px 0 0 color-mix(in srgb, var(--hollowell-highlight) 80%, var(--corp-plaque-hi))) drop-shadow(-1px 0 0 color-mix(in srgb, var(--corp-plaque-hi) 55%, transparent));
+  }
+  /* the glass top: a hard diagonal specular band and a faint reflection over him */
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .rival-frame::after {
+    border-radius: inherit;
+    background:
+      linear-gradient(128deg, transparent 0 18%, color-mix(in srgb, var(--corp-plaque-hi) 46%, transparent) 19% 25%, transparent 26% 30%, color-mix(in srgb, var(--corp-plaque-hi) 18%, transparent) 31% 34%, transparent 35%),
+      linear-gradient(180deg, color-mix(in srgb, var(--corp-plaque-hi) 16%, transparent), transparent 40%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--corp-plaque-hi) 35%, transparent);
+  }
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .rival-plate { top: auto; bottom: 8px; translate: -50% 0; }
+
+  /* a changed plan slides its memo in (Game.tsx keys each memo by its card) */
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip-item { animation: memo-slide-in 250ms var(--ease-settle) both; }
+
+  /* the map key takes Pell's old spot, beside the round ledger */
+  .game-layout .game.game[data-table-cath] .map-wrap > .map-key { top: 16px; right: auto; left: 190px; }
+}
+/* Plan item 780: on a shorter desktop the desk is item 531's plaque, run on to wrap his whole medallion at its end. */
+@media (min-width: 1240px) and (max-width: 1399px) and (min-height: 760px) {
+  .table-head[data-hollowell-stage="desk"] .plan-strip[data-corp]::before { right: -130px; }
+}
+@keyframes memo-slide-in {
+  from { opacity: 0; translate: 26px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip-item { animation: none; }
+}
+html.no-animations .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip-item { animation: none; }

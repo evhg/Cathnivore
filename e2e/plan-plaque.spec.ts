@@ -29,14 +29,24 @@ for (const [w, h] of [
       await start(page, seed)
       const strip = page.locator('.plan-strip[data-corp]')
       // the slab runs on under Pell's medallion: its right edge past the medallion's left edge
-      const slab = await strip.evaluate((el) => {
-        const r = el.getBoundingClientRect()
-        const cs = getComputedStyle(el, '::before')
-        return { right: r.right - parseFloat(cs.right), content: cs.content }
-      })
-      expect(slab.content).not.toBe('none')
+      // Plan item 780: on a tall desktop the slab is Hollowell's desk itself, its wing holding his portrait
+      const wing = page.locator('[data-desk-wing] .rival')
       const medallion = (await page.locator('.rival-frame').boundingBox())!
-      expect(slab.right).toBeGreaterThan(medallion.x + 20)
+      if (await wing.count()) {
+        const desk = await page.locator('[data-desk-wing]').evaluate((el) => getComputedStyle(el, '::before').content)
+        expect(desk).not.toBe('none')
+        const w = (await wing.boundingBox())!
+        expect(medallion.x).toBeGreaterThanOrEqual(w.x)
+        expect(medallion.x + medallion.width).toBeLessThanOrEqual(w.x + w.width)
+      } else {
+        const slab = await strip.evaluate((el) => {
+          const r = el.getBoundingClientRect()
+          const cs = getComputedStyle(el, '::before')
+          return { right: r.right - parseFloat(cs.right), content: cs.content }
+        })
+        expect(slab.content).not.toBe('none')
+        expect(slab.right).toBeGreaterThan(medallion.x + 20)
+      }
 
       const tab = page.locator('.plan-plaque-tab')
       await expect(tab).toBeVisible()

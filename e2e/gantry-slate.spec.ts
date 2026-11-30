@@ -78,7 +78,8 @@ for (const [w, h] of [
           const face = bg.slice(bg.lastIndexOf('linear-gradient('))
           return { gradient: bg.includes('gradient('), face: (face.match(/rgba?\([^)]*\)/g) ?? []).map(rgb) }
         })
-        const beam = getComputedStyle(document.querySelector('.plan-strip')!, '::before')
+        // Plan item 780: on a tall desktop Hollowell's desk is the beam the papers hang on
+        const beam = getComputedStyle(document.querySelector('[data-desk-wing]') ?? document.querySelector('.plan-strip')!, '::before')
         const lit = [...document.querySelectorAll<HTMLElement>('.plan-strip-dial[data-step="3"] i')].map((i) => getComputedStyle(i).boxShadow)
         const labels = [...document.querySelectorAll<HTMLElement>('.market-board .board-label')]
           .filter((l) => l.getBoundingClientRect().width > 2)

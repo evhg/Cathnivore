@@ -24,12 +24,11 @@ test('Hollowell\'s rival bust docks opposite Cath at D', async ({ page }, testIn
       expect(cath.x + cath.width).toBeLessThan(papers.x + papers.width / 2)
       expect(Math.abs(r.y + r.height / 2 - (papers.y + papers.height / 2))).toBeLessThan(40)
     } else {
-      // Plan item 632: at 1440x900 he sits in the cloth's top-left corner beside the readings, over Cath's head; the
-      // papers stand as a stack in the top-right corner.
-      const board = (await page.locator('.market-board').boundingBox())!
-      expect(r.x).toBeGreaterThanOrEqual(board.x + board.width)
-      expect(r.y + r.height).toBeLessThanOrEqual(cath.y + 1)
-      expect(papers.x).toBeGreaterThan(r.x + r.width + 300)
+      // Plan item 780: at 1440x900 the papers stand as a stack in the cloth's top-right corner on Hollowell's desk, and
+      // he sits in its wing under them, far across the table from Cath (it was the cloth's top-left, item 632).
+      expect(r.y).toBeGreaterThanOrEqual(papers.y + papers.height)
+      expect(r.x + r.width).toBeGreaterThan(papers.x + papers.width)
+      expect(r.x).toBeGreaterThan(cath.x + cath.width + 300)
     }
     expect(r.x + r.width).toBeLessThanOrEqual(width)
     expect(['smug', 'gloat', 'rattled']).toContain(await rival.getAttribute('data-mood'))

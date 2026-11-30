@@ -337,6 +337,8 @@ const TABLE_CATH_QUERY = '(min-width: 1240px) and (min-height: 760px)'
 /** Plan item 535: how long her line holds the bubble on a shorter desktop table before her tip takes its place. */
 const CATH_TIP_DELAY_MS = 4000
 const TABLE_CATH_TALL_QUERY = '(min-width: 1240px) and (min-height: 880px)'
+/** Plan item 780: where Hollowell's desk has a wing for Pell's 150 px portrait down the cloth's right edge (table.css). */
+const DESK_WING_QUERY = '(min-width: 1400px) and (min-height: 860px)'
 const PHONE_TABLE_CATH_QUERY = '(max-width: 599.98px) and (min-height: 640px) and (orientation: portrait)'
 /** Plan item 685: a tall phone's counter seats her as a half-length figure rising over its left end (a short one keeps the 52 px bust). */
 const PHONE_CATH_FIGURE_QUERY = '(max-width: 599.98px) and (min-height: 830px) and (orientation: portrait)'
@@ -972,6 +974,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
   const autoplayRef = useRef(isE2EAutoplay())
   const isDesktop = useIsDesktopLayout()
   const deskTableCath = useMedia(TABLE_CATH_QUERY)
+  const deskWing = useMedia(DESK_WING_QUERY)
   const phoneTableCath = useMedia(PHONE_TABLE_CATH_QUERY)
   const phoneCathFigure = useMedia(PHONE_CATH_FIGURE_QUERY)
   // Plan item 614: the end screen's producers stand half length at a desktop table, as busts elsewhere.
@@ -1404,6 +1407,11 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
           ...[...wrap.querySelectorAll('.region-hex')].map((h) => rect(h.querySelector('polygon') ?? h)),
           ...[...wrap.querySelectorAll('.region-plaque, .table-prop:not(.produce-crates), .event-ticket, .seal-card, .map-key, .table-cath-line, .table-cath-figure, .map-overlay-btn')].map(rect),
         ].filter((r) => r.width > 0 && r.height > 0)
+        // Plan item 780: Pell's portrait wing runs down the cloth's right edge; nobody stands in it or right under it (a
+        // speaker's bubble drops into the empty top of their box to clear it, see ProducerLine).
+        const wing = document.querySelector('[data-desk-wing] .rival')
+        const wr = wing ? rect(wing) : null
+        if (wr && wr.width > 0 && wr.top < w.bottom && wr.right > w.left) standing.push(new DOMRect(wr.left, wr.top, wr.width, wr.height + 40))
         const hexBoxes = [...wrap.querySelectorAll('.region-hex')].map((h) => rect(h.querySelector('polygon') ?? h)).filter((r) => r.width > 0 && r.height > 0)
         standProducers(wrap, people, standing, cath ? rect(cath).height : 300, hexBoxes)
         return
@@ -3854,7 +3862,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       </header>
 
       {/* Plan item 20: on desktop Cath's aside and tomorrow's papers share one row, so the board gets the height. */}
-      <div className={tableCath ? 'table-head with-table-cath' : 'table-head'}>
+      <div className={tableCath ? 'table-head with-table-cath' : 'table-head'} data-hollowell-stage={deskTableCath && tableCath ? 'desk' : undefined} data-desk-wing={deskTableCath && deskWing ? '' : undefined}>
       {!tableCath && <CathCompanion expression={cathReaction.expression} line={cathReaction.line} />}
 
       {!guided && tutorialSteps && tutorialIndex < tutorialSteps.length && (
@@ -3932,7 +3940,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
           const card = state[slot]
           const preview = planPreview(state, slot)
           return (
-            <span key={slot} className="plan-strip-item">
+            <span key={`${slot}-${card?.id ?? "none"}`} className="plan-strip-item">
               <button
                 type="button"
                 aria-pressed={planHighlightSlot === slot}
@@ -4497,12 +4505,47 @@ function ProducerLineBubble({ reply }: { reply: ProducerReply & { n: number } })
       const room = map.right - 8 - clear
       // Plan item 632: the grown board leaves about 140 px right of Rivermead at 1440x900; a narrow bubble there beats one
       // over the hexes. Item 664's tray grows the board 12 px more, leaving 121 px: 112 px still holds a 14 px line.
-      if (room < 112) return
-      const width = Math.min(240, room)
+      const wingEl = document.querySelector('[data-desk-wing] .rival')
+      if (room < 112 && !wingEl) return
+      let width = Math.min(240, room)
       // nearest its producer that keeps it clear: start at its CSS spot, slid right past the hexes and back inside the map
-      const left = Math.min(Math.max(me.left, clear), map.right - 8 - width)
+      let left = Math.min(Math.max(me.left, clear), map.right - 8 - width)
       el.style.setProperty('--pl-left', `${left - at.left}px`)
       el.style.setProperty('--pl-w', `${width}px`)
+      // Plan item 780: beside Hollowell's desk wing that column is 125-140 px, five or six lines for nine words, and tall
+      // enough to cover Pell. There the bubble is 200 px and may lie over the outer corner of the hex beside it for the
+      // few seconds it speaks, never over a region's name plate.
+      if (wingEl && room < 200) {
+        width = 200
+        left = map.right - 8 - width
+        el.style.setProperty('--pl-left', `${left - at.left}px`)
+        el.style.setProperty('--pl-w', `${width}px`)
+        const b = el.getBoundingClientRect()
+        const plate = [...document.querySelectorAll('.map-wrap .region-plaque')].some((p) => {
+          const r = p.getBoundingClientRect()
+          return r.width > 0 && r.left < b.right + 4 && b.left - 4 < r.right && r.top < b.bottom + 4 && b.top - 4 < r.bottom
+        })
+        if (plate) {
+          if (room < 112) {
+            el.style.removeProperty('--pl-left')
+            el.style.removeProperty('--pl-w')
+            return
+          }
+          width = Math.min(240, room)
+          left = Math.min(Math.max(me.left, clear), map.right - 8 - width)
+          el.style.setProperty('--pl-left', `${left - at.left}px`)
+          el.style.setProperty('--pl-w', `${width}px`)
+        }
+      }
+      // Plan item 780: the bubble drops into the empty top of its speaker's box (at most 24 px) rather than over Pell's
+      // portrait wing above it.
+      el.style.removeProperty('--pl-dy')
+      const wing = wingEl?.getBoundingClientRect()
+      if (wing && wing.width > 0) {
+        const now = el.getBoundingClientRect()
+        const dy = wing.bottom + 6 - now.top
+        if (dy > 0 && now.left < wing.right && wing.left < now.right) el.style.setProperty('--pl-dy', `${Math.min(dy, 24)}px`)
+      }
       // Item 553: the tail points down at whoever is speaking, wherever the slide left the bubble (it sat fixed at the
       // bubble's right, so a slid bubble pointed at the other producer).
       const seat = el.parentElement?.getBoundingClientRect()

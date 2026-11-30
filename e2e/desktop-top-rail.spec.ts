@@ -41,7 +41,7 @@ for (const [width, height] of [
       const cards = vis('.table-hand .action-item')
       const keys = vis('.desktop-rail .drawer-key')
       const key = document.querySelector('.map-wrap > .map-key')
-      return { n: rail.length, overlaps, stage, bottoms: cards.map((c) => c.b), keys, mapKey: key ? box(key) : null }
+      return { n: rail.length, overlaps, stage, bottoms: cards.map((c) => c.b), keys, mapKey: key ? box(key) : null, wing: !!document.querySelector('[data-desk-wing]') }
     })
     expect(m.n, 'rail pieces found').toBeGreaterThanOrEqual(5)
     expect(m.overlaps, 'overlaps between the rail’s pieces').toBe(0)
@@ -53,7 +53,9 @@ for (const [width, height] of [
     for (const b of m.bottoms) expect(b, 'hand card bottom').toBeLessThanOrEqual(height - 4)
     expect(m.keys).toHaveLength(3)
     for (const k of m.keys) expect(k.b - k.t, 'drawer tab height').toBeGreaterThanOrEqual(44)
-    // the map key drops clear of the drawer tabs
-    if (m.mapKey) expect(m.mapKey.t, 'map key under the drawer tabs').toBeGreaterThanOrEqual(Math.max(...m.keys.map((k) => k.b)))
+    // the map key drops clear of the drawer tabs (plan item 780: beside Hollowell's desk it takes Pell's old spot by the
+    // round ledger, far left of them)
+    if (m.mapKey && m.wing) expect(m.mapKey.r, 'map key left of the drawer tabs').toBeLessThan(Math.min(...m.keys.map((k) => k.l)) - 300)
+    else if (m.mapKey) expect(m.mapKey.t, 'map key under the drawer tabs').toBeGreaterThanOrEqual(Math.max(...m.keys.map((k) => k.b)))
   })
 }
