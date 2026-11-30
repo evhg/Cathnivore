@@ -135,6 +135,15 @@ export function CathCounterArt() {
       <rect x="0" y="48" width="270" height="10" rx="2.5" fill="var(--wood)" stroke="var(--wood-lo)" strokeWidth="1.4" />
       <path d="M3 50.5h264" stroke="var(--paper)" strokeWidth="1.4" strokeLinecap="round" opacity=".35" />
       <path d="M4 58h262" stroke="var(--wood-lo)" strokeWidth="2" opacity=".6" />
+      {/* a gingham runner over the top's edge, and her painted roundel at the front's right end (the event note,
+          when there is one, pins over the left) */}
+      <path d="M150 57h104v13l-6 3-6-3-6 3-6-3-6 3-6-3-6 3-6-3-6 3-6-3-6 3-6-3-6 3-6-3-6 3-6-3-6 3-6-3-4 2z" fill="var(--clay)" opacity=".9" />
+      <path d="M156 57v15M168 57v15M180 57v15M192 57v15M204 57v15M216 57v15M228 57v15M240 57v15M252 57v14M150 63h104" stroke="var(--paper)" strokeWidth="3" opacity=".45" />
+      <circle cx="226" cy="100" r="22" fill="var(--paper-hi)" stroke="var(--wood-lo)" strokeWidth="2" />
+      <circle cx="226" cy="100" r="18.5" fill="none" stroke="var(--pasture)" strokeWidth="1" opacity=".7" />
+      <text x="226" y="104" textAnchor="middle" fontSize="12" className="cath-counter-word">Cath{"\u2019"}s</text>
+      <path d="M220 87c3-5 9-5 12 0-3 3-9 3-12 0z" fill="var(--pasture)" />
+      <path d="M216 111h20" stroke="var(--clay)" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   )
 }

@@ -7125,6 +7125,7 @@ html.no-animations .folk-walk, html.no-animations .folk-walk .folk-face[data-dir
     filter: drop-shadow(0 3px 3px rgb(var(--shadow-ink) / .2));
   }
   .cath-counter-art { display: block; width: 100%; height: 100%; }
+  .cath-counter-word { font-family: var(--font-display); font-weight: 700; fill: var(--soil); }
   .game.game[data-table-cath] .cath-counter .event-ticket {
     top: auto;
     right: auto;
