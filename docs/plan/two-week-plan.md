@@ -7251,7 +7251,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** a unit test that a near figure has head, hair, hands and hem parts; cathode-perf phone alone <= 256 calls; cathode-street passes; shots L and D.
 - **Size:** 2
 
-## 778. [ ] Portfolio D: Cath presents the work at the craft of /games/
+## 778. [ ] Portfolio D: Cath presents the work at the craft of /games/ *(lane A, in progress)*
 - **Why:** critique (plan1130a portfolio-D 1255-1375 x 175-510): Cath a stiff, flat 120 px doll with a blank face, smaller than any print; her bubble (890-1360 x 82-125) 60 px above her. On /games/ she is a richly illustrated stallholder.
 - **Build (`portfolio/src/main.ts`, `studio.ts`, `styles.css`; `shared/cath/scene.ts`, `screenposes.ts`):** a shared pose lit by the stage spotlight, her pointing hand reaching the active or hovered print, her expression following it.
 - **Accept:** Cath >= 420 px tall at D; `[data-cath-points]` is the active app's id; her hand within 40 px of that print's rect; reduced motion fades only; e2e-site portfolio passes; shots P and D.
