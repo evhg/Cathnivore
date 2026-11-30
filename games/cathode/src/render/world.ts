@@ -182,7 +182,7 @@ export const createWorld: CreateWorld = async (canvas, options, onProgress) => {
     streetExits(options.district),
   );
   // Plan item 57: the street's own people (walkers, vendors, doorways, riders), who scatter at gunfire.
-  const street = addStreetLife(scene, options.district, quality, (x, z) => level.groundHeight(x, z), (m, o) => patchMaterial(m, shared, { kind: "prop", wet: o?.wet ?? 0.6, volume: o?.volume ?? PEOPLE_LIGHT.volume, rim: o?.rim ?? PEOPLE_LIGHT.rim, far: quality === "phone" ? PEOPLE_LIGHT.far : 0, shape: PEOPLE_LIGHT.shape }));
+  const street = addStreetLife(scene, options.district, quality, (x, z) => level.groundHeight(x, z), (m, o) => patchMaterial(m, shared, { kind: "prop", wet: o?.wet ?? 0.6, volume: o?.volume ?? PEOPLE_LIGHT.volume, rim: o?.rim ?? PEOPLE_LIGHT.rim, far: quality === "phone" ? PEOPLE_LIGHT.far : 0, shape: PEOPLE_LIGHT.shape }), () => camera.position);
   addPatients(scene, level.seats ?? [], (m) => patchMaterial(m, shared, { kind: "prop", wet: 0 }));
   addShrouds(scene, level.bodies ?? [], (m) => patchMaterial(m, shared, { kind: "prop", wet: 0 }));
   const pool = new LightPool(scene, level.lights, P.pool, 0.7, theme?.signature);
@@ -316,6 +316,7 @@ export const createWorld: CreateWorld = async (canvas, options, onProgress) => {
         standing?.shot(x, z, suppressed);
       },
       keepClear: (at: { x: number; z: number; r: number } | null) => street?.keepClear(at),
+      nearCount: () => street?.nearCount() ?? 0,
     } : undefined,
     wind,
     perf,

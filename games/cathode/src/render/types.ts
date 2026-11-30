@@ -192,6 +192,8 @@ export interface World {
     snapshot(): Array<{ x: number; y: number; z: number; mood: string; role: string; umbrella?: boolean }>;
     shot(x: number, z: number, suppressed?: boolean): void;
     keepClear?(at: { x: number; z: number; r: number } | null): void;
+    /** Plan item 777: how many passers-by are drawn as near figures this frame. */
+    nearCount?(): number;
   };
   /** Optional: the last render's CPU time in ms, draw calls and triangles (for ?perf). */
   readonly perf?: { renderMs: number; drawCalls: number; triangles: number };

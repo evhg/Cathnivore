@@ -93,6 +93,15 @@ function ball(c: THREE.Vector3, r: number, sx = 1, sy = 1, sz = 1): THREE.Buffer
   return g;
 }
 
+/** A small ball (eyes, buttons, ears, a nose tip): few segments, since it is a handful of pixels even up close. */
+function dot(c: THREE.Vector3, r: number, sx = 1, sy = 1, sz = 1): THREE.BufferGeometry {
+  const lo = segs.sw < 12;
+  const g = new THREE.SphereGeometry(r, lo ? 5 : 7, lo ? 3 : 5);
+  g.scale(sx, sy, sz);
+  g.translate(c.x, c.y, c.z);
+  return g;
+}
+
 function boxAt(x: number, y: number, z: number, w: number, h: number, d: number, tilt = 0): THREE.BufferGeometry {
   const g = new THREE.BoxGeometry(w, h, d);
   if (tilt) g.rotateZ(tilt);
@@ -447,4 +456,106 @@ export function addStandingCrowd(
       return states.map((st, i) => ({ x: st.x, y: standers[i]!.y, z: st.z, mood: st.mood, role: "rally", umbrella: standers[i]!.kind === 0 }));
     },
   };
+}
+
+/** A lathe about the figure's vertical axis through (0, y), from (radius, height) pairs, squashed front to back. */
+function lathe(profile: Array<[number, number]>, sx: number, sz: number, n: number): THREE.BufferGeometry {
+  const g = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), n);
+  g.scale(sx, 1, sz);
+  return g;
+}
+
+/**
+ * Plan item 777: the near passer-by (within `NEAR_M` of the lens), in the standing figure's frame (feet on the floor,
+ * facing +x, shoulders along z). Up close the far figure was a pale block; this one has a skull and jaw with ears,
+ * nose and eye darks, a hair mass with a fringe and its fall at the nape, hands with a thumb and a fist of fingers,
+ * and a coat cut to a waist with lapels, buttons, a belt and a skirt that flares to a hem. `lo` is the phone's cut.
+ * The heads keep the far figure's height and centre, so the far hats and hoods sit on them unchanged.
+ */
+export function nearParts(lo = false) {
+  const prev = segs;
+  segs = lo ? { cyl: 6, sw: 7, sh: 5 } : { cyl: 10, sw: 14, sh: 11 };
+  try {
+    const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+    const n = lo ? 8 : 16;
+    const hem = [lathe([[0.31, 0.5], [0.305, 0.53], [0.26, 0.7], [0.2, 0.9], [0.17, 1.03]], 0.78, 1.08, n)];
+    const coat: THREE.BufferGeometry[] = [...hem];
+    // The bodice: waist up to the chest, then in to the shoulders' line.
+    coat.push(lathe([[0.17, 1.02], [0.2, 1.2], [0.21, 1.32], [0.17, 1.43], [0.09, 1.47]], 0.72, 1.12, n));
+    // The lapels: two flaps from the collar down to the top button, standing proud of the chest in a V.
+    for (const s of [-1, 1]) {
+      const lap = new THREE.BoxGeometry(0.018, 0.26, 0.075);
+      lap.rotateX(s * 0.32);
+      lap.translate(0.155, 1.31, s * 0.05);
+      coat.push(lap);
+    }
+    // A stand-up collar round the neck.
+    coat.push(limb(v(-0.02, 1.44, 0), v(-0.02, 1.53, 0), 0.1, 0.095));
+    const hands: THREE.BufferGeometry[] = [];
+    for (const s of [-1, 1]) {
+      const sh = v(0, 1.39, s * 0.205);
+      const el = v(0.04, 1.1, s * 0.245);
+      const wr = v(0.09, 0.86, s * 0.235);
+      coat.push(ball(sh, 0.068, 1, 0.8, 1), limb(sh, el, 0.066, 0.06), limb(el, wr, 0.058, 0.066));
+      // The hand: a palm, a fist of fingers curled under it and a thumb forward.
+      hands.push(ball(v(0.11, 0.8, s * 0.232), 0.04, 0.75, 1.3, 0.55));
+      hands.push(dot(v(0.125, 0.745, s * 0.232), 0.032, 0.8, 0.9, 0.6));
+      hands.push(limb(v(0.12, 0.81, s * 0.215), v(0.15, 0.775, s * 0.205), 0.013, 0.011));
+    }
+    // The head: skull, jaw and chin, ears, the nose's bridge and tip, on a neck.
+    const head: THREE.BufferGeometry[] = [
+      limb(v(0, 1.48, 0), v(0.01, 1.6, 0), 0.048, 0.045),
+      ball(v(0.0, 1.7, 0), 0.1, 0.98, 1.08, 0.86),
+      ball(v(0.035, 1.625, 0), 0.068, 0.95, 0.85, 1.05),
+      dot(v(0.07, 1.6, 0), 0.03, 0.9, 0.8, 1.2),
+      dot(v(0.0, 1.68, 0.087), 0.02, 0.6, 1.2, 0.5),
+      dot(v(0.0, 1.68, -0.087), 0.02, 0.6, 1.2, 0.5),
+      boxAt(0.095, 1.672, 0, 0.03, 0.05, 0.022, 0.35),
+      dot(v(0.107, 1.648, 0), 0.014, 1, 0.8, 1.1),
+    ];
+    const skin = [...head, ...hands];
+    const dark: THREE.BufferGeometry[] = [];
+    // Trousers to a turn-up, and shoes with a toe.
+    for (const s of [-1, 1]) {
+      dark.push(limb(v(0, 0.1, s * 0.095), v(0, 0.6, s * 0.1), 0.058, 0.068));
+      dark.push(ball(v(0.05, 0.045, s * 0.095), 0.06, 2.1, 0.75, 1));
+    }
+    // Eyes: a dark under each brow, the brows, the line of the mouth.
+    for (const s of [-1, 1]) {
+      dark.push(dot(v(0.087, 1.697, s * 0.036), 0.013, 0.6, 0.8, 1.2));
+      dark.push(boxAt(0.092, 1.722, s * 0.038, 0.014, 0.011, 0.04, -0.2));
+    }
+    dark.push(boxAt(0.096, 1.618, 0, 0.012, 0.007, 0.038));
+    // A belt at the waist and three buttons down the front.
+    dark.push(lathe([[0.176, 1.0], [0.18, 1.04]], 0.75, 1.1, n));
+    for (const y of [0.88, 1.02, 1.16]) dark.push(dot(v(y > 1.1 ? 0.146 : y > 1 ? 0.135 : 0.16, y, 0.035), 0.013));
+    // Hair: a cap over the skull to the brow, a fringe, its fall at the nape and its volume at the temples.
+    const cap = new THREE.SphereGeometry(0.108, segs.sw, segs.sh, 0, Math.PI * 2, 0, Math.PI * 0.55);
+    cap.scale(1.0, 1.0, 0.9).translate(-0.006, 1.712, 0);
+    // Volume over the ears, so it isn't a bowl.
+    const hair = [cap, ball(v(-0.05, 1.64, 0), 0.085, 0.7, 0.95, 1.05), ball(v(0.062, 1.765, 0), 0.05, 0.6, 0.45, 1.4)];
+    for (const s of [-1, 1]) hair.push(ball(v(-0.012, 1.69, s * 0.07), 0.055, 0.9, 1.15, 0.6));
+    // Carried things, in the right hand (z +): a tote, a fish by the gills, a lantern by its bail.
+    const tote = boxAt(0.12, 0.58, 0.25, 0.27, 0.3, 0.07);
+    const toteHandle = new THREE.TorusGeometry(0.06, 0.008, 4, 10, Math.PI);
+    toteHandle.translate(0.12, 0.73, 0.25);
+    const fishBody = ball(v(0.12, 0.6, 0.24), 0.05, 0.55, 3.2, 0.32);
+    const fishTail = new THREE.ConeGeometry(0.05, 0.08, 6);
+    fishTail.scale(1, 1, 0.25).rotateZ(Math.PI).translate(0.12, 0.42, 0.24);
+    const lanternGlass = boxAt(0.12, 0.6, 0.25, 0.09, 0.13, 0.09);
+    const lanternFrame = [limb(v(0.12, 0.535, 0.25), v(0.12, 0.525, 0.25), 0.07), limb(v(0.12, 0.665, 0.25), v(0.12, 0.69, 0.25), 0.06, 0.03), limb(v(0.12, 0.69, 0.25), v(0.12, 0.79, 0.25), 0.006)];
+    return {
+      coat,
+      skin,
+      dark,
+      hair,
+      bag: [tote, toteHandle],
+      fish: [fishBody, fishTail],
+      lantern: { glass: [lanternGlass], frame: lanternFrame },
+      /** Named for the tests: the head, hair, hands and hem. */
+      named: { head, hair, hands, hem },
+    };
+  } finally {
+    segs = prev;
+  }
 }

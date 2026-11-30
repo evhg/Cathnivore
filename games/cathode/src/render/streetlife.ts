@@ -6,7 +6,7 @@
 
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { HAIRS, SKINS, UMBRELLAS, standingParts, umbrellaParts } from "./crowd";
+import { HAIRS, SKINS, UMBRELLAS, nearParts, standingParts, umbrellaParts } from "./crowd";
 import { LAYER_NO_REFLECT } from "./reflection";
 import { RIM_DRIPS, addStreetWet, type WetPerson } from "./streetwet";
 import { dressStreet, hearShot, initialState, stepStreet, streetLife, visible, type AgentState, type StreetPlan, type StreetTier } from "../sim/streetlife";
@@ -29,6 +29,19 @@ const STREET_UMBRELLAS = [...UMBRELLAS.slice(0, 2), "#b01e2c", "#1f7a55", "#2a4a
 /** An umbrella canopy's light: half the people's volume light (world.ts PEOPLE_LIGHT: volume 2.9, rim 1.35), little
  * wet sheen and no rim: seen from below, a canopy is all grazing angle, so the rim lit all of it in the lamp's colour. */
 export const UMBRELLA_LIGHT = { volume: 1.4, wet: 0.15, rim: 0 };
+
+/** Plan item 777: within this many metres of the lens a passer-by is drawn as the near figure (crowd.ts nearParts). */
+export const NEAR_M = 15;
+/** At most this many near figures at once (the nearest win; the phone tier fewer); the rest keep the far figure. */
+export const NEAR_MAX = { phone: 4, other: 14 };
+
+/** Plan item 777: what a near walker carries in the hand: nothing, a tote, a fish, a lantern. Not vendors, riders or
+ * anyone under an umbrella (that hand holds the shaft). */
+export function carried(a: { role: string; umbrella: boolean; seed: number }): "none" | "bag" | "fish" | "lantern" {
+  if (a.umbrella || a.role === "vendor" || a.role === "cyclist" || a.role === "courier") return "none";
+  const k = hash(a.seed * 8.3 + 1.7);
+  return k < 0.4 ? "bag" : k < 0.58 ? "fish" : k < 0.72 ? "lantern" : "none";
+}
 
 /** A hood up: a shell round the back and top of the head, open at the face (+x), and its fall onto the collar. */
 function hoodParts(): THREE.BufferGeometry[] {
@@ -96,6 +109,8 @@ export interface StreetLifeHandle {
   /** Plan item 364: a point no walker is drawn within `r` of (the title and pick's still camera: a passer-by
    * crossing a metre from the lens filled the phone's frame for seconds); null lets them all show. */
   keepClear(at: { x: number; z: number; r: number } | null): void;
+  /** Plan item 777: how many passers-by are drawn as near figures this frame. */
+  nearCount(): number;
   /** Where everyone is, for tests (`window.cathode` reads it through world.street). */
   snapshot(): Array<{ x: number; y: number; z: number; mood: string; role: string; umbrella: boolean }>;
 }
@@ -107,6 +122,8 @@ export function addStreetLife(
   ground: (x: number, z: number) => number,
   /** Patches a material for the street's light; `o` overrides the people's light (volume, wet sheen, rim). */
   wrap: (m: THREE.MeshStandardMaterial, o?: { volume?: number; wet?: number; rim?: number }) => THREE.Material,
+  /** Plan item 777: where the lens is, so the nearest passers-by get the near figure; unset draws only far ones. */
+  eye?: () => { x: number; z: number },
 ): StreetLifeHandle | null {
   const plan = streetLife(district, tier);
   if (!plan.agents.length) return null;
@@ -126,11 +143,20 @@ export function addStreetLife(
 
   const std = (rough: number, metal = 0) => wrap(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: rough, metalness: metal }));
   const c = new THREE.Color();
-  type Part = { mesh: THREE.InstancedMesh; who: number[]; onBike: boolean };
+  type Part = { mesh: THREE.InstancedMesh; who: number[]; onBike: boolean; far: boolean };
   const partsList: Part[] = [];
   // Plan item 745: coats and canopies dealt so neighbours never share a look and a colour (sim/streetlife.ts).
   const dress = dressStreet(plan, STREET_COATS.length, STREET_UMBRELLAS.length);
-  const mk = (geo: THREE.BufferGeometry, mat: THREE.Material, who: number[], palette: string[] | null, salt: number, mirrored: boolean, onBike = false, pick?: (a: number) => number) => {
+  /** Agent a's colour from a palette (the coats through the dealt dress). */
+  const tone = (palette: string[], salt: number, a: number, pick?: (a: number) => number) => {
+    c.set(palette[pick ? pick(a) : Math.floor(hash(plan.agents[a]!.seed * 13 + salt) * palette.length)]!);
+    // Plan item 768: each coat its own value (worn, soaked or new), 0.72 to 1.18 of the swatch, so two in the
+    // same colour still read as two people.
+    if (palette === STREET_COATS) c.multiplyScalar(COAT_VALUE[0] + hash(plan.agents[a]!.seed * 5.7 + 3.1) * (COAT_VALUE[1] - COAT_VALUE[0]));
+    return c;
+  };
+  /** `far`: a far-figure part the near figure replaces (hidden for agents drawn near). */
+  const mk = (geo: THREE.BufferGeometry, mat: THREE.Material, who: number[], palette: string[] | null, salt: number, mirrored: boolean, onBike = false, pick?: (a: number) => number, far = false) => {
     if (!who.length) return;
     const mesh = new THREE.InstancedMesh(geo, mat, who.length);
     if (!(mirrored && reflect)) mesh.layers.set(LAYER_NO_REFLECT);
@@ -138,18 +164,28 @@ export function addStreetLife(
     mesh.receiveShadow = false;
     mesh.frustumCulled = false;
     mesh.name = "streetlife";
-    if (palette) {
-      who.forEach((a, i) => {
-        c.set(palette[pick ? pick(a) : Math.floor(hash(plan.agents[a]!.seed * 13 + salt) * palette.length)]!);
-        // Plan item 768: each coat its own value (worn, soaked or new), 0.72 to 1.18 of the swatch, so two in the
-        // same colour still read as two people.
-        if (palette === STREET_COATS) c.multiplyScalar(COAT_VALUE[0] + hash(plan.agents[a]!.seed * 5.7 + 3.1) * (COAT_VALUE[1] - COAT_VALUE[0]));
-        mesh.setColorAt(i, c);
-      });
-    }
+    if (palette) who.forEach((a, i) => mesh.setColorAt(i, tone(palette, salt, a, pick)));
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     scene.add(mesh);
-    partsList.push({ mesh, who, onBike });
+    partsList.push({ mesh, who, onBike, far });
+  };
+  // Plan item 777: the near figures, NEAR_MAX slots per part filled each frame with the nearest walkers it applies to.
+  type NearPart = { mesh: THREE.InstancedMesh; take: (a: number) => boolean; paint: ((a: number) => THREE.Color) | null; slots: number[] };
+  const nearList: NearPart[] = [];
+  const near = eye ? nearParts(lo) : null;
+  const nearMax = lo ? NEAR_MAX.phone : NEAR_MAX.other;
+  const mkNear = (geo: THREE.BufferGeometry, mat: THREE.Material, take: (a: number) => boolean, paint: ((a: number) => THREE.Color) | null, mirrored: boolean) => {
+    const mesh = new THREE.InstancedMesh(geo, mat, nearMax);
+    if (!(mirrored && reflect)) mesh.layers.set(LAYER_NO_REFLECT);
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    mesh.frustumCulled = false;
+    mesh.name = "streetlife-near";
+    mesh.count = 0;
+    mesh.visible = false;
+    if (paint) for (let i = 0; i < nearMax; i++) mesh.setColorAt(i, c.set(0xffffff));
+    scene.add(mesh);
+    nearList.push({ mesh, take, paint, slots: [] });
   };
   const all = plan.agents.map((a) => a.id);
   // Plan item 745: three heads without umbrellas: a hat, a hood up against the rain, or bare hair.
@@ -161,7 +197,9 @@ export function addStreetLife(
   };
   const hatted = (i: number) => headKind(i) === "hat";
   const hooded = (i: number) => headKind(i) === "hood";
-  mk(merge(parts.coat), wrap(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0 }), COAT_LIGHT), all, STREET_COATS, 1, true, false, (a) => dress[a]!.coat);
+  mk(merge(parts.coat), wrap(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0 }), COAT_LIGHT), all, STREET_COATS, 1, true, false, (a) => dress[a]!.coat, true);
+  const walker = (i: number) => plan.agents[i]!.role !== "cyclist" && plan.agents[i]!.role !== "courier";
+  if (near) mkNear(merge(near.coat), wrap(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0 }), COAT_LIGHT), walker, (a) => tone(STREET_COATS, 1, a, (b) => dress[b]!.coat), true);
   if (lo) {
     const tint = (gs: THREE.BufferGeometry[], col: string) =>
       gs.map((g) => {
@@ -178,11 +216,23 @@ export function addStreetLife(
       const k = new THREE.Color(t);
       return `#${new THREE.Color(Math.min(1, k.r / base.r), Math.min(1, k.g / base.g), Math.min(1, k.b / base.b)).getHexString()}`;
     });
-    mk(merge([...tint(parts.skin, SKINS[0]!), ...tint(parts.dark, "#14130f"), ...tint([new THREE.SphereGeometry(0.112, 6, 4).scale(1.02, 0.9, 0.97).translate(0, 1.72, 0)], HAIRS[1]!)]), detail, all, tones, 2, false);
+    mk(merge([...tint(parts.skin, SKINS[0]!), ...tint(parts.dark, "#14130f"), ...tint([new THREE.SphereGeometry(0.112, 6, 4).scale(1.02, 0.9, 0.97).translate(0, 1.72, 0)], HAIRS[1]!)]), detail, all, tones, 2, false, false, undefined, true);
+    if (near) mkNear(merge([...tint(near.skin, SKINS[0]!), ...tint(near.dark, "#14130f"), ...tint(near.hair, HAIRS[1]!)]), detail, walker, (a) => tone(tones, 2, a), false);
   } else {
-    mk(merge(parts.skin), std(0.6), all, SKINS, 2, false);
-    mk(merge(parts.dark), std(0.7), all, ["#0e0f12", "#1a1816", "#22201e"], 3, false);
-    mk(merge(hair), std(0.7), all.filter((i) => !hatted(i) && !hooded(i)), HAIRS, 4, false);
+    const DARKS = ["#0e0f12", "#1a1816", "#22201e"];
+    mk(merge(parts.skin), std(0.6), all, SKINS, 2, false, false, undefined, true);
+    mk(merge(parts.dark), std(0.7), all, DARKS, 3, false, false, undefined, true);
+    mk(merge(hair), std(0.7), all.filter((i) => !hatted(i) && !hooded(i)), HAIRS, 4, false, false, undefined, true);
+    if (near) {
+      mkNear(merge(near.skin), std(0.6), walker, (a) => tone(SKINS, 2, a), false);
+      mkNear(merge(near.dark), std(0.7), walker, (a) => tone(DARKS, 3, a), false);
+      // Hair under a hat shows at the nape; under a hood it's hidden.
+      mkNear(merge(near.hair), std(0.75), (a) => walker(a) && !hooded(a), (a) => tone(HAIRS, 4, a), false);
+      mkNear(merge(near.bag), std(0.6), (a) => carried(plan.agents[a]!) === "bag", (a) => tone(["#c8b48a", "#6e1c22", "#2a4c8a", "#d8641a", "#e4e0d6"], 11, a), false);
+      mkNear(merge(near.fish), std(0.3, 0.5), (a) => carried(plan.agents[a]!) === "fish", (a) => tone(["#a8b4b8", "#8a9a9c", "#c0b8a0"], 12, a), false);
+      mkNear(merge(near.lantern.frame), std(0.5, 0.6), (a) => carried(plan.agents[a]!) === "lantern", null, false);
+      mkNear(merge(near.lantern.glass), new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffb45a").multiplyScalar(2.2) }), (a) => carried(plan.agents[a]!) === "lantern", null, false);
+    }
     const hoodMat = std(0.55);
     hoodMat.side = THREE.DoubleSide;
     mk(merge(hoodParts()), hoodMat, all.filter(hooded), STREET_COATS, 9, true);
@@ -215,6 +265,8 @@ export function addStreetLife(
   const wetPeople: WetPerson[] = plan.agents.map((a) => ({ x: 0, z: 0, y: 0, yaw: 0, body: null, umbrella: a.umbrella, gait: null, seed: a.seed }));
 
   let clear: { x: number; z: number; r: number } | null = null;
+  const chosen: Array<[number, number]> = [];
+  const isNear = new Uint8Array(plan.agents.length);
   const pose = (t: number) => {
     plan.agents.forEach((a, i) => {
       const st = states[i]!;
@@ -266,10 +318,43 @@ export function addStreetLife(
         bike[i]!.compose(p.set(st.x, y, st.z), qr, sc.set(1, 1, 1));
       }
     });
+    // Plan item 777: the nearest walkers in view of the lens become near figures.
+    chosen.length = 0;
+    isNear.fill(0);
+    const at = eye?.();
+    if (at && nearList.length) {
+      plan.agents.forEach((a, i) => {
+        if (body[i]!.elements[0] === 0 && body[i]!.elements[5] === 0) return;
+        if (a.role === "cyclist" || a.role === "courier") return;
+        const d = (states[i]!.x - at.x) ** 2 + (states[i]!.z - at.z) ** 2;
+        if (d < NEAR_M * NEAR_M) chosen.push([d, i]);
+      });
+      chosen.sort((u, v) => u[0] - v[0]);
+      if (chosen.length > nearMax) chosen.length = nearMax;
+      for (const [, i] of chosen) isNear[i] = 1;
+    }
     // The bike and the courier's box ride with the bicycle, not the body.
-    for (const { mesh, who, onBike } of partsList) {
-      who.forEach((a, j) => mesh.setMatrixAt(j, (onBike ? bike : body)[a]!));
+    for (const { mesh, who, onBike, far } of partsList) {
+      who.forEach((a, j) => mesh.setMatrixAt(j, far && isNear[a] ? zero : (onBike ? bike : body)[a]!));
       mesh.instanceMatrix.needsUpdate = true;
+    }
+    for (const part of nearList) {
+      let n = 0;
+      let recolour = false;
+      for (const [, i] of chosen) {
+        if (!part.take(i)) continue;
+        part.mesh.setMatrixAt(n, body[i]!);
+        if (part.paint && part.slots[n] !== i) {
+          part.mesh.setColorAt(n, part.paint(i));
+          recolour = true;
+        }
+        part.slots[n] = i;
+        n++;
+      }
+      part.mesh.count = n;
+      part.mesh.visible = n > 0;
+      part.mesh.instanceMatrix.needsUpdate = true;
+      if (recolour && part.mesh.instanceColor) part.mesh.instanceColor.needsUpdate = true;
     }
     wet?.update(wetPeople, t);
   };
@@ -290,6 +375,9 @@ export function addStreetLife(
     },
     keepClear(at) {
       clear = at;
+    },
+    nearCount() {
+      return chosen.length;
     },
     snapshot() {
       return states.map((s, i) => ({ x: s.x, y: ground(s.x, s.z), z: s.z, mood: s.mood, role: plan.agents[i]!.role, umbrella: plan.agents[i]!.umbrella }));

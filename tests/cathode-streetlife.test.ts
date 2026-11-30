@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildDistrict } from "../games/cathode/src/render/levels/index";
 import * as THREE from "three";
-import { crowdStanders } from "../games/cathode/src/render/crowd";
+import { crowdStanders, nearParts, standingParts } from "../games/cathode/src/render/crowd";
+import { carried } from "../games/cathode/src/render/streetlife";
 import { RIM_DRIPS, wetLayout, type WetPerson } from "../games/cathode/src/render/streetwet";
 import {
   DUCK_S,
@@ -275,5 +276,53 @@ describe("NIGHT SHIFT rain on the street's people (plan item 57)", () => {
     expect([...sides].sort()).toEqual([-1, 1]);
     expect(wetLayout([person({ umbrella: false })], 0.5, out)).toBe(0);
     expect(wetLayout([person({ body: null, gait: 1 })], 0.5, out)).toBe(0);
+  });
+});
+
+describe("NIGHT SHIFT near passers-by (plan item 777)", () => {
+  const box = (gs: THREE.BufferGeometry[]) => {
+    const b = new THREE.Box3();
+    for (const g of gs) {
+      g.computeBoundingBox();
+      b.union(g.boundingBox!);
+    }
+    return b;
+  };
+  for (const lo of [false, true]) {
+    it(`a near figure has a head, hair, hands and a flared hem (${lo ? "phone" : "desktop"} cut)`, () => {
+      const p = nearParts(lo);
+      const head = box(p.named.head);
+      const hair = box(p.named.hair);
+      const hands = box(p.named.hands);
+      const hem = box(p.named.hem);
+      // A head on a neck at about 1.7 m, the hair over its crown and falling behind it.
+      expect(head.max.y).toBeGreaterThan(1.75);
+      expect(head.min.y).toBeLessThan(1.5);
+      expect(hair.max.y).toBeGreaterThan(head.max.y);
+      expect(hair.min.x).toBeLessThan(head.min.x);
+      // Two hands, at the ends of the arms, either side of the hips.
+      expect(hands.min.z).toBeLessThan(-0.18);
+      expect(hands.max.z).toBeGreaterThan(0.18);
+      expect(hands.min.y).toBeGreaterThan(0.65);
+      expect(hands.max.y).toBeLessThan(0.9);
+      // The coat's skirt flares to a hem below the knee, wider than the waist.
+      expect(hem.min.y).toBeLessThan(0.55);
+      expect(hem.max.z - hem.min.z).toBeGreaterThan(0.6);
+      // More shaped than the far figure: the near head alone outweighs the far figure's whole skin.
+      const far = standingParts(lo);
+      const verts = (gs: THREE.BufferGeometry[]) => gs.reduce((n, g) => n + g.getAttribute("position").count, 0);
+      expect(verts(p.named.head)).toBeGreaterThan(verts(far.skin) * 0.8);
+      expect(p.bag.length + p.fish.length + p.lantern.glass.length).toBeGreaterThanOrEqual(5);
+    });
+  }
+
+  it("walkers carry a tote, a fish or a lantern; vendors, riders and umbrella holders don't", () => {
+    const plan = streetLife("market", "high");
+    const kinds = plan.agents.map((a) => carried(a));
+    expect(kinds.filter((k) => k !== "none").length).toBeGreaterThanOrEqual(4);
+    expect(new Set(kinds.filter((k) => k !== "none")).size).toBeGreaterThanOrEqual(2);
+    plan.agents.forEach((a, i) => {
+      if (a.umbrella || a.role === "vendor" || a.role === "cyclist" || a.role === "courier") expect(kinds[i]).toBe("none");
+    });
   });
 });

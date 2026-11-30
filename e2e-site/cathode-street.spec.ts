@@ -11,8 +11,8 @@ type C = {
   world: {
     fx: { muzzle(pos: V3, dir: V3, size: number): void }
     camera: { position: V3; getWorldDirection(v: V3): V3 }
-    street?: { snapshot(): Person[]; shot(x: number, z: number): void }
-    scene: { getObjectByName(n: string): { geometry: { instanceCount: number } } | undefined }
+    street?: { snapshot(): Person[]; shot(x: number, z: number): void; nearCount?(): number }
+    scene: { getObjectByName(n: string): { geometry: { instanceCount: number } } | undefined; traverse(f: (o: { name: string; visible: boolean }) => void): void }
   }
 }
 
@@ -106,6 +106,15 @@ test.describe('NIGHT SHIFT street life (plan item 57)', () => {
     expect(close.length).toBeGreaterThanOrEqual(6)
     expect(close).toContain('vendor')
     expect(close).toContain('shopper')
+    // Plan item 777: the nearest of them are drawn as the near figure (head, hair, hands, a hem), not the far block.
+    const near = await page.evaluate(() => {
+      const c = (window as unknown as { cathode: C }).cathode
+      let shown = 0
+      c.world.scene.traverse((o) => { if (o.name === 'streetlife-near' && o.visible) shown++ })
+      return { count: c.world.street?.nearCount?.() ?? 0, shown }
+    })
+    expect(near.count).toBeGreaterThanOrEqual(3)
+    expect(near.shown).toBeGreaterThanOrEqual(2)
     expect(errors).toEqual([])
     await ctx.close()
   })
