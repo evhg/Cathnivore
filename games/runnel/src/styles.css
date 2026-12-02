@@ -5998,9 +5998,15 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 @media (prefers-color-scheme: light) {
   .cell:not(.wet) .groove { stroke: var(--ditch-clay-shade); }
   .cell:not(.wet) .groove-bed { stroke: var(--ditch-clay); }
-  .cell:not(.wet) .bank { stroke: var(--ditch-clay-shade); }
+  /* Plan item 793: the near (shaded) wall darker (most of the way to the ink), so the groove holds its shadow inside it, and the ink a
+     thin cut line (28.5, was 33): the 7-unit ink band outside the bright far wall read as a raised plank's cast shadow,
+     so the board's ditches looked like logs (plan1202 runnel-D). */
+  .cell:not(.wet) .bank { stroke: color-mix(in oklab, var(--ditch-clay-shade) 30%, var(--ditch-ink)); }
   .cell:not(.wet) .bank.sun { stroke: var(--ditch-clay-lit); }
-  .cell:not(.wet) .groove-cut { display: inline; stroke: var(--ditch-ink); stroke-width: 33; }
+  .cell:not(.wet) .groove-cut { display: inline; stroke: var(--ditch-ink); stroke-width: 28.5; }
+  /* (a phone's tiles draw the cut line under 1.5 px, too thin to carry the route's 3:1 under golden light: there the
+     line keeps item 783's width) */
+  @media (max-width: 700px) { .cell:not(.wet) .groove-cut { stroke-width: 33; } }
   .cell:not(.wet) .cuts { filter: url(#ditch-rough); }
   .cell:not(.wet) .hub-cut { fill: var(--ditch-ink); }
   .cell:not(.wet) .hub-groove { fill: var(--ditch-clay-shade); }
