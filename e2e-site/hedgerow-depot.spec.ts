@@ -124,8 +124,9 @@ test('a sea-side gate has its depot on a jetty, whole inside the canvas', async 
 
 // Plan item 391: an upright phone's l21 has no margin at all (the field runs edge to edge), so its depot stands small
 // on the lane's mouth: inside the canvas, on no plot, the count on its board and no floating pill.
-// Every level's first gate has its depot at P and D (levels 1, 21, 34, 40).
-for (const level of [1, 21, 34, 40]) test(`level ${level}'s gate has its depot inside the canvas, on no plot`, async ({ page }) => {
+// Every level's first gate has its depot at P and D (levels 1, 21, 34, 40). Plan item 791: level 27's gate is on the
+// field's foot, its depot on the lane's mouth there, whole inside the canvas (critique read it as cut by the frame).
+for (const level of [1, 21, 27, 34, 40]) test(`level ${level}'s gate has its depot inside the canvas, on no plot`, async ({ page }) => {
   await page.goto(`/hedgerow/?2d&sandbox=1&level=${level}`)
   await page.waitForFunction(() => !!(window as unknown as W).hedgerow?.game(), null, { timeout: 30_000 })
   await expect(page.locator('[data-depot]').first()).toBeAttached()

@@ -46,6 +46,14 @@ for (const level of [27, 34]) {
     const face = (await el.locator('.cath-bark-face').boundingBox())!
     expect(face.width).toBeGreaterThanOrEqual(40)
     for (const l of b.lanes) expect(hit(b.box, l), JSON.stringify({ bark: b.box, lane: l })).toBe(false)
+    // Plan item 791: at D nor over the act's painted margin buildings (at l34 it sat over Rivermead's water mill); an
+    // upright phone's field is lanes edge to edge under the round banner, so there it only weighs them
+    const mills = await page.evaluate(() => {
+      const c = document.querySelector('canvas')!.getBoundingClientRect()
+      const m = (window as unknown as { hedgerow: { margin2d(): { pieces: Array<Box & { kind: string }> } | null } }).hedgerow.margin2d()
+      return (m?.pieces ?? []).filter((p) => p.kind === 'mill' || p.kind === 'hut').map((p) => ({ x: c.left + p.x - p.w / 2, y: c.top + p.y - p.h / 2, w: p.w, h: p.h }))
+    })
+    if (!hasTouch) for (const mb of mills) expect(hit(b.box, mb), JSON.stringify({ bark: b.box, mill: mb })).toBe(false)
     for (const sel of ['.tray-wrap', '#btn-send', '.controls']) {
       for (const o of await page.locator(sel).all()) {
         const ob = await o.boundingBox()

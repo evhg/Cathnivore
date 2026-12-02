@@ -79,7 +79,7 @@ export function barkCorner(
   size: { w: number; h: number },
   lane: readonly Box[],
   hard: readonly Box[],
-  soft: readonly Box[] = [],
+  soft: ReadonlyArray<Box & { k?: number }> = [],
   inset = 8,
 ): Box & { corner: BarkCorner } {
   const w = Math.min(size.w, field.w - inset * 2);
@@ -102,7 +102,8 @@ export function barkCorner(
       let laneA = 0;
       for (const b of lane) laneA += overlap(box, b);
       let softA = 0;
-      for (const b of soft) softA += overlap(box, b);
+      // (a soft box may weigh more than its area: plan item 791's margin landmarks, `k`)
+      for (const b of soft) softA += overlap(box, b) * (b.k ?? 1);
       const score = (hardA > 0 ? 1e12 + hardA * 1e6 : 0) + laneA * 1000 + softA + ci * 0.1 + step * 0.01;
       if (score < bestScore) {
         bestScore = score;

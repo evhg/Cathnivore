@@ -5530,6 +5530,9 @@ function bark(g: Game, kind: BarkKind): void {
   barkTimer = window.setTimeout(hideBark, BARK_SHOW * 1000);
 }
 
+/** Plan item 791: margin pieces that are buildings, which her bubble keeps off before any field or flock. */
+const MARGIN_BUILDINGS = new Set(["mill", "hut", "kiln", "cabin", "stall", "tower", "marquee", "hustings", "crane"]);
+
 function placeBark(g: Game): void {
   const el = ui.cathBark;
   const field = ui.stage.getBoundingClientRect();
@@ -5549,8 +5552,13 @@ function placeBark(g: Game): void {
   const q = (renderer as { shownQueue?: { leads: Box[]; plates: Box[]; names?: Box[] } | null }).shownQueue;
   for (const b of [...(q?.leads ?? []), ...(q?.plates ?? [])]) hard.push({ x: b.x + canvas.left, y: b.y + canvas.top, w: b.w, h: b.h });
   const me = cathBox(g, field);
-  const soft: Box[] = [...builtPlotBoxes(g)];
+  const soft: Array<Box & { k?: number }> = [...builtPlotBoxes(g)];
   if (me) soft.push({ x: me.x + field.left, y: me.y + field.top, w: me.w, h: me.h });
+  // Plan item 791: the act's painted margin pieces too, its buildings (Rivermead's water mills, a beach hut) weighing
+  // 40x their area (still well under a lane's 1000x): at l34 her bubble sat in a corner over a mill (2D only: the 3D
+  // world paints its own margins).
+  if (!is3D(renderer!) && lastMargin)
+    for (const p of lastMargin.pieces) soft.push({ x: canvas.left + p.x - p.w / 2, y: canvas.top + p.y - p.h / 2, w: p.w, h: p.h, k: MARGIN_BUILDINGS.has(p.kind) ? 40 : 1 });
   const spot = barkCorner({ x: fx, y: fy, w: fr - fx, h: fb - fy }, { w: el.offsetWidth, h: el.offsetHeight }, laneBoxes(g), hard, soft);
   el.style.setProperty("--at-x", `${Math.round(spot.x - field.left)}px`);
   el.style.setProperty("--at-y", `${Math.round(spot.y - field.top)}px`);
