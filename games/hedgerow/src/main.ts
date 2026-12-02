@@ -213,7 +213,7 @@ import { depotSvg, jettySvg, repMood, repSvg, type RepMood } from "./depot";
 import { holdsKnockout, KNOCKOUT_MS, renderStep } from "./knockout";
 import { doorstepCleared, doorstepLeak, doorstepRound, doorstepShown, doorstepSwept, newDoorstep, saleBoard, type Doorstep } from "./doorstep";
 import { dayLamps, dayPhase } from "./sunlight";
-import { depotSides, gateSignRect, isJettySide, lastCrayon, mouthDepot, PHONE_DEPOT, setWonLevels } from "./theme";
+import { depotSpots, lastCrayon, mouthDepot, PHONE_DEPOT, setWonLevels } from "./theme";
 import { KITS, xpFor } from "./hero";
 import { OUTFITS, isUnlocked as outfitUnlocked, outfitFor, shareOutfit, wear, wornOutfit } from "./wardrobe";
 import { actScene, renderMap } from "./map";
@@ -5818,8 +5818,6 @@ function runSpeed(g: Game): number {
 // Plan item 157: Hollowell's depot at each gate (2D, where the field has a margin beside the gate wide enough for
 // a 2 x 2-cell depot clear of every plot). Its departures board shows the next round's count; the rep's mood follows
 // the last round (smug, then gleeful after a leak or rattled after a clean one).
-let signCtx: CanvasRenderingContext2D | null = null;
-const signMeasure = (): CanvasRenderingContext2D => (signCtx ??= document.createElement("canvas").getContext("2d")!);
 
 let depotLeaksAtStart = 0;
 let depotMood: RepMood = "smug";
@@ -5923,8 +5921,6 @@ function syncDepots(g: Game): void {
   const size = Math.round(cell * 2);
   const canvas = ui.stage.querySelector("#canvas")!.getBoundingClientRect();
   const stage = ui.stage.getBoundingClientRect();
-  const fieldL = c00.x - cell / 2, fieldT = c00.y - cell / 2;
-  const fieldR = fieldL + L.cols * cell, fieldB = fieldT + L.rows * cell;
   // Plan item 748: between rounds each board counts its lane's next round ('12 next'); during a round, its vehicles
   // still to leave ('5 to go', as the 3D depot's plate), dimmed once the last has pulled out (both read '0 next'
   // mid-round, which said nothing about the convoy on the lane).
@@ -5933,49 +5929,19 @@ function syncDepots(g: Game): void {
   if (going) for (const q of g.spawnQueue) counts[q.lane ? 1 : 0]!++;
   else if (L.waves[g.wave]) for (const q of waveSpawns(g, L.waves[g.wave]!, g.wave + 1)) counts[(q as { lane?: number }).lane ? 1 : 0]!++;
   const lanes = [L.path, L.path2].map((path, i) => ({ path, i })).filter((l) => !!l.path);
-  const spots: Array<{ x: number; y: number; count: number; lane: number; size: number; jetty: boolean }> = [];
+  const spots: Array<{ x: number; y: number; count: number; lane: number; size: number; jetty: boolean; yard?: { x: number; y: number; w: number; h: number } | null }> = [];
   // Plan item 246: where no margin holds the full two-cell depot, a smaller one (1.3 cells, 48 px at least) is tried.
   const sizes = [size, Math.max(48, Math.round(cell * 1.3))].filter((v, k, a) => k === 0 || v < a[0]!);
   // Plan item 576: an upright phone keeps a strip of the act's land at the gate (render.ts PHONE_STRIP); a depot
   // sized to that strip stands in it, off the lane, rather than on the lane's mouth.
   if (canvas.width < 600 && canvas.height > canvas.width) sizes.push(PHONE_DEPOT);
-  for (const { path, i } of lanes) for (const dsz of sizes) {
-    if (spots.some((sp) => sp.lane === i)) break;
-    const start = path![0] as unknown as [number, number];
-    const gate = r.cellCenter(start[0], start[1]);
-    if (!gate) continue;
-    // Plan item 246: an upright phone's level 34 has no margin left of the field, so its second gate (two rows off
-    // the foot) had no depot and its vans stacked on a bare plate; a gate within two cells of another edge may
-    // stand its depot on that edge's margin, beside the gate.
-    // Plan item 380: only the dry margins (never the act's water side) that theme.ts left the town sign off for.
-    const layout = { width: canvas.width, height: canvas.height, cell, offX: r.view.offX, offY: r.view.offY };
-    const dry = depotSides(L, path!, layout);
-    for (const side of dry) {
-      const room = side === "left" ? fieldL - canvas.left : side === "right" ? canvas.right - fieldR : side === "top" ? fieldT - canvas.top : canvas.bottom - fieldB;
-      // Only where the margin outside the field holds the whole depot: it never stands on a plot.
-      if (room < dsz + 12) continue;
-      const x = side === "left" ? fieldL - 8 - dsz : side === "right" ? fieldR + 8 : gate.x - dsz / 2;
-      const y = side === "top" ? fieldT - 8 - dsz : side === "bottom" ? fieldB + 8 : gate.y - dsz / 2;
-      // Plan item 160: the gate's town sign (painted by theme.ts's paintOneGate) stays readable: the depot slides
-      // along the margin to clear it (it hid all but '…WELL' of the second gate's sign on level 34).
-      // (Plan item 380: with a dry margin the sign isn't painted, so there is nothing to clear: an empty box.)
-      const sr = dry.length ? { sx: -1e4, sy: -1e4, sw: 0, sh: 0 } : gateSignRect(L, path!, layout, signMeasure());
-      const sign = { left: canvas.left + sr.sx, top: canvas.top + sr.sy, right: canvas.left + sr.sx + sr.sw, bottom: canvas.top + sr.sy + sr.sh };
-      const tries = side === "left" || side === "right" ? [y, sign.top - 6 - dsz, sign.bottom + 6] : [x, sign.left - 6 - dsz, sign.right + 6];
-      let placed = false;
-      for (const t of tries) {
-        const clampY = Math.max(canvas.top + 8, Math.min(canvas.bottom - dsz - 8, side === "left" || side === "right" ? t : y));
-        const clampX = Math.max(canvas.left + 8, Math.min(canvas.right - dsz - 8, side === "left" || side === "right" ? x : t));
-        // A clamp that pulls it onto the field (a top margin shorter than the depot) rules the spot out.
-        const meetsField = clampX < fieldR && clampX + dsz > fieldL && clampY < fieldB && clampY + dsz > fieldT;
-        const meetsSign = clampX < sign.right && clampX + dsz > sign.left && clampY < sign.bottom && clampY + dsz > sign.top;
-        if (meetsField || meetsSign) continue;
-        spots.push({ x: clampX - stage.left, y: clampY - stage.top, count: counts[i]!, lane: i, size: dsz, jetty: isJettySide(L, side) });
-        placed = true;
-        break;
-      }
-      if (placed) break;
-    }
+  // Plan item 795: placed by theme.ts's depotSpots (pure, unit-tested over every level): in a margin that holds the
+  // whole building, on its own lot beside the road with a forecourt to it (it used to stand across the lead-in).
+  const layout2 = { width: canvas.width, height: canvas.height, cell, offX: r.view.offX, offY: r.view.offY };
+  for (const sp of depotSpots(L, layout2, sizes)) {
+    const dx = canvas.left - stage.left, dy = canvas.top - stage.top;
+    const yard = sp.yard ? { x: sp.yard.x - sp.x, y: sp.yard.y - sp.y, w: sp.yard.w, h: sp.yard.h } : null;
+    spots.push({ x: sp.x + dx, y: sp.y + dy, count: counts[sp.lane]!, lane: sp.lane, size: sp.size, jetty: sp.jetty, yard });
   }
   // Plan item 391: a gate with no margin wide enough (an upright phone's l21, its field edge to edge) still gets its
   // depot: a small one on the lane's mouth (theme.ts's mouthDepot, which also leaves the painted sign off there).
@@ -5997,7 +5963,7 @@ function syncDepots(g: Game): void {
   // Toggled in place, not rebuilt: rebuilding the depots' SVG in the round's call frame delayed that frame.
   if (layer0) for (const el of layer0.querySelectorAll<HTMLElement>(".depot")) el.toggleAttribute("data-showdown", standOut);
   // (The counts are written in place below, not keyed: a rebuild per vehicle leaving would redo the SVG each spawn.)
-  const key = `${L.id}|${size}|${depotMood}|${doorOpen}|${spots.map((s) => `${Math.round(s.x)},${Math.round(s.y)},${s.size},${s.jetty}`).join(";")}`;
+  const key = `${L.id}|${size}|${depotMood}|${doorOpen}|${spots.map((s) => `${Math.round(s.x)},${Math.round(s.y)},${s.size},${s.jetty},${s.yard ? Math.round(s.yard.y) : "-"}`).join(";")}`;
   const writeBoards = (root: HTMLElement): void => {
     for (const sp of spots) {
       const el = root.querySelector<HTMLElement>(`.depot[data-depot="${sp.lane}"]`);
@@ -6047,7 +6013,16 @@ function syncDepots(g: Game): void {
       // Plan item 336: as the shutter rolls up on Go, the round's lead vehicle noses out of the door (a fade under
       // reduced motion), then the convoy takes over on the lane.
       const lead = doorOpen ? (L.waves[g.wave - 1] ?? []).find((gr) => ((gr as { lane?: number }).lane ? 1 : 0) === sp.lane)?.enemy ?? L.waves[g.wave - 1]?.[0]?.enemy : undefined;
-      el.innerHTML = `${sp.jetty ? jettySvg() : ""}${depotSvg()}${lead ? `<img class="depot-lead" src="${enemyIcon(lead)}" alt="">` : ""}<span class="depot-board" data-depot-count="${sp.count}"><b>${sp.count}</b><span class="depot-next"> next</span></span><span class="depot-rep">${repSvg(depotMood)}</span>`;
+      // Plan item 795: the forecourt joining the building to its road (behind the building, so the door stands on it).
+      const yard = sp.yard ? `<span class="depot-yard"></span>` : "";
+      el.toggleAttribute("data-yard", !!sp.yard);
+      if (sp.yard) {
+        el.style.setProperty("--yard-x", `${Math.round(sp.yard.x)}px`);
+        el.style.setProperty("--yard-y", `${Math.round(sp.yard.y)}px`);
+        el.style.setProperty("--yard-w", `${Math.round(sp.yard.w)}px`);
+        el.style.setProperty("--yard-h", `${Math.round(sp.yard.h)}px`);
+      }
+      el.innerHTML = `${yard}${sp.jetty ? jettySvg() : ""}${depotSvg()}${lead ? `<img class="depot-lead" src="${enemyIcon(lead)}" alt="">` : ""}<span class="depot-board" data-depot-count="${sp.count}"><b>${sp.count}</b><span class="depot-next"> next</span></span><span class="depot-rep">${repSvg(depotMood)}</span>`;
       return el;
     }),
   );

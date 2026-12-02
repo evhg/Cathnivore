@@ -5545,7 +5545,23 @@ img.act-scene {
   width: var(--size);
   height: var(--size);
 }
-.depot > svg { display: block; width: 100%; height: 100%; }
+.depot > svg { position: relative; display: block; width: 100%; height: 100%; }
+/* Plan item 795: the depot's own lot: a tarmac forecourt from its door to the road, kerbed, with white bay lines,
+   so the vans visibly pull out of the building onto the lane (it used to stand across the lead-in). */
+.depot-yard {
+  position: absolute;
+  left: var(--yard-x);
+  top: var(--yard-y);
+  width: var(--yard-w);
+  height: var(--yard-h);
+  border-radius: 3px;
+  background: var(--grain), linear-gradient(180deg, var(--corp-tarmac), var(--corp-tarmac-lo));
+  box-shadow:
+    0 0 0 2px var(--corp-kerb),
+    inset 0 0 0 3px var(--corp-tarmac),
+    inset 0 0 0 4px color-mix(in srgb, var(--plastic) 55%, transparent),
+    0 2px 4px color-mix(in srgb, var(--corp-ink) 35%, transparent);
+}
 /* Plan item 391: a depot over the water stands on a jetty: the deck under its plinth, piles down into the sea. */
 .depot > .depot-jetty { position: absolute; left: -10%; top: 86%; width: 120%; height: 40%; }
 .depot-board {

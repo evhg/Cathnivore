@@ -1246,6 +1246,119 @@ export function mouthDepot(level: Level, path: Level["path"], L: Layout): { x: n
   return null;
 }
 
+/** A box in canvas px. */
+export interface Box2 { x: number; y: number; w: number; h: number }
+
+/** Plan item 795: a 2D depot's place: its lot (the building's box) and the forecourt joining its door to the road. */
+export interface DepotSpot {
+  lane: number;
+  x: number;
+  y: number;
+  size: number;
+  side: Side;
+  jetty: boolean;
+  /** The forecourt/driveway from the building's foot to its lane's road (canvas px), or null if it stands on no road. */
+  yard: Box2 | null;
+}
+
+/**
+ * Plan item 795: the stretch of each lane's road outside the field (its lead-in from the canvas edge to the gate), as
+ * boxes in canvas px: the depots stand beside these, never on them.
+ */
+export function marginRoads(level: Level, L: Layout): Array<Box2 & { lane: number; dx: number; dy: number }> {
+  const out: Array<Box2 & { lane: number; dx: number; dy: number }> = [];
+  const s = L.cell;
+  const half = s * 0.5;
+  [level.path, level.path2].forEach((path, lane) => {
+    if (!path || path.length < 2) return;
+    const [c, r] = path[0]!;
+    const dx = Math.sign(c - path[1]![0]);
+    const dy = Math.sign(r - path[1]![1]);
+    const gx = L.offX + (c + 0.5) * s;
+    const gy = L.offY + (r + 0.5) * s;
+    // From the gate cell's outer edge to the canvas edge.
+    if (dx < 0) out.push({ lane, dx, dy, x: 0, y: gy - half, w: Math.max(0, gx - s / 2), h: 2 * half });
+    else if (dx > 0) out.push({ lane, dx, dy, x: gx + s / 2, y: gy - half, w: Math.max(0, L.width - gx - s / 2), h: 2 * half });
+    else if (dy < 0) out.push({ lane, dx, dy, x: gx - half, y: 0, w: 2 * half, h: Math.max(0, gy - s / 2) });
+    else if (dy > 0) out.push({ lane, dx, dy, x: gx - half, y: gy + s / 2, w: 2 * half, h: Math.max(0, L.height - gy - s / 2) });
+  });
+  return out;
+}
+
+const meets = (a: Box2, b: Box2, pad = 0): boolean =>
+  a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
+
+/**
+ * Plan item 795 (was main.ts syncDepots, items 157/246/380/576): where each gate's 2D depot stands, in canvas px.
+ * Only in a margin outside the field that holds the whole building, and now on its own lot beside the road rather
+ * than across it: on the road's lead-in it tries above/left of the road first (the door faces down), then
+ * below/right, and a forecourt joins its foot to the road. `sizes` are tried largest first.
+ */
+export function depotSpots(level: Level, L: Layout, sizes: readonly number[]): DepotSpot[] {
+  const s = L.cell;
+  const fieldL = L.offX, fieldT = L.offY;
+  const fieldR = fieldL + level.cols * s, fieldB = fieldT + level.rows * s;
+  const field: Box2 = { x: fieldL, y: fieldT, w: fieldR - fieldL, h: fieldB - fieldT };
+  const roads = marginRoads(level, L);
+  const spots: DepotSpot[] = [];
+  const lanes = [level.path, level.path2].map((path, i) => ({ path, i })).filter((l) => !!l.path && l.path.length > 1);
+  for (const { path, i } of lanes) for (const dsz of sizes) {
+    if (spots.some((sp) => sp.lane === i)) break;
+    const [gc, gr] = path![0]!;
+    const gx = L.offX + (gc + 0.5) * s;
+    const gy = L.offY + (gr + 0.5) * s;
+    const half = s * 0.5;
+    // The gap between the building and the road: the forecourt (at least 6 px, a fifth of the building at most).
+    const gap = Math.max(6, Math.round(Math.min(dsz * 0.2, s * 0.3)));
+    for (const side of depotSides(level, path!, L)) {
+      const room = side === "left" ? fieldL : side === "right" ? L.width - fieldR : side === "top" ? fieldT : L.height - fieldB;
+      if (room < dsz + 12) continue;
+      const x = side === "left" ? fieldL - 8 - dsz : side === "right" ? fieldR + 8 : gx - dsz / 2;
+      const y = side === "top" ? fieldT - 8 - dsz : side === "bottom" ? fieldB + 8 : gy - dsz / 2;
+      const across = side === "left" || side === "right";
+      const beside = across ? [gy - half - gap - dsz, gy + half + gap] : [gx - half - gap - dsz, gx + half + gap];
+      // On the side its road comes in from it stands beside the road; on a near side (item 246) where it stood.
+      const tries = entrySide([gc, gr], level.cols, level.rows).includes(side) ? [...beside, across ? y : x] : [across ? y : x, ...beside];
+      for (const t of tries) {
+        const bx = Math.max(8, Math.min(L.width - dsz - 8, across ? x : t));
+        const by = Math.max(8, Math.min(L.height - dsz - 8, across ? t : y));
+        const box: Box2 = { x: bx, y: by, w: dsz, h: dsz };
+        if (meets(box, field)) continue;
+        if (roads.some((rd) => meets(box, rd, 2))) continue;
+        if (spots.some((sp) => meets(box, { x: sp.x, y: sp.y, w: sp.size, h: sp.size }, 4))) continue;
+        // The forecourt: from its foot (or side) to its own lane's road, where that runs beside it.
+        const rd = roads.find((r) => r.lane === i);
+        let yard: Box2 | null = null;
+        if (rd && rd.w > 0 && rd.h > 0) {
+          const inset = dsz * 0.18;
+          if (rd.dx !== 0 && bx < rd.x + rd.w && bx + dsz > rd.x) {
+            // A road along the margin's width: the yard runs down (or up) from the building to it.
+            // (Only over the road's own stretch of margin: a near-side depot's yard would cross the field.)
+            const x0 = Math.max(bx + inset, rd.x), x1 = Math.min(bx + dsz - inset, rd.x + rd.w);
+            if (x1 - x0 >= dsz * 0.3) {
+              if (by + dsz <= rd.y) yard = { x: x0, y: by + dsz - 2, w: x1 - x0, h: rd.y - (by + dsz) + 4 };
+              else if (by >= rd.y + rd.h) yard = { x: x0, y: rd.y + rd.h - 2, w: x1 - x0, h: by - (rd.y + rd.h) + 4 };
+            }
+          } else if (rd.dy !== 0 && by < rd.y + rd.h && by + dsz > rd.y) {
+            // A road down the margin's height: a driveway from the building's foot across to it.
+            const foot = Math.min(by + dsz * 0.78, rd.y + rd.h - dsz * 0.22);
+            // (Only from the building's lower half, where its door is: over its roof it read as a strip on the sign.)
+            if (foot < by + dsz * 0.5) yard = null;
+            else if (bx + dsz <= rd.x) yard = { x: bx + dsz * 0.4, y: foot, w: rd.x - (bx + dsz * 0.4) + 4, h: dsz * 0.22 };
+            else if (bx >= rd.x + rd.w) yard = { x: rd.x + rd.w - 4, y: foot, w: bx + dsz * 0.6 - (rd.x + rd.w) + 4, h: dsz * 0.22 };
+          }
+          // (No yard where the gap is too wide to read as one lot: more than the building's own size.)
+          if (yard && (Math.max(yard.w, yard.h) > dsz * 1.6 || meets(yard, field))) yard = null;
+        }
+        spots.push({ lane: i, x: bx, y: by, size: dsz, side, jetty: isJettySide(level, side), yard });
+        break;
+      }
+      if (spots.some((sp) => sp.lane === i)) break;
+    }
+  }
+  return spots;
+}
+
 /** Plan item 391: whether a depot on this side stands over the act's water (a jetty warehouse on piles). */
 export function isJettySide(level: Level, side: Side): boolean {
   return themeFor(level).water?.side === side;

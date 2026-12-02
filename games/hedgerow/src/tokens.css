@@ -67,6 +67,10 @@
   --corp-ink: #0b2e31;
   /* Plan item 410: the brand orange of the depot's fascia and the 2D name plate's underline. */
   --corp-brand: #ef7a2a;
+  /* Plan item 795: the depot's forecourt: Hollowell's tarmac, its kerb and the white bay paint. */
+  --corp-tarmac: #5d646b;
+  --corp-tarmac-lo: #464c52;
+  --corp-kerb: #c9d0d7;
   /* Overlays */
   --scrim: rgb(28 20 14 / 0.55);
   --scrim-strong: rgb(28 20 14 / 0.72);
