@@ -7550,7 +7550,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - runnel specs pass (win, replay, weekly); shots P light and dark, D unchanged.
 - **Size:** 2
 
-## 802. [ ] Hedgerow 2D: lorries that read as threats *(lane A, in progress)*
+## 802. [ ] Hedgerow 2D: lorries that read as threats *(handed back 2026-12-02 19:35 by lane A after slices 1-3: 2a0bf8c3 each property stamped on the roof as its Coming-up icon, upright and centred on turned runs; b8e9ecff 11 px of road between queued vehicles, convoy-gap spec needs 4 px between any two bodies; 2be0909e a multi-layer vehicle under half health scorched and smoking. Health: the Fleet's 1-shell rungs (lorry, sprinter...) pop into their children on the first hit, so the bar shows on the multi-layer ones only, where it already did (DECISIONS). Left: each rung its own silhouette (lorry vs sprinter vs van) and the greyscale probe at 1440; shots scripts/hedgerow-802-shots.mjs [DAMAGE=1].)*
 - **Today** (plan1202b hedge-l34-2d-D 330-380 x 120-700, hedge-l27-2d-D 280-560 x 300-760): lorries are near-identical purple, blue and white rectangles about 25x60 px; a queue merges into one column; no health cue; sealed, airborne and reefer types look alike.
 - **Spec:**
   - Each type its own silhouette and roof decal (seal stamp, rotor, frost) matching the "Coming up" icons.
