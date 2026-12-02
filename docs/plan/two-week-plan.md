@@ -7422,7 +7422,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - hedge-l27-3d-D (1313-1395 x 635-652): the round card's trait reads "Airbor…" (2D shows it whole).
 - hedge-l34-2d-D (25-235 x 258-318): Cath's "Look at them go!" bubble covers the left water-mill.
 - hedge-l27-2d-D (520-592 x 815-890): the bottom Hollowell depot is cut by the field frame.
-- cath-title-P (95-305 x 145-375): board names cut short ("Moor", "Salt", "Kings"); "Brindle" crowds its "2" badge.
-- cath-game-D (1140-1340 x 103-162): Hollowell's plan: "STAGE I" jammed against the Expand row; region chips run into the info button.
+- cath-title-P (95-305 x 145-375): board names cut short ("Moor", "Salt", "Kings"); "Brindle" crowds its "2" badge. *(closed by decision 2026-12-02, lane A: the short plates are item 671's for a 270 px board; full names tried with item 714's fit (scratchpad t791): Highmoor ran under Cath's arm and Saltmarsh's disc off the cloth. Brindle's disc stands 1.5 px off its name, as every plate's does (1-2 px), so it isn't singled out.)*
+- cath-game-D (1140-1340 x 103-162): Hollowell's plan: "STAGE I" jammed against the Expand row; region chips run into the info button. *(done 8c4b4d98: the (i) in the card's top corner beside the stage, 4 px more top room; plan-stage-corner at 1440 and 1280)*
 - **Accept:** each closed by a fix with a spec or measurement assertion, or by a logged decision. Shots P and D.
 - **Size:** 2
