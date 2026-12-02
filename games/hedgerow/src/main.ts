@@ -3351,12 +3351,14 @@ function towerTray(p: HTMLElement, g: Game): void {
       k.classList.toggle("tray-cut", cut && !peek);
       k.classList.toggle("tray-peek", peek);
     }
+    // (a packet under the arrow, faded or peeking, isn't counted as seen)
     let seen = 0;
     packets.forEach((k, i) => {
       const r = k.getBoundingClientRect();
-      if (r.width > 0 && r.right <= tb.right + 4) seen = i + 1;
+      if (r.width > 0 && r.right <= hi) seen = i + 1;
     });
     count.hidden = !over;
+    more.classList.toggle("counted", over);
     count.textContent = `${seen}/${packets.length}`;
   };
   tray.addEventListener("scroll", sync, { passive: true });
@@ -3368,7 +3370,9 @@ function towerTray(p: HTMLElement, g: Game): void {
   const dock = document.querySelector(".cath-dock");
   if (dock) mo.observe(dock, { attributes: true, attributeFilter: ["data-folded", "hidden"] });
   mo.observe(p, { attributes: true, attributeFilter: ["class"] });
-  wrap.append(tray, more, count);
+  // (on the arrow's own brass tab, under its chevron: below the tray it sat under the powers' row)
+  more.append(count);
+  wrap.append(tray, more);
   p.append(wrap);
   placeCathChip(wrap);
 }
