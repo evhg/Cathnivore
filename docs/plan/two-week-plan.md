@@ -7356,7 +7356,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each is closed by a fix with a spec or measurement assertion, or by a logged decision. Shots P and D.
 - **Size:** 2
 
-## 786. [ ] Runnel: the solve plays out into Bea's garden before the card *(lane A, in progress)* *(handed back 2026-12-02 03:40 by lane A after slices 1-2: (1) 9a11c654 the phone garden beat: the garden steps up 2.1x from its corner 0.5 s after the last tap (151x140 px, in view), the result rises at 2.3 s and the garden settles back; none under reduced motion; (2) c6c2fcd5 at D the postcard leaves room for the garden's untucked width and re-checks 700 ms after landing (at 1100x700 it lay over the garden and Bea; now docks in the rail); runnel-win checks P beat, D 1440/1280/1100 clear of board and garden. **Left:** reduced motion is still the phone strip's slide (make it opacity only), but that exposes a real race: the garden's name tag (placeGardenSign) is placed against tiles only, and once the board steps up for the strip it no longer meets a tile and goes back over Bea's head (574-604 vs the tag 568-588 at 390x844); runnel-win:197 passes only because its 400 ms measure catches the stale 'under' state. Fix the tag first (also go under when it meets Bea, measured after the stage re-fit: getBoundingClientRect read stale positions mid re-fit), then the fade.)*
+## 786. [x] Runnel: the solve plays out into Bea's garden before the card *(done 2026-12-02, lane A: 9a11c654 the phone garden beat (2.1x from its corner, the result at 2.3 s); c6c2fcd5 the D postcard clear of board and garden; 01f46c6e reduced motion cross-fades the result in (opacity only), and the garden tag stays off Bea (the race was the global 1 ms reduced-motion transition on the tag's flex `order`, read stale by placeGardenSign); runnel-win checks all; shots scratchpad r786.)*
 - **Today** (plan1130c runnel-solved-D 450-1090 x 640-880): the result card covers the lower third of the board, the outflow and most of Bea's garden; at P (648-844) the garden is a 100x70 sliver. Nothing is staged: the water stops at the board's edge.
 - **Spec:**
   - A 1.6-2.4 s solve: the water runs from the spring tile by tile, then along the outflow to the garden; Bea comes out and the beds bloom with the day's crop; Cath's delighted pose fires as the water arrives.
@@ -7369,7 +7369,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 787. [ ] Cathnivore: the hand as a real fanned hand, every title readable
+## 787. [ ] Cathnivore: the hand as a real fanned hand, every title readable *(lane A, in progress)*
 - **Today** (plan1130c cath-game-D 490-632 x 825-860, 1180-1330): titles run under the next card ("Buy Letterpress Flyers"), the last card overhangs the table's right edge; at P three cards show, cut by the nav bar, with "‹ 3 more"/"9 more ›" tags over the card tops.
 - **Spec:**
   - The D fan's arc and spacing follow the count so every title is whole at rest; hover/focus lifts ~24 px to the front.
