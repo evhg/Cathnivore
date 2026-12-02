@@ -7506,3 +7506,15 @@ html.no-animations .game.game[data-table-cath] .table-head[data-hollowell-stage=
   /* (the name plaques, the rail's other style: one weight for both) */
   .desktop-col-left .partner-mat-name { font-weight: 640; }
 }
+
+/* Plan item 800: the phone's hand is an overlapping fan with the next card peeking at each edge (it showed three cards
+   between '‹ 2 more' and '9+ more ›' tabs). The cards close up to touch (their tilt laps the corners), a soft shadow on each left edge, clear of the i keys; the
+   row rests 30 px in from its start, so the card before the first whole one peeks at the left as the one after does at
+   the right (both face down, useScrollCues' data-cut-right). The counts are the row's aria-description. */
+@media (max-width: 599.98px) and (min-height: 640px) and (orientation: portrait) {
+  .action-tray .actions:not([data-fan]) { scroll-padding-inline: 30px 8px; }
+  .action-tray .actions:not([data-fan]) > .action-item + .action-item { margin-inline-start: -6px; }
+  .action-tray .actions:not([data-fan]) > .action-item:not(:first-of-type) { box-shadow: -3px 0 5px rgb(var(--shadow-ink) / .2); }
+  .action-tray .actions-well:has(> .actions[data-more-left])::after,
+  .action-tray .actions-well:has(> .actions[data-more-right])::before { display: none; }
+}

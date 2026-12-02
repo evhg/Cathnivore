@@ -59,10 +59,18 @@ export function useScrollCues(): (el: HTMLElement | null) => void {
           if (el.dataset.moreLeft !== b) el.dataset.moreLeft = b
         } else if (el.dataset.moreLeft !== undefined) delete el.dataset.moreLeft
         const v = n > 9 ? '9+' : String(n)
+        // Plan item 800: on a phone the edges show the next cards peeking, not count tabs; the counts stay for screen
+        // readers as the row's description.
+        const said = [back > 0 && `${back} more ${back === 1 ? 'card' : 'cards'} to the left`, right && n > 0 && `${n} more ${n === 1 ? 'card' : 'cards'} to the right`].filter(Boolean).join(', ')
+        if ((el.getAttribute('aria-description') ?? '') !== said) {
+          if (said) el.setAttribute('aria-description', said)
+          else el.removeAttribute('aria-description')
+        }
         if (right) {
           if (el.dataset.moreRight !== v) el.dataset.moreRight = v
         } else if (el.dataset.moreRight !== undefined) delete el.dataset.moreRight
       } else {
+        if (el.hasAttribute('aria-description')) el.removeAttribute('aria-description')
         if (el.dataset.moreRight !== undefined) delete el.dataset.moreRight
         if (el.dataset.moreLeft !== undefined) delete el.dataset.moreLeft
         for (const c of Array.from(el.querySelectorAll(':scope > [data-cut-right]'))) c.removeAttribute('data-cut-right')
