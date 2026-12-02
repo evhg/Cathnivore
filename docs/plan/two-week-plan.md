@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-02 16:52 UTC
+Planning: lane A, 2026-12-02 16:52 UTC (done 17:25: items 799-805)
 
 
 
@@ -7512,5 +7512,87 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - ns-street-P (2x) 595-1095 x 565-665: the tutorial note sits mid-street under the crosshair (item 758's rule).
 - cath-game-P (tall phone, 390x844): item 276's `.cath-pop` (lifted onto the counter by item 519) stands over item 769's dock figure, so two Caths show stacked for 2.6 s at every reaction (scratchpad m794 p-1000). Fix: on a figure phone the dock figure strikes the pose and the pop stays off (`cath-pop-reaction` and `moments` assert the pop; update them); tried 14:40 by lane A and reverted: with the pop off, the Squeeze case passed on the dock figure but the purchase case found the dock on 'smirk' with no pose 2 s after the buy, so the purchase beat's expression and pose path need reading first).
 - runnel-D 15-175 x 595-685: Cath says "a quiet Tuesday" on a Wednesday (`games/runnel/src/host.ts:17`); tie the line to the day.
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
+- **Size:** 2
+
+## 799. [ ] Cathnivore D: the ledger a paper page, the rail one board
+- **Today** (plan1202b cath-game-D 35-300 x 610-800): at round 1 the ledger is a 265x190 dark empty box holding one line ("Opening balance 10 Trust · 10 Land"); "8 on the shelf" a bare pill; four header styles in the rail ("ACTIONS", "PARTNER'S FARM", the name plaque, "CATH'S PICK").
+- **Spec:**
+  - The ledger a ruled cream paper page with inked entries; empty, an inked Bea doodle with a one-line caption.
+  - "8 on the shelf" drawn as a small shelf of crates with the count.
+  - One header style across the rail (item 794's mat keeps its shape).
+- **Accept:**
+  - At round 1 no flat dark area over 120x120 px in the rail.
+  - Ledger text >= 4.5:1 on its paper; <= 2 header styles in the rail.
+  - desktop specs pass; shots D (1440, 1280) light and dark.
+- **Size:** 2
+
+## 800. [ ] Cathnivore P: the hand as a fan with an edge peek
+- **Today** (plan1202b cath-game-P 0-390 x 600-780): three cards show between "‹ 2 more" and "9+ more ›" pills; card art about 40 px tall; the resource row crowds the pills.
+- **Spec:**
+  - The hand an overlapping swipeable fan, five cards visible or peeking at 390 px.
+  - The next card peeks at each edge instead of the count pills (a count stays for screen readers).
+  - The lifted card scales to 1.15 over 150 ms (no scale under reduced motion).
+- **Accept:**
+  - >= 5 cards visible or peeking at 390 px; card art >= 60 px tall.
+  - No text over another element in the hand band (elementsFromPoint probe).
+  - phone specs pass; shots P light and dark, D unchanged.
+- **Size:** 2
+
+## 801. [ ] Runnel P: the solve moment staged on the board
+- **Today** (plan1202b runnel-solved-P 130-310 x 225-470, 5-385 x 645-835): on a solve the board shrinks to about 180 px wide and 60% of the frame is empty field; the result sheet covers the garden payoff.
+- **Spec:**
+  - The board stays full width; the water runs to Bea's garden, Bea reacts, then the sheet rises (1.2-2.0 s).
+  - The sheet a two-step peek: a summary of at most 140 px, dragged or tapped up for the buttons.
+  - Reduced motion: a fade only.
+- **Accept:**
+  - Board >= 85% of the viewport width through the moment; the garden uncovered by the sheet at rest.
+  - runnel specs pass (win, replay, weekly); shots P light and dark, D unchanged.
+- **Size:** 2
+
+## 802. [ ] Hedgerow 2D: lorries that read as threats
+- **Today** (plan1202b hedge-l34-2d-D 330-380 x 120-700, hedge-l27-2d-D 280-560 x 300-760): lorries are near-identical purple, blue and white rectangles about 25x60 px; a queue merges into one column; no health cue; sealed, airborne and reefer types look alike.
+- **Spec:**
+  - Each type its own silhouette and roof decal (seal stamp, rotor, frost) matching the "Coming up" icons.
+  - A small health bar after the first hit, and a damaged state (dents, smoke) under half health.
+  - A visible gap and a shadow between queued vehicles.
+- **Accept:**
+  - Every type told apart in greyscale at 1440 (pairwise mean-luminance or shape difference, unit or e2e probe).
+  - Health visible on every damaged unit; no two units overlap by more than 10% of their area.
+  - Level tests pass; shots P and D, 2D (3D unchanged).
+- **Size:** 2
+
+## 803. [ ] Hedgerow D: the sidebar's type scale
+- **Today** (plan1202b hedge-l27-2d-D 1050-1430 x 75-720): rack chips label at about 10-11 px ("Slows", "Hedgerow", "Shoots"); "Coming up" numerals at 12 px crammed in three columns; the sidebar competes with the board.
+- **Spec:**
+  - A strict type scale for the sidebar, no label under 13 px.
+  - "Coming up" a two-row timeline using the lorry silhouettes (item 802).
+  - Prices on a pill.
+- **Accept:**
+  - No sidebar text under 13 px CSS; every label >= 4.5:1.
+  - The rack shows every act's towers without the panel scrolling at 900 px tall.
+  - hedgerow shelf/rack specs pass; shots D 1440/1280, 2D and 3D.
+- **Size:** 2
+
+## 804. [ ] NIGHT SHIFT: the view model lit and finished
+- **Today** (plan1202b ns-street-P 1120-1300 x 320-780): "THE PIN" baton a glowing cyan tube in a low-poly black glove, unlit by the street's lamps and the largest object on screen; the "NOODLE BAR" sign washed out (500-670 x 245-280).
+- **Spec:**
+  - The baton modelled (steel, grip wrap, wet specular) in a gloved hand with knuckles and a coat cuff.
+  - Lit by the scene's lamps and neon, rain beads on it, an idle sway.
+  - Signs' emissive tuned so lettering reads through bloom.
+- **Accept:**
+  - View model <= 22% of the phone frame; lit by >= 2 scene lights.
+  - Sign lettering >= 3:1 against its plate at 12 m.
+  - cathode-perf within budget, run alone; shots P and D.
+- **Size:** 2
+
+## 805. [ ] Critique bug batch (plan1202b)
+- hedge-l27-2d-D 520-595 x 760-830: "156 TO GO" wider than its plate; hedge-l34-2d-P 70-190 x 1135-1210, 200-320 x 140-215 the same.
+- hedge-l34-2d-D 565-840 x 85-180: Cath's "Look at them go!" bubble over the windmill's queue tag.
+- hedge-l27-3d-D 1062-1180 x 22-55 (3d-P too): the coin count runs into the coin icon (2D has a gap).
+- ns-street-D (briefing map): street labels overprint blocks ("NORTH QUAY", "THE SOUTH ARCADE", "THE WATERFRONT"); "SURVEYED" stamp illegible.
+- portfolio-D 100-110 x 768-782: a stray "A" at the start of the timeline track; 100-240 x 822-848 numerals "4" and "14" with detached marks (check the face's glyphs).
+- cath-setup-P 240-330 x 335-358: the "Kingsmarket" badge between two labels; "River" overflows its hex.
+- hedge-menu-D 60-220 x 285-470: Cath's pin over level 31's node and its "Next" tag.
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 2
