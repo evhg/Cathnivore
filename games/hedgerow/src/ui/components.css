@@ -5960,3 +5960,162 @@ body:has(#dlg-pause[open]) .paused-note {
   font-weight: 800;
   color: var(--cath);
 }
+
+/* ================================================================= plan item 788: the seed shop as a stall shelf */
+/* At D a long rack (ten towers or more, four to a row: Saltmarsh on) is a market stall's shelf: the packets stand in rows on oak planks (the rack's own background, one
+   plank under each row), every tower drawn at 56 px whatever the roster's length, its price a paper tag on its top
+   right and its role a word on its top left ('Slows', 'Splash'), where a corner glyph and, on long rosters, nothing
+   were. A tower that answers the coming lock wears 'For Airborne' in words across its picture's foot. Too dear: the
+   packet goes grey and its tag red; coming into reach it hops once (300 ms). (#panel outranks the earlier layers.) */
+@media (min-width: 900px) and (min-height: 521px) {
+  #panel .tray-wrap .tray.tray-long {
+    --row: 78px;
+    grid-auto-rows: var(--row);
+    row-gap: 10px;
+    padding: 0 2px 7px;
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0 calc(var(--row) + 1px),
+      var(--oak-hi) calc(var(--row) + 1px) calc(var(--row) + 3px),
+      var(--oak) calc(var(--row) + 3px) calc(var(--row) + 6px),
+      var(--oak-lo) calc(var(--row) + 6px) calc(var(--row) + 7px),
+      transparent calc(var(--row) + 7px) calc(var(--row) + 10px)
+    );
+  }
+  #panel .tray-wrap .tray.tray-long > .tray-tower {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 0;
+    height: var(--row);
+    padding: 4px 0 0;
+    gap: 0;
+    overflow: clip;
+    box-shadow: 0 3px 0 -1px var(--oak-a35);
+  }
+  /* (a name that needs two lines, Seed Cannon in a 72 px packet at 1280, takes its room from the picture) */
+  #panel .tray-wrap .tray.tray-long > .tray-tower img.tray-icon {
+    flex: 0 1 auto;
+    min-height: 40px;
+    object-fit: contain;
+    align-self: center;
+    width: 56px;
+    height: 56px;
+    margin: 0;
+    translate: -6px 0;
+    translate: none;
+  }
+  #panel .tray-wrap .tray.tray-long > .tray-tower .tray-role,
+  #panel .tray-wrap .tray.tray-long > .tray-tower .tray-pips { display: none; }
+  /* the name band at the packet's foot: one line, or two for Market Stall in a four-a-row packet */
+  #panel .tray-wrap .tray.tray-long > .tray-tower .tray-name {
+    order: 0;
+    align-self: stretch;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    position: relative;
+    margin-top: auto;
+    padding: 1px 0 2px;
+    font: 800 var(--fs-label) / 1.05 var(--font-ui);
+    letter-spacing: -0.035em;
+    text-align: center;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  /* the role in words, a pencilled label at the picture's foot, over the band (a tower that answers the coming lock
+     wears 'For Sealed' there instead: the more pressing word; its role stays in the title and on the packet's back) */
+  #panel .tray-wrap .tray.tray-long > .tray-tower .tray-role-word {
+    position: absolute;
+    bottom: 17px;
+    left: 2px;
+    display: block;
+    margin: 0;
+    padding: 0 3px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--band) 26%, var(--paper-hi));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--band) 55%, var(--line));
+    color: var(--ink);
+    font: 800 var(--fs-label) / 1.1 var(--font-ui);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  /* the price on a paper tag, its string hole on the left */
+  #panel .tray-wrap .tray.tray-long > .tray-tower .build-cost {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    gap: 0;
+    padding: 0 4px 0 9px;
+    border-radius: 2px 999px 999px 2px;
+    background:
+      radial-gradient(circle at 4.5px 50%, var(--line) 0 1.6px, transparent 2.2px),
+      var(--paper-hi);
+    box-shadow: 0 0 0 1.5px var(--line);
+    font: 800 var(--fs-label) / 1.1 var(--font-ui);
+  }
+  /* (the tag is the price: no coin on it, so it keeps to the picture's corner) */
+  #panel .tray-wrap .tray.tray-long > .tray-tower .build-cost::before { display: none; }
+  /* 'For Airborne', in words, a green sticker across the picture's foot */
+  #panel .tray-wrap .tray.tray-long > .tray-tower .tray-answers {
+    position: absolute;
+    inset: auto 2px 17px 2px;
+    translate: none;
+    overflow: hidden;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 4px;
+    height: auto;
+    padding: 1px 6px;
+    border-radius: 2px;
+    font: 800 var(--fs-label) / 1.1 var(--font-ui);
+    white-space: nowrap;
+  }
+  #panel .tray-wrap .tray.tray-long > .tray-tower .tray-answers img.prop-icon { display: none; }
+  #panel .tray-wrap .tray.tray-long > .tray-tower .tray-answers .ans-name { display: inline; }
+  #panel .tray-wrap .tray.tray-long > .tray-tower[data-answers] .tray-role-word { visibility: hidden; }
+  /* the picked packet's numbers slide down under the tags */
+  #panel .tray-wrap .tray.tray-long > .tray-tower .tray-stats { inset-block-start: 4px; }
+  /* too dear: the packet greyed, the tag red (and its price still struck through: not colour alone) */
+  #panel .tray-wrap .tray.tray-long > .tray-tower:not([data-affordable]) img.tray-icon { filter: grayscale(1) opacity(0.6); }
+  #panel .tray-wrap .tray.tray-long > .tray-tower:not([data-affordable]) .build-cost {
+    background:
+      radial-gradient(circle at 4.5px 50%, var(--paper-hi) 0 1.6px, transparent 2.2px),
+      var(--goodwill);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--goodwill) 60%, var(--ink));
+    color: var(--paper-hi);
+  }
+}
+/* (the spare cell's note keeps to its column: a one-cell note's words had widened the shelf past the column) */
+@media (min-width: 900px) and (min-height: 521px) {
+  #panel .tray-wrap .tray.tray-long > .tray-later { min-width: 0; overflow: clip; }
+  /* a one-cell note is the sealed packet alone (its words are its title) */
+  #panel .tray-wrap .tray.tray-long > .tray-later[data-spare="1"] .tray-later-words { display: none; }
+}
+/* a packet coming into reach hops once on its shelf (every size); reduced motion: no hop */
+@keyframes tray-afford-hop { 0%, 100% { translate: 0 0; } 40% { translate: 0 -6px; } 70% { translate: 0 1px; } }
+.play .tray-wrap .tray > .tray-tower.afford-pop { animation: tray-afford-hop 300ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .play .tray-wrap .tray > .tray-tower.afford-pop { animation: none; }
+}
+/* Plan item 788: a sideways rack's count, 'n/11', a brass-edged chip pinned over the More arrow's tab (the desktop
+   shelf shows every packet, so it never shows there). */
+.tray-count {
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  z-index: var(--z-raise);
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--paper-hi);
+  box-shadow: 0 0 0 1.5px var(--line);
+  color: var(--ink);
+  font: 800 var(--fs-label) / 1.3 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.tray-count[hidden] { display: none; }
+@media (min-width: 900px) and (min-height: 521px) {
+  .tray-count { display: none; }
+}

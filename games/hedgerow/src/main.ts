@@ -1741,12 +1741,24 @@ function bump(el: HTMLElement, cls: string): void {
 
 // ---- the panel: build menu, tower card or wave preview ----
 
+/** Plan item 788: a shelf packet's `data-affordable` follows the purse; coming into reach it hops once (300 ms). */
+function syncAffordable(b: HTMLElement, ok: boolean): void {
+  const was = b.hasAttribute("data-affordable");
+  b.toggleAttribute("data-affordable", ok);
+  if (!ok || was || !b.hasAttribute("data-shelved")) return;
+  b.classList.remove("afford-pop");
+  void b.offsetWidth;
+  b.classList.add("afford-pop");
+  b.addEventListener("animationend", () => b.classList.remove("afford-pop"), { once: true });
+}
+
 function refreshAffordability(): void {
   if (!game) return;
   for (const b of ui.panel.querySelectorAll<HTMLButtonElement>("button[data-cost]")) {
     const cost = Number(b.dataset.cost);
     const locked = b.dataset.locked === "1";
     b.disabled = locked || game.marks < cost;
+    if (b.classList.contains("tray-tower")) syncAffordable(b, !b.disabled);
   }
   refreshPaths();
 }
@@ -3179,6 +3191,9 @@ function towerTray(p: HTMLElement, g: Game): void {
     b.dataset.role = towerRole(kind);
     b.dataset.cost = String(cost);
     b.disabled = g.marks < cost;
+    b.toggleAttribute("data-affordable", !b.disabled);
+    // (set once it's on the shelf, so a redraw of the panel never hops every packet in reach)
+    requestAnimationFrame(() => b.setAttribute("data-shelved", ""));
     const stats = towerStatLine(g, kind);
     b.setAttribute("aria-label", `${TOWERS[kind].name}, ${cost} Marks. ${TOWERS[kind].blurb} ${stats}. Drag onto a plot, or pick a plot first.`);
     // Plan item 69: a compact desktop tray drops the names from the cards; the pointer still reads them here.
@@ -3279,6 +3294,8 @@ function towerTray(p: HTMLElement, g: Game): void {
   // Plan item 408: a short last row's spare cells (at D) say what's coming, not empty clay pots: the next field that
   // brings a tower this one hasn't, or nothing at all when every tower is here.
   const shown = tray.childElementCount;
+  // Plan item 788: a long roster (four to a row at D) stands on the stall's shelf.
+  tray.classList.toggle("tray-long", shown >= 10);
   const cols = shown >= 10 ? 4 : 3;
   const spare = (cols - (shown % cols)) % cols;
   const later = LEVELS.find((lv) => lv.id > g.level.id && lv.towers.some((k) => !g.level.towers.includes(k)));
@@ -3286,6 +3303,7 @@ function towerTray(p: HTMLElement, g: Game): void {
     const note = document.createElement("p");
     note.className = "tray-later";
     note.style.setProperty("--spare", String(spare));
+    note.dataset.spare = String(spare);
     const kind = later.towers.find((k) => !g.level.towers.includes(k))!;
     // Plan item 628: a sealed packet, the coming tower's shadow through its paper, 'Opens at level N' on its band.
     const sealed = document.createElement("span");
@@ -3305,6 +3323,12 @@ function towerTray(p: HTMLElement, g: Game): void {
   more.setAttribute("aria-label", "More towers");
   more.hidden = true;
   more.onclick = () => tray.scrollBy({ left: tray.clientWidth * 0.8, behavior: reducedMotion() ? "auto" : "smooth" });
+  // Plan item 788: a sideways rack (a phone's) counts how far along it the player is, 'n/11' (the last packet wholly
+  // in view), on the More arrow's tab.
+  const count = document.createElement("span");
+  count.className = "tray-count";
+  count.setAttribute("aria-hidden", "true");
+  const packets = [...tray.querySelectorAll<HTMLElement>(":scope > .tray-tower")];
   const sync = () => {
     const over = tray.scrollWidth > tray.clientWidth + 2;
     more.hidden = !over || tray.scrollLeft + tray.clientWidth >= tray.scrollWidth - 4;
@@ -3327,6 +3351,13 @@ function towerTray(p: HTMLElement, g: Game): void {
       k.classList.toggle("tray-cut", cut && !peek);
       k.classList.toggle("tray-peek", peek);
     }
+    let seen = 0;
+    packets.forEach((k, i) => {
+      const r = k.getBoundingClientRect();
+      if (r.width > 0 && r.right <= tb.right + 4) seen = i + 1;
+    });
+    count.hidden = !over;
+    count.textContent = `${seen}/${packets.length}`;
   };
   tray.addEventListener("scroll", sync, { passive: true });
   requestAnimationFrame(sync);
@@ -3337,7 +3368,7 @@ function towerTray(p: HTMLElement, g: Game): void {
   const dock = document.querySelector(".cath-dock");
   if (dock) mo.observe(dock, { attributes: true, attributeFilter: ["data-folded", "hidden"] });
   mo.observe(p, { attributes: true, attributeFilter: ["class"] });
-  wrap.append(tray, more);
+  wrap.append(tray, more, count);
   p.append(wrap);
   placeCathChip(wrap);
 }
