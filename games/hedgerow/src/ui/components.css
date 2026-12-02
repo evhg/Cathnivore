@@ -6029,12 +6029,17 @@ body:has(#dlg-pause[open]) .paused-note {
   }
   /* the role in words, a pencilled label at the picture's foot, over the band (a tower that answers the coming lock
      wears 'For Sealed' there instead: the more pressing word; its role stays in the title and on the packet's back) */
+  /* Plan item 798: in the flow just above the name, overlapping the picture's foot by its own height, so a name on two
+     lines (Seed Cannon in the 3D view's narrower 307 px rack) lifts the label with it instead of hiding its first line;
+     the picture gives up the room (the slack sits under the picture, so the label always meets the name). */
+  #panel .tray-wrap .tray.tray-long > .tray-tower img.tray-icon { order: 0; margin-bottom: auto; }
+  #panel .tray-wrap .tray.tray-long > .tray-tower .tray-name { order: 2; flex: none; margin-top: 0; }
   #panel .tray-wrap .tray.tray-long > .tray-tower .tray-role-word {
-    position: absolute;
-    bottom: 17px;
-    left: 2px;
+    order: 1;
+    position: relative;
+    align-self: flex-start;
     display: block;
-    margin: 0;
+    margin: -1.1em 0 0 2px;
     padding: 0 3px;
     border-radius: 2px;
     background: color-mix(in srgb, var(--band) 26%, var(--paper-hi));
@@ -6062,8 +6067,11 @@ body:has(#dlg-pause[open]) .paused-note {
   #panel .tray-wrap .tray.tray-long > .tray-tower .build-cost::before { display: none; }
   /* 'For Airborne', in words, a green sticker across the picture's foot */
   #panel .tray-wrap .tray.tray-long > .tray-tower .tray-answers {
-    position: absolute;
-    inset: auto 2px 17px 2px;
+    order: 1;
+    position: relative;
+    align-self: stretch;
+    flex: none;
+    margin: calc(-1.1em - 2px) 2px 0;
     translate: none;
     overflow: hidden;
     justify-content: center;
@@ -6077,7 +6085,7 @@ body:has(#dlg-pause[open]) .paused-note {
   }
   #panel .tray-wrap .tray.tray-long > .tray-tower .tray-answers img.prop-icon { display: none; }
   #panel .tray-wrap .tray.tray-long > .tray-tower .tray-answers .ans-name { display: inline; }
-  #panel .tray-wrap .tray.tray-long > .tray-tower[data-answers] .tray-role-word { visibility: hidden; }
+  #panel .tray-wrap .tray.tray-long > .tray-tower[data-answers] .tray-role-word { display: none; }
   /* the picked packet's numbers slide down under the tags */
   #panel .tray-wrap .tray.tray-long > .tray-tower .tray-stats { inset-block-start: 4px; }
   /* too dear: the packet greyed, the tag red (and its price still struck through: not colour alone) */

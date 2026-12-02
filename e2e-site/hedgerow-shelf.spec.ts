@@ -18,6 +18,30 @@ async function open(page: Page, level: number): Promise<void> {
   await page.waitForTimeout(500)
 }
 
+// Plan item 798: in a narrow long rack (1280, or the 3D view's 307 px column at 1440) Seed Cannon's name takes two
+// lines; its role label or 'For ...' sticker rides up with it instead of covering the first line.
+test('at D a two-line name keeps its label above it, whole inside its packet', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'desktop shelf')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await open(page, 27)
+  const r = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('#panel .tray.tray-long > .tray-tower')].map((t) => {
+      const name = t.querySelector<HTMLElement>('.tray-name')!
+      const n = name.getBoundingClientRect()
+      const box = t.getBoundingClientRect()
+      const label = [...t.querySelectorAll<HTMLElement>('.tray-role-word, .tray-answers')].find((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
+      const l = label?.getBoundingClientRect()
+      const lines = Math.round(n.height / parseFloat(getComputedStyle(name).lineHeight))
+      return { name: name.textContent, lines, gap: l ? n.top - l.bottom : 0, clipped: name.scrollHeight > name.clientHeight + 1 || n.bottom > box.bottom + 1 }
+    }),
+  )
+  expect(r.some((x) => x.lines >= 2), JSON.stringify(r)).toBe(true)
+  for (const x of r) {
+    expect(x.gap, `${x.name}: label over the name`).toBeGreaterThanOrEqual(-1)
+    expect(x.clipped, `${x.name} cut`).toBe(false)
+  }
+})
+
 test('at D every rack is a shelf: pictures 56 px+, no text under 12 px, affordability within a frame', async ({ page, hasTouch }) => {
   test.skip(hasTouch, 'desktop shelf')
   test.setTimeout(120_000)
