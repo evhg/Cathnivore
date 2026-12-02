@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-02 11:55 UTC
+Planning: lane A, 2026-12-02 11:55 UTC (done 12:10: items 792-798)
 
 
 
@@ -7425,4 +7425,91 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - cath-title-P (95-305 x 145-375): board names cut short ("Moor", "Salt", "Kings"); "Brindle" crowds its "2" badge. *(closed by decision 2026-12-02, lane A: the short plates are item 671's for a 270 px board; full names tried with item 714's fit (scratchpad t791): Highmoor ran under Cath's arm and Saltmarsh's disc off the cloth. Brindle's disc stands 1.5 px off its name, as every plate's does (1-2 px), so it isn't singled out.)*
 - cath-game-D (1140-1340 x 103-162): Hollowell's plan: "STAGE I" jammed against the Expand row; region chips run into the info button. *(done 8c4b4d98: the (i) in the card's top corner beside the stage, 4 px more top room; plan-stage-corner at 1440 and 1280)*
 - **Accept:** each closed by a fix with a spec or measurement assertion, or by a logged decision. Shots P and D.
+- **Size:** 2
+
+## 792. [ ] Cathnivore: board pieces as crafted tabletop pieces *(lane A, in progress)*
+- **Today** (plan1202 cath-game-D board 520-1250 x 40-740): Outlets are ~28 px orange-roof stickers (830-860 x 325-355), Scout cards ~25 px (925-950 x 345-375), stalls flat; on cath-game-P the same pieces are 14-18 px. The hexes are rich; the pieces players fight over are the least crafted thing on the table (VISION 2).
+- **Spec:**
+  - Stall, Outlet, Buyout and Scout redrawn as standing tokens: a wooden base with ink outline for the players' world, glossy plastic for Hollowell; each casts a soft shadow onto the hex.
+  - Each type has its own silhouette, readable in greyscale (colour-blind safe, VISION 8).
+  - Two or more of one piece in a region stack, with a count chip.
+  - A placed piece drops in with overshoot (player pieces) or snaps flat (corporate), 300-450 ms; reduced motion fades.
+- **Accept:**
+  - Every piece's rect >= 40 px at D 1440, >= 24 px at P 390.
+  - The four types' greyscale silhouettes differ (a spec rasterises each and compares masks).
+  - Placement motion <= 450 ms; opacity only under reduced motion.
+  - board specs pass; shots P and D, light and dark.
+- **Size:** 3
+
+## 793. [ ] Runnel: tile art, ditches as grooves and fields that grow
+- **Today** (plan1202 runnel-D 470-1330 x 40-830): dry channels read as fat brown timber beams with black edges, field tiles a raw pink; the board is heavy and noisy before the first move. Item 783's clay pass doesn't read at this size.
+- **Spec:**
+  - Dry channels a cracked-clay groove, at most 30% of the tile's width, ink-edged; wet, the groove fills with water.
+  - Field tiles show furrows and a seedling that droops while dry; watered, the furrows green and the crop stands within 400 ms.
+  - Rocks as weathered stones with a shadow, not grey blobs.
+- **Accept:**
+  - Channel width <= 30% of tile width (measured on the SVG).
+  - Dry vs watered field: >= 3:1 luminance contrast between their mean colours.
+  - A field flips state <= 400 ms after it connects.
+  - runnel specs and runnel-contrast pass; shots P and D, solved and unsolved, light and dark.
+- **Size:** 2
+
+## 794. [ ] Cathnivore D: the player's farm mat
+- **Today** (plan1202 cath-game-D 10-322 x 8-885): name, partner's farm, "Saving for", ledger and Undo are a stack of bordered form panels; "Saving for" alone takes 35-300 x 380-660 for one card.
+- **Spec:**
+  - The column becomes one illustrated farm mat: the player's name plate, resource slots holding the tokens themselves, the partner's farm as a smaller mat tucked behind.
+  - The saving goal a card pinned to the mat; ledger and log a tab on the mat's edge.
+- **Accept:**
+  - The column is one surface with at most 2 bordered sub-panels.
+  - Resource counts >= 22 px tabular figures.
+  - "Saving for" <= 160 px tall; Undo reachable by keyboard.
+  - desktop specs pass; shots D (1440, 1280) light and dark, P unchanged.
+- **Size:** 2
+
+## 795. [ ] Hedgerow: depots and lane entries staged as places
+- **Today** (plan1202 hedge-l34-2d-D 180-305 x 105-215 and 180-680 x 725-880): depots are glass cubes on the road; the bottom-left entry is a tangle of depot sign, road, beehive, stall, vans and bridges where the vans' entry can't be read.
+- **Spec:**
+  - Each Hollowell depot stands on its own lot beside the road: a gate, a forecourt, the "TO GO" board on the building.
+  - The road enters the field through the gate; no tower plot within one tile of a gate.
+  - Same in 3D.
+- **Accept:**
+  - No depot rect meets the lane path or a tower rect (unit test over every level).
+  - "TO GO" wholly visible at P, text >= 18 px.
+  - Level tests pass (tuner rerun if plots change); shots P and D, 2D and 3D.
+- **Size:** 2
+
+## 796. [ ] NIGHT SHIFT: the mid-street crowd modelled
+- **Today** (plan1202 ns-street-P 470-700 x 360-470, 1170-1290 x 360-500): the 15-40 m crowd are blocky mannequins; item 777 covered only the near passers-by.
+- **Spec:**
+  - A low-poly human base for the far tier (head, shoulders, coat flare), umbrellas on ~40%, at least 3 silhouettes and varied palettes, rain-lit rim.
+  - Each figure has an idle sway or walk cycle.
+- **Accept:**
+  - >= 3 silhouette variants; no figure a box.
+  - cathode-perf within budget, run alone.
+  - Shots P and D of the street.
+- **Size:** 2
+
+## 797. [ ] Cathnivore P: a region close-up
+- **Today** (plan1202 cath-game-P): the board is ~370 px wide with hexes ~110 px; pieces at 14-18 px can't be read or compared.
+- **Spec:**
+  - Tapping a region lifts it into a close-up sheet (hex >= 280 px wide) with its pieces at full size, its producer, its threat and its actions; swipe or arrows to the next region.
+  - The speaker strip folds while a region is open.
+- **Accept:**
+  - Close-up hex >= 280 px wide; opens in 200-300 ms (fade under reduced motion).
+  - Enter opens, Esc closes, focus returns to the region.
+  - phone specs pass; shots P and D.
+- **Size:** 2
+
+## 798. [ ] Critique bug batch (plan1202)
+- hedge-l27-3d-D 1110-1175 x 315-342: "Seed Cannon" clipped; the role chips cover the shop art and names (1065-1415 x 130-335, both renderers).
+- hedge-l34-2d-P (2x) 230-760 x 255-365: Cath's "Look at them go!" bubble covers the wave pill.
+- runnel-solved-P 262-368 x 780-822: "Play practice" ~2 px from its pill's border.
+- cath-game-D 345-515 x 225-405: Cath's bubble pale brown italic on pale pink; measure contrast (AA).
+- cath-game-D: two speech bubbles at once (Cath 345-515, Tomas 1200-1400 x 420-515); one active speaker.
+- cath-game-P 293-375 x 627-645: "9+ more" where D says "9 NOT YET"; the first card cut at x≈8.
+- portfolio-D 1255-1340 x 728-745: the "NIGHT SHIFT" legend runs into the "now" line.
+- ns-street-D 0-1440 x 0-105: a raw 3D window strip with a hard edge above the cork board.
+- ns-street-P (2x) 595-1095 x 565-665: the tutorial note sits mid-street under the crosshair (item 758's rule).
+- runnel-D 15-175 x 595-685: Cath says "a quiet Tuesday" on a Wednesday (`games/runnel/src/host.ts:17`); tie the line to the day.
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 2
