@@ -11,7 +11,9 @@ export const TILE_GROUND = 0.8
  *  green, so a dry field looked watered). styles.css: 58%. */
 export const PLOT_GROUND = 0.58
 /** Plan item 711: the light scheme's parched clay (tokens.css --parched), at the old green's luminance so the ditch keeps 3:1. */
-export const PLOT_TINT = '#ba462c'
+/** Plan item 793: a burnt-sienna clay (OKLab hue 52, was #ba462c at 34): the old red mixed into the pale ground read as
+ *  raw pink across the board. The search over hue 44-62 at L 0.545+ (ΔE 12.3+ off every channel) left this edge. */
+export const PLOT_TINT = '#ad5300'
 /** The light scheme's watered field, deepened by the hour: the crop's #4f7e33 with OKLab L 0.045 lower (and chroma
  *  4.5% less) by day, 0.05 at golden hour and 0.085 at dusk (scripts/runnel-683-search3.ts' least, plus a margin). */
 export const WET_FACE: Record<TimeOfDay, string> = { morning: '#447029', noon: '#447029', golden: '#436f28', dusk: '#3a6420' }
