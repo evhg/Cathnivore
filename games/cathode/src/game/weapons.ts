@@ -175,11 +175,16 @@ export class Arsenal {
     key.position.set(-0.6, 1, 0.45);
     const rim = new THREE.DirectionalLight(0x5fd8ff, phone ? 1.5 : 0.8);
     rim.position.set(1, 0.35, -1);
+    this.rim = rim;
+    this.rimBase = rim.intensity;
     const fill = new THREE.DirectionalLight(0xff3f8f, 0.35);
     this.fill = fill;
     this.fillBase = fill.color.clone();
     fill.position.set(-0.4, -0.6, -0.4);
     scene.add(key, rim, fill, this.flash);
+    // Plan item 804: two lamps that stand for the street's strongest lights around her (`lamps`), so the steel and the
+    // glove catch the sodium of the lamp overhead and the neon beside her, from where those lights really are.
+    for (const l of this.lampLights) scene.add(l);
     if (phone) {
       const rimL = new THREE.DirectionalLight(0xb8d8ff, 0.9);
       rimL.position.set(-1, 0.6, -0.8);
@@ -713,8 +718,52 @@ export class Arsenal {
   private readonly key: THREE.DirectionalLight;
   private readonly keyBase: { color: THREE.Color; intensity: number };
   private readonly fill: THREE.DirectionalLight;
+  private readonly rim: THREE.DirectionalLight;
+  private readonly rimBase: number;
   private readonly fillBase: THREE.Color;
   private readonly ambTint = new THREE.Color(1, 1, 1);
+  /** Plan item 804: the scene's two strongest lights around the camera, in view space (`lamps`). */
+  readonly lampLights = [new THREE.DirectionalLight(0xffffff, 0), new THREE.DirectionalLight(0xffffff, 0)];
+  private readonly lampDir = [new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 1, 0)];
+  private readonly lampV = new THREE.Vector3();
+  private readonly lampQ = new THREE.Quaternion();
+  private readonly lampC = new THREE.Color();
+  /** How much the lamps carry this frame (0..1): the studio key steps back by up to a third under them. */
+  lampShare = 0;
+
+  /**
+   * Plan item 804: the viewmodel lit by the street's lamps and neon. `lights` are the strongest district lights around
+   * the eye (world space, `w` their baked weight there); each drives one view-space directional light from its real
+   * direction, in its own hue, eased so a lamp passing overhead sweeps across the steel rather than snapping.
+   */
+  lamps(lights: ReadonlyArray<{ pos: THREE.Vector3; color: THREE.Color; w: number }>, eye: THREE.Vector3, q: THREE.Quaternion, dt: number): void {
+    const k = 1 - Math.exp(-dt * 6);
+    this.lampQ.copy(q).invert();
+    const gain = this.phone ? 22 : 18;
+    let share = 0;
+    for (let i = 0; i < this.lampLights.length; i++) {
+      const L = this.lampLights[i]!;
+      const src = lights[i];
+      let target = 0;
+      if (src) {
+        this.lampV.subVectors(src.pos, eye).normalize().applyQuaternion(this.lampQ);
+        this.lampDir[i]!.lerp(this.lampV, k).normalize();
+        const m = Math.max(src.color.r, src.color.g, src.color.b, 1e-4);
+        this.lampC.setRGB(src.color.r / m, src.color.g / m, src.color.b / m);
+        L.color.lerp(this.lampC, k);
+        target = Math.min(2.2, src.w * gain);
+      }
+      L.intensity += (target - L.intensity) * k;
+      L.position.copy(this.lampDir[i]!);
+      share = Math.max(share, Math.min(1, L.intensity / 1.6));
+    }
+    this.lampShare = share;
+    // The studio's cyan rim was most of the "glowing cyan tube": under real lamps it steps back by up to half.
+    this.rim.intensity = this.rimBase * (1 - share / 2);
+    // And the studio room's reflections (lightRoom, a cool panel the steel mirrored as pale blue) give the lamps room:
+    // the brushed steel reads the street's sodium and neon, never below two thirds of the room.
+    if (this.scene.environment) this.scene.environmentIntensity = 1 - share / 3;
+  }
   private ambLevel = 0.5;
 
   /**
@@ -729,7 +778,7 @@ export class Arsenal {
     if (m > 1e-4) this.ambTint.lerp(new THREE.Color(color.r / m, color.g / m, color.b / m), k);
     this.ambLevel += (THREE.MathUtils.clamp(level, 0, 1) - this.ambLevel) * k;
     this.key.color.copy(this.keyBase.color).lerp(this.keyBase.color.clone().multiply(this.ambTint), 0.25);
-    this.key.intensity = this.keyBase.intensity * THREE.MathUtils.lerp(0.88, 1.04, this.ambLevel);
+    this.key.intensity = this.keyBase.intensity * THREE.MathUtils.lerp(0.88, 1.04, this.ambLevel) * (1 - this.lampShare / 3);
     this.fill.color.copy(this.fillBase).lerp(this.ambTint, 0.3);
   }
 

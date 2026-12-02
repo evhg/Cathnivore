@@ -274,6 +274,26 @@ function paint(g: CanvasRenderingContext2D, d: SignDef, c: Cell): void {
       g.shadowColor = css;
       g.shadowBlur = fs * 0.15;
       chars.forEach((ch, i) => g.fillText(ch, x0 + w / 2, y0 + (h / chars.length) * (i + 0.5)));
+    } else if (d.lit) {
+      // Plan item 804: lit letters on a dark face, a lit rim in the sign's colour.
+      g.fillStyle = dark;
+      g.fillRect(c.x, c.y, c.w, c.h);
+      g.strokeStyle = css;
+      g.lineWidth = Math.max(2, h * 0.06);
+      roundRect(g, x0 + 3, y0 + 3, w - 6, h - 6, Math.min(12, h * 0.12));
+      g.stroke();
+      let fs = h * 0.6;
+      g.font = `bold ${fs}px ${cjk ? CJK : SANS}`;
+      const m = g.measureText(d.text).width;
+      if (m > w * 0.86) fs *= (w * 0.86) / m;
+      g.font = `bold ${fs}px ${cjk ? CJK : SANS}`;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillStyle = core;
+      g.shadowColor = css;
+      g.shadowBlur = fs * 0.12;
+      g.fillText(d.text, x0 + w / 2, y0 + h / 2 + fs * 0.05);
+      g.shadowBlur = 0;
     } else {
       const grad = g.createLinearGradient(0, y0, 0, y0 + h);
       grad.addColorStop(0, `#${col.clone().lerp(new THREE.Color("#ffffff"), 0.35).getHexString()}`);

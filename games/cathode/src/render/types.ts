@@ -121,6 +121,8 @@ export interface World {
   lightAt(p: THREE.Vector3): number;
   /** The baked light's colour around a point (linear RGB): the viewmodel takes a share of it (C4). */
   ambientAt?(p: THREE.Vector3, out: THREE.Color): THREE.Color;
+  /** Plan item 804: the `n` district lights that light a point most (strongest first), `w` their baked weight there. */
+  nearLights?(p: THREE.Vector3, n: number): ReadonlyArray<{ pos: THREE.Vector3; color: THREE.Color; w: number }>;
   /** The surface a world ray hit (for impacts), from the collider it struck. */
   surfaceAt(p: THREE.Vector3): Surface;
   /** Per-frame animation: rain, signs flickering, steam, effects. */

@@ -333,6 +333,26 @@ export const createWorld: CreateWorld = async (canvas, options, onProgress) => {
     ambientAt(p, out) {
       return volume.sample(tmp.set(p.x, p.y, p.z), out);
     },
+    nearLights(p, n) {
+      // Plan item 804: the district lights that light this point most, weighted the way the volume bakes them, so the
+      // viewmodel takes its key and rim from the real lamps and neon around her instead of only a fixed studio rig.
+      const best: Array<{ pos: THREE.Vector3; color: THREE.Color; w: number }> = [];
+      for (const l of level.lights) {
+        const dist = l.pos.distanceTo(p);
+        if (dist > l.range) continue;
+        const edge = 1 - dist / l.range;
+        let w = (l.intensity * edge * edge) / (1 + dist * dist * 0.9);
+        if (l.normal) w *= THREE.MathUtils.clamp((tmp.subVectors(p, l.pos).dot(l.normal) / Math.max(dist, 0.001)) * 0.85 + 0.15, 0, 1);
+        w *= Math.max(l.color.r, l.color.g, l.color.b) * (1 - blackoutK);
+        if (w <= 1e-4) continue;
+        if (best.length < n || w > best[best.length - 1]!.w) {
+          best.push({ pos: l.pos, color: l.color, w });
+          best.sort((a, b) => b.w - a.w);
+          if (best.length > n) best.pop();
+        }
+      }
+      return best;
+    },
     blackout(k) {
       blackoutK = Math.min(1, Math.max(0, k));
     },

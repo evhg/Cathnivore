@@ -34,8 +34,11 @@ const M = {
   red: new THREE.MeshStandardMaterial({ color: 0x220000, emissive: 0xff2a47, emissiveIntensity: 4 }),
   /** Glossy red nail polish showing at the finger tips. */
   polish: new THREE.MeshStandardMaterial({ color: 0x9a0f2a, roughness: 0.12, metalness: 0.2, emissive: 0x2a0309 }),
-  /** A thin neon rim along the Pin's shaft, so the baton reads against the dark. */
-  rim: new THREE.MeshStandardMaterial({ color: 0x111418, roughness: 0.3, emissive: 0x2ad8ff, emissiveIntensity: 1.6 }),
+  /** A thin bright line along the Pin's shaft, so the baton reads against the dark. Plan item 804: a cool glint, not a
+   * neon tube (at 1.6 cyan it bloomed into "a glowing cyan tube"); the street's lamps now light the steel itself. */
+  rim: new THREE.MeshStandardMaterial({ color: 0x111418, roughness: 0.3, emissive: 0xbfe6ff, emissiveIntensity: 0.6 }),
+  /** Plan item 804: rain beaded on the steel. */
+  bead: new THREE.MeshStandardMaterial({ color: 0xa8bccb, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.75, emissive: 0x0b1218 }),
 };
 
 function box(w: number, h: number, d: number, m: THREE.Material, r = 0.004): THREE.Mesh {
@@ -144,6 +147,43 @@ function attachHands(r: GunRig, right: [number, number, number], left: [number, 
   }
 }
 
+/**
+ * Plan item 804: rain beaded along the Pin's upper flank, one merged mesh: small domes on the two steel sections and
+ * a few on the brass cap, thinning toward the underside (water runs off), each a squashed sphere that catches the
+ * lamps as a pinpoint.
+ */
+export function rainBeads(): THREE.Mesh {
+  let seed = 804;
+  const rnd = (): number => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const parts: THREE.BufferGeometry[] = [];
+  const sections: Array<[number, number, number, number]> = [
+    // [radius, z from, z to, count]
+    [0.013, -0.27, -0.09, 22],
+    [0.01, -0.46, -0.28, 16],
+    [0.019, 0.083, 0.097, 3],
+  ];
+  for (const [r, z0, z1, n] of sections)
+    for (let i = 0; i < n; i++) {
+      // Mostly on top (angle about +Y), a few round the flanks.
+      const a = Math.PI / 2 + (rnd() - 0.5) * Math.PI * (rnd() < 0.75 ? 0.9 : 1.6);
+      const br = 0.0011 + rnd() * 0.0013;
+      const g = new THREE.SphereGeometry(br, 6, 4);
+      g.scale(1, 1, 1 + rnd() * 0.6);
+      // Flatten along the surface normal: a bead, not a ball.
+      const nx = Math.cos(a), ny = Math.sin(a);
+      const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(-ny, nx, 0), new THREE.Vector3(nx, ny, 0), new THREE.Vector3(0, 0, 1));
+      g.applyMatrix4(new THREE.Matrix4().makeScale(1, 0.55, 1));
+      g.applyMatrix4(m);
+      g.translate(nx * (r + br * 0.25), ny * (r + br * 0.25), z0 + rnd() * (z1 - z0));
+      parts.push(g);
+    }
+  const mesh = new THREE.Mesh(mergeGeometries(parts), M.bead);
+  mesh.name = "rainBeads";
+  // Folded into the kit like the rest of the Pin: clear water, a hard clearcoat, no wear.
+  mesh.userData.surf = { color: 0x8fa3b2, metal: 0, rough: 0.03, coat: 1, wear: 0 } satisfies Finish;
+  return mesh;
+}
+
 /** The Pin: a steel telescopic baton with a knurled rubber grip and a brass end cap. Cath's since the old days. */
 function buildPin(phone = false): GunRig {
   // Plan item 665: on a phone held sideways the hip sat her fist under the frame's foot, so the baton rose out of
@@ -185,6 +225,7 @@ function buildPin(phone = false): GunRig {
   b.add(at(tag(cyl(0.01, 0.2, M.steel, 16), steel), 0, 0, -0.37));
   b.add(at(tag(cyl(0.0118, 0.01, M.steel, 16), collar), 0, 0, -0.465));
   b.add(at(tag(new THREE.Mesh(new THREE.SphereGeometry(0.014, 14, 10), M.steel), steel), 0, 0, -0.475));
+  b.add(rainBeads());
   // Plan item 712: held forward and leaning out to the right, ready to swing (it stood upright over her shoulder, the
   // tip at the top of the frame): the whole Pin now sits in the right third and the lower half of the view.
   // On a phone held sideways the full lean swung the ball end under the FIRE key (1.2% of it held steel), so there it

@@ -2678,6 +2678,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
       world.ambientAt(world.camera.position, ambC);
       arsenal.ambient(ambC, world.lightAt(world.camera.position), Math.max(realDt, 1 / 30));
     }
+    if (world.nearLights) arsenal.lamps(world.nearLights(world.camera.position, 2), world.camera.getWorldPosition(camPosV), world.camera.getWorldQuaternion(camQuatV), Math.max(realDt, 1 / 30));
     arsenal.setView(world.camera.getWorldPosition(camPosV), world.camera.getWorldQuaternion(camQuatV));
     arsenal.pose(realDt, intent.look, player.stride, player.speed, intent.sprint, player.landed, world.viewCamera, BASE_FOV);
     drainGunCues();

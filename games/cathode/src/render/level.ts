@@ -71,6 +71,8 @@ export interface SignDef {
   broken?: [number, number];
   /** Signs sharing an atlas cell (double-sided blades). */
   key?: string;
+  /** Plan item 804: a lightbox lettered in light on a dark face (the blades' English plates), so the words hold through bloom. */
+  lit?: boolean;
 }
 
 export interface WindowDef {
@@ -229,7 +231,9 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
     const center = V(wallX + out * (0.3 + w / 2), y, z);
     const key = `${text}|${color}|${style}|plate`;
     for (const n of [1, -1]) {
-      signs.push({ text, style, color, w, h, center: center.clone().add(V(0, 0, 0.07 * n)), normal: V(0, 0, n), flicker: 0, intensity: style === "tube" ? 5 : 2.6, key });
+      // Plan item 804: a plate's dark lettering on a lit panel washed out under bloom down the street ("NOODLE BAR"
+      // read as a pale green bar, 1.5:1); plates are now lit letters on a dark face, the panel's colour in the rim.
+      signs.push({ text, style, color, w, h, center: center.clone().add(V(0, 0, 0.07 * n)), normal: V(0, 0, n), flicker: 0, intensity: style === "tube" ? 5 : style === "box" ? 1.6 : 2.6, key, lit: style === "box" });
     }
     b.box("blackPaint", center.x, center.y, center.z, w + 0.1, h + 0.1, 0.12, { cover: "thin", mat: "metalSheet" });
     b.box("darkMetal", center.x, center.y + h / 2 + 0.12, center.z, 0.05, 0.2, 0.05);
