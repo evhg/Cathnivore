@@ -7289,3 +7289,122 @@ html.no-animations .folk-walk, html.no-animations .folk-walk .folk-face[data-dir
   .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip-item { animation: none; }
 }
 html.no-animations .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip-item { animation: none; }
+
+/* Plan item 794: the desktop rail is the player's farm mat, one surface. The producer and the actions frames are
+   joined edge to edge into a single page of card stock on the leather (a stitched seam where they meet, no gutter, no
+   second border), so the only bordered panels left inside are the store well (the player mat) and the ledger roll.
+   The partner's farm is a smaller mat tucked behind, the saving goal a card pinned to the mat (160 px at most), and
+   Ledger / Log are tabs cut into the roll's top edge. */
+@media (min-width: 1024px) {
+  .desktop-col-left { gap: 0; }
+  .desktop-col-left > .producer-sheet {
+    border-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-bottom: var(--sp-2);
+    box-shadow: var(--inset-hi);
+  }
+  .desktop-col-left > .actions-sheet {
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    padding-top: var(--sp-3);
+    /* the seam: a stitched line across the page where the two halves meet */
+    background:
+      linear-gradient(90deg, var(--ink-a35) 0 50%, transparent 50% 100%) var(--sp-4) 0 / 9px 1.5px repeat-x,
+      var(--mat-card);
+    background-clip: padding-box;
+  }
+  .desktop-col-left > .actions-sheet::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 6px;
+    background: linear-gradient(180deg, rgb(var(--shadow-ink) / .1), transparent);
+    pointer-events: none;
+  }
+
+  /* the player's own stall stands whole on the mat, under the partner's (it used to scroll inside 88 px, cut at "Mara Ke") */
+  .desktop-col-left .farm-inline { height: auto; max-height: 180px; }
+
+  /* the partner's farm: a smaller mat of its own, the corner of a second board tucked in behind it */
+  .desktop-col-left .farm-inline .partner-mat {
+    border-radius: var(--r-sm);
+    box-shadow:
+      0 2px 4px rgb(var(--shadow-ink) / .18),
+      3px -3px 0 -1px color-mix(in srgb, var(--paper) 90%, var(--ink)),
+      3px -3px 0 0 var(--ink-a15);
+  }
+
+  /* (with four or five cards in his stall the slot row ran over his name at 1280: the filled slots narrow too) */
+  .desktop-col-left .partner-mat-slots { overflow: hidden; }
+  .desktop-col-left .partner-slot:not([data-empty]) { flex: 0 1 20px; min-width: 12px; }
+
+  /* the saving goal, a card pinned to the mat: 160 px at most, the rail's spare room goes to the ledger */
+  .actions-sheet .actions[data-shelf]:not([data-shelf-open]) .goal-feature {
+    flex: 0 1 auto;
+    max-height: 156px; /* (159 with item 549's tilt) */
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+    margin-top: 10px;
+    padding-block: 8px 4px;
+  }
+  .actions-sheet .actions[data-shelf]:not([data-shelf-open]) .goal-feature-text { gap: 2px; }
+  .actions-sheet .actions[data-shelf]:not([data-shelf-open]) .goal-feature-keep { min-height: 28px; }
+  .actions-sheet .actions[data-shelf]:not([data-shelf-open]) .goal-feature::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 9px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--paper-hi), var(--wheat) 45%, var(--wood-ink));
+    box-shadow: 0 1px 2px rgb(var(--shadow-ink) / .35);
+  }
+  /* (item 612's picture-led tall card would pass 160 px: the picture goes back beside the name; class tripled to outrank it) */
+  .actions-sheet.actions-sheet.actions-sheet .actions[data-shelf]:not([data-shelf-open]) .goal-feature-pic {
+    width: 84px;
+    height: 64px;
+    aspect-ratio: auto;
+    align-self: center;
+  }
+  .actions-sheet.actions-sheet.actions-sheet .actions[data-shelf]:not([data-shelf-open]) .goal-feature {
+    grid-template-columns: 84px 1fr;
+    align-items: center;
+    row-gap: 0;
+  }
+  .actions-sheet .actions[data-shelf]:not([data-shelf-open]) .goal-feature-suggest { gap: 4px; }
+  .actions-sheet .actions[data-shelf]:not([data-shelf-open]) .goal-feature-line {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  /* (item 616: on a short desktop her line steps aside, as before) */
+  @media (max-height: 820px) {
+    .actions-sheet .actions[data-shelf]:not([data-shelf-open]) .goal-feature[data-suggested] .goal-feature-line { display: none; }
+  }
+  .desktop-col-left > .actions-sheet > .actions-well:has(> .actions[data-shelf]:not([data-shelf-open])) { flex: 0 1 auto; }
+  .actions-sheet .actions[data-shelf]:not([data-shelf-open]) { flex: 0 1 auto; }
+  /* (the slate takes the room the goal card gives up, blank or not: it runs from under the shelf's key down to Undo) */
+  .actions-sheet .rail-book[data-tab='ledger']:has(.round-ledger[data-empty]) { flex: 1 1 auto; margin-top: var(--sp-2); }
+  .actions-sheet .rail-book .round-ledger[data-empty] { flex: 1 1 auto; margin-top: 0; }
+  .actions-sheet .rail-book .round-ledger[data-empty] .round-ledger-roll { flex: 1 1 auto; }
+
+  /* Ledger | Log: tabs cut into the roll's top edge, the open one joined to the page under it */
+  .actions-sheet .rail-book { box-shadow: none; }
+  .actions-sheet .rail-book-tabs { gap: 2px; margin: 0 0 -1px var(--sp-2); position: relative; }
+  .actions-sheet .rail-book-tab {
+    border-radius: var(--r-sm) var(--r-sm) 0 0;
+    background: color-mix(in srgb, var(--paper) 70%, var(--ink-a15));
+    box-shadow: inset 0 1px 0 var(--ink-a15), inset 1px 0 0 var(--ink-a15), inset -1px 0 0 var(--ink-a15);
+  }
+  .actions-sheet .rail-book-tab[aria-selected='true'] {
+    background: var(--wood);
+    color: var(--wood-ink);
+    box-shadow: none;
+  }
+}
