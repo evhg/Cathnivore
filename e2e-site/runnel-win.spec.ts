@@ -314,3 +314,24 @@ test('under reduced motion a phone solve has no garden beat', async ({ page }) =
   await expect(page.locator('.bea-garden[data-beat]')).toHaveCount(0)
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.bea-garden')!).scale)).toMatch(/^(none|1)$/)
 })
+
+// Plan item 786: at D the result, once it has landed, meets neither the board nor Bea's garden, and is whole on screen.
+// At 1100x700 the postcard landed while the garden was tucked beside the big board, and lay over it once the board
+// stepped up for the card and the garden widened; it now docks in the rail there.
+for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1100, height: 700 }]) {
+  test(`at ${vp.width}x${vp.height} the landed result meets neither the board nor the garden`, async ({ page }) => {
+    test.skip(page.viewportSize()!.width < 1100, 'the desktop valley')
+    await page.setViewportSize(vp)
+    await page.goto('/runnel/?nohelp&shotsolve')
+    await page.locator('[data-last]').click()
+    await page.locator('#win-strip').waitFor({ state: 'visible', timeout: 10_000 })
+    await page.waitForTimeout(1500)
+    const m = await page.evaluate(() => {
+      const r = (q: string) => document.querySelector(q)!.getBoundingClientRect()
+      const meet = (a: DOMRect, b: DOMRect) => b.width > 0 && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1
+      const s = r('#win-strip')
+      return { board: meet(s, r('#board')), garden: meet(s, r('.bea-garden')), whole: s.top >= 0 && s.left >= 0 && s.bottom <= innerHeight + 1 && s.right <= innerWidth + 1 }
+    })
+    expect(m).toEqual({ board: false, garden: false, whole: true })
+  })
+}

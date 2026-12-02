@@ -878,6 +878,8 @@ function placeGardenSign(): void {
   // hexes over the older beds and the fence). The garden then keeps to the clear strip right of the tiles: today's
   // bed and Bea stay at full size at its right end, the older beds that no longer fit tuck away on the left.
   const g = garden.getBoundingClientRect()
+  // (plan item 786: its untucked width, for the result's postcard, which must leave room for the garden it widens to)
+  garden.dataset.fullW = String(Math.round(g.width))
   if (g.width) {
     let clear = g.left
     for (let y = g.top + 2; y <= g.bottom - 2; y += 3)
@@ -1715,6 +1717,8 @@ function showStrip(isDaily: boolean, streak: number): void {
 }
 
 /** At D the strip centres under the board, not the window (the rail sits to its left). */
+let postcardRecheck = 0
+let postcardSettled = false
 function placeStrip(): void {
   if (strip.root.hidden) return
   const r = ui.board.getBoundingClientRect()
@@ -1733,11 +1737,27 @@ function placeStrip(): void {
   const face = document.querySelector<HTMLElement>('#valley-cath:not([hidden])')?.getBoundingClientRect()
   const postcard = !!(desk && r.width && garden?.width && !$<HTMLElement>('strip-plant').hidden)
   const pcLeft = Math.max(r.left, face && face.width ? face.right + 16 : r.left)
-  const pcRight = garden?.width ? garden.left - 14 : r.right
+  // (plan item 786: a garden tucked beside a big board widens again as the board steps up for the card: room for all of it)
+  const gardenLeft = garden?.width ? garden.right - Math.max(garden.width, Number(document.querySelector<HTMLElement>('.bea-garden')?.dataset.fullW) || 0) : 0
+  const pcRight = garden?.width ? gardenLeft - 14 : r.right
   // (once landed it stays a postcard while it is open: a passing measure while the stage re-fits under it, such as the
   // garden or Cath between placements, must not swap it back to the rail card)
-  const fits = postcard && pcRight - pcLeft >= 440
-  if (!fits && desk && strip.root.hasAttribute('data-postcard')) return
+  const fits = postcard && pcRight - pcLeft >= 440 && !strip.root.hasAttribute('data-no-postcard')
+  if (!fits && desk && strip.root.hasAttribute('data-postcard')) {
+    // Plan item 786: but a postcard that landed on a field the stage then narrowed (at 1100x700 the garden widened from
+    // 100 px to 208 and Cath stepped in beside it once the card was up) lay over Bea's garden: a measure 700 ms after
+    // the last change decides, and a card that no longer fits goes to the rail for the rest of this result.
+    window.clearTimeout(postcardRecheck)
+    if (!postcardSettled) {
+      postcardRecheck = window.setTimeout(() => {
+        postcardSettled = true
+        placeStrip()
+        postcardSettled = false
+      }, 700)
+      return
+    }
+    strip.root.setAttribute('data-no-postcard', '')
+  }
   strip.root.toggleAttribute('data-postcard', fits)
   document.body.classList.toggle('has-postcard', fits)
   strip.root.toggleAttribute('data-dock-rail', !fits && !!(desk && railBox && railBox.width >= 260))
@@ -1770,6 +1790,7 @@ if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => placeStrip()
 function hideStrip(): void {
   strip.root.hidden = true
   strip.root.removeAttribute('data-postcard')
+  strip.root.removeAttribute('data-no-postcard')
   document.body.classList.remove('has-win-strip', 'has-postcard')
   placeValleySay()
   scheduleValleyPlace()
