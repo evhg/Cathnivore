@@ -318,7 +318,8 @@ function finish(): void {
       garden?.removeAttribute('data-beat')
       showWin()
     },
-    still ? 200 : Math.max(beat ? 2300 : 1400, rings * 110 + 1100),
+    // (plan item 801: on the phone the result rises 1.6-2.0 s after the last tap, once the garden has had its beat)
+    still ? 200 : beat ? Math.min(2000, Math.max(1600, rings * 110 + 1100)) : Math.max(1400, rings * 110 + 1100),
   )
 }
 
@@ -887,7 +888,12 @@ function placeGardenSign(): void {
   // Plan item 661: a wide daily's board can reach into the garden's corner (the 22 Nov phone board ran its last
   // hexes over the older beds and the fence). The garden then keeps to the clear strip right of the tiles: today's
   // bed and Bea stay at full size at its right end, the older beds that no longer fit tuck away on the left.
-  const g = garden.getBoundingClientRect()
+  // Plan item 801: measured at its own size. On a phone the solve's beat scales the garden up 2.1x from its corner
+  // (item 786), and a measure taken then (or as it settles back) read the board's lower half as 'in the garden': the
+  // cap below shrank the solved board from 410 px tall to 244 and the result opened on a board a third of the screen.
+  const s = parseFloat(getComputedStyle(garden).scale) || 1
+  const raw = garden.getBoundingClientRect()
+  const g = s === 1 ? raw : new DOMRect(raw.right - raw.width / s, raw.bottom - raw.height / s, raw.width / s, raw.height / s)
   // (plan item 786: its untucked width, for the result's postcard, which must leave room for the garden it widens to)
   garden.dataset.fullW = String(Math.round(g.width))
   if (g.width) {
@@ -1724,6 +1730,9 @@ function showStrip(isDaily: boolean, streak: number): void {
   strip.toast.textContent = ui.toast.textContent
   // Plan item 478: Watch, when this solve's turns were all logged (a game resumed from before the log has a partial one).
   $<HTMLButtonElement>('strip-watch').hidden = !replayOf()
+  // Plan item 801: on an upright phone the result rises as a peek (the figures, 140 px at most) under the whole board,
+  // so the watered board and Bea's garden stay in view; a tap or an upward drag opens it for the buttons.
+  setStripPeek(matchMedia(PEEK_MQ).matches)
   strip.root.hidden = false
   document.body.classList.add('has-win-strip')
   placeStrip()
@@ -1734,6 +1743,42 @@ function showStrip(isDaily: boolean, streak: number): void {
   if (getComputedStyle(strip.root).animationName === 'none') requestAnimationFrame(() => placeValleySay())
   else strip.root.addEventListener('animationend', () => placeValleySay(), { once: true })
 }
+
+/** Plan item 801: the phone result's two steps. Peeked, the figures alone; open, Cath's line, the crop and the buttons. */
+const PEEK_MQ = '(max-width: 600px) and (orientation: portrait)'
+const stripMore = $<HTMLButtonElement>('strip-more')
+function setStripPeek(peek: boolean): void {
+  strip.root.toggleAttribute('data-peek', peek)
+  stripMore.hidden = !matchMedia(PEEK_MQ).matches
+  stripMore.setAttribute('aria-expanded', String(!peek))
+  stripMore.querySelector('.sm-word')!.textContent = peek ? 'More' : 'Less'
+  stripMore.setAttribute('aria-label', peek ? 'Show the result in full' : 'Fold the result down')
+}
+stripMore.addEventListener('click', (e) => {
+  e.stopPropagation()
+  setStripPeek(!strip.root.hasAttribute('data-peek'))
+  if (!strip.root.hasAttribute('data-peek')) $<HTMLButtonElement>('strip-share').focus({ preventScroll: true })
+})
+// (a tap anywhere on the peek opens it; a drag up opens it, a drag down folds it back)
+let dragY: number | null = null
+let dragged = false
+strip.root.addEventListener('click', (e) => {
+  if (dragged) return void (dragged = false)
+  if (strip.root.hasAttribute('data-peek') && !(e.target as Element).closest('button')) setStripPeek(false)
+})
+strip.root.addEventListener('pointerdown', (e) => {
+  dragged = false
+  if (matchMedia(PEEK_MQ).matches && !(e.target as Element).closest('button')) dragY = e.clientY
+})
+strip.root.addEventListener('pointerup', (e) => {
+  if (dragY === null) return
+  const dy = e.clientY - dragY
+  dragY = null
+  dragged = Math.abs(dy) > 24
+  if (dy < -24) setStripPeek(false)
+  else if (dy > 24) setStripPeek(true)
+})
+strip.root.addEventListener('pointercancel', () => (dragY = null))
 
 /** At D the strip centres under the board, not the window (the rail sits to its left). */
 let postcardRecheck = 0

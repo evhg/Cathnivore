@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openResult } from './helpers/runnel'
 
 // Plan item 478: a solve can be watched again on the real board from the win strip: Watch shows when the solve's turns
 // were logged, plays its frames (`data-replay-step` counts them), and ends on the watered board with the strip and the
@@ -7,6 +8,7 @@ test('Watch replays the solve on the board and ends where it was solved', async 
   await page.goto('/runnel/?nohelp&shotsolve')
   await page.waitForSelector('#board .tiles > g.cell[data-last]')
   await page.locator('#board .tiles > g.cell[data-last]').click()
+  await openResult(page)
   const watch = page.locator('#strip-watch')
   await expect(watch).toBeVisible({ timeout: 10_000 })
   await expect(watch).toHaveAttribute('data-replay', '')
@@ -32,6 +34,7 @@ test('Watch replays the solve on the board and ends where it was solved', async 
 // A win with no logged turns (the shot hook's instant finish) offers no Watch.
 test('no Watch without a logged solve', async ({ page }) => {
   await page.goto('/runnel/?nohelp&shotwin')
+  await openResult(page)
   await expect(page.locator('#strip-card')).toBeVisible({ timeout: 10_000 })
   await expect(page.locator('#strip-watch')).toBeHidden()
 })
@@ -42,6 +45,7 @@ test('Save clip films the replay and downloads a WebM', async ({ page }) => {
   await page.goto('/runnel/?nohelp&shotsolve')
   await page.waitForSelector('#board .tiles > g.cell[data-last]')
   await page.locator('#board .tiles > g.cell[data-last]').click()
+  await openResult(page)
   await expect(page.locator('#strip-card')).toBeVisible({ timeout: 10_000 })
   await page.locator('#strip-card').click()
   const clip = page.locator('#btn-save-clip')
@@ -59,6 +63,7 @@ test('Save clip without a recorder saves the card image', async ({ page }) => {
   await page.goto('/runnel/?nohelp&shotsolve')
   await page.waitForSelector('#board .tiles > g.cell[data-last]')
   await page.locator('#board .tiles > g.cell[data-last]').click()
+  await openResult(page)
   await expect(page.locator('#strip-card')).toBeVisible({ timeout: 10_000 })
   await page.locator('#strip-card').click()
   const clip = page.locator('#btn-save-clip')

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { openResult } from './helpers/runnel'
 
 // Plan item 37: on a 390x844 phone the win card shows its headline, its primary button and Cath's whole
 // medallion without scrolling; the share card and Bea's postcard swipe sideways below. `?shotwin` (the
@@ -6,6 +7,7 @@ import { test, expect } from '@playwright/test'
 test('the win card fits its headline, button and medallion in view, and the shot hook saves nothing', async ({ page }) => {
   await page.goto('/runnel/?nohelp&shotwin')
   // Plan item 68: the win shows a strip under the board; the full card opens from it.
+  await openResult(page)
   await page.locator('#strip-card').click({ timeout: 10_000 })
   const dlg = page.locator('#dlg-win')
   await expect(dlg).toBeVisible({ timeout: 10_000 })
@@ -27,6 +29,7 @@ test('the win card fits its headline, button and medallion in view, and the shot
 // Plan item 47: no keepsake is cut off at rest. A phone shows one whole page with dots; a wide screen both.
 test('the keepsakes are whole: one page at a time with dots on a phone, side by side when there is room', async ({ page }) => {
   await page.goto('/runnel/?nohelp&shotwin')
+  await openResult(page)
   await page.locator('#strip-card').click({ timeout: 10_000 })
   await expect(page.locator('#dlg-win')).toBeVisible({ timeout: 10_000 })
   await expect(page.locator('#win-card')).toBeVisible()
@@ -73,13 +76,15 @@ test('a solve leaves the board in view under a slim result strip', async ({ page
   })
   if (m.desk) expect(m.clearBelow, 'the board whole above the strip').toBeGreaterThanOrEqual(0)
   // Plan item 615: on a phone Cath stands at half length on the result card, 160 px tall
-  if (test.info().project.name.includes('phone')) expect(m.cath).toBeGreaterThanOrEqual(160)
   expect(m.visible).toBeGreaterThanOrEqual(0.8)
   expect(m.modal).toBe(false)
   expect(m.scroll).toBeLessThanOrEqual(1)
   expect(m.inView).toBe(true)
   expect(m.minFont).toBeGreaterThanOrEqual(12)
   // The full card is a tap away, and Next moves on and takes the strip with it.
+  await openResult(page)
+  // Plan item 615: on a phone the open result has Cath at half length, 160 px tall
+  if (test.info().project.name.includes('phone')) expect((await page.locator('#strip-cath').boundingBox())!.height).toBeGreaterThanOrEqual(160)
   await page.locator('#strip-card').click()
   await expect(page.locator('#dlg-win')).toBeVisible()
   await page.locator('#btn-next').click()
@@ -261,6 +266,7 @@ for (const scheme of ['light', 'dark'] as const) {
   test(`the strip's quiet keys have a 3:1 edge (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
     await page.goto('/runnel/?shotwin&nohelp')
+    await openResult(page)
     await expect(page.locator('#strip-card')).toBeVisible({ timeout: 10_000 })
     const ratio = await page.evaluate(() => {
       const rgb = (s: string) => (s.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number)
@@ -356,3 +362,47 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { 
     expect(m).toEqual({ board: false, garden: false, whole: true })
   })
 }
+
+// Plan item 801: on an upright phone the solve is staged on the whole board: the board keeps 85% of the screen's width
+// through the moment (it shrank to about 180 px as the result rose), the result rises 1.2-2.0 s after the last tap as a
+// peek of 140 px or less with Bea's garden clear above it, a tap opens it for the buttons and a drag down folds it.
+test('on an upright phone the solve keeps the whole board, and the result peeks under it', async ({ page }) => {
+  test.skip(page.viewportSize()!.width > 600, 'the upright phone')
+  await page.goto('/runnel/?nohelp&shotsolve')
+  await page.locator('[data-last]').click()
+  const t0 = Date.now()
+  const drawn = () => page.evaluate(() => {
+    const cells = [...document.querySelectorAll('#board polygon.tile')].map((c) => c.getBoundingClientRect())
+    return (Math.max(...cells.map((c) => c.right)) - Math.min(...cells.map((c) => c.left))) / innerWidth
+  })
+  let shown = 0
+  for (let i = 0; i < 30; i++) {
+    expect(await drawn(), `board width at ${Date.now() - t0} ms`).toBeGreaterThanOrEqual(0.85)
+    if (!shown && (await page.locator('#win-strip').isVisible())) shown = Date.now() - t0
+    if (shown && Date.now() - t0 > shown + 1500) break
+    await page.waitForTimeout(120)
+  }
+  expect(shown).toBeGreaterThanOrEqual(1200)
+  await page.waitForFunction(() => document.getElementById('win-strip')!.getAnimations().every((a) => a.playState === 'finished'), null, { timeout: 5000 })
+  const rest = await page.evaluate(() => {
+    const s = document.getElementById('win-strip')!.getBoundingClientRect()
+    const g = document.querySelector('.bea-garden')!.getBoundingClientRect()
+    return { h: s.height, garden: g.width > 0 && g.bottom <= s.top && g.top >= 0, actions: getComputedStyle(document.querySelector('.strip-actions')!).display }
+  })
+  expect(rest.h).toBeLessThanOrEqual(140)
+  expect(rest.garden).toBe(true)
+  expect(rest.actions).toBe('none')
+  expect(await drawn()).toBeGreaterThanOrEqual(0.85)
+  // a tap on the peek opens it; its key says so
+  await page.locator('#strip-title').click()
+  await expect(page.locator('#strip-share')).toBeVisible()
+  await expect(page.locator('#strip-more')).toHaveAttribute('aria-expanded', 'true')
+  // a drag down folds it back
+  const b = (await page.locator('#strip-eyebrow').boundingBox())!
+  await page.mouse.move(b.x + 10, b.y + 5)
+  await page.mouse.down()
+  await page.mouse.move(b.x + 10, b.y + 80, { steps: 5 })
+  await page.mouse.up()
+  await expect(page.locator('#win-strip[data-peek]')).toHaveCount(1)
+  await expect(page.locator('#strip-share')).toBeHidden()
+})

@@ -4,6 +4,7 @@ import { NO_PERKS } from '../games/hedgerow/src/engine'
 import { Recorder, encodeReplay, startGame } from '../games/hedgerow/src/replay'
 import AxeBuilder from '@axe-core/playwright'
 import { dailyPuzzle, tapsToSolve, utcDateString } from '../games/runnel/src/engine'
+import { openResult } from './helpers/runnel'
 
 async function assertNoSeriousIssues(page: Page): Promise<void> {
   const results = await new AxeBuilder({ page }).analyze()
@@ -239,6 +240,7 @@ test.describe('Runnel', () => {
     await expect(page.locator('#win-taps')).toHaveText(String(puzzle.par))
     // plan item 6: the win card shows the share image of the solved board (plan item 68: in the sheet that
     // "Your card" opens from the result strip)
+    await openResult(page)
     await page.locator('#strip-card').click()
     await expect(page.locator('#win-card')).toBeVisible()
     await expect(page.locator('#win-card')).toHaveAttribute('src', /^data:image\/png/)

@@ -6066,3 +6066,54 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .bea-garden { transition: none; }
 }
+
+/* Plan item 801: on an upright phone the solve is staged on the whole board. The result rises as a peek, 140 px at
+   most: Cath, the day, the headline and the figures, with a grabber and a "More" key; a tap or a drag up opens it to
+   her line, today's crop and the buttons (a drag down folds it back). The board and Bea's garden stay clear above it. */
+.strip-more { display: none; }
+@media (max-width: 600px) and (orientation: portrait) {
+  .win-strip { touch-action: none; }
+  .win-strip::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    translate: -50% 0;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--soil) 28%, transparent);
+  }
+  .strip-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1.5px solid color-mix(in srgb, var(--soil) 35%, transparent);
+    border-radius: 22px;
+    background: var(--paper-2);
+    color: var(--soil);
+    font: 700 var(--fs-small)/1 var(--font-ui, inherit);
+    cursor: pointer;
+  }
+  .strip-more[hidden] { display: none; }
+  .strip-more svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: rotate var(--dur-2) ease; }
+  .strip-more[aria-expanded='true'] svg { rotate: 180deg; }
+  /* open: the key sits in the card's top-right corner, over the headline's end */
+  .win-strip:not([data-peek]) .strip-more { position: absolute; top: 10px; right: 10px; min-height: 36px; padding: 0 10px; }
+  .win-strip:not([data-peek]) .strip-text { padding-right: 76px; }
+  .win-strip:not([data-peek]) .strip-actions { animation: strip-open var(--dur-2) ease both; }
+  @keyframes strip-open { from { opacity: 0; translate: 0 8px; } }
+
+  /* the peek */
+  .win-strip[data-peek] { grid-template-columns: 64px minmax(0, 1fr) auto; column-gap: 8px; padding: 12px 10px 10px; cursor: pointer; }
+  .win-strip[data-peek] .strip-cath { width: 76px; height: 114px; margin: -40px 0 -10px -12px; }
+  .win-strip[data-peek] :is(.strip-say, .strip-plant, .strip-actions, .strip-toast) { display: none; }
+  .win-strip[data-peek] .strip-more { grid-column: 3; align-self: center; }
+  .win-strip[data-peek] .strip-nums { gap: 2px 10px; }
+}
+@media (max-width: 600px) and (orientation: portrait) and (prefers-reduced-motion: reduce) {
+  .win-strip:not([data-peek]) .strip-actions { animation: strip-fade 200ms ease both; }
+  .strip-more svg { transition: none; }
+}
