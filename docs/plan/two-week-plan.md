@@ -7478,7 +7478,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Level tests pass (tuner rerun if plots change); shots P and D, 2D and 3D.
 - **Size:** 2
 
-## 796. [ ] NIGHT SHIFT: the mid-street crowd modelled *(lane A, in progress)*
+## 796. [x] NIGHT SHIFT: the mid-street crowd modelled *(done 2026-12-02 17:35, lane A, 4420692f: the far figure is a lathed coat in three cuts (`COAT_CUTS`: long, jacket over trousers, A-line cape; the phone draws long and jacket), and its arms and legs come off the body into one instanced limb mesh (4 a person) posed per frame: walkers stride and swing their arms (`limbAngles`), riders pedal, umbrella hands stay at the shaft, standers shift weight. Umbrellas stay on 39% (D) / 29% (P). Fewer triangles than the cylinder stack: cathode-perf alone desktop firefight-12 600.0k (was 647.8k), phone firefight-12 260/260 calls (+2) and 250.6k. Unit check in cathode-streetlife (cuts distinct, strides alternate, fewer triangles). Shots e2e/screenshots street-before/after-market-D/L/Lphone, crop compared.)*
 - **Today** (plan1202 ns-street-P 470-700 x 360-470, 1170-1290 x 360-500): the 15-40 m crowd are blocky mannequins; item 777 covered only the near passers-by.
 - **Spec:**
   - A low-poly human base for the far tier (head, shoulders, coat flare), umbrellas on ~40%, at least 3 silhouettes and varied palettes, rain-lit rim.
