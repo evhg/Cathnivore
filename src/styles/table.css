@@ -7518,3 +7518,14 @@ html.no-animations .game.game[data-table-cath] .table-head[data-hollowell-stage=
   .action-tray .actions-well:has(> .actions[data-more-left])::after,
   .action-tray .actions-well:has(> .actions[data-more-right])::before { display: none; }
 }
+/* Plan item 800: a touched card is held up, 1.15x over 150 ms from its foot (no scale under reduced motion). The row
+   reaches 10 px further up over the bar's lip, so the grown card isn't clipped by the sideways scroller. */
+@media (max-width: 599.98px) and (min-height: 640px) and (orientation: portrait) {
+  .action-tray .actions:not([data-fan]) { height: 146px; padding-top: 22px; margin-top: -14px; }
+  .action-tray .actions:not([data-fan]) .action-item[data-hand-card] { transition: translate 150ms var(--ease-out), rotate 150ms var(--ease-out), scale 150ms var(--ease-out), box-shadow 150ms var(--ease-out); }
+  .action-tray .actions:not([data-fan]) .action-item[data-hand-card]:is(:focus-within, :active) { transform-origin: 50% 100%; translate: 0 -2px; scale: 1.15; }
+}
+@media (max-width: 599.98px) and (min-height: 640px) and (orientation: portrait) and (prefers-reduced-motion: reduce) {
+  .action-tray .actions:not([data-fan]) .action-item[data-hand-card]:is(:focus-within, :active) { scale: none; translate: 0 -14px; }
+}
+html.no-animations .action-tray .actions:not([data-fan]) .action-item[data-hand-card]:is(:focus-within, :active) { scale: none; }

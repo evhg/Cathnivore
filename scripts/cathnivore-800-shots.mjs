@@ -19,6 +19,15 @@ for (const scheme of ['light', 'dark'])
     await p.screenshot({ path: `${out}/${tag}-${scheme}-${w}x${h}.png` })
     const tray = await p.locator('.action-tray').boundingBox()
     if (tray) await p.screenshot({ path: `${out}/${tag}-tray-${scheme}-${w}x${h}.png`, clip: { x: 0, y: Math.max(0, tray.y - 40), width: w, height: Math.min(h - Math.max(0, tray.y - 40), tray.height + 40) } })
+    // a card held up: the second whole card in view, focused as a tap leaves it
+    await p.evaluate(() => {
+      const row = document.querySelector('.action-tray .actions')
+      const box = row.getBoundingClientRect()
+      const cards = [...row.querySelectorAll(':scope > .action-item[data-hand-card]')].filter((c) => { const r = c.getBoundingClientRect(); return r.left >= box.left && r.right <= box.right })
+      cards[1]?.querySelector('button')?.focus({ preventScroll: true })
+    })
+    await p.waitForTimeout(500)
+    if (tray) await p.screenshot({ path: `${out}/${tag}-lift-${scheme}-${w}x${h}.png`, clip: { x: 0, y: Math.max(0, tray.y - 40), width: w, height: Math.min(h - Math.max(0, tray.y - 40), tray.height + 40) } })
     await ctx.close()
   }
 await b.close()
