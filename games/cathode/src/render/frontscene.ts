@@ -105,6 +105,8 @@ export interface FrontScene {
   /** Plan item 727: the deepest long-hair vertex inside her coat (m), and how many sit more than 4 mm in. */
   hairInCoat(): { depth: number; count: number; verts: number; at: number[] | null };
   hairOutsideHood(): { depth: number; count: number; verts: number; at: number[] | null };
+  /** Plan item 790: hood down, the sheet's locks' lift over the sheet (see FrontCath). */
+  hairLockLift(): { verts: number; flat: number; median: number };
   /** Plan item 140: the expression painted on her face now. */
   readonly expression: FaceExpression;
   /** Plan item 112: the class whose look and idle she's showing (null on the title). */
@@ -1425,6 +1427,9 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
     },
     hairOutsideHood() {
       return cath.hairOutsideHood();
+    },
+    hairLockLift() {
+      return cath.hairLockLift();
     },
     ready() {
       // Plan item 449: the lens's bearing in her own frame (+z ahead of her), so she squares up to the camera.

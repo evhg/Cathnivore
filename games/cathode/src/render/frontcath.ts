@@ -54,6 +54,12 @@ export interface FrontCath {
   /** Plan item 790: with the Ghost's hood up, the drawn hair vertices outside the hood and cowl (bar the face opening). */
   hairOutsideHood(): { depth: number; count: number; verts: number; at: number[] | null };
   /**
+   * Plan item 790: hood down, how far (m) each of the sheet's locks stands out over the sheet under it as drawn now
+   * (out from the head's axis, at the lock vertex's grid spot), over the vertices on her shoulders and back: the share
+   * under 1 mm (a lock lying in the sheet z-fights into flat stepped cards), and the median.
+   */
+  hairLockLift(): { verts: number; flat: number; median: number };
+  /**
    * Plan item 449: the pick's commit: whatever is left of the audition plays out in 350 ms (so she ends on her carry:
    * the shotgun shouldered, the rifle slung, the revolver holstered) and she squares up to the lens, chin up. `yaw`
    * is the lens's bearing in her frame (rad, 0 straight ahead of her; turned toward by up to 0.6).
@@ -1115,8 +1121,13 @@ export function buildFrontCath(phone: boolean): FrontCath {
       if (R <= 0) continue;
       const e = Math.hypot(hv.x / R, hv.z / (0.7 * R));
       const want = (R + 0.006) / R;
-      if (e >= want || e < 1e-4) continue;
-      const k = want / e;
+      // Plan item 790: a soft push that keeps the layers' order (was a snap to 6 mm over the coat, which laid every
+      // pushed vertex, sheet and locks alike, on the one shell, where they z-fight). Within `band` of the shell a
+      // vertex's height d goes to band * e^(d/band - 1): monotonic, always outside the shell, unchanged at d = band.
+      const band = 0.012;
+      const d = (e - want) * R;
+      if (d >= band || e < 1e-4) continue;
+      const k = (want + (band * Math.exp(d / band - 1)) / R) / e;
       hv.x *= k;
       hv.z *= k;
       hv.applyMatrix4(coatToHair);
@@ -2211,6 +2222,9 @@ float reliefShade( vec2 uv ) {
   let lockRest: Float32Array | null = null;
   // Per lock vertex: its place on the sheet's grid (column, row), so it sways with the sheet under it.
   let lockAt: Float32Array | null = null;
+  // Plan item 790: the sheet's 34 locks come first in the lock mesh; they ride the sheet's own push off the coat.
+  let sheetLockVerts = 0;
+  let sheetPush: Float32Array | null = null;
   // Plan item 319: under the Ghost's hood the long hair is tucked in: the rest positions pulled inside the hood and
   // the cowl and gathered at its hem, so no sheet of hair hangs out over the coat behind her shoulder. `kit` swaps
   // the rest arrays (the sway still runs on whichever is current).
@@ -2319,6 +2333,7 @@ float reliefShade( vec2 uv ) {
     const luv: number[] = [];
     const lidx: number[] = [];
     const lockAtArr: number[] = [];
+
     let sd = 11;
     const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
     // Plan item 319 slice 83: 34 finer locks, each five vertices across on a rounded section, in two layers (the
@@ -2365,6 +2380,7 @@ float reliefShade( vec2 uv ) {
           lidx.push(p0, p1, p0 + 1, p1, p1 + 1, p0 + 1);
         }
     }
+    sheetLockVerts = lp.length / 3;
     // Locks over the cap, combed back from the centre parting and down past the temples to the hairline, each a
     // little proud of the shell (they don't sway: the cap holds them).
     const CAP_LOCKS = 26;
@@ -3574,8 +3590,30 @@ float reliefShade( vec2 uv ) {
         coat.updateWorldMatrix(true, false);
         hairToCoat.copy(coat.matrixWorld).invert().multiply(headPivot.matrixWorld);
         coatToHair.copy(hairToCoat).invert();
-        if (keepOffCoat(ha)) hp.needsUpdate = true;
-        if (lockGeo && keepOffCoat(lockGeo.attributes.position!.array as Float32Array)) lockGeo.attributes.position!.needsUpdate = true;
+        // Plan item 790: the sheet's locks move with the sheet under them (bilinear in its grid), so each keeps its
+        // lift over the sheet where the sheet is pushed off her shoulders (title t 8: 1.5% of them lay within 1 mm of
+        // the sheet, 0.3% now: `hairLockLift`); the soft push then only takes what is still inside.
+        if (!sheetPush || sheetPush.length !== ha.length) sheetPush = new Float32Array(ha.length);
+        sheetPush.set(ha);
+        const sheetMoved = keepOffCoat(ha);
+        if (sheetMoved) hp.needsUpdate = true;
+        if (lockGeo && lockAt) {
+          const la = lockGeo.attributes.position!.array as Float32Array;
+          if (sheetMoved) {
+            for (let i = 0; i < ha.length; i++) sheetPush[i] = ha[i]! - sheetPush[i]!;
+            const W = hairCols + 1;
+            for (let i = 0; i < sheetLockVerts; i++) {
+              const c = Math.min(hairCols - 1e-4, Math.max(0, lockAt[i * 2]!));
+              const r = Math.min(hairRows - 1e-4, Math.max(0, lockAt[i * 2 + 1]!));
+              const c0 = Math.floor(c), r0 = Math.floor(r), fc = c - c0, fr = r - r0;
+              const a00 = (r0 * W + c0) * 3, a01 = a00 + 3, a10 = a00 + W * 3, a11 = a10 + 3;
+              for (let k = 0; k < 3; k++)
+                la[i * 3 + k] = la[i * 3 + k]! + (sheetPush[a00 + k]! * (1 - fc) + sheetPush[a01 + k]! * fc) * (1 - fr) + (sheetPush[a10 + k]! * (1 - fc) + sheetPush[a11 + k]! * fc) * fr;
+            }
+            lockGeo.attributes.position!.needsUpdate = true;
+          }
+          if (keepOffCoat(la)) lockGeo.attributes.position!.needsUpdate = true;
+        }
       }
     }
 
@@ -4862,6 +4900,33 @@ float reliefShade( vec2 uv ) {
       headPivot.traverse((o) => (o.name === "cath-hair-sheet" || o.name === "cath-hair-locks") && hair.push(o));
       const r = coatDepth(hair, 1e9, (l, rad) => l.y > 0.47 && rad < 0.115, 0.004);
       return { depth: r.depth, count: r.count, verts: r.verts, at: r.at };
+    },
+    hairLockLift() {
+      const res = { verts: 0, flat: 0, median: 0 };
+      if (!hairGeo || !lockGeo || !lockAt || hairRest !== hairRestOpen) return res;
+      const ha = hairGeo.attributes.position!.array as Float32Array;
+      const la = lockGeo.attributes.position!.array as Float32Array;
+      const W = hairCols + 1;
+      const lifts: number[] = [];
+      for (let i = 0; i < sheetLockVerts; i++) {
+        const c = Math.min(hairCols - 1e-4, Math.max(0, lockAt[i * 2]!));
+        const r = Math.min(hairRows - 1e-4, Math.max(0, lockAt[i * 2 + 1]!));
+        // Below the cap: the upper rows sit under it, not over the coat.
+        if (r < hairRows * 0.3) continue;
+        const c0 = Math.floor(c), r0 = Math.floor(r), fc = c - c0, fr = r - r0;
+        const a00 = (r0 * W + c0) * 3, a01 = a00 + 3, a10 = a00 + W * 3, a11 = a10 + 3;
+        const sx = (ha[a00]! * (1 - fc) + ha[a01]! * fc) * (1 - fr) + (ha[a10]! * (1 - fc) + ha[a11]! * fc) * fr;
+        const sz = (ha[a00 + 2]! * (1 - fc) + ha[a01 + 2]! * fc) * (1 - fr) + (ha[a10 + 2]! * (1 - fc) + ha[a11 + 2]! * fc) * fr;
+        // Out from the sheet's axis (it is laid round x 0, z -0.02, at 0.86 depth).
+        const ox = sx, oz = (sz + 0.02) / 0.86;
+        const n = Math.hypot(ox, oz) || 1;
+        lifts.push(((la[i * 3]! - sx) * ox + ((la[i * 3 + 2]! - sz) / 0.86) * oz) / n);
+      }
+      lifts.sort((a, b) => a - b);
+      res.verts = lifts.length;
+      res.flat = lifts.length ? lifts.filter((v) => v < 0.001).length / lifts.length : 0;
+      res.median = lifts[Math.floor(lifts.length / 2)] ?? 0;
+      return res;
     },
     hairOutsideHood() {
       // Plan item 790: every hair vertex the Ghost's hood-up kit draws (the sheet, and the locks up to the draw range)
