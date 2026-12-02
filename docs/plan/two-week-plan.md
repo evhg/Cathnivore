@@ -7454,7 +7454,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - runnel specs and runnel-contrast pass; shots P and D, solved and unsolved, light and dark.
 - **Size:** 2
 
-## 794. [ ] Cathnivore D: the player's farm mat
+## 794. [ ] Cathnivore D: the player's farm mat *(lane A, in progress)*
 - **Today** (plan1202 cath-game-D 10-322 x 8-885): name, partner's farm, "Saving for", ledger and Undo are a stack of bordered form panels; "Saving for" alone takes 35-300 x 380-660 for one card.
 - **Spec:**
   - The column becomes one illustrated farm mat: the player's name plate, resource slots holding the tokens themselves, the partner's farm as a smaller mat tucked behind.
