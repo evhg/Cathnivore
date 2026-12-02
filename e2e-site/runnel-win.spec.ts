@@ -313,6 +313,27 @@ test('under reduced motion a phone solve has no garden beat', async ({ page }) =
   await page.locator('#win-strip').waitFor({ state: 'visible', timeout: 10_000 })
   await expect(page.locator('.bea-garden[data-beat]')).toHaveCount(0)
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.bea-garden')!).scale)).toMatch(/^(none|1)$/)
+  // the result cross-fades in: opacity only, no slide
+  const anim = await page.evaluate(() => {
+    const s = document.getElementById('win-strip')!
+    const anims = s.getAnimations().filter((a): a is CSSAnimation => 'animationName' in a)
+    return { names: anims.map((a) => a.animationName), kf: anims.flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k).filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)))) }
+  })
+  expect(anim.names).toContain('strip-fade')
+  for (const p of anim.kf) expect(p).toBe('opacity')
+  // Plan item 786: once Bea has run out, her garden's tag stands clear of her (it went back over her head once the
+  // board stepped up off the garden: placed against tiles only, measured before the garden had grown)
+  await expect.poll(() => page.evaluate(() => {
+    const a = document.querySelector('.bea-garden .farm-sign')!.getBoundingClientRect()
+    const b = document.querySelector('.bea-runner')?.getBoundingClientRect()
+    return !!b && b.width > 0 && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+  }), { timeout: 3000 }).toBe(false)
+  await page.waitForTimeout(800)
+  expect(await page.evaluate(() => {
+    const a = document.querySelector('.bea-garden .farm-sign')!.getBoundingClientRect()
+    const b = document.querySelector('.bea-runner')!.getBoundingClientRect()
+    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+  })).toBe(false)
 })
 
 // Plan item 786: at D the result, once it has landed, meets neither the board nor Bea's garden, and is whole on screen.

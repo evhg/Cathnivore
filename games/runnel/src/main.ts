@@ -806,6 +806,16 @@ if (typeof ResizeObserver !== 'undefined') {
   // its own clearance then.
   const sign = document.querySelector('.bea-garden .farm-sign')
   if (sign) new ResizeObserver(() => placeGardenSign()).observe(sign)
+  // (plan item 786: and when the garden itself grows, as today's bed fills on a solve: the tag's top spot then rises
+  // into Bea's, after the board's own re-fit has already placed it)
+  const garden = document.querySelector('.bea-garden')
+  if (garden) {
+    let graf = 0
+    new ResizeObserver(() => {
+      cancelAnimationFrame(graf)
+      graf = requestAnimationFrame(() => placeGardenSign())
+    }).observe(garden)
+  }
   void document.fonts?.ready.then(() => placeGardenSign())
 }
 
@@ -909,7 +919,11 @@ function placeGardenSign(): void {
     const r = sign.getBoundingClientRect()
     if (!r.width) return false
     for (let y = r.top + 2; y <= r.bottom - 2; y += 4) for (let x = r.left + 2; x <= r.right - 2; x += 4) if (inPolys(polys, x, y)) return true
-    return false
+    // Plan item 786: once she has run out after a solve, Bea stands at the fence under the tag's top spot (574-604 vs
+    // the tag's 568-588 at 390x844). The tag used to go under only by meeting a tile, so when the result's stage re-fit
+    // stepped the board up off the garden the tag went back over her head: it goes under for Bea too.
+    const bea = garden.querySelector<HTMLElement>('.bea-runner')?.getBoundingClientRect()
+    return !!bea?.width && r.left < bea.right && r.right > bea.left && r.top < bea.bottom && r.bottom > bea.top
   }
   if (meets()) garden.dataset.signUnder = ''
   // (E2E red on 142941cc: the 23 Nov phone board spans the screen and its last row reaches 47 px down into the garden,
@@ -1297,6 +1311,11 @@ function beaRunsOut(): void {
   bea.setAttribute('aria-hidden', 'true')
   bea.innerHTML = beaWateringSvg()
   garden.append(bea)
+  // (plan item 786: where she stops decides the tag's place; her run is a CSS animation, so measure once it ends)
+  bea.addEventListener('animationend', (e) => {
+    if (e.target === bea) placeGardenSign()
+  })
+  requestAnimationFrame(() => placeGardenSign())
 }
 
 // ---- clock ------------------------------------------------------------------------------------------

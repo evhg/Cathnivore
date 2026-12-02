@@ -1488,9 +1488,13 @@ kbd {
   }
   /* The valley figure and her bubble are sized and measured in the same frame (main.ts placeValleyCath/Say): with a
      1 ms transition on every property their boxes still read the old size, so her bubble was placed against a
-     smaller figure and sat over her face at D. They change instantly instead. */
+     smaller figure and sat over her face at D. They change instantly instead. Bea's garden too (plan item 786):
+     its tag's flex `order` is an animatable integer, so with the 1 ms transition main.ts placeGardenSign read the tag
+     at its old spot and put it back over Bea's head. */
   .valley-cath,
-  .valley-say {
+  .valley-say,
+  .bea-garden,
+  .bea-garden * {
     transition-duration: 0s !important;
   }
 }
@@ -3799,10 +3803,12 @@ body[data-mode='practice'] #week-slot {
     grid-column: 1 / -1;
   }
 }
+/* Plan item 786: under reduced motion the result cross-fades in (opacity only), rather than appearing in one frame. */
 @media (prefers-reduced-motion: reduce) {
   .win-strip {
-    animation: none;
+    animation: strip-fade 300ms ease both;
   }
+  @keyframes strip-fade { from { opacity: 0; } }
 }
 
 /* Plan item 68: on a solve Bea runs out along the fence to her garden with her watering can, hopping as she goes. */
