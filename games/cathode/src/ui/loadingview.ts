@@ -315,6 +315,15 @@ export function openLoading(root: HTMLElement, card: LoadingCard, o: { still: bo
       t.setAttribute("font-size", String(Math.max(base, 13 * perPx)));
     }
     knockout(plan, perPx);
+    // Item 805: the surveyor's stamp at the full map's 2.2 m read as a red smudge on the briefing's sheet (its
+    // 'SURVEYED' about 7 px): it is stamped larger there, its word at 12 px or up to twice its size.
+    const stamp = plan.querySelector<SVGGElement>(".dmap-stamp");
+    if (stamp) {
+      const base = stamp.dataset.transform ?? stamp.getAttribute("transform") ?? "";
+      stamp.dataset.transform = base;
+      const k = Math.min(2, Math.max(1, (12 * perPx) / 2.2));
+      stamp.setAttribute("transform", `${base} scale(${k.toFixed(2)})`);
+    }
   }
   // Plan item 721: the names set on the water read on a paper plate knocked out of the hatch and the road's
   // centre dashes (critique: 'THE CANAL' sat on the wave hatch and the flyover's dashed edge, 'FLOODED' on the
@@ -322,7 +331,9 @@ export function openLoading(root: HTMLElement, card: LoadingCard, o: { still: bo
   function knockout(plan: SVGSVGElement, perPx: number): void {
     const fly = plan.querySelector<SVGRectElement>(".dmap-flyover");
     const fy: [number, number] | null = fly ? [Number(fly.getAttribute("y")), Number(fly.getAttribute("y")) + Number(fly.getAttribute("height"))] : null;
-    for (const t of plan.querySelectorAll<SVGTextElement>(".ld-water-t, .ld-flood-t")) {
+    // Item 805: the quarters' names too ('NORTH QUAY', 'THE SOUTH ARCADE', 'THE WATERFRONT' overprinted the west
+    // block's hatched plots, plan1202b ns-street-D)
+    for (const t of plan.querySelectorAll<SVGTextElement>(".ld-water-t, .ld-flood-t, .dmap-labels .dmap-t-zone")) {
       const span = t.getComputedTextLength();
       if (!span) continue;
       const strip = t.dataset.strip?.split(",").map(Number);

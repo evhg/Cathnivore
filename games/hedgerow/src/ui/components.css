@@ -423,7 +423,9 @@ body:has(#dlg-pause[open]) .paused-note {
 }
 .chip b {
   display: inline-block;
-  transform-origin: right center;
+  /* Item 805: from its middle (a right-hand origin grew a 5-digit purse 6 px left into its coin through every gain:
+     the 3D field's steady trickle of coins held it there, plan1202b hedge-l27-3d-D) */
+  transform-origin: center;
   font: 950 var(--fs-num-l) / 1 var(--font-ui);
   font-variant-numeric: tabular-nums lining-nums;
   min-width: 2ch;

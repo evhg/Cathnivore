@@ -238,7 +238,8 @@ export function mapPlan({ district, at, objective, jobsDone, colliders, brief = 
   const wide = brief && market;
   if (wide) sheet.x1 = sheet.x0 + h * 0.78;
   const legend = { x: sheet.x1 - 3, z: sheet.z1 - 3 };
-  const stamp = { x: sheet.x0 + 9, z: sheet.z1 - 5.5 };
+  // (item 805: the briefing stamps it up to twice the size, loadingview.ts, so there it sits further in)
+  const stamp = wide ? { x: sheet.x0 + 16, z: sheet.z1 - 8 } : { x: sheet.x0 + 9, z: sheet.z1 - 5.5 };
   const cath = { x: Math.min(bounds.x1, Math.max(bounds.x0, at.x)), z: Math.min(bounds.z1, Math.max(bounds.z0, at.z)) };
   const goal = objective ? { x: Math.min(bounds.x1, Math.max(bounds.x0, objective.x)), z: Math.min(bounds.z1, Math.max(bounds.z0, objective.z)) } : undefined;
   // Markers and the legend are keep-outs for labels.
@@ -247,7 +248,8 @@ export function mapPlan({ district, at, objective, jobsDone, colliders, brief = 
     { x0: legend.x - 17, z0: legend.z - 9, x1: sheet.x1, z1: sheet.z1 },
   ];
   if (goal) keep.push({ x0: goal.x - 3.4, z0: goal.z - 3.4, x1: goal.x + 3.4, z1: goal.z + 3.4 });
-  keep.push({ x0: stamp.x - 8, z0: stamp.z - 4, x1: stamp.x + 8, z1: stamp.z + 4 });
+  const sk = wide ? 2 : 1;
+  keep.push({ x0: stamp.x - 8 * sk, z0: stamp.z - 4 * sk, x1: stamp.x + 8 * sk, z1: stamp.z + 4 * sk });
   // the briefing keeps every name off the street and the canal (her route runs there)
   if (wide) keep.push({ x0: -10.5, z0: sheet.z0, x1: bounds.x1 + 0.8, z1: sheet.z1 });
   const place = new Placer(sheet, keep, wide ? BRIEF_SIZES : {}, wide ? bounds.x1 + 1 : -Infinity);

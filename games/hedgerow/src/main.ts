@@ -5549,13 +5549,16 @@ function placeBark(g: Game): void {
   const fr = Math.min(field.right, canvas.right || field.right);
   const fb = Math.min(field.bottom, canvas.bottom || field.bottom);
   const hard: Box[] = [];
-  const sel = ".tray-wrap, .controls, #btn-send, .banner.show, .gate-plate, .depot, .round-rosette, .cath-dock:not([hidden]), #bubble:not([hidden]), .cath-say:not([hidden]), .replay-bar:not([hidden])";
+  const sel = ".tray-wrap, .controls, #btn-send, .banner.show, .gate-plate, .depot, .round-rosette, .cath-dock:not([hidden]), #bubble:not([hidden]), .cath-say:not([hidden]), .replay-bar:not([hidden]), .swarm-badge";
   for (const o of document.querySelectorAll<HTMLElement>(sel)) {
     const r = o.getBoundingClientRect();
     if (r.width && r.height) hard.push({ x: r.left, y: r.top, w: r.width, h: r.height });
   }
   const q = (renderer as { shownQueue?: { leads: Box[]; plates: Box[]; names?: Box[] } | null }).shownQueue;
-  for (const b of [...(q?.leads ?? []), ...(q?.plates ?? [])]) hard.push({ x: b.x + canvas.left, y: b.y + canvas.top, w: b.w, h: b.h });
+  // Item 805: and the convoys' count badges (2D draws them on the canvas; 3D's are the `.swarm-badge` above): at l34
+  // her 'Look at them go!' sat on the windmill lane's '112 60 32 13' (plan1202b hedge-l34-2d-D).
+  const badges = (renderer as { badgeBoxes?: Box[] }).badgeBoxes ?? [];
+  for (const b of [...(q?.leads ?? []), ...(q?.plates ?? []), ...badges]) hard.push({ x: b.x + canvas.left, y: b.y + canvas.top, w: b.w, h: b.h });
   const me = cathBox(g, field);
   const soft: Array<Box & { k?: number }> = [...builtPlotBoxes(g)];
   if (me) soft.push({ x: me.x + field.left, y: me.y + field.top, w: me.w, h: me.h });

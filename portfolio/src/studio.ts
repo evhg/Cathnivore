@@ -116,6 +116,9 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
   // Plan item 798: the hour marks and the 'now' line stand as tall as the rows drawn (a fixed 66 px ran a one-row
   // day's line up into the legend)
   track.style.setProperty('--rows', String(lanes.length))
+  // Item 805: a day with one lane drew its lone 'A' at the row's start, read as a stray letter (plan1202b portfolio-D);
+  // the row letter only tells two rows apart.
+  track.dataset.lanes = String(lanes.length)
   track.setAttribute('role', 'group')
   track.setAttribute('aria-label', 'Build sessions in the last 24 hours, oldest first')
   for (const lane of lanes) {

@@ -2089,6 +2089,7 @@ h1 {
   font-weight: 600;
   color: var(--text-faint);
 }
+.studio-track[data-lanes="1"] .studio-row::before { content: none; }
 .studio-stage { position: relative; }
 .studio-track {
   position: relative;
@@ -2192,7 +2193,12 @@ h1 {
   animation: none;
 }
 .has-studio .studio .stats div { flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: var(--sp-2); }
-.has-studio .studio .stats dd { font-size: 1.75rem; }
+.has-studio .studio .stats dd {
+  font-size: 1.75rem;
+  /* Item 805: at 28 px the 144 optical size's hairlines broke up ('4' and '17' read with detached marks,
+     plan1202b portfolio-D): the figures take the optical size of their own size. */
+  font-variation-settings: "opsz" 28;
+}
 .has-studio .studio .stats div:nth-child(3) { margin-left: auto; }
 .has-studio .shipped { margin-top: var(--sp-3); }
 @media (min-width: 1100px) {
