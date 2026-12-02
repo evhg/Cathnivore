@@ -5638,11 +5638,12 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 .rail-more-tab > span:first-child { white-space: nowrap; }
 
 /* Plan item 646: a wider channel (x1.35, board.ts CW) carrying a ribbon of water ~1.75x item 97's (WATER_W), so the
-   water reads as running water from across the room, not a line. */
-.groove { stroke-width: 25.6; }
+   water reads as running water from across the room, not a line. Plan item 793: the section 0.91x (CW 1.23), so a
+   dry ditch's inked edge spans 30% of the tile on D (26 of 86.6), a groove in the tile rather than a beam on it. */
+.groove { stroke-width: 23.2; }
 .groove-lip { stroke-width: 29.7; }
 .groove-cut { stroke-width: 34; }
-.bank { stroke-width: 12.4; }
+.bank { stroke-width: 11.3; }
 .groove-bed { stroke-width: 11.4; }
 .water { stroke-width: 13.1; }
 /* Plan item 747: one channel language, floor and two lips: the shaded wall a dark lip, the floor the carved trough,
@@ -5656,7 +5657,7 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 .bank-cast {
   display: none;
 }
-.groove-bed { stroke-width: 15; }
+.groove-bed { stroke-width: 13.7; }
 .shimmer { stroke-width: 4.6; stroke-dasharray: 0.05 0.6; }
 /* Plan item 646 slice 2: each kind of tile reads as itself: a field (a channel's end, where the crop grows) is a
    planted plot, its face tinted the crop's green (light enough that its channel keeps 3:1); the spring is a stone well-head, pale stone; channels keep
@@ -6029,7 +6030,7 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
      so the board's ditches looked like logs (plan1202 runnel-D). */
   .cell:not(.wet) .bank { stroke: color-mix(in oklab, var(--ditch-clay-shade) 30%, var(--ditch-ink)); }
   .cell:not(.wet) .bank.sun { stroke: var(--ditch-clay-lit); }
-  .cell:not(.wet) .groove-cut { display: inline; stroke: var(--ditch-ink); stroke-width: 28.5; }
+  .cell:not(.wet) .groove-cut { display: inline; stroke: var(--ditch-ink); stroke-width: 26; }
   /* (a phone's tiles draw the cut line under 1.5 px, too thin to carry the route's 3:1 under golden light: there the
      line keeps item 783's width) */
   @media (max-width: 700px) { .cell:not(.wet) .groove-cut { stroke-width: 33; } }
@@ -6039,11 +6040,18 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   .cell:not(.wet) .hub-bed { fill: var(--ditch-clay); }
   /* (a dry sluice's basin is dry clay a shade down, not a black well) */
   .cell:not(.wet) .hub-basin { fill: color-mix(in oklab, var(--ditch-clay-shade) 70%, var(--ditch-ink)); }
+  /* Plan item 793: a dry sluice is a hollow, not a log end: its floor in the basin's shade (the pale clay disc inside
+     a grey ring read as a sawn log's face), and its set stones separate, each its own stone. */
+  .cell:not(.wet) .hub-bed { fill: color-mix(in oklab, var(--ditch-clay-shade) 55%, var(--ditch-ink)); }
+  .cell:not(.wet) .hub-basin { stroke: color-mix(in oklab, var(--pebble) 80%, var(--ditch-clay-shade)); stroke-width: 2.6; stroke-dasharray: 0.01 3.4; }
   .cell:not(.wet) .bed-crack { stroke: color-mix(in srgb, var(--ditch-clay) 35%, var(--ditch-ink)); stroke-width: 1.1; opacity: 0.8; }
 }
 @media (prefers-color-scheme: light) {
   .cell:not(.wet) .bed-crack { stroke-dasharray: none; }
-  .cell:not(.wet) .bed-spur { stroke-width: 0.8; }
+  .cell:not(.wet) .bed-spur { stroke-width: 1.1; }
+  /* Plan item 793: in daylight the bed's long crack is gone and its short spurs stay, so the floor reads as crazed clay;
+     one hairline down the whole ditch read as wood grain on a plank (plan1202 runnel-D). */
+  .cell:not(.wet) .bed-crack:not(.bed-spur) { display: none; }
 }
 .bed-spur { stroke-linecap: round; }
 
