@@ -581,6 +581,32 @@ button {
 .rock-3 {
   fill: var(--stone);
 }
+/* Plan item 793: the boulders' shadow on the tile, their lit crown, a crack and a fleck of lichen */
+.rock-shadow {
+  fill: var(--ditch-ink);
+  opacity: 0.3;
+}
+.rocks .rock {
+  stroke: color-mix(in oklab, var(--stone) 50%, var(--ditch-ink));
+  stroke-opacity: 0.7;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+.rock-lit {
+  fill: color-mix(in oklab, var(--stone-2) 55%, var(--paper-2));
+  opacity: 0.85;
+}
+.rock-crack {
+  fill: none;
+  stroke: color-mix(in oklab, var(--stone) 45%, var(--ditch-ink));
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rock-lichen {
+  fill: color-mix(in oklab, var(--dry-meadow) 45%, var(--wet-field));
+  opacity: 0.8;
+}
 
 .cell:not(.stone):hover .tile {
   stroke: var(--soil);

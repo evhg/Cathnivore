@@ -555,11 +555,38 @@ export class Board {
   }
 
   private drawStones(root: SVGGElement, index: number): void {
+    // Plan item 793: weathered boulders, not grey ellipses: each an irregular seeded outline with a cast shadow on the
+    // tile (down and right, unrotated so it agrees with the board's other shadows), a lit top facet, a crack and lichen.
     const h = hashString(`stone${index}${this.puzzle.seed}`)
-    const g = el('g', { class: 'rocks', transform: `rotate(${h % 360})` }, root)
-    el('ellipse', { cx: -9, cy: 4, rx: 17, ry: 12, class: 'rock' }, g)
-    el('ellipse', { cx: 12, cy: -6, rx: 12, ry: 9, class: 'rock rock-2' }, g)
-    el('ellipse', { cx: 6, cy: 15, rx: 7, ry: 5, class: 'rock rock-3' }, g)
+    const flip = h & 1 ? -1 : 1
+    const g = el('g', { class: 'rocks', transform: `scale(${flip * 1.3} 1.3)` }, root)
+    const rocks: Array<[number, number, number, number, string]> = [
+      [-9, 4, 17, 12, 'rock'],
+      [12, -6, 12, 9, 'rock rock-2'],
+      [6, 15, 7, 5, 'rock rock-3'],
+    ]
+    rocks.forEach(([cx, cy, rx, ry, cls], k) => {
+      const pts: Array<[number, number]> = []
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2
+        const j = 0.82 + (((h >>> ((i * 3 + k * 7) % 28)) & 7) / 7) * 0.26
+        // a flatter foot: the lower half sits on the ground
+        const y = Math.sin(a) > 0 ? ry * Math.sin(a) * 0.86 : ry * Math.sin(a) * j
+        pts.push([cx + rx * Math.cos(a) * j, cy + y])
+      }
+      const poly = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
+      el('polygon', { points: poly, class: 'rock-shadow', transform: `translate(${(2.4 * flip).toFixed(1)} 3.2)` }, g)
+      el('polygon', { points: poly, class: cls }, g)
+      // the lit top facet: the outline's upper part pulled in toward the rock's crown
+      const top = pts.filter(([, y]) => y <= cy).map(([x, y]) => `${(cx + (x - cx) * 0.7 - rx * 0.12 * flip).toFixed(1)},${(cy + (y - cy) * 0.78 - ry * 0.08).toFixed(1)}`)
+      el('polygon', { points: [...top, `${(cx - rx * 0.12 * flip).toFixed(1)},${(cy + ry * 0.1).toFixed(1)}`].join(' '), class: 'rock-lit' }, g)
+      if (rx >= 10) {
+        const c0 = ((h >>> (k * 5)) & 7) / 7 - 0.5
+        el('polyline', { points: `${(cx - rx * 0.55).toFixed(1)},${(cy + ry * (0.05 + c0 * 0.3)).toFixed(1)} ${(cx - rx * 0.15).toFixed(1)},${(cy + ry * (0.2 - c0 * 0.2)).toFixed(1)} ${(cx + rx * 0.2).toFixed(1)},${(cy + ry * 0.12).toFixed(1)}`, class: 'rock-crack' }, g)
+        el('circle', { cx: (cx + rx * 0.35).toFixed(1), cy: (cy + ry * 0.3).toFixed(1), r: 1.6, class: 'rock-lichen' }, g)
+        el('circle', { cx: (cx + rx * 0.5).toFixed(1), cy: (cy + ry * 0.1).toFixed(1), r: 1, class: 'rock-lichen' }, g)
+      }
+    })
   }
 
   private drawSpring(root: SVGGElement): void {
