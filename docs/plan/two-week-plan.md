@@ -7574,7 +7574,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - hedgerow shelf/rack specs pass; shots D 1440/1280, 2D and 3D.
 - **Size:** 2
 
-## 804. [ ] NIGHT SHIFT: the view model lit and finished
+## 804. [ ] NIGHT SHIFT: the view model lit and finished *(lane A, in progress)*
 - **Today** (plan1202b ns-street-P 1120-1300 x 320-780): "THE PIN" baton a glowing cyan tube in a low-poly black glove, unlit by the street's lamps and the largest object on screen; the "NOODLE BAR" sign washed out (500-670 x 245-280).
 - **Spec:**
   - The baton modelled (steel, grip wrap, wet specular) in a gloved hand with knuckles and a coat cuff.
