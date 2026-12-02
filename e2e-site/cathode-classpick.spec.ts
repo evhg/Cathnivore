@@ -371,9 +371,13 @@ test('at D she stands whole between the list and the sheet, and keys 1-5 change 
       }
       const names = [...document.querySelectorAll('.cp-opt-name')].map((e) => e.getBoundingClientRect().right)
       const scene = (window as unknown as F).cathodeFront!.scene()!
-      return { fig: scene.figureBox(), body: scene.figureBox(true), sheet: b('.cp-sheet'), list: b('.cp-left'), names: Math.max(...names) }
+      // Plan item 785: the commit's label is one line for every class (the Wirewitch's broke into two).
+      const label = document.querySelector('.cp-hold-label')!
+      const lines = Math.round(label.getBoundingClientRect().height / parseFloat(getComputedStyle(label).lineHeight))
+      return { fig: scene.figureBox(), body: scene.figureBox(true), sheet: b('.cp-sheet'), list: b('.cp-left'), names: Math.max(...names), lines }
     })
     const s = JSON.stringify({ cls, m })
+    expect(m.lines, s).toBe(1)
     expect(m.fig.bottom - m.fig.top, s).toBeGreaterThanOrEqual(300)
     expect(m.fig.left, s).toBeGreaterThan(m.names)
     expect(m.fig.right, s).toBeLessThan(m.sheet.left)

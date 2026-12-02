@@ -1203,6 +1203,11 @@ fieldset label:has(input:focus-visible) span::after { transform: none; }
    the button's right and the label breaks evenly (it broke 'Hold / Enter' into two stacked words). */
 .cp-hold-how { white-space: nowrap; flex: none; }
 .cp-hold-label { min-width: 0; text-wrap: balance; }
+/* Plan item 785: 'Walk in as the Gunslinger/Wirewitch' still broke into two lines at D (a 70 px button beside the
+   others' 47) with half the red bar empty. The label sets a step narrower (the face's wdth axis runs to 62%) and sits
+   closer to 'Hold Enter', so every class's line is one line at 1280-1920; balance stays as the fallback. */
+.cp-hold { gap: calc(var(--u) * 10); }
+.cp-hold-label { font-stretch: 66%; letter-spacing: 0; }
 
 /* Phones held sideways (844x390): the same three columns, tighter; the trees and how-it-plays step out. */
 @media (max-height: 560px) {

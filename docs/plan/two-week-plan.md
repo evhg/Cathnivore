@@ -7356,7 +7356,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each is closed by a fix with a spec or measurement assertion, or by a logged decision. Shots P and D.
 - **Size:** 2
 
-## 786. [ ] Runnel: the solve plays out into Bea's garden before the card
+## 786. [ ] Runnel: the solve plays out into Bea's garden before the card *(lane A, in progress)*
 - **Today** (plan1130c runnel-solved-D 450-1090 x 640-880): the result card covers the lower third of the board, the outflow and most of Bea's garden; at P (648-844) the garden is a 100x70 sliver. Nothing is staged: the water stops at the board's edge.
 - **Spec:**
   - A 1.6-2.4 s solve: the water runs from the spring tile by tile, then along the outflow to the garden; Bea comes out and the beds bloom with the day's crop; Cath's delighted pose fires as the water arrives.
