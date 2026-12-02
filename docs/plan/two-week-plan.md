@@ -7406,7 +7406,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Reduced motion: opacity only. Shots P and D.
 - **Size:** 2
 
-## 790. [ ] NIGHT SHIFT: Cath's hair and hood sculpted, no clipping (folds into 543 where it overlaps)
+## 790. [ ] NIGHT SHIFT: Cath's hair and hood sculpted, no clipping (folds into 543 where it overlaps) *(lane A, in progress)*
 - **Today** (plan1130c ns-title-P 90-390 x 245-560; ns-play-D 650-760 x 80-200): the hair reads as flat stepped ribbons with a strand across her face; the hood is a stiff cone with hair poking through.
 - **Spec:**
   - Layered hair clumps with soft waves and the bible's shine band, centre part, leaf clip kept.
