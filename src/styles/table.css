@@ -7529,3 +7529,7 @@ html.no-animations .game.game[data-table-cath] .table-head[data-hollowell-stage=
   .action-tray .actions:not([data-fan]) .action-item[data-hand-card]:is(:focus-within, :active) { scale: none; translate: 0 -14px; }
 }
 html.no-animations .action-tray .actions:not([data-fan]) .action-item[data-hand-card]:is(:focus-within, :active) { scale: none; }
+/* (plan item 800: a card with a pick line keeps a 60 px picture too; it was 59.6 at 390x844, 100cqh - 62) */
+@media (max-width: 599.98px) and (min-height: 640px) and (orientation: portrait) {
+  .action-tray .actions.actions:not([data-fan]) .action-item.action-item:has(.action-pick, button[data-tight]) { --art-h: clamp(60px, calc(100cqh - 60px), 66px); }
+}
