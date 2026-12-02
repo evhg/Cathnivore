@@ -2884,6 +2884,8 @@ body:has(#dlg-pause[open]) .paused-note {
 }
 .tag.twist {
   background: var(--harvest-hi);
+  /* Plan item 803: dark ink on the orange in both themes (the dark theme's cream ink read 2.8:1 on it) */
+  color: var(--line);
 }
 .tag.warn {
   background: var(--clay-deep);
@@ -4994,7 +4996,8 @@ body:has(#dlg-pause[open]) .paused-note {
     padding: 0 5px 0 3px;
     border-radius: 3px 10px 10px 3px;
     background: var(--pasture-ink);
-    color: var(--paper-hi);
+    /* Plan item 803: cream in both themes (--paper-hi turns dark in the dark theme, dark on the dark green) */
+    color: var(--on-fill);
     font: 800 var(--fs-label) / 1 var(--font-ui);
     box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 25%, transparent);
     pointer-events: none;
@@ -5031,7 +5034,7 @@ body:has(#dlg-pause[open]) .paused-note {
     padding: 0 3px 0 2px;
     border-radius: 3px 8px 8px 3px;
     background: var(--pasture-ink);
-    color: var(--paper-hi);
+    color: var(--on-fill);
     font: 800 var(--fs-label) / 1 var(--font-ui);
     pointer-events: none;
   }
@@ -5059,7 +5062,8 @@ body:has(#dlg-pause[open]) .paused-note {
     border: 0;
     border-radius: var(--r-m);
     background: var(--mat-paper);
-    color: var(--line);
+    /* Plan item 803: the theme's ink (--line stayed near-black on the dark theme's paper, 1.2:1) */
+    color: var(--ink);
     text-align: left;
     box-shadow:
       inset 0 0 0 1.5px var(--line),
@@ -5588,7 +5592,8 @@ body:has(#dlg-pause[open]) .paused-note {
   padding: 1px 10px 0 6px;
   clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 50%, 100% 100%, 0 100%);
   background: color-mix(in srgb, var(--brass) 80%, var(--paper-hi));
-  color: var(--ink);
+  /* Plan item 803: dark ink on the brass pennant in both themes (cream ink read 2:1 on it in the dark theme) */
+  color: var(--line);
   font: 800 var(--fs-rack) / 1 var(--font-num, var(--font-ui));
   letter-spacing: 0;
   text-align: left;

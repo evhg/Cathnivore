@@ -1994,6 +1994,10 @@ function fitColumn(p: HTMLElement): void {
     p.classList.add("convoy-wrap");
     if (over()) p.classList.remove("convoy-wrap");
   }
+  // Plan item 803: with everything above gone, an act 5 round (six locks on a 13-seed rack, level 99) still ran 84 px
+  // past the foot at 1440x900: the threat strip folds to its icons, as a phone's does (each icon keeps its name and
+  // rule as its title, the "Can't answer" group its label).
+  if (over()) drop(".threat-traits .trait-name", true);
 }
 /** Plan item 599: at D Cath stands in her own column from the round ticket's top to her bubble's foot. */
 function benchCath(p: HTMLElement): void {
