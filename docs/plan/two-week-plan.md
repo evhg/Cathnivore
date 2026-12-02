@@ -7382,7 +7382,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - hand specs pass; shots P and D.
 - **Size:** 2
 
-## 788. [ ] Hedgerow: the seed shop as a market stall shelf
+## 788. [ ] Hedgerow: the seed shop as a market stall shelf *(lane A, in progress)*
 - **Today** (plan1130c hedge-l27-2d-D 1065-1415 x 85-370): a dense 4x3 grid of small tiles with 10 px labels and "For ⓣ" codes; the locked slot is a sentence. At P the 4th card hides under the arrow with no count.
 - **Spec:**
   - A wooden shelf of seed packets: each tower's picture >= 56 px, its price a paper tag.
