@@ -6872,9 +6872,11 @@ html.no-animations .table-cath-figure { animation: none; }
 }
 
 /* Plan item 701: the counter's hand rests with Cath's lifted card whole (Game.tsx showLifted), so cards can lie past
-   the left edge too: a tab like the right one's hangs from the lip at the left and counts them ('‹ 2'). */
+   the left edge too: a tab like the right one's hangs from the lip at the left and counts them ('‹ 2').
+   Plan item 787: the plain phone row too: it opens scrolled to Cath's pick, and the 2-5 cards before it (Sell, the
+   Buys) lay past the left edge with nothing to say so. */
 @media (max-width: 599.98px) and (min-height: 640px) and (orientation: portrait) {
-  .action-tray .actions-well:has(> .actions[data-fan][data-more-left])::after {
+  .action-tray .actions-well:has(> .actions[data-more-left])::after {
     position: absolute;
     top: -17px;
     bottom: auto;
@@ -6892,16 +6894,16 @@ html.no-animations .table-cath-figure { animation: none; }
     font: 700 var(--fs-small, .875rem)/1 var(--font-ui);
     pointer-events: none;
   }
-  .action-tray .actions-well:has(> .actions[data-fan][data-more-left='1'])::after { content: "\2039  1 more"; }
-  .action-tray .actions-well:has(> .actions[data-fan][data-more-left='2'])::after { content: "\2039  2 more"; }
-  .action-tray .actions-well:has(> .actions[data-fan][data-more-left='3'])::after { content: "\2039  3 more"; }
-  .action-tray .actions-well:has(> .actions[data-fan][data-more-left='4'])::after { content: "\2039  4 more"; }
-  .action-tray .actions-well:has(> .actions[data-fan][data-more-left='5'])::after { content: "\2039  5 more"; }
-  .action-tray .actions-well:has(> .actions[data-fan][data-more-left='6'])::after { content: "\2039  6 more"; }
-  .action-tray .actions-well:has(> .actions[data-fan][data-more-left='7'])::after { content: "\2039  7 more"; }
-  .action-tray .actions-well:has(> .actions[data-fan][data-more-left='8'])::after { content: "\2039  8 more"; }
-  .action-tray .actions-well:has(> .actions[data-fan][data-more-left='9'])::after { content: "\2039  9 more"; }
-  .action-tray .actions-well:has(> .actions[data-fan][data-more-left='9+'])::after { content: "\2039  9+ more"; }
+  .action-tray .actions-well:has(> .actions[data-more-left='1'])::after { content: "\2039  1 more"; }
+  .action-tray .actions-well:has(> .actions[data-more-left='2'])::after { content: "\2039  2 more"; }
+  .action-tray .actions-well:has(> .actions[data-more-left='3'])::after { content: "\2039  3 more"; }
+  .action-tray .actions-well:has(> .actions[data-more-left='4'])::after { content: "\2039  4 more"; }
+  .action-tray .actions-well:has(> .actions[data-more-left='5'])::after { content: "\2039  5 more"; }
+  .action-tray .actions-well:has(> .actions[data-more-left='6'])::after { content: "\2039  6 more"; }
+  .action-tray .actions-well:has(> .actions[data-more-left='7'])::after { content: "\2039  7 more"; }
+  .action-tray .actions-well:has(> .actions[data-more-left='8'])::after { content: "\2039  8 more"; }
+  .action-tray .actions-well:has(> .actions[data-more-left='9'])::after { content: "\2039  9 more"; }
+  .action-tray .actions-well:has(> .actions[data-more-left='9+'])::after { content: "\2039  9+ more"; }
 }
 
 /* Plan item 685: on a tall phone Cath is a half-length figure rising from the counter's left end (120 px, her head
