@@ -7418,7 +7418,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Posters re-rendered, keyart-fresh passes; shots P and D of the title and the class pick.
 - **Size:** 3
 
-## 791. [ ] Critique bug batch (plan1130c) *(handed back 2026-12-02 05:35 by lane A: both Cathnivore lines closed (8c4b4d98; one by decision); the three Hedgerow lines are open. Probe for l27 2D D at 1440x900 (`?sandbox=1&level=27&2d`, scratchpad hg/l27.png): the bottom depot stands on the lane's mouth at 521-595 x 805-879 in a canvas ending at 888, its lower half under the queued vans; zoom at 2x before deciding whether 'cut by the frame' is the canvas edge or the vans.)*
+## 791. [ ] Critique bug batch (plan1130c) *(lane A, in progress)* *(handed back 2026-12-02 05:35 by lane A: both Cathnivore lines closed (8c4b4d98; one by decision); the three Hedgerow lines are open. Probe for l27 2D D at 1440x900 (`?sandbox=1&level=27&2d`, scratchpad hg/l27.png): the bottom depot stands on the lane's mouth at 521-595 x 805-879 in a canvas ending at 888, its lower half under the queued vans; zoom at 2x before deciding whether 'cut by the frame' is the canvas edge or the vans.)*
 - hedge-l27-3d-D (1313-1395 x 635-652): the round card's trait reads "Airbor…" (2D shows it whole). *(done 2026-12-02 lane A with item 788: whole at 1440 in 3D, 53 px in 53; round-chips spec checks level 27 in 3D)*
 - hedge-l34-2d-D (25-235 x 258-318): Cath's "Look at them go!" bubble covers the left water-mill.
 - hedge-l27-2d-D (520-592 x 815-890): the bottom Hollowell depot is cut by the field frame.
