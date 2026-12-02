@@ -4296,6 +4296,17 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
             const card = (e.target as Element).closest?.('.action-item > button:first-child, .action-family-option > button')
             if (card instanceof HTMLElement && !(card as HTMLButtonElement).disabled) lastCardRef.current = { el: card, at: performance.now() }
           }}
+          // Plan item 787: Left and Right step through the hand, each card lifting as it takes focus (Sell's own
+          // arrows set its amount first and mark the key handled).
+          onKeyDown={(e) => {
+            if (e.defaultPrevented || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
+            const cards = [...e.currentTarget.querySelectorAll<HTMLElement>('.action-item > button:first-child:not(:disabled), .action-family-option > button:not(:disabled)')]
+            const at = cards.findIndex((b) => b === document.activeElement || b.closest('.action-item')?.contains(document.activeElement))
+            const next = at < 0 ? undefined : cards[at + (e.key === 'ArrowRight' ? 1 : -1)]
+            if (!next) return
+            e.preventDefault()
+            next.focus()
+          }}
         >
           <ArtSceneContext.Provider value={true}>{playableCards}</ArtSceneContext.Provider>
         </section>
