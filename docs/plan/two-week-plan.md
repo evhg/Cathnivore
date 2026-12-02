@@ -7478,7 +7478,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Level tests pass (tuner rerun if plots change); shots P and D, 2D and 3D.
 - **Size:** 2
 
-## 796. [ ] NIGHT SHIFT: the mid-street crowd modelled
+## 796. [ ] NIGHT SHIFT: the mid-street crowd modelled *(lane A, in progress)*
 - **Today** (plan1202 ns-street-P 470-700 x 360-470, 1170-1290 x 360-500): the 15-40 m crowd are blocky mannequins; item 777 covered only the near passers-by.
 - **Spec:**
   - A low-poly human base for the far tier (head, shoulders, coat flare), umbrellas on ~40%, at least 3 silhouettes and varied palettes, rain-lit rim.
