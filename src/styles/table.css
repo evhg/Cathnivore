@@ -2976,6 +2976,9 @@ section.map-wrap.map-wrap[data-zoom] > :not(svg.map, .sheet-overlay) { opacity: 
     flex-direction: column;
     align-items: stretch;
     pointer-events: none;
+    /* Plan item 798: over the board's effects layer, which washed her bubble pink (its quiet line read 3.2:1; 5.6:1
+       on the bubble's own paper) */
+    z-index: var(--z-hud);
   }
   .table-cath-figure {
     display: block;
