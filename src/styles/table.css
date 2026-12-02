@@ -3920,6 +3920,12 @@ html.no-animations .table-cath-line { animation: none; }
   left: 50%;
   translate: -50% 0;
 }
+/* Plan item 787: a landscape card in rows has its name where the top centre is (1280x800, seed 13: the leaf sat on
+   'Supply'), so there the leaf sits in the picture window's top right corner. */
+.table-hand[data-rows] .action-item:not(.action-family) > .suggest-leaf {
+  left: calc(var(--win, 56px) - 3px);
+  translate: -100% 0;
+}
 
 /* Plan item 166: at a desktop's width the plan cards' by-region line was the smallest print on the table. */
 @media (min-width: 1024px) {
