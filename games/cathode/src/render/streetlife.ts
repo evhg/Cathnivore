@@ -6,7 +6,7 @@
 
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { HAIRS, SKINS, UMBRELLAS, nearParts, standingParts, umbrellaParts } from "./crowd";
+import { COAT_CUTS, HAIRS, LIMBS, SKINS, UMBRELLAS, farCoat, farHead, limbParts, nearParts, umbrellaParts, type CoatCut } from "./crowd";
 import { LAYER_NO_REFLECT } from "./reflection";
 import { RIM_DRIPS, addStreetWet, type WetPerson } from "./streetwet";
 import { dressStreet, hearShot, initialState, stepStreet, streetLife, visible, type AgentState, type StreetPlan, type StreetTier } from "../sim/streetlife";
@@ -42,6 +42,45 @@ export function carried(a: { role: string; umbrella: boolean; seed: number }): "
   if (a.umbrella || a.role === "vendor" || a.role === "cyclist" || a.role === "courier") return "none";
   const k = hash(a.seed * 8.3 + 1.7);
   return k < 0.4 ? "bag" : k < 0.58 ? "fish" : k < 0.72 ? "lantern" : "none";
+}
+
+/** Plan item 796: a far figure's coat cut. Vendors keep the long coat (their apron is cut to it); the phone draws two cuts. */
+export function coatCut(a: { role: string; seed: number }, lo = false): CoatCut {
+  if (a.role === "vendor") return "long";
+  const k = hash(a.seed * 3.9 + 0.7);
+  if (lo) return k < 0.55 ? "long" : "jacket";
+  return k < 0.42 ? "long" : k < 0.74 ? "jacket" : "cape";
+}
+
+/** Plan item 796: swing (radians, + forward) of the left leg, right leg, left arm and right arm at gait phase `ph`. */
+export function limbAngles(o: { moving: boolean; running: boolean; rider: boolean; umbrella: boolean; ph: number; t: number; seed: number }): [number, number, number, number] {
+  let legL = 0;
+  let legR = 0;
+  let armL = 0;
+  let armR = 0;
+  if (o.rider) {
+    // Pedalling: the thighs forward, each leg a half turn behind the other; hands forward on the bars.
+    legL = 0.75 + Math.sin(o.ph) * 0.35;
+    legR = 0.75 - Math.sin(o.ph) * 0.35;
+    armL = armR = 0.95;
+  } else if (o.moving) {
+    const a = o.running ? 0.7 : 0.38;
+    legL = Math.sin(o.ph) * a;
+    legR = -legL;
+    // Arms swing against the legs, a little less.
+    armL = -legL * 0.75;
+    armR = legL * 0.75;
+  } else {
+    // Standing: weight on one leg, the arms barely moving with the breath.
+    const b = Math.sin(o.t * 0.9 + o.seed * 11) * 0.04;
+    legL = 0.05;
+    legR = -0.04;
+    armL = 0.06 + b;
+    armR = 0.06 - b;
+  }
+  // The umbrella's hand holds the shaft at the chest whatever the gait.
+  if (o.umbrella) armR = 0.75;
+  return [legL, legR, armL, armR];
 }
 
 /** A hood up: a shell round the back and top of the head, open at the face (+x), and its fall onto the collar. */
@@ -133,7 +172,7 @@ export function addStreetLife(
   // The phone draws a low-poly cut in four calls: coats, one vertex-coloured mesh for faces, hands, hair and shoes,
   // umbrellas, and bikes; the desktop tiers draw each part with its own per-person colours.
   const lo = tier === "phone";
-  const parts = standingParts(lo);
+  const head = farHead(lo);
   const merge = (gs: THREE.BufferGeometry[]) => mergeGeometries(gs.map((g) => (g.index ? g.toNonIndexed() : g)), false)!;
   const hair = [new THREE.SphereGeometry(0.112, 10, 8).scale(1.02, 0.9, 0.97).translate(0, 1.72, 0)];
   const hat = [
@@ -200,7 +239,23 @@ export function addStreetLife(
   };
   const hatted = (i: number) => headKind(i) === "hat";
   const hooded = (i: number) => headKind(i) === "hood";
-  mk(merge(parts.coat), wrap(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0 }), COAT_LIGHT), all, STREET_COATS, 1, true, false, (a) => dress[a]!.coat, true);
+  // Plan item 796: one coat mesh per cut (the phone draws two), and the limbs off the body in one mesh of their own.
+  const coatMat = wrap(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0 }), COAT_LIGHT);
+  for (const cut of COAT_CUTS) mk(merge(farCoat(cut, lo)), coatMat, all.filter((i) => coatCut(plan.agents[i]!, lo) === cut), STREET_COATS, 1, true, false, (a) => dress[a]!.coat, true);
+  const LIMB_DARKS = ["#0e0f12", "#1a1816", "#22201e", "#2a2622"];
+  const limbs = new THREE.InstancedMesh(merge(limbParts(lo)), wrap(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0 }), COAT_LIGHT), plan.agents.length * 4);
+  if (!reflect) limbs.layers.set(LAYER_NO_REFLECT);
+  limbs.castShadow = false;
+  limbs.receiveShadow = false;
+  limbs.frustumCulled = false;
+  limbs.name = "streetlife-limbs";
+  plan.agents.forEach((_, a) => {
+    const leg = tone(LIMB_DARKS, 3, a).clone();
+    const arm = tone(STREET_COATS, 1, a, (b) => dress[b]!.coat).clone();
+    for (let j = 0; j < 4; j++) limbs.setColorAt(a * 4 + j, j < 2 ? leg : arm);
+  });
+  limbs.instanceColor!.needsUpdate = true;
+  scene.add(limbs);
   const walker = (i: number) => plan.agents[i]!.role !== "cyclist" && plan.agents[i]!.role !== "courier";
   if (near) mkNear(merge(near.coat), wrap(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0 }), COAT_LIGHT), walker, (a) => tone(STREET_COATS, 1, a, (b) => dress[b]!.coat), true);
   if (lo) {
@@ -219,12 +274,12 @@ export function addStreetLife(
       const k = new THREE.Color(t);
       return `#${new THREE.Color(Math.min(1, k.r / base.r), Math.min(1, k.g / base.g), Math.min(1, k.b / base.b)).getHexString()}`;
     });
-    mk(merge([...tint(parts.skin, SKINS[0]!), ...tint(parts.dark, "#14130f"), ...tint([new THREE.SphereGeometry(0.112, 6, 4).scale(1.02, 0.9, 0.97).translate(0, 1.72, 0)], HAIRS[1]!)]), detail, all, tones, 2, false, false, undefined, true);
+    mk(merge([...tint(head.skin, SKINS[0]!), ...tint(head.dark, "#14130f"), ...tint([new THREE.SphereGeometry(0.112, 6, 4).scale(1.02, 0.9, 0.97).translate(0, 1.72, 0)], HAIRS[1]!)]), detail, all, tones, 2, false, false, undefined, true);
     if (near) mkNear(merge([...tint(near.skin, SKINS[0]!), ...tint(near.dark, "#14130f"), ...tint(near.hair, HAIRS[1]!)]), detail, walker, (a) => tone(tones, 2, a), false);
   } else {
     const DARKS = ["#0e0f12", "#1a1816", "#22201e"];
-    mk(merge(parts.skin), std(0.6), all, SKINS, 2, false, false, undefined, true);
-    mk(merge(parts.dark), std(0.7), all, DARKS, 3, false, false, undefined, true);
+    mk(merge(head.skin), std(0.6), all, SKINS, 2, false, false, undefined, true);
+    mk(merge(head.dark), std(0.7), all, DARKS, 3, false, false, undefined, true);
     mk(merge(hair), std(0.7), all.filter((i) => !hatted(i) && !hooded(i)), HAIRS, 4, false, false, undefined, true);
     if (near) {
       mkNear(merge(near.skin), std(0.6), walker, (a) => tone(SKINS, 2, a), false);
@@ -270,6 +325,12 @@ export function addStreetLife(
   let clear: { x: number; z: number; r: number } | null = null;
   const chosen: Array<[number, number]> = [];
   const isNear = new Uint8Array(plan.agents.length);
+  const swing = plan.agents.map((): [number, number, number, number] => [0, 0, 0, 0]);
+  const lm = new THREE.Matrix4();
+  const lq = new THREE.Quaternion();
+  const le = new THREE.Euler();
+  const lp = new THREE.Vector3();
+  const ls = new THREE.Vector3();
   const pose = (t: number) => {
     plan.agents.forEach((a, i) => {
       const st = states[i]!;
@@ -316,6 +377,7 @@ export function addStreetLife(
       w.yaw = st.yaw;
       w.body = body[i]!;
       w.gait = moving && !rider ? ph : null;
+      swing[i] = limbAngles({ moving, running, rider, umbrella: a.umbrella, ph, t, seed: a.seed });
       if (rider) {
         qr.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, st.yaw);
         bike[i]!.compose(p.set(st.x, y, st.z), qr, sc.set(1, 1, 1));
@@ -341,6 +403,27 @@ export function addStreetLife(
       who.forEach((a, j) => mesh.setMatrixAt(j, far && isNear[a] ? zero : (onBike ? bike : body)[a]!));
       mesh.instanceMatrix.needsUpdate = true;
     }
+    // Plan item 796: each limb hangs from its joint on the body and swings about the shoulders' line (z).
+    plan.agents.forEach((a, i) => {
+      const hidden = isNear[i] || (body[i]!.elements[0] === 0 && body[i]!.elements[5] === 0);
+      for (let j = 0; j < 4; j++) {
+        if (hidden) {
+          limbs.setMatrixAt(i * 4 + j, zero);
+          continue;
+        }
+        const L = j < 2 ? LIMBS.leg : LIMBS.arm;
+        const side = j % 2 === 0 ? -1 : 1;
+        // The umbrella arm bends in towards the shaft; the others hang a touch out from the body.
+        // (+x tilt moves the hand toward -z.)
+        const tilt = j === 3 && a.umbrella ? 0.45 : j >= 2 ? -side * 0.06 : 0;
+        le.set(tilt, 0, swing[i]![j]!, "ZXY");
+        lq.setFromEuler(le);
+        const len = j === 3 && a.umbrella ? 0.34 : L.len;
+        lm.compose(lp.set(0, L.y, side * L.z), lq, ls.set(L.r, len, L.r));
+        limbs.setMatrixAt(i * 4 + j, lm.premultiply(body[i]!));
+      }
+    });
+    limbs.instanceMatrix.needsUpdate = true;
     for (const part of nearList) {
       let n = 0;
       let recolour = false;

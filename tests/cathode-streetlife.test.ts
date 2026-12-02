@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildDistrict } from "../games/cathode/src/render/levels/index";
 import * as THREE from "three";
-import { crowdStanders, nearParts, standingParts } from "../games/cathode/src/render/crowd";
-import { carried } from "../games/cathode/src/render/streetlife";
+import { COAT_CUTS, crowdStanders, farCoat, farHead, limbParts, nearParts, standingParts } from "../games/cathode/src/render/crowd";
+import { carried, coatCut, limbAngles } from "../games/cathode/src/render/streetlife";
 import { RIM_DRIPS, wetLayout, type WetPerson } from "../games/cathode/src/render/streetwet";
 import {
   DUCK_S,
@@ -324,5 +324,34 @@ describe("NIGHT SHIFT near passers-by (plan item 777)", () => {
     plan.agents.forEach((a, i) => {
       if (a.umbrella || a.role === "vendor" || a.role === "cyclist" || a.role === "courier") expect(kinds[i]).toBe("none");
     });
+  });
+
+  it("the far figure: three coat cuts with distinct silhouettes, limbs that stride, fewer triangles than the old stack (plan item 796)", () => {
+    const tris = (gs: THREE.BufferGeometry[]) => gs.reduce((n, g) => n + (g.index ? g.index.count : g.getAttribute("position").count) / 3, 0);
+    for (const lo of [false, true]) {
+      // Hem height and hem width tell the cuts apart at 30 m.
+      const hems = COAT_CUTS.map((c) => box(farCoat(c, lo)));
+      for (let i = 0; i < hems.length; i++)
+        for (let j = i + 1; j < hems.length; j++)
+          expect(Math.abs(hems[i]!.min.y - hems[j]!.min.y) > 0.06 || Math.abs(hems[i]!.max.z - hems[j]!.max.z) > 0.06).toBe(true);
+      // Coat, head and four limbs weigh less than the cylinder-and-ball figure they replace.
+      const old = standingParts(lo);
+      const h = farHead(lo);
+      expect(tris(farCoat("cape", lo)) + tris(h.skin) + tris(h.dark) + 4 * tris(limbParts(lo))).toBeLessThan(tris(old.coat) + tris(old.skin) + tris(old.dark));
+    }
+    // Every market walker gets a cut; at least three cuts on the street at D and two on the phone.
+    expect(new Set(streetLife("market", "high").agents.map((a) => coatCut(a))).size).toBe(3);
+    expect(new Set(streetLife("market", "phone").agents.map((a) => coatCut(a, true))).size).toBe(2);
+    // A walker's legs alternate across the stride and the arms swing against them; standing, they hang still.
+    const base = { moving: true, running: false, rider: false, umbrella: false, t: 0, seed: 1 };
+    const a = limbAngles({ ...base, ph: Math.PI / 2 });
+    const b = limbAngles({ ...base, ph: (3 * Math.PI) / 2 });
+    expect(a[0]).toBeGreaterThan(0.3);
+    expect(b[0]).toBeLessThan(-0.3);
+    expect(Math.sign(a[2])).toBe(-Math.sign(a[0]));
+    const still = limbAngles({ ...base, moving: false, ph: 1 });
+    expect(Math.max(...still.map(Math.abs))).toBeLessThan(0.12);
+    // The umbrella hand stays up at the shaft mid-stride.
+    expect(limbAngles({ ...base, umbrella: true, ph: 1 })[3]).toBeCloseTo(0.75);
   });
 });

@@ -559,3 +559,73 @@ export function nearParts(lo = false) {
     segs = prev;
   }
 }
+
+// ------------------------------------------------------------ the street's far figure (plan item 796)
+// Plan item 796: the 15-40 m crowd read as blocky mannequins: a stack of cylinders and balls in one rigid pose. The
+// far figure is now a lathed coat in one of three cuts (a long coat, a short jacket over trousers, a wide cape coat),
+// shoulders squared front to back, and its arms and legs come off the body into `limbParts`, one instanced mesh
+// posed per frame, so walkers stride and swing their arms. Fewer triangles than the cylinder stack it replaces.
+
+/** The far figure's coat cuts: each a distinct silhouette at 30 m. */
+export const COAT_CUTS = ["long", "jacket", "cape"] as const;
+export type CoatCut = (typeof COAT_CUTS)[number];
+
+/** Coat profiles (radius, height), hem to neck; squashed front to back by the lathe so the shoulders square. */
+const CUT_PROFILE: Record<CoatCut, Array<[number, number]>> = {
+  // Below the knee, flared from a belted waist.
+  long: [[0.29, 0.52], [0.285, 0.56], [0.235, 0.76], [0.18, 1.0], [0.2, 1.2], [0.215, 1.33], [0.17, 1.43], [0.09, 1.5]],
+  // To the hip, boxy, the trousers showing from the thigh.
+  jacket: [[0.2, 0.84], [0.205, 0.88], [0.19, 1.02], [0.205, 1.2], [0.22, 1.33], [0.175, 1.43], [0.09, 1.5]],
+  // An A-line from the shoulders to a wide hem at the shin.
+  cape: [[0.37, 0.44], [0.36, 0.48], [0.29, 0.72], [0.235, 1.0], [0.225, 1.22], [0.23, 1.34], [0.17, 1.43], [0.09, 1.5]],
+};
+
+/** The far figure's coat in `cut`, with a stand-up collar; `lo` is the phone's cut. */
+export function farCoat(cut: CoatCut, lo = false): THREE.BufferGeometry[] {
+  const prev = segs;
+  segs = lo ? { cyl: 5, sw: 6, sh: 4 } : { cyl: 8, sw: 10, sh: 8 };
+  try {
+    const body = new THREE.LatheGeometry(CUT_PROFILE[cut].map(([r, y]) => new THREE.Vector2(r, y)), lo ? 7 : 10);
+    body.scale(0.74, 1, 1.12);
+    return [body, limb(new THREE.Vector3(-0.02, 1.44, 0), new THREE.Vector3(-0.02, 1.55, 0), 0.095, 0.09)];
+  } finally {
+    segs = prev;
+  }
+}
+
+/** The far figure's head, neck and face (skin), and its face's darks; no arms, legs or coat. */
+export function farHead(lo = false) {
+  const prev = segs;
+  segs = lo ? { cyl: 5, sw: 6, sh: 4 } : { cyl: 6, sw: 9, sh: 7 };
+  try {
+    const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+    const skin = [limb(v(0, 1.48, 0), v(0.01, 1.6, 0), 0.05), ball(v(0.02, 1.68, 0), 0.105, 1, 1.15, 0.9), boxAt(0.125, 1.665, 0, 0.04, 0.05, 0.026, 0.3)];
+    const dark: THREE.BufferGeometry[] = [];
+    for (const s of [-1, 1]) dark.push(boxAt(0.118, 1.715, s * 0.04, 0.02, 0.014, 0.045, -0.15), boxAt(0.12, 1.69, s * 0.038, 0.012, 0.014, 0.03));
+    dark.push(boxAt(0.112, 1.625, 0, 0.012, 0.008, 0.05));
+    return { skin, dark };
+  } finally {
+    segs = prev;
+  }
+}
+
+/**
+ * One limb, hanging from its joint at the origin to y = -1 (scaled per instance to an arm or a leg), with its end
+ * (a shoe or a gloved hand) stretched forward along +x. Legs and arms share it, so the whole street's limbs are one
+ * instanced draw: four instances a person.
+ */
+export function limbParts(lo = false): THREE.BufferGeometry[] {
+  const n = lo ? 5 : 6;
+  const shaft = new THREE.CylinderGeometry(0.85, 1, 0.94, n, 1, true);
+  shaft.translate(0, -0.47, 0);
+  const end = new THREE.SphereGeometry(1, lo ? 5 : 6, lo ? 3 : 4);
+  // In the unit frame the instance's (r, len, r) scale would stretch a round end into a post: keep it a flat shoe.
+  end.scale(1.7, 0.075, 1).translate(0.5, -0.96, 0);
+  return [shaft, end];
+}
+
+/** Where a far figure's limbs hang from (its own frame), their length and thickness: legs at the hips, arms at the shoulders. */
+export const LIMBS = {
+  leg: { y: 0.64, z: 0.1, len: 0.6, r: 0.064 },
+  arm: { y: 1.38, z: 0.215, len: 0.56, r: 0.056 },
+} as const;
