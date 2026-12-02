@@ -7500,7 +7500,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - phone specs pass; shots P and D.
 - **Size:** 2
 
-## 798. [ ] Critique bug batch (plan1202)
+## 798. [ ] Critique bug batch (plan1202) *(lane A, in progress)*
 - hedge-l27-3d-D 1110-1175 x 315-342: "Seed Cannon" clipped; the role chips cover the shop art and names (1065-1415 x 130-335, both renderers).
 - hedge-l34-2d-P (2x) 230-760 x 255-365: Cath's "Look at them go!" bubble covers the wave pill.
 - runnel-solved-P 262-368 x 780-822: "Play practice" ~2 px from its pill's border.
