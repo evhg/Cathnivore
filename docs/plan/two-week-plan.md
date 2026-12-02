@@ -7466,7 +7466,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - desktop specs pass; shots D (1440, 1280) light and dark, P unchanged.
 - **Size:** 2
 
-## 795. [ ] Hedgerow: depots and lane entries staged as places *(lane A, in progress)*
+## 795. [x] Hedgerow: depots and lane entries staged as places *(done 2026-12-02, lane A, f41e173d..ec67be65: 2D placement is theme.ts `depotSpots` (pure): a depot on its road's side stands beside the lead-in with a tarmac forecourt to the road (it stood across it at D l34); `tests/hedgerow-depot-lot.test.ts` over every level at P and D: no depot on a road, the field (every plot), another depot or off the canvas, yards reach road and building (P: 107 placed, 70 with a forecourt; 9 phone gates keep item 391's mouth depot). Phone board count and 'TO GO' 18 px over the roof, clear of Cath's bubble (`e2e-site/hedgerow-depot-lot.spec.ts`). By decision: 3D already stages its lot (barrier, plate; items 157/179), its phone plate keeps its label size; 'no plot within one tile of a gate' dropped (would re-lay and re-tune every level for a gate drawn off the field). Shots scratchpad d795b/d795a2/d795s2b/d795a3d.)*
 - **Today** (plan1202 hedge-l34-2d-D 180-305 x 105-215 and 180-680 x 725-880): depots are glass cubes on the road; the bottom-left entry is a tangle of depot sign, road, beehive, stall, vans and bridges where the vans' entry can't be read.
 - **Spec:**
   - Each Hollowell depot stands on its own lot beside the road: a gate, a forecourt, the "TO GO" board on the building.
