@@ -275,8 +275,9 @@ function paint(g: CanvasRenderingContext2D, d: SignDef, c: Cell): void {
       g.shadowBlur = fs * 0.15;
       chars.forEach((ch, i) => g.fillText(ch, x0 + w / 2, y0 + (h / chars.length) * (i + 0.5)));
     } else if (d.lit) {
-      // Plan item 804: lit letters on a dark face, a lit rim in the sign's colour.
-      g.fillStyle = dark;
+      // Plan item 804: lit letters on a black face (a tinted one read mid-green once the street's haze lay over it), a
+      // lit rim in the sign's colour.
+      g.fillStyle = "#000";
       g.fillRect(c.x, c.y, c.w, c.h);
       g.strokeStyle = css;
       g.lineWidth = Math.max(2, h * 0.06);
