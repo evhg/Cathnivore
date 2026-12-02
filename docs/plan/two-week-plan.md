@@ -7539,7 +7539,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - phone specs pass; shots P light and dark, D unchanged.
 - **Size:** 2
 
-## 801. [ ] Runnel P: the solve moment staged on the board
+## 801. [ ] Runnel P: the solve moment staged on the board *(lane A, in progress)*
 - **Today** (plan1202b runnel-solved-P 130-310 x 225-470, 5-385 x 645-835): on a solve the board shrinks to about 180 px wide and 60% of the frame is empty field; the result sheet covers the garden payoff.
 - **Spec:**
   - The board stays full width; the water runs to Bea's garden, Bea reacts, then the sheet rises (1.2-2.0 s).
