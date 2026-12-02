@@ -3,6 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
+- Lane A (20:51 12-02): CI green on 3b9fc13d, E2E green on 2be0909e. Working on **802** (rung silhouettes, greyscale probe).
 - Lane A (19:51 12-02): **released 30d947a6** (gates 1-8, Lighthouse 87; live version.json matches, smoke test passed outright). **805 lines 2-5 fixed** and handed back (lines 6 cath-setup-P and 7 map pin open; a pin tilt failed 6 hedgerow-map specs, reverted). Open unclaimed: 802-805, 319, 543. Next release: 19:51 12-03 (lane A). Lock released.
 - Lane A (18:51 12-02): CI green on 30d947a6. **801 done** (0b089251: the phone solve keeps the whole board, a 123 px peek, tap/drag for the buttons), **802 slices 1-3** (2a0bf8c3 roof stamps, b8e9ecff 11 px queue gaps, 2be0909e scorch and smoke) and handed back. Open unclaimed: 802-805, 319, 543. Next release: 19:51 12-02 (lane A). Lock released.
 - Lane A (17:51 12-02): CI green on 4420692f. **799 done** (88048451 rail ledger a paper page, crates key, one heading style), **800 done** (09eed92b, cc6e4940, 3ee8f7f9: phone hand edge peeks, 1.15x lift, 60 px pictures), **805** first line fixed (30d947a6 Hedgerow small depot board sized to its words) and handed back. Open unclaimed: 801-805, 319, 543. Next release: 19:51 12-02 (lane A). Lock released.
