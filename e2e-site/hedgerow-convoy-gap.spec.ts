@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 // Plan item 707: a convoy of vehicles, not a row of capsules. In level 27's round 15, with eight towers beside the
-// lane, no drawn vehicle's body (its from-above box) overlaps another's, nor the depot's plate, from the round's
+// lane, no drawn vehicle's body (its from-above box) overlaps or touches another's (plan item 802: 4 px of road between), nor the depot's plate, from the round's
 // start through mid-wave.
 type Rect = { x: number; y: number; w: number; h: number }
 type Field = { vehicles: Rect[]; depots: Rect[] }
@@ -13,6 +13,8 @@ type HG = {
   field2d(): Field | null
 }
 const over = (a: Rect, b: Rect) => a.x < b.x + b.w - 1 && a.x + a.w > b.x + 1 && a.y < b.y + b.h - 1 && a.y + a.h > b.y + 1
+// Plan item 802: and a strip of road shows between any two (4 px or more), so a queue reads as vehicles in file
+const near = (a: Rect, b: Rect) => a.x < b.x + b.w + 4 && a.x + a.w + 4 > b.x && a.y < b.y + b.h + 4 && a.y + a.h + 4 > b.y
 
 test('level 27 round 15: vehicles apart and clear of the depot', async ({ page }) => {
   test.setTimeout(240_000)
@@ -55,7 +57,7 @@ test('level 27 round 15: vehicles apart and clear of the depot', async ({ page }
     depots = Math.max(depots, f.depots.length)
     for (let a = 0; a < f.vehicles.length; a++) {
       for (let b = a + 1; b < f.vehicles.length; b++)
-        if (over(f.vehicles[a]!, f.vehicles[b]!)) bad.push(`t${i} ${JSON.stringify(f.vehicles[a])} on ${JSON.stringify(f.vehicles[b])}`)
+        if (near(f.vehicles[a]!, f.vehicles[b]!)) bad.push(`t${i} ${JSON.stringify(f.vehicles[a])} on ${JSON.stringify(f.vehicles[b])}`)
       for (const d of f.depots) if (over(f.vehicles[a]!, d)) bad.push(`t${i} ${JSON.stringify(f.vehicles[a])} on the depot`)
     }
   }

@@ -2559,7 +2559,8 @@ export class Renderer {
   private layOut(game: Game, X: (v: number) => number, Y: (v: number) => number, s: number): Convoy {
     // Plan item 684: each slot is the vehicle's whole drawn body plus a sliver of road (SLOT_LEN, 0.62, let a truck
     // or a lorry overlap the next by a fifth or more). Plan item 707: and at least 7 CSS px of road between two.
-    const gap = 7 / Math.max(1, s);
+    // Plan item 802: 11 px, so a queue reads as vehicles in file at 1440 (at 7 a lorry queue merged into one column).
+    const gap = 11 / Math.max(1, s);
     const level = game.level;
     // Plan item 707: a vehicle is drawn on the lane once its body is clear of the depot's plate (it ran into the
     // depot, depot and queue merging); before that it waits in the depot's column, counted on its chip.
@@ -2617,7 +2618,7 @@ export class Renderer {
    *  along the lane until 3 px of road shows, never more than a cell (nor behind the lane's start). */
   private clearBends(game: Game, X: (v: number) => number, Y: (v: number) => number, s: number): void {
     const level = game.level;
-    const pad = 3;
+    const pad = 6;
     const hit = (a: Rect, b: Rect) => a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
     // Where two lanes share a road (l34), the second lane's vehicles also keep off the first's.
     const first: Rect[] = [];
