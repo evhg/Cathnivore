@@ -5408,7 +5408,10 @@ body:has(#dlg-pause[open]) .paused-note {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  max-width: 100%;
+  /* Plan item 788: the badge may use the chip's own 4 px sides: in 3D's 89 px chip 'Wrapped' needed 84 px and read
+     'Wrapp…' in 81 */
+  max-width: calc(100% + 8px);
+  margin-inline: -4px;
   height: 21px;
   padding: 0 7px 0 2px;
   border: 0;

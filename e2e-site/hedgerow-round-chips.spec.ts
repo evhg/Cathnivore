@@ -102,3 +102,20 @@ test('the rounds ahead are chips with their mix, the flood round bannered', asyn
   await detail.click()
   await expect(detail).toBeHidden()
 })
+
+// Plan item 788: in 3D's narrower ticket (89 px chips at 1440) every trait badge says its whole word: level 12's
+// 'Wrapped' needed 84 px and read 'Wrapp…' in 81 (and item 791's 'Airbor…' at level 27).
+for (const level of [12, 27]) {
+  test(`level ${level} in 3D: every trait badge names its trait whole`, async ({ page, isMobile }, info) => {
+    test.skip(isMobile || info.project.name.includes('phone'), 'the desktop panel')
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(`/hedgerow/?sandbox=1&level=${level}`)
+    await page.waitForFunction(() => !!(window as unknown as W).hedgerow?.game(), null, { timeout: 30_000 })
+    await expect(page.locator('.round-strip .round-badge').first()).toBeVisible({ timeout: 30_000 })
+    const names = await page.locator('.round-strip .round-badge .trait-name').evaluateAll((els) =>
+      (els as HTMLElement[]).filter((e) => e.offsetWidth).map((e) => ({ text: e.textContent, sw: e.scrollWidth, cw: e.clientWidth })),
+    )
+    expect(names.length).toBeGreaterThan(0)
+    for (const n of names) expect(n.sw, JSON.stringify(n)).toBeLessThanOrEqual(n.cw)
+  })
+}
