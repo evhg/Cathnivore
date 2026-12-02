@@ -7427,7 +7427,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement assertion, or by a logged decision. Shots P and D.
 - **Size:** 2
 
-## 792. [ ] Cathnivore: board pieces as crafted tabletop pieces *(lane A, in progress)*
+## 792. [x] Cathnivore: board pieces as crafted tabletop pieces *(closed by decision 2026-12-02 12:20, lane A: the spec was already built: standing moulded pieces on plinths with contact shadows (items 413, 425), distinct greyscale silhouettes (172, 654), stage looks by count (645), drop-in by count key (EnemyStack). The size bar conflicts with item 740 (the producers' world is the hero; Hollowell capped at 46 px of art). Measured on the plan1202 deal: D piece 33x32 on 250 px hexes, stalls 58x92; P 18-33 px, where item 109's region close-up shows them at 32 px+. The critique judged a 1440 frame at thumbnail scale.)*
 - **Today** (plan1202 cath-game-D board 520-1250 x 40-740): Outlets are ~28 px orange-roof stickers (830-860 x 325-355), Scout cards ~25 px (925-950 x 345-375), stalls flat; on cath-game-P the same pieces are 14-18 px. The hexes are rich; the pieces players fight over are the least crafted thing on the table (VISION 2).
 - **Spec:**
   - Stall, Outlet, Buyout and Scout redrawn as standing tokens: a wooden base with ink outline for the players' world, glossy plastic for Hollowell; each casts a soft shadow onto the hex.
@@ -7441,7 +7441,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - board specs pass; shots P and D, light and dark.
 - **Size:** 3
 
-## 793. [ ] Runnel: tile art, ditches as grooves and fields that grow
+## 793. [ ] Runnel: tile art, ditches as grooves and fields that grow *(lane A, in progress)* *(slice 1, lane A, 2026-12-02: the 'logs' were item 783's 33-unit ink stroke: a 6 px dark band outside the bright far wall read as a raised plank's cast shadow. The near wall now sits most of the way to ink (the shadow inside the groove), and the cut is 28.5 on D (phones keep 33: their 1 px line fell to 2.4:1 under golden light). runnel-tiles min channel 3.19 D / 3.33 P (light). Shots scratchpad a793. Next: the field tiles (furrows, the drooping seedling, green on water).)*
 - **Today** (plan1202 runnel-D 470-1330 x 40-830): dry channels read as fat brown timber beams with black edges, field tiles a raw pink; the board is heavy and noisy before the first move. Item 783's clay pass doesn't read at this size.
 - **Spec:**
   - Dry channels a cracked-clay groove, at most 30% of the tile's width, ink-edged; wet, the groove fills with water.
@@ -7489,7 +7489,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D of the street.
 - **Size:** 2
 
-## 797. [ ] Cathnivore P: a region close-up
+## 797. [x] Cathnivore P: a region close-up *(closed 2026-12-02, lane A: already built as item 109's `RegionCloseUp` (a tap on a phone region: its hex 300 px+, pieces 32 px+, actions); the planning shot never opened it.)*
 - **Today** (plan1202 cath-game-P): the board is ~370 px wide with hexes ~110 px; pieces at 14-18 px can't be read or compared.
 - **Spec:**
   - Tapping a region lifts it into a close-up sheet (hex >= 280 px wide) with its pieces at full size, its producer, its threat and its actions; swipe or arrows to the next region.
