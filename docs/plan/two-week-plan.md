@@ -7369,7 +7369,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 787. [ ] Cathnivore: the hand as a real fanned hand, every title readable *(lane A, in progress)* *(handed back 2026-12-02 04:35 by lane A after slices 1-2: (1) aa103bb8 the phone row opens scrolled to Cath's pick with 2-5 cards past the left edge and no cue: the '‹ n more' tab (was the counter fan's only) now hangs from the bar's lip on the plain row too, clear of every card (phone-hand-tabs); (2) 3392c5c6 Left/Right step card to card through the desktop hand, each focused card picked up (hand-keys; Sell keeps its arrows for the amount). Measured: round 1 at D (seeds 7/13/21, 1440 and 1280) every title is whole and centre-hit; P cards end 774 vs the dock's 780. **Left:** stage a mid-game 9+ card D hand (the plan's 'Buy Letterpress Flyers' overlap) and fit the fan's spacing to the count; P playable glow vs muted not-yet cards with a red cost. Probes: scratchpad h787. play-lift (desktop) fails locally on the unchanged head and isn't in CI's suite.)*
+## 787. [x] Cathnivore: the hand as a real fanned hand, every title readable *(done 2026-12-02, lane A, aa103bb8..3dcef0db: (1) the phone row's '‹ n more' tab on the plain row (phone-hand-tabs); (2) Left/Right step card to card through the desktop hand, the focused card lifted (hand-keys); (3) Cath's leaf on a landscape card in rows sits in the picture's top right corner, off the name (1280x800 seed 13 had it on 'Su' of 'Supply 1 Outlet'; hand-names-clear). Measured: seeds 1-24 at 1440x900 and 1280x800, every title whole, centre-hit, none past the table's edge, the leaf on no name; P cards end above the dock. Closed by decision: unaffordable cards already leave the hand for the Not-yet pile/shelf with the reason in red (items 183/312), and every card left in the D hand is playable, so a glow on all of them would mark nothing; the suggested card keeps its green ring.)*
 - **Today** (plan1130c cath-game-D 490-632 x 825-860, 1180-1330): titles run under the next card ("Buy Letterpress Flyers"), the last card overhangs the table's right edge; at P three cards show, cut by the nav bar, with "‹ 3 more"/"9 more ›" tags over the card tops.
 - **Spec:**
   - The D fan's arc and spacing follow the count so every title is whole at rest; hover/focus lifts ~24 px to the front.
@@ -7418,7 +7418,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Posters re-rendered, keyart-fresh passes; shots P and D of the title and the class pick.
 - **Size:** 3
 
-## 791. [ ] Critique bug batch (plan1130c)
+## 791. [ ] Critique bug batch (plan1130c) *(lane A, in progress)*
 - hedge-l27-3d-D (1313-1395 x 635-652): the round card's trait reads "Airbor…" (2D shows it whole).
 - hedge-l34-2d-D (25-235 x 258-318): Cath's "Look at them go!" bubble covers the left water-mill.
 - hedge-l27-2d-D (520-592 x 815-890): the bottom Hollowell depot is cut by the field frame.
