@@ -7515,7 +7515,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 2
 
-## 799. [ ] Cathnivore D: the ledger a paper page, the rail one board
+## 799. [ ] Cathnivore D: the ledger a paper page, the rail one board *(lane A, in progress)*
 - **Today** (plan1202b cath-game-D 35-300 x 610-800): at round 1 the ledger is a 265x190 dark empty box holding one line ("Opening balance 10 Trust · 10 Land"); "8 on the shelf" a bare pill; four header styles in the rail ("ACTIONS", "PARTNER'S FARM", the name plaque, "CATH'S PICK").
 - **Spec:**
   - The ledger a ruled cream paper page with inked entries; empty, an inked Bea doodle with a one-line caption.
