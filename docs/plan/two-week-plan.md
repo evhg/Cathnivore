@@ -7539,7 +7539,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - phone specs pass; shots P light and dark, D unchanged.
 - **Size:** 2
 
-## 801. [ ] Runnel P: the solve moment staged on the board *(lane A, in progress)*
+## 801. [x] Runnel P: the solve moment staged on the board *(done 2026-12-02, 0b089251: the board kept whole (the garden cap measured a beat-scaled garden), a 123 px peek at 1.6-2.0 s, tap/drag up for the buttons; new phone spec; shots b68/b801,a801,o801)*
 - **Today** (plan1202b runnel-solved-P 130-310 x 225-470, 5-385 x 645-835): on a solve the board shrinks to about 180 px wide and 60% of the frame is empty field; the result sheet covers the garden payoff.
 - **Spec:**
   - The board stays full width; the water runs to Bea's garden, Bea reacts, then the sheet rises (1.2-2.0 s).
@@ -7550,7 +7550,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - runnel specs pass (win, replay, weekly); shots P light and dark, D unchanged.
 - **Size:** 2
 
-## 802. [ ] Hedgerow 2D: lorries that read as threats
+## 802. [ ] Hedgerow 2D: lorries that read as threats *(lane A, in progress)*
 - **Today** (plan1202b hedge-l34-2d-D 330-380 x 120-700, hedge-l27-2d-D 280-560 x 300-760): lorries are near-identical purple, blue and white rectangles about 25x60 px; a queue merges into one column; no health cue; sealed, airborne and reefer types look alike.
 - **Spec:**
   - Each type its own silhouette and roof decal (seal stamp, rotor, frost) matching the "Coming up" icons.
