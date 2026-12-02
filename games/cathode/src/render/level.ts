@@ -410,7 +410,8 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
     if (bd.blade) {
       const h = Math.min(H - gf - 1.2, bd.blade.text.length * 1.15 + 0.6);
       blade(bd.blade.text, bd.blade.color, V(W + 1.05, gf + 0.9 + h / 2, bd.z1 - 1.2), h, 1.15, bd.blade.style ?? "blade", 1);
-      if (bd.blade.en) plate(bd.blade.en, bd.blade.color, W, 1, gf + 0.26, bd.z1 - 1.2, 0.72);
+      // (plan item 804: 0.86 m, was 0.72: on a phone at half render scale its letters were 5 px tall and blurred into the face)
+      if (bd.blade.en) plate(bd.blade.en, bd.blade.color, W, 1, gf + 0.22, bd.z1 - 1.2, 0.86);
       b.box("darkMetal", W + 0.3, gf + 1.0, bd.z1 - 1.2, 0.6, 0.08, 0.08);
       b.box("darkMetal", W + 0.3, gf + 0.8 + h, bd.z1 - 1.2, 0.6, 0.08, 0.08);
     }

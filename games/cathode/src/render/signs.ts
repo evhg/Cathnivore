@@ -141,7 +141,8 @@ function geometryFor(defs: SignDef[], cells: Map<string, Cell>, size: number): T
       const v = verts[i]!;
       pos.push(v.p.x, v.p.y, v.p.z);
       uv.push(v.uv[0]!, v.uv[1]!);
-      info.push(d.intensity, d.flicker, seed * 1.37 + d.text.length, 0);
+      // (w: a lit plate, which sheds part of the street's haze: item 804)
+      info.push(d.intensity, d.flicker, seed * 1.37 + d.text.length, d.lit ? 1 : 0);
       local.push(v.lu, d.broken?.[0] ?? 2, d.broken?.[1] ?? 2);
     }
   }
@@ -283,7 +284,7 @@ function paint(g: CanvasRenderingContext2D, d: SignDef, c: Cell): void {
       g.lineWidth = Math.max(2, h * 0.06);
       roundRect(g, x0 + 3, y0 + 3, w - 6, h - 6, Math.min(12, h * 0.12));
       g.stroke();
-      let fs = h * 0.6;
+      let fs = h * 0.66;
       g.font = `bold ${fs}px ${cjk ? CJK : SANS}`;
       const m = g.measureText(d.text).width;
       if (m > w * 0.86) fs *= (w * 0.86) / m;
@@ -386,14 +387,20 @@ varying vec3 vLocal;
 #include <fog_pars_fragment>
 ${FLICKER_GLSL}
 void main() {
-  vec3 c = texture2D( uMap, vUv ).rgb;
+  // Plan item 804: a lit plate samples a mip finer, so down the street its letters don't average into its black face
+  // (NOODLE BAR read 2.7:1 at 12 m on a phone).
+  vec3 c = vInfo.w > 0.5 ? texture2D( uMap, vUv, -1.0 ).rgb : texture2D( uMap, vUv ).rgb;
   float f = cFlicker( vInfo.y, vInfo.z, uTime );
   if ( vLocal.x >= vLocal.y && vLocal.x <= vLocal.z ) f = min( f, cFlicker( 2.0, vInfo.z + 9.0, uTime * 1.3 ) * 0.9 + 0.02 );
   gl_FragColor = vec4( c * vInfo.x * f, 1.0 );
   #ifdef ADDITIVE
     gl_FragColor.rgb *= 1.0 - cathodeFogAmount( cameraPosition, vFogWorld, fogDensity ) * 0.9;
   #else
+    vec3 cUnfogged = gl_FragColor.rgb;
     #include <fog_fragment>
+    // Plan item 804: a lit plate is there to be read down the street; the haze and the blade's in-scatter over its
+    // black face held NOODLE BAR to 2.7:1 on a phone, so it takes back part of what the fog laid over it.
+    if ( vInfo.w > 0.5 ) gl_FragColor.rgb = mix( cUnfogged, gl_FragColor.rgb, 0.55 );
   #endif
 }
 `;

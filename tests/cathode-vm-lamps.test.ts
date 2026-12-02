@@ -67,5 +67,7 @@ describe("NIGHT SHIFT viewmodel lamps (plan item 804)", () => {
     const plates = level.signs.filter((s) => s.key?.endsWith("|plate") && s.style === "box");
     expect(plates.length).toBeGreaterThan(0);
     for (const s of plates) expect(s.lit, s.text).toBe(true);
+    // (slice 3: 0.86 m tall or more: at 0.72 a phone at half render scale set NOODLE BAR's letters 5 px tall)
+    for (const s of plates) expect(s.h, s.text).toBeGreaterThanOrEqual(0.86);
   });
 });
