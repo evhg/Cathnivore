@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 // Plan item 105: every vehicle on the 2D lane at level 21 (and every fleet rung) is drawn 28 px long or more at D
 // and 20 on a phone, at the field's real cell size, and no two vehicle types share a silhouette (overlap under 90%).
 type Sil = { w: number; h: number; len: number; mask: number[] }
-type HG = { game(): { level: { waves: Array<Array<{ enemy: string }>> } } | null; cellCenter(c: number, r: number): { x: number } | null; enemySilhouette(k: string, cell: number, above?: boolean): Sil }
+type HG = { game(): { level: { waves: Array<Array<{ enemy: string }>> } } | null; cellCenter(c: number, r: number): { x: number } | null; enemySilhouette(k: string, cell: number, above?: boolean): Sil; propIconGrey(p: string, d: number): { w: number; grey: number[] } }
 
 test('2D vehicles are long enough to read and each has its own silhouette', async ({ page, hasTouch }) => {
   test.setTimeout(120_000)
@@ -69,4 +69,46 @@ test('the Fleet classes differ in outline: pairwise mask IoU 0.8 or less (plan i
   })
   console.log(r.cell, JSON.stringify(r.pairs))
   expect(r.pairs.filter(([, iou]) => iou > 0.8)).toEqual([])
+})
+
+// Plan item 802: every Fleet property's roof stamp (seal, rotor, frost...) told apart in greyscale at the size a
+// lorry carries it at 1440: any two differ in the roundel's tone (mean luma 20+ apart) or in the pictogram's ink
+// (ink masks overlapping 0.6 or less, intersection over union).
+test('the property roof stamps differ in greyscale: tone or pictogram (plan item 802)', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto('/hedgerow/?sandbox=1&2d&level=27')
+  await page.waitForFunction(() => !!(window as unknown as { hedgerow?: HG }).hedgerow?.game(), null, { timeout: 60_000 })
+  const r = await page.evaluate(() => {
+    const hg = (window as unknown as { hedgerow: HG }).hedgerow
+    const props = ['stealth', 'airborne', 'plated', 'wrapped', 'sealed', 'reefer', 'reinforced', 'rebrand', 'plant']
+    const out: Array<[string, number, number]> = []
+    for (const d of [14, 20]) {
+      const st = props.map((p) => {
+        const { w, grey } = hg.propIconGrey(p, d)
+        // the roundel's own tone: the commonest grey inside it; ink: pixels 40+ away from that tone (the pictogram)
+        const hist = new Map<number, number>()
+        for (const g of grey) if (g >= 0) hist.set(g >> 3, (hist.get(g >> 3) ?? 0) + 1)
+        const tone = ([...hist].sort((a, b) => b[1] - a[1])[0]![0] << 3) + 4
+        const c = w / 2
+        const r = (d / 2) * 0.8
+        const ink = grey.map((g, i) => (g >= 0 && Math.hypot((i % w) + 0.5 - c, Math.floor(i / w) + 0.5 - c) < r && Math.abs(g - tone) > 40 ? 1 : 0))
+        return { p, tone, ink }
+      })
+      for (let i = 0; i < st.length; i++)
+        for (let j = i + 1; j < st.length; j++) {
+          const a = st[i]!.ink
+          const b = st[j]!.ink
+          let and = 0
+          let or = 0
+          for (let k = 0; k < a.length; k++) {
+            and += a[k]! & b[k]!
+            or += a[k]! | b[k]!
+          }
+          out.push([`${d}:${st[i]!.p}~${st[j]!.p}`, Math.abs(st[i]!.tone - st[j]!.tone), Math.round((and / Math.max(1, or)) * 100) / 100])
+        }
+    }
+    return out
+  })
+  console.log(JSON.stringify(r))
+  expect(r.filter(([, dTone, iou]) => dTone < 20 && iou > 0.6)).toEqual([])
 })

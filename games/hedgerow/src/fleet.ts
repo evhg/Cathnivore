@@ -108,7 +108,9 @@ export const PROPERTIES: Record<Property, PropertyInfo> = {
   reefer: {
     name: "Reefer",
     adj: "Reefer",
-    colour: "#6fd0f0",
+    // Plan item 802: a deeper frost than the bubble wrap's pale blue (#6fd0f0 sat 13 grey levels from it: the two roof
+    // stamps were one disc in greyscale at 14 px).
+    colour: "#3a9fd6",
     glyph: "F",
     lock: "A frost box: immune to Chill and to every slow, stun, push and hold (only a Courthouse writ holds it).",
     why: "The frost box shrugged off the cold and every slow.",

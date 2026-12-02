@@ -3105,6 +3105,27 @@ export function drawPropIcon(ctx: C, prop: Property, x: number, y: number, d: nu
   ctx.restore();
 }
 
+/**
+ * Plan item 802: one property's roof stamp drawn alone at `d` px, as greyscale (Rec. 709 luma, 0-255, -1 where the
+ * stamp leaves the pixel clear), for the greyscale tell-apart check: a stamp must differ from every other in tone or
+ * pictogram, not only in hue.
+ */
+export function propIconGrey(prop: Property, d = 18): { w: number; grey: number[] } {
+  const w = Math.ceil(d + 4);
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = w;
+  const ctx = c.getContext("2d")!;
+  drawPropIcon(ctx, prop, w / 2, w / 2, d);
+  const px = ctx.getImageData(0, 0, w, w).data;
+  const grey: number[] = [];
+  for (let i = 0; i < w * w; i++) {
+    const a = px[i * 4 + 3]! / 255;
+    grey.push(a < 0.5 ? -1 : Math.round(0.2126 * px[i * 4]! + 0.7152 * px[i * 4 + 1]! + 0.0722 * px[i * 4 + 2]!));
+  }
+  return { w, grey };
+}
+
 /** The properties to show over a vehicle: everything it carries except what its look already says (an Artic's own). */
 export function propIconsFor(pm: number): Property[] {
   return propsOf(pm);
