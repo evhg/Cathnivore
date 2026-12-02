@@ -11,7 +11,7 @@ const SVG = 'http://www.w3.org/2000/svg'
 const S = 50 // hex circumradius in SVG units
 /** Plan item 646: the channel's width (banks, lips, hub) over item 61's, and the water's, so the water reads as a
  *  running ribbon from across the room rather than a thin line (CSS widths scale with them). Plan item 793: 1.23
- *  (was 1.35), so a dry ditch's inked edge spans 30% of the tile across (26 of 86.6), a groove, not a beam. */
+ *  (was 1.35), so a dry ditch's inked edge spans 30% of the drawn tile across (25 of 83.6), a groove, not a beam. */
 const CW = 1.23
 const WATER_W = 1.75
 /** Plan item 264: how far a tile's side shows under its face (SVG units). */

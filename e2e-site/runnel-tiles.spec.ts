@@ -100,7 +100,7 @@ for (const [name, size, edgeMin] of [['P', { width: 390, height: 844 }, 2.5], ['
               // since plan item 264 widened the cut to 25.2 units.
               const m = bed.getScreenCTM()!
               // (plan item 783: the dry ditch's edge is the cut's ink line again, 33 units across)
-            // (plan item 793: 26 on D, 33 on a phone; the groove inside is 23.2)
+            // (plan item 793: 25 on D, 33 on a phone; the groove inside is 22)
               const reach = Math.max(4, Math.ceil((33 / 2) * Math.hypot(m.a, m.b)) + 1)
               const along: number[] = []
               const lift: number[] = []

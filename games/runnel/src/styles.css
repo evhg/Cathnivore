@@ -5639,11 +5639,11 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 
 /* Plan item 646: a wider channel (x1.35, board.ts CW) carrying a ribbon of water ~1.75x item 97's (WATER_W), so the
    water reads as running water from across the room, not a line. Plan item 793: the section 0.91x (CW 1.23), so a
-   dry ditch's inked edge spans 30% of the tile on D (26 of 86.6), a groove in the tile rather than a beam on it. */
-.groove { stroke-width: 23.2; }
+   dry ditch's inked edge spans 30% of the tile on D (25 of the drawn tile's 83.6), a groove in the tile rather than a beam on it. */
+.groove { stroke-width: 22; }
 .groove-lip { stroke-width: 29.7; }
 .groove-cut { stroke-width: 34; }
-.bank { stroke-width: 11.3; }
+.bank { stroke-width: 10.6; }
 .groove-bed { stroke-width: 11.4; }
 .water { stroke-width: 13.1; }
 /* Plan item 747: one channel language, floor and two lips: the shaded wall a dark lip, the floor the carved trough,
@@ -6030,7 +6030,7 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
      so the board's ditches looked like logs (plan1202 runnel-D). */
   .cell:not(.wet) .bank { stroke: color-mix(in oklab, var(--ditch-clay-shade) 30%, var(--ditch-ink)); }
   .cell:not(.wet) .bank.sun { stroke: var(--ditch-clay-lit); }
-  .cell:not(.wet) .groove-cut { display: inline; stroke: var(--ditch-ink); stroke-width: 26; }
+  .cell:not(.wet) .groove-cut { display: inline; stroke: var(--ditch-ink); stroke-width: 25; }
   /* (a phone's tiles draw the cut line under 1.5 px, too thin to carry the route's 3:1 under golden light: there the
      line keeps item 783's width) */
   @media (max-width: 700px) { .cell:not(.wet) .groove-cut { stroke-width: 33; } }

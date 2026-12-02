@@ -98,12 +98,18 @@ for (const [name, size] of [['P', { width: 390, height: 844 }], ['D', { width: 1
         const w = f.dataset.crop === 'wilted' ? f.querySelector<SVGGraphicsElement>('.field-plot .crop') : null
         return w && getComputedStyle(w).visibility !== 'hidden' && Number(getComputedStyle(w).opacity) > 0.5 && w.getBoundingClientRect().width > 0
       })
-      return { n: tiles.length, worst: Math.min(...tiles), median: med(tiles), width: Math.min(...widths), fields: fields.length, wilted: wilted.length, floor: floor.reduce((a, b) => a + b, 0) / floor.length }
+      // Plan item 793: the ditch's inked edge across, as a share of the tile across its flats (SVG units)
+      const tile = document.querySelector<SVGPolygonElement>('#board .tiles > g.cell .tile')!.getBBox()
+      const cut = document.querySelector<SVGLineElement>('#board .tiles > g.cell:not(.wet) .groove-cut')!
+      const share = parseFloat(getComputedStyle(cut).strokeWidth) / Math.min(tile.width, tile.height)
+      return { n: tiles.length, worst: Math.min(...tiles), median: med(tiles), width: Math.min(...widths), fields: fields.length, wilted: wilted.length, floor: floor.reduce((a, b) => a + b, 0) / floor.length, share }
     }, [full, plain] as const)
     expect(r.n).toBeGreaterThan(5)
     expect(r.worst, `the weakest ditch edge vs its tile (median ${r.median.toFixed(2)})`).toBeGreaterThanOrEqual(3)
     if (name === 'D') expect(r.floor, 'the dry floor\'s mean OKLab L').toBeGreaterThanOrEqual(0.58)
     expect(r.width, 'the trench floor across, px').toBeGreaterThanOrEqual(6)
+    // (a phone keeps a wider ink line, 39.5%: under 1.5 px it can't carry the 3:1 under golden light)
+    expect(r.share, 'the ditch across, share of the tile').toBeLessThanOrEqual(name === 'D' ? 0.3 : 0.4)
     expect(r.fields).toBeGreaterThan(0)
     expect(r.wilted, 'a wilted crop on every dry field').toBe(r.fields)
   })
