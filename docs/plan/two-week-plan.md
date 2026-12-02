@@ -7515,7 +7515,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 2
 
-## 799. [ ] Cathnivore D: the ledger a paper page, the rail one board *(lane A, in progress)*
+## 799. [x] Cathnivore D: the ledger a paper page, the rail one board *(done 2026-12-02 18:15, lane A, 88048451: the ledger roll a ruled --paper-hi page with a red margin rule, entries in --ink (gains --gain-ink, losses --short-ink-shelf), its open tab cut from the page; a blank page shows Bea's inked stall sketch and 'Takings to come, sketched by Bea'; the shelf key a plank of crates with the count; Actions, Partner's farm, Saving for, Cath's pick and the book tabs one label style (760, .14em, uppercase, ink-muted), the name plaques the other. New e2e rail-desk (1440 and 1280: no opaque dark block over 120x120, page luminance > .6, ledger text >= 4.5:1, <= 2 heading styles); player-mat's item 540 80 px cap retired (red on the unchanged build since item 794). Shots e2e/screenshots/r799 before/a2/a3 (round 1 and round 3, 1440/1280, light/dark).)*
 - **Today** (plan1202b cath-game-D 35-300 x 610-800): at round 1 the ledger is a 265x190 dark empty box holding one line ("Opening balance 10 Trust · 10 Land"); "8 on the shelf" a bare pill; four header styles in the rail ("ACTIONS", "PARTNER'S FARM", the name plaque, "CATH'S PICK").
 - **Spec:**
   - The ledger a ruled cream paper page with inked entries; empty, an inked Bea doodle with a one-line caption.
