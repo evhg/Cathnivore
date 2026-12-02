@@ -7527,7 +7527,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - desktop specs pass; shots D (1440, 1280) light and dark.
 - **Size:** 2
 
-## 800. [ ] Cathnivore P: the hand as a fan with an edge peek *(lane A, in progress)*
+## 800. [x] Cathnivore P: the hand as a fan with an edge peek *(done 2026-12-02, lane A, 09eed92b, cc6e4940, 3ee8f7f9: on a portrait phone the '‹ N more' / 'N more ›' tabs are gone; the row rests 30 px in (scroll-padding) so a face-down card peeks at each edge, the cards close up to touch (tilt laps the corners, the i keys stay clear), and the counts are the row's aria-description (useScrollCues). A touched card is held up 1.15x from its foot over 150 ms (translate only under reduced motion); the row reaches 10 px further up so it isn't clipped. Pick-line cards keep a 60 px picture (clamp(60px, 100cqh - 60px, 66px)). New e2e phone-hand-peek (seeds 7, 13: >= 5 shown, pictures >= 60 px, elementFromPoint text probe, scale 1.15); phone-hand-tabs rewritten for peeks. Desktop untouched (phone media only). hand-art's random-deal Invest checks fail on the pre-session build too (not this item). Shots e2e/screenshots/h800 before/a1-a4 (390x844, 375x667, light/dark, lift).)*
 - **Today** (plan1202b cath-game-P 0-390 x 600-780): three cards show between "‹ 2 more" and "9+ more ›" pills; card art about 40 px tall; the resource row crowds the pills.
 - **Spec:**
   - The hand an overlapping swipeable fan, five cards visible or peeking at 390 px.
