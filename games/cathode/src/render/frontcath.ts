@@ -723,6 +723,10 @@ export function buildFrontCath(phone: boolean): FrontCath {
     // where that direction sits square to the half-vector between the key and the lens: a thin warm line across each lock
     // that moves as the locks sway, broken by the strands' own map. The crown band (above) stays the cap's alone: a
     // stronger band there drew grey patches by the parting (findings, 2026-11-20).
+    // Plan item 790 slice 4: the narrow glint takes the strand map's light strands only (tone cubed): on the long, near
+    // straight locks over her shoulders the strand sits square to the half-vector along their whole length, so the
+    // glint lit each lock end to end as a pale grey card (the 'stacked cards'; the lock geometry, the rim and the push
+    // off the coat were ruled out by turning each off). Broken by the map it reads as glossy streaks in dark hair.
     if (hair && shine === 0)
       keyTerm += `\n{ vec3 p = -vViewPosition; vec3 dp1 = dFdx( p ); vec3 dp2 = dFdy( p ); vec2 du1 = dFdx( vMapUv ); vec2 du2 = dFdy( vMapUv );
         vec3 strand = cross( dp2, normal ) * du1.y + cross( normal, dp1 ) * du2.y;
@@ -732,7 +736,7 @@ export function buildFrontCath(phone: boolean): FrontCath {
           float t1 = dot( normalize( strand + normal * 0.12 ), hv ); float t2 = dot( normalize( strand - normal * 0.1 ), hv );
           float lit = smoothstep( -0.1, 0.35, dot( normal, uKeyDir ) );
           float tone = saturate( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) * 4.0 );
-          totalEmissiveRadiance += ${HAIR_ANISO.toFixed(2)} * lit * uKey * ( pow( sqrt( max( 0.0, 1.0 - t1 * t1 ) ), 90.0 ) * vec3( 1.0, 0.86, 0.7 ) * 0.6 + pow( sqrt( max( 0.0, 1.0 - t2 * t2 ) ), 24.0 ) * diffuseColor.rgb * 1.6 ) * ( 0.45 + 0.55 * tone );
+          totalEmissiveRadiance += ${HAIR_ANISO.toFixed(2)} * lit * uKey * ( pow( sqrt( max( 0.0, 1.0 - t1 * t1 ) ), 90.0 ) * vec3( 1.0, 0.86, 0.7 ) * 0.6 * tone * tone * tone + pow( sqrt( max( 0.0, 1.0 - t2 * t2 ) ), 24.0 ) * diffuseColor.rgb * 1.6 ) * ( 0.45 + 0.55 * tone );
         } }`;
     // Plan item 289: a narrower, cooler band (the wide warm one lit a pale blotch beside the parting at the title).
     // Plan item 306: the face is lit by the street's brightness, not its colour: its light is rebuilt as the skin's own
