@@ -150,8 +150,9 @@ export default function RoundLedger({ state }: { state: GameState }) {
           <path d="M35 37a3 3 0 106 0 3 3 0 10-6 0M55 35a3 3 0 106 0 3 3 0 10-6 0M77 38a3 3 0 106 0 3 3 0 10-6 0" />
           <path d="M96 30l8 4-3 7-8-4zM96 30l-2-4" />
         </svg>
-        {/* Plan item 535: the ledger carries figures and line items only; Cath's tips are said in her bubble (one voice). */}
-        <span className="ledger-sketch-note">Takings to come</span>
+        {/* Plan item 535: the ledger carries figures and line items only; Cath's tips are said in her bubble (one voice).
+            Plan item 799: an inked caption under Bea's sketch, shown on the blank page too. */}
+        <span className="ledger-sketch-note">Takings to come, sketched by Bea</span>
       </div>
     </section>
   )

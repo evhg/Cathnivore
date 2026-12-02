@@ -3611,6 +3611,13 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
                 <>
                   <span className="fold-one-row">{shelfCount - 3} more not yet</span>
                   {shelfCount > 6 && <span className="fold-two-rows">{shelfCount - 6} more not yet</span>}
+                  {/* Plan item 799: at D the closed key is a small shelf of crates with the count, not a bare pill. */}
+                  <svg className="fold-crates" viewBox="0 0 56 28" aria-hidden="true">
+                    <path className="fold-crates-produce" d="M7 12.5a3 3 0 106 0 3 3 0 10-6 0M12 12.8a2.6 2.6 0 105.2 0 2.6 2.6 0 10-5.2 0M24 8a3 3 0 106 0 3 3 0 10-6 0M42 13.5a2.8 2.8 0 105.6 0 2.8 2.8 0 10-5.6 0" />
+                    <path className="fold-crates-board" d="M1 24h54v3H1z" />
+                    <path className="fold-crates-box" d="M4 14h15v10H4zM21 9h15v15H21zM39 15h14v9H39z" />
+                    <path className="fold-crates-slat" d="M4 17.5h15M4 20.8h15M21 12.8h15M21 16.6h15M21 20.4h15M39 18h14M39 21h14" />
+                  </svg>
                   <span className="fold-all">{shelfCount} on the shelf</span>
                 </>
               )}

@@ -100,9 +100,8 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 // Plan item 287: the stall's goods move when their counts do (a sale: the coins hop, the crate sinks), starting
-// within 250 ms. Plan item 540: before the first line the ledger is its heading and opening balance (80 px or less,
-// no sketch); it grows with its first line, and any sketch then stays clear of every line.
-test('the stall goods animate on change and the empty ledger stays small at 1440x900', async ({ page }, testInfo) => {
+// within 250 ms. The ledger's sketch (blank page included, item 799) stays clear of every line.
+test('the stall goods animate on change and the blank ledger sketch clears its lines at 1440x900', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chromium', 'desktop only')
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
@@ -113,15 +112,17 @@ test('the stall goods animate on change and the empty ledger stays small at 1440
 
   const ledger = page.locator('.actions-sheet .round-ledger')
   await expect(ledger).toHaveAttribute('data-empty', 'true')
-  const emptyH = await ledger.evaluate((e) => e.getBoundingClientRect().height)
-  expect(emptyH, 'empty ledger height').toBeLessThanOrEqual(80)
-  await expect(ledger.locator('.ledger-sketch')).toBeHidden()
   const clear = () =>
     page.evaluate(() => {
       const sketch = document.querySelector('.actions-sheet .ledger-sketch')!.getBoundingClientRect()
       const lines = [...document.querySelectorAll('.actions-sheet .receipt:not([data-gone])')].map((e) => e.getBoundingClientRect())
       return { h: sketch.height, clear: lines.every((l) => l.bottom <= sketch.top + 0.5) }
     })
+
+  // Plan item 799 (item 540's 80 px cap retired: item 794 gave the blank page the rail's room): the blank page shows
+  // Bea's sketch, clear of the opening line.
+  await expect(ledger.locator('.ledger-sketch')).toBeVisible()
+  expect((await clear()).clear, 'the blank page sketch clears the opening line').toBe(true)
 
   const mat = page.locator('.desktop-col-left [data-player-mat]')
   const marks = mat.locator('.mat-store').nth(1)
@@ -139,7 +140,7 @@ test('the stall goods animate on change and the empty ledger stays small at 1440
   await expect(marks.locator('.ledger-value')).toHaveText(String(was + 1))
   await page.waitForTimeout(600)
   await expect(ledger).not.toHaveAttribute('data-empty', /.*/)
-  expect(await ledger.evaluate((e) => e.getBoundingClientRect().height), 'the ledger grows with its first line').toBeGreaterThan(emptyH)
+  expect(await ledger.locator('.receipt[data-kind="action"]').count(), 'the page writes its first line').toBeGreaterThan(0)
   const after = await clear()
   if (after.h > 0) expect(after.clear, 'sketch clear of the lines after a move').toBe(true)
 })
