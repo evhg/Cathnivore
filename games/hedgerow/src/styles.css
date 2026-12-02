@@ -5611,6 +5611,9 @@ img.act-scene {
 /* Plan item 795: a phone's depot board reads at a glance: its count and 'TO GO' at 18 px, the board over the roof
    (wider than the building if it must), its own lit sign rather than a strip squeezed into the facade. */
 .depot[data-small] .depot-board { top: auto; bottom: 62%; height: auto; min-width: 0; max-width: none; padding: 1px 6px 2px; left: 50%; translate: -50% 0; }
+/* Plan item 805: sized to its words. Item 672's `:not([data-tiny])` rule outranked item 795's `max-width: none`, so the
+   board stayed 61% of the depot (45 px at D l27) while 'TO GO' took 57: the word ran past the plate ('331 TO GC'). It keeps its right end short of the rep (item 201) and grows left. */
+.depot[data-small][data-small] .depot-board { width: max-content; min-width: 61%; max-width: none; left: auto; right: 25%; translate: none; }
 .depot[data-small] .depot-board b,
 .depot[data-small] .depot-board[data-going] .depot-next { font-size: 1.125rem; line-height: 1.05; }
 .depot-rep {
