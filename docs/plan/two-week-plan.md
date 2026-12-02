@@ -7454,7 +7454,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - runnel specs and runnel-contrast pass; shots P and D, solved and unsolved, light and dark.
 - **Size:** 2
 
-## 794. [ ] Cathnivore D: the player's farm mat *(lane A, in progress)*
+## 794. [x] Cathnivore D: the player's farm mat *(done 2026-12-02 14:35, lane A, 7ffd8a81..ae9775d4: the producer and actions frames joined edge to edge by a stitched seam into one card-stock mat (bordered panels inside: the store well and the ledger slate only); the player's own stall row whole (it scrolled inside 88 px, cut at 'Mara Ke'); the partner's mat a second board tucked behind; Saving for a pinned card <= 156 px (159 with item 549's tilt; picture beside the name again) and the slate takes the room down to Undo, blank or not; Ledger/Log tabs cut into the slate's edge; the name a lettered wooden plate; store counts 30 px tabular, a two-digit count keeps its income on the 1280 slot; the partner's slots no longer run over the name at 1280. `e2e/farm-mat.spec.ts` (1440 and 1280: joined, <= 2 bordered, counts >= 22 tabular, goal <= 160, farm uncut, Undo by Tab). Shots scratchpad m794 b/a5-a7 (D, D2 light/dark; P unchanged).)*
 - **Today** (plan1202 cath-game-D 10-322 x 8-885): name, partner's farm, "Saving for", ledger and Undo are a stack of bordered form panels; "Saving for" alone takes 35-300 x 380-660 for one card.
 - **Spec:**
   - The column becomes one illustrated farm mat: the player's name plate, resource slots holding the tokens themselves, the partner's farm as a smaller mat tucked behind.
@@ -7510,6 +7510,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - portfolio-D 1255-1340 x 728-745: the "NIGHT SHIFT" legend runs into the "now" line.
 - ns-street-D 0-1440 x 0-105: a raw 3D window strip with a hard edge above the cork board.
 - ns-street-P (2x) 595-1095 x 565-665: the tutorial note sits mid-street under the crosshair (item 758's rule).
+- cath-game-P (tall phone, 390x844): item 276's `.cath-pop` (lifted onto the counter by item 519) stands over item 769's dock figure, so two Caths show stacked for 2.6 s at every reaction (scratchpad m794 p-1000). Fix: on a figure phone the dock figure strikes the pose and the pop stays off (`cath-pop-reaction` and `moments` assert the pop; update them); tried 14:40 by lane A and reverted: with the pop off, the Squeeze case passed on the dock figure but the purchase case found the dock on 'smirk' with no pose 2 s after the buy, so the purchase beat's expression and pose path need reading first).
 - runnel-D 15-175 x 595-685: Cath says "a quiet Tuesday" on a Wednesday (`games/runnel/src/host.ts:17`); tie the line to the day.
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 2
