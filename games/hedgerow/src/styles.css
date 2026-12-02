@@ -5608,6 +5608,11 @@ img.act-scene {
 .depot[data-small] .depot-board { top: 22%; height: 17%; padding: 0 4px; background: var(--ink); border-radius: 2px; }
 /* Plan item 672: ...and from the drawn strip's left end to the rep (item 201), so the strip's end doesn't show as a dark wedge. */
 .depot[data-small]:not([data-tiny]) .depot-board { left: 14%; translate: 0 0; min-width: 61%; max-width: 61%; }
+/* Plan item 795: a phone's depot board reads at a glance: its count and 'TO GO' at 18 px, the board over the roof
+   (wider than the building if it must), its own lit sign rather than a strip squeezed into the facade. */
+.depot[data-small] .depot-board { top: auto; bottom: 62%; height: auto; min-width: 0; max-width: none; padding: 1px 6px 2px; left: 50%; translate: -50% 0; }
+.depot[data-small] .depot-board b,
+.depot[data-small] .depot-board[data-going] .depot-next { font-size: 1.125rem; line-height: 1.05; }
 .depot-rep {
   position: absolute;
   /* Plan item 201: along the rail clear of the departures board (26-74%); at 72% his shoulder sat on its end. */

@@ -4468,7 +4468,12 @@ function depotBoxesIn(host: HTMLElement): Box[] {
   const depots: Box[] = [];
   for (const d of document.querySelectorAll<HTMLElement>(".depot")) {
     const r = d.getBoundingClientRect();
-    if (r.width) depots.push({ x: r.left - hb.left, y: r.top - hb.top, w: r.width, h: r.height });
+    if (!r.width) continue;
+    // Plan item 795: with its board (a phone's stands over the roof at 18 px).
+    const b = d.querySelector(".depot-board")?.getBoundingClientRect();
+    const x0 = Math.min(r.left, b?.width ? b.left : r.left), y0 = Math.min(r.top, b?.width ? b.top : r.top);
+    const x1 = Math.max(r.right, b?.width ? b.right : r.right), y1 = Math.max(r.bottom, b?.width ? b.bottom : r.bottom);
+    depots.push({ x: x0 - hb.left, y: y0 - hb.top, w: x1 - x0, h: y1 - y0 });
   }
   if (renderer && is3D(renderer)) {
     const c = ui.canvas.getBoundingClientRect();
