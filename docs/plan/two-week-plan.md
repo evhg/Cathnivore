@@ -7500,7 +7500,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - phone specs pass; shots P and D.
 - **Size:** 2
 
-## 798. [ ] Critique bug batch (plan1202) *(lane A, in progress)*
+## 798. [ ] Critique bug batch (plan1202) *(handed back 2026-12-02 13:40 by lane A: 4 of 10 lines closed)* *(lane A, 12-02: **closed:** runnel-D 'quiet Tuesday' now names today's weekday (d502750f, unit check in runnel-host-mood); runnel 'Play practice' tight in its pill was the D postcard's equal-share keys (10/5 px; now each grows from its label, 24/24; P already 35/35); portfolio-D legend into 'now' was the now line's fixed 66 px on a one-row day (e0b738f6: the line and hour marks are as tall as the rows); cath-game-D pale bubble was the board's effects layer washing Cath's bubble pink, 3.2:1 measured (412f17b0: she sits over it, 5.6:1). The 'two bubbles' line stays item 495's design (her line steps back in muted ink while a producer speaks), so closed by decision. **Open:** hedge-l27-3d Seed Cannon clipped and role chips over shop art; hedge-l34-2d-P Cath's bubble over the wave pill; cath-game-P '9+ more' vs '9 NOT YET' and the first card cut; ns-street-D raw 3D strip above the cork board; ns-street-P tutorial note under the crosshair. Note: e2e board-scale:11 (1440 board 713 < 718) fails locally on the unchanged build too.)*
 - hedge-l27-3d-D 1110-1175 x 315-342: "Seed Cannon" clipped; the role chips cover the shop art and names (1065-1415 x 130-335, both renderers).
 - hedge-l34-2d-P (2x) 230-760 x 255-365: Cath's "Look at them go!" bubble covers the wave pill.
 - runnel-solved-P 262-368 x 780-822: "Play practice" ~2 px from its pill's border.
