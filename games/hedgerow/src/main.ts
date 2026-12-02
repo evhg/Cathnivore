@@ -813,6 +813,12 @@ if (SANDBOX)
       if (r.ok) markShowdown(g);
       return r;
     },
+    // Plan item 789: record a win on the save and redraw the map, as coming back from a won level does (the opening stop's moment).
+    mapWin: (id: number, stars = 3) => {
+      data.stars[String(id)] = Math.max(stars, data.stars[String(id)] ?? 0);
+      save(data);
+      renderLevels();
+    },
     // Plan item 27: open a level's opening scene straight from the hook (each act's opener for shots and e2e).
     story: (id: number) => {
       const lv = LEVELS.find((l) => l.id === id);

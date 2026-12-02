@@ -7015,3 +7015,55 @@ img.act-scene {
 @media (prefers-reduced-motion: reduce) {
   .locked-say { animation: none; }
 }
+
+/* Plan item 789: the stop that has just opened (the map drawn right after a win) is a 600 ms moment: Hollowell's grey
+   plastic (`.open-wash`, the locked coin's own gradient) fades off the farm's colours as the landmark comes into
+   colour and a gold ring spreads, and the trodden road inks in from the stop she cleared (map.ts measures
+   `--ink-from`/`--ink-to` along the lane). Reduced motion: the wash's fade alone (opacity only). */
+#screen-select .level-num > .open-wash {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background:
+    linear-gradient(170deg, transparent 22%, color-mix(in srgb, var(--plastic) 70%, transparent) 23% 27%, transparent 28%),
+    radial-gradient(ellipse 70% 60% at 50% 35%, var(--plastic), color-mix(in srgb, var(--corp-ink) 16%, var(--plastic-shade)));
+  pointer-events: none;
+  animation: wash-off 600ms ease-out 300ms both;
+}
+@keyframes wash-off {
+  to { opacity: 0; }
+}
+@media (prefers-color-scheme: dark) {
+  /* (the night's dull plastic, as the locked coin wears it) */
+  #screen-select .level-num > .open-wash {
+    background:
+      linear-gradient(170deg, transparent 22%, color-mix(in srgb, var(--plastic) 22%, transparent) 23% 27%, transparent 28%),
+      radial-gradient(ellipse 70% 60% at 50% 35%, color-mix(in srgb, var(--corp-ink) 45%, var(--plastic-shade)), color-mix(in srgb, var(--corp-ink) 70%, var(--plastic-shade)));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #screen-select .node.opening .level-num {
+    animation: coin-open 600ms ease-out 300ms both, next-breathe 2.4s ease-in-out 900ms infinite;
+  }
+  #screen-select .node.opening .level-num.vignette .level-landmark { animation: landmark-open 600ms ease-out 300ms both; }
+  #screen-select .trail-path[data-fresh] .lane-walked {
+    stroke-dasharray: var(--ink-to, 0) 100000px;
+    animation: lane-ink 600ms cubic-bezier(0.45, 0, 0.25, 1) 300ms both;
+  }
+  #screen-select .trail-path[data-fresh] .lane-ruts { animation: ruts-in 300ms ease 900ms both; }
+}
+@keyframes coin-open {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--map-flag-gold-lit) 70%, transparent); }
+  60% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--map-flag-gold-lit) 0%, transparent); }
+}
+@keyframes landmark-open {
+  from { filter: grayscale(1); transform: scale(0.9); }
+  to { filter: none; transform: none; }
+}
+@keyframes lane-ink {
+  from { stroke-dasharray: var(--ink-from, 0) 100000px; }
+  to { stroke-dasharray: var(--ink-to, 0) 100000px; }
+}
+@keyframes ruts-in {
+  from { opacity: 0; }
+}

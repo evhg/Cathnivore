@@ -1707,6 +1707,32 @@ function drawLane(svg: SVGSVGElement, lane: [number, number][], detours: Array<[
     const trodden = cls === "lane-walked" || cls === "lane-ruts";
     pl.setAttribute("d", trodden ? (walked > 0 ? trailPath(full.slice(0, walked + 1)) : "") : trailPath(full));
   }
+  // Plan item 789: on the map drawn just after a win, the trodden road inks in from the stop she cleared to the one
+  // that has opened (styles.css dashes it from `--ink-from` to `--ink-to`, screen lengths since the lane's strokes
+  // don't scale).
+  if (svg.dataset.fresh && walked > 0) {
+    const box = svg.getBoundingClientRect();
+    const prev = Math.max(0, w0 - 1 + detours.filter(([at]) => at < w0 - 1).length);
+    const len = (pts: [number, number][]): number => {
+      if (pts.length < 2 || box.width < 1) return 0;
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", trailPath(pts));
+      svg.append(p);
+      const total = p.getTotalLength();
+      let sum = 0;
+      let last: DOMPoint | null = null;
+      for (let k = 0; k <= 80; k++) {
+        const q = p.getPointAtLength((total * k) / 80);
+        if (last) sum += Math.hypot(((q.x - last.x) * box.width) / 100, ((q.y - last.y) * box.height) / 100);
+        last = q;
+      }
+      p.remove();
+      return sum;
+    };
+    const to = len(full.slice(0, walked + 1));
+    svg.style.setProperty("--ink-from", `${Math.round(len(full.slice(0, prev + 1)))}px`);
+    svg.style.setProperty("--ink-to", `${Math.ceil(to) + 2}px`);
+  }
 }
 
 /**
@@ -2870,6 +2896,8 @@ export function renderMap(list: HTMLElement, levels: Level[], data: SaveData, op
       b.disabled = !unlocked;
       b.dataset.level = String(lv.id);
       b.dataset.stars = String(stars);
+      // Plan item 789: each stop names its state (locked, the next to play, or cleared), and styles.css gives each its own look.
+      b.dataset.state = !unlocked ? "locked" : stars > 0 ? "cleared" : lv.id === nextId ? "next" : "open";
       // Plan item 124: the side of the coin facing the road ahead (row 1 runs right, row 2 back left); at a row's
       // turn she stands on the side she came in from, so she stays inside the trail.
       b.dataset.side = row % 2 === 0 ? (col === 4 ? "left" : "right") : col === 0 ? "right" : "left";
@@ -3021,6 +3049,27 @@ export function renderMap(list: HTMLElement, levels: Level[], data: SaveData, op
   const here = current as HTMLElement | null;
   const from = lastNextId !== null && lastNextId !== nextId ? list.querySelector<HTMLElement>(`[data-level="${lastNextId}"]`) : null;
   lastNextId = nextId;
+  if (here && from) {
+    // Plan item 789: the stop that has just opened is a 600 ms moment: its colour washes in over Hollowell's grey and
+    // the road inks in to it (styles.css; opacity only under reduced motion).
+    here.classList.add("opening");
+    // Hollowell's grey coin, fading off the farm's colours (under the landmark, and under Cath as she walks in).
+    const num = here.querySelector<HTMLElement>(".level-num");
+    const wash = document.createElement("i");
+    wash.className = "open-wash";
+    wash.setAttribute("aria-hidden", "true");
+    num?.prepend(wash);
+    const lane = here.closest(".trail")?.querySelector<SVGSVGElement>(".trail-path");
+    if (lane) {
+      lane.dataset.fresh = "1";
+      layoutLanes(list);
+    }
+    window.setTimeout(() => {
+      here.classList.remove("opening");
+      wash.remove();
+      if (lane) delete lane.dataset.fresh;
+    }, 1400);
+  }
   if (here) {
     // Centre her stop by scrolling the map only: scrollIntoView would also scroll the page under the header.
     const lr = list.getBoundingClientRect();
