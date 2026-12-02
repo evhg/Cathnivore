@@ -7586,7 +7586,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - cathode-perf within budget, run alone; shots P and D.
 - **Size:** 2
 
-## 805. [ ] Critique bug batch (plan1202b)
+## 805. [ ] Critique bug batch (plan1202b) *(lane A, in progress)*
 - hedge-l27-2d-D 520-595 x 760-830: "156 TO GO" wider than its plate; hedge-l34-2d-P 70-190 x 1135-1210, 200-320 x 140-215 the same.
 - hedge-l34-2d-D 565-840 x 85-180: Cath's "Look at them go!" bubble over the windmill's queue tag.
 - hedge-l27-3d-D 1062-1180 x 22-55 (3d-P too): the coin count runs into the coin icon (2D has a gap).
