@@ -7562,7 +7562,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Level tests pass; shots P and D, 2D (3D unchanged).
 - **Size:** 2
 
-## 803. [ ] Hedgerow D: the sidebar's type scale *(lane A, in progress)*
+## 803. [x] Hedgerow D: the sidebar's type scale *(done 2026-12-02 21:36, lane A, 2403b7e6 + 2caf5a72: the panel was already 13 px (item 431); the tray under it (Cath, Pie, Neighbours, Rally, Keep Going) was 12 and now takes the rack's 13. The column's sticky paper fade gave a fitted 1440x900 column 12 px of empty scroll; it now shows only when the column really overflows (`data-overflows`, set in fitPreview). Level 99 (act 5, 13 seeds, six locks) still ran 84 px past the foot with everything droppable gone: a last fit step folds the threat strip to icons, as on phones. Measured contrast from pixels (scripts/hedgerow-803-contrast.mjs): light >= 4.59; the dark theme read 1.2-2.8 on Cath's plate, the twist tags, the round pennants and the For stickers, and the phone's dock line was dark-on-dark: all on the theme's ink now. 'Coming up' already draws the lorry silhouettes in its round columns and prices sit on their corner tags, so those lines were met before. New spec hedgerow-sidebar-type (levels 27/40/60/99, dark contrast). Shots scratchpad s803 b-/a-/a2-/a3-/z-.)*
 - **Today** (plan1202b hedge-l27-2d-D 1050-1430 x 75-720): rack chips label at about 10-11 px ("Slows", "Hedgerow", "Shoots"); "Coming up" numerals at 12 px crammed in three columns; the sidebar competes with the board.
 - **Spec:**
   - A strict type scale for the sidebar, no label under 13 px.
