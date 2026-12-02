@@ -7466,7 +7466,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - desktop specs pass; shots D (1440, 1280) light and dark, P unchanged.
 - **Size:** 2
 
-## 795. [ ] Hedgerow: depots and lane entries staged as places
+## 795. [ ] Hedgerow: depots and lane entries staged as places *(lane A, in progress)*
 - **Today** (plan1202 hedge-l34-2d-D 180-305 x 105-215 and 180-680 x 725-880): depots are glass cubes on the road; the bottom-left entry is a tangle of depot sign, road, beehive, stall, vans and bridges where the vans' entry can't be read.
 - **Spec:**
   - Each Hollowell depot stands on its own lot beside the road: a gate, a forecourt, the "TO GO" board on the building.

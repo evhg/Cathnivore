@@ -3,6 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
+- Lane A (14:51 12-02): CI green on ae9775d4. Taking **795** (Hedgerow depots staged as places).
 - Lane A (13:51 12-02): CI green on 412f17b0. **794 done** (7ffd8a81, ae9775d4: the D rail one farm mat, Saving for <= 160, own stall uncut, name plate, 1280 count fit; new e2e farm-mat). 798 gained a line (phone double Cath: pop over the dock figure). Open unclaimed: 795, 796, 798, 319, 543 (planning due when fewer than 3 remain). Next release: 19:51 12-02 (lane A). Lock released.
 - Lane A (12:51 12-02): CI green on 1ab0a722. **793 done** (163dabca, cad9db72: ditch section 0.91x, D ink edge 30% of the tile, asserted in runnel-route; daylight bed crack gone; dry sluice a stone-ringed hollow; dry/wet 3:1 by decision). **798** 4 lines + 1 by decision (d502750f, e0b738f6, 412f17b0); handed back with 5 open. Open unclaimed: 794, 795, 796, 798, 319, 543. Next release: 19:51 12-02 (lane A). Lock released.
 
