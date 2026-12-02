@@ -1,4 +1,27 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+
+// One Graft (always legal, SPEC 4.6.7). `force` skips only Playwright's "stable" wait, which never settles
+// under 4x throttling while the other project runs in parallel; the button is still resolved by role and
+// name. But a forced click lands wherever the button's centre is, so one fired while a toast or card
+// animation passes over it is lost (CI's phone project, 2026-12-02: Mara kept her turn). So each graft
+// waits for the action pips to drop and clicks again only if nothing was taken; the last action hands the
+// turn over, so it isn't checked here (the callers wait for the next producer).
+async function graftOnce(page: Page) {
+  const pips = page.locator('[data-tutorial="actions-left"]').first()
+  const before = await pips.getAttribute('aria-label')
+  const left = Number(/Actions left: (\d+)/.exec(before ?? '')?.[1] ?? 0)
+  const button = page.getByRole('button', { name: /^Graft:/ })
+  await button.click({ force: true })
+  if (left <= 1) return
+  const taken = `Actions left: ${left - 1} of`
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const ok = await expect(pips).toHaveAttribute('aria-label', new RegExp(`^${taken}`), { timeout: 2_500 }).then(() => true, () => false)
+    if (ok) return
+    if ((await pips.getAttribute('aria-label')) !== before) break
+    await button.click({ force: true })
+  }
+  await expect(pips).toHaveAttribute('aria-label', new RegExp(`^${taken}`))
+}
 
 // SPEC 9.2: the real Solo AI teammate is MCTSBot running in a Web Worker. `?e2eAutoplay=1` (used by
 // quick-game.spec.ts/campaign.spec.ts) deliberately bypasses this — it drives every producer, including
@@ -23,11 +46,7 @@ test('the real Solo AI teammate (MCTSBot in a Worker) takes its turn after the h
   const firstName = (await page.locator('.active-producer strong').innerText()).trim()
   expect(firstName).toContain('Mara')
 
-  async function graft() {
-    // `force` skips only Playwright's "stable" wait, which never settles under 4x throttling while the
-    // other project runs in parallel; the button is still resolved by role and name.
-    await page.getByRole('button', { name: /^Graft:/ }).click({ force: true })
-  }
+  const graft = () => graftOnce(page)
 
   // Mara's 3 actions (Graft is always legal, SPEC 4.6.7) hand the turn to Tomas, the AI teammate.
   await graft()
@@ -77,11 +96,7 @@ test('AI teammate decision stays under 1 second with 4x CPU throttling (SPEC 11.
   await expect(page.locator('.active-producer')).toBeVisible()
   const firstName = (await page.locator('.active-producer strong').innerText()).trim()
 
-  async function graft() {
-    // `force` skips only Playwright's "stable" wait, which never settles under 4x throttling while the
-    // other project runs in parallel; the button is still resolved by role and name.
-    await page.getByRole('button', { name: /^Graft:/ }).click({ force: true })
-  }
+  const graft = () => graftOnce(page)
   await graft()
   await graft()
 
@@ -120,11 +135,7 @@ test('a thrown AI worker error falls back to HeuristicBot instead of hanging the
   await expect(page.locator('.active-producer')).toBeVisible()
   const firstName = (await page.locator('.active-producer strong').innerText()).trim()
 
-  async function graft() {
-    // `force` skips only Playwright's "stable" wait, which never settles under 4x throttling while the
-    // other project runs in parallel; the button is still resolved by role and name.
-    await page.getByRole('button', { name: /^Graft:/ }).click({ force: true })
-  }
+  const graft = () => graftOnce(page)
   await graft()
   await graft()
   await graft()
