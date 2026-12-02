@@ -2320,6 +2320,28 @@ export class Renderer {
       layer(PROPERTIES.reefer.colour, 0.85);
     }
     if (pm & P.reinforced) layer(PROPERTIES.reinforced.colour, 0.95, [s * 0.06, s * 0.06]);
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([]);
+    // Plan item 802: each property is also stamped on the roof as the "Coming up" icon (the seal, the rotor, the frost),
+    // so a sealed, an airborne and a reefer lorry differ in the body itself, not only in an outline tint 2 px wide.
+    const props = propIconsFor(pm).slice(0, 2);
+    if (props.length) {
+      const d = Math.max(9, Math.min(h * 0.68, (w * 0.8) / props.length));
+      const x0 = x - ((props.length - 1) * d * 1.08) / 2;
+      // (upright whichever way the body runs: drawn in the roof's turned frame, the rotor's T lay on its side)
+      const m = ctx.getTransform();
+      const turn = Math.atan2(m.b, m.a);
+      // (on a turned run the roof's centre is the point the body turns about, not the side view's box centre, which
+      // lay 0.08 cell to one side of the roof)
+      const cy = Math.abs(turn) > 0.1 ? y - s * (k * 0.2 + enemyLift(kind)) : top + h / 2;
+      props.forEach((pr, i) => {
+        ctx.save();
+        ctx.translate(x0 + i * d * 1.08, cy);
+        ctx.rotate(-turn);
+        drawPropIcon(ctx, pr, 0, 0, d);
+        ctx.restore();
+      });
+    }
     ctx.restore();
   }
 
