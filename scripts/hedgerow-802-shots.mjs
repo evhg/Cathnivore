@@ -20,6 +20,8 @@ for (const level of [27, 34]) {
   // a few hits on the leaders, and the property mix of a late round (sealed 8, reefer 16, airborne 32, plated 2), so the
   // roof stamps show without playing to round 18
   await p.evaluate(() => { const g = window.hedgerow.game(); const pms = [8, 16, 32, 2, 8 | 16, 0]; g.enemies.forEach((e, i) => { e.pm = pms[i % pms.length]; if (i % 3 === 0) e.hp = Math.max(1, e.hp * 0.4) }) })
+  // DAMAGE=1: every fourth vehicle a ten-layer skip lorry at 40% or 20% (item 802's damaged state)
+  if (process.env.DAMAGE) await p.evaluate(() => { window.hedgerow.game().enemies.forEach((e, i) => { if (i % 4 === 0) { e.kind = 'skip'; e.pm = 0; e.maxHp = 10; e.hp = i % 8 ? 4 : 2 } }) })
   await p.waitForTimeout(400)
   console.log(level, await p.evaluate(() => window.hedgerow.game().enemies.map((e) => `${e.kind}${e.pm ? ':' + e.pm : ''}`).join(' ')))
   await p.screenshot({ path: `${out}/${tag}-l${level}.png` })

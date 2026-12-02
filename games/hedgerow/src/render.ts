@@ -2274,13 +2274,21 @@ export class Renderer {
       l.forEach(([px, py], i) => (i ? ctx.lineTo(x + px * w, cy + py * h) : ctx.moveTo(x + px * w, cy + py * h)));
       ctx.stroke();
     }
-    if (stage >= 3) {
-      for (let i = 0; i < 3; i++) {
-        const u = (t * 0.9 + i / 3) % 1;
-        ctx.globalAlpha = 0.5 * (1 - u);
-        ctx.fillStyle = "#6b6b6b";
+    // Plan item 802: under half health (stage 2) the body is scorched (a charred patch on the roof) and smokes dark;
+    // under a quarter the smoke thickens, so a damaged unit reads at a glance, not only by its bar.
+    if (stage >= 2) {
+      const g = ctx.createRadialGradient(x + w * 0.12, cy, 0, x + w * 0.12, cy, h * 0.55);
+      g.addColorStop(0, "rgba(18,14,12,0.7)");
+      g.addColorStop(1, "rgba(18,14,12,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(x - w / 2, cy - h / 2, w, h);
+      const puffs = stage >= 3 ? 4 : 3;
+      for (let i = 0; i < puffs; i++) {
+        const u = (t * 0.9 + i / puffs) % 1;
+        ctx.globalAlpha = (stage >= 3 ? 0.75 : 0.6) * (1 - u);
+        ctx.fillStyle = "#3e3a38";
         ctx.beginPath();
-        ctx.arc(x + Math.sin(u * 6 + i) * w * 0.12, cy - h * 0.45 - u * h * 0.9, s * (0.05 + u * 0.06), 0, Math.PI * 2);
+        ctx.arc(x + w * 0.12 + Math.sin(u * 6 + i) * w * 0.12, cy - u * h * 1.2, s * (0.07 + u * 0.09), 0, Math.PI * 2);
         ctx.fill();
       }
     }
