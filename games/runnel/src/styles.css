@@ -6008,3 +6008,12 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   .cell:not(.wet) .bed-spur { stroke-width: 0.8; }
 }
 .bed-spur { stroke-linecap: round; }
+
+/* Plan item 786: the phone's garden beat (main.ts finish): from 0.5 s after the last tap until the result rises, the
+   garden steps up to twice its size from its corner, over the board's edge, so Bea's run and today's bed read before the
+   card covers it; it settles back as the card rises. No beat under reduced motion. */
+.bea-garden { transform-origin: 100% 100%; transition: scale 450ms cubic-bezier(.2, .9, .3, 1.2); }
+.bea-garden[data-beat] { scale: 2.1; }
+@media (prefers-reduced-motion: reduce) {
+  .bea-garden { transition: none; }
+}

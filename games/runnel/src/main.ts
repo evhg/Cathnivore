@@ -306,7 +306,20 @@ function finish(): void {
   ui.announce.textContent = 'Solved. Every field is watered.'
   // Plan item 68: the strip waits for the bloom to reach the board's last ring (110 ms a ring, then the bloom).
   const rings = Math.max(0, ...puzzle.cells.map((c) => Math.max(Math.abs(c.q), Math.abs(c.r), Math.abs(c.q + c.r))))
-  window.setTimeout(showWin, matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : Math.max(1400, rings * 110 + 1100))
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Plan item 786: on an upright phone the garden is a 70 px corner under where the result rises, so the solve plays
+  // out into it first: the garden steps up (twice its size, the board's corner) as the water reaches it, Bea runs out
+  // and the bed pops, and only then does the result rise, the garden settling back under it.
+  const garden = document.querySelector<HTMLElement>('.bea-garden')
+  const beat = !still && !!garden && matchMedia('(max-width: 600px) and (orientation: portrait)').matches
+  if (beat) window.setTimeout(() => garden!.setAttribute('data-beat', ''), 500)
+  window.setTimeout(
+    () => {
+      garden?.removeAttribute('data-beat')
+      showWin()
+    },
+    still ? 200 : Math.max(beat ? 2300 : 1400, rings * 110 + 1100),
+  )
 }
 
 /** Plan item 77: the valley painted for this board (its fields seeded by it) and lit by its time and weather. */

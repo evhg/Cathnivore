@@ -280,3 +280,37 @@ for (const scheme of ['light', 'dark'] as const) {
     for (const r of ratio) expect(r).toBeGreaterThanOrEqual(3)
   })
 }
+
+// Plan item 786: on an upright phone the solve plays out into Bea's garden before the result rises: the garden steps
+// up to 140x90 px or more, wholly in view, with nothing over it, and the result shows 1.4 s or more after the last tap.
+// Under reduced motion there is no beat.
+test("on an upright phone the solve plays out into Bea's garden before the result", async ({ page }) => {
+  test.skip(page.viewportSize()!.width > 600, 'the upright phone')
+  await page.goto('/runnel/?nohelp&shotsolve')
+  await page.locator('[data-last]').click()
+  const t0 = Date.now()
+  await page.locator('.bea-garden[data-beat]').waitFor({ state: 'attached', timeout: 3000 })
+  await page.waitForTimeout(600)
+  const m = await page.evaluate(() => {
+    const g = document.querySelector('.bea-garden')!.getBoundingClientRect()
+    return { w: g.width, h: g.height, inView: g.left >= 0 && g.top >= 0 && g.right <= innerWidth && g.bottom <= innerHeight, strip: document.getElementById('win-strip')!.hidden }
+  })
+  expect(m.w).toBeGreaterThanOrEqual(140)
+  expect(m.h).toBeGreaterThanOrEqual(90)
+  expect(m.inView).toBe(true)
+  expect(m.strip).toBe(true)
+  await page.locator('#win-strip').waitFor({ state: 'visible', timeout: 10_000 })
+  expect(Date.now() - t0).toBeGreaterThanOrEqual(1400)
+  // the beat ends as the result rises
+  await expect(page.locator('.bea-garden[data-beat]')).toHaveCount(0)
+})
+
+test('under reduced motion a phone solve has no garden beat', async ({ page }) => {
+  test.skip(page.viewportSize()!.width > 600, 'the upright phone')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/runnel/?nohelp&shotsolve')
+  await page.locator('[data-last]').click()
+  await page.locator('#win-strip').waitFor({ state: 'visible', timeout: 10_000 })
+  await expect(page.locator('.bea-garden[data-beat]')).toHaveCount(0)
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.bea-garden')!).scale)).toMatch(/^(none|1)$/)
+})
