@@ -26,6 +26,16 @@ describe('Runnel host mood (plan item 558)', () => {
     g.localStorage = had.localStorage
   })
 
+  // Plan item 798: the 'quiet Tuesday' greeting names today's weekday (it said Tuesday on a Wednesday).
+  it('greets with the real weekday', () => {
+    const line = stub()
+    const host = createHost(stub(), line, stub())
+    host.greet(true, 7)
+    const day = new Date().toLocaleDateString('en-GB', { weekday: 'long' })
+    expect(line.textContent).toContain(`a quiet ${day}.`)
+    expect(line.textContent).not.toContain('{day}')
+  })
+
   it('shows at least three expressions across a game: greeting, spill, progress and solve', () => {
     const face = stub()
     const host = createHost(face, stub(), stub())

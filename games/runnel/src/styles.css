@@ -5829,6 +5829,9 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 .win-strip[data-postcard] .sp-cap { font-size: var(--fs-label, 0.75rem); }
 .win-strip[data-postcard] .strip-actions { grid-column: 1 / -1; margin-top: 8px; }
 .win-strip[data-postcard] .strip-actions .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 10px; }
+/* Plan item 798: each key grows from its own label, so 'Play practice' keeps its 10 px inside the pill (equal shares left it
+   5 px on its right at 1440) */
+.win-strip[data-postcard] .strip-actions .btn { flex-basis: auto; white-space: nowrap; }
 .win-strip[data-postcard] .strip-toast { grid-column: 1 / -1; }
 /* (her line about the result is the postcard's handwritten note; her bubble in the valley says the solve's) */
 @media (min-width: 1100px) and (min-height: 640px) {

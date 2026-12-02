@@ -14,7 +14,8 @@ const GREETINGS = [
   "Coffee's on. Channels are crooked. You know the drill.",
   "Somebody from Hollowell called this land 'underperforming'. Let's prove them wrong.",
   'Rain forecast: none. Your job: everything.',
-  'A tidy runnel is a happy farm. A happy farm is a quiet Tuesday.',
+  // (plan item 798: '{day}' is today's weekday; the line said Tuesday on every day it came round)
+  'A tidy runnel is a happy farm. A happy farm is a quiet {day}.',
   "The carrots have been very patient. They'd like a drink now, please.",
   "I timed myself on this one. I'm not telling you my time.",
   'Every field, no spills. Easy to say. Lovely to do.',
@@ -161,7 +162,8 @@ export function createHost(face: HTMLElement, line: HTMLElement, stage?: HTMLEle
       pose = 'clasped'
       current = null
       const pool = daily ? GREETINGS : PRACTICE
-      show('smirk', pool[(dayNumber - 1 + pool.length * 10) % pool.length]!)
+      const day = new Date().toLocaleDateString('en-GB', { weekday: 'long' })
+      show('smirk', pool[(dayNumber - 1 + pool.length * 10) % pool.length]!.replace('{day}', day))
     },
     say(expression, text) {
       show(expression, text)
