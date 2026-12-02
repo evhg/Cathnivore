@@ -2444,6 +2444,13 @@ body:has(#dlg-pause[open]) .paused-note {
   background: linear-gradient(transparent, var(--card) 85%);
   pointer-events: none;
 }
+/* Plan item 803: at D the column is fitted to its foot (fitColumn), so the fade waits for a column that still runs
+   past it (main.ts fitPreview sets data-overflows); on a column that fits it only added 12 px of empty scroll. */
+@media (min-width: 900px) and (min-height: 521px) {
+  .play .panel.panel-preview:not([data-overflows])::after {
+    display: none;
+  }
+}
 /* Rows that scroll sideways (the tower tray, the round's chips, a phone's counter tags) fade at the far edge;
    the end padding lets the last item scroll clear of the fade */
 .play .tray,
@@ -5166,7 +5173,9 @@ body:has(#dlg-pause[open]) .paused-note {
 /* Plan item 431: no side-panel text under 13 px at D (the role words, the round ticket's labels, the twist tag and
    the 'more seeds' note were 12): the panel's labels take the rack's 13 px. */
 @media (min-width: 900px) and (min-height: 521px) {
-  .play #panel {
+  .play #panel,
+  .play .controls {
+    /* Plan item 803: the tray under the panel too (Cath, Pie, Neighbours, Rally, Keep Going were 12) */
     --fs-label: var(--fs-rack);
   }
   /* (the ticket's ROUND keeps inside its stub at the larger size) */

@@ -1931,6 +1931,10 @@ const PREVIEW_SPARE = [
 function fitPreview(p: HTMLElement): void {
   fitColumn(p);
   benchCath(p);
+  // Plan item 803: the paper fade at the column's foot shows only when the column really runs past it. Drawn on a
+  // column that fits, the sticky fade's own 22 px reached past the foot and gave the D panel 12 px of empty scroll.
+  p.removeAttribute("data-overflows");
+  if (p.scrollHeight > p.clientHeight + 1) p.setAttribute("data-overflows", "");
 }
 function fitColumn(p: HTMLElement): void {
   for (const el of p.querySelectorAll<HTMLElement>(".fit-dropped")) el.classList.remove("fit-dropped");
