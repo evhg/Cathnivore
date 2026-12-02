@@ -51,6 +51,8 @@ export interface FrontCath {
    * the vertices checked sit more than 4 mm inside it. The collar opening, where the hair tucks in, is skipped.
    */
   hairInCoat(): { depth: number; count: number; verts: number; at: number[] | null };
+  /** Plan item 790: with the Ghost's hood up, the drawn hair vertices outside the hood and cowl (bar the face opening). */
+  hairOutsideHood(): { depth: number; count: number; verts: number; at: number[] | null };
   /**
    * Plan item 449: the pick's commit: whatever is left of the audition plays out in 350 ms (so she ends on her carry:
    * the shotgun shouldered, the rifle slung, the revolver holstered) and she squares up to the lens, chin up. `yaw`
@@ -2468,6 +2470,22 @@ float reliefShade( vec2 uv ) {
         V(-0.073, 0.006, 0.05),
       ], -1, 1.15, 0.25, false);
     }
+    // Plan item 790: the hood-up variant's two front locks. Under the Ghost's hood the face-framing curtains are cut
+    // (one lay over her far eye as a dark blob), which left her face in a bare black frame; the bible's look keeps two
+    // soft locks out of the hood's opening at the temples, past the cheekbones and the jaw, into the cowl's V. They
+    // sit in the hood's draw range, so the hood-down rest folds them to a speck inside her head (`hoodLockRange`).
+    const hoodLock0 = lp.length / 3;
+    for (const sx of [-1, 1])
+      strand([
+        capShape(0.8, 0.44 * sx, 0.03).applyMatrix4(capPlace),
+        V(0.074 * sx, 0.004, 0.048),
+        V(0.077 * sx, -0.04, 0.042),
+        V(0.066 * sx, -0.08, 0.064),
+        V(0.05 * sx, -0.115, 0.09),
+        V(0.044 * sx, -0.16, 0.104),
+        V(0.042 * sx, -0.2, 0.11),
+      ], sx, 0.7, 0.35, false, sx > 0 ? 0.9 : 2.3);
+    const hoodLockRange = [hoodLock0, lp.length / 3] as const;
     lockSheetIdx = lidx.length;
     for (const sx of [-1, 1]) {
       // Plan item 275: two loose wisps per side, out of the hairline at the temple, down past the outer eye to the
@@ -2521,6 +2539,14 @@ float reliefShade( vec2 uv ) {
     lockGeo = locks;
     lockRest = lockRestOpen = new Float32Array(lp);
     lockRestTuck = tuckHair(lockRestOpen);
+    // Plan item 790: the hood's front locks hang as built under the hood (not tucked); bare-headed they shrink to a
+    // speck about a point inside her skull (shape kept, so their normals stay valid).
+    for (let i = hoodLockRange[0] * 3; i < hoodLockRange[1] * 3; i += 3) {
+      lockRestTuck.set([lp[i]!, lp[i + 1]!, lp[i + 2]!], i);
+      lockRestOpen.set([lp[i]! * 0.001, 0.02 + (lp[i + 1]! - 0.02) * 0.001, -0.02 + (lp[i + 2]! + 0.02) * 0.001], i);
+    }
+    (locks.attributes.position!.array as Float32Array).set(lockRestOpen);
+    locks.computeVertexNormals();
     lockAt = new Float32Array(lockAtArr);
     add(locks, hairSheetMat, headPivot).name = "cath-hair-locks";
   }
@@ -3509,7 +3535,9 @@ float reliefShade( vec2 uv ) {
 
     // Plan item 147: the long hair lifts and sways a little in the wind, more toward its ends (still under
     // reduced motion, where the frame loop holds t).
-    if (hairGeo && hairRest) {
+    // Plan item 790: not under the Ghost's hood. The hood and cowl hold the tucked hair (`kit` sets it to its tucked
+    // rest), and the sway pushed up to 22 vertices 7 mm out through the cowl's side by the hem (`hairOutsideHood`).
+    if (hairGeo && hairRest && hairRest === hairRestOpen) {
       const hp = hairGeo.attributes.position as THREE.BufferAttribute;
       const ha = hp.array as Float32Array;
       const gust = 0.6 + 0.4 * Math.sin(t * 0.7) * Math.sin(t * 0.23 + 1.1);
@@ -4834,6 +4862,65 @@ float reliefShade( vec2 uv ) {
       headPivot.traverse((o) => (o.name === "cath-hair-sheet" || o.name === "cath-hair-locks") && hair.push(o));
       const r = coatDepth(hair, 1e9, (l, rad) => l.y > 0.47 && rad < 0.115, 0.004);
       return { depth: r.depth, count: r.count, verts: r.verts, at: r.at };
+    },
+    hairOutsideHood() {
+      // Plan item 790: every hair vertex the Ghost's hood-up kit draws (the sheet, and the locks up to the draw range)
+      // must sit inside the hood's ellipsoid or the cowl below it, in the head's own frame (hood and hair both ride
+      // `headPivot`). The face opening (in front of the hood's cut, and the cowl's V under the chin) is allowed. The
+      // hood's folds and the cowl's folds only push outward, so the smooth shapes are the conservative volume.
+      const out = { depth: 0, count: 0, verts: 0, at: null as number[] | null };
+      if (wearing !== "ghost") return out;
+      const cowlR: Array<[number, number]> = [[0.098, -0.07], [0.104, -0.105], [0.118, -0.145], [0.14, -0.185], [0.16, -0.22], [0.17, -0.245]];
+      const RC = (y: number): number => {
+        if (y > cowlR[0]![1]) return 0;
+        for (let i = 1; i < cowlR.length; i++) {
+          const [r1, y1] = cowlR[i]!;
+          const [r0, y0] = cowlR[i - 1]!;
+          if (y >= y1) return (r0 + ((r1 - r0) * (y0 - y)) / (y0 - y1)) * (1 - 0.095 * (0.25 + (cowlR[0]![1] - y) / 0.175));
+        }
+        return -1; // below the cowl's hem
+      };
+      const miss = (x: number, y: number, z: number): number => {
+        // The hood: its sphere (radii 0.112, 0.13, 0.118 about (0, 0.012, -0.01)), the crown drawn in by `hoodCrown`.
+        const u = Math.max(0, (y - 0.012) / 0.13);
+        const k = 1 - 0.06 * u;
+        const ex = x / (0.112 * k);
+        const ey = (y - 0.012) / (0.13 * (1 - 0.075 * u));
+        const ez = (z + 0.01) / (0.118 * k);
+        const e = Math.hypot(ex, ey, ez);
+        const face = Math.abs(Math.atan2(x, z + 0.01)) < Math.PI / 2 - 0.62 && y > -0.1;
+        if (e <= 1 || face) return 0;
+        let d = (e - 1) * 0.115;
+        const rc = RC(y);
+        if (rc !== 0) {
+          const r = Math.hypot(x, z + 0.025);
+          const v = Math.abs(Math.atan2(x, z + 0.025)) < 0.62;
+          d = rc < 0 ? Math.min(d, -0.245 - y) : v ? 0 : Math.min(d, Math.max(0, r - rc));
+        }
+        return d;
+      };
+      const seen = new Set<number>();
+      for (const name of ["cath-hair-sheet", "cath-hair-locks"]) {
+        const m = headPivot.getObjectByName(name) as THREE.Mesh | undefined;
+        if (!m) continue;
+        const g = m.geometry;
+        const pos = g.attributes.position as THREE.BufferAttribute;
+        const idx = g.index!;
+        const end = Math.min(idx.count, g.drawRange.start + g.drawRange.count);
+        seen.clear();
+        for (let i = g.drawRange.start; i < end; i++) seen.add(idx.getX(i));
+        for (const vi of seen) {
+          out.verts++;
+          const d = miss(pos.getX(vi), pos.getY(vi), pos.getZ(vi));
+          if (d > 0.003) out.count++;
+          if (d > out.depth) {
+            out.depth = d;
+            out.at = [pos.getX(vi), pos.getY(vi), pos.getZ(vi)].map((n) => Math.round(n * 1000) / 1000);
+          }
+        }
+      }
+      out.depth = Math.round(out.depth * 1000) / 1000;
+      return out;
     },
     get clipState() {
       return clip ? { kind: clip.kind, u: clip.u, prop: propNow } : null;
