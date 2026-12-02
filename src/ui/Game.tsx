@@ -4054,7 +4054,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
         {roundTick > 0 && <div key={`sweep-${roundTick}`} className="table-sweep" aria-hidden="true" />}
         {/* Plan item 276: on an upright phone her reaction pops in over the board's lower-left corner (about 140 px tall)
             for a moment, as she strikes the pose; absolutely placed, so nothing moves, and taps go through her. */}
-        {phoneTableCath && cathPose && (
+        {phoneTableCath && !phoneCathFigure && cathPose && (
           <span key={`pop-${poseTick}`} className="cath-pop" data-pose={cathPose} data-expression={cathReaction.expression} aria-hidden="true">
             <CathArt framing="half" pose={cathPose} expression={cathReaction.expression} />
           </span>
@@ -4248,7 +4248,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
         {/* Plan item 519: on an upright phone the counter (her bust, her line, the producers) is the board's near edge, inside
             its frame, so the table takes 55% of the screen and she reacts at it, not below it. */}
         {phoneTableCath && (
-          <CathDock figure={phoneCathFigure} expression={cathReaction.expression} line={cathReaction.line} beat={{ mood: cathBeat.kind === 'idle' ? 'idle' : CATH_REACTION_EXPRESSION[cathBeat.kind], n: cathBeat.n }}>
+          <CathDock figure={phoneCathFigure} pose={cathPose} expression={cathReaction.expression} line={cathReaction.line} beat={{ mood: cathBeat.kind === 'idle' ? 'idle' : CATH_REACTION_EXPRESSION[cathBeat.kind], n: cathBeat.n }}>
             {/* Plan item 387: on an upright phone the producers sit at the counter's right end, opposite Cath, off the
                 board: 72 px busts side by side with a name plate in their colour; whoever's turn it is sits up, lit, the
                 other back in the counter's shade. A tap opens the Farm. (They were medallions pinned on the board's edge.) */}

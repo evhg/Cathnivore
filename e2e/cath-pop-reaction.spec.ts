@@ -13,31 +13,37 @@ async function start(page: Page, url: string, seed?: string): Promise<void> {
   await page.waitForTimeout(600)
 }
 
-// From the call to the pop showing the expression, timed in the page.
+// From the call (or the tap) to Cath showing the expression, timed in the page.
 async function popAfter(page: Page, act: string, want: string): Promise<{ ms: number; h: number; pose: string | null }> {
-  return page.evaluate(
-    async ([act, want]) => {
-      const t0 = performance.now()
-      if (act === 'squeeze') {
-        const id = document.querySelectorAll('.region-hex')[3]!.getAttribute('data-region')!
-        ;(window as unknown as { cathnivoreMoment(k: string, id: string): void }).cathnivoreMoment('squeeze', id)
-      } else {
-        const card = [...document.querySelectorAll<HTMLElement>('[data-hand-card]')].find((c) => /^Buy /.test(c.textContent ?? ''))
-        if (!card) throw new Error('no Buy card: ' + [...document.querySelectorAll('[data-hand-card]')].map((c) => c.textContent).join(' | '))
-        card.querySelector<HTMLElement>('button')!.click()
-      }
-      let pop: HTMLElement | null = null
-      while (performance.now() - t0 < 2000) {
-        pop = document.querySelector<HTMLElement>(`.cath-pop[data-expression="${want}"]`)
-        if (pop) break
-        await new Promise((r) => requestAnimationFrame(r))
-      }
-      const ms = performance.now() - t0
-      // her full height once risen (the rise is a translate, not a size change)
-      return { ms, h: pop?.getBoundingClientRect().height ?? 0, pose: pop?.dataset.pose ?? null }
-    },
-    [act, want] as const,
-  )
+  type W = { cathnivoreMoment(k: string, id: string): void; __t0?: number }
+  if (act === 'squeeze') {
+    await page.evaluate(() => {
+      ;(window as unknown as W).__t0 = performance.now()
+      const id = document.querySelectorAll('.region-hex')[3]!.getAttribute('data-region')!
+      ;(window as unknown as W).cathnivoreMoment('squeeze', id)
+    })
+  } else {
+    // Plan item 798: a real tap (the hand plays a card on its pointer events; a scripted element.click() bought nothing)
+    const buy = page.locator('[data-hand-card]', { hasText: /^Buy / }).first().locator('button').first()
+    await buy.scrollIntoViewIfNeeded()
+    // timed from the finger going down, not from Playwright's own checks before it
+    await page.evaluate(() => window.addEventListener('pointerdown', () => void ((window as unknown as W).__t0 = performance.now()), { capture: true, once: true }))
+    await buy.click()
+  }
+  return page.evaluate(async (want) => {
+    const t0 = (window as unknown as W).__t0!
+    let pop: HTMLElement | null = null
+    while (performance.now() - t0 < 2000) {
+      // Plan item 798: on a figure phone (tall: 390x844) the dock's own figure strikes the pose; the pop stays off.
+      pop = document.querySelector<HTMLElement>(`.cath-pop[data-expression="${want}"], .cath-dock[data-figure][data-pose][data-expression="${want}"]`)
+      if (pop) break
+      await new Promise((r) => requestAnimationFrame(r))
+    }
+    const ms = performance.now() - t0
+    // her full height once risen (the rise is a translate, not a size change)
+    const fig = pop?.matches('.cath-dock') ? pop.querySelector<HTMLElement>('.cath-dock-bust svg') : pop
+    return { ms, h: fig?.getBoundingClientRect().height ?? 0, pose: pop?.dataset.pose ?? null }
+  }, want)
 }
 
 test('phone: a Squeeze pops Cath up over the board, worried, within 300 ms', async ({ page }, info) => {
@@ -59,8 +65,13 @@ test('phone: a purchase pops Cath up over the board, delighted, within 300 ms', 
   expect(r.pose).toBe('point')
   expect(r.ms).toBeLessThanOrEqual(300)
   expect(r.h).toBeGreaterThanOrEqual(110)
-  // and, risen, she stands inside the board's frame, over its corner, not over the hand
+  // Plan item 798: one Cath at a time: with the dock's figure posing, no pop stands over it
   await page.waitForTimeout(700)
+  if (await page.locator('.cath-dock[data-figure]').count()) {
+    await expect(page.locator('.cath-pop')).toHaveCount(0)
+    return
+  }
+  // and, risen, she stands inside the board's frame, over its corner, not over the hand
   const pop = (await page.locator('.cath-pop').boundingBox())!
   const frame = (await page.locator('.map-wrap').boundingBox())!
   expect(pop.y + pop.height).toBeLessThanOrEqual(frame.y + frame.height + 1)

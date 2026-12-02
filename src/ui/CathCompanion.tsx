@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import type { CathExpression } from '../../shared/cath/cath'
+import type { CathExpression, CathPoseId } from '../../shared/cath/cath'
 import CathArt from './CathArt'
 
 // ROADMAP "Cath in Cathnivore, as guide and narrator": a companion on the game screen who reacts to what
@@ -38,11 +38,11 @@ export default function CathCompanion({ expression, line }: { expression: CathEx
 // (the dock keeps its height, so the board never jumps), and a tap on the folded dock brings it back.
 // Plan item 685: with `figure` (a tall phone) she is a half-length figure, 120 px tall, rising from the counter's left
 // end over the board's foot, her face answering each sale, Squeeze and freed region; not a 64 px avatar in a ring.
-export function CathDock({ expression, line, children, beat, figure }: { expression: CathExpression; line: string; children?: ReactNode; beat?: { mood: string; n: number }; figure?: boolean }) {
+export function CathDock({ expression, line, children, beat, figure, pose }: { expression: CathExpression; line: string; children?: ReactNode; beat?: { mood: string; n: number }; figure?: boolean; pose?: CathPoseId | null }) {
   const [folded, setFolded] = useState<string | null>(null)
   const isFolded = folded === line
   return (
-    <section className="cath-dock" data-expression={expression} data-figure={figure ? '' : undefined} data-folded={isFolded ? '' : undefined} data-beat-mood={beat?.mood} aria-label="Cath">
+    <section className="cath-dock" data-expression={expression} data-figure={figure ? '' : undefined} data-pose={figure && pose ? pose : undefined} data-folded={isFolded ? '' : undefined} data-beat-mood={beat?.mood} aria-label="Cath">
       <button
         type="button"
         className="cath-dock-btn"
@@ -51,9 +51,11 @@ export function CathDock({ expression, line, children, beat, figure }: { express
         onClick={() => setFolded(isFolded ? null : line)}
       >
         {/* Plan item 436: keyed on the beat, so each reaction replays her bust's beat (table.css) */}
-        <span className="cath-dock-bust" aria-hidden="true" key={beat?.n ?? 0}>
+        {/* Plan item 798: on a figure phone the dock figure strikes the reaction's pose itself (item 276's pop over the
+            board stays off there, which had stood a second Cath over this one at every reaction). */}
+        <span className="cath-dock-bust" aria-hidden="true" key={`${beat?.n ?? 0}-${figure && pose ? pose : ''}`}>
           {figure ? (
-            <CathArt framing="half" expression={expression} animate width={80} height={120} />
+            <CathArt framing="half" pose={pose ?? undefined} expression={expression} animate width={80} height={120} />
           ) : (
             <CathArt framing="bust" expression={expression} animate width={64} height={64} />
           )}

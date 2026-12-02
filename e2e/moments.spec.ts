@@ -45,7 +45,8 @@ for (const kind of ['liberate', 'squeeze'] as const) {
     // Plan item 276: and with her body at D: a cheer for freed land, a hand to her chin at a Squeeze.
     if (await page.locator('.table-cath').count()) await expect(page.locator('.table-cath')).toHaveAttribute('data-pose', kind === 'liberate' ? 'cheer' : 'thinking')
     // ...and on an upright phone her figure pops up over the board's corner, in the board's frame (the box check below).
-    if (await page.locator('.cath-dock').count()) await expect(page.locator('.cath-pop')).toHaveAttribute('data-pose', kind === 'liberate' ? 'cheer' : 'thinking')
+    // (item 798: on a figure phone it is the dock's own figure that strikes the pose)
+    if (await page.locator('.cath-dock').count()) await expect(page.locator('.cath-pop, .cath-dock[data-figure]').first()).toHaveAttribute('data-pose', kind === 'liberate' ? 'cheer' : 'thinking')
     expect(r.ms).toBeGreaterThanOrEqual(700)
     expect(r.ms).toBeLessThanOrEqual(1200)
     const after = await box()
