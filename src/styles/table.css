@@ -7324,6 +7324,20 @@ html.no-animations .game.game[data-table-cath] .table-head[data-hollowell-stage=
     pointer-events: none;
   }
 
+  /* the player's name plate: lettering on a small wooden plaque screwed to the mat, as the partner's mat is lettered */
+  .desktop-col-left .producer-sheet .active-producer-header strong {
+    padding: 3px 18px 4px;
+    border-radius: var(--r-xs);
+    color: var(--wood-ink);
+    background:
+      radial-gradient(circle at 7px 50%, color-mix(in srgb, var(--wheat) 80%, var(--wood-lo)) 0 2px, transparent 2.5px),
+      radial-gradient(circle at calc(100% - 7px) 50%, color-mix(in srgb, var(--wheat) 80%, var(--wood-lo)) 0 2px, transparent 2.5px),
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--wood-lo) 18%, transparent) 0 1px, transparent 1px 6px),
+      linear-gradient(color-mix(in srgb, var(--wood) 88%, var(--paper-hi)), var(--wood));
+    box-shadow: inset 0 0 0 1.5px var(--wood-lo), inset 0 2px 0 color-mix(in srgb, var(--wood-ink) 25%, transparent), 0 2px 3px rgb(var(--shadow-ink) / .2);
+    white-space: nowrap;
+  }
+
   /* the player's own stall stands whole on the mat, under the partner's (it used to scroll inside 88 px, cut at "Mara Ke") */
   .desktop-col-left .farm-inline { height: auto; max-height: 180px; }
 
@@ -7406,5 +7420,15 @@ html.no-animations .game.game[data-table-cath] .table-head[data-hollowell-stage=
     background: var(--wood);
     color: var(--wood-ink);
     box-shadow: none;
+  }
+}
+/* Plan item 794: on the 1280 rail a store slot is ~70 px inside, and a two-digit count ran its income off the slot
+   ('12 +'): there the small resource glyph steps aside (the store's own picture names it) and count and income share
+   the line. */
+@media (min-width: 1024px) {
+  .desktop-col-left .player-mat > .tooltip-trigger { container: matslot / inline-size; }
+  @container matslot (max-width: 84px) {
+    .player-mat .ledger-chip.mat-store { grid-template-columns: auto 1fr; grid-template-areas: "art art" "value income"; }
+    .player-mat .mat-store > svg:not(.mat-art) { display: none; }
   }
 }
