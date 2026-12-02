@@ -5408,6 +5408,17 @@ img.act-scene {
   #screen-select .node.next .you { right: calc(100% - 41px * var(--you-k, 1)); width: calc(88px * var(--you-k, 1)); height: calc(132px * var(--you-k, 1)); }
   #screen-select .node.next .you[data-side="right"] { right: auto; left: calc(100% - 41px * var(--you-k, 1)); }
 }
+/* Plan item 805 (plan1202b hedge-menu-D): on a desktop the pin's head stood over the right third of her stop's
+   picture; it leans off the coin about its own point (the token's box, its foot and its shadow stay where they were) */
+@media (min-width: 1100px) and (min-height: 700px) {
+  #screen-select .node.next .you svg.you-pin { rotate: 18deg; }
+  #screen-select .node.next .you[data-side="left"] svg.you-pin { rotate: -18deg; }
+}
+/* (the 1280x800 band's 72 px coin sits closer under her head: a steeper lean) */
+@media (min-width: 1100px) and (min-height: 700px) and (max-height: 859.98px) {
+  #screen-select .node.next .you svg.you-pin { rotate: 28deg; }
+  #screen-select .node.next .you[data-side="left"] svg.you-pin { rotate: -28deg; }
+}
 /* Plan item 547: her shadow on the ground, cast away from the sun (top right), held still while she bobs */
 #screen-select .node.next .you::after {
   content: '';

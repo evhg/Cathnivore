@@ -57,3 +57,36 @@ test('her walk down the trail takes about a second', async ({ page, hasTouch }) 
   expect(d).toBeGreaterThanOrEqual(0.8)
   expect(d).toBeLessThanOrEqual(1.2)
 })
+
+// Plan item 805 (plan1202b hedge-menu-D): on a desktop the pin's head stood over the right third of her stop's
+// picture. It leans off the coin about its point: her portrait's centre stands 15 px or more outside the coin's circle
+// (7 px upright, 22-27 leaning), and the token's foot stays on the coin (the first test above).
+for (const vp of [
+  { width: 1440, height: 900 },
+  { width: 1280, height: 800 },
+]) {
+  for (const save of ['fresh', 'act 4'] as const) {
+    test(`at ${vp.width}x${vp.height} (${save}) her pin's head keeps off her stop's picture`, async ({ page, hasTouch }) => {
+      test.skip(hasTouch, 'desktop sizes')
+      await page.setViewportSize(vp)
+      if (save === 'act 4') {
+        await page.goto('/hedgerow/?2d')
+        await page.evaluate(() => {
+          const stars = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [String(i + 1), 3]))
+          const tips = { build: true, hero: true, early: true, pie: true, spec: true, neighbours: true, rally: true, bridge: true }
+          localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars, seenBefore: { 21: true, 27: true }, tips }))
+        })
+      }
+      await page.goto('/hedgerow/')
+      await page.waitForSelector('#screen-select .node.next .you svg.you-pin svg.cath')
+      await page.waitForTimeout(1200)
+      const r = await page.evaluate(() => {
+        const c = document.querySelector('#screen-select .node.next .level-num')!.getBoundingClientRect()
+        const f = document.querySelector('#screen-select .node.next .you svg.you-pin svg.cath')!.getBoundingClientRect()
+        const d = Math.hypot(f.x + f.width / 2 - (c.x + c.width / 2), f.y + f.height / 2 - (c.y + c.height / 2))
+        return { d: Math.round(d), coinR: Math.round(Math.min(c.width, c.height) / 2) }
+      })
+      expect(r.d - r.coinR, JSON.stringify(r)).toBeGreaterThanOrEqual(15)
+    })
+  }
+}
