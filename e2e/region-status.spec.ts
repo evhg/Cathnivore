@@ -84,9 +84,35 @@ test("the setup preview's statuses meet no other plate", async ({ page }) => {
   expect(hits).toEqual([])
 })
 
+// Plan item 805 (cath-setup-P: Kingsmarket's '5' read as sitting between two labels): on the narrowest phones every
+// disc touches its own plate and stands clear of every other region's plate by more than it does of its own.
+for (const width of [360, 390]) {
+  test(`the setup preview's discs sit on their own plates at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/')
+    await page.getByText('Quick Game').click()
+    await expect(page.locator('svg.map .region-status').first()).toBeVisible()
+    await page.waitForTimeout(800)
+    const rows = await page.evaluate(() => {
+      const signs = [...document.querySelectorAll('svg.map .region-sign')]
+      const gap = (a: DOMRect, o: DOMRect) => Math.max(o.left - a.right, a.left - o.right, o.top - a.bottom, a.top - o.bottom)
+      return signs.map((s) => {
+        const d = s.querySelector('.region-status')!.getBoundingClientRect()
+        const others = signs.filter((o) => o !== s).map((o) => gap(d, o.querySelector('.region-plaque')!.getBoundingClientRect()))
+        return { sign: s.getAttribute('data-sign'), own: gap(d, s.querySelector('.region-plaque')!.getBoundingClientRect()), other: Math.min(...others) }
+      })
+    })
+    for (const r of rows) {
+      expect(r.own, JSON.stringify(r)).toBeLessThanOrEqual(0)
+      expect(r.other, JSON.stringify(r)).toBeGreaterThanOrEqual(2)
+    }
+  })
+}
+
 // Plan item 677: the title's board at D drew Brindle Hills' '2' over Kingsmarket's '5' (Kingsmarket's disc flipped to
 // its left end without counting Brindle Hills' right-end disc). No disc meets another region's disc or plate.
-for (const url of ['/', '/?e2eHandFan=1']) {
+// (`liveboard`: a phone's fresh title shows the board as a picture, item 760)
+for (const url of ['/?liveboard', '/?e2eHandFan=1&liveboard']) {
   test(`no status disc meets another region's banner (${url})`, async ({ page }) => {
     await page.goto(url)
     await expect(page.locator('svg.map .region-status').first()).toBeVisible()
