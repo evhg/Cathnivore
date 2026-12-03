@@ -7720,7 +7720,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - runnel-* specs pass; shots P/D unsolved and solved, light and dark.
 - **Size:** 2
 
-## 817. [ ] Hedgerow D: the shop as seed packets that suggest a buy
+## 817. [ ] Hedgerow D: the shop as seed packets that suggest a buy *(lane A, in progress)*
 - **Today** (plan1203b hedge-l27-2d-D, hedge-l34-2d-D 1050-1430 x 75-720): 11 tower cards at about 85x80 px with 10-11 px role words printed over the art and small price tags; nothing says what to buy next.
 - **Spec:**
   - Each card a seed packet: art >= 64 px, the name at 14 px, the price on a string tag; can't-afford and locked as pressed-paper states.
