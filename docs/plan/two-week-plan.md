@@ -7642,7 +7642,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - `scripts/cathode-perf.mjs` alone in budget (P and D); cathode-streetlife passes; shots P/D.
 - **Size:** 2
 
-## 810. [ ] NIGHT SHIFT briefing: the case board filled and the map inked *(lane A, in progress)*
+## 810. [ ] NIGHT SHIFT briefing: the case board filled and the map inked *(handed back 2026-12-03 03:38 by lane A, shot only: at 1440x900 (`?front=loading&shot`, adult prefs) the bare cork is 550-1020 x 680-820 under the survey sheet, 1020-1440 x 640-820 round The List, and 280-580 x 470-560 under the objective card; layout lives in games/cathode/src/ui/loadingview.ts (`ld-board` children: still, obj, map, print, corner) with the sheet drawn by mapplan.ts. Start with the per-job receipt/ticket and scrawled note pinned into those gaps, then ink the sheet.)*
 - **Today** (plan1203 ns-street-D): bare cork fills 550-1040 x 680-820 and the right column under the polaroid; the map (585-1000 x 145-670) is a wireframe diagram; the mission has no picture of its own.
 - **Spec:**
   - The map a hand-inked street plan: filled building footprints, rain stains, the job's route in grease pencil, 3+ handwritten notes.
