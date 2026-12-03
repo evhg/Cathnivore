@@ -7653,7 +7653,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - cathode-briefing, cathode-type pass; shots P/D.
 - **Size:** 2
 
-## 811. [ ] Cathnivore P: Cath present at the table *(lane A, in progress)*
+## 811. [ ] Cathnivore P: Cath present at the table *(handed back 2026-12-03 02:40 by lane A, investigation only: in Quick Game at 390x844 the counter's `.cath-dock-bust` is already >= 120 px (phone-counter 'the counter stages Cath and the speaker'); the critique's 60 px cropped figure (cath-game-P 10-90 x 500-590) is campaign play, so start by shooting a campaign chapter at P (light/dark, and while a producer speaks) and find which rule shrinks her there.)*
 - **Today** (plan1203 cath-game-P 10-90 x 500-590): on a phone Cath is a ~60 px figure cropped behind the stall and Bea's drawing while a producer's bubble takes the strip; her reactions don't land.
 - **Spec:**
   - In play on a phone her bust is at least 110 px tall in the counter strip, with her 5 expressions switching on sell, buy, Squeeze, liberate and loss.
