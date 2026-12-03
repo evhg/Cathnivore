@@ -6299,4 +6299,8 @@ body:has(#dlg-pause[open]) .paused-note {
     background: color-mix(in srgb, var(--band) 14%, var(--paper-2));
     color: var(--ink-2);
   }
+  /* the shorter rack (three to a row, before level 30): the same 64 px picture, its foot under the name band, the name
+     at 14 px (the band and the role word keep their place at the packet's foot) */
+  #panel .tray-wrap .tray:not(.tray-long) > .tray-tower img.tray-icon { width: 64px; height: 64px; margin: -12px 0 -18px; }
+  #panel .tray-wrap .tray:not(.tray-long) > .tray-tower .tray-name { margin-top: 2px; font-size: 0.875rem; line-height: 1.1; }
 }

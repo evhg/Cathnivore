@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 // Plan item 817: at a 1440x900 desktop the long rack's packets show the tower at 64 px, no shop text is under 13 px,
 // and exactly one affordable packet is Cath's pick ([data-suggested], her why in its title); none when nothing is
-// affordable. Level 34 (eleven towers, the four-to-a-row shelf), with a real purse.
+// affordable. Level 34 (eleven towers, the four-to-a-row shelf) and 12 (the three-a-row rack), with a real purse.
 const seed = (l: number) => {
   const stars: Record<number, number> = {}
   for (let i = 1; i < l; i++) stars[i] = 3
@@ -10,15 +10,16 @@ const seed = (l: number) => {
 }
 type W = { hedgerow: { game(): { marks: number }; refresh?(): void } }
 
-test('level 34 at 1440x900: 64 px packet art, shop text 13 px+, one Cath pick', async ({ page }) => {
+for (const level of [34, 12])
+test(`level ${level} at 1440x900: 64 px packet art, shop text 13 px+, one Cath pick`, async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 1400, 'desktop rack')
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/hedgerow/?sandbox=1&2d')
-  await page.evaluate((s) => localStorage.setItem('hedgerow:v1', s), seed(34))
-  await page.goto('/hedgerow/?sandbox=1&2d&level=34')
+  await page.evaluate((s) => localStorage.setItem('hedgerow:v1', s), seed(level))
+  await page.goto(`/hedgerow/?sandbox=1&2d&level=${level}`)
   await page.waitForFunction(() => !!(window as unknown as Partial<W>).hedgerow?.game(), null, { timeout: 30_000 })
-  await page.evaluate(() => { const w = window as unknown as W; w.hedgerow.game().marks = 450; w.hedgerow.refresh?.() })
-  await expect(page.locator('.tray.tray-long .tray-tower').first()).toBeVisible()
+  await page.evaluate(() => { const w = window as unknown as W; w.hedgerow.game().marks = 150; w.hedgerow.refresh?.() })
+  await expect(page.locator('.tray .tray-tower').first()).toBeVisible()
   await expect(page.locator('.tray-tower[data-suggested]')).toHaveCount(1)
   const pick = page.locator('.tray-tower[data-suggested]')
   await expect(pick).toHaveAttribute('data-affordable', '')
@@ -35,7 +36,7 @@ test('level 34 at 1440x900: 64 px packet art, shop text 13 px+, one Cath pick', 
     }
     return { icons, small }
   })
-  expect(r.icons.length).toBeGreaterThanOrEqual(10)
+  expect(r.icons.length).toBeGreaterThanOrEqual(5)
   expect(Math.min(...r.icons)).toBeGreaterThanOrEqual(64)
   expect(r.small).toEqual([])
   // Nothing affordable: no pick.
