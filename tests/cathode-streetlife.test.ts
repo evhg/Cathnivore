@@ -418,3 +418,39 @@ describe("NIGHT SHIFT near passers-by (plan item 777)", () => {
     expect(limbAngles({ ...base, smoke: 0 })[3]).toBeLessThan(0.12);
   });
 });
+
+// Plan item 809: standers in pairs chat, facing each other; a third wheel or a lone stander doesn't turn.
+describe("chatting standers", () => {
+  it("a mutual nearest pair within reach face each other; others keep their own heading", async () => {
+    const { chatYaws } = await import("../games/cathode/src/render/streetlife");
+    const pts = [
+      { x: 0, z: 0, standing: true },
+      { x: 2, z: 0, standing: true },
+      { x: 10, z: 0, standing: true },
+      { x: 0.5, z: 0.5, standing: false },
+      null,
+    ];
+    const c = chatYaws(pts);
+    expect(c[0]!.with).toBe(1);
+    expect(c[1]!.with).toBe(0);
+    // the body's +x looks along the yaw: (cos y, -sin y) points at the partner
+    expect(Math.cos(c[0]!.yaw)).toBeCloseTo(1);
+    expect(Math.cos(c[1]!.yaw)).toBeCloseTo(-1);
+    expect(c[2]).toBeNull();
+    expect(c[3]).toBeNull();
+    expect(c[4]).toBeNull();
+    const far = chatYaws([{ x: 0, z: 0, standing: true }, { x: 0, z: 3, standing: true }])
+    expect(far).toEqual([null, null]);
+    const tri = chatYaws([{ x: 0, z: 0, standing: true }, { x: 1, z: 0, standing: true }, { x: 2.5, z: 0, standing: true }]);
+    expect(tri[2]).toBeNull();
+    // facing along z: the partner at +z needs -sin(yaw) = 1
+    const v = chatYaws([{ x: 0, z: 0, standing: true }, { x: 0, z: 1.5, standing: true }]);
+    expect(-Math.sin(v[0]!.yaw)).toBeCloseTo(1);
+    // the market's own standers pair up: one talking pair on the phone (10 standers), three or more on high (18)
+    for (const tier of ["phone", "high"] as const) {
+      const ag = streetLife("market", tier).agents;
+      const pts = ag.map((a) => ({ x: a.path[0]![0], z: a.path[0]![1], standing: a.path.length <= 1 && !["vendor", "cyclist", "courier"].includes(a.role) }));
+      expect(chatYaws(pts).filter(Boolean).length, tier).toBeGreaterThanOrEqual(tier === "phone" ? 2 : 6);
+    }
+  });
+});

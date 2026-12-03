@@ -85,6 +85,34 @@ export function limbAngles(o: { moving: boolean; running: boolean; rider: boolea
   return [legL, legR, armL, armR];
 }
 
+/**
+ * Plan item 809: standers who chat. Each calm stander (not a vendor) whose nearest calm stander is within `reach`
+ * metres, and who is that one's nearest too, turns to face them: a pair talking. Returns, per index, the yaw that
+ * faces the partner (the body's +x looks along it) and the partner's index, or null. Pure: tests/cathode-streetlife.test.ts.
+ */
+export function chatYaws(pts: ReadonlyArray<{ x: number; z: number; standing: boolean } | null>, reach = 2.4): Array<{ yaw: number; with: number } | null> {
+  const near = pts.map((p, i) => {
+    if (!p?.standing) return -1;
+    let best = -1;
+    let bd = reach * reach;
+    pts.forEach((q, j) => {
+      if (j === i || !q?.standing) return;
+      const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2;
+      if (d < bd) {
+        bd = d;
+        best = j;
+      }
+    });
+    return best;
+  });
+  return pts.map((p, i) => {
+    const j = near[i]!;
+    if (!p || j < 0 || near[j] !== i) return null;
+    const q = pts[j]!;
+    return { yaw: Math.atan2(-(q.z - p.z), q.x - p.x), with: j };
+  });
+}
+
 /** Plan item 809: a smoker's raised right arm: its swing, how short it folds (the limb is straight) and how far in. */
 export const SMOKE_ARM = { swing: 2.05, len: 0.3, tilt: 0.55 } as const;
 
@@ -532,7 +560,17 @@ export function addStreetLife(
   const le = new THREE.Euler();
   const lp = new THREE.Vector3();
   const ls = new THREE.Vector3();
+  const standing = plan.agents.map(() => ({ x: 0, z: 0, standing: false }));
   const pose = (t: number) => {
+    // Plan item 809: who is chatting this frame (calm standers in pairs, vendors at their counters excepted)
+    plan.agents.forEach((a, i) => {
+      const st = states[i]!;
+      const s = standing[i]!;
+      s.x = st.x;
+      s.z = st.z;
+      s.standing = visible(st) && st.mood === "calm" && a.path.length <= 1 && a.role !== "vendor" && a.role !== "cyclist" && a.role !== "courier";
+    });
+    const chat = chatYaws(standing);
     plan.agents.forEach((a, i) => {
       const st = states[i]!;
       const w = wetPeople[i]!;
@@ -566,6 +604,14 @@ export function addStreetLife(
         // A slow weight shift, never in step with the neighbours; vendors busy at the counter.
         yaw += Math.sin(t * 0.4 + a.seed * 9) * (a.role === "vendor" ? 0.25 : 0.06);
         lean = a.role === "vendor" ? -0.12 - Math.max(0, Math.sin(t * 0.7 + a.seed * 20)) * 0.12 : 0;
+        // Plan item 809: a pair chatting face each other (turned a little off square, as people stand), and the
+        // one talking leans in on their words, the two taking turns every few seconds.
+        const c = chat[i];
+        if (c != null) {
+          yaw = c.yaw + (hash(a.seed * 5) - 0.5) * 0.5 + Math.sin(t * 0.4 + a.seed * 9) * 0.05;
+          const talking = Math.sin(t * 0.9 + (i < c.with ? 0 : Math.PI)) > 0;
+          lean = talking ? -0.05 - Math.max(0, Math.sin(t * 5.3 + a.seed * 3)) * 0.04 : 0.02;
+        }
       }
       const y = ground(st.x, st.z);
       e.set(0, yaw, lean, "YXZ");
