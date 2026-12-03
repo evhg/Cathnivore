@@ -111,6 +111,118 @@ const WET = 0x8a9399;
 const STEEL = 0x8c9196;
 const DARK = 0x1b1c1f;
 
+const OLIVE = 0x56553a;
+const OLIVE_DARK = 0x2c2b1c;
+const FOAM = [0x4a4e53, 0x34373b] as const;
+const CUT = 0x0b0c0d;
+
+/** Plan item 826: a box placed in a frame `f` (a local offset and turn, then `f`), for parts built in a prop's own axes. */
+function framed(k: Kit, f: THREE.Matrix4, g: THREE.BufferGeometry, hex: number, at: [number, number, number], rot: [number, number, number] = [0, 0, 0], glow = 0): void {
+  g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(1, 1, 1)));
+  g.applyMatrix4(f);
+  k.add(g, hex, [0, 0, 0], [0, 0, 0], glow);
+}
+
+/** Egg-crate foam: a grid of four-sided pyramids over w x h, facing +z from z, skipping cells `skip` says are cut. */
+function eggCrate(k: Kit, f: THREE.Matrix4, w: number, h: number, z: number, skip: (x: number, y: number) => boolean): void {
+  const cell = 0.04;
+  const nx = Math.floor(w / cell);
+  const ny = Math.floor(h / cell);
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < ny; j++) {
+      const x = -w / 2 + (i + 0.5) * cell;
+      const y = -h / 2 + (j + 0.5) * cell;
+      if (skip(x, y)) continue;
+      framed(k, f, new THREE.ConeGeometry(cell * 0.68, 0.016, 4, 1), FOAM[(i + j) % 2]!, [x, y, z + 0.008], [Math.PI / 2, Math.PI / 4, 0]);
+    }
+}
+
+/** The Ghost's open rifle case (plan item 826), in its frame `f`: base 0.3 x 1.15 x 0.09, its face at z 0.045. */
+function rifleCase(k: Kit, f: THREE.Matrix4): void {
+  const W = 0.3;
+  const H = 1.15;
+  // The shell and its darker moulded rim, ribbed across its sides.
+  framed(k, f, new RoundedBoxGeometry(W, H, 0.09, 2, 0.02), OLIVE, [0, 0, 0]);
+  for (const x of [-W / 2 + 0.01, W / 2 - 0.01]) framed(k, f, new THREE.BoxGeometry(0.022, H, 0.022), OLIVE_DARK, [x, 0, 0.044]);
+  for (const y of [-H / 2 + 0.01, H / 2 - 0.01]) framed(k, f, new THREE.BoxGeometry(W, 0.022, 0.022), OLIVE_DARK, [0, y, 0.044]);
+  // Steel corner caps and three latches down its right edge, catching the key.
+  for (const y of [-H / 2 + 0.03, H / 2 - 0.03]) framed(k, f, new THREE.BoxGeometry(W + 0.02, 0.05, 0.1), 0xb8c0c6, [0, y, 0]);
+  for (const y of [-0.32, 0, 0.32]) framed(k, f, new THREE.BoxGeometry(0.03, 0.07, 0.05), 0xe8eef2, [W / 2 + 0.012, y, 0.02]);
+  // The rifle's cut-out in the bed (stock at the foot, barrel up the case), a dark empty shape in the foam.
+  const cuts: Array<[number, number, number, number]> = [
+    // [x, y, w, h] in the case's face
+    [0.02, -0.38, 0.11, 0.26], // stock
+    [-0.025, -0.22, 0.05, 0.08], // grip
+    [0.015, -0.08, 0.065, 0.28], // receiver
+    [0.055, -0.06, 0.06, 0.06], // magazine
+    [-0.04, -0.02, 0.04, 0.22], // scope
+    [0.015, 0.33, 0.026, 0.46], // barrel
+  ];
+  const inCut = (x: number, y: number) => cuts.some(([cx, cy, cw, ch]) => Math.abs(x - cx) < cw / 2 + 0.012 && Math.abs(y - cy) < ch / 2 + 0.012);
+  // five rounds in a row of slots by the stock
+  const rounds = [-0.47, -0.44, -0.41, -0.38, -0.35].map((y) => [-0.095, y] as const);
+  const inRound = (x: number, y: number) => Math.abs(x + 0.095) < 0.03 && y > -0.5 && y < -0.32;
+  framed(k, f, new THREE.BoxGeometry(W - 0.04, H - 0.04, 0.01), FOAM[1], [0, 0, 0.046]);
+  eggCrate(k, f, W - 0.04, H - 0.06, 0.051, (x, y) => inCut(x, y) || inRound(x, y));
+  for (const [cx, cy, cw, ch] of cuts) framed(k, f, new THREE.BoxGeometry(cw, ch, 0.004), CUT, [cx, cy, 0.052]);
+  framed(k, f, new THREE.BoxGeometry(0.05, 0.19, 0.004), CUT, [-0.095, -0.41, 0.052]);
+  for (const [x, y] of rounds) framed(k, f, new THREE.CylinderGeometry(0.006, 0.006, 0.05, 6), 0xc8a050, [x, y, 0.058], [0, 0, Math.PI / 2]);
+  // The lid on its hinge down the left edge, swung out toward the lens, its own foam (no cut) facing her.
+  const lid = new THREE.Matrix4()
+    .makeTranslation(-W / 2, 0, 0.045)
+    .multiply(new THREE.Matrix4().makeRotationY(-1.95))
+    .multiply(new THREE.Matrix4().makeTranslation(W / 2, 0, 0.035));
+  const lf = f.clone().multiply(lid);
+  framed(k, lf, new RoundedBoxGeometry(W, H, 0.07, 2, 0.02), OLIVE, [0, 0, 0]);
+  // its outside: a stencilled band and a red FRAGILE sticker (seen edge-on from the lens, lit on the hinge side)
+  framed(k, lf, new THREE.BoxGeometry(0.2, 0.06, 0.006), 0xd8c890, [0, 0.3, 0.036]);
+  framed(k, lf, new THREE.BoxGeometry(0.12, 0.08, 0.006), 0xb83a28, [0, -0.1, 0.036]);
+  framed(k, lf, new THREE.BoxGeometry(W - 0.04, H - 0.04, 0.01), FOAM[1], [0, 0, -0.036]);
+  eggCrate(k, new THREE.Matrix4().multiplyMatrices(lf, new THREE.Matrix4().makeRotationY(Math.PI)), W - 0.04, H - 0.06, 0.041, () => false);
+  // a strip of the city's cyan along the shell's lit edge
+  framed(k, f, new THREE.BoxGeometry(0.006, H - 0.06, 0.006), 0x5fd6ee, [W / 2 - 0.004, 0, 0.05], [0, 0, 0], 1.4);
+}
+
+/** Plan item 826: the Ghost's pinned map, propped on the parapet behind the case: a cork board, the district's street
+ * plan on it (a river, blocks, streets), three photographs, red pins and the red string between them. Frame `f`: x
+ * across, y up, the board's face at z 0. */
+function pinnedMap(k: Kit, f: THREE.Matrix4): void {
+  framed(k, f, new RoundedBoxGeometry(0.66, 0.5, 0.03, 2, 0.008), 0x6a4a2a, [0, 0, -0.015]);
+  framed(k, f, new THREE.BoxGeometry(0.58, 0.42, 0.004), 0xcfc6a8, [-0.01, 0, 0.002]);
+  // blocks between the streets, each its own buff, and the river crossing them
+  const r = (() => {
+    let x = 826;
+    return () => ((x = (x * 16807) % 2147483647) / 2147483647);
+  })();
+  for (let i = 0; i < 6; i++)
+    for (let j = 0; j < 4; j++) {
+      const x = -0.27 + i * 0.09 + 0.04;
+      const y = -0.18 + j * 0.1 + 0.045;
+      if (Math.abs(y + 0.35 * x - 0.02) < 0.05) continue;
+      framed(k, f, new THREE.BoxGeometry(0.075, 0.082, 0.002), r() < 0.2 ? 0x8fa27a : [0xb8ae90, 0xa89e82, 0xc2b89a][Math.floor(r() * 3)]!, [x, y, 0.005]);
+    }
+  framed(k, f, new THREE.BoxGeometry(0.66, 0.05, 0.002), 0x5f86a0, [-0.01, 0.02, 0.005], [0, 0, -0.34]);
+  // three photographs pinned over it, a white border round a dark print
+  const photos: Array<[number, number, number]> = [
+    [-0.19, 0.12, 0.08],
+    [0.16, 0.1, -0.06],
+    [0.05, -0.13, 0.04],
+  ];
+  for (const [x, y, a] of photos) {
+    framed(k, f, new THREE.BoxGeometry(0.1, 0.12, 0.003), 0xece8dc, [x, y, 0.009], [0, 0, a]);
+    framed(k, f, new THREE.BoxGeometry(0.08, 0.08, 0.002), 0x2a3036, [x, y + 0.012, 0.011], [0, 0, a]);
+  }
+  // the red string from pin to pin, and the pins
+  const pins = [...photos.map(([x, y]) => [x, y + 0.05] as const), [-0.08, -0.05] as const];
+  for (let i = 0; i < pins.length; i++) {
+    const [x0, y0] = pins[i]!;
+    const [x1, y1] = pins[(i + 1) % pins.length]!;
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    framed(k, f, new THREE.BoxGeometry(len, 0.005, 0.003), 0xd8262e, [(x0 + x1) / 2, (y0 + y1) / 2, 0.015], [0, 0, Math.atan2(y1 - y0, x1 - x0)]);
+  }
+  for (const [x, y] of pins) framed(k, f, new THREE.SphereGeometry(0.012, 8, 6), 0xff3a40, [x, y, 0.02], [0, 0, 0], 2.2);
+}
+
 function ghost(k: Kit): string[] {
   k.begin("parapet-ledge");
   // The parapet she stands inside: a low wall each side, its coping a lighter wet stone.
@@ -135,27 +247,12 @@ function ghost(k: Kit): string[] {
   // A red aircraft lamp on the vent's crown.
   k.add(new THREE.SphereGeometry(0.035, 8, 6), 0xff3040, [vx + 0.16, 1.8, vz], [0, 0, 0], 6);
   k.begin("rifle-case");
-  // The rifle case leaning on the left wall, its latches catching the light.
-  // (slice 9: an olive-drab shell, not grey: at D the grey sat at the wall's own value and read as a slab)
-  k.box(0.26, 1.15, 0.13, 0x5c5a3a, [-0.75, 0.56, -1.272], [0, 0.2, 0.22]);
-  k.box(0.05, 0.03, 0.1, STEEL, [-0.78, 0.72, -1.2], [0, 0.2, 0.22]);
-  k.box(0.05, 0.03, 0.1, STEEL, [-0.68, 0.32, -1.2], [0, 0.2, 0.22]);
-  // Plan item 767: it read as a grey slab at D: a darker moulded rim round its face, a carry handle, a stencilled
-  // band and a strip of the city's cyan along its lit edge.
-  k.box(0.28, 1.17, 0.05, 0x1c1f22, [-0.75, 0.56, -1.28], [0, 0.2, 0.22]);
-  k.box(0.2, 0.06, 0.012, 0xd8c890, [-0.735, 0.88, -1.205], [0, 0.2, 0.22]);
-  k.box(0.2, 0.02, 0.012, 0x2a2d30, [-0.72, 0.52, -1.205], [0, 0.2, 0.22]);
-  k.add(new THREE.TorusGeometry(0.05, 0.012, 6, 10, Math.PI), 0x1c1f22, [-0.62, 0.9, -1.22], [0, 0.2, -1.35]);
-  k.box(0.006, 1.1, 0.006, 0x5fd6ee, [-0.635, 0.57, -1.2], [0, 0.2, 0.22], 1.4);
-  // Slice 5: still a grey wedge at D (the acceptance critique): the shell's face darker, ribbed across, steel corner
-  // caps top and bottom, and the latches big and bright, so it reads as a moulded hard case, not a slab.
-  const along = (t: number, dz = 0): [number, number, number] => [-0.75 - Math.sin(0.22) * t, 0.56 + Math.cos(0.22) * t, -1.2 + dz];
-  for (const t of [-0.38, -0.13, 0.12, 0.37]) k.box(0.27, 0.035, 0.03, 0x2c2a1a, along(t, -0.005), [0, 0.2, 0.22]);
-  // a red FRAGILE sticker and a pale stencilled serial between the ribs
-  k.box(0.12, 0.08, 0.008, 0xb83a28, along(0, 0.02), [0, 0.2, 0.22]);
-  k.box(0.16, 0.025, 0.008, 0xe0d8b8, along(-0.46, 0.02), [0, 0.2, 0.22]);
-  for (const t of [-0.55, 0.55]) k.box(0.3, 0.07, 0.12, 0xb8c0c6, along(t, -0.05), [0, 0.2, 0.22]);
-  for (const t of [-0.25, 0.25]) k.box(0.08, 0.045, 0.03, 0xe8eef2, along(t, 0.015), [0, 0.2, 0.22]);
+  // Plan item 826: the rifle case open against the left wall (it read as a flat green slab with white rectangles): a
+  // moulded olive shell with a dark rim, its bed of charcoal egg-crate foam with the rifle's shape cut out of it and
+  // empty (she carries the rifle), five rounds in their own slots, steel latches down its edge, and the lid swung out
+  // toward the lens on its hinge, its own foam facing her. Built in the case's frame (x across, y along, z out of its
+  // face) and placed leaning as before.
+  rifleCase(k, new THREE.Matrix4().compose(new THREE.Vector3(-0.75, 0.56, -1.24), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.2, 0.22)), new THREE.Vector3(1, 1, 1)));
   // Plan item 767: two more, so the roof reads as a place: a tarped stack of crates at her left and a TV aerial on its
   // mast at her right with a lamp on its crown.
   k.begin("tarp-crates");
@@ -173,7 +270,14 @@ function ghost(k: Kit): string[] {
   ] as const)
     k.box(w, 0.018, 0.018, STEEL, [1.6, y, -2.25], [0, 0.5, 0]);
   k.add(new THREE.SphereGeometry(0.03, 8, 6), 0xff3040, [1.6, 2.62, -2.25], [0, 0, 0], 6);
-  return ["parapet-ledge", "gooseneck-vent", "rifle-case", "tarp-crates", "aerial-mast"];
+  k.begin("pinned-map");
+  // (on a sheet of ply hung on the wall right of her, over the crate: left of her the case's lid hid it at D and the
+  // list covers the wall beyond; in front of the painted flat at z -1.29, which hides what stands behind it)
+  // (x 0.42: further right it sat behind the pick's file card at D; 1.62 up: lower, the upright pick's bottles stood over it)
+  const mapAt = new THREE.Matrix4().compose(new THREE.Vector3(0.42, 1.62, -1.2), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -0.04)), new THREE.Vector3(0.8, 0.8, 0.8));
+  framed(k, mapAt, new THREE.BoxGeometry(0.74, 0.62, 0.018), 0x8a7458, [0, -0.02, -0.04]);
+  pinnedMap(k, mapAt);
+  return ["parapet-ledge", "gooseneck-vent", "rifle-case", "tarp-crates", "aerial-mast", "pinned-map"];
 }
 
 function butcher(k: Kit): string[] {

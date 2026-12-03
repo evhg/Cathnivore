@@ -148,7 +148,9 @@ export function buildTestTarget(): TestTarget {
   const group = new THREE.Group();
   const maps = Object.fromEntries(TARGET_CLASSES.map((c) => [c, crateTexture(CRATE_LOOK[c])])) as Record<TargetClass, THREE.Texture>;
   // (a faint warm self-light: upright it stands past the stoop's bulb, where unlit wood read as a black box)
-  const crateMat = new THREE.MeshStandardMaterial({ map: maps.fixer, color: 0xffffff, roughness: 0.85, emissive: 0x2a190b });
+  // Plan item 826: the self-light follows its paint (emissiveMap = its map), so the slats, battens and stencil read at D
+  // where a flat warm glow left the crate's face one dark brown.
+  const crateMat = new THREE.MeshStandardMaterial({ map: maps.fixer, emissiveMap: maps.fixer, color: 0xffffff, roughness: 0.85, emissive: 0x5a4a3c });
   const crate = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.36, 0.36, 2, 0.012), crateMat);
   crate.name = "target-crate";
   crate.position.y = 0.18;
@@ -162,6 +164,7 @@ export function buildTestTarget(): TestTarget {
   const dress = (cls: string | null | undefined) => {
     dressed = isTargetClass(cls) ? cls : "fixer";
     crateMat.map = maps[dressed];
+    crateMat.emissiveMap = maps[dressed];
     for (const c of TARGET_CLASSES) toppers[c].visible = c === dressed;
   };
   dress("fixer");
