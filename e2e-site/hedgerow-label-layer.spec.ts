@@ -11,7 +11,7 @@ type HG = {
   arm?(g: unknown): void
   sendWave(g: unknown, forced?: boolean): void
   renderer(): { gainRects(): Array<R & { fading: boolean }>; floatRects(): R[]; shownQueue?: { plates: R[] } | null }
-  field2d(): { badges: R[]; chips: R[]; depots: R[] } | null
+  field2d(): { badges: R[]; chips: R[]; depots: R[]; towers: R[] } | null
 }
 
 for (const level of [27, 34]) {
@@ -43,6 +43,7 @@ for (const level of [27, 34]) {
     const meet = (a: R, b: R) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
     let rewards = 0
     let chips = 0
+    let chipOnTower = 0
     for (let i = 0; i < 24; i++) {
       await page.waitForTimeout(400)
       const f = await page.evaluate(() => {
@@ -56,11 +57,15 @@ for (const level of [27, 34]) {
           floats: r.floatRects(),
           threats: [...d.badges, ...d.chips, ...d.depots, ...(r.shownQueue?.plates ?? [])],
           chips: d.chips.length,
+          chipBoxes: d.chips,
+          towers: d.towers,
           say: bark && bark.width ? [{ x: bark.left - c.left, y: bark.top - c.top, w: bark.width, h: bark.height }] : [],
         }
       })
       const reward = [...f.gains, ...f.floats]
       rewards += f.gains.length
+      // Plan item 822: a column's '×N' keeps off the towers (l34's '×41' stood on the Beehive by the lane)
+      if (f.chipBoxes.some((q) => f.towers.some((t) => meet(q, t)))) chipOnTower++
       chips += f.chips
       expect(f.gains.filter((g) => !g.fading).length, 'at most three numbers standing').toBeLessThanOrEqual(3)
       for (const [k, a] of reward.entries()) {
@@ -71,6 +76,8 @@ for (const level of [27, 34]) {
     }
     expect(rewards, 'the field pays').toBeGreaterThan(4)
     expect(chips, 'a column waits').toBeGreaterThan(0)
+    // (a frame with every spot round the column's head taken by towers keeps the chip where it was)
+    expect(chipOnTower, "frames with a column's '×N' on a tower").toBeLessThanOrEqual(1)
   })
 }
 

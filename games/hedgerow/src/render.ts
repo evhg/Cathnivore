@@ -2742,15 +2742,30 @@ export class Renderer {
       const fs = Math.max(11, s * 0.24);
       ctx.font = `800 ${fs}px ${FONT}`;
       const w = ctx.measureText(label).width + fs * 0.9;
-      // Plan item 736: FIELD_MARGIN inside the field's edge (P l27's '+1' and '+9' were cut at the left).
-      const cx = Math.max(FIELD_MARGIN, Math.min(this.cssW - w - FIELD_MARGIN, X(p.x) + s * 0.42));
       let cy = Y(p.y + 0.2) - layers * s * 0.08 - fs * 0.7;
       // Plan item 806: a convoy's badge (last frame's) that meets the chip pushes it just below the badge, or above it at
       // the field's foot (P l27's '×27' and the depot lane's badge met in one sample of six).
       const ch = fs * 1.4;
+      // Plan item 736: FIELD_MARGIN inside the field's edge (P l27's '+1' and '+9' were cut at the left).
+      let cx = Math.max(FIELD_MARGIN, Math.min(this.cssW - w - FIELD_MARGIN, X(p.x) + s * 0.42));
+      const hits = (x: number, y: number, boxes: Rect[], pad: number) => boxes.some((b) => x < b.x + b.w + pad && x + w > b.x - pad && y < b.y + b.h + pad && y + ch > b.y - pad);
       for (const b of this.badgeBoxes) {
         if (!(cx < b.x + b.w + 2 && cx + w > b.x - 2 && cy < b.y + b.h + 2 && cy + ch > b.y - 2)) continue;
         cy = b.y + b.h + ch + 4 <= this.cssH - FIELD_MARGIN ? b.y + b.h + 4 : b.y - ch - 4;
+      }
+      // Plan item 822: and off the towers (l34's '×41' stood on the Beehive by the lane): beside the column's head on
+      // the other side, or over or under it, whichever is first clear of the towers, the badges and the depots' signs; else it stays.
+      if (hits(cx, cy, this.towerBoxes, 0)) {
+        const hx = X(p.x), hy = Y(p.y + 0.2);
+        const spots = [
+          [hx - s * 0.42 - w, cy],
+          [hx - w / 2, hy - s * 0.42 - ch],
+          [hx - w / 2, hy + s * 0.3],
+          [hx + s * 0.42, hy - s * 0.42 - ch],
+          [hx - s * 0.42 - w, hy - s * 0.42 - ch],
+        ].map(([x, y]) => [Math.max(FIELD_MARGIN, Math.min(this.cssW - w - FIELD_MARGIN, x!)), Math.max(FIELD_MARGIN, Math.min(this.cssH - ch - FIELD_MARGIN, y!))] as const);
+        const free = spots.find(([x, y]) => !hits(x, y, this.towerBoxes, 0) && !hits(x, y, this.badgeBoxes, 2) && !hits(x, y, this.depotBoxes, 2));
+        if (free) [cx, cy] = free;
       }
       ctx.fillStyle = "rgba(255,250,238,0.95)";
       ctx.strokeStyle = "rgba(70,48,30,0.85)";

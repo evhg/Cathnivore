@@ -7772,7 +7772,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - hedgerow-3dframe, -label-layer, -vehicles pass; shots 3D P/D each pose, before/after.
 - **Size:** 2
 
-## 822. [ ] Hedgerow: a fight you can read where the roads meet *(lane A, in progress)*
+## 822. [ ] Hedgerow: a fight you can read where the roads meet *(handed back 2026-12-03 16:40 by lane A after slice 1: in 2D a column's '×N' chip keeps off the towers (l34's '×41' stood on the Beehive): beside its head on the other side, over or under, first clear of towers, badges and depot signs; probe scripts/hedgerow-822-probe.mjs (l27/l34 P/D: chip-on-tower frames 41-45 of 30 samples -> 0-1); hedgerow-label-layer counts it. Found: l27 has no vehicle overlaps; l34's are airborne drones over the road (a 19x5 box over a lorry) plus a stacked column with rings near the top gate, so the probe must skip airborne before judging the merge gap. Left: the merge gap (skip airborne), hit effects merged per cell, 3D readouts vs towers; shots scratchpad h822b/h822a2.)*
 - **Today** (plan1203c hedge-l34-2d-D 330-650 x 745-870, hedge-l34-2d-P (2x) 260-480 x 1040-1140, hedge-l34-2d-D 545-740 x 145-178): where paths merge, lorries, splash rings and coins stack into one knot; the wave pill and Cath's bark sit on a tower's range ring.
 - **Spec:**
   - Vehicles keep a minimum gap through a merge (they queue at the join instead of overlapping).
