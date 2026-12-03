@@ -7211,13 +7211,15 @@ img.act-scene {
 }
 
 /* The finale: 1.3x a stop's medallion, a red ribbon with swallowtails across its foot, its number badge moved up. */
-#screen-select .stop > .node.level-boss > .level-num.vignette { --rim: 6px; }
-#screen-select li.act .node.level-boss > .level-num.vignette { width: 94px; height: 94px; }
+#screen-select .stop > .node.level-boss > .level-num.vignette { --rim: 6px; width: 68px; height: 68px; }
+@media (min-width: 1200px) and (min-height: 700px) {
+  #screen-select li.act .stop > .node.level-boss > .level-num.vignette { width: 94px; height: 94px; }
+}
 @media (min-width: 1200px) and (min-height: 860px) {
-  #screen-select li.act .node.level-boss > .level-num.vignette { width: 146px; height: 146px; --rim: 7px; }
+  #screen-select li.act .stop > .node.level-boss > .level-num.vignette { width: 146px; height: 146px; --rim: 7px; }
 }
 @media (max-width: 599px) {
-  #screen-select .trail .node.level-boss > .level-num.vignette { width: 84px; height: 84px; }
+  #screen-select .trail .stop > .node.level-boss > .level-num.vignette { width: 84px; height: 84px; }
 }
 #screen-select .level-num > .boss-ribbon {
   position: absolute;
@@ -7238,6 +7240,11 @@ img.act-scene {
 }
 #screen-select .node:disabled .level-num > .boss-ribbon { filter: saturate(0.35) drop-shadow(0 1px 0 var(--oak-ink)); }
 #screen-select .stop > .node.level-boss > .level-num.vignette .level-n { bottom: auto; top: -6px; }
+/* (a 52 px coin between phone and desktop: a 4 px rim, the finale's 5) */
+@media (max-width: 1199.98px), (max-height: 699.98px) {
+  #screen-select .stop > .node > .level-num.vignette { --rim: 4px; }
+  #screen-select .stop > .node.level-boss > .level-num.vignette { --rim: 5px; }
+}
 /* (a phone's 64 px coin keeps its picture: a 3 px rim, the finale's 4) */
 @media (max-width: 599px) {
   #screen-select .stop > .node > .level-num.vignette { --rim: 3px; }
