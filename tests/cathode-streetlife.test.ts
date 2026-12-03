@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildDistrict } from "../games/cathode/src/render/levels/index";
 import * as THREE from "three";
-import { COAT_CUTS, SKINS, crowdStanders, farCoat, farHead, limbParts, nearParts, standingParts } from "../games/cathode/src/render/crowd";
-import { BEANIES, HATS, SMOKE_ARM, beanieParts, carried, coatCut, cookCap, headWear, limbAngles, smokeLift, vendorKind } from "../games/cathode/src/render/streetlife";
+import { COAT_CUTS, SKINS, crowdStanders, farCoat, farHead, limbParts, NEAR_LIMB, nearParts, standingParts } from "../games/cathode/src/render/crowd";
+import { BEANIES, HATS, SMOKE_ARM, beanieParts, carried, coatCut, cookCap, headWear, limbAngles, nearRig, NEAR_RIG, smokeLift, vendorKind } from "../games/cathode/src/render/streetlife";
 import { RIM_DRIPS, wetLayout, type WetPerson } from "../games/cathode/src/render/streetwet";
 import {
   DUCK_S,
@@ -452,5 +452,31 @@ describe("chatting standers", () => {
       const pts = ag.map((a) => ({ x: a.path[0]![0], z: a.path[0]![1], standing: a.path.length <= 1 && !["vendor", "cyclist", "courier"].includes(a.role) }));
       expect(chatYaws(pts).filter(Boolean).length, tier).toBeGreaterThanOrEqual(tier === "phone" ? 2 : 6);
     }
+  });
+});
+
+describe("NIGHT SHIFT near figures move their limbs (plan item 809)", () => {
+  it("tags the near figure's arms, legs, hands and carried things by limb, and leaves the head and coat body still", () => {
+    const n = nearParts(true);
+    const kinds = (gs: THREE.BufferGeometry[]) => new Set(gs.flatMap((g) => Array.from((g.getAttribute("aLimb")?.array as Float32Array | undefined) ?? [0])));
+    expect(kinds(n.coat)).toEqual(new Set([0, NEAR_LIMB.armL, NEAR_LIMB.armR]));
+    expect(kinds(n.dark)).toEqual(new Set([0, NEAR_LIMB.legL, NEAR_LIMB.legR]));
+    expect(kinds(n.named.hands)).toEqual(new Set([NEAR_LIMB.armL, NEAR_LIMB.armR]));
+    expect(kinds(n.named.head)).toEqual(new Set([0]));
+    expect(kinds(n.bag)).toEqual(new Set([NEAR_LIMB.armR]));
+  });
+  it("walks with the far rig's stride, holds the umbrella at the chest and brings the cigarette up on a drag", () => {
+    const walk = limbAngles({ moving: true, running: false, rider: false, umbrella: false, ph: 1.2, t: 0, seed: 3 });
+    const r = nearRig(walk, false, 0);
+    expect(r.slice(0, 4)).toEqual(walk);
+    expect(Math.abs(r[0])).toBeGreaterThan(0.2);
+    const umb = nearRig(limbAngles({ moving: true, running: false, rider: false, umbrella: true, ph: 1.2, t: 0, seed: 3 }), true, 0);
+    expect(umb[3]).toBe(NEAR_RIG.umbrella.arm);
+    expect(umb[5]).toBe(NEAR_RIG.umbrella.elbow);
+    const still = limbAngles({ moving: false, running: false, rider: false, umbrella: false, ph: 0, t: 0, seed: 3 });
+    const drag = nearRig(limbAngles({ moving: false, running: false, rider: false, umbrella: false, ph: 0, t: 0, seed: 3, smoke: 1 }), false, 1);
+    expect(drag[3]).toBeCloseTo(NEAR_RIG.smoke.arm);
+    expect(drag[5]).toBeCloseTo(NEAR_RIG.smoke.elbow);
+    expect(nearRig(still, false, 0)[5]).toBeLessThan(0.3);
   });
 });

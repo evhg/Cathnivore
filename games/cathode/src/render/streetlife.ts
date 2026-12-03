@@ -224,6 +224,66 @@ const WEAR_FISH = 10;
 const WEAR_COOK = 20;
 
 /** Folds away the head parts a person isn't wearing (zero-size, so no fragments), and colours worn headwear by aWear. */
+/**
+ * Plan item 809: a near figure's pose from the far rig's swings ([legL, legR, armL, armR], limbAngles): the legs and
+ * upper arms swing as the far figure's do, and the forearms bend at the elbow (a little with the stride; the umbrella
+ * hand up at the chest holding the shaft; a smoker's hand up to the mouth). Returns [legL, legR, armL, armR, elbowL,
+ * elbowR, inR] (inR: how far the right forearm turns in across the body). Pure: tests/cathode-streetlife.test.ts.
+ */
+export function nearRig(sw: readonly number[], umbrella: boolean, smoke: number, startled = false): [number, number, number, number, number, number, number] {
+  const [legL, legR, armL, armR] = sw as [number, number, number, number];
+  const elbow = (arm: number) => 0.15 + Math.max(0, arm) * 0.5 + (startled ? 0.5 : 0);
+  if (umbrella) return [legL, legR, armL, NEAR_RIG.umbrella.arm, elbow(armL), NEAR_RIG.umbrella.elbow, 1];
+  const baseR = smoke > 0 ? Math.min(armR, 0.3) : armR;
+  return [legL, legR, armL, baseR + (NEAR_RIG.smoke.arm - baseR) * smoke, elbow(armL), elbow(baseR) + (NEAR_RIG.smoke.elbow - elbow(baseR)) * smoke, smoke];
+}
+
+/** Plan item 809: the near figure's joints (its own frame, crowd.ts nearParts) and its held poses (radians). */
+export const NEAR_RIG = {
+  hip: { y: 0.64, z: 0.1 },
+  shoulder: { y: 1.39, z: 0.205 },
+  elbow: { x: 0.04, y: 1.1, z: 0.245 },
+  umbrella: { arm: 0.2, elbow: 1.2 },
+  smoke: { arm: 0.6, elbow: 2.45 },
+} as const;
+
+/** Plan item 809: swings a near figure's limbs (aLimb, crowd.ts NEAR_LIMB) by its slot's aSwing and aBend. */
+function rigNear(mat: THREE.Material): void {
+  const base = mat.onBeforeCompile;
+  const R = NEAR_RIG;
+  const f = (n: number) => n.toFixed(3);
+  mat.onBeforeCompile = (shader, r) => {
+    base.call(mat, shader, r);
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+attribute float aLimb;
+attribute vec4 aSwing;
+attribute vec4 aBend;
+vec3 rigZ( vec3 p, vec2 piv, float a ) {
+  float c = cos( a ), s = sin( a );
+  vec2 q = p.xy - piv;
+  return vec3( piv + vec2( q.x * c - q.y * s, q.x * s + q.y * c ), p.z );
+}
+vec3 rigLimb( vec3 p, vec3 rest, bool dir ) {
+  if ( aLimb < 0.5 ) return p;
+  float side = ( aLimb < 1.5 || ( aLimb > 2.5 && aLimb < 3.5 ) ) ? -1.0 : 1.0;
+  if ( aLimb < 2.5 ) return rigZ( p, dir ? vec2( 0.0 ) : vec2( 0.0, ${f(R.hip.y)} ), aLimb < 1.5 ? aSwing.x : aSwing.y );
+  bool right = aLimb > 3.5;
+  float fore = smoothstep( ${f(R.elbow.y + 0.03)}, ${f(R.elbow.y - 0.03)}, rest.y );
+  p = rigZ( p, dir ? vec2( 0.0 ) : vec2( ${f(R.elbow.x)}, ${f(R.elbow.y)} ), ( right ? aBend.y : aBend.x ) * fore );
+  if ( right && ! dir ) p.z -= ${f(R.elbow.z - 0.06)} * aBend.z * fore;
+  return rigZ( p, dir ? vec2( 0.0 ) : vec2( 0.0, ${f(R.shoulder.y)} ), right ? aSwing.w : aSwing.z );
+}`,
+      )
+      .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nobjectNormal = rigLimb( objectNormal, position, true );")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed = rigLimb( transformed, position, false );");
+  };
+  const key = mat.customProgramCacheKey.bind(mat);
+  mat.customProgramCacheKey = () => `${key()}|street-rig`;
+}
+
 function maskWear(mat: THREE.Material): void {
   const base = mat.onBeforeCompile;
   mat.onBeforeCompile = (shader, r) => {
@@ -318,7 +378,12 @@ export function addStreetLife(
   // umbrellas, and bikes; the desktop tiers draw each part with its own per-person colours.
   const lo = tier === "phone";
   const head = farHead(lo);
-  const merge = (gs: THREE.BufferGeometry[]) => mergeGeometries(gs.map((g) => (g.index ? g.toNonIndexed() : g)), false)!;
+  const merge = (gs: THREE.BufferGeometry[]) => {
+    const flat = gs.map((g) => (g.index ? g.toNonIndexed() : g));
+    // Plan item 809: a near figure's parts carry aLimb where they hang from a limb; the rest of the body is 0.
+    if (flat.some((g) => g.getAttribute("aLimb"))) for (const g of flat) if (!g.getAttribute("aLimb")) g.setAttribute("aLimb", new THREE.Float32BufferAttribute(new Float32Array(g.getAttribute("position").count), 1));
+    return mergeGeometries(flat, false)!;
+  };
   const hair = [new THREE.SphereGeometry(0.112, 10, 8).scale(1.02, 0.9, 0.97).translate(0, 1.72, 0)];
   const hat = hatParts();
   const box = [new THREE.BoxGeometry(0.42, 0.4, 0.42).translate(-0.62, 1.15, 0), new THREE.BoxGeometry(0.3, 0.03, 0.3).translate(-0.62, 0.94, 0)];
@@ -353,7 +418,7 @@ export function addStreetLife(
     return mesh;
   };
   // Plan item 777: the near figures, NEAR_MAX slots per part filled each frame with the nearest walkers it applies to.
-  type NearPart = { mesh: THREE.InstancedMesh; take: (a: number) => boolean; paint: ((a: number) => THREE.Color) | null; slots: number[]; dress?: (slot: number, a: number) => void };
+  type NearPart = { mesh: THREE.InstancedMesh; take: (a: number) => boolean; paint: ((a: number) => THREE.Color) | null; slots: number[]; dress?: (slot: number, a: number) => void; swing: THREE.InstancedBufferAttribute; bend: THREE.InstancedBufferAttribute };
   const nearList: NearPart[] = [];
   // Release gate 2026-11-30: every tier takes the phone's near cut (about 1.4k triangles a figure, not 5k): with the
   // full cut even 4 near figures took desktop firefight-12 to 665k triangles against its 650k budget.
@@ -369,8 +434,15 @@ export function addStreetLife(
     mesh.count = 0;
     mesh.visible = false;
     if (paint) for (let i = 0; i < nearMax; i++) mesh.setColorAt(i, c.set(0xffffff));
+    // Plan item 809: the near figure's limbs swing in the vertex shader (NEAR_RIG), per slot.
+    const swing = new THREE.InstancedBufferAttribute(new Float32Array(nearMax * 4), 4);
+    const bend = new THREE.InstancedBufferAttribute(new Float32Array(nearMax * 4), 4);
+    geo.setAttribute("aSwing", swing);
+    geo.setAttribute("aBend", bend);
+    if (!geo.getAttribute("aLimb")) geo.setAttribute("aLimb", new THREE.Float32BufferAttribute(new Float32Array(geo.getAttribute("position").count), 1));
+    rigNear(mat);
     scene.add(mesh);
-    nearList.push({ mesh, take, paint, slots: [], dress: dress?.(mesh) });
+    nearList.push({ mesh, take, paint, slots: [], dress: dress?.(mesh), swing, bend });
   };
   const all = plan.agents.map((a) => a.id);
   // Plan item 745: heads without umbrellas: a hat, a hood up against the rain, a beanie (item 809), or bare hair.
@@ -696,6 +768,9 @@ export function addStreetLife(
       for (const [, i] of chosen) {
         if (!part.take(i)) continue;
         part.mesh.setMatrixAt(n, body[i]!);
+        const r = nearRig(swing[i]!, plan.agents[i]!.umbrella, Math.max(0, smoke[i]!), states[i]!.mood !== "calm");
+        part.swing.setXYZW(n, r[0], r[1], r[2], r[3]);
+        part.bend.setXYZW(n, r[4], r[5], r[6], 0);
         if (part.paint && part.slots[n] !== i) {
           part.mesh.setColorAt(n, part.paint(i));
           part.dress?.(n, i);
@@ -707,6 +782,8 @@ export function addStreetLife(
       part.mesh.count = n;
       part.mesh.visible = n > 0;
       part.mesh.instanceMatrix.needsUpdate = true;
+      part.swing.needsUpdate = true;
+      part.bend.needsUpdate = true;
       if (recolour && part.mesh.instanceColor) part.mesh.instanceColor.needsUpdate = true;
     }
     wet?.update(wetPeople, t);

@@ -472,6 +472,16 @@ function lathe(profile: Array<[number, number]>, sx: number, sz: number, n: numb
  * and a coat cut to a waist with lapels, buttons, a belt and a skirt that flares to a hem. `lo` is the phone's cut.
  * The heads keep the far figure's height and centre, so the far hats and hoods sit on them unchanged.
  */
+/** Plan item 809: which limb a near-figure vertex hangs from (the `aLimb` attribute; 0 the body), so the shader can
+ * swing it about its hip, shoulder or elbow (streetlife.ts NEAR_RIG). */
+export const NEAR_LIMB = { body: 0, legL: 1, legR: 2, armL: 3, armR: 4 } as const;
+
+/** Tags every vertex of `gs` as hanging from limb `k` (see NEAR_LIMB). */
+function rigged(gs: THREE.BufferGeometry[], k: number): THREE.BufferGeometry[] {
+  for (const g of gs) g.setAttribute("aLimb", new THREE.Float32BufferAttribute(new Float32Array(g.getAttribute("position").count).fill(k), 1));
+  return gs;
+}
+
 export function nearParts(lo = false) {
   const prev = segs;
   segs = lo ? { cyl: 6, sw: 7, sh: 5 } : { cyl: 10, sw: 14, sh: 11 };
@@ -496,11 +506,10 @@ export function nearParts(lo = false) {
       const sh = v(0, 1.39, s * 0.205);
       const el = v(0.04, 1.1, s * 0.245);
       const wr = v(0.09, 0.86, s * 0.235);
-      coat.push(ball(sh, 0.068, 1, 0.8, 1), limb(sh, el, 0.066, 0.06), limb(el, wr, 0.058, 0.066));
+      const k = s < 0 ? NEAR_LIMB.armL : NEAR_LIMB.armR;
+      coat.push(...rigged([ball(sh, 0.068, 1, 0.8, 1), limb(sh, el, 0.066, 0.06), limb(el, wr, 0.058, 0.066)], k));
       // The hand: a palm, a fist of fingers curled under it and a thumb forward.
-      hands.push(ball(v(0.11, 0.8, s * 0.232), 0.04, 0.75, 1.3, 0.55));
-      hands.push(dot(v(0.125, 0.745, s * 0.232), 0.032, 0.8, 0.9, 0.6));
-      hands.push(limb(v(0.12, 0.81, s * 0.215), v(0.15, 0.775, s * 0.205), 0.013, 0.011));
+      hands.push(...rigged([ball(v(0.11, 0.8, s * 0.232), 0.04, 0.75, 1.3, 0.55), dot(v(0.125, 0.745, s * 0.232), 0.032, 0.8, 0.9, 0.6), limb(v(0.12, 0.81, s * 0.215), v(0.15, 0.775, s * 0.205), 0.013, 0.011)], k));
     }
     // The head: skull, jaw and chin, ears, the nose's bridge and tip, on a neck.
     const head: THREE.BufferGeometry[] = [
@@ -517,8 +526,7 @@ export function nearParts(lo = false) {
     const dark: THREE.BufferGeometry[] = [];
     // Trousers to a turn-up, and shoes with a toe.
     for (const s of [-1, 1]) {
-      dark.push(limb(v(0, 0.1, s * 0.095), v(0, 0.6, s * 0.1), 0.058, 0.068));
-      dark.push(ball(v(0.05, 0.045, s * 0.095), 0.06, 2.1, 0.75, 1));
+      dark.push(...rigged([limb(v(0, 0.1, s * 0.095), v(0, 0.6, s * 0.1), 0.058, 0.068), ball(v(0.05, 0.045, s * 0.095), 0.06, 2.1, 0.75, 1)], s < 0 ? NEAR_LIMB.legL : NEAR_LIMB.legR));
     }
     // Eyes: a dark under each brow, the brows, the line of the mouth.
     for (const s of [-1, 1]) {
@@ -549,9 +557,9 @@ export function nearParts(lo = false) {
       skin,
       dark,
       hair,
-      bag: [tote, toteHandle],
-      fish: [fishBody, fishTail],
-      lantern: { glass: [lanternGlass], frame: lanternFrame },
+      bag: rigged([tote, toteHandle], NEAR_LIMB.armR),
+      fish: rigged([fishBody, fishTail], NEAR_LIMB.armR),
+      lantern: { glass: rigged([lanternGlass], NEAR_LIMB.armR), frame: rigged(lanternFrame, NEAR_LIMB.armR) },
       /** Named for the tests: the head, hair, hands and hem. */
       named: { head, hair, hands, hem },
     };
