@@ -1998,6 +1998,25 @@ export class Renderer {
       }
     }
     this.laneR = s * 0.4;
+    // Plan item 825: the road as drawn (each run of the lanes, and the entry lane running in off the grid to the
+    // canvas's edge, a lane's width), so the readouts keep off the road as well as the plots.
+    this.roadBoxes = [];
+    const rw = this.laneR;
+    for (const path of [level.path, level.path2]) {
+      if (!path || path.length < 2) continue;
+      const seg = (x0: number, y0: number, x1: number, y1: number) => {
+        const lx = Math.min(x0, x1) - rw;
+        const ty = Math.min(y0, y1) - rw;
+        this.roadBoxes.push({ x: lx, y: ty, w: Math.max(x0, x1) + rw - lx, h: Math.max(y0, y1) + rw - ty });
+      };
+      for (let i = 1; i < path.length; i++) seg(X(path[i - 1]![0] + 0.5), Y(path[i - 1]![1] + 0.5), X(path[i]![0] + 0.5), Y(path[i]![1] + 0.5));
+      const [ax, ay] = path[0]!;
+      const sx = X(ax + 0.5);
+      const sy = Y(ay + 0.5);
+      const dx = -Math.sign(path[1]![0] - ax);
+      const dy = -Math.sign(path[1]![1] - ay);
+      seg(sx, sy, dx < 0 ? 0 : dx > 0 ? W : sx, dy < 0 ? 0 : dy > 0 ? H : sy);
+    }
     // and the barns (a badge docked over l34's farmhouse at P hid it)
     this.barnBoxes = (level.barns ?? []).map(([c, r]) => ({ x: X(c), y: Y(r) - s * 0.3, w: s, h: s * 1.3 }));
     // Plan item 754: and the plots, so a badge prefers grass to a bed (it lay over l27's plots at P and D)
@@ -2429,6 +2448,8 @@ export class Renderer {
   towerBoxes: Rect[] = [];
   badgeBoxes: Rect[] = [];
   vehicleBoxes: Rect[] = [];
+  /** Plan item 825: the road this frame (a box a run of each lane, and the off-grid entry lane, CSS px). */
+  roadBoxes: Rect[] = [];
   /** Plan item 706: the lanes sampled every quarter cell (CSS px), and a lane's half-width, for the badges. */
   private laneDots: Array<{ x: number; y: number }> = [];
   private laneR = 16;
@@ -2486,20 +2507,61 @@ export class Renderer {
       { x: lead.x + lead.w + gs, y: cy - h / 2, w, h },
       { x: lead.x - w - gs, y: cy - h / 2, w, h },
     ];
+    // Plan item 825: and, where all four sit on a tower or the road (l34 at P: 'Box Lorry' on the windmill, 'Same-Day
+    // van' over its own lane; l27's lead in a corner hemmed by road and towers), a ring of spots round the lead out to
+    // about six tag heights and a tag and a half across, the nearest clear one, the leader still running to it.
+    const far: Rect[] = [];
+    for (let ky = -7; ky <= 7; ky++)
+      for (let kx = -5; kx <= 5; kx++) if (Math.abs(kx) > 1 || Math.abs(ky) > 1) far.push({ x: cx - w / 2 + kx * w * 0.3, y: cy - h / 2 + ky * h * 0.9, w, h });
     if (behind) {
       const far = (c: Rect) => -Math.hypot(c.x + c.w / 2 - behind.x - behind.w / 2, c.y + c.h / 2 - behind.y - behind.h / 2);
       tries.sort((a, b) => far(a) - far(b));
     }
     const hit = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    // Plan item 825: the leader, from the tag's nearest edge to a point just inside the lead's box, at any angle (a tag
+    // set at a corner or further out has no level run to its vehicle).
+    const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+    const leaderOf = (r: Rect) => {
+      const inset = lead.w * 0.15;
+      const px = clamp(r.x + r.w / 2, lead.x + inset, lead.x + lead.w - inset);
+      const py = clamp(r.y + r.h / 2, lead.y + lead.h * 0.3, lead.y + lead.h * 0.7);
+      return { px, py, qx: clamp(px, r.x, r.x + r.w), qy: clamp(py, r.y, r.y + r.h) };
+    };
     // Plan item 273: of the sides that clear the queue, the plates and Cath, the one covering least plot (the tag lay on
     // D l34's plot row), ties kept in the order above.
-    const cover = (c: Rect) =>
-      plots.reduce((a, b) => a + Math.max(0, Math.min(c.x + c.w, b.x + b.w) - Math.max(c.x, b.x)) * Math.max(0, Math.min(c.y + c.h, b.y + b.h) - Math.max(c.y, b.y)), 0);
+    const area = (c: Rect, boxes: Rect[]) =>
+      boxes.reduce((a, b) => a + Math.max(0, Math.min(c.x + c.w, b.x + b.w) - Math.max(c.x, b.x)) * Math.max(0, Math.min(c.y + c.h, b.y + b.h) - Math.max(c.y, b.y)), 0);
+    // Plan item 825: road counts three times plot (the lead's tag lay across l34's entry lane at P, over the queue's
+    // own road): a tag on the verge beats one on a bed beats one on the lane.
+    // and a tower six times (its tag hid the windmill it stood on).
+    const cover = (c: Rect) => area(c, plots) + 3 * area(c, this.roadBoxes) + 6 * area(c, this.towerBoxes);
     // Plan item 548: 10 px inside the canvas, not 2, so a tag never rides the board's rounded frame (D l21's
     // 'Lifestyle influencer' hung over it at x 2-150).
     const m = 10;
-    const ok = tries.filter((c) => c.x >= m && c.y >= m && c.x + c.w <= this.cssW - m && c.y + c.h <= this.cssH - m && !avoid.some((b) => hit(c, b)));
-    const r = ok.reduce<Rect | undefined>((best, c) => (!best || cover(c) < cover(best) - 1 ? c : best), undefined);
+    const fits = (c: Rect) => c.x >= m && c.y >= m && c.x + c.w <= this.cssW - m && c.y + c.h <= this.cssH - m && !avoid.some((b) => hit(c, b));
+    const pickOf = (cs: Rect[]) => cs.filter(fits).reduce<Rect | undefined>((best, c) => (!best || cover(c) < cover(best) - 1 ? c : best), undefined);
+    let r = pickOf(tries);
+    // (the far spots only when the near one still lies on a tower or the road by more than a tenth of the tag)
+    const busy = (c: Rect) => area(c, this.towerBoxes) + area(c, this.roadBoxes) > c.w * c.h * 0.1;
+    if (!r || busy(r)) {
+      const d = (c: Rect) => Math.hypot(c.x + c.w / 2 - cx, c.y + c.h / 2 - cy);
+      // (and its leader not under a depot, which stands over the canvas: l27's ran beneath Hollowell's; nor across
+      // another vehicle of the queue: D l34's ran over the van behind its lead)
+      const across = [...this.depotBoxes, ...avoid.filter((b) => b !== lead)];
+      const crosses = (c: Rect, boxes: Rect[]) => {
+        const { px, py, qx, qy } = leaderOf(c);
+        return [0.15, 0.3, 0.45, 0.6, 0.75].filter((k) => {
+          const x = qx + (px - qx) * k;
+          const y = qy + (py - qy) * k;
+          return boxes.some((b) => x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h);
+        }).length;
+      };
+      const inDepot = (c: Rect) => crosses(c, across) > 0;
+      // (a leader over a tower counts against a spot, as a fifth of a tag's area a sample)
+      const overTowers = (c: Rect) => crosses(c, this.towerBoxes) * w * h * 0.2;
+      const f = far.filter((c) => fits(c) && !busy(c) && !hit(c, lead) && !inDepot(c)).sort((p, q) => area(p, plots) + overTowers(p) - area(q, plots) - overTowers(q) + (d(p) - d(q)) * h * 0.5)[0];
+      if (f) r = f;
+    }
     if (!r) {
       ctx.restore();
       return null;
@@ -2513,13 +2575,19 @@ export class Renderer {
     ctx.fillRect(r.x + 3, r.y + r.h - 3, r.w - 6, 2);
     // Plan item 512: beside the lead, the gap that clears its drawn body left the tag floating apart from it (over the
     // sea at D l21); a short leader in the tag's ink ties it to its vehicle.
-    const lx0 = r.x + r.w <= lead.x ? r.x + r.w : r.x >= lead.x + lead.w ? lead.x + lead.w * 0.85 : NaN;
-    const lx1 = r.x + r.w <= lead.x ? lead.x + lead.w * 0.15 : r.x;
-    if (!Number.isNaN(lx0) && lx1 - lx0 > 2) {
-      ctx.fillStyle = "#1e2b34";
-      ctx.fillRect(lx0, r.y + r.h / 2 - 1, lx1 - lx0, 2);
+    const { px, py, qx, qy } = leaderOf(r);
+    // (none for a tag sat right on top of or under its vehicle)
+    const touching = r.x < lead.x + lead.w && lead.x < r.x + r.w && (Math.abs(lead.y - r.y - r.h) <= g + 1 || Math.abs(r.y - lead.y - lead.h) <= g + 1);
+    if (!touching && Math.hypot(px - qx, py - qy) > 2) {
+      ctx.strokeStyle = "#1e2b34";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(r.x + r.w <= lead.x ? lx1 : lx0, r.y + r.h / 2, 2.5, 0, Math.PI * 2);
+      ctx.moveTo(qx, qy);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+      ctx.fillStyle = "#1e2b34";
+      ctx.beginPath();
+      ctx.arc(px, py, 2.5, 0, Math.PI * 2);
       ctx.fill();
     }
     if (face) {
@@ -2761,6 +2829,12 @@ export class Renderer {
   }
   /** Column "×N" chips waiting for the depth-sorted items to be drawn (plan item 677). */
   private columnChips: Array<() => void> = [];
+  /** Plan item 825: the share of a box lying on the road (this frame's road boxes; the runs overlap only at bends). */
+  roadCover(b: Rect): number {
+    let a = 0;
+    for (const q of this.roadBoxes) a += Math.max(0, Math.min(b.x + b.w, q.x + q.w) - Math.max(b.x, q.x)) * Math.max(0, Math.min(b.y + b.h, q.y + q.h) - Math.max(b.y, q.y));
+    return Math.min(1, a / Math.max(1, b.w * b.h));
+  }
   /** Plan item 806: the column chips as drawn this frame (CSS px): a threat label, kept clear by the reward numbers. */
   chipBoxes: Rect[] = [];
   private columnChip(ctx: CanvasRenderingContext2D, X: (v: number) => number, Y: (v: number) => number, s: number, col: ConvoyColumn, p: { x: number; y: number }, layers: number): void {
@@ -2789,16 +2863,38 @@ export class Renderer {
       }
       // Plan item 822: and off the towers (l34's '×41' stood on the Beehive by the lane): beside the column's head on
       // the other side, or over or under it, whichever is first clear of the towers, the badges and the depots' signs; else it stays.
-      if (hits(cx, cy, this.towerBoxes, 0)) {
-        const hx = X(p.x), hy = Y(p.y + 0.2);
+      // Plan item 825: and off the road (on a lane running across, the chip by the head sat on the road ahead of it at
+      // P l27): the lane's verge above or below the head, or either side of a lane running up or down, too.
+      const onRoad = (x: number, y: number) => this.roadCover({ x, y, w, h: ch }) > 0.1;
+      if (hits(cx, cy, this.towerBoxes, 0) || onRoad(cx, cy)) {
+        const hx = X(p.x), hy = Y(p.y + 0.2), ry = Y(p.y), e = this.laneR + 3;
         const spots = [
           [hx - s * 0.42 - w, cy],
           [hx - w / 2, hy - s * 0.42 - ch],
           [hx - w / 2, hy + s * 0.3],
           [hx + s * 0.42, hy - s * 0.42 - ch],
           [hx - s * 0.42 - w, hy - s * 0.42 - ch],
+          [hx - w / 2, ry - e - ch],
+          [hx - w / 2, ry + e],
+          [hx + e, cy],
+          [hx - e - w, cy],
+          [hx + e, ry - e - ch],
+          [hx - e - w, ry - e - ch],
+          [hx + e, ry + e],
+          [hx - e - w, ry + e],
         ].map(([x, y]) => [Math.max(FIELD_MARGIN, Math.min(this.cssW - w - FIELD_MARGIN, x!)), Math.max(FIELD_MARGIN, Math.min(this.cssH - ch - FIELD_MARGIN, y!))] as const);
-        const free = spots.find(([x, y]) => !hits(x, y, this.towerBoxes, 0) && !hits(x, y, this.badgeBoxes, 2) && !hits(x, y, this.depotBoxes, 2));
+        const ok = ([x, y]: readonly [number, number]) => !onRoad(x, y) && !hits(x, y, this.towerBoxes, 0) && !hits(x, y, this.badgeBoxes, 2) && !hits(x, y, this.depotBoxes, 2);
+        let free = spots.find(ok);
+        // (a head mid-bend between towers, l34 at P, has none of those clear: then the nearest clear spot within a cell
+        // and a half)
+        if (!free) {
+          const ring: Array<readonly [number, number]> = [];
+          for (let ky = -6; ky <= 6; ky++)
+            for (let kx = -6; kx <= 6; kx++) ring.push([Math.max(FIELD_MARGIN, Math.min(this.cssW - w - FIELD_MARGIN, hx - w / 2 + kx * s * 0.25)), Math.max(FIELD_MARGIN, Math.min(this.cssH - ch - FIELD_MARGIN, ry - ch / 2 + ky * s * 0.25))] as const);
+          free = ring.filter(ok).sort((a, b) => Math.hypot(a[0] + w / 2 - hx, a[1] + ch / 2 - ry) - Math.hypot(b[0] + w / 2 - hx, b[1] + ch / 2 - ry))[0];
+        }
+        // (none clear of the road too: off the towers comes first, as item 822 had it)
+        if (!free && hits(cx, cy, this.towerBoxes, 0)) free = spots.find(([x, y]) => !hits(x, y, this.towerBoxes, 0) && !hits(x, y, this.badgeBoxes, 2) && !hits(x, y, this.depotBoxes, 2));
         if (free) [cx, cy] = free;
       }
       ctx.fillStyle = "rgba(255,250,238,0.95)";
@@ -2856,7 +2952,9 @@ export class Renderer {
       const over = (r: Rect) => (b: Rect) => r.x < b.x + b.w && r.x + r.w > b.x && r.y < b.y + b.h && r.y + r.h > b.y;
       const hard = (bx: number, by: number, bw: number, cars: boolean) => {
         const o = over({ x: bx, y: by, w: bw, h: bh });
-        return this.towerBoxes.some(o) || this.depotBoxes.some(o) || this.badgeBoxes.some(o) || this.barnBoxes.some(o) || (cars && this.vehicleBoxes.some(o));
+        // (plan item 825: and this frame's column chips, which are laid before the badges and moved off the road onto
+        // the verge a badge docks on)
+        return this.towerBoxes.some(o) || this.depotBoxes.some(o) || this.badgeBoxes.some(o) || this.barnBoxes.some(o) || this.chipBoxes.some(o) || (cars && this.vehicleBoxes.some(o));
       };
       const road = (bx: number, by: number, bw: number) => {
         let n = 0;
@@ -2868,19 +2966,24 @@ export class Renderer {
       const ring = (bw: number, sx: number, sy: number) => {
         const clampX = (v: number) => Math.max(4, Math.min(this.cssW - bw - 4, v));
         const tries: Array<[number, number]> = [[sx, sy]];
-        for (let k = 1; k <= 10; k++) tries.push([sx, sy - k * h * 0.7], [sx, sy + k * h * 0.7]);
+        for (let k = 1; k <= 16; k++) tries.push([sx, sy - k * h * 0.7], [sx, sy + k * h * 0.7]);
         for (const fx of [-2.1, -1.6, -1.15, -0.66, -0.33, 0.33, 0.66, 1.15, 1.6, 2.1])
-          for (let k = -8; k <= 8; k++) tries.push([clampX(sx + fx * bw), sy + k * h * 0.7]);
+          for (let k = -16; k <= 16; k++) tries.push([clampX(sx + fx * bw), sy + k * h * 0.7]);
         return tries.filter(([tx, ty]) => ty >= 4 && ty + bh <= this.cssH - 4 && tx >= 4 && tx + bw <= this.cssW - 4);
       };
       const dist = ([tx, ty]: [number, number]) => Math.hypot(tx - x0, ty - y0);
       const beds = (bx: number, by: number, bw: number) => this.plotBoxes.filter(over({ x: bx, y: by, w: bw, h: bh })).length;
       // the nearest spot clear of everything, off the road if one is within about five badge heights, over the fewest plots
-      const best = (bw: number, sx: number, sy: number) => {
-        const clear = ring(bw, sx, sy).filter((c) => !hard(c[0], c[1], bw, true));
-        const offRoad = clear.filter((c) => road(c[0], c[1], bw) === 0 && dist(c) <= Math.max(h * 5, bw * 0.9));
-        return offRoad.sort((p, q) => beds(p[0], p[1], bw) - beds(q[0], q[1], bw) || dist(p) - dist(q))[0] ?? clear.sort((p, q) => road(p[0], p[1], bw) - road(q[0], q[1], bw) || dist(p) - dist(q))[0];
-      };
+      const lim = (bw: number) => Math.max(h * 5, bw * 0.9);
+      const clearOf = (bw: number, sx: number, sy: number) => ring(bw, sx, sy).filter((c) => !hard(c[0], c[1], bw, true));
+      const nearOff = (bw: number, sx: number, sy: number) =>
+        clearOf(bw, sx, sy)
+          .filter((c) => road(c[0], c[1], bw) === 0 && dist(c) <= lim(bw))
+          .sort((p, q) => beds(p[0], p[1], bw) - beds(q[0], q[1], bw) || dist(p) - dist(q))[0];
+      // Plan item 825: then the nearest off the road further out (a 150 px bar finds no room between P l27's lanes),
+      // before one on it.
+      const farOff = (bw: number, sx: number, sy: number) => clearOf(bw, sx, sy).filter((c) => road(c[0], c[1], bw) === 0).sort((p, q) => dist(p) - dist(q))[0];
+      const leastRoad = (bw: number, sx: number, sy: number) => clearOf(bw, sx, sy).sort((p, q) => road(p[0], p[1], bw) - road(q[0], q[1], bw) || dist(p) - dist(q))[0];
       const blocked = hard(x0, y0, w, true) || road(x0, y0, w) > 0;
       const onBeds = blocked ? 0 : beds(x0, y0, w);
       if (onBeds > 0) {
@@ -2890,17 +2993,20 @@ export class Renderer {
           .sort((p, q) => beds(p[0], p[1], w) - beds(q[0], q[1], w) || dist(p) - dist(q))[0];
         if (pick) [x0, y0] = pick;
       } else if (blocked) {
-        let pick = best(w, x0, y0);
-        if (!pick) {
-          // Mid-wave the lanes can fill the field round the queue: then the badge drops its sprites to the total and the
-          // make-up bar (about a third the width) rather than lie over a vehicle.
-          const cw = pad * 2 + tw + h * 0.9;
-          const cx = Math.max(4, Math.min(this.cssW - cw - 4, x - cw / 2));
-          pick = best(cw, cx, y0);
-          if (pick) {
-            parts = [];
-            w = cw;
-          }
+        // Mid-wave the lanes can fill the field round the queue: then the badge drops its sprites to the total and the
+        // make-up bar (about a third the width) rather than lie over a vehicle (plan item 825: or the road).
+        const cw = pad * 2 + tw + h * 0.9;
+        const cx = Math.max(4, Math.min(this.cssW - cw - 4, x - cw / 2));
+        let pick = nearOff(w, x0, y0);
+        let small = false;
+        if (!pick && (pick = nearOff(cw, cx, y0))) small = true;
+        pick ??= farOff(w, x0, y0);
+        if (!pick && (pick = farOff(cw, cx, y0))) small = true;
+        pick ??= leastRoad(w, x0, y0);
+        if (!pick && (pick = leastRoad(cw, cx, y0))) small = true;
+        if (small) {
+          parts = [];
+          w = cw;
         }
         pick ??= ring(w, x0, y0).filter((c) => !hard(c[0], c[1], w, false)).sort((p, q) => dist(p) - dist(q))[0];
         if (pick) [x0, y0] = pick;
