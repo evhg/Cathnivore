@@ -5373,6 +5373,11 @@ function builtPlotBoxes(g: Game): Box[] {
       b.x -= side;
       b.w += side * 2;
     }
+  // Plan item 822: in 3D, as tall as the tower stands on screen (l34's line at D sat on the lighthouse's lamp).
+  if (renderer && is3D(renderer)) {
+    const c = ui.canvas.getBoundingClientRect();
+    for (const t of renderer.towerRects()) out.push({ x: t.x + c.left, y: t.y + c.top, w: t.w, h: t.h });
+  }
   return out;
 }
 

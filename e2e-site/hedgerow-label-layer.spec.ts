@@ -118,21 +118,27 @@ test('3D level 34 mid-round: rewards never stand on a convoy badge', async ({ pa
   const meet = (a: R, b: R) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
   let rewards = 0
   let badges = 0
+  let onTower = 0
   for (let i = 0; i < 16; i++) {
     await page.waitForTimeout(1000)
     const f = await page.evaluate(() => {
-      const c = (window as unknown as { hedgerow: { callouts(): { callouts: Array<R & { text: string }>; marks: R[] } | null } }).hedgerow.callouts()
+      const c = (window as unknown as { hedgerow: { callouts(): { callouts: Array<R & { text: string }>; marks: R[]; towers: R[] } | null } }).hedgerow.callouts()
       const cv = document.getElementById('canvas')!.getBoundingClientRect()
       const threats = [...document.querySelectorAll<HTMLElement>('.swarm-badge:not([hidden])')]
         .map((e) => e.getBoundingClientRect())
         .filter((r) => r.width)
         .map((r) => ({ x: r.left - cv.left, y: r.top - cv.top, w: r.width, h: r.height }))
-      return { rewards: [...(c?.callouts ?? []).filter((x) => /^\+\d/.test(x.text)), ...(c?.marks ?? [])], threats }
+      return { rewards: [...(c?.callouts ?? []).filter((x) => /^\+\d/.test(x.text)), ...(c?.marks ?? [])], threats, towers: c?.towers ?? [] }
     })
     rewards += f.rewards.length
     badges += f.threats.length
+    // Plan item 822: a convoy's pill or a column's chip keeps off the towers (l34's pill stood on the windmill, the
+    // lighthouse and the beehive in 7-19 frames of 20)
+    if (f.threats.some((t) => f.towers.some((b) => meet(t, b)))) onTower++
     for (const a of f.rewards) for (const t of f.threats) expect(meet(a, t), `reward ${JSON.stringify(a)} on badge ${JSON.stringify(t)}`).toBe(false)
   }
   expect(rewards, 'the field pays').toBeGreaterThan(0)
   expect(badges, 'convoys on the road').toBeGreaterThan(0)
+  // (a frame where every spot round a pill is taken keeps it where it was)
+  expect(onTower, 'frames with a badge on a tower').toBeLessThanOrEqual(2)
 })

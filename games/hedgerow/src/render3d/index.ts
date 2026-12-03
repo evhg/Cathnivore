@@ -3693,6 +3693,18 @@ export class Renderer3D {
     const h = this.canvas.clientHeight;
     const ridden = new Set<ConvoyColumn>();
     this.threatBoxes = [];
+    // Plan item 822: the badges and chips keep off the towers' boxes (l34's convoy pill stood on the windmill).
+    const towers = list.length || this.lay.columns.length ? this.towerRects() : [];
+    // (and off the badges placed before them this frame: a pill stepping off a tower must not land on another)
+    const meets = (b: Rect, t: Rect) => b.x < t.x + t.w + 2 && b.x + b.w > t.x - 2 && b.y < t.y + t.h + 2 && b.y + b.h > t.y - 2;
+    // (and off the depots with their count signs: the phone's l34 pill stepped off the lighthouse onto '167 TO GO')
+    let depots: Rect[] | null = null;
+    const onTower = (b: Rect, depot = true) =>
+      towers.some((t) => meets(b, t)) || this.threatBoxes.some((t) => meets(b, t)) || (depot && (depots ??= this.depotRects()).some((t) => meets(b, t)));
+    // The first spot clear of all of them, else the first clear of the towers and badges (a depot fills a corner at D).
+    const pick = <T extends { x: number; y: number }>(spots: T[], box: (x: number, y: number) => Rect): T | undefined =>
+      spots.find((q) => inView(box(q.x, q.y)) && !onTower(box(q.x, q.y))) ?? spots.find((q) => inView(box(q.x, q.y)) && !onTower(box(q.x, q.y), false));
+    const inView = (b: Rect) => b.x >= 4 && b.y >= 4 && b.x + b.w <= w - 4 && b.y + b.h <= h - 4;
     list.forEach((sw, i) => {
       let slot = this.swarmEls[i];
       if (!slot) {
@@ -3774,6 +3786,22 @@ export class Renderer3D {
         c.x += dx * (need - have);
         c.y += dy * (need - have);
       }
+      {
+        // Plan item 822: on a tower, it steps further off the road, then to the road's other side, the first spot
+        // clear of the towers and in view; with none clear it stays.
+        const box = (x: number, y: number): Rect => ({ x: x - slot!.bw / 2, y: y - slot!.bh / 2, w: slot!.bw, h: slot!.bh });
+        if (onTower(box(c.x, c.y))) {
+          const step = Math.max(slot.bh, 18);
+          const o = { x: 2 * r.x - c.x, y: 2 * r.y - c.y };
+          const spots = [1, 2, 3].map((k) => ({ x: c.x + dx * step * k, y: c.y + dy * step * k }));
+          spots.push(o, ...[1, 2].map((k) => ({ x: o.x - dx * step * k, y: o.y - dy * step * k })));
+          // then slid along the road either way by half its width or a whole one, on either side
+          for (const base of [c, { x: c.x + dx * step, y: c.y + dy * step }, o])
+            for (const k of [0.6, -0.6, 1.1, -1.1]) spots.push({ x: base.x - dy * slot.bw * k, y: base.y + dx * slot.bw * k });
+          const free = pick(spots, box);
+          if (free) [c.x, c.y] = [free.x, free.y];
+        }
+      }
       slot.el.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) translate(-50%, -50%)`;
       this.threatBoxes.push({ x: c.x - slot.bw / 2, y: c.y - slot.bh / 2, w: slot.bw, h: slot.bh });
     });
@@ -3800,8 +3828,23 @@ export class Renderer3D {
         const p = enemyPoint(game.level, { dist: col.at ?? Math.max(0, col.dist), ...(col.lane ? { lane: col.lane } : {}) });
         const v = new THREE.Vector3(p.x, this.height(p.x, p.y) + 0.9, p.y).project(this.camera);
         el.hidden = false;
-        const cx = (v.x * 0.5 + 0.5) * w;
-        const cy = (-v.y * 0.5 + 0.5) * h;
+        let cx = (v.x * 0.5 + 0.5) * w;
+        let cy = (-v.y * 0.5 + 0.5) * h;
+        // Plan item 822: off the towers too: up, then beside its head, the first spot clear.
+        const ew = el.offsetWidth;
+        const eh = el.offsetHeight;
+        const box = (x: number, y: number): Rect => ({ x: x - ew / 2, y: y - eh, w: ew, h: eh });
+        if (onTower(box(cx, cy))) {
+          const spots = [
+            { x: cx, y: cy - eh - 4 },
+            { x: cx - ew - 8, y: cy },
+            { x: cx + ew + 8, y: cy },
+            { x: cx, y: cy + eh + 8 },
+            { x: cx, y: cy - 2 * eh - 8 },
+          ];
+          const free = pick(spots, box);
+          if (free) [cx, cy] = [free.x, free.y];
+        }
         el.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px) translate(-50%, -100%)`;
         this.threatBoxes.push({ x: cx - el.offsetWidth / 2, y: cy - el.offsetHeight, w: el.offsetWidth, h: el.offsetHeight });
       }
