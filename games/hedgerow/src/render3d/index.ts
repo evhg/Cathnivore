@@ -3700,10 +3700,25 @@ export class Renderer3D {
     // (and off the depots with their count signs: the phone's l34 pill stepped off the lighthouse onto '167 TO GO')
     let depots: Rect[] | null = null;
     const onTower = (b: Rect, depot = true) =>
-      towers.some((t) => meets(b, t)) || this.threatBoxes.some((t) => meets(b, t)) || (depot && (depots ??= this.depotRects()).some((t) => meets(b, t)));
-    // The first spot clear of all of them, else the first clear of the towers and badges (a depot fills a corner at D).
+      towers.some((t) => meets(b, t)) || this.threatBoxes.some((t) => meets(b, t)) || (depot && ((depots ??= this.depotRects()).some((t) => meets(b, t)) || onBoard(b)));
+    // The depots' count plates ('166 TO GO', the overlay's gate plates, in the canvas's frame): a badge may cross a depot's roof, never its sign.
+    let boards: Rect[] | null = null;
+    const onBoard = (b: Rect) => {
+      if (!boards) {
+        const cv = this.canvas.getBoundingClientRect();
+        boards = [...this.overlayEl.querySelectorAll<HTMLElement>(".gate-plate:not([hidden])")]
+          .map((e) => e.getBoundingClientRect())
+          .filter((r) => r.width > 0)
+          .map((r) => ({ x: r.left - cv.left, y: r.top - cv.top, w: r.width, h: r.height }));
+      }
+      return boards.some((t) => meets(b, t));
+    };
+    // The first spot clear of all of them, else the first clear of the towers, badges and depot boards (a depot fills
+    // a corner at D: l34's wave-24 pill fell back onto its '166 TO GO' sign and hid under it), else of the towers and badges.
     const pick = <T extends { x: number; y: number }>(spots: T[], box: (x: number, y: number) => Rect): T | undefined =>
-      spots.find((q) => inView(box(q.x, q.y)) && !onTower(box(q.x, q.y))) ?? spots.find((q) => inView(box(q.x, q.y)) && !onTower(box(q.x, q.y), false));
+      spots.find((q) => inView(box(q.x, q.y)) && !onTower(box(q.x, q.y))) ??
+      spots.find((q) => inView(box(q.x, q.y)) && !onTower(box(q.x, q.y), false) && !onBoard(box(q.x, q.y))) ??
+      spots.find((q) => inView(box(q.x, q.y)) && !onTower(box(q.x, q.y), false));
     const inView = (b: Rect) => b.x >= 4 && b.y >= 4 && b.x + b.w <= w - 4 && b.y + b.h <= h - 4;
     list.forEach((sw, i) => {
       let slot = this.swarmEls[i];
