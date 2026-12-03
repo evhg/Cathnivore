@@ -2,7 +2,7 @@
 // it picks the threat (a boss first, else the kind with the most total health on the lane) and writes one line on
 // what answers it from the level's kit, preferring a tower already on the field.
 
-import { ENEMIES, TOWERS, isBig, type EnemyKind, type TowerKind } from "./engine";
+import { ENEMIES, TOWERS, isBig, towerStats, type EnemyKind, type TowerKind } from "./engine";
 import { countersFor, needsUpgrade, traitsOf, type Trait } from "./intro";
 import { towerBadges, type Lock } from "./counters";
 import { PROPERTIES } from "./fleet";
@@ -111,4 +111,45 @@ export function floodAdvice(
   }
   if (next === flood.wave - 1) return "The ford floods next round: build back from the river.";
   return null;
+}
+
+/** Plan item 817: the one packet Cath marks on the shelf, and her one-line why. */
+export interface BuyTip {
+  tower: TowerKind;
+  why: string;
+}
+
+/**
+ * Plan item 817: "Cath suggests": one tower you can afford now, picked from the next round's threat. Her round advice's
+ * tower when it's in reach; else the cheapest affordable tower that answers the threat (one not on the field first);
+ * else the dearest affordable tower that hits at all, as the strongest buy for the round. Null when nothing is
+ * affordable or the round sends nothing.
+ */
+export function suggestBuy(
+  spawns: ReadonlyArray<{ kind: EnemyKind }>,
+  kit: readonly TowerKind[],
+  built: readonly TowerKind[],
+  cost: (k: TowerKind) => number,
+  marks: number,
+): BuyTip | null {
+  const can = kit.filter((k) => cost(k) <= marks);
+  if (!can.length) return null;
+  const adv = roundAdvice(spawns, kit, built);
+  if (!adv) return null;
+  const name = ENEMIES[adv.kind].name;
+  const trait = traitsOf(adv.kind).find((t) => t !== "slow" && NEED[t]);
+  const need = trait ? NEED[trait]! : "it hits them hard";
+  if (adv.tower && can.includes(adv.tower) && !needsUpgrade(adv.kind, adv.tower))
+    return { tower: adv.tower, why: `For the next round's ${name}: ${need}.` };
+  const counters = countersFor(adv.kind, can).filter((k) => !needsUpgrade(adv.kind, k));
+  const byCost = (a: TowerKind, b: TowerKind) => cost(a) - cost(b);
+  const fresh = counters.filter((k) => !built.includes(k)).sort(byCost);
+  const answer = fresh[0] ?? [...counters].sort(byCost)[0];
+  if (answer) return { tower: answer, why: `For the next round's ${name}: ${need}, and you can afford it now.` };
+  const hitters = can.filter((k) => {
+    const s = towerStats({ kind: k, tier: 1, spec: null, fleet: true });
+    return s.damage > 0 || s.thorns > 0 || !!s.piles;
+  });
+  const best = [...hitters].sort((a, b) => cost(b) - cost(a))[0];
+  return best ? { tower: best, why: `The strongest tower you can afford for the next round's ${name}.` } : null;
 }

@@ -6218,3 +6218,26 @@ body:has(#dlg-pause[open]) .paused-note {
 @media (min-width: 900px) and (min-height: 521px) {
   .tray-count { display: none; }
 }
+
+/* Plan item 817: "Cath's pick": the one packet she suggests for the next round wears a brass ribbon at its top left (inside the packet: the row above clips anything past its top)
+   (her why on hover, in the title and read out); hidden on a phone's narrow tray, where her coached glow speaks. */
+.tray-suggest { display: none; }
+@media (min-width: 900px) and (min-height: 521px) {
+  .play .tray-wrap .tray .tray-tower[data-suggested] { outline: 2px solid var(--brass); outline-offset: 1px; }
+  .play .tray-wrap .tray .tray-tower .tray-suggest {
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 3px 9px 9px 3px;
+    background: var(--brass);
+    color: var(--oak-ink);
+    font: 800 var(--fs-rack) / 1 var(--font-ui);
+    white-space: nowrap;
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 30%, transparent);
+    pointer-events: none;
+  }
+}

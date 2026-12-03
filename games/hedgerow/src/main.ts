@@ -152,7 +152,7 @@ function webglSupported(): boolean {
 }
 import { enemyIcon, enemyIconTrim, img, towerIcon, propIcon } from "./icons";
 import { driverFace, driverSlogan } from "./fleetfaces";
-import { floodAdvice, gapAdvice, roundAdvice } from "./advice";
+import { floodAdvice, gapAdvice, roundAdvice, suggestBuy } from "./advice";
 import { suggestedPlot } from "./bot";
 import { barkSpot, type BarkSpot } from "./cathsay";
 import { BARK_SHOW, BarkGate, barkCorner, type BarkKind } from "./bark";
@@ -1760,6 +1760,34 @@ function syncAffordable(b: HTMLElement, ok: boolean): void {
   b.addEventListener("animationend", () => b.classList.remove("afford-pop"), { once: true });
 }
 
+/** Plan item 817: "Cath suggests": one affordable packet on the shelf marked, from the next round's threat, with her
+ *  one-line why on hover (and read out). Re-picked only when the pick changes. */
+let suggestKey = "";
+function syncSuggested(g: Game, root: ParentNode): void {
+  const groups = g.level.waves[g.wave];
+  const kit = g.level.towers.filter((k) => towerAllowed(g.level, k));
+  const tip = groups ? suggestBuy(waveSpawns(g, groups, g.wave + 1), kit, g.towers.map((x) => x.kind), (k) => towerCost(g, k), g.marks) : null;
+  const key = `${g.level.id}:${g.wave}:${tip?.tower ?? ""}:${tip?.why ?? ""}`;
+  if (key === suggestKey && root.querySelector(".tray-tower")) return;
+  suggestKey = key;
+  for (const b of root.querySelectorAll<HTMLElement>(".tray-tower")) {
+    const on = !!tip && b.dataset.kind === tip.tower;
+    b.toggleAttribute("data-suggested", on);
+    b.querySelector(".tray-suggest")?.remove();
+    if (!on) continue;
+    const tag = document.createElement("span");
+    tag.className = "tray-suggest";
+    // (one word on today's 85 px packet, beside its price; slice 2's larger packets take "Cath's pick")
+    tag.textContent = "Pick";
+    tag.title = tip.why;
+    tag.dataset.why = tip.why;
+    b.append(tag);
+    b.title = `${b.title.split(" — ")[0]} — Cath's pick: ${tip.why}`;
+    const al = b.getAttribute("aria-label") ?? "";
+    if (!al.includes("Cath's pick")) b.setAttribute("aria-label", `${al} Cath's pick: ${tip.why}`);
+  }
+}
+
 function refreshAffordability(): void {
   if (!game) return;
   for (const b of ui.panel.querySelectorAll<HTMLButtonElement>("button[data-cost]")) {
@@ -1768,6 +1796,7 @@ function refreshAffordability(): void {
     b.disabled = locked || game.marks < cost;
     if (b.classList.contains("tray-tower")) syncAffordable(b, !b.disabled);
   }
+  syncSuggested(game, ui.panel);
   refreshPaths();
 }
 
@@ -3390,6 +3419,8 @@ function towerTray(p: HTMLElement, g: Game): void {
   more.append(count);
   wrap.append(tray, more);
   p.append(wrap);
+  suggestKey = "";
+  syncSuggested(g, tray);
   placeCathChip(wrap);
 }
 
