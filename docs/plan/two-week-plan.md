@@ -7642,7 +7642,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - `scripts/cathode-perf.mjs` alone in budget (P and D); cathode-streetlife passes; shots P/D.
 - **Size:** 2
 
-## 810. [ ] NIGHT SHIFT briefing: the case board filled and the map inked
+## 810. [ ] NIGHT SHIFT briefing: the case board filled and the map inked *(lane A, in progress)*
 - **Today** (plan1203 ns-street-D): bare cork fills 550-1040 x 680-820 and the right column under the polaroid; the map (585-1000 x 145-670) is a wireframe diagram; the mission has no picture of its own.
 - **Spec:**
   - The map a hand-inked street plan: filled building footprints, rain stains, the job's route in grease pencil, 3+ handwritten notes.
