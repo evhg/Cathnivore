@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-02 23:55 UTC
+Planning: lane A, 2026-12-02 23:55 UTC (done 00:20: items 806-812)
 
 
 
@@ -7594,5 +7594,81 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - portfolio-D 100-110 x 768-782: a stray "A" at the start of the timeline track; 100-240 x 822-848 numerals "4" and "14" with detached marks (check the face's glyphs).
 - cath-setup-P 240-330 x 335-358: the "Kingsmarket" badge between two labels; "River" overflows its hex.
 - hedge-menu-D 60-220 x 285-470: Cath's pin over level 31's node and its "Next" tag.
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
+- **Size:** 2
+
+## 806. [ ] Hedgerow field: one label layer with a hierarchy
+- **Today** (plan1203 hedge-l34-2d-P/D, hedge-l27-3d-P): up to eight "+N" reward numbers sit on the field at once beside two "TO GO" plates, two convoy bubbles and Cath's bubble; on l34-D Cath's bubble (630-840 x 85-145) lies on a convoy bubble (565-775 x 150-175), "+9" on the lower convoy bubble; on 3D-P the "+19"/"+8" labels are faint.
+- **Spec:**
+  - One field label layer (2D and 3D) that places labels by priority: threat (TO GO, convoy) > Cath > forecast > reward, nudging or dropping the lower one on a collision.
+  - Rewards no longer linger: a short coin stream (about 600 ms) into the HUD counter, at most 3 numbers on screen at once, sized and outlined to read on grass.
+  - Cath's field bubble anchors to the field's edge nearest her, off the lanes.
+  - Reduced motion: numbers fade in place, same cap.
+- **Accept:**
+  - A spec samples l27 and l34 mid-round at P and D (2D, and 3D at D): zero intersecting label boxes, at most 3 reward numbers visible.
+  - hedgerow-bark, -round-chips, -convoy specs pass; shots P/D 2D and 3D before/after.
+- **Size:** 2
+
+## 807. [ ] Hedgerow act map: painted medallions for the levels
+- **Today** (plan1203 hedge-menu-P 180-640 x 640-1200 at 2x, hedge-menu-D): item 789 gave the nodes states, but every node is the same grey glass orb with a line icon; they read as disabled against the landscape and the boss/finale looks like any other node.
+- **Spec:**
+  - Each level's node a wooden-rimmed medallion with a small full-colour vignette of its twist or place (flood, silo, dozer, ford, mill), drawn in code from the level data.
+  - Act finales and bosses 1.3x larger with a ribbon; earned stars set in the rim.
+  - Locked nodes sepia and slightly sunk (not grey glass); the next node keeps item 789's glow.
+- **Accept:**
+  - Levels of one act have distinct medallions; boss nodes >= 1.3x a normal node's box; locked vs open tell apart in greyscale (luma 20+ apart on the rim).
+  - hedgerow-map*, -actmap, -map-states pass; shots P/D light and dark.
+- **Size:** 2
+
+## 808. [ ] Cath full-length: a figure as good as her bust
+- **Today** (plan1203 portfolio-D 1220-1350 x 220-640, games-D 415-520 x 80-300, cath-campaign-D 780-940 x 570-880): the busts are charming, but the full-length Cath is a flat cutout: tube legs, mitten hands, a stick pointing arm, a head small for the body on the portfolio.
+- **Spec:**
+  - Rework the full-length figure in `shared/cath/`: proportions about 1:6.5-7 heads, hands with fingers (point, rest, wave), cloth folds and a soft shade pass on jacket and trousers, shoes with a heel.
+  - Three poses from one rig: present/point, wave, arms folded; the market-day camel trench and knit scarf as an outfit option.
+  - Used by the portfolio, /games/ and Cathnivore's campaign; key art re-shot.
+- **Accept:**
+  - Head-to-height 1:6.5-1:7 measured on the rendered svg; distinct fingers at 1440; every place that draws her full-length uses the new rig.
+  - portfolio-*, games-* site specs and Cathnivore's campaign specs pass; keyart-fresh after `npm run keyart`; shots P/D.
+- **Size:** 3
+
+## 809. [ ] NIGHT SHIFT: the crowd dressed as people
+- **Today** (plan1203 ns-street-P 480-540 x 360-470): item 796 modelled the mid-street crowd's stride, but up close the figures are pale, featureless dummies beside the detailed street.
+- **Spec:**
+  - 6-8 archetypes (fishmonger in an apron, raincoat with umbrella, cook, dock hand in a beanie, office coat with hat, couple under one umbrella), each a palette from the street's grade, not pale grey.
+  - Heads carry a hat, hood or hair shape and a darker face plane; idles (sheltering, smoking, chatting) on the existing segment rig.
+  - Instanced as item 796's limbs, inside the phone's 260-call budget.
+- **Accept:**
+  - No two adjacent figures share archetype and palette; each has head detail visible at 12 m in a 3x crop.
+  - `scripts/cathode-perf.mjs` alone in budget (P and D); cathode-streetlife passes; shots P/D.
+- **Size:** 2
+
+## 810. [ ] NIGHT SHIFT briefing: the case board filled and the map inked
+- **Today** (plan1203 ns-street-D): bare cork fills 550-1040 x 680-820 and the right column under the polaroid; the map (585-1000 x 145-670) is a wireframe diagram; the mission has no picture of its own.
+- **Spec:**
+  - The map a hand-inked street plan: filled building footprints, rain stains, the job's route in grease pencil, 3+ handwritten notes.
+  - Pin a photo of the objective, a receipt or ticket and a scrawled note per job (from the job data); the red string draws in (about 900 ms; reduced motion: shown).
+  - Phone keeps its layout; extras fold into the existing stack.
+- **Accept:**
+  - No empty cork region larger than 200x120 px at 1440x900 (a pixel probe on the cork colour).
+  - cathode-briefing, cathode-type pass; shots P/D.
+- **Size:** 2
+
+## 811. [ ] Cathnivore P: Cath present at the table
+- **Today** (plan1203 cath-game-P 10-90 x 500-590): on a phone Cath is a ~60 px figure cropped behind the stall and Bea's drawing while a producer's bubble takes the strip; her reactions don't land.
+- **Spec:**
+  - In play on a phone her bust is at least 110 px tall in the counter strip, with her 5 expressions switching on sell, buy, Squeeze, liberate and loss.
+  - When a producer speaks she stays beside them, reacting, not hidden; short phones (667) keep a smaller 88 px bust.
+- **Accept:**
+  - Cath >= 110 px tall in phone play at 390x844 (>= 88 at 375x667); an e2e spec asserts her expression changes after a sell, a buy and a Squeeze.
+  - phone-counter, cath-pop-reaction, cath-beats, table-cath pass; shots P light and dark.
+- **Size:** 2
+
+## 812. [ ] Critique bug batch (plan1203)
+- hedge-l27-3d-D 1095-1430 x 600-830: the 3D desktop sidebar's COMING UP rounds strip is clipped at the panel's foot (numbers cut, no icons), and KEEP GOING wraps under the tray with dead space; 2D at the same level is right.
+- hedge-l27-3d-D 450-530 x 190-205: the "Bridge up!" callout barely shows over the field.
+- cath-game-D 1405-1425 x 60-80: the Hollowell plan's "1" badge sits over the MARKET/PLAN column's edge.
+- cath-campaign-P 15-75 x 560-610: a stray "3" beside chapter 1's token in the chapter strip (check).
+- ns-title-D 1350-1440 x 140-175: the OPEN neon cut by the frame's edge.
+- runnel-D: the almanac says "Dusk, light drizzle" but the board reads as flat daylight (item 298 keeps it light on purpose): measure the board's grade by hour and weather, and make dusk and rain read without losing the tiles' contrast, or close by decision.
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 2
