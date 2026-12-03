@@ -93,6 +93,8 @@ const SPEAKER: Record<string, string> = { Cath: "var(--blood-hot)", Bea: "var(--
 
 /** HP below this share is "low": the bar pulses and the number turns blood. */
 const LOW_HP = 0.3;
+/** Plan item 823: how long a lesson slip stays up on a phone held sideways before it folds away (6 words read in about 2 s). */
+export const TEACH_FOLD_MS = 5000;
 /** Armour shown against this cap (the bar is full at 100). */
 const ARMOUR_CAP = 100;
 
@@ -971,6 +973,7 @@ export class Hud {
 
   private teachEl?: HTMLElement;
   private teachText: string | null = null;
+  private teachFold = 0;
   private wp?: HTMLElement;
   private wpDist?: HTMLElement;
   private wpPulse = 6;
@@ -1076,6 +1079,14 @@ export class Hud {
       else this.teachEl.append(part);
     }
     this.teachEl.classList.toggle("on", !!text);
+    // Plan item 823: on a phone held sideways the slip sits in the lower street, so once read it folds away (CSS:
+    // `.folded`, that layout only); the buttons it names keep their glow until pressed (Input.coach), and a new
+    // lesson unfolds it.
+    clearTimeout(this.teachFold);
+    this.teachEl.classList.remove("folded");
+    if (text) this.teachFold = window.setTimeout(() => {
+      if (!this.frozen) this.teachEl?.classList.add("folded");
+    }, TEACH_FOLD_MS);
   }
 
   private cap?: HTMLElement;

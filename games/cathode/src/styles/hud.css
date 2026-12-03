@@ -1810,7 +1810,7 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
   .hud-tl > .hud-vitals { padding-top: 8px; border-top: 1px solid rgb(var(--ink-rgb) / .16); }
 }
 /* One instruction at a time: while a teach line is up (it says how to flick), the stick's own flick tip steps aside. */
-.game:has(.hud-teach.on) .stick-tip { opacity: 0; }
+.game:has(.hud-teach.on:not(.folded)) .stick-tip { opacity: 0; }
 
 /* px-ok:end */
 /* ---- phones held upright (a desktop browser this narrow): clusters stack under a full-width subtitle ---- */
@@ -2375,6 +2375,10 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
     translate: 0 12px;
   }
   :root.reduce-motion .hud-teach { translate: 0 0; transition: opacity 200ms linear; }
+  /* Plan item 823: once read (5 s, hud.ts TEACH_FOLD_MS) the slip folds away: it sank back down and out, leaving the
+     lower street clear in play (the critiques kept finding it mid-street); the buttons it names keep their glow. */
+  .hud-teach.on.folded { opacity: 0; translate: 0 12px; transition-duration: 400ms; }
+  :root.reduce-motion .hud-teach.on.folded { translate: 0 0; }
   /* Plan item 737: 3 s after it changes, the case note folds to a red-pencil diamond (the eyebrow and words fold away
      over 200 ms); the marker in the street still names the place, and a new objective unfolds it. */
   .hud-tl > .hud-objective { transition: opacity 200ms var(--ease-out); }

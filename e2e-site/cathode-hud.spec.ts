@@ -315,6 +315,9 @@ test.describe('NIGHT SHIFT HUD (plan item 29)', () => {
     expect(slip.y).toBeGreaterThan(390 / 2)
     // Plan item 758: and below the central 30% x 30% of the view, where the fight is framed (its top at 0.65 H or lower)
     expect(slip.y).toBeGreaterThanOrEqual(390 * 0.65)
+    // Plan item 823: once read it folds away, leaving the lower street clear in play (the lesson itself stays set).
+    await expect(page.locator('.hud-teach.on.folded')).toHaveCount(1, { timeout: 60_000 })
+    await expect.poll(() => page.locator('.hud-teach').evaluate((e) => Number(getComputedStyle(e).opacity)), { timeout: 10_000 }).toBeLessThan(0.05)
     // She walks a couple of metres: the lesson goes.
     await page.evaluate(() => { (window as unknown as { cathode: C }).cathode.player.pos.z -= 2 })
     await expect(page.locator('.hud-teach.on')).toHaveCount(0, { timeout: 60_000 })
