@@ -7812,7 +7812,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - hedgerow-bark, -label-layer, -convoy pass at P and D; shots P before/after, D unchanged.
 - **Size:** 2
 
-## 826. [ ] NIGHT SHIFT class pick: the back room dressed as a set
+## 826. [ ] NIGHT SHIFT class pick: the back room dressed as a set *(lane A, in progress)*
 - **Today** (plan1203d ns-play-D 500-660 x 380-700, 830-975 x 640-790; ns-play-P (2x) 130-300 x 600-1000, 575-780 x 540-900): behind Cath the rifle case is a flat green slab with white rectangles, the crates are untextured boxes and the wall is bare; the 'LUNA' neon is the only dressing. The pick is seen before every run.
 - **Spec:**
   - The case modelled (lid, latches, foam cut-out for the class weapon), the crates with slats, stencils and a tarp, the wall with a pinned map, a lamp and shelf props; one warm practical light and the existing cool rim.

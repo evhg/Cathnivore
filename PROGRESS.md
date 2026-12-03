@@ -3,6 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
+- Lane A (22:51 12-03): working on 826 (class pick back room dressed as a set).
 - Lane A (21:51 12-03): CI green on 6b3f2d98, E2E green on 6435aa6d. **825 done** (name tag, convoy bars and column chips off the road and towers at P; new spec hedgerow-field-clear; e244d375 + key art). Open unclaimed: 826, 827, 319, 543. Next release: 19:51 12-04 (lane A). Lock released.
 - Lane A (20:51 12-03): CI green on 6435aa6d (notes) / E2E green on 0d4e8e44. **824 done** (slice 3: `data-crop-kinds`, hedgerow-patchwork spec at P/D l27/l34, callout contrast in a held frame, dark halo on tower '+N'; 6b3f2d98). 825 claimed and handed back before a slice (namePlate road cover, see the item). Open unclaimed: 825, 826, 827, 319, 543. Lock released.
 - Lane A (19:51 12-03): **Released 045e12ae** (gates 1-8 first run, Lighthouse 88). CI green on 0d4e8e44. **824 slice 2** (patchwork within the draw-call budget, crop sprout hues, 2D follows; 092b2b4f), handed back: callout contrast measure, crop-share spec. Open unclaimed: 824, 825, 826, 827, 319, 543. Lock released.
