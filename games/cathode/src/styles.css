@@ -510,6 +510,124 @@ fieldset label:has(input:focus-visible) span::after { transform: none; }
 .ld-string-shade { stroke: rgb(var(--black-rgb) / .45); stroke-width: max(2px, calc(var(--u) * 4)); transform: translate(0, calc(var(--u) * 4)); } /* px-ok */
 .ld-string-red { stroke: var(--blood); stroke-width: max(1.5px, calc(var(--u) * 2.6)); stroke-dasharray: 1; } /* px-ok */
 .ld-string-shade { stroke-dasharray: 1; opacity: .5; }
+/* Plan item 810: the next name's evidence in the cork's gaps at D: a print of the place under the sheet's right corner,
+   the slip she lifted under its left (a fare stub, an admission chit, a pass: printed type, a perforated stub, the
+   serial stamped), a line in her grease pencil on a torn notepad leaf under the objective, taped, not pinned, her
+   calling card under the still, and a cutting from the papers between the still and the sheet, under the string. Dealt
+   after the four prints (the string draws in at 1180 ms over them). The phone layouts keep their three cards. */
+.ld-snap, .ld-slip, .ld-note, .ld-clip, .ld-card { position: absolute; margin: 0; transform: rotate(var(--tilt, 0deg)); box-shadow: 0 calc(var(--u) * 10) calc(var(--u) * 22) rgb(var(--black-rgb) / .55); }
+.ld-snap { left: 59vw; top: calc(var(--safe-y) + 71vh); width: 12.5vw; padding: calc(var(--u) * 8) calc(var(--u) * 8) 0; background: var(--print-paper); --tilt: 3deg; }
+.ld-snap-img {
+  aspect-ratio: 16 / 10;
+  background: var(--night) url("/keyart/market.webp") 58% 52% / 260% auto no-repeat;
+  filter: grayscale(1) contrast(1.25) brightness(.85);
+}
+.loading[data-district="clinic"] .ld-snap-img { background-image: url("/keyart/clinic.webp"); }
+.loading[data-district="plaza"] .ld-snap-img { background-image: url("/keyart/plaza.webp"); }
+.loading[data-district="tower"] .ld-snap-img { background-image: url("/keyart/tower.webp"); }
+.loading[data-district="vault"] .ld-snap-img { background-image: url("/keyart/vault.webp"); }
+.ld-snap figcaption { padding: calc(var(--u) * 6) 0 calc(var(--u) * 8); font: italic 400 var(--fs-1)/1.15 var(--font-voice); text-align: center; color: var(--card-ink-2); }
+.ld-slip {
+  left: 39vw;
+  top: calc(var(--safe-y) + 71.5vh);
+  width: 13.5vw;
+  padding: calc(var(--u) * 12) calc(var(--u) * 16) calc(var(--u) * 10) calc(var(--u) * 26);
+  background:
+    radial-gradient(circle at 0 50%, var(--cork-lo) calc(var(--u) * 3), transparent calc(var(--u) * 3.5)) 0 0 / calc(var(--u) * 10) calc(var(--u) * 12) repeat-y,
+    color-mix(in srgb, var(--card-paper) 84%, var(--stamp-red));
+  border-left: calc(var(--u) * 1.5) dashed color-mix(in srgb, var(--card-ink) 35%, transparent);
+  color: var(--card-ink);
+  --tilt: -2.5deg;
+}
+.ld-slip p, .ld-slip ul { margin: 0; padding: 0; list-style: none; }
+.ld-slip-issuer { font: 800 var(--fs-1)/1.1 var(--font-ui); font-stretch: var(--wdth-label); letter-spacing: .06em; text-transform: uppercase; }
+.ld-slip-kind { margin-top: calc(var(--u) * 2) !important; padding-bottom: calc(var(--u) * 6) !important; border-bottom: calc(var(--u) * 1.5) solid var(--card-rule); font: 600 var(--fs-1)/1.15 var(--font-ui); font-stretch: var(--wdth-label); letter-spacing: .04em; text-transform: uppercase; color: var(--card-ink-2); }
+.ld-slip-rows { margin-top: calc(var(--u) * 6) !important; font: 500 var(--fs-1)/1.3 var(--font-ui); font-stretch: var(--wdth-num); font-variant-numeric: tabular-nums; }
+.ld-slip-serial {
+  position: absolute;
+  right: calc(var(--u) * 10);
+  bottom: calc(var(--u) * 8);
+  padding: 0 calc(var(--u) * 5);
+  border: calc(var(--u) * 1.5) solid currentColor;
+  font: 800 var(--fs-1)/1.25 var(--font-ui);
+  font-stretch: var(--wdth-num);
+  letter-spacing: .06em;
+  color: var(--stamp-red);
+  opacity: .82;
+  transform: rotate(-7deg);
+}
+.ld-note {
+  left: calc(var(--ld-x) + 18.5vw);
+  top: calc(var(--safe-y) + 51vh);
+  width: 16vw;
+  padding: calc(var(--u) * 18) calc(var(--u) * 16) calc(var(--u) * 14);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--u) * 21), color-mix(in srgb, var(--card-ink) 14%, transparent) calc(var(--u) * 21) calc(var(--u) * 22)),
+    color-mix(in srgb, var(--card-paper) 88%, var(--amber-deep));
+  clip-path: polygon(0 4%, 9% 0, 22% 3%, 37% 0, 52% 2%, 68% 0, 83% 3%, 100% 0, 100% 100%, 0 100%);
+  --tilt: -3.5deg;
+}
+.ld-note p { margin: 0; font: italic 600 var(--fs-2)/1.15 var(--font-voice); color: var(--card-ink); transform: rotate(-1.5deg); }
+.ld-clip {
+  left: calc(var(--ld-x) + 15vw + 1.6vw);
+  top: calc(var(--safe-y) + 9.5vh);
+  width: 15.5vw;
+  padding: calc(var(--u) * 12) calc(var(--u) * 14) calc(var(--u) * 12);
+  background: color-mix(in srgb, var(--card-paper) 80%, var(--amber-deep));
+  color: var(--card-ink);
+  clip-path: polygon(0 2%, 30% 0, 64% 3%, 100% 1%, 99% 52%, 100% 98%, 58% 100%, 24% 97%, 1% 100%, 0 46%);
+  --tilt: 2deg;
+}
+.ld-clip p { margin: 0; }
+.ld-clip-from { font: 700 var(--fs-1)/1.1 var(--font-ui); font-stretch: var(--wdth-label); letter-spacing: .06em; text-transform: uppercase; color: var(--card-ink-2); }
+.ld-clip-head { margin-top: calc(var(--u) * 4) !important; font: 800 var(--fs-3)/1.02 var(--font-voice); letter-spacing: -.01em; text-wrap: balance; }
+/* the column of type under the headline, set as grey lines (too small to read at this distance) */
+.ld-clip-col {
+  display: block;
+  height: calc(var(--u) * 34);
+  margin-top: calc(var(--u) * 8);
+  background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--card-ink) 30%, transparent) 0 calc(var(--u) * 3), transparent calc(var(--u) * 3) calc(var(--u) * 8));
+  mask-image: linear-gradient(90deg, var(--shade) 0 47%, transparent 47% 53%, var(--shade) 53% 100%);
+}
+.ld-tack {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * -9);
+  width: 38%;
+  height: calc(var(--u) * 20);
+  transform: translateX(-50%) rotate(-4deg);
+  background: color-mix(in srgb, var(--print-paper) 55%, transparent);
+  box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2) rgb(var(--black-rgb) / .25);
+}
+.ld-note .ld-tack { top: calc(var(--u) * -2); }
+/* her calling card: stiff white board, the name engraved in the voice face, the trade in small capitals */
+.ld-card {
+  left: calc(var(--ld-x) + 1.4vw);
+  top: calc(var(--safe-y) + 45vh);
+  width: 12vw;
+  padding: calc(var(--u) * 16) calc(var(--u) * 14) calc(var(--u) * 14);
+  background: var(--print-paper);
+  border: calc(var(--u) * 1.5) solid var(--card-rule);
+  outline: calc(var(--u) * 1) solid var(--card-rule);
+  outline-offset: calc(var(--u) * -7);
+  color: var(--card-ink);
+  text-align: center;
+  --tilt: -4deg;
+}
+.ld-card p { margin: 0; }
+.ld-card-name { font: 700 var(--fs-3)/1 var(--font-voice); letter-spacing: .06em; text-transform: uppercase; }
+.ld-card-trade { margin-top: calc(var(--u) * 6) !important; font: 700 var(--fs-1)/1.1 var(--font-ui); font-stretch: var(--wdth-label); letter-spacing: .06em; text-transform: uppercase; color: var(--stamp-red); }
+.ld-card-ask { margin-top: calc(var(--u) * 4) !important; font: italic 400 var(--fs-1)/1.2 var(--font-voice); color: var(--card-ink-2); }
+.ld-snap { animation: ld-deal 520ms cubic-bezier(.3, 1.32, .5, 1) 760ms both; }
+.ld-slip { animation: ld-deal 520ms cubic-bezier(.3, 1.32, .5, 1) 840ms both; }
+.ld-note { animation: ld-deal 520ms cubic-bezier(.3, 1.32, .5, 1) 920ms both; }
+.ld-clip { animation: ld-deal 520ms cubic-bezier(.3, 1.32, .5, 1) 220ms both; }
+.ld-card { animation: ld-deal 520ms cubic-bezier(.3, 1.32, .5, 1) 1000ms both; }
+.loading.is-still :is(.ld-snap, .ld-slip, .ld-note, .ld-clip, .ld-card) { animation: none; }
+.ld-board .is-off { display: none; }
+:root.reduce-motion :is(.ld-snap, .ld-slip, .ld-note, .ld-clip, .ld-card) { animation-name: ld-deal-fade; animation-timing-function: ease-out; }
+@media (prefers-reduced-motion: reduce) { :is(.ld-snap, .ld-slip, .ld-note, .ld-clip, .ld-card) { animation-name: ld-deal-fade; animation-timing-function: ease-out; } }
+@media (max-width: 640px) and (orientation: portrait), (max-height: 430px) and (orientation: landscape) { .ld-snap, .ld-slip, .ld-note, .ld-clip, .ld-card { display: none; } }
 /* A phone upright: the still and her photograph across the top, the string between them; The List under the still;
    the name and lore the full width below. The sheet stays on the map screen (M). */
 @media (max-width: 640px) and (orientation: portrait) {

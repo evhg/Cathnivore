@@ -92,3 +92,28 @@ describe('loading card title', () => {
     expect(new Set(lines).size).toBe(5)
   })
 })
+
+// Plan item 810: the board's evidence (a slip, a scrawl, a print of the place, a cutting) for every name on The List,
+// short enough for its scrap of paper, and none once the list is closed.
+describe('the briefing evidence', () => {
+  it('every name has its own slip, scrawl, caption and cutting', async () => {
+    const { EVIDENCE } = await import('../games/cathode/src/ui/frontcopy')
+    for (const { job } of THE_LIST) {
+      const e = EVIDENCE[job]!
+      expect(e, job).toBeTruthy()
+      expect(e.slip.rows.length, job).toBe(3)
+      for (const r of e.slip.rows) expect(r.length, r).toBeLessThanOrEqual(24)
+      expect(e.slip.issuer.length, job).toBeLessThanOrEqual(20)
+      expect(e.note.split(/\s+/).length, job).toBeLessThanOrEqual(9)
+      expect(e.snap.length, job).toBeLessThanOrEqual(26)
+      expect(e.clip.head.length, job).toBeLessThanOrEqual(36)
+    }
+    const lines = Object.values(EVIDENCE).flatMap((e) => [e.note, e.clip.head, e.slip.serial])
+    expect(new Set(lines).size).toBe(lines.length)
+  })
+  it('the card carries the next name’s evidence, and none once the list is closed', () => {
+    expect(loadingCard([], 'market').evidence?.slip.issuer).toBe('Harbour Water Taxi')
+    expect(loadingCard(['crispBoss'], 'clinic').evidence?.slip.kind).toBe('Admission')
+    expect(loadingCard(BOSSES, 'vault').evidence).toBeUndefined()
+  })
+})

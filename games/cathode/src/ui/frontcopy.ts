@@ -204,6 +204,53 @@ const OBJECTIVE: Record<string, { where: string; what: string }> = {
   boardBoss: { where: "The Board Tower · the top floor", what: "Ride the lift to the boardroom. The Chair is waiting." },
   vaultBoss: { where: "Under the river · the vault", what: "Go down to whatever Candor built to think for it." },
 };
+/**
+ * Plan item 810: the evidence pinned round the briefing's sheet, per job: a slip she lifted (a ticket, a chit, a pass:
+ * printed, so set in capitals with a serial), a line she scrawled on the back of something in grease pencil, the
+ * place on a print of its own and a cutting from the papers. Pure data: tests/cathode-front.test.ts checks every job on The List has one.
+ */
+export interface Evidence {
+  /** The printed slip: who issued it, what it is, its rows, and the stub's serial. */
+  slip: { issuer: string; kind: string; rows: readonly string[]; serial: string };
+  /** Her scrawl, at most 9 words. */
+  note: string;
+  /** The caption pencilled under the place's print. */
+  snap: string;
+  /** A newspaper cutting: its headline and the paper's line. */
+  clip: { head: string; from: string };
+}
+export const EVIDENCE: Record<string, Evidence> = {
+  crispBoss: {
+    slip: { issuer: "Harbour Water Taxi", kind: "Fare · one way", rows: ["North Quay → Fish Mkt", "2 crates · on account", "Charge to: J. C."], serial: "No 0417" },
+    note: "His men collect at eleven. Reed’s stall, row C.",
+    snap: "North Quay, 22:40",
+    clip: { head: "Water taxi fares double, again", from: "Harbour Gazette · p. 4" },
+  },
+  vaneBoss: {
+    slip: { issuer: "The Candor Clinic", kind: "Admission", rows: ["Bed 14 · ward B", "Cause: drowning", "Signed: O. Vane"], serial: "No 2291" },
+    note: "Register in the theatre. Lights on a timer.",
+    snap: "Candor, east wing",
+    clip: { head: "Clinic beds full as the river rises", from: "Hollowell Courier · p. 2" },
+  },
+  pellBoss: {
+    slip: { issuer: "Hollowell Plaza", kind: "Rally · admit one", rows: ["Renewal for all", "Gate C · standing", "Speech 21:00"], serial: "No 0961" },
+    note: "Stage door, east side. He never stays late.",
+    snap: "The stage, rehearsal",
+    clip: { head: "Pell: “Renewal for all”", from: "Hollowell Courier · front page" },
+  },
+  boardBoss: {
+    slip: { issuer: "The Board Tower", kind: "Visitor pass", rows: ["Floor 40", "Escort required", "Valid tonight only"], serial: "No 0040" },
+    note: "The lift only goes up. Find the stairs.",
+    snap: "Floor 40, from the river",
+    clip: { head: "Tower lights burn all night", from: "Harbour Gazette · p. 7" },
+  },
+  vaultBoss: {
+    slip: { issuer: "River Authority", kind: "Tide table", rows: ["Low water 03:12", "Sluice 4 · sealed", "No public access"], serial: "No 0005" },
+    note: "Every name answered to it. Go down.",
+    snap: "Sluice 4, low water",
+    clip: { head: "Sluice 4 shut “for repairs”", from: "River Authority notice" },
+  },
+};
 const CLOSED_LORE = "The list is closed. The rain hasn’t heard. I keep walking anyway: there is always another name.";
 /**
  * Plan item 69: the office load is the room between cases, not the next name's file (it showed Crisp's headline and
@@ -234,6 +281,8 @@ export interface LoadingCard {
   objective: { where: string; what: string };
   /** "travel" when she is moving between districts (the trace sweep along the rule). */
   motif: "arrive" | "travel";
+  /** Plan item 810: the next name's evidence for the board (none once the list is closed). */
+  evidence?: Evidence;
 }
 
 /**
@@ -271,6 +320,7 @@ export function loadingCard(jobsDone: readonly string[], target: string | undefi
           ? OBJECTIVE[next.job]!
           : { where: "Hollowell, after", what: "No names left. Walk the streets anyway." },
     motif: o.travel ? "travel" : "arrive",
+    evidence: next ? EVIDENCE[next.job] : undefined,
   };
 }
 

@@ -132,6 +132,39 @@ export function openLoading(root: HTMLElement, card: LoadingCard, o: { still: bo
   el("i", "ld-pin", goalCard);
   const sheet = el("div", "ld-map", board);
   el("i", "ld-pin", sheet);
+  // Plan item 810: the next name's evidence pinned into the cork's gaps round the sheet: a print of the place, a
+  // cutting from the papers, the slip she lifted (a ticket, a chit, a pass), a line in her grease pencil and her own
+  // card. Dealt after the four, before the string.
+  const ev = card.evidence;
+  if (ev) {
+    if (card.district !== "office") {
+      const snap = el("figure", "ld-snap", board);
+      el("div", "ld-snap-img", snap);
+      el("figcaption", "", snap, ev.snap);
+      el("i", "ld-pin", snap);
+    }
+    const slip = el("figure", "ld-slip", board);
+    el("p", "ld-slip-issuer", slip, ev.slip.issuer);
+    el("p", "ld-slip-kind", slip, ev.slip.kind);
+    const rows = el("ul", "ld-slip-rows", slip);
+    for (const r of ev.slip.rows) el("li", "", rows, r);
+    el("p", "ld-slip-serial", slip, ev.slip.serial);
+    el("i", "ld-tack", slip);
+    const clip = el("figure", "ld-clip", board);
+    el("p", "ld-clip-from", clip, ev.clip.from);
+    el("p", "ld-clip-head", clip, ev.clip.head);
+    el("i", "ld-clip-col", clip);
+    el("i", "ld-pin", clip);
+    const note = el("figure", "ld-note", board);
+    el("p", "", note, ev.note);
+    el("i", "ld-tack", note);
+    // her own card, pinned among them: the trade she gives out
+    const own = el("figure", "ld-card", board);
+    el("p", "ld-card-name", own, "Cath");
+    el("p", "ld-card-trade", own, "Debts settled");
+    el("p", "ld-card-ask", own, "Ask at the noodle cart");
+    el("i", "ld-pin", own);
+  }
   const print = el("figure", "ld-print", board);
   el("div", "ld-photo", print);
   el("figcaption", "", print, "Cath");
@@ -215,6 +248,7 @@ export function openLoading(root: HTMLElement, card: LoadingCard, o: { still: bo
       spots = { at: plan.querySelector(".dmap-cath"), goal: plan.querySelector(".dmap-goal") };
       root.classList.add("has-map");
       restring();
+      settle();
     })
     .catch(() => {
       // No sheet (the chunk failed): the string runs from the still to her photograph.
@@ -406,6 +440,57 @@ export function openLoading(root: HTMLElement, card: LoadingCard, o: { still: bo
   addEventListener("resize", pinList);
   requestAnimationFrame(pinList);
   print.addEventListener("animationend", pinList);
+  // Plan item 810: the evidence sits in the cork's gaps, which move with the window and the file's length (a long
+  // name and lore rise into the space under the cards). Each scrap, in turn, keeps clear of the type, the cards, the
+  // sheet, The List, the desk and the scraps already placed: nudged up to 64 px, or left off the board.
+  // (Layout boxes, not the drawn ones: mid-deal the cards are still dropping in.)
+  const settle = () => {
+    const o = root.getBoundingClientRect();
+    type Box = { x: number; y: number; w: number; h: number };
+    const lay = (e: HTMLElement): Box | null => {
+      if (e.hidden || getComputedStyle(e).display === "none" || !e.offsetWidth) return null;
+      if (e.parentElement === board) return { x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight };
+      // the place line and the name: their type, not the column's full width
+      let r = e.getBoundingClientRect();
+      if (e.matches(".ld-place, .ld-name")) {
+        const t = document.createRange();
+        t.selectNodeContents(e);
+        r = t.getBoundingClientRect();
+      }
+      return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
+    };
+    const hit = (a: Box, b: Box, give: number) =>
+      a.x + give < b.x + b.w && b.x + give < a.x + a.w && a.y + give < b.y + b.h && b.y + give < a.y + a.h;
+    // (the type is kept 8 px clear, past a tilted corner; the cards may tuck 10 px under a scrap, as papers on a board do)
+    type Keep = Box & { give: number };
+    const keep: Keep[] = [];
+    for (const e of [...file.children, still, goalCard, print, corner, sheet.querySelector("svg") ? sheet : null]) {
+      const b = e ? lay(e as HTMLElement) : null;
+      if (b) keep.push({ ...b, give: e && file.contains(e) ? -8 : 10 });
+    }
+    const desk = set.querySelector<HTMLElement>(".ld-desk")?.getBoundingClientRect();
+    const floor = desk && desk.height ? desk.top - o.top : o.height;
+    for (const e of board.querySelectorAll<HTMLElement>(".ld-clip, .ld-card, .ld-note, .ld-slip, .ld-snap")) {
+      e.style.removeProperty("translate");
+      e.classList.remove("is-off");
+      const b = lay(e);
+      if (!b) continue;
+      let lift = 0;
+      const clear = (y: number) => y >= 0 && y + b.h <= floor + 6 && b.x >= 0 && b.x + b.w <= o.width && !keep.some((k) => hit({ ...b, y }, k, k.give));
+      while (lift <= 64 && !clear(b.y - lift)) lift += 4;
+      if (lift > 64) {
+        e.classList.add("is-off");
+        continue;
+      }
+      if (lift) e.style.setProperty("translate", `0 ${-lift}px`);
+      keep.push({ ...b, y: b.y - lift, give: 10 });
+    }
+  };
+  addEventListener("resize", settle);
+  requestAnimationFrame(() => requestAnimationFrame(settle));
+  print.addEventListener("animationend", settle);
+  sheet.addEventListener("animationend", settle);
+  void document.fonts?.ready.then(() => !closed && settle());
   const ready = el("p", "ld-ready", root, "Press any key");
   ready.hidden = true;
 
@@ -469,6 +554,7 @@ export function openLoading(root: HTMLElement, card: LoadingCard, o: { still: bo
       closed = true;
       cancelAnimationFrame(raf);
       removeEventListener("resize", restring);
+      removeEventListener("resize", settle);
       // Closed early (she died under it): whoever waits on the finish goes on.
       while (waiters.length) waiters.shift()!();
       root.hidden = true;

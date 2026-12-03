@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './own-gpu'
+import { corkGap } from './cork-probe'
 
 // Plan item 690: the case briefing is a staged case board, not a loading page. No percentage; every box on the
 // survey sheet named; the next name, the objective and Cath each a pinned card (200 px+ at D); on an upright phone
@@ -226,3 +227,46 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { w
     expect(m.meet).toBe(false)
   })
 }
+
+// Plan item 810: the case board filled. At D the next name's evidence (a cutting, her card, a scrawl, the slip she
+// lifted and a print of the place) is pinned into the cork's gaps: no bare cork 200 x 120 px or more (a pixel probe
+// on the cork's colour; 600 x 120 under the sheet before), every scrap on screen and clear of the type and the cards.
+// The phone layouts keep their three cards.
+test('at D the evidence fills the cork, clear of the type and the cards', async ({ page }) => {
+  test.setTimeout(180_000)
+  await open(page, { width: 1440, height: 900 })
+  await expect(page.locator('#loading.has-map')).toHaveCount(1, { timeout: 60_000 })
+  await page.waitForTimeout(500)
+  const scraps = ['.ld-clip', '.ld-card', '.ld-note', '.ld-slip', '.ld-snap']
+  for (const sel of scraps) await expect(page.locator(`#loading ${sel}`), sel).toBeVisible()
+  await expect(page.locator('#loading .ld-slip')).toContainText('Harbour Water Taxi')
+  await expect(page.locator('#loading .ld-clip-head')).toHaveText('Water taxi fares double, again')
+  const clash = await page.locator('#loading').evaluate((root, scraps) => {
+    const box = (e: Element) => {
+      if (e.matches('.ld-place, .ld-name')) {
+        const r = document.createRange()
+        r.selectNodeContents(e)
+        return r.getBoundingClientRect()
+      }
+      return e.getBoundingClientRect()
+    }
+    const over = (a: DOMRect, b: DOMRect) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+    const type = [...root.querySelectorAll('.ld-place, .ld-name, .ld-lore, .ld-photo, .ld-still svg')].map(box)
+    return scraps.flatMap((sel) => {
+      const b = root.querySelector(sel)!.getBoundingClientRect()
+      const out = b.left < 0 || b.top < 0 || b.right > innerWidth || b.bottom > innerHeight
+      return [...(out ? [`${sel} off screen`] : []), ...type.filter((t) => over(b, t) > 0).map(() => `${sel} over the type or a face`)]
+    })
+  }, scraps)
+  expect(clash).toEqual([])
+  const { widest } = await corkGap(page)
+  expect(widest.w, `bare cork ${JSON.stringify(widest)}`).toBeLessThan(200)
+})
+
+test('on an upright phone and a phone held sideways the evidence stays off', async ({ page }) => {
+  test.setTimeout(180_000)
+  for (const vp of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    await open(page, vp)
+    for (const sel of ['.ld-clip', '.ld-card', '.ld-note', '.ld-slip', '.ld-snap']) await expect(page.locator(`#loading ${sel}`), `${sel} at ${vp.width}`).toBeHidden()
+  }
+})
