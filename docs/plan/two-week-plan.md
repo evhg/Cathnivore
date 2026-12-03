@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-03 06:52 UTC
+Planning: lane A, 2026-12-03 06:52 UTC (done 07:08: items 813-818)
 
 
 
@@ -7672,3 +7672,69 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - runnel-D: the almanac says "Dusk, light drizzle" but the board reads as flat daylight (item 298 keeps it light on purpose): measure the board's grade by hour and weather, and make dusk and rain read without losing the tiles' contrast, or close by decision.
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 2
+
+## 813. [ ] Cathnivore: pieces that read at a glance
+- **Today** (plan1203b cath-game-D 520-1250 x 50-720, cath-game-P 10-385 x 135-480): each region holds same-sized sticker chips (player stalls, Hollowell "H" outlets, "?" media cards, meeples) about 24-30 px at D and 14-18 px at P; stalls and outlets share size, outline and saturation, and the landmark is the biggest thing on the hex, so the eye reads scenery, not who holds what.
+- **Spec:**
+  - Fixed piece slots per region kept clear of the landmark; the landmark steps back (smaller, softer) behind them.
+  - Distinct silhouettes: a stall is an awning, an outlet a box store, media a folded paper; each with a ground shadow.
+  - Hollowell's pieces in its clinical plastic (cool gradient, specular glint, no grain), players' in warm ink and paper (VISION's two looks).
+  - A per-region tally on the region's name plate ("2 v 1"), coloured by who leads.
+- **Accept:**
+  - A spec measures every piece in a region: >= 40 px at 1440x900, >= 24 px at 390x844; pieces don't overlap the landmark's box by more than 20%.
+  - Greyscale shot: stall vs outlet tell apart by shape; board-scale, region-status, campaign-map pass; shots P/D light and dark.
+- **Size:** 3
+
+## 814. [ ] Cathnivore D: Hollowell's plan as a memo, and the board given the room
+- **Today** (plan1203b cath-game-D 1135-1340 x 20-245, 1345-1420 x 15-160, 35-300 x 610-800, 1150-1405 x 418-700): the Quarterly Plan is three pale cards in about 11 px text beside a separate grey portrait and a tab stack with red badges; the left rail ends in an empty "Takings to come" sketch; Mara and Tomas with their bubble lie over Shingle Bay's and Rivermead's edges. The board gets about 730 of 1440 px.
+- **Spec:**
+  - The plan as one Hollowell memo on a clipboard: over-lit corporate header with the portrait, sterile type, each intent (Squeeze, Expand, Scout) a row with its icon and countdown pips.
+  - Focusing or hovering an intent row draws a cool-blue dashed arrow from the memo to its target region on the board.
+  - The empty ledger sketch folds away until there are takings; the producers stand in a bay that doesn't cover the board; the board takes the room freed.
+- **Accept:**
+  - At 1440x900 the board is >= 820 px wide and no figure or bubble intersects a region's box; the memo's text is >= 13 px.
+  - Hovering an intent draws an arrow whose end lies inside its target region; desktop-rail, rail-desk, desktop-no-scroll, table-producers pass; shots D 1440/1280 light and dark.
+- **Size:** 2
+
+## 815. [ ] Hedgerow 3D: the Hollowell fleet built as vehicles
+- **Today** (plan1203b hedge-l27-3d-D 240-670 x 280-750, hedge-l27-3d-P): the fleet is purple-and-black cuboids, much alike, oversized beside towers and plots, no turning wheels, no damage; the towers beside them are crafted.
+- **Spec:**
+  - Each vehicle class its own silhouette (box lorry, Same-Day van, plated lorry, reefer, drone) in Hollowell's glossy plastic: livery with the H decal, chrome trim, glass, wheels that turn with distance.
+  - Scaled to about 0.75x today, no wider than a lane.
+  - Damage states: dented and scuffed at 50%, a smoke wisp at 25%, parcels burst on a kill.
+  - Within the 3D perf budget (instanced per class).
+- **Accept:**
+  - In sandbox each class's mesh has a distinct bounding box and vertex count; none wider than a lane's width.
+  - hedgerow-vehicles, -convoy, -label-layer, hedgerow-3dframe pass; shots 3D P/D before/after; fps under SwiftShader not below today's.
+- **Size:** 2
+
+## 816. [ ] Runnel: channels that read before they're wet
+- **Today** (plan1203b runnel-D 470-1330 x 40-820, runnel-P 5-385 x 265-650): dry channels are brown log shapes on beige and tan tiles with blotchy texture; where tiles meet you can't see whether two channels join, which is the puzzle. The solved board is clean; the 99% before it is muddy.
+- **Spec:**
+  - Dry channels as crisp cut-earth trenches: a dark bed, a lighter bank line, a clear mouth at each edge so two mouths meeting read as joined.
+  - Tile grounds calmer: one tone per tile type, grain toned down.
+  - A joined-but-dry edge shows a faint seam glint on hover or focus.
+  - Water still runs tile by tile (item 6); reduced motion fades.
+- **Accept:**
+  - A pixel probe reads >= 3:1 contrast between a channel's bed and its tile ground at P and D (runnel-tiles' 3:1 kept).
+  - runnel-* specs pass; shots P/D unsolved and solved, light and dark.
+- **Size:** 2
+
+## 817. [ ] Hedgerow D: the shop as seed packets that suggest a buy
+- **Today** (plan1203b hedge-l27-2d-D, hedge-l34-2d-D 1050-1430 x 75-720): 11 tower cards at about 85x80 px with 10-11 px role words printed over the art and small price tags; nothing says what to buy next.
+- **Spec:**
+  - Each card a seed packet: art >= 64 px, the name at 14 px, the price on a string tag; can't-afford and locked as pressed-paper states.
+  - "Cath suggests": one affordable tower marked, chosen from the next round's traits (e.g. Slows for a fast convoy, Splash for a swarm), with a one-line why on hover.
+- **Accept:**
+  - No text in the shop under 13 px at 1440x900; each card's art box >= 64 px; exactly one `[data-suggested]` card whenever one is affordable.
+  - hedgerow-shelf, -tray, -rack, -packets, -sidebar-type pass; shots 2D and 3D D, plus P unchanged.
+- **Size:** 2
+
+## 818. [ ] Critique bug batch (plan1203b)
+- hedge-l34-2d-D 555-760 x 150-182: the wave pill sits on the windmill's range ring under Cath's bubble; a sail overprints its first digit.
+- hedge-l34-2d-P (2x) 370-765 x 290-470: Cath's bubble covers a field row and the Market Stall, stacked against the pill.
+- hedge-l27-3d-P (2x) 240-720 x 460-930: a large white ring across the field with no tower selected, "+19" on it.
+- cath-game-D 1150-1250 x 505-700: Mara overlaps Shingle Bay's edge; Tomas's bubble covers Rivermead's corner (fold into 814 if it lands first).
+- cath-campaign-D 600-960 x 740-850: the dotted route from Shingle Bay runs into Cath's crates; the crates cover the chapter banner's pole.
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
+- **Size:** 1
