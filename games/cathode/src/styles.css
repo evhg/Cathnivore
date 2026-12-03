@@ -465,6 +465,13 @@ fieldset label:has(input:focus-visible) span::after { transform: none; }
 .ld-map .dmap-halo { animation: none; }
 /* plan item 762: on the small sheet the callouts' leaders are drawn in pen, not hairline, and the stamp prints bolder */
 .ld-map .dmap-leader { stroke-width: .3; stroke-dasharray: .8 .5; }
+/* plan item 810: the briefing's sheet inked by hand: the buildings filled in solid ink (every third a lighter wash),
+   the far bank washed, rain stains dried under the ink, and her notes in grease pencil between the blocks */
+.ld-map .dmap-plot { fill: color-mix(in srgb, var(--card-ink) 78%, var(--print-paper)); stroke: var(--card-ink); }
+.ld-map .dmap-plots .dmap-plot:nth-child(3n) { fill: color-mix(in srgb, var(--card-ink) 52%, var(--print-paper)); }
+.ld-map .dmap-far { fill: color-mix(in srgb, var(--card-ink) 30%, var(--print-paper)); }
+.ld-stain { fill: color-mix(in srgb, var(--cork-hi) 9%, transparent); stroke: color-mix(in srgb, var(--cork) 38%, transparent); stroke-width: .3; stroke-linejoin: round; }
+.ld-scrawl-t { font-family: var(--font-voice); font-style: italic; font-weight: 600; fill: var(--stamp-red); fill-opacity: .9; }
 .ld-map .dmap-leader-goal, .ld-map .dmap-leader-cath { stroke-width: .45; stroke-dasharray: none; }
 /* Her photograph: the title poster's 3D frame cropped to her under the umbrella (x 540-830, y 120-600 of 960). */
 .ld-print { right: calc(var(--ld-x) + 3vw); top: calc(var(--safe-y) + 8vh); width: 21vw; --tilt: 2.5deg; }

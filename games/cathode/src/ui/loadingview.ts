@@ -22,6 +22,15 @@ const ROUTE: Record<string, { from: [number, number]; to: [number, number] | nul
 /** Plan item 690: the name inked down an indoor district's outline on the briefing's sheet. */
 const INDOORS: Record<string, string> = { clinic: "THE CANDOR CLINIC", plaza: "HOLLOWELL PLAZA", tower: "THE BOARD TOWER", vault: "THE HOLLOW VAULT" };
 
+/** Plan item 810: her pencilled notes on each district's sheet (short: they fit between the blocks). */
+const SCRAWL: Record<string, readonly string[]> = {
+  market: ["two on the bridge?", "lamp’s out", "back way"],
+  clinic: ["lift dead", "night porter", "down to the theatre"],
+  plaza: ["cameras", "crowd thick here", "stage door"],
+  tower: ["guards change at :40", "stairs?", "no windows"],
+  vault: ["water rising", "sluice", "cold"],
+};
+
 const SEEN_KEY = "cathode.listSeen";
 
 /** How many names were struck the last time the list was shown (null on a first visit). */
@@ -242,6 +251,7 @@ export function openLoading(root: HTMLElement, card: LoadingCard, o: { still: bo
       plan.removeAttribute("role");
       sheet.prepend(plan);
       label(plan);
+      stain(plan);
       route = pencil(plan, r);
       legible(plan);
       draw();
@@ -303,6 +313,29 @@ export function openLoading(root: HTMLElement, card: LoadingCard, o: { still: bo
       }
     }
   }
+  // Plan item 810: the sheet has been out in the rain: three water stains dried on it (a pale tide mark with a darker
+  // rim), under the ink and the names, in fixed places per district so the same sheet comes back the same.
+  function stain(plan: SVGSVGElement): void {
+    const vb = plan.viewBox.baseVal;
+    if (!vb.width) return;
+    const g = svg("g", { class: "ld-stains" }, plan);
+    plan.insertBefore(g, plan.querySelector(".dmap-plots") ?? plan.querySelector(".dmap-labels"));
+    const seed = [...district].reduce((a, c) => a + c.charCodeAt(0), 0);
+    const spots: Array<[number, number, number]> = [[0.78, 0.16, 0.16], [0.22, 0.7, 0.2], [0.7, 0.86, 0.11]];
+    for (const [k, [fx, fy, fr]] of spots.entries()) {
+      const cx = vb.x + vb.width * fx;
+      const cy = vb.y + vb.height * (fy + (((seed * (k + 3)) % 9) - 4) * 0.01);
+      const r = Math.min(vb.width, vb.height) * fr;
+      // a wobbly ring: twelve points pushed in and out
+      const pts = Array.from({ length: 12 }, (_, j) => {
+        const a = (j / 12) * Math.PI * 2;
+        const w = r * (0.86 + (((seed + j * 7 + k * 5) % 7) / 7) * 0.28);
+        return [cx + Math.cos(a) * w, cy + Math.sin(a) * w * 0.82];
+      });
+      const d = pts.map(([x, y], j) => `${j ? "L" : "M"}${x!.toFixed(2)} ${y!.toFixed(2)}`).join("") + "Z";
+      svg("path", { d, class: "ld-stain" }, g);
+    }
+  }
   // Plan item 690: the load is a pencil route drawn from where she arrives to the objective, along the street.
   let route: SVGPathElement | null = null;
   function pencil(plan: SVGSVGElement, r: { from: [number, number]; to: [number, number] | null }): SVGPathElement | null {
@@ -357,6 +390,41 @@ export function openLoading(root: HTMLElement, card: LoadingCard, o: { still: bo
       stamp.dataset.transform = base;
       const k = Math.min(2, Math.max(1, (12 * perPx) / 2.2));
       stamp.setAttribute("transform", `${base} scale(${k.toFixed(2)})`);
+    }
+    scrawl(plan, perPx);
+  }
+  // Plan item 810: her own notes pencilled on the sheet, three per district, each set where it covers no name, mark,
+  // building, water or the route (tried across the sheet in reading order; a note with no room is left off).
+  function scrawl(plan: SVGSVGElement, perPx: number): void {
+    plan.querySelector(".ld-scrawl")?.remove();
+    const lines = SCRAWL[district];
+    const vb = plan.viewBox.baseVal;
+    if (!lines || !vb.width) return;
+    const g = svg("g", { class: "ld-scrawl" }, plan);
+    const busy = [...plan.querySelectorAll(".dmap-labels > *, .dmap-glyph, .dmap-goal, .dmap-cath, .ld-route, .dmap-stamp, .dmap-legend, .dmap-water, .dmap-flood, .dmap-plot, .dmap-far, .dmap-solids rect, .dmap-wing, .ld-plate")]
+      .map((e) => e.getBoundingClientRect())
+      .filter((r) => r.width > 0 && getComputedStyle(plan).display !== "none");
+    const sheetBox = plan.getBoundingClientRect();
+    const size = 15 * perPx;
+    for (const [i, line] of lines.entries()) {
+      const t = svg("text", { "font-size": size.toFixed(2), class: "ld-scrawl-t" }, g);
+      t.textContent = line;
+      let placed = false;
+      for (let fy = 0.08; fy < 0.94 && !placed; fy += 0.035)
+        for (let fx = 0.04; fx < 0.8 && !placed; fx += 0.04) {
+          const x = vb.x + vb.width * fx;
+          const y = vb.y + vb.height * fy;
+          t.setAttribute("x", x.toFixed(2));
+          t.setAttribute("y", y.toFixed(2));
+          t.setAttribute("transform", `rotate(${i % 2 ? 3 : -4} ${x.toFixed(2)} ${y.toFixed(2)})`);
+          const r = t.getBoundingClientRect();
+          if (r.left < sheetBox.left + 4 || r.right > sheetBox.right - 4 || r.top < sheetBox.top + 4 || r.bottom > sheetBox.bottom - 4) continue;
+          const pad = 4;
+          if (busy.some((b) => r.left - pad < b.right && b.left < r.right + pad && r.top - pad < b.bottom && b.top < r.bottom + pad)) continue;
+          busy.push(r);
+          placed = true;
+        }
+      if (!placed) t.remove();
     }
   }
   // Plan item 721: the names set on the water read on a paper plate knocked out of the hatch and the road's

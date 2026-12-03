@@ -270,3 +270,34 @@ test('on an upright phone and a phone held sideways the evidence stays off', asy
     for (const sel of ['.ld-clip', '.ld-card', '.ld-note', '.ld-slip', '.ld-snap']) await expect(page.locator(`#loading ${sel}`), `${sel} at ${vp.width}`).toBeHidden()
   }
 })
+
+// Plan item 810: the sheet inked by hand: the buildings filled in ink (not the full map's hatch), three rain stains
+// under the ink, and three of her notes in grease pencil, each 13 px or more and clear of the names and the marks.
+test('at D the sheet is inked: filled buildings, rain stains and her notes', async ({ page }) => {
+  test.setTimeout(180_000)
+  await open(page, { width: 1440, height: 900 })
+  await expect(page.locator('#loading.has-map')).toHaveCount(1, { timeout: 60_000 })
+  await page.waitForTimeout(500)
+  const sheet = await page.locator('#loading .ld-map svg').evaluate((svg) => {
+    const fills = [...svg.querySelectorAll('.dmap-plot')].map((p) => getComputedStyle(p).fill)
+    const notes = [...svg.querySelectorAll('.ld-scrawl-t')].map((t) => t.getBoundingClientRect())
+    const names = [...svg.querySelectorAll('.dmap-labels .dmap-t, .dmap-glyph, .dmap-goal, .dmap-cath')]
+      .filter((e) => getComputedStyle(e).display !== 'none')
+      .map((e) => e.getBoundingClientRect())
+    const over = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+    return {
+      hatched: fills.filter((f) => f.includes('url(')).length,
+      plots: fills.length,
+      stains: svg.querySelectorAll('.ld-stain').length,
+      notes: notes.length,
+      small: notes.filter((r) => r.height < 13).length,
+      clash: notes.filter((n) => names.some((b) => over(n, b))).length,
+    }
+  })
+  expect(sheet.plots).toBeGreaterThan(5)
+  expect(sheet.hatched).toBe(0)
+  expect(sheet.stains).toBe(3)
+  expect(sheet.notes).toBe(3)
+  expect(sheet.small).toBe(0)
+  expect(sheet.clash).toBe(0)
+})
