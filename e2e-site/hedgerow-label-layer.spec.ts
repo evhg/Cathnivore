@@ -73,3 +73,53 @@ for (const level of [27, 34]) {
     expect(chips, 'a column waits').toBeGreaterThan(0)
   })
 }
+
+// 3D at D: a bounty floater or a tower's pooled '+N' never stands on a convoy's badge or column chip (l34, the round
+// going; plan1203 hedge-l27-3d: '+19' under the windmill lane's badge).
+test('3D level 34 mid-round: rewards never stand on a convoy badge', async ({ page }, info) => {
+  test.skip(info.project.name !== 'site-desktop', '3D at D only (headless WebGL is slow)')
+  test.setTimeout(240_000)
+  const stars = Object.fromEntries(Array.from({ length: 37 }, (_, i) => [String(i + 1), 3]))
+  const tips = { build: true, hero: true, early: true, pie: true, spec: true, neighbours: true, rally: true, bridge: true }
+  await page.goto('/hedgerow/?sandbox=1')
+  await page.evaluate(([s, t]) => localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars: s, seenBefore: { 34: true }, seen: {}, tips: t })), [stars, tips] as const)
+  await page.goto('/hedgerow/?sandbox=1&level=34')
+  await page.waitForFunction(() => !!(window as unknown as { hedgerow?: HG }).hedgerow?.game(), null, { timeout: 120_000 })
+  await page.addStyleTag({ content: '#intro { display: none !important; }' })
+  await page.evaluate(() => {
+    const h = (window as unknown as { hedgerow: HG }).hedgerow
+    const g = h.game()
+    const path = [...g.level.path, ...(g.level.path2 ?? [])]
+    const near = (c: number, r: number) => Math.min(...path.map(([pc, pr]) => Math.abs(pc! - c) + Math.abs(pr! - r)))
+    const spots: number[][] = []
+    for (let r = 0; r < g.level.rows; r++) for (let c = 0; c < g.level.cols; c++) spots.push([near(c, r), c, r])
+    spots.sort((a, b) => a[0]! - b[0]! || a[1]! - b[1]!)
+    let n = 0
+    for (const [, c, r] of spots) {
+      if (n >= 12) break
+      if (h.place(g, g.level.towers[n % g.level.towers.length]!, c!, r!).ok) n++
+    }
+    h.arm?.(g)
+    for (let i = 0; i < 4; i++) h.sendWave(g, true)
+  })
+  const meet = (a: R, b: R) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
+  let rewards = 0
+  let badges = 0
+  for (let i = 0; i < 16; i++) {
+    await page.waitForTimeout(1000)
+    const f = await page.evaluate(() => {
+      const c = (window as unknown as { hedgerow: { callouts(): { callouts: Array<R & { text: string }>; marks: R[] } | null } }).hedgerow.callouts()
+      const cv = document.getElementById('canvas')!.getBoundingClientRect()
+      const threats = [...document.querySelectorAll<HTMLElement>('.swarm-badge:not([hidden])')]
+        .map((e) => e.getBoundingClientRect())
+        .filter((r) => r.width)
+        .map((r) => ({ x: r.left - cv.left, y: r.top - cv.top, w: r.width, h: r.height }))
+      return { rewards: [...(c?.callouts ?? []).filter((x) => /^\+\d/.test(x.text)), ...(c?.marks ?? [])], threats }
+    })
+    rewards += f.rewards.length
+    badges += f.threats.length
+    for (const a of f.rewards) for (const t of f.threats) expect(meet(a, t), `reward ${JSON.stringify(a)} on badge ${JSON.stringify(t)}`).toBe(false)
+  }
+  expect(rewards, 'the field pays').toBeGreaterThan(0)
+  expect(badges, 'convoys on the road').toBeGreaterThan(0)
+})

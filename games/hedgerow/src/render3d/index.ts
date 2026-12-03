@@ -461,7 +461,8 @@ export class Renderer3D {
     this.fx = new Transients(this.dynamic);
     this.floaters = new Floaters(overlay);
     // Plan item 691: callouts ('Bridge up!' over the windmill) rise clear of the towers.
-    this.floaters.avoid = () => this.towerRects();
+    // Plan item 806: and off the convoys' badges and column chips (threat labels outrank a reward).
+    this.floaters.avoid = () => [...this.towerRects(), ...this.threatBoxes];
     this.overlayEl = overlay;
     // Plan item 469: the composer draws into a multisampled target (the renderer's own antialias does nothing once
     // a composer renders the scene, so every hedge, kerb and roof edge stair-stepped and the phone frame read soft).
@@ -3653,6 +3654,7 @@ export class Renderer3D {
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
     const ridden = new Set<ConvoyColumn>();
+    this.threatBoxes = [];
     list.forEach((sw, i) => {
       let slot = this.swarmEls[i];
       if (!slot) {
@@ -3735,6 +3737,7 @@ export class Renderer3D {
         c.y += dy * (need - have);
       }
       slot.el.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) translate(-50%, -50%)`;
+      this.threatBoxes.push({ x: c.x - slot.bw / 2, y: c.y - slot.bh / 2, w: slot.bw, h: slot.bh });
     });
     for (let i = list.length; i < this.swarmEls.length; i++) this.swarmEls[i]!.el.hidden = true;
     // Plan item 657: a column no badge rides shows how many wait in it past the JAM_3D drawn.
@@ -3759,12 +3762,19 @@ export class Renderer3D {
         const p = enemyPoint(game.level, { dist: col.at ?? Math.max(0, col.dist), ...(col.lane ? { lane: col.lane } : {}) });
         const v = new THREE.Vector3(p.x, this.height(p.x, p.y) + 0.9, p.y).project(this.camera);
         el.hidden = false;
-        el.style.transform = `translate(${((v.x * 0.5 + 0.5) * w).toFixed(1)}px, ${((-v.y * 0.5 + 0.5) * h).toFixed(1)}px) translate(-50%, -100%)`;
+        const cx = (v.x * 0.5 + 0.5) * w;
+        const cy = (-v.y * 0.5 + 0.5) * h;
+        el.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px) translate(-50%, -100%)`;
+        this.threatBoxes.push({ x: cx - el.offsetWidth / 2, y: cy - el.offsetHeight, w: el.offsetWidth, h: el.offsetHeight });
       }
     for (let i = n; i < this.columnEls.length; i++) this.columnEls[i]!.hidden = true;
   }
 
   /** Plan item 45: each tower's pooled Marks, one "+N" over it that counts up while it knocks and fades once it stops. */
+  /** Plan item 806: the convoys' count badges and column chips as placed this frame (CSS px on the canvas): threat
+   * labels, which a reward ('+N' over a tower, a bounty floater) never stands on. */
+  private threatBoxes: Rect[] = [];
+
   private syncTowerMarks(game: Game, dt: number): void {
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
@@ -3808,7 +3818,10 @@ export class Renderer3D {
       }
       px = Math.max(PLATE_EDGE + lw / 2, Math.min(w - PLATE_EDGE - lw / 2, px));
       m.box = { x: px - lw / 2, y: py - lh, w: lw, h: lh };
-      m.el.style.opacity = String(1 - Math.max(0, (m.quiet - 0.5) / 0.4));
+      // Plan item 806: threat > reward: a badge that meets it (4 px of air) hides it (its coins went to the purse).
+      const box = m.box;
+      const under = this.threatBoxes.some((t) => box.x < t.x + t.w + 4 && box.x + box.w > t.x - 4 && box.y < t.y + t.h + 4 && box.y + box.h > t.y - 4);
+      m.el.style.opacity = under ? "0" : String(1 - Math.max(0, (m.quiet - 0.5) / 0.4));
       m.el.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) translate(-50%, -100%)`;
     }
   }
