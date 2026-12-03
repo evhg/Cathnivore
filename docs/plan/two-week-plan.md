@@ -7597,7 +7597,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 2
 
-## 806. [ ] Hedgerow field: one label layer with a hierarchy
+## 806. [ ] Hedgerow field: one label layer with a hierarchy *(lane A, in progress)*
 - **Today** (plan1203 hedge-l34-2d-P/D, hedge-l27-3d-P): up to eight "+N" reward numbers sit on the field at once beside two "TO GO" plates, two convoy bubbles and Cath's bubble; on l34-D Cath's bubble (630-840 x 85-145) lies on a convoy bubble (565-775 x 150-175), "+9" on the lower convoy bubble; on 3D-P the "+19"/"+8" labels are faint.
 - **Spec:**
   - One field label layer (2D and 3D) that places labels by priority: threat (TO GO, convoy) > Cath > forecast > reward, nudging or dropping the lower one on a collision.
@@ -7663,7 +7663,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - phone-counter, cath-pop-reaction, cath-beats, table-cath pass; shots P light and dark.
 - **Size:** 2
 
-## 812. [ ] Critique bug batch (plan1203) *(lane A, in progress)*
+## 812. [x] Critique bug batch (plan1203) *(done 2026-12-03 00:20, lane A: line 1 fixed (3D desktop panel at 2D's 26% cap, was item 19's 23vw: Keep going on the tray's row, Coming up whole; new hedgerow-round-chips case; shots scratchpad a812); lines 2-6 closed by measurement or decision (DECISIONS 2026-12-03): 'Bridge up!' is item 726's outlined callout caught in its fade; the '1' is the Market key's corner badge; the stray '3' is chapter 1's vignette barn at 1x (4x crop clean); the OPEN neon is set dressing cut by the frame; Runnel's hour and weather grade the valley, the tiles keep their colours for runnel-tiles' 3:1.)*
 - hedge-l27-3d-D 1095-1430 x 600-830: the 3D desktop sidebar's COMING UP rounds strip is clipped at the panel's foot (numbers cut, no icons), and KEEP GOING wraps under the tray with dead space; 2D at the same level is right.
 - hedge-l27-3d-D 450-530 x 190-205: the "Bridge up!" callout barely shows over the field.
 - cath-game-D 1405-1425 x 60-80: the Hollowell plan's "1" badge sits over the MARKET/PLAN column's edge.
