@@ -261,6 +261,7 @@ export function cathSvg(options: CathOptions = {}): string {
   // arms are drawn FULL_SLIM as wide about her centre line.
   const slimOpen = framing === 'full' ? `<g transform="matrix(${FULL_SLIM} 0 0 1 ${+(200 * (1 - FULL_SLIM)).toFixed(2)} 0)">` : ''
   const slimClose = framing === 'full' ? '</g>' : ''
+  tailoredSleeves = framing === 'full' || framing === 'half'
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEWBOX[framing]}"${size} class="${cls}" data-pose="${pose}" data-framing="${framing}"${framing === 'full' ? ` data-cath-legwear="${LOWER[outfit].skirt ? 'skirt' : 'trousers'}"` : ''} ${a11y}>
 ${defs(id)}
@@ -1043,9 +1044,73 @@ const CLOTH: Record<CathOutfit, Cloth> = {
   trench: { fill: '#2C2D33', line: '#0E0F12', shade: '#131418', cuff: '#1C1D22', glove: '#1D1E23' },
 }
 
+/** Plan item 808: set while a full-length figure draws, so its sleeves taper (cathSvg is synchronous). */
+let tailoredSleeves = false
+
+/** Points along an 'M x y (Q cx cy x y | L x y)+' path, with the indices where each segment ends. */
+function samplePath(d: string, steps = 10): { pts: [number, number][]; joints: number[] } {
+  const t = d.match(/[MQL]|-?[\d.]+/g) ?? []
+  const pts: [number, number][] = []
+  const joints: number[] = []
+  let i = 0, cmd = 'M', x = 0, y = 0
+  while (i < t.length) {
+    if (/[MQL]/.test(t[i]!)) cmd = t[i++]!
+    const num = () => Number(t[i++])
+    if (cmd === 'M') { x = num(); y = num(); pts.push([x, y]) }
+    else if (cmd === 'L') {
+      const x1 = num(), y1 = num()
+      for (let k = 1; k <= steps; k++) pts.push([x + ((x1 - x) * k) / steps, y + ((y1 - y) * k) / steps])
+      ;[x, y] = [x1, y1]; joints.push(pts.length - 1)
+    } else {
+      const cx = num(), cy = num(), x1 = num(), y1 = num()
+      for (let k = 1; k <= steps; k++) {
+        const u = k / steps, v = 1 - u
+        pts.push([v * v * x + 2 * u * v * cx + u * u * x1, v * v * y + 2 * u * v * cy + u * u * y1])
+      }
+      ;[x, y] = [x1, y1]; joints.push(pts.length - 1)
+    }
+  }
+  return { pts, joints }
+}
+
+/** Plan item 808: a sleeve's outline as a filled shape, `w0` wide at the shoulder narrowing to `w1` at the wrist. */
+function taperOutline(pts: readonly [number, number][], w0: number, w1: number, dx = 0, dy = 0): string {
+  const n = pts.length
+  const side = (sgn: number) => pts.map(([px, py], k) => {
+    const [ax, ay] = pts[Math.max(0, k - 1)]!, [bx, by] = pts[Math.min(n - 1, k + 1)]!
+    const len = Math.hypot(bx - ax, by - ay) || 1
+    const hw = (w0 + ((w1 - w0) * k) / Math.max(1, n - 1)) / 2
+    return `${n1(px + dx - ((by - ay) / len) * hw * sgn)} ${n1(py + dy + ((bx - ax) / len) * hw * sgn)}`
+  })
+  const a = side(1), b = side(-1).reverse()
+  return `M${a.join(' L')} A${n1(w1 / 2)} ${n1(w1 / 2)} 0 0 1 ${b[0]} L${b.join(' L')} A${n1(w0 / 2)} ${n1(w0 / 2)} 0 0 1 ${a[0]} Z`
+}
+
 /** A sleeve along a path: outline, cloth, a shade down its far side and a soft sheen. `cuff` is the last bit of path. */
 function sleeve(d: string, w: number, cloth: Cloth, cuff: string): string {
   const cap = 'fill="none" stroke-linecap="round" stroke-linejoin="round"'
+  if (tailoredSleeves) {
+    // Plan item 808 (critique: 'a stick pointing arm', tube arms): at full length a sleeve is cut, not a tube: full
+    // at the shoulder, narrowing to the wrist, with drag folds across the elbow's bend and a cuff fitted to the wrist.
+    const { pts, joints } = samplePath(d)
+    const w0 = w * 1.12, w1 = w * 0.8
+    const outline = taperOutline(pts, w0, w1)
+    const folds = joints.slice(0, -1).map((j) => {
+      const [px, py] = pts[j]!, [ax, ay] = pts[Math.max(0, j - 2)]!, [bx, by] = pts[Math.min(pts.length - 1, j + 2)]!
+      const len = Math.hypot(bx - ax, by - ay) || 1
+      const [ux, uy] = [(bx - ax) / len, (by - ay) / len], [nx, ny] = [-uy, ux]
+      const hw = (w0 + ((w1 - w0) * j) / (pts.length - 1)) / 2 - 2
+      const arc = (o: number) => `M${n1(px + ux * o + nx * hw)} ${n1(py + uy * o + ny * hw)} Q${n1(px + ux * (o + 4))} ${n1(py + uy * (o + 4))} ${n1(px + ux * o - nx * hw * 0.5)} ${n1(py + uy * o - ny * hw * 0.5)}`
+      return `<path class="cath-sleeve-fold" fill="none" stroke="${cloth.line}" stroke-width="1.2" stroke-linecap="round" opacity="0.5" d="${arc(-3)} ${arc(4)}"/>`
+    }).join('')
+    // Outline first, then the cloth over it, so the inside of a sharp elbow (where the outline folds over itself)
+    // shows no stray seam.
+    return `<path fill="${cloth.line}" stroke="${cloth.line}" stroke-width="4" stroke-linejoin="round" d="${outline}"/><path fill="${cloth.fill}" d="${outline}"/>
+<path fill="${cloth.shade}" opacity="0.45" d="${taperOutline(pts, w0 * 0.42, w1 * 0.42, -w * 0.22, w * 0.12)}"/>
+<path ${cap} stroke="${C.rim}" stroke-width="${n1(w * 0.1)}" opacity="0.16" transform="translate(${n1(w * 0.26)} ${n1(-w * 0.12)})" d="${d}"/>${folds}
+<path ${cap} stroke="${cloth.line}" stroke-width="${n1(w1 + 5)}" d="${cuff}"/>
+<path ${cap} stroke="${cloth.cuff}" stroke-width="${n1(w1 + 1)}" d="${cuff}"/>`
+  }
   return `<path ${cap} stroke="${cloth.line}" stroke-width="${w + 4}" d="${d}"/>
 <path ${cap} stroke="${cloth.fill}" stroke-width="${w}" d="${d}"/>
 <path ${cap} stroke="${cloth.shade}" stroke-width="${n1(w * 0.42)}" opacity="0.45" transform="translate(${n1(-w * 0.22)} ${n1(w * 0.12)})" d="${d}"/>

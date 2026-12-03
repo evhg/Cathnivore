@@ -8,7 +8,7 @@ const css = readFileSync('shared/cath/cath.css', 'utf8')
 const poses: CathPoseId[] = ['point', 'wave', 'crossed', 'clasped', 'hip', 'cheer']
 const outfits: CathOutfit[] = ['field', 'market', 'trench']
 const cells = outfits
-  .flatMap((o) => poses.map((p) => `<figure><div class="f">${cathSvg({ framing: 'full', pose: p, outfit: o, })}</div><figcaption>${o} ${p}</figcaption></figure>`))
+  .flatMap((o) => poses.map((p) => `<figure><div class="f">${cathSvg({ framing: (process.env.FRAMING as never) ?? 'full', pose: p, outfit: o })}</div><figcaption>${o} ${p}</figcaption></figure>`))
   .join('')
 writeFileSync(out, `<!doctype html><meta charset="utf-8"><style>${css}
 body{margin:0;background:#f4ead8;font:12px sans-serif;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:8px}

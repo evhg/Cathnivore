@@ -33,8 +33,9 @@ describe('Cath full-body figure (plan item 292)', () => {
     const crown = 262 - (262 - 60) * FULL_HEAD
     const chin = 262 - (262 - 228) * FULL_HEAD
     const r = (chin - crown) / (FULL_SOLES - crown)
-    expect(r).toBeGreaterThanOrEqual(0.13)
-    expect(r).toBeLessThanOrEqual(0.15)
+    // Plan item 808: 1:6.5 to 1:7 heads.
+    expect(r).toBeGreaterThanOrEqual(1 / 7)
+    expect(r).toBeLessThanOrEqual(1 / 6.5)
     expect(cathSvg({ framing: 'full' })).toContain(`scale(${FULL_HEAD})`)
     expect(cathSvg({ framing: 'half' })).not.toContain(`scale(${FULL_HEAD})`)
   })
@@ -114,4 +115,16 @@ describe('full-length figure (plan item 808)', () => {
       expect(cathSvg({ framing: 'full', outfit })).toContain('data-cath-legwear="trousers"')
     })
   }
+})
+
+// Plan item 808 (critique: 'a stick pointing arm'): full and half-length sleeves are cut shapes that narrow from the
+// shoulder to the wrist with folds at the elbow; the bust keeps its stroked sleeves.
+describe('tailored sleeves (plan item 808)', () => {
+  for (const framing of ['full', 'half'] as const)
+    it(`a ${framing}-length waving arm tapers and folds at the elbow`, () => {
+      const s = cathSvg({ framing, pose: 'wave' })
+      expect(s).toContain('class="cath-sleeve-fold"')
+      expect(s).not.toMatch(/stroke="#6E8B4E" stroke-width="24" d="M266 300/)
+    })
+  it('the bust keeps stroked sleeves', () => expect(cathSvg({ framing: 'bust', pose: 'wave' })).not.toContain('cath-sleeve-fold'))
 })
