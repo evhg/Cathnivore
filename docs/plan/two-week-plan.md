@@ -7597,7 +7597,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 2
 
-## 806. [ ] Hedgerow field: one label layer with a hierarchy *(lane A, in progress)*
+## 806. [ ] Hedgerow field: one label layer with a hierarchy *(handed back 2026-12-03 00:40 by lane A after slices 1-2)* *(slice 1: at most 3 reward numbers standing (2D gains retire past MAX_GAINS half-faded and are never merged back, item 706's merge had revived them; 3D '+N' floaters retire the oldest past 3); hedgerow-late-labels asserts it. Slice 2: Cath's field line re-checks every 250 ms and glides off a convoy badge or plate that drove under it; hedgerow-bark samples it. Shots scratchpad a806/a806b (l34 2D D: 6 numbers -> about 4, one fading). **Left:** the coin stream into the HUD, 'TO GO' into the depot sign art, the +N vs convoy pill overlap, the all-labels no-overlap spec at P/D 2D/3D.)*
 - **Today** (plan1203 hedge-l34-2d-P/D, hedge-l27-3d-P): up to eight "+N" reward numbers sit on the field at once beside two "TO GO" plates, two convoy bubbles and Cath's bubble; on l34-D Cath's bubble (630-840 x 85-145) lies on a convoy bubble (565-775 x 150-175), "+9" on the lower convoy bubble; on 3D-P the "+19"/"+8" labels are faint.
 - **Spec:**
   - One field label layer (2D and 3D) that places labels by priority: threat (TO GO, convoy) > Cath > forecast > reward, nudging or dropping the lower one on a collision.
