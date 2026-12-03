@@ -119,3 +119,20 @@ for (const level of [12, 27]) {
     for (const n of names) expect(n.sw, JSON.stringify(n)).toBeLessThanOrEqual(n.cw)
   })
 }
+
+// Plan item 812: 3D sets no --panel-w, and its panel took item 19's 23vw (331 px at 1440) where 2D's frameStage gives
+// 26% (374): the tray wrapped Keep going under Cath's row and pushed the Coming up strip off the panel's foot.
+test('level 27 in 3D at 1440: the tray is one row and the rounds strip sits inside the panel', async ({ page, isMobile }, info) => {
+  test.skip(isMobile || info.project.name.includes('phone'), 'the desktop panel')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/hedgerow/?sandbox=1&level=27')
+  await page.waitForFunction(() => !!(window as unknown as W).hedgerow?.game(), null, { timeout: 30_000 })
+  await expect(page.locator('.round-strip .round-badge').first()).toBeVisible({ timeout: 30_000 })
+  const r = await page.evaluate(() => {
+    const box = (s: string) => document.querySelector(s)!.getBoundingClientRect()
+    return { auto: box('#btn-auto'), rally: box('#btn-rally'), strip: box('.round-strip'), panel: document.querySelector('.round-strip')!.closest('.panel')!.getBoundingClientRect() }
+  })
+  // Keep going on Rally's row (its top within the row's height), not wrapped beneath it
+  expect(r.auto.top).toBeLessThan(r.rally.bottom)
+  expect(r.strip.bottom).toBeLessThanOrEqual(r.panel.bottom + 0.5)
+})
