@@ -7220,6 +7220,15 @@ img.act-scene {
 }
 @media (max-width: 599px) {
   #screen-select .trail .stop > .node.level-boss > .level-num.vignette { width: 84px; height: 84px; }
+  /* its column is the coin's 84 px, not a stop's 64, and the coin still stands on its bend: an 84 px coin hung 10 px
+     out of a 64 px column toward its name, and the lane arriving at its shoulder crossed the name's end
+     (hedgerow-critique177, 'Brand Ambassador') */
+  #screen-select .trail > .stop .node.level-boss { grid-template-columns: 84px minmax(0, 1fr); }
+  #screen-select .trail > .stop.vc1 .node.level-boss { padding-left: max(0px, calc(var(--bend) - 48px)); }
+  #screen-select .trail > .stop.vc2 .node.level-boss { grid-template-columns: minmax(0, 1fr) 84px; padding-right: max(0px, calc(100% - var(--bend) - 48px)); }
+  /* a locked finale has no stars over its name, which then sat at the coin's top edge, where the lane arrives: it
+     stands level with the coin's middle instead */
+  #screen-select .trail .node.level-boss:disabled .level-lock + .level-medals + .level-name { margin-top: 30px; }
 }
 #screen-select .level-num > .boss-ribbon {
   position: absolute;
