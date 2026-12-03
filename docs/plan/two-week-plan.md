@@ -7739,7 +7739,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
-## 819. [ ] Runnel: the solve as a moment, and the board kept in view
+## 819. [ ] Runnel: the solve as a moment, and the board kept in view *(lane A, in progress)*
 - **Today** (plan1203c runnel-solved-D 470-1110 x 640-880, runnel-D 470-1330 x 40-840): the result card slides over the board's lower third and Bea's beds; the board shrinks and jumps from x 470-1330 to 600-1200 between unsolved and solved, so the win reads as a layout change, not a payoff. On P the sheet leaves a dead band (runnel-solved-P y 650-730).
 - **Spec:**
   - The board keeps its size and place when solved; the result card takes the room beside it at D (or under it on P) and covers none of the board's hexes.
