@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-03 18:55 UTC
+Planning: lane A, 2026-12-03 18:55 UTC (done 19:20: items 824-828)
 
 
 
@@ -7788,5 +7788,56 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - runnel-P 40-190 x 640-700: Cath and her hint bubble lie over the board's bottom-left rim and the path to Bea's garden. *(fixed 2026-12-03 lane A: on an upright phone the water bar starts at 124 px, past her shoulder (its first water was under her hair) and the dotted trail to Bea's garden starts at her side; her rise over the frame is item 458's design, kept (DECISIONS); her bubble never met the board (688 vs the stage's 678 foot); new runnel-dock-cath case, red before; shots scratchpad r823)*
 - hedge-menu-P (2x) 30-265 x 415-565: Cath's map pin collides with the level-31 medallion. *(fixed 2026-12-03 lane A: 5 px off the ring and a 6 deg lean on a phone; new hedgerow-map-you phone case)*
 - hedge-l27-3d-D 1065-1410 x 85-340: the 3D shop's packets still print the role word over the art at about 11 px (item 817 reached the 2D rack only). *(closed by measurement 2026-12-03 lane A: the 2D and 3D racks are one DOM with the same classes; the role word is 13 px on both, hedgerow-shop-pick's floor)*
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
+- **Size:** 1
+
+## 824. [ ] Hedgerow 3D: the farm as a patchwork, its floating numbers readable
+- **Today** (plan1203d hedge-l27-3d-D 140-620 x 520-830, hedge-l27-3d-P (2x) 140-760 x 400-1330): every empty plot grows the act's one crop on the same bed, so the field reads as one tile repeated; the floating '+67' (280-325 x 112-135) and 'Bridge up' (435-510 x 188-206) are pale on the pale field and can't be read.
+- **Spec:**
+  - Each level sows 2-4 crops from its act's kit (`growth.ts` `cropOf` grows a seeded per-plot pick; the act's own crop stays the majority), laid out as fields (neighbouring plots in blocks, not salt and pepper), in the same instanced meshes (no new draw calls beyond one per added crop look).
+  - Floating field text (coins, 'Bridge up', twist words) gets a dark outline or plate so it holds against grass, crop and road.
+  - 2D follows where its fieldkit already has the act's second crop (same pick, one source).
+- **Accept:**
+  - L27 and L34 3D at D and P: 2+ crop kinds visible (`data-crop-sig`), no more than 60% of empty plots one kind; draw calls within the 3D budget (hedgerow perf spec).
+  - Every floating label's text >= 3:1 against the pixels behind it (sampled at D and P); hedgerow-3dframe, -label-layer pass; shots before/after.
+- **Size:** 2
+
+## 825. [ ] Hedgerow phone: the field kept clear of readouts
+- **Today** (plan1203d hedge-l34-2d-P (2x) 370-760 x 385-495, 175-305 x 140-215, 390-725 x 290-335): on a phone Cath's bark covers the top-right field and the radio mast; the 'TO GO' plates sit on the depots' roofs; convoy bars lie across the road.
+- **Spec:**
+  - At <= 480 px wide, Cath's barks dock in the tray strip above the bottom bar (her face beside the line), not on the field.
+  - 'TO GO' plates sit beside their depot on the side away from the road; convoy bars keep off road tiles, sliding to the nearest clear field edge.
+- **Accept:**
+  - At 390x844 on L27 and L34 (rounds 10-15, sandbox) a spec finds the bark, plates and bars overlap no tower box and no road tile by more than 10% of their own area, and none overlaps another.
+  - hedgerow-bark, -label-layer, -convoy pass at P and D; shots P before/after, D unchanged.
+- **Size:** 2
+
+## 826. [ ] NIGHT SHIFT class pick: the back room dressed as a set
+- **Today** (plan1203d ns-play-D 500-660 x 380-700, 830-975 x 640-790; ns-play-P (2x) 130-300 x 600-1000, 575-780 x 540-900): behind Cath the rifle case is a flat green slab with white rectangles, the crates are untextured boxes and the wall is bare; the 'LUNA' neon is the only dressing. The pick is seen before every run.
+- **Spec:**
+  - The case modelled (lid, latches, foam cut-out for the class weapon), the crates with slats, stencils and a tarp, the wall with a pinned map, a lamp and shelf props; one warm practical light and the existing cool rim.
+  - Each class's props change with the pick (the case's foam shape, a prop of the class) without new screens.
+  - Within the title/pick perf budget (`scripts/cathode-title-perf.mjs`): draw calls +20 at most.
+- **Accept:**
+  - Shots ns-play P/D before/after for two classes; no flat single-colour prop over 40x40 px (mean local spread > 0.02 in the crops above).
+  - cathode-classpick specs pass; cathode-title-perf within budget, run alone.
+- **Size:** 2
+
+## 827. [ ] NIGHT SHIFT street: the objective you can see in the world
+- **Today** (plan1203d ns-street-P (2x) 655-998 x 282-320, 0-450 x 200-620): the 'UNDER THE LAMP · 12 m' tag floats mid-screen with nothing tying it to a place, and the lamp it names isn't the brightest thing in the frame; the left wall is a dark blurred slab, the road uniform black.
+- **Spec:**
+  - The objective tag hangs from a thin leader line to a world marker at its spot; off-screen it slides to the edge with an arrow.
+  - The named lamp is the street's focal light (a stronger cone and puddle on the road under it) while that objective is live.
+  - The near walls and road get material breakup (brick and shutter detail, kerb lines, puddle patches) at no more than +8 draw calls.
+- **Accept:**
+  - At 844x390 `?shot` the objective's lamp pool is the brightest road region in the frame; the tag's leader ends within 12 px of the projected marker.
+  - cathode-street specs pass; cathode-perf phone firefight-12 within budget, run alone; shots P/D before/after.
+- **Size:** 2
+
+## 828. [ ] Critique bug batch (plan1203d)
+- hedge-l34-2d-D 630-840 x 82-145: Cath's bubble touches the convoy bar under it (its '111' crowded under the tail).
+- hedge-l34-2d-D 545-595 x 645-670, 475-520 x 515-540: '+83', '+13' olive on green field, under 3:1.
+- hedge-l34-2d-D 195-290 x 712-738: an empty grey rectangle under the lower depot.
+- ns-title-P (2x) 30-200 x 830-965: the job lines (THE JOB / TOMAS REED ...) pale over Cath's dark coat with no plate; the Ledger strip crosses her torso.
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
