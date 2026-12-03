@@ -7620,7 +7620,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - hedgerow-map*, -actmap, -map-states pass; shots P/D light and dark.
 - **Size:** 2
 
-## 808. [ ] Cath full-length: a figure as good as her bust
+## 808. [ ] Cath full-length: a figure as good as her bust *(lane A, in progress)*
 - **Today** (plan1203 portfolio-D 1220-1350 x 220-640, games-D 415-520 x 80-300, cath-campaign-D 780-940 x 570-880): the busts are charming, but the full-length Cath is a flat cutout: tube legs, mitten hands, a stick pointing arm, a head small for the body on the portfolio.
 - **Spec:**
   - Rework the full-length figure in `shared/cath/`: proportions about 1:6.5-7 heads, hands with fingers (point, rest, wave), cloth folds and a soft shade pass on jacket and trousers, shoes with a heel.
