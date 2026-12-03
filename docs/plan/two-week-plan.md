@@ -7802,7 +7802,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Every floating label's text >= 3:1 against the pixels behind it (sampled at D and P); hedgerow-3dframe, -label-layer pass; shots before/after.
 - **Size:** 2
 
-## 825. [ ] Hedgerow phone: the field kept clear of readouts
+## 825. [ ] Hedgerow phone: the field kept clear of readouts *(lane A, in progress)*
 - **Today** (plan1203d hedge-l34-2d-P (2x) 370-760 x 385-495, 175-305 x 140-215, 390-725 x 290-335): on a phone Cath's bark covers the top-right field and the radio mast; the 'TO GO' plates sit on the depots' roofs; convoy bars lie across the road.
 - **Spec:**
   - At <= 480 px wide, Cath's barks dock in the tray strip above the bottom bar (her face beside the line), not on the field.
