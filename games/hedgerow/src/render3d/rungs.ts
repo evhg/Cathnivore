@@ -104,6 +104,15 @@ function bakeModel(root: THREE.Object3D): THREE.BufferGeometry {
     // as Hollowell's glossy plastic against the hand-made farm rather than one satin finish.
     g.setAttribute("rough", new THREE.BufferAttribute(new Float32Array(n).fill((mat as THREE.MeshStandardMaterial).roughness ?? 0.5), 1));
     if (!g.attributes.normal) g.computeVertexNormals();
+    // Plan item 815: a wheel's vertices carry its axle (centre x, y, z) and radius, so the material rolls them.
+    let w: THREE.Object3D | null = m;
+    while (w && w !== root && w.userData.wheel === undefined) w = w.parent;
+    const hub = new Float32Array(n * 4);
+    if (w && w.userData.wheel !== undefined) {
+      const c = w.getWorldPosition(new THREE.Vector3());
+      for (let i = 0; i < n; i++) hub.set([c.x, c.y, c.z, w.userData.wheel as number], i * 4);
+    }
+    g.setAttribute("wheel", new THREE.BufferAttribute(hub, 4));
     parts.push(g);
   });
   const merged = mergeGeometries(parts, false)!;
@@ -111,10 +120,25 @@ function bakeModel(root: THREE.Object3D): THREE.BufferGeometry {
   return merged;
 }
 
+/**
+ * Plan item 815: the wheels roll. Each wheel vertex carries its axle and radius (`wheel`, baked), each vehicle the
+ * distance it has driven in model units (`roll`, per instance), and the vertex turns about the axle (z, the models
+ * face +x) by -roll / radius: no extra draw calls, the spokes and hubs visibly turning as a convoy moves and stopping
+ * when it is held.
+ */
+const ROLL_HEAD = "attribute vec4 wheel;\nattribute float roll;\nvec2 rollTurn(vec2 d) { float a = wheel.w > 0.0 ? -roll / wheel.w : 0.0; float c = cos(a); float s = sin(a); return vec2(c * d.x - s * d.y, s * d.x + c * d.y); }";
+function rollWheels(sh: { vertexShader: string }): void {
+  sh.vertexShader = sh.vertexShader
+    .replace("#include <common>", `#include <common>\n${ROLL_HEAD}`)
+    .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nobjectNormal.xy = rollTurn(objectNormal.xy);")
+    .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.xy = wheel.xy + rollTurn(transformed.xy - wheel.xy);");
+}
+
 /** Plan item 410: the rungs' material reads each vertex's baked roughness (`rough`) instead of one value. */
 export function glossyRungMaterial(): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0.12 });
   mat.onBeforeCompile = (sh) => {
+    rollWheels(sh);
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nattribute float rough;\nvarying float vRough;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRough = rough;");
@@ -146,6 +170,8 @@ export class RungInstances {
   private lengths = new Map<EnemyKind, number>();
   /** Each kind's model width (its z extent at scale 1). */
   private widths = new Map<EnemyKind, number>();
+  /** Plan item 815: each kind's per-instance driven distance (model units), which rolls its wheels. */
+  private rolls = new Map<EnemyKind, THREE.InstancedBufferAttribute>();
   private m = new THREE.Matrix4();
   private q = new THREE.Quaternion();
   private s = new THREE.Vector3();
@@ -160,6 +186,8 @@ export class RungInstances {
   constructor() {
     const mat = glossyRungMaterial();
     const inkMat = new THREE.MeshBasicMaterial({ color: OUTLINE_INK, side: THREE.BackSide });
+    inkMat.onBeforeCompile = rollWheels;
+    inkMat.customProgramCacheKey = () => "rung-ink-roll";
     const ghostMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0, transparent: true, opacity: GHOST_ALPHA, depthWrite: false });
     for (const kind of INSTANCED_RUNGS) {
       const model = buildRung(kind) ?? (buildEnemy(kind).userData.inner as THREE.Group);
@@ -168,6 +196,12 @@ export class RungInstances {
       geo.computeBoundingBox();
       this.lengths.set(kind, geo.boundingBox ? geo.boundingBox.max.x - geo.boundingBox.min.x : 0.55);
       this.widths.set(kind, geo.boundingBox ? geo.boundingBox.max.z - geo.boundingBox.min.z : 0.3);
+      // Plan item 815: each vehicle's driven distance, shared by its body and its ink hull (same instance index);
+      // the ghosts don't read it, so their wheels hold still.
+      const roll = new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY), 1);
+      roll.setUsage(THREE.DynamicDrawUsage);
+      geo.setAttribute("roll", roll);
+      this.rolls.set(kind, roll);
       const mesh = new THREE.InstancedMesh(geo, mat, CAPACITY);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.count = 0;
@@ -258,7 +292,8 @@ export class RungInstances {
     return l === undefined ? undefined : l * enemyScale(kind) * FLEET_SCALE;
   }
 
-  add(kind: EnemyKind, x: number, ground: number, z: number, heading: number, bob: number, ghost = false, pm = 0, livery: THREE.Color = WHITE, flash = 0): void {
+  /** `roll` is how far the vehicle has driven along its lane, in cells: it turns the wheels (plan item 815). */
+  add(kind: EnemyKind, x: number, ground: number, z: number, heading: number, bob: number, ghost = false, pm = 0, livery: THREE.Color = WHITE, flash = 0, roll = 0): void {
     const mesh = (ghost ? this.ghosts : this.meshes).get(kind);
     if (!mesh) return;
     const used = ghost ? this.ghostUsed : this.used;
@@ -279,6 +314,7 @@ export class RungInstances {
       this.s.setScalar(k * grow);
       this.m.compose(this.p, this.q, this.s);
       ink.setMatrixAt(i, this.m);
+      (this.rolls.get(kind)!.array as Float32Array)[i] = roll / k;
     }
     // Its materials: steel, wrap, mesh, frost and hazard bands tint the whole vehicle.
     this.tint.copy(livery);
@@ -299,6 +335,7 @@ export class RungInstances {
       mesh.count = this.used.get(k) ?? 0;
       mesh.instanceMatrix.needsUpdate = true;
     }
+    for (const r of this.rolls.values()) r.needsUpdate = true;
     for (const [k, mesh] of this.ghosts) {
       mesh.count = this.ghostUsed.get(k) ?? 0;
       mesh.instanceMatrix.needsUpdate = true;
@@ -331,6 +368,25 @@ export class RungInstances {
         }
         out.push({ kind, x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
       }
+    }
+    return out;
+  }
+
+  /**
+   * Plan item 815, for the e2e acceptance: each instanced class's drawn box (cells, at `add`'s scale), its vertex
+   * count, how many of its vertices are wheels, and the driven distance (model units) its first drawn instance holds.
+   */
+  classStats(): Array<{ kind: EnemyKind; len: number; wide: number; high: number; verts: number; wheelVerts: number; drawn: number; roll: number }> {
+    const out: Array<{ kind: EnemyKind; len: number; wide: number; high: number; verts: number; wheelVerts: number; drawn: number; roll: number }> = [];
+    for (const [kind, mesh] of this.meshes) {
+      const g = mesh.geometry;
+      const bb = g.boundingBox!;
+      const k = enemyScale(kind) * FLEET_SCALE;
+      const hub = g.attributes.wheel!.array as Float32Array;
+      let wheelVerts = 0;
+      for (let i = 3; i < hub.length; i += 4) if (hub[i]! > 0) wheelVerts++;
+      const roll = (this.rolls.get(kind)!.array as Float32Array)[0]!;
+      out.push({ kind, len: (bb.max.x - bb.min.x) * k, wide: (bb.max.z - bb.min.z) * k, high: (bb.max.y - bb.min.y) * k, verts: g.attributes.position!.count, wheelVerts, drawn: mesh.count, roll });
     }
     return out;
   }

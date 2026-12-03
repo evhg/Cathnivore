@@ -1294,6 +1294,11 @@ export class Renderer3D {
     return { drawn: this.lay.slots.size, column: this.lay.inColumn.size, cols };
   }
 
+  /** Plan item 815: each instanced Fleet class's drawn size, vertex and wheel-vertex counts, and first instance's roll. */
+  rungClasses(): ReturnType<RungInstances["classStats"]> {
+    return this.rungs?.classStats() ?? [];
+  }
+
   /** Plan item 730: the instanced vehicles drawn this frame, kind and body box (CSS px, the canvas's frame). */
   rungBoxes(): Array<{ kind: EnemyKind; x: number; y: number; w: number; h: number }> {
     const r = this.canvas.getBoundingClientRect();
@@ -2739,7 +2744,7 @@ export class Renderer3D {
         const ghost = !isRevealed(game, e);
         // Unrevealed stealth is drawn see-through in hedge-camo, never blinked out (its icons stay over it).
         const hitAgo = t - (this.rungHit.get(e.id) ?? -9);
-        this.rungs.add(e.kind, p.x, this.height(p.x, p.y) + tierUp, p.y, heading, bob, ghost, e.pm, liveryOf(Math.ceil(game.level.id / 10), e.id), hitAgo < RUNG_FLASH ? 1 - hitAgo / RUNG_FLASH : 0);
+        this.rungs.add(e.kind, p.x, this.height(p.x, p.y) + tierUp, p.y, heading, bob, ghost, e.pm, liveryOf(Math.ceil(game.level.id / 10), e.id), hitAgo < RUNG_FLASH ? 1 - hitAgo / RUNG_FLASH : 0, dd);
         // Its property icons (section 2): a row of roundels over the vehicle.
         if (e.pm) this.rungs.addIcons(e.pm, p.x, this.height(p.x, p.y) + enemyLift(e.kind) + 0.95 * enemyScale(e.kind), p.y);
         if (e.stun > 0 && Math.random() < dt * 6) this.sparks.emit(p.x, this.height(p.x, p.y) + 0.6, p.y, "#fff6b0", 1, 0.8, 0.1, 0.4, 0);

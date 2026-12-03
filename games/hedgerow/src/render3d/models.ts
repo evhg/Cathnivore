@@ -1375,6 +1375,8 @@ function wheel(r: number, x: number, z: number): THREE.Group {
   w.add(box(r * 0.9, 0.058, 0.012, metal("#5a5e63"), 0, -0.029, 0));
   w.rotation.x = Math.PI / 2;
   w.position.set(x, r, z);
+  // Plan item 815: tagged with its radius, so the instanced Fleet can roll it about its axle (rungs.ts).
+  w.userData.wheel = r;
   return w;
 }
 
@@ -1590,7 +1592,11 @@ export function buildRung(kind: EnemyKind): THREE.Group | null {
       const g = new THREE.Group();
       g.add(box(0.32, 0.03, 0.08, matte("#2b2b30"), 0, 0.04, 0));
       g.add(cyl(0.015, 0.015, 0.26, chrome(), 0.14, 0.06, 0, 6), box(0.02, 0.02, 0.16, chrome(), 0.14, 0.31, 0));
-      for (const x of [-0.13, 0.14]) g.add(rot(cyl(0.045, 0.045, 0.04, matte("#1d1b1b", 0.9, false), x, 0.0, -0.02, 10), Math.PI / 2));
+      for (const x of [-0.13, 0.14]) {
+        const wh = rot(cyl(0.045, 0.045, 0.04, matte("#1d1b1b", 0.9, false), x, 0.0, -0.02, 10), Math.PI / 2);
+        wh.userData.wheel = 0.045;
+        g.add(wh);
+      }
       g.add(box(0.1, 0.18, 0.12, matte("#5ec0a8", 0.6), 0, 0.07, 0), ball(0.06, matte("#efd6c4", 0.6), 0.01, 0.33, 0, 1));
       g.add(scaled(ball(0.065, gloss("#5ec0a8"), 0.0, 0.36, 0, 1), 1, 0.6, 1));
       g.add(box(0.12, 0.12, 0.14, matte("#c79a62"), -0.1, 0.18, 0));
