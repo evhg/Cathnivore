@@ -341,7 +341,8 @@ const TABLE_CATH_TALL_QUERY = '(min-width: 1240px) and (min-height: 880px)'
 const DESK_WING_QUERY = '(min-width: 1400px) and (min-height: 860px)'
 const PHONE_TABLE_CATH_QUERY = '(max-width: 599.98px) and (min-height: 640px) and (orientation: portrait)'
 /** Plan item 685: a tall phone's counter seats her as a half-length figure rising over its left end (a short one keeps the 52 px bust). */
-const PHONE_CATH_FIGURE_QUERY = '(max-width: 599.98px) and (min-height: 830px) and (orientation: portrait)'
+// Plan item 811: short phones (667 px up) get the figure too, smaller (table.css), not a 52 px coin.
+const PHONE_CATH_FIGURE_QUERY = '(max-width: 599.98px) and (min-height: 640px) and (orientation: portrait)'
 
 
 // Plan item 92: Graham Pell, Hollowell's face (the boardroom's, plan item 11), in a glossy boardroom medallion with

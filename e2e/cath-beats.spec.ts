@@ -89,3 +89,32 @@ test('on a tall phone she is a figure at the counter, and a Sell changes her fac
   await expect(dock).not.toHaveAttribute('data-expression', was!, { timeout: 300 })
   expect(Date.now() - t0).toBeLessThan(300)
 })
+
+// Plan item 811: a short phone (375x667, 360x780) shows the same figure at the counter, 88 px or taller (was a 52 px
+// coin), clear of the region names and the hand, never dimmed see-through while a producer speaks, and a Sell changes
+// her face.
+for (const [w, h] of [[375, 667], [360, 780]] as const)
+  test(`on a ${w}x${h} phone she is a figure at the counter too, and a Sell changes her face`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'phone', 'the dock is the phone table')
+    await page.setViewportSize({ width: w, height: h })
+    await page.goto('/')
+    await page.getByText('Quick Game').click()
+    await fillSeed(page, '7')
+    await page.getByRole('button', { name: 'Start' }).click()
+    await page.locator('.game .map').waitFor()
+    const dock = page.locator('.cath-dock')
+    await expect(dock).toHaveAttribute('data-figure', '')
+    const bust = (await dock.locator('.cath-dock-bust').boundingBox())!
+    expect(bust.height).toBeGreaterThanOrEqual(88)
+    expect(await dock.locator('.cath-dock-bust').evaluate((e) => getComputedStyle(e).opacity)).toBe('1')
+    type B = { x: number; y: number; width: number; height: number }
+    const meets = (a: B, b: B) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+    for (const plate of await page.locator('.map .region-plaque').all()) expect(meets(bust, (await plate.boundingBox())!)).toBe(false)
+    for (const card of await page.locator('.table-hand button').all()) {
+      const b = await card.boundingBox()
+      if (b) expect(meets(bust, b)).toBe(false)
+    }
+    const was = await dock.getAttribute('data-expression')
+    await page.getByRole('button', { name: /^Sell 1 Produce/ }).first().click()
+    await expect(dock).not.toHaveAttribute('data-expression', was!, { timeout: 300 })
+  })
