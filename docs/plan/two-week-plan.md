@@ -7609,7 +7609,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - hedgerow-bark, -round-chips, -convoy specs pass; shots P/D 2D and 3D before/after.
 - **Size:** 2
 
-## 807. [ ] Hedgerow act map: painted medallions for the levels *(lane A, in progress)*
+## 807. [x] Hedgerow act map: painted medallions for the levels *(done 2026-12-03, lane A, 10112aea..feddc032: each stop a wooden-rimmed medallion (oak rim with grain and a lit edge, padding not border so pin and badges keep their places); a won stop's stars brass studs on the rim's top arc; the finale 1.3x a stop at every window size (P 84/64, L and tablet 68/52, D 94/72, tall D 146/112) with a red Finale ribbon; a locked stop weathered silver oak on a neutral parchment field, landmark grayscale(.93) sepia(.2), sunk 3 px, Hollowell's cellophane sheen gone (H tag padlock kept). e2e-site/hedgerow-medallions.spec.ts: 10 distinct landmarks in act 2, boss >= 1.3x, ribbon, studs = stars, rim luma open vs locked 20+. Shots scratchpad b807, a807 (P/D/L/dark, D 2x crops light and dark).)*
 - **Today** (plan1203 hedge-menu-P 180-640 x 640-1200 at 2x, hedge-menu-D): item 789 gave the nodes states, but every node is the same grey glass orb with a line icon; they read as disabled against the landscape and the boss/finale looks like any other node.
 - **Spec:**
   - Each level's node a wooden-rimmed medallion with a small full-colour vignette of its twist or place (flood, silo, dozer, ford, mill), drawn in code from the level data.
@@ -7653,7 +7653,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - cathode-briefing, cathode-type pass; shots P/D.
 - **Size:** 2
 
-## 811. [ ] Cathnivore P: Cath present at the table
+## 811. [ ] Cathnivore P: Cath present at the table *(lane A, in progress)*
 - **Today** (plan1203 cath-game-P 10-90 x 500-590): on a phone Cath is a ~60 px figure cropped behind the stall and Bea's drawing while a producer's bubble takes the strip; her reactions don't land.
 - **Spec:**
   - In play on a phone her bust is at least 110 px tall in the counter strip, with her 5 expressions switching on sell, buy, Squeeze, liberate and loss.
