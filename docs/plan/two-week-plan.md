@@ -7673,7 +7673,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 2
 
-## 813. [ ] Cathnivore: pieces that read at a glance *(lane A, in progress)*
+## 813. [x] Cathnivore: pieces that read at a glance *(closed by measurement 2026-12-03 07:20, lane A: scripts/cathnivore-813-probe.mjs on the quick-game board reads every Hollowell piece 40-46 px at 1440x900 and stalls 58x92; at 390x844 pieces 27-40 px, Brindle Hills' lone Outlet 22x24 beside a stall and the barn (item 740's ENEMY_MIN_PX floor). The rest of the spec already stands: distinct silhouettes (items 172, 645 kiosk/store/superstore, 654 leaflet), Hollowell's glossy plastic on acrylic plinths vs the producers' ink and wood (items 413, 425, 733), a per-region status disc on the name plate (region-status). The landmark leading at D (75-97 px) is item 740's deliberate balance. DECISIONS 2026-12-03.)*
 - **Today** (plan1203b cath-game-D 520-1250 x 50-720, cath-game-P 10-385 x 135-480): each region holds same-sized sticker chips (player stalls, Hollowell "H" outlets, "?" media cards, meeples) about 24-30 px at D and 14-18 px at P; stalls and outlets share size, outline and saturation, and the landmark is the biggest thing on the hex, so the eye reads scenery, not who holds what.
 - **Spec:**
   - Fixed piece slots per region kept clear of the landmark; the landmark steps back (smaller, softer) behind them.
