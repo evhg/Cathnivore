@@ -7791,7 +7791,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
-## 824. [ ] Hedgerow 3D: the farm as a patchwork, its floating numbers readable
+## 824. [ ] Hedgerow 3D: the farm as a patchwork, its floating numbers readable *(lane A, in progress)*
 - **Today** (plan1203d hedge-l27-3d-D 140-620 x 520-830, hedge-l27-3d-P (2x) 140-760 x 400-1330): every empty plot grows the act's one crop on the same bed, so the field reads as one tile repeated; the floating '+67' (280-325 x 112-135) and 'Bridge up' (435-510 x 188-206) are pale on the pale field and can't be read.
 - **Spec:**
   - Each level sows 2-4 crops from its act's kit (`growth.ts` `cropOf` grows a seeded per-plot pick; the act's own crop stays the majority), laid out as fields (neighbouring plots in blocks, not salt and pepper), in the same instanced meshes (no new draw calls beyond one per added crop look).
@@ -7834,7 +7834,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - cathode-street specs pass; cathode-perf phone firefight-12 within budget, run alone; shots P/D before/after.
 - **Size:** 2
 
-## 828. [ ] Critique bug batch (plan1203d) *(lane A, in progress)*
+## 828. [x] Critique bug batch (plan1203d) *(done 2026-12-03 19:15, lane A, 624428a8: lines 1 and 3 fixed (6 px air between Cath's line and badges; the forecourt painted as a loading bay), lines 2 and 4 closed by decision (DECISIONS))*
 - hedge-l34-2d-D 630-840 x 82-145: Cath's bubble touches the convoy bar under it (its '111' crowded under the tail).
 - hedge-l34-2d-D 545-595 x 645-670, 475-520 x 515-540: '+83', '+13' olive on green field, under 3:1.
 - hedge-l34-2d-D 195-290 x 712-738: an empty grey rectangle under the lower depot.
