@@ -7730,7 +7730,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - hedgerow-shelf, -tray, -rack, -packets, -sidebar-type pass; shots 2D and 3D D, plus P unchanged.
 - **Size:** 2
 
-## 818. [ ] Critique bug batch (plan1203b)
+## 818. [ ] Critique bug batch (plan1203b) *(lane A, in progress)*
 - hedge-l34-2d-D 555-760 x 150-182: the wave pill sits on the windmill's range ring under Cath's bubble; a sail overprints its first digit.
 - hedge-l34-2d-P (2x) 370-765 x 290-470: Cath's bubble covers a field row and the Market Stall, stacked against the pill.
 - hedge-l27-3d-P (2x) 240-720 x 460-930: a large white ring across the field with no tower selected, "+19" on it.
