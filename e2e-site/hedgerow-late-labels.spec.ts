@@ -9,7 +9,7 @@ type HG = {
   place(g: unknown, kind: string, c: number, r: number): { ok: boolean }
   arm?(g: unknown): void
   sendWave(g: unknown, forced?: boolean): void
-  renderer(): { gainRects(): R[]; floatRects(): R[]; towerRects(): R[]; redrawn: number; underSprite: number }
+  renderer(): { gainRects(): Array<R & { fading?: boolean }>; floatRects(): R[]; towerRects(): R[]; redrawn: number; underSprite: number }
 }
 
 test('level 34 late wave: the numbers stay apart and inside, the convoy over the towers', async ({ page }) => {
@@ -53,6 +53,8 @@ test('level 34 late wave: the numbers stay apart and inside, the convoy over the
     redrawn = Math.max(redrawn, f.redrawn)
     expect(f.under, 'a vehicle left under a tower sprite').toBe(0)
     expect(f.all.length).toBeLessThanOrEqual(6)
+    // Plan item 806: at most three reward numbers standing at once (the ones fading out aside)
+    expect(f.gains.filter((g) => !g.fading).length).toBeLessThanOrEqual(3)
     for (const [k, a] of f.all.entries()) {
       expect(a.x, 'inside the left edge').toBeGreaterThanOrEqual(M - 0.5)
       expect(a.y, 'inside the top edge').toBeGreaterThanOrEqual(M - 0.5)

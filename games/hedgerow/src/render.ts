@@ -148,6 +148,8 @@ const GAIN_MIN_PX = 14;
 /** Plan item 736: every number and text float stands this far (CSS px) inside the field's edge, at most MAX_FLOATS live. */
 const FIELD_MARGIN = 12;
 const MAX_FLOATS = 6;
+/** Plan item 806: of those, at most MAX_GAINS reward numbers ("+26"): eight at once crowded the field's real signals. */
+const MAX_GAINS = 3;
 /** Classic levels' vehicles have no rung colour: a tint per type for the swarm badge's make-up bar. */
 /** Plan item 256: queued vehicles at the gate drawn larger than on the lane (they're parked, the round's cast). */
 const QUEUE_SCALE = 1.4;
@@ -173,6 +175,8 @@ interface Particle {
 
 /** Plan item 706: one pooled gain on the field (cells; dx, dy the step aside it took when first drawn). */
 interface Gain {
+  /** Plan item 806: retired past MAX_GAINS: fading out, never merged into again. */
+  retired?: boolean;
   x: number;
   y: number;
   dx: number;
@@ -876,7 +880,7 @@ export class Renderer {
   private gain(x: number, y: number, n: number, tower?: number, big = 1): void {
     if (!(n > 0)) return;
     const r = GAIN_MERGE_PX / Math.max(1, this.cellPx);
-    const near = this.gains.find((g) => Math.hypot(g.x + g.dx - x, g.y + g.dy - y) < r || Math.hypot(g.x - x, g.y - y) < r);
+    const near = this.gains.find((g) => !g.retired && (Math.hypot(g.x + g.dx - x, g.y + g.dy - y) < r || Math.hypot(g.x - x, g.y - y) < r));
     if (near) {
       near.n += n;
       near.quiet = 0;
@@ -887,7 +891,7 @@ export class Renderer {
   }
 
   /** Plan item 706: the live gains as drawn last frame (CSS px from the canvas corner), for the e2e tests. */
-  gainRects(): Array<{ x: number; y: number; w: number; h: number; n: number; size: number }> {
+  gainRects(): Array<{ x: number; y: number; w: number; h: number; n: number; size: number; fading: boolean }> {
     return this.gainDrawn.map((g) => ({ ...g }));
   }
 
@@ -919,7 +923,7 @@ export class Renderer {
     return this.towerCovers.map((r) => ({ ...r }));
   }
 
-  private gainDrawn: Array<{ x: number; y: number; w: number; h: number; n: number; size: number }> = [];
+  private gainDrawn: Array<{ x: number; y: number; w: number; h: number; n: number; size: number; fading: boolean }> = [];
 
   private drawGains(game: Game, dt: number, X: (v: number) => number, Y: (v: number) => number, s: number): void {
     const { ctx } = this;
@@ -930,7 +934,16 @@ export class Renderer {
     this.gains = this.gains.filter((g) => g.quiet <= GAIN_LIFE && (g.tower === undefined || game.towers.some((tw) => tw.id === g.tower)));
     // Plan item 736: at most MAX_FLOATS numbers (text floats included); past that the oldest fades out first.
     const texts = this.parts.filter((p) => p.shape === "text").length;
-    for (let i = 0, over = this.gains.length + texts - MAX_FLOATS; i < this.gains.length && over > 0; i++, over--) this.gains[i]!.quiet = Math.max(this.gains[i]!.quiet, GAIN_HOLD);
+    // Plan item 806: and at most MAX_GAINS numbers still standing (the ones fading out don't count).
+    const standing = this.gains.filter((g) => g.quiet < GAIN_HOLD).length;
+    for (let i = 0, over = Math.max(this.gains.length + texts - MAX_FLOATS, standing - MAX_GAINS); i < this.gains.length && over > 0; i++) {
+      const g = this.gains[i]!;
+      if (g.quiet >= GAIN_HOLD) continue;
+      // retired: half-way into its fade, and no merge revives it (item 706's merge reset quiet and brought it back)
+      g.quiet = (GAIN_HOLD + GAIN_LIFE) / 2;
+      g.retired = true;
+      over--;
+    }
     const M = FIELD_MARGIN;
     const merged = new Set<Gain>();
     for (const g of this.gains) {
@@ -1015,7 +1028,7 @@ export class Renderer {
       ctx.strokeText(text, cx, cy);
       ctx.fillText(text, cx, cy);
       ctx.restore();
-      this.gainDrawn.push({ x: cx - w / 2, y: cy - h / 2, w, h, n: Math.floor(g.n), size: fs });
+      this.gainDrawn.push({ x: cx - w / 2, y: cy - h / 2, w, h, n: Math.floor(g.n), size: fs, fading: g.quiet >= GAIN_HOLD });
     }
     if (merged.size) this.gains = this.gains.filter((g) => !merged.has(g));
   }

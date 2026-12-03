@@ -461,20 +461,28 @@ export class Transients {
 
 /** Floating text (bounties, "SPLAT!", "CRUNCH!") as HTML over the canvas: always crisp, cheap to draw. */
 export class Floaters {
-  private items: Array<{ el: HTMLElement; pos: THREE.Vector3; age: number; life: number; off: { x: number; y: number } | null }> = [];
+  private items: Array<{ el: HTMLElement; pos: THREE.Vector3; age: number; life: number; off: { x: number; y: number } | null; reward: boolean }> = [];
+  /** Plan item 806: at most this many reward numbers ("+26") on the field; a new one retires the oldest. */
+  static readonly MAX_REWARDS = 3;
   private v = new THREE.Vector3();
   /** Plan item 691: the screen boxes (CSS px on the canvas) a new callout keeps off: the built towers. */
   avoid: (() => Array<{ x: number; y: number; w: number; h: number }>) | null = null;
   constructor(private layer: HTMLElement) {}
 
   add(text: string, pos: THREE.Vector3, color: string, big = 1): void {
+    const reward = /^\+\d/.test(text);
+    if (reward) {
+      const live = this.items.filter((it) => it.reward && it.age < it.life * 0.85);
+      // retired into its last 15%: the fade below takes it out in a few frames
+      for (let i = 0; i <= live.length - Floaters.MAX_REWARDS; i++) live[i]!.age = Math.max(live[i]!.age, live[i]!.life * 0.85);
+    }
     const el = document.createElement("span");
     el.className = "floater";
     el.textContent = text;
     el.style.setProperty("--c", color);
     el.style.setProperty("--s", String(big));
     this.layer.append(el);
-    this.items.push({ el, pos: pos.clone(), age: 0, life: 1.1, off: null });
+    this.items.push({ el, pos: pos.clone(), age: 0, life: 1.1, off: null, reward });
   }
 
   /** Plan item 691: a screen offset that keeps a label of size lw x lh centred at (x, y) off every box: up or down the
