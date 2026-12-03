@@ -902,6 +902,7 @@ if (SANDBOX)
     margin3d: () => (renderer && is3D(renderer) ? renderer.margin3d() : null),
     // Plan item 102: Cath's face on screen (CSS px), null in 2D.
     faceBox: () => (renderer && is3D(renderer) ? renderer.faceBox() : null),
+    faceProbe: () => (renderer && is3D(renderer) ? renderer.faceProbe() : null),
     // Plan item 459: her whole 3D figure's box on the page (CSS px), for the size checks.
     figureBox: () => (renderer && is3D(renderer) ? renderer.cathScreenBox() : null),
     towerHeights: () => (renderer && is3D(renderer) ? renderer.towerHeights() : null),
@@ -5278,8 +5279,9 @@ function cathBox(g: Game, field: DOMRect): Box | null {
   const cell = right ? Math.max(16, Math.abs(right.x - at.x)) : 40;
   const px = is3D(renderer!) ? null : (renderer as { heroPx?: () => { h: number; w: number } }).heroPx?.();
   // Plan item 208: her 3D figure is about five heads tall (1.15 model units at CATH_3D_SCALE: 1.3 cells since item 346).
-  const tall = px?.h ? px.h / cell + 0.3 : is3D(renderer!) ? 1.35 : 1.25;
-  const wide = px?.w ? px.w / cell : 0.8;
+  // Plan item 821: she stands 1.29x taller in 3D (CATH_3D_SCALE 1.32 -> 1.7).
+  const tall = px?.h ? px.h / cell + 0.3 : is3D(renderer!) ? 1.7 : 1.25;
+  const wide = px?.w ? px.w / cell : is3D(renderer!) ? 1 : 0.8;
   return { x: at.x - field.left - cell * wide / 2, y: at.y - field.top - cell * (tall - 0.3), w: cell * wide, h: cell * tall };
 }
 

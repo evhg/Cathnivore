@@ -244,7 +244,9 @@ const HERO_REACH_X = 1.3;
 // 0.86 at FOLK_3D_SCALE); at 1.9 she was a giant doll at the field's edge, 2.5x them.
 // Plan item 557: 1.15x again (1.15 -> 1.32, about 1.4x a farmer): at 1.15 her face was a 15 px smudge in the field's
 // wide frame at D, the weakest figure on the farm; the hero reads a size up from the folk.
-export const CATH_3D_SCALE = 1.32;
+// Plan item 821: 1.29x again (1.32 -> 1.7, about 1.8x a farmer): beside the sidebar's 2D Cath she read as a thin doll
+// with a face a few pixels across; the hero stands a clear head over the folk, short of item 346's 1.9 giant.
+export const CATH_3D_SCALE = 1.7;
 /** Plan item 459: her extra size on a phone's canvas (under 600 px wide). */
 const CATH_PHONE_GROW = 1.25;
 /** Plan item 485: the dusk the day's light runs toward (key, sky fill, ground bounce, the frame's sky and horizon). */
@@ -1271,7 +1273,7 @@ export class Renderer3D {
     return { x: b.x + r.left, y: b.y + r.top, w: b.w, h: b.h };
   }
   /** Plan item 102: her face's box on screen in CSS px (the modelled head's face sphere), for the size checks. */
-  faceBox(): { w: number; h: number } | null {
+  faceBox(): { x: number; y: number; w: number; h: number } | null {
     const face = this.faceMesh();
     if (!face) return null;
     const box = new THREE.Box3().setFromObject(face);
@@ -1284,7 +1286,37 @@ export class Renderer3D {
       xs.push(((v.x + 1) / 2) * r.width);
       ys.push(((1 - v.y) / 2) * r.height);
     }
-    return { w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+    // Plan item 821: x/y in page px (as figureBox), for the face-contrast check.
+    return { x: r.left + Math.min(...xs), y: r.top + Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+  }
+
+  /** Plan item 821: page-px points on her face's bare skin (under each eye, clear of the brows, blush and lips) and
+   * on her hair (the crown and the curtain nearer the lens), for the face-contrast check. */
+  faceProbe(): { skin: Array<{ x: number; y: number }>; hair: Array<{ x: number; y: number }> } | null {
+    const face = this.faceMesh();
+    if (!face || !this.cath?.visible) return null;
+    const turn = face.parent!;
+    this.cath.updateMatrixWorld(true);
+    const r = this.canvas.getBoundingClientRect();
+    const toPage = (v: THREE.Vector3) => {
+      v.project(this.camera);
+      return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+    };
+    // On the shaped face sphere (cathFaceGeo: y stretched 1.1, z 0.95, the front 0.95 x 0.9 x a little at the jaw).
+    const R = 0.13;
+    const onFace = (y: number, z: number) => new THREE.Vector3(Math.sqrt(Math.max(0, R * R - (y / 1.1) ** 2 - (z / 0.95) ** 2)) * 0.855, y, z);
+    const skin = [onFace(-0.042, 0.032), onFace(-0.042, -0.032), onFace(-0.026, 0.022), onFace(-0.026, -0.022)].map((v) => toPage(face.localToWorld(v)));
+    const cam = this.camera.getWorldPosition(new THREE.Vector3());
+    const curtains: THREE.Vector3[] = [];
+    turn.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && m.geometry === face.geometry) return;
+      if (m.isMesh && Math.abs(Math.abs(m.position.z) - 0.125) < 1e-3 && Math.abs(m.position.y + 0.05) < 1e-3) curtains.push(m.getWorldPosition(new THREE.Vector3()));
+    });
+    curtains.sort((p, q) => p.distanceTo(cam) - q.distanceTo(cam));
+    const crown = turn.localToWorld(new THREE.Vector3(-0.03, 0.14, 0));
+    const hair = [crown, ...curtains.slice(0, 1)].map(toPage);
+    return { skin, hair };
   }
 
   /** Plan item 657: the 3D convoy for the e2e tests: how many each column holds and draws (a jam, never a stack)

@@ -90,3 +90,27 @@ for (const vp of [
     })
   }
 }
+
+// Plan item 823 (plan1203c hedge-menu-P): on a phone her pin stood 2 px off the next stop's glowing ring at level 31.
+// Now its drawn box keeps 4 px or more off the coin's box on its side, and stays on screen.
+test('on a phone (act 4) her pin keeps off the next stop and on screen', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'the phone map')
+  await page.goto('/hedgerow/?2d')
+  await page.evaluate(() => {
+    const stars = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [String(i + 1), 3]))
+    localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars, seenBefore: {}, seen: {}, tips: { all: true } }))
+  })
+  await page.goto('/hedgerow/')
+  await page.waitForSelector('#screen-select .node.next .you svg')
+  await page.waitForTimeout(1200)
+  const r = await page.evaluate(() => {
+    const you = document.querySelector<HTMLElement>('#screen-select .node.next .you')!
+    const y = you.querySelector('svg')!.getBoundingClientRect()
+    const c = you.closest('.node')!.querySelector('.level-num')!.getBoundingClientRect()
+    const gap = you.dataset.side === 'left' ? c.left - y.right : y.left - c.right
+    return { gap, left: y.left, right: y.right, vw: innerWidth }
+  })
+  expect(r.gap, JSON.stringify(r)).toBeGreaterThanOrEqual(4)
+  expect(r.left).toBeGreaterThanOrEqual(0)
+  expect(r.right).toBeLessThanOrEqual(r.vw)
+})

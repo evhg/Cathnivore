@@ -2409,9 +2409,11 @@ export function cathFaceTexture(): THREE.CanvasTexture {
     ctx.fill();
     ctx.clip();
     const iris = ctx.createRadialGradient(ex, ey - rh * 0.1, 0, ex, ey, rh * 1.15);
-    iris.addColorStop(0, "#9a6238");
-    iris.addColorStop(0.7, "#6b4128");
-    iris.addColorStop(1, "#3a2216");
+    // Plan item 821: a deeper iris, so the eye reads as a dark shape at the field camera (mipmaps averaged the
+    // warm brown into the white and the eye vanished under 20 px).
+    iris.addColorStop(0, "#7a4a2a");
+    iris.addColorStop(0.7, "#4a2c1c");
+    iris.addColorStop(1, "#24140e");
     ctx.beginPath();
     ctx.ellipse(ex, ey, rh * 1.05, rh * 1.15, 0, 0, Math.PI * 2);
     ctx.fillStyle = iris;
@@ -2435,7 +2437,8 @@ export function cathFaceTexture(): THREE.CanvasTexture {
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.strokeStyle = "#120c0a";
-    ctx.lineWidth = 0.0075 * sy;
+    // Plan item 821: a bolder liner (0.0075 -> 0.011), the 2D bible's dark lid line, which survives the mipmaps.
+    ctx.lineWidth = 0.011 * sy;
     ctx.stroke();
     // A fine lower lash line toward the outer corner.
     ctx.beginPath();
@@ -2452,18 +2455,20 @@ export function cathFaceTexture(): THREE.CanvasTexture {
     const [b3x, b3y] = P(s * 0.086, by0 - 0.006);
     ctx.beginPath();
     ctx.moveTo(b1x, b1y);
-    ctx.quadraticCurveTo(b2x, b2y - 0.006 * sy, b3x, b3y);
-    ctx.quadraticCurveTo(b2x, b2y + 0.002 * sy, b1x, b1y + 0.006 * sy);
+    // Plan item 821: fuller brows (as the 2D art draws them), so her expression carries at the field camera.
+    ctx.quadraticCurveTo(b2x, b2y - 0.009 * sy, b3x, b3y);
+    ctx.quadraticCurveTo(b2x, b2y + 0.004 * sy, b1x, b1y + 0.009 * sy);
     ctx.closePath();
-    ctx.fillStyle = "#2a1a14";
+    ctx.fillStyle = "#1e120e";
     ctx.fill();
   }
   // The nose: only a soft shadow under its tip (the tip itself is modelled).
   ell(0, -0.036, 0.009, 0.003, "rgba(190,120,100,0.45)");
   // Lips: a rose upper lip with a Cupid's bow, a fuller lower lip, corners lifted in a small smile, and a gloss.
   const [lx, ly] = P(0, -0.064);
-  const lw = 0.026 * sz;
-  const lh = 0.0075 * sy;
+  // Plan item 821: a touch fuller (0.026 x 0.0075 -> 0.029 x 0.009) and a deeper rose below, so her lips read.
+  const lw = 0.029 * sz;
+  const lh = 0.009 * sy;
   ctx.beginPath();
   ctx.moveTo(lx - lw, ly - lh * 0.4);
   ctx.quadraticCurveTo(lx - lw * 0.5, ly - lh * 1.5, lx - lw * 0.12, ly - lh * 1.1);
@@ -2472,7 +2477,7 @@ export function cathFaceTexture(): THREE.CanvasTexture {
   ctx.quadraticCurveTo(lx + lw * 0.5, ly - lh * 1.5, lx + lw, ly - lh * 0.4);
   ctx.quadraticCurveTo(lx, ly + lh * 2, lx - lw, ly - lh * 0.4);
   ctx.closePath();
-  ctx.fillStyle = "#c94a64";
+  ctx.fillStyle = "#b8344f";
   ctx.fill();
   ctx.beginPath();
   ctx.moveTo(lx - lw * 0.95, ly - lh * 0.35);

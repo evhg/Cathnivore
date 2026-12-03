@@ -122,3 +122,47 @@ test('at D her jacket stands off the grass beside her', async ({ page, hasTouch 
   }, { png, regions })
   expect(de, JSON.stringify({ f, de })).toBeGreaterThanOrEqual(21)
 })
+
+// Plan item 821: on level 27's default camera Cath stands as the hero (1.29x her old size: her figure's box 150 px+
+// at D, 70+ on a phone; the plan's floor was 60/40) and her face reads against what frames it: her bare skin under
+// the eyes against her hair (the crown and the nearer curtain), 3:1 or more in luminance.
+test('on level 27 she stands as the hero and her face holds 3:1 against her hair', async ({ page, hasTouch }) => {
+  test.setTimeout(180_000)
+  // Reduced motion: she stands still (no sway or idle gesture), so the probe and the screenshot see one pose.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/hedgerow/?sandbox=1')
+  await page.evaluate(() => localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars: Object.fromEntries(Array.from({ length: 26 }, (_, i) => [String(i + 1), 3])), seenBefore: { 27: true }, seen: {}, tips: { all: true } })))
+  await page.goto('/hedgerow/?sandbox=1&level=27')
+  type R = { x: number; y: number; w: number; h: number }
+  type Pt = { x: number; y: number }
+  type X = { hedgerow?: { game: () => unknown; figureBox?: () => R | null; faceProbe?: () => { skin: Pt[]; hair: Pt[] } | null } }
+  await page.waitForFunction(() => !!(window as unknown as X).hedgerow?.game() && !!(window as unknown as X).hedgerow!.figureBox?.(), null, { timeout: 120_000 })
+  await page.waitForTimeout(8000)
+  const f = await page.evaluate(() => (window as unknown as X).hedgerow!.figureBox!()!)
+  expect(f.h, JSON.stringify(f)).toBeGreaterThanOrEqual(hasTouch ? 70 : 150)
+  const probe = await page.evaluate(() => (window as unknown as X).hedgerow!.faceProbe!()!)
+  const png = (await page.screenshot()).toString('base64')
+  const m = await page.evaluate(async ({ png, probe }) => {
+    const img = new Image()
+    img.src = 'data:image/png;base64,' + png
+    await img.decode()
+    const c = document.createElement('canvas')
+    c.width = img.width
+    c.height = img.height
+    const g = c.getContext('2d')!
+    g.drawImage(img, 0, 0)
+    const k = img.width / innerWidth
+    const lin = (v: number) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4 }
+    // The mean luminance of a 3x3 device-px patch at each point, then the median over the points.
+    const Y = (p: { x: number; y: number }) => {
+      const d = g.getImageData(Math.round(p.x * k) - 1, Math.round(p.y * k) - 1, 3, 3).data
+      let y = 0
+      for (let i = 0; i < d.length; i += 4) y += 0.2126 * lin(d[i]!) + 0.7152 * lin(d[i + 1]!) + 0.0722 * lin(d[i + 2]!)
+      return y / 9
+    }
+    const med = (v: number[]) => v.sort((p, q) => p - q)[v.length >> 1]!
+    const skin = med(probe.skin.map(Y)), hair = Math.max(...probe.hair.map(Y))
+    return { ratio: (skin + 0.05) / (hair + 0.05), skin, hair }
+  }, { png, probe })
+  expect(m.ratio, JSON.stringify({ probe, m })).toBeGreaterThanOrEqual(3)
+})

@@ -5397,8 +5397,13 @@ img.act-scene {
 @media (max-width: 420px) {
   /* plan item 441: 72 px on a phone (66) */
   /* plan item 663: a portrait pin 76 px tall (a 2:3 box) */
-  #screen-select .node.next .you { right: calc(100% + 2px); width: calc(51px * var(--you-k, 1)); height: calc(76px * var(--you-k, 1)); }
-  #screen-select .node.next .you[data-side="right"] { right: auto; left: calc(100% + 2px); }
+  /* plan item 823 (plan1203c hedge-menu-P): her pin stood 2 px off the next stop's glowing ring, the two one knot; it
+     steps 5 px off and leans 6 deg away about its point (item 805's desktop lean; 12 deg put her head on the screen's
+     edge at the left column), so the portrait clears the ring */
+  #screen-select .node.next .you { right: calc(100% + 5px); width: calc(51px * var(--you-k, 1)); height: calc(76px * var(--you-k, 1)); }
+  #screen-select .node.next .you[data-side="right"] { right: auto; left: calc(100% + 5px); }
+  #screen-select .node.next .you svg.you-pin { rotate: -6deg; }
+  #screen-select .node.next .you[data-side="right"] svg.you-pin { rotate: 6deg; }
 }
 /* Plan item 496: a shorter desktop (1280x800) gave her the 80 px middle size, a pin beside the coin; she stands 120 px
    there (the 172 px figure waits for 860 px of height, so the trail keeps its fold). */

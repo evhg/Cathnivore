@@ -7761,7 +7761,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - runnel-* specs pass; shots P/D fresh, half-solved and solved, light and dark.
 - **Size:** 2
 
-## 821. [ ] Hedgerow 3D: Cath reads as Cath on the field *(lane A, in progress)*
+## 821. [x] Hedgerow 3D: Cath reads as Cath on the field *(done 2026-12-03 lane A: CATH_3D_SCALE 1.32 -> 1.7 (l27 box 188 px at D from 144, 83 at P from 63), bolder painted face (deeper iris, 0.011 liner, fuller brows, rose lips), face 14:1 (D) and 10:1 (P) against her hair; new hedgerow-cath3d case; no new meshes or draw calls; the pose states (idle, pie, cheer, worried) were already built (items 102, 208, 310); shots scratchpad c821)*
 - **Today** (plan1203c hedge-l27-3d-D 755-800 x 280-390, hedge-l27-3d-P): the hero is a thin doll about 45 px wide, her face a few pixels; next to the sidebar's 2D Cath she reads as someone else. VISION: Cath is the face of every game.
 - **Spec:**
   - Her 3D figure built from the bible's proportions (green coat, long dark hair with a shine band, the leaf pin), about 1.4x today, with a readable face (eyes, brows, rose lips) lit by a soft key.
@@ -7786,7 +7786,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 ## 823. [ ] Critique bug batch (plan1203c)
 - ns-street-P (2x landscape) 595-1095 x 565-665: the first job's lesson note sits in the middle of the street during play.
 - runnel-P 40-190 x 640-700: Cath and her hint bubble lie over the board's bottom-left rim and the path to Bea's garden.
-- hedge-menu-P (2x) 30-265 x 415-565: Cath's map pin collides with the level-31 medallion.
-- hedge-l27-3d-D 1065-1410 x 85-340: the 3D shop's packets still print the role word over the art at about 11 px (item 817 reached the 2D rack only).
+- hedge-menu-P (2x) 30-265 x 415-565: Cath's map pin collides with the level-31 medallion. *(fixed 2026-12-03 lane A: 5 px off the ring and a 6 deg lean on a phone; new hedgerow-map-you phone case)*
+- hedge-l27-3d-D 1065-1410 x 85-340: the 3D shop's packets still print the role word over the art at about 11 px (item 817 reached the 2D rack only). *(closed by measurement 2026-12-03 lane A: the 2D and 3D racks are one DOM with the same classes; the role word is 13 px on both, hedgerow-shop-pick's floor)*
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
