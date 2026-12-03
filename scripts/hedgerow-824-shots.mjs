@@ -12,7 +12,7 @@ for (const lvl of (process.env.LEVELS ?? '27,34').split(',').map(Number))
     const ctx = await b.newContext(o); const p = await ctx.newPage()
     await p.goto(`http://localhost:${port}/hedgerow/?sandbox=1`)
     await p.evaluate((l) => localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars: Object.fromEntries(Array.from({ length: l - 1 }, (_, i) => [String(i + 1), 3])), seenBefore: { [l]: true }, seen: {}, tips: { all: true } })), lvl)
-    await p.goto(`http://localhost:${port}/hedgerow/?sandbox=1&level=${lvl}`)
+    await p.goto(`http://localhost:${port}/hedgerow/?sandbox=1&level=${lvl}${process.env.QUERY ?? ""}`)
     await p.waitForFunction(() => !!window.hedgerow?.game(), null, { timeout: 90000 })
     for (const paid of paids) {
       await p.evaluate((n) => { window.hedgerow.game().paid = n }, paid)
