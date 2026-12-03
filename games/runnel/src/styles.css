@@ -5586,7 +5586,7 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 /* Plan item 638: at D the open result strip sat over the board's bottom row (cells to 833 px, the strip from 749 at
    1440x900): while it is open the stage keeps the strip's height clear, so the solved board draws whole above it. */
 @media (min-width: 1100px) and (min-height: 640px) {
-  .has-win-strip .stage { padding-bottom: calc(var(--strip-h, 141px) - 4px); }
+  .has-win-strip:not(.has-dock-top) .stage { padding-bottom: calc(var(--strip-h, 141px) - 4px); }
   /* (no transition, even reduced motion's 1 ms one: the board re-fits in the frame the card's height is known) */
   .has-win-strip .stage { transition-property: none; }
   /* with Watch beside them, four buttons in the row squeezed the result into a column (its title and plant on two lines
@@ -5803,11 +5803,16 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   .win-strip[data-postcard] { animation: postcard-fade 300ms ease both; }
   @keyframes postcard-fade { from { opacity: 0; } }
 }
-.win-strip[data-postcard] .strip-cath { display: none; }
-.win-strip[data-postcard] .strip-text { display: contents; }
-.win-strip[data-postcard] .strip-text > :not(.strip-plant) { grid-column: 2; }
-.win-strip[data-postcard] .strip-text h2 { font-size: var(--fs-hud-num); }
-.win-strip[data-postcard] .strip-plant:not([hidden]) {
+.win-strip[data-postcard] .strip-cath,
+.win-strip[data-dock-top] .strip-cath { display: none; }
+.win-strip[data-postcard] .strip-text,
+.win-strip[data-dock-top] .strip-text { display: contents; }
+.win-strip[data-postcard] .strip-text > :not(.strip-plant),
+.win-strip[data-dock-top] .strip-text > :not(.strip-plant) { grid-column: 2; }
+.win-strip[data-postcard] .strip-text h2,
+.win-strip[data-dock-top] .strip-text h2 { font-size: var(--fs-hud-num); }
+.win-strip[data-postcard] .strip-plant:not([hidden]),
+.win-strip[data-dock-top] .strip-plant:not([hidden]) {
   grid-column: 1;
   grid-row: 1 / span 4;
   flex-direction: column;
@@ -5824,18 +5829,26 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   rotate: 2.5deg;
   text-align: center;
 }
-.win-strip[data-postcard] .strip-plant svg { width: 88px; height: 88px; }
-.win-strip[data-postcard] .sp-verb { display: none; }
-.win-strip[data-postcard] .sp-cap { font-size: var(--fs-label, 0.75rem); }
-.win-strip[data-postcard] .strip-actions { grid-column: 1 / -1; margin-top: 8px; }
-.win-strip[data-postcard] .strip-actions .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 10px; }
+.win-strip[data-postcard] .strip-plant svg,
+.win-strip[data-dock-top] .strip-plant svg { width: 88px; height: 88px; }
+.win-strip[data-postcard] .sp-verb,
+.win-strip[data-dock-top] .sp-verb { display: none; }
+.win-strip[data-postcard] .sp-cap,
+.win-strip[data-dock-top] .sp-cap { font-size: var(--fs-label, 0.75rem); }
+.win-strip[data-postcard] .strip-actions,
+.win-strip[data-dock-top] .strip-actions { grid-column: 1 / -1; margin-top: 8px; }
+.win-strip[data-postcard] .strip-actions .btn,
+.win-strip[data-dock-top] .strip-actions .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 10px; }
 /* Plan item 798: each key grows from its own label, so 'Play practice' keeps its 10 px inside the pill (equal shares left it
    5 px on its right at 1440) */
-.win-strip[data-postcard] .strip-actions .btn { flex-basis: auto; white-space: nowrap; }
-.win-strip[data-postcard] .strip-toast { grid-column: 1 / -1; }
+.win-strip[data-postcard] .strip-actions .btn,
+.win-strip[data-dock-top] .strip-actions .btn { flex-basis: auto; white-space: nowrap; }
+.win-strip[data-postcard] .strip-toast,
+.win-strip[data-dock-top] .strip-toast { grid-column: 1 / -1; }
 /* (her line about the result is the postcard's handwritten note; her bubble in the valley says the solve's) */
 @media (min-width: 1100px) and (min-height: 640px) {
-  .win-strip[data-postcard] .strip-say { display: block; margin: 2px 0 4px; font-size: var(--fs-voice); color: var(--water); }
+.win-strip[data-postcard] .strip-say,
+.win-strip[data-dock-top] .strip-say { display: block; margin: 2px 0 4px; font-size: var(--fs-voice); color: var(--water); }
 }
 
 /* Plan item 711: a field waiting for water reads parched: its plot a sun-baked clay (no crop green until the water
@@ -6187,4 +6200,40 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   .cell.field:not(.reservoir):not(.wet) .groove-bed,
   .cell.field:not(.reservoir):not(.wet) .ditch-mouth { stroke: var(--ditch-bed-plot); }
   .cell.field:not(.reservoir):not(.wet) .ditch-mouth { fill: var(--ditch-bed-plot); stroke: none; }
+}
+
+/* Plan item 819: at D the result lies over the almanac's page, from its top, so the board keeps its place and size. */
+/* (the postcard of item 679, today's crop in its stamp, at the rail's width) */
+.win-strip[data-dock-top] {
+  top: var(--strip-top, 290px);
+  bottom: auto;
+  min-height: var(--strip-minh, 0);
+  width: var(--strip-max, 330px);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  gap: 4px 14px;
+  padding: 16px 14px 14px;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(transparent 0 27px, color-mix(in srgb, var(--water) 10%, transparent) 27px 28px),
+    var(--surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--soil) 22%, transparent),
+    0 2px 0 color-mix(in srgb, var(--soil) 12%, transparent),
+    0 18px 36px color-mix(in srgb, var(--ink) 26%, transparent);
+  animation-name: strip-drop;
+}
+.win-strip[data-dock-top] .strip-plant:not([hidden]) { width: 112px; padding-inline: 4px; }
+.win-strip[data-dock-top] .strip-plant svg { width: 80px; height: 80px; }
+/* (her bubble right under the card says the solve's line, so the card doesn't repeat it) */
+.win-strip[data-dock-top] .strip-say { display: none; }
+.win-strip[data-dock-top] .strip-actions { flex-wrap: wrap; }
+.win-strip[data-dock-top] .strip-actions .btn { flex: 1 1 calc(50% - 4px); white-space: nowrap; }
+/* (she waves from the rail's foot or the valley: the card carries no second portrait of her) */
+.win-strip[data-dock-top] .strip-cath { display: none; }
+@keyframes strip-drop {
+  from {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
 }

@@ -1044,7 +1044,8 @@ function placeRailCath(cath: HTMLElement): boolean {
   if (!app || !rail || !box || !say || !deco) return false
   const r = rail.getBoundingClientRect()
   const room = Math.floor(innerHeight - r.bottom - 12)
-  const docked = document.querySelector('.has-win-strip:not(.has-postcard)') !== null
+  // (plan item 819: a result top-docked over the almanac leaves the rail's foot to her)
+  const docked = document.querySelector('.has-win-strip:not(.has-postcard)') !== null && !document.querySelector('.win-strip[data-dock-top]:not([hidden])')
   if (document.body.classList.contains('in-lesson') || !r.height || docked || room < RAIL_CATH_MIN) {
     if (app.dataset.railCath !== undefined) {
       delete app.dataset.railCath
@@ -1737,7 +1738,7 @@ function showStrip(isDaily: boolean, streak: number): void {
   document.body.classList.add('has-win-strip')
   placeStrip()
   // (Plan item 694: a result docked in the rail takes its foot, so she steps back to the valley)
-  if (document.querySelector('.app[data-rail-cath]') && !document.body.classList.contains('has-postcard')) scheduleValleyPlace()
+  if (document.querySelector('.app[data-rail-cath]') && !document.body.classList.contains('has-postcard') && !strip.root.hasAttribute('data-dock-top')) scheduleValleyPlace()
   // her solve line steps clear of the strip (it sat under it, 2026-11-20), measured once the strip has slid in (not
   // as it starts: the search beside her held up the slide on a slow CI)
   if (getComputedStyle(strip.root).animationName === 'none') requestAnimationFrame(() => placeValleySay())
@@ -1806,7 +1807,18 @@ function placeStrip(): void {
   const pcRight = garden?.width ? gardenLeft - 14 : r.right
   // (once landed it stays a postcard while it is open: a passing measure while the stage re-fits under it, such as the
   // garden or Cath between placements, must not swap it back to the rail card)
-  const fits = postcard && pcRight - pcLeft >= 440 && !strip.root.hasAttribute('data-no-postcard')
+  // Plan item 819: with the rail beside it the result lies over the almanac's page, top-docked in the rail, and the
+  // stage keeps no room for it: the solved board keeps the size and place it was solved at (the postcard under it had
+  // the board shrink from 854 px wide to 596 at 1440x900, and to 388 at 1280x720, as the payoff landed).
+  const almanac = document.getElementById('almanac-head')?.getBoundingClientRect()
+  const railTop = !!(desk && railBox && railBox.width >= 260 && almanac && almanac.height)
+  strip.root.toggleAttribute('data-dock-top', railTop)
+  document.body.classList.toggle('has-dock-top', railTop)
+  // (from the page's own top edge, its padding included, down to the rail's foot, so no edge of the page peeks out)
+  const pageTop = railTop && almanac && railBox ? Math.max(railBox.top, almanac.top - 24) : 0
+  strip.root.style.setProperty('--strip-top', railTop ? `${Math.round(pageTop)}px` : '')
+  strip.root.style.setProperty('--strip-minh', railTop && railBox ? `${Math.round(railBox.bottom - pageTop)}px` : '')
+  const fits = !railTop && postcard && pcRight - pcLeft >= 440 && !strip.root.hasAttribute('data-no-postcard')
   if (!fits && desk && strip.root.hasAttribute('data-postcard')) {
     // Plan item 786: but a postcard that landed on a field the stage then narrowed (at 1100x700 the garden widened from
     // 100 px to 208 and Cath stepped in beside it once the card was up) lay over Bea's garden: a measure 700 ms after
@@ -1855,7 +1867,8 @@ function hideStrip(): void {
   strip.root.hidden = true
   strip.root.removeAttribute('data-postcard')
   strip.root.removeAttribute('data-no-postcard')
-  document.body.classList.remove('has-win-strip', 'has-postcard')
+  strip.root.removeAttribute('data-dock-top')
+  document.body.classList.remove('has-win-strip', 'has-postcard', 'has-dock-top')
   placeValleySay()
   scheduleValleyPlace()
 }

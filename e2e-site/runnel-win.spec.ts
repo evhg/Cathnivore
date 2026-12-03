@@ -74,7 +74,8 @@ test('a solve leaves the board in view under a slim result strip', async ({ page
       clearBelow: st.top - Math.max(...[...document.querySelectorAll('#board polygon')].map((c) => c.getBoundingClientRect().bottom)),
     }
   })
-  if (m.desk) expect(m.clearBelow, 'the board whole above the strip').toBeGreaterThanOrEqual(0)
+  // (plan item 819: at D the result lies over the almanac in the rail, so nothing of it is under the board at all)
+  if (m.desk) expect(m.visible, 'the board whole beside the result').toBe(1)
   // Plan item 615: on a phone Cath stands at half length on the result card, 160 px tall
   expect(m.visible).toBeGreaterThanOrEqual(0.8)
   expect(m.modal).toBe(false)
@@ -222,41 +223,53 @@ test('after a solve Bea stands by the new plant, large enough to read', async ({
 })
 const innerWidthOf = (page: import('@playwright/test').Page) => page.viewportSize()!.width
 
-// Plan item 679: at D a daily's result is a postcard on the field under the solved board, not a rail card: whole inside
-// 1440x900 and 1280x800, today's crop 80 px or more, its buttons 44 px tall, nothing clipped, clear of Cath, Bea's
-// garden and the board's tiles; the rail keeps its almanac. On a phone it stays the strip.
-for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }]) {
-  test(`at ${vp.width}x${vp.height} the solve lands as a postcard on the field`, async ({ page }) => {
+// Plan item 819 (over item 679): at D a daily's result is a postcard laid over the almanac's page in the rail, and the
+// solved board keeps the box it was solved in (the postcard under it had the board shrink from 854 px wide to 596 at
+// 1440x900). Whole on screen, today's crop 80 px or more, buttons 44 px tall, nothing clipped, clear of the board's
+// tiles, Bea's garden and Cath. On a phone it stays the strip.
+for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1280, height: 720 }, { width: 1100, height: 700 }]) {
+  test(`at ${vp.width}x${vp.height} the solve keeps the board in place, the postcard on the almanac`, async ({ page }) => {
     test.skip(page.viewportSize()!.width < 1100, 'the desktop valley')
     await page.setViewportSize(vp)
     await page.emulateMedia({ reducedMotion: 'reduce' })
+    const boardBox = () => page.evaluate(() => {
+      const ps = [...document.querySelectorAll('#board polygon.tile')].map((e) => e.getBoundingClientRect())
+      return [Math.min(...ps.map((r) => r.left)), Math.min(...ps.map((r) => r.top)), Math.max(...ps.map((r) => r.right)), Math.max(...ps.map((r) => r.bottom))]
+    })
+    await page.goto('/runnel/?nohelp')
+    await expect(page.locator('.tiles > g.cell').first()).toBeVisible()
+    await page.waitForTimeout(600)
+    const before = await boardBox()
+    // (1100x700 scrolls 33 px before any solve, its foot under the rail: the solve must add none)
+    const scroll0 = await page.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight)
     await page.goto('/runnel/?shotwin&nohelp')
-    const card = page.locator('#win-strip[data-postcard]')
+    const card = page.locator('#win-strip[data-dock-top]')
     await card.waitFor({ state: 'visible', timeout: 20_000 })
-    // (polled: the card settles after it lands, its plant and fonts in, and the stage re-fits the board above it; on a
-    // loaded CI runner that took longer than a fixed 600 ms wait, and the board was measured mid re-fit)
-    const measure = () => page.evaluate(() => {
+    const measure = () => page.evaluate((scroll0) => {
       const r = (q: string) => document.querySelector(q)!.getBoundingClientRect()
       const meet = (a: DOMRect, b: DOMRect) => b.width > 0 && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1
       const s = r('#win-strip')
       const el = document.getElementById('win-strip')!
       const cells = [...document.querySelectorAll('.tiles > g.cell')].map((c) => c.getBoundingClientRect())
+      const cath = document.querySelector<HTMLElement>('#valley-cath')
+      const say = document.querySelector<HTMLElement>('#valley-say:not([hidden])')
       return {
         inside: s.left >= 0 && s.top >= 0 && s.right <= innerWidth && s.bottom <= innerHeight,
         clipped: el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1,
-        crop: Math.min(r('#strip-plant svg').width, r('#strip-plant svg').height),
-        buttons: Math.min(...[...el.querySelectorAll('.strip-actions .btn:not([hidden])')].map((b) => b.getBoundingClientRect().height)),
-        cath: meet(s, r('#valley-cath')),
+        cath: !!cath && meet(s, cath.getBoundingClientRect()),
+        say: !!say && meet(s, say.getBoundingClientRect()),
         garden: meet(s, r('.bea-garden')),
         tiles: cells.some((c) => meet(s, c as DOMRect)),
-        inRail: s.left < r('#rail').right,
-        scroll: document.scrollingElement!.scrollHeight - innerHeight,
+        inRail: s.left >= r('#rail').left - 1 && s.right <= r('#rail').right + 1,
+        postcard: el.hasAttribute('data-postcard'),
+        scrollAdded: document.scrollingElement!.scrollHeight - innerHeight > scroll0,
       }
-    })
-    await expect.poll(async () => { const x = await measure(); return { ...x, crop: 0, buttons: 0 } }, { timeout: 8000 }).toEqual({ inside: true, clipped: false, crop: 0, buttons: 0, cath: false, garden: false, tiles: false, inRail: false, scroll: 0 })
-    const m = await measure()
-    expect(m.crop).toBeGreaterThanOrEqual(80)
-    expect(m.buttons).toBeGreaterThanOrEqual(44)
+    }, scroll0)
+    await expect.poll(measure, { timeout: 8000 }).toEqual({ inside: true, clipped: false, cath: false, say: false, garden: false, tiles: false, inRail: true, postcard: false, scrollAdded: false })
+    const after = await boardBox()
+    for (let i = 0; i < 4; i++) expect(Math.abs(after[i]! - before[i]!), `board edge ${i} moved`).toBeLessThanOrEqual(2)
+    expect(Math.min((await page.locator('#strip-plant svg').boundingBox())!.width, (await page.locator('#strip-plant svg').boundingBox())!.height)).toBeGreaterThanOrEqual(80)
+    for (const b of await page.locator('#win-strip .strip-actions .btn:visible').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   })
 }
 
