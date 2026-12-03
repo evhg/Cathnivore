@@ -209,6 +209,15 @@
   --map-flag-gold: #d9a62c;
   --map-flag-red-shade: #8f2a22;
   --map-bunting-blue: #4f7fb3;
+  /* Plan item 807: the medallion's rims: oak at night, and a locked stop's weathered silver oak and parchment field */
+  --map-rim-night-hi: #b08050;
+  --map-rim-old-hi: #dcd8d0;
+  --map-rim-old: #b5afa4;
+  --map-rim-old-lo: #928c81;
+  --map-rim-old-line: #6a655c;
+  --map-rim-old-field-hi: #eeece9;
+  --map-rim-old-field: #d3d0ca;
+  --map-rim-old-sink: rgba(58, 42, 20, 0.4);
   /* Plan item 324: the level card's twist stamp */
   --stamp-ink: #8f2a22;
 }

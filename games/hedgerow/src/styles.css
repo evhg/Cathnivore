@@ -7108,3 +7108,138 @@ img.act-scene {
 @keyframes ruts-in {
   from { opacity: 0; }
 }
+
+/* Plan item 807: each stop is a wooden-rimmed medallion: an oak ring round its painted vignette (turned grain, a lit
+   upper edge), a won stop's stars set in the rim as brass studs, an act's finale 1.3x a stop with a ribbon across its
+   foot. A locked stop is no longer Hollowell's grey glass: the same medallion left out in the weather, its rim
+   silvered, its picture a sepia print, pressed a little into the ground. The next stop keeps item 789's glow. */
+#screen-select .stop > .node > .level-num.vignette {
+  --rim: 5px;
+  --rim-wood: radial-gradient(circle at 38% 22%, var(--oak-hi), var(--oak) 58%, var(--oak-lo));
+  --rim-line: var(--oak-ink);
+  /* (the rim is padding, not a border, so the pin, badge and bunting keep their places on the coin's edge) */
+  border: 0;
+  padding: var(--rim);
+  background-origin: content-box, border-box, border-box;
+  background-clip: content-box, border-box, border-box;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--rim-line) 55%, transparent),
+    inset 0 3px 5px color-mix(in srgb, var(--rim-line) 30%, transparent),
+    0 0 0 1px var(--rim-line),
+    0 4px 0 1px color-mix(in srgb, var(--rim-line) 80%, transparent),
+    0 8px 8px color-mix(in srgb, var(--soil) 35%, transparent);
+}
+#screen-select .stop > .node:not(:disabled) > .level-num.vignette {
+  background-image:
+    radial-gradient(ellipse 70% 60% at 50% 35%, var(--map-plinth-top), var(--map-plinth-base)),
+    var(--woodgrain),
+    var(--rim-wood);
+}
+#screen-select .stop > .node.cleared > .level-num.vignette {
+  background-image:
+    radial-gradient(ellipse 70% 60% at 50% 35%, var(--map-turf-top), var(--pasture)),
+    var(--woodgrain),
+    var(--rim-wood);
+}
+#screen-select .stop > .node.next:not(.cleared) > .level-num.vignette {
+  background-image:
+    radial-gradient(ellipse 70% 60% at 50% 35%, color-mix(in srgb, var(--wheat) 45%, var(--paper)), color-mix(in srgb, var(--wheat) 80%, var(--soil))),
+    var(--woodgrain),
+    var(--rim-wood);
+}
+/* Locked: weathered silver-grey oak, a parchment field, the landmark printed in sepia, sunk 3 px into the land. */
+#screen-select .stop > .node:disabled > .level-num.vignette {
+  --rim-wood: radial-gradient(circle at 38% 22%, var(--map-rim-old-hi), var(--map-rim-old) 58%, var(--map-rim-old-lo));
+  --rim-line: var(--map-rim-old-line);
+  background-image:
+    radial-gradient(ellipse 70% 60% at 50% 35%, var(--map-rim-old-field-hi), var(--map-rim-old-field)),
+    var(--woodgrain),
+    var(--rim-wood);
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--rim-line) 55%, transparent),
+    inset 0 4px 8px var(--map-rim-old-sink),
+    0 0 0 1px var(--rim-line),
+    0 1px 0 1px color-mix(in srgb, var(--pasture-ink) 50%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--pasture-ink) 18%, transparent);
+}
+#screen-select .stop > .node:disabled > .level-num.vignette::after { content: none; background: none; }
+#screen-select .stop > .node:disabled > .level-num.vignette .level-landmark {
+  filter: grayscale(0.93) sepia(0.2) contrast(0.92);
+}
+@media (prefers-color-scheme: dark) {
+  #screen-select .stop > .node:not(:disabled) > .level-num.vignette {
+    --rim-wood: radial-gradient(circle at 38% 22%, var(--map-rim-night-hi), var(--oak-hi) 58%, var(--oak));
+  }
+  #screen-select .stop > .node:disabled > .level-num.vignette {
+    --rim-wood: radial-gradient(circle at 38% 22%, color-mix(in srgb, var(--map-rim-old-hi) 65%, black), color-mix(in srgb, var(--map-rim-old) 62%, black) 58%, color-mix(in srgb, var(--map-rim-old-lo) 60%, black));
+    --rim-line: color-mix(in srgb, var(--map-rim-old-line) 50%, black);
+    background-image:
+      radial-gradient(ellipse 70% 60% at 50% 35%, color-mix(in srgb, var(--map-rim-old-field-hi) 70%, black), color-mix(in srgb, var(--map-rim-old-field) 60%, black)),
+      var(--woodgrain),
+      var(--rim-wood);
+  }
+  #screen-select .stop > .node:disabled > .level-num.vignette .level-landmark {
+    filter: grayscale(0.93) sepia(0.2) brightness(0.82);
+  }
+}
+
+/* The won stop's stars: three studs on the rim's upper arc, brass where earned, an empty socket where not. */
+#screen-select .level-num > .rim-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#screen-select .level-num > .rim-stars > i {
+  --a: 0deg;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(9px, calc(var(--rim) * 2.2));
+  aspect-ratio: 1;
+  margin: calc(max(9px, var(--rim) * 2.2) / -2);
+  transform: rotate(var(--a)) translateY(calc(-50cqw + var(--rim) / 2)) rotate(calc(var(--a) * -1));
+  clip-path: polygon(50% 0, 62% 35%, 100% 38%, 70% 60%, 80% 100%, 50% 77%, 20% 100%, 30% 60%, 0 38%, 38% 35%);
+  background: color-mix(in srgb, var(--rim-line) 85%, transparent);
+}
+#screen-select .level-num > .rim-stars { container-type: inline-size; }
+#screen-select .level-num > .rim-stars > i:nth-child(1) { --a: -32deg; }
+#screen-select .level-num > .rim-stars > i:nth-child(3) { --a: 32deg; }
+#screen-select .level-num > .rim-stars > i.got {
+  background: radial-gradient(circle at 40% 35%, var(--map-flag-gold-lit), var(--map-flag-gold) 70%);
+  filter: drop-shadow(0 1px 0 var(--rim-line));
+}
+
+/* The finale: 1.3x a stop's medallion, a red ribbon with swallowtails across its foot, its number badge moved up. */
+#screen-select .stop > .node.level-boss > .level-num.vignette { --rim: 6px; }
+#screen-select li.act .node.level-boss > .level-num.vignette { width: 94px; height: 94px; }
+@media (min-width: 1200px) and (min-height: 860px) {
+  #screen-select li.act .node.level-boss > .level-num.vignette { width: 146px; height: 146px; --rim: 7px; }
+}
+@media (max-width: 599px) {
+  #screen-select .trail .node.level-boss > .level-num.vignette { width: 84px; height: 84px; }
+}
+#screen-select .level-num > .boss-ribbon {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  translate: -50% 0;
+  padding: 2px 12px 3px;
+  background: linear-gradient(180deg, var(--map-flag-red), var(--map-flag-red-shade));
+  color: var(--on-fill);
+  font: 700 var(--fs-label)/1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%, 7px 50%);
+  filter: drop-shadow(0 1px 0 var(--oak-ink));
+  pointer-events: none;
+  z-index: var(--z-raise-2);
+}
+#screen-select .node:disabled .level-num > .boss-ribbon { filter: saturate(0.35) drop-shadow(0 1px 0 var(--oak-ink)); }
+#screen-select .stop > .node.level-boss > .level-num.vignette .level-n { bottom: auto; top: -6px; }
+/* (a phone's 64 px coin keeps its picture: a 3 px rim, the finale's 4) */
+@media (max-width: 599px) {
+  #screen-select .stop > .node > .level-num.vignette { --rim: 3px; }
+  #screen-select .stop > .node.level-boss > .level-num.vignette { --rim: 4px; }
+}

@@ -2971,6 +2971,26 @@ export function renderMap(list: HTMLElement, levels: Level[], data: SaveData, op
       numEl.append(mark, n);
       // Plan item 720: a cleared stop is a little fete: a string of bunting across its coin.
       if (stars > 0) numEl.append(buntingSvg(lv.id));
+      // Plan item 807: the coin is a wooden-rimmed medallion; a won stop's stars are brass studs set in its rim (the
+      // rosette below keeps the words), and an act's finale wears a ribbon across its foot.
+      if (unlocked && stars > 0) {
+        const studs = document.createElement("span");
+        studs.className = "rim-stars";
+        studs.setAttribute("aria-hidden", "true");
+        for (let k = 0; k < 3; k++) {
+          const i = document.createElement("i");
+          if (k < stars) i.className = "got";
+          studs.append(i);
+        }
+        numEl.append(studs);
+      }
+      if (boss) {
+        const rib = document.createElement("span");
+        rib.className = "boss-ribbon";
+        rib.setAttribute("aria-hidden", "true");
+        rib.textContent = "Finale";
+        numEl.append(rib);
+      }
       b.append(numEl, st, medals, name);
       if (lv.id === nextId) {
         b.classList.add("next");

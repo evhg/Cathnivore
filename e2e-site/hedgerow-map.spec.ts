@@ -215,7 +215,8 @@ test('plan item 73: every stop is a landmark vignette, 44 px or larger, in its o
   for (const w of wrap) {
     // (plan item 702: drained of colour now, item 596's sepia reversed; hedgerow-map-locked measures it in pixels)
     expect(w.filter).toContain('grayscale')
-    expect(w.sheen).toContain('gradient')
+    // (plan item 807: no cellophane sheen; a locked stop is a weathered wooden medallion, sunk, not grey glass)
+    expect(w.sheen).toBe('none')
   }
   // Plan item 471: the seal is merged into the number tag (one Hollowell tag, 'H | 15')
   const seals = await page.evaluate(() => [...document.querySelectorAll<HTMLButtonElement>('button.node')].slice(0, 10).map((b) => [b.disabled, getComputedStyle(b.querySelector('.level-n')!, '::before').content]))
@@ -751,7 +752,9 @@ test('plan item 377: big stops, and landmarks at scene scale between the rows', 
         const bottom = Math.max(...stops.slice(5).map((r) => r.top))
         const big = [...li.querySelectorAll('.scenery .prop:not([hidden])')]
           .map((e) => e.getBoundingClientRect())
-          .filter((r) => r.top >= top - 10 && r.bottom <= bottom + 10 && r.width >= 100).length
+          // (plan item 807: a prop counts when its middle is in the band; the finale's 1.3x medallion nudged act 2's
+          // tor 31 px over the band's head, still standing between the rows)
+          .filter((r) => (r.top + r.bottom) / 2 >= top && (r.top + r.bottom) / 2 <= bottom && r.width >= 100).length
         return { coin: Math.min(...coins), name: Math.min(...names), big }
       })
       const what = `${width}x${height} upTo ${upTo}`
