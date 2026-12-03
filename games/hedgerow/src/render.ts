@@ -45,7 +45,7 @@ import { PUFF, fireTint } from "./firetint";
 import { cathSvg, type CathExpression } from "../../../shared/cath/cath";
 import { crayonNextBillboard, gateSignRect, isWonLevel, paintBackground, rng, themeFor } from "./theme";
 import { LIVE_PIECES, drawMarginLife, lastMargin, type Placed } from "./margins";
-import { cropAt, occupiedPlots, ripeCount, shownCrops } from "./growth";
+import { cropAt, cropKinds, occupiedPlots, ripeCount, shownCrops } from "./growth";
 import { drawCrop } from "./cropart";
 import { drawSwingBridge } from "./bridgeart";
 import { swarms, type Swarm } from "./swarm";
@@ -1141,6 +1141,7 @@ export class Renderer {
       this.cropKey = ck;
       this.canvas.dataset.ripe = String(ripeCount(stages, occupied));
       this.canvas.dataset.cropSig = sig;
+      this.canvas.dataset.cropKinds = cropKinds(game, stages, occupied);
       this.canvas.dataset.harvest = this.wonAt === null ? "" : "1";
     }
     const { ctx } = this;

@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Game, Level } from "../engine";
-import { cropAt, growthPlots, occupiedPlots, ripeCount, shownCrops, type Crop, type CropStage } from "../growth";
+import { cropAt, cropKinds, growthPlots, occupiedPlots, ripeCount, shownCrops, type Crop, type CropStage } from "../growth";
 import { withSway } from "./terrain";
 
 /** Plan item 539: a clump of parts as one geometry (each made non-indexed, so polyhedra and cones merge). */
@@ -276,6 +276,7 @@ export class Crops {
       this.sig = sig;
       this.canvas.dataset.ripe = String(ripeCount(stages, occupied));
       this.canvas.dataset.cropSig = sig;
+      this.canvas.dataset.cropKinds = cropKinds(game, stages, occupied);
       this.canvas.dataset.harvest = this.wonAt === null ? "" : "1";
     }
     let moved = false;

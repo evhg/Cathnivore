@@ -164,6 +164,18 @@ export function shownCrops(game: Pick<Game, "level" | "paid" | "towers" | "leaks
 }
 
 /** Ripe plots without a tower: what the e2e counts. */
+/** Plan item 824 (tests): the empty plots each crop grows on, most first ("wheat:34 kale:20"). */
+export function cropKinds(game: Pick<Game, "level">, stages: ReadonlyMap<string, CropStage>, occupied: ReadonlySet<string>): string {
+  const n = new Map<Crop, number>();
+  for (const k of stages.keys()) {
+    if (occupied.has(k)) continue;
+    const [col, row] = k.split(",").map(Number) as [number, number];
+    const c = cropAt(game.level, col, row);
+    n.set(c, (n.get(c) ?? 0) + 1);
+  }
+  return [...n].sort((a, b) => b[1] - a[1]).map(([c, k]) => `${c}:${k}`).join(" ");
+}
+
 export function ripeCount(stages: ReadonlyMap<string, CropStage>, occupied: ReadonlySet<string>): number {
   let n = 0;
   for (const [k, s] of stages) if (s === 3 && !occupied.has(k)) n++;

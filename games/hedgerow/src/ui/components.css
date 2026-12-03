@@ -4043,8 +4043,13 @@ body:has(#dlg-pause[open]) .paused-note {
      at D, plan1203 hedge-l27-3d): the bounty floaters' dark outline and a number's size */
   font: 800 var(--fs-num-l) / 1 var(--font-ui);
   color: var(--brass-hi);
-  -webkit-text-stroke: 4px color-mix(in srgb, var(--ink-on-fixed-fill) 92%, transparent);
+  -webkit-text-stroke: 5px color-mix(in srgb, var(--ink-on-fixed-fill) 92%, transparent);
   paint-order: stroke fill;
+  /* Plan item 824: and a dark halo past the stroke, so a '+N' over pale wood, road or a ripe crop holds 3:1 against
+     what lies round its glyphs (a bare 2 px outline measured 1.3-2.2:1 on l27 D and l34 P) */
+  text-shadow:
+    0 0 3px color-mix(in srgb, var(--ink-on-fixed-fill) 90%, transparent),
+    0 1px 8px color-mix(in srgb, var(--ink-on-fixed-fill) 75%, transparent);
   pointer-events: none;
   will-change: transform, opacity;
 }
