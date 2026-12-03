@@ -24,6 +24,15 @@ test(`level ${level} at 1440x900: 64 px packet art, shop text 13 px+, one Cath p
   const pick = page.locator('.tray-tower[data-suggested]')
   await expect(pick).toHaveAttribute('data-affordable', '')
   await expect(pick).toHaveAttribute('title', /Cath's pick: \S/)
+  // Her sash reads "Cath's pick" on one line inside the packet, and the price tag hangs clear of it.
+  await expect(pick.locator('.tray-suggest')).toHaveText("Cath's pick")
+  const sash = await pick.evaluate((b) => {
+    const box = (s: string) => b.querySelector<HTMLElement>(s)!.getBoundingClientRect()
+    const t = box('.tray-suggest'), c = box('.build-cost'), p = b.getBoundingClientRect()
+    const el = b.querySelector<HTMLElement>('.tray-suggest')!
+    return { inside: t.left >= p.left - 0.5 && t.right <= p.right + 0.5 && t.top >= p.top - 0.5, oneLine: t.height < 24, fits: el.scrollWidth <= el.clientWidth + 1, clear: c.top >= t.bottom - 1 }
+  })
+  expect(sash).toEqual({ inside: true, oneLine: true, fits: true, clear: true })
   const r = await page.locator('.tray-wrap').evaluate((wrap) => {
     const icons = [...wrap.querySelectorAll<HTMLElement>('.tray-tower img.tray-icon')].map((i) => Math.min(i.getBoundingClientRect().width, i.getBoundingClientRect().height))
     const small: string[] = []

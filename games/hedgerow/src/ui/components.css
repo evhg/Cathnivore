@@ -6226,13 +6226,13 @@ body:has(#dlg-pause[open]) .paused-note {
   .play .tray-wrap .tray .tray-tower[data-suggested] { outline: 2px solid var(--brass); outline-offset: 1px; }
   .play .tray-wrap .tray .tray-tower .tray-suggest {
     position: absolute;
-    left: 3px;
-    top: 3px;
-    display: inline-flex;
+    inset: 0 0 auto;
+    display: flex;
     align-items: center;
+    justify-content: center;
     height: 18px;
-    padding: 0 6px;
-    border-radius: 3px 9px 9px 3px;
+    padding: 0 2px;
+    border-radius: 6px 6px 0 0;
     background: var(--brass);
     color: var(--oak-ink);
     font: 800 var(--fs-rack) / 1 var(--font-ui);
@@ -6240,6 +6240,8 @@ body:has(#dlg-pause[open]) .paused-note {
     box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 30%, transparent);
     pointer-events: none;
   }
+  /* that one packet's price tag hangs just under her sash */
+  #panel .tray-wrap .tray > .tray-tower[data-suggested] .build-cost { top: 20px; }
 }
 
 /* Plan item 817 slice 2: the long rack's packets at a tall desktop (1440x900): the tower is the packet's picture at
@@ -6286,7 +6288,9 @@ body:has(#dlg-pause[open]) .paused-note {
     border-radius: 9px 0 0 0;
     pointer-events: none;
   }
-  #panel .tray-wrap .tray > .tray-tower .tray-suggest { top: 6px; }
+  /* her sash runs along the packet's crimp; that packet's tag hangs just under it */
+  #panel .tray-wrap .tray > .tray-tower .tray-suggest { top: 0; }
+  #panel .tray-wrap .tray > .tray-tower[data-suggested] .build-cost { top: 21px; }
   /* too dear: the packet pressed flat (sunk into the shelf, a crease across its face) */
   #panel .tray-wrap .tray > .tray-tower:not([data-affordable]) {
     outline: 0;

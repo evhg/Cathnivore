@@ -1777,8 +1777,8 @@ function syncSuggested(g: Game, root: ParentNode): void {
     if (!on) continue;
     const tag = document.createElement("span");
     tag.className = "tray-suggest";
-    // (one word on today's 85 px packet, beside its price; slice 2's larger packets take "Cath's pick")
-    tag.textContent = "Pick";
+    // a sash across the packet's top (the price tag hangs under it)
+    tag.textContent = "Cath's pick";
     tag.title = tip.why;
     tag.dataset.why = tip.why;
     b.append(tag);
