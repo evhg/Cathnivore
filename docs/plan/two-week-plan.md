@@ -7609,7 +7609,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - hedgerow-bark, -round-chips, -convoy specs pass; shots P/D 2D and 3D before/after.
 - **Size:** 2
 
-## 807. [ ] Hedgerow act map: painted medallions for the levels
+## 807. [ ] Hedgerow act map: painted medallions for the levels *(lane A, in progress)*
 - **Today** (plan1203 hedge-menu-P 180-640 x 640-1200 at 2x, hedge-menu-D): item 789 gave the nodes states, but every node is the same grey glass orb with a line icon; they read as disabled against the landscape and the boss/finale looks like any other node.
 - **Spec:**
   - Each level's node a wooden-rimmed medallion with a small full-colour vignette of its twist or place (flood, silo, dozer, ford, mill), drawn in code from the level data.
