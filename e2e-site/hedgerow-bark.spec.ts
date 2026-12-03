@@ -67,6 +67,24 @@ for (const level of [27, 34]) {
     expect(await el.locator('p').textContent()).toBe(text)
     // Her Rally is a cast: arms up.
     await expect.poll(() => page.evaluate(() => (window as unknown as { hedgerow: HG }).hedgerow.heroMood()), { timeout: 2_000, intervals: [50] }).toBe('cheer')
+    // Plan item 806: the convoys move on under her line; a count badge that meets it moves it within about half a
+    // second (a 250 ms check, a 220 ms glide), so no badge stays under it longer.
+    const worst = await page.evaluate(async () => {
+      const c = document.querySelector('canvas')!.getBoundingClientRect()
+      let run = 0
+      let most = 0
+      const t0 = performance.now()
+      while (performance.now() - t0 < 1000) {
+        const e = document.getElementById('cath-bark')!.getBoundingClientRect()
+        const bx = (window as unknown as { hedgerow: { renderer(): { badgeBoxes?: Box[] } } }).hedgerow.renderer().badgeBoxes ?? []
+        const on = bx.some((q) => q.x + c.left < e.right && q.x + c.left + q.w > e.left && q.y + c.top < e.bottom && q.y + c.top + q.h > e.top)
+        run = on ? run + 1 : 0
+        most = Math.max(most, run)
+        await new Promise((r) => setTimeout(r, 50))
+      }
+      return most
+    })
+    expect(worst, 'a convoy badge stayed under her line').toBeLessThanOrEqual(12)
     await expect(el).toBeHidden({ timeout: 5_000 })
   })
 }

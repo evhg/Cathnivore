@@ -826,6 +826,11 @@ button {
   box-shadow: 0 3px 0 color-mix(in srgb, var(--line) 22%, transparent), 0 8px 18px color-mix(in srgb, var(--line) 28%, transparent);
   pointer-events: none;
   transform: translate(var(--at-x, 0), var(--at-y, 0));
+  /* item 806: moved off a convoy badge that drove under her, she glides there */
+  transition: transform 220ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cath-bark { transition: none; }
 }
 .cath-bark-face {
   flex: none;

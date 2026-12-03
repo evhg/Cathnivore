@@ -5510,6 +5510,7 @@ function publishAttacks(now: number): void {
 // ---- plan item 713: Cath's lines in a round (bark.ts) ----
 const barkGate = new BarkGate();
 let barkTimer = 0;
+let barkWatch = 0;
 let barkShown: { text: string; kind: BarkKind; box: Box } | null = null;
 
 function hideBark(): void {
@@ -5543,21 +5544,15 @@ function bark(g: Game, kind: BarkKind): void {
   el.classList.add("show");
   say(`Cath: ${line.text}`);
   barkTimer = window.setTimeout(hideBark, BARK_SHOW * 1000);
+  clearInterval(barkWatch);
+  barkWatch = window.setInterval(() => (ui.cathBark.hidden ? clearInterval(barkWatch) : recheckBark(g)), 250);
 }
 
 /** Plan item 791: margin pieces that are buildings, which her bubble keeps off before any field or flock. */
 const MARGIN_BUILDINGS = new Set(["mill", "hut", "kiln", "cabin", "stall", "tower", "marquee", "hustings", "crane"]);
 
-function placeBark(g: Game): void {
-  const el = ui.cathBark;
-  const field = ui.stage.getBoundingClientRect();
-  if (!field.width) return;
-  const canvas = ui.canvas.getBoundingClientRect();
-  // The field's own box: the canvas where it sits inside the stage.
-  const fx = Math.max(field.left, canvas.left);
-  const fy = Math.max(field.top, canvas.top);
-  const fr = Math.min(field.right, canvas.right || field.right);
-  const fb = Math.min(field.bottom, canvas.bottom || field.bottom);
+/** The boxes (viewport px) her line must stay off: the tray, the gate plates, the convoys' count badges... */
+function barkHard(canvas: DOMRect): Box[] {
   const hard: Box[] = [];
   const sel = ".tray-wrap, .controls, #btn-send, .banner.show, .gate-plate, .depot, .round-rosette, .cath-dock:not([hidden]), #bubble:not([hidden]), .cath-say:not([hidden]), .replay-bar:not([hidden]), .swarm-badge";
   for (const o of document.querySelectorAll<HTMLElement>(sel)) {
@@ -5569,6 +5564,34 @@ function placeBark(g: Game): void {
   // her 'Look at them go!' sat on the windmill lane's '112 60 32 13' (plan1202b hedge-l34-2d-D).
   const badges = (renderer as { badgeBoxes?: Box[] }).badgeBoxes ?? [];
   for (const b of [...(q?.leads ?? []), ...(q?.plates ?? []), ...badges]) hard.push({ x: b.x + canvas.left, y: b.y + canvas.top, w: b.w, h: b.h });
+  return hard;
+}
+
+/**
+ * Plan item 806: the convoys move on after her line is placed, and a count badge drove under it (plan1203
+ * hedge-l34-2d-D: 'Look at them go!' over the windmill lane's badge). While she speaks, a badge or plate that meets
+ * her line moves it to the next clear corner (eased by CSS).
+ */
+function recheckBark(g: Game): void {
+  const el = ui.cathBark;
+  if (el.hidden || el.classList.contains("leaving") || !barkShown) return;
+  const r = el.getBoundingClientRect();
+  if (!r.width) return;
+  const meets = barkHard(ui.canvas.getBoundingClientRect()).some((b) => b.x < r.right && b.x + b.w > r.left && b.y < r.bottom && b.y + b.h > r.top);
+  if (meets) placeBark(g);
+}
+
+function placeBark(g: Game): void {
+  const el = ui.cathBark;
+  const field = ui.stage.getBoundingClientRect();
+  if (!field.width) return;
+  const canvas = ui.canvas.getBoundingClientRect();
+  // The field's own box: the canvas where it sits inside the stage.
+  const fx = Math.max(field.left, canvas.left);
+  const fy = Math.max(field.top, canvas.top);
+  const fr = Math.min(field.right, canvas.right || field.right);
+  const fb = Math.min(field.bottom, canvas.bottom || field.bottom);
+  const hard = barkHard(canvas);
   const me = cathBox(g, field);
   const soft: Array<Box & { k?: number }> = [...builtPlotBoxes(g)];
   if (me) soft.push({ x: me.x + field.left, y: me.y + field.top, w: me.w, h: me.h });
