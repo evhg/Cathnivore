@@ -36,6 +36,7 @@ import { buyFlightPath, type BuyFlightPath } from './buyFlightGeometry'
 import type { ImprovementCard } from '../content/improvements'
 import { PlanArt } from './icons/HollowellArt'
 import { splitTarget } from './planTarget'
+import { PlanArrows } from './PlanArrows'
 import { usePlanArming } from './usePlanArming'
 import { ArtSceneContext, RoleProducerContext } from './icons/artScene'
 import { GraftArt, InvestArt, OpenStallArt, RebutArt, RoleArt, SchemeArt, SellArt, SupplyArt } from './icons/ActionArt'
@@ -4052,6 +4053,8 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       </div>
       {/* Plan item 92: Hollowell's face across the table from Cath, his mood the mirror of hers. */}
       <Rival mood={pellBeat ?? rivalMood(cathReaction.expression)} />
+      {/* Plan item 814: at a desktop table the move you look at draws its line to its targets on the board. */}
+      {deskTableCath && <PlanArrows slot={planThreat?.slot ?? null} regions={planThreat?.regions ?? []} stripRef={planStripRef} />}
       </div>
 
       {/* Gate 7 (2026-11-29): the close-up's lean-in is marked on the frame itself, and the hand-over of Cath's table on

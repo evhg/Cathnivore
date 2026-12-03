@@ -7573,3 +7573,51 @@ html.no-animations .action-tray .actions:not([data-fan]) .action-item[data-hand-
 @media (max-width: 599.98px) and (min-height: 640px) and (orientation: portrait) {
   .action-tray .actions.actions:not([data-fan]) .action-item.action-item:has(.action-pick, button[data-tight]) { --art-h: clamp(60px, calc(100cqh - 60px), 66px); }
 }
+
+/* Plan item 814: Hollowell's move, looked at, pencils its line from the plan to each target: a slate dash on an
+   acrylic halo (the corporate memo's cold ink, not the players' warm one), drawn in over 360 ms, a pin in the hex. */
+.plan-arrows {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: var(--z-tooltip);
+  overflow: visible;
+}
+.plan-arrow-halo {
+  fill: none;
+  stroke: var(--corp-acrylic);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.plan-arrow-line {
+  fill: none;
+  stroke: var(--corp-slate);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 3 2.2;
+  animation: plan-arrow-draw 360ms ease-out both;
+}
+.plan-arrow-pin {
+  fill: var(--hollowell);
+  stroke: var(--corp-slate);
+  stroke-width: 1.5;
+  animation: plan-arrow-pin 240ms 300ms ease-out both;
+}
+.plan-arrow-pin-glint {
+  fill: var(--corp-acrylic);
+  animation: plan-arrow-pin 240ms 300ms ease-out both;
+}
+@keyframes plan-arrow-draw {
+  from { stroke-dashoffset: 100; opacity: 0; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes plan-arrow-pin {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-arrow-line, .plan-arrow-pin, .plan-arrow-pin-glint { animation: none; }
+}
