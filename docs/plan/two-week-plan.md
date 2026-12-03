@@ -7750,7 +7750,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - runnel-* specs pass; shots P/D at 0, 400 and 1200 ms after the last tap, light and dark.
 - **Size:** 2
 
-## 820. [ ] Runnel: fields that thirst and drink *(lane A, in progress)*
+## 820. [x] Runnel: fields that thirst and drink *(done 2026-12-03 14:35, lane A, 59e1cb3c: a dry tile the water already spills against is damp (`data-damp`, board.ts from the flow's leaks): its ditch bed takes a blue seep and its cracks close. The bed keeps the dead bed's lightness (item 816's 3:1 on the tile holds in every sky), so it parts by hue, OKLab 0.1+ (decision: the 1.5:1 asked for can't coexist with 3:1 on the tile). A wilted crop is dried out (dust #6e5a40 by day, bleached #ddcca6 by moonlight): its painted pixels 16.6/17.0 L* off itself watered at D/P by day, 16.1/15.8 at night (was 13.5 and 7.1). The kale's rows go soft by the dry board at D; its colour stays (a kept crop: a straw tint swung its hue 48 degrees at the solve). Item 729's revive (spring, reduced-motion fade) already stood. New spec runnel-damp; runnel-* pass P+D (load flakes pass alone; runnel-win's upright-phone beat flakes 1 in 3 on the build before too). Shots scratchpad r820 (scripts/runnel-820-shots.mjs: before/a1-a5, P/D light/dark fresh, near, solved).)*
 - **Today** (plan1203c runnel-D 470-1330 x 40-840, 650-700 x 195-240): the unsolved board is about 30 beige hexes alike; crop tiles carry a small icon; a channel already joined to the spring but not yet wet looks the same as a dead one.
 - **Spec:**
   - Every field tile shows its crop wilting (drooped, desaturated) until water reaches it, then it perks up (a short spring, reduced motion: a fade).
