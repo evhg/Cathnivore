@@ -3,6 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
+- Lane A (00:51 12-03): CI green on f8c73136 (E2E green on d083aa08, 0aa9fc9b pending). Working **806** (Hedgerow field label layer) slice 3+.
 - Lane A (23:51 12-02): CI and E2E green on d083aa08. **Planning** (plan-shots plan1203, one critique subagent: items 806-812). **812 done** (3aea84e1: Hedgerow 3D desktop panel at 2D's 26% cap; lines 2-6 by measurement/decision). **806 slices 1-2** (26c4faa8 at most 3 reward numbers; 7e1c86f2 Cath's line off convoy badges) and handed back. Open unclaimed: 806-811, 319, 543. Next release: 19:51 12-03 (lane A). Lock released.
 - Lane A (22:51 12-02): **805 done** (lines 6 and 7: setup discs measured + spec; Hedgerow map pin leans off its stop's picture on a desktop), **804 done** (slice 3: plates 3.41:1 on a phone, 3.95:1 at D, perf in budget, posters). Fixed a stale phone spec (region-status title board needs `?liveboard`). Open: 319, 543 only (fewer than 3: next session plans). Next release: 19:51 12-03 (lane A). Lock released.
 - Lane A (21:51 12-02): CI green on 2caf5a72 and on this session's 462c94de, E2E green on 88f1299b. **804 slices 1-2** (462c94de lamps, beads, plate letters; 7a4996f9 black plate face) and handed back (phone plate 2.67:1, steel pale at P). Open unclaimed: 804, 805 (lines 6-7), 319, 543. Next release: 19:51 12-03 (lane A). Lock released.
