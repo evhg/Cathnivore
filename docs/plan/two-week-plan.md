@@ -7750,7 +7750,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - runnel-* specs pass; shots P/D at 0, 400 and 1200 ms after the last tap, light and dark.
 - **Size:** 2
 
-## 820. [ ] Runnel: fields that thirst and drink
+## 820. [ ] Runnel: fields that thirst and drink *(lane A, in progress)*
 - **Today** (plan1203c runnel-D 470-1330 x 40-840, 650-700 x 195-240): the unsolved board is about 30 beige hexes alike; crop tiles carry a small icon; a channel already joined to the spring but not yet wet looks the same as a dead one.
 - **Spec:**
   - Every field tile shows its crop wilting (drooped, desaturated) until water reaches it, then it perks up (a short spring, reduced motion: a fade).
