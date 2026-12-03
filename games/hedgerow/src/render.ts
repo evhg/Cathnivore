@@ -645,7 +645,7 @@ export class Renderer {
             for (let i = 0; i < 2; i++) this.parts.push(this.particle(e.x, e.y - 0.2, "#ffe27a", "star", 0.05, 0.4));
             const ring = this.particle(e.x, e.y - 0.12, "rgba(255,255,255,0.85)", "ring", 0.42, 0.22);
             ring.vx = ring.vy = ring.g = 0;
-            this.parts.push(ring);
+            this.pushRing(ring);
           }
           const tw = e.tower !== undefined ? game.towers.find((x) => x.id === e.tower) : undefined;
           if (tw) this.gain(tw.col + 0.5, tw.row + 0.5 - 0.95, e.n, tw.id);
@@ -849,7 +849,7 @@ export class Renderer {
     for (let i = 0; i < 4 * scale; i++) this.parts.push(this.particle(x, y, "#ffe27a", "star", 0.07, 0.6));
     const p = this.particle(x, y, "rgba(255,255,255,0.8)", "ring", 0.6 * scale, 0.35);
     p.vx = p.vy = p.g = 0;
-    this.parts.push(p);
+    this.pushRing(p);
     if (this.decals.length < 120) this.decals.push({ x, y: y + 0.1, r: 0.22 * scale, color: "rgba(60,45,30,0.25)", age: 0, life: 6 });
   }
 
@@ -866,7 +866,28 @@ export class Renderer {
   private ring(x: number, y: number, color: string, size: number): void {
     const p = this.particle(x, y, color, "ring", size, 0.4);
     p.vx = p.vy = p.g = 0;
-    this.parts.push(p);
+    this.pushRing(p);
+  }
+
+  /** Plan item 822: one shock ring a cell. Where the roads meet, five pops at once stacked five rings into one white
+   *  knot over the lorries; a ring landing on a live one of its colour (within 0.7 of a cell) grows that one
+   *  instead (up to 1.2 cells) and starts it again, so a volley reads as one bigger splash. */
+  private pushRing(p: Particle): void {
+    const near = this.parts.find((q) => q.shape === "ring" && q.color === p.color && q.age < q.life && Math.abs(q.x - p.x) < 0.7 && Math.abs(q.y - p.y) < 0.7);
+    if (!near) {
+      this.parts.push(p);
+      return;
+    }
+    near.size = Math.min(1.2, Math.max(near.size, p.size) + p.size * 0.25);
+    near.x = (near.x + p.x) / 2;
+    near.y = (near.y + p.y) / 2;
+    near.age = 0;
+    near.life = Math.max(near.life, p.life);
+  }
+
+  /** Plan item 822: the shock rings standing now (field cells), for the one-a-cell check. */
+  ringsLive(): Array<{ x: number; y: number; size: number }> {
+    return this.parts.filter((q) => q.shape === "ring" && q.age < q.life).map((q) => ({ x: q.x, y: q.y, size: q.size }));
   }
 
   private impact(x: number, y: number): void {

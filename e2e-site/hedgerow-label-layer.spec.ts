@@ -11,7 +11,7 @@ type HG = {
   arm?(g: unknown): void
   sendWave(g: unknown, forced?: boolean): void
   renderer(): { gainRects(): Array<R & { fading: boolean }>; floatRects(): R[]; shownQueue?: { plates: R[] } | null }
-  field2d(): { badges: R[]; chips: R[]; depots: R[]; towers: R[] } | null
+  field2d(): { badges: R[]; chips: R[]; depots: R[]; towers: R[]; rings: Array<{ x: number; y: number }> } | null
 }
 
 for (const level of [27, 34]) {
@@ -59,12 +59,18 @@ for (const level of [27, 34]) {
           chips: d.chips.length,
           chipBoxes: d.chips,
           towers: d.towers,
+          ringCells: d.rings.map((q) => `${Math.floor(q.x)},${Math.floor(q.y)}`),
           say: bark && bark.width ? [{ x: bark.left - c.left, y: bark.top - c.top, w: bark.width, h: bark.height }] : [],
         }
       })
       const reward = [...f.gains, ...f.floats]
       rewards += f.gains.length
       // Plan item 822: a column's '×N' keeps off the towers (l34's '×41' stood on the Beehive by the lane)
+      // Plan item 822: one shock ring a cell (a volley at a merge stacked 11-17 into one white knot); three allowed: a
+      // ring of another colour, or one 0.7 cells off across a cell's edge, stands beside the merged one
+      const perCell = new Map<string, number>()
+      for (const k of f.ringCells) perCell.set(k, (perCell.get(k) ?? 0) + 1)
+      expect(Math.max(0, ...perCell.values()), 'rings in one cell').toBeLessThanOrEqual(3)
       if (f.chipBoxes.some((q) => f.towers.some((t) => meet(q, t)))) chipOnTower++
       chips += f.chips
       expect(f.gains.filter((g) => !g.fading).length, 'at most three numbers standing').toBeLessThanOrEqual(3)

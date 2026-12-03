@@ -29,6 +29,7 @@ await p.evaluate(() => {
   for (let i = 0; i < 4; i++) h.sendWave(g, true)
 })
 const ov = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
+let ringMax = 0, ringSum = 0
 let worstV = 0, vBad = 0, rBad = 0, frames = 0
 const why = new Map()
 for (let i = 0; i < 30; i++) {
@@ -43,9 +44,11 @@ for (let i = 0; i < 30; i++) {
     for (const q of d?.badges ?? []) readouts.push({ k: 'badge', ...q })
     for (const q of d?.chips ?? []) readouts.push({ k: 'chip', ...q })
     const say = typeof d?.say === 'function' ? d.say() : d?.say
-    return { v: d?.vehicles ?? [], t: d?.towers ?? [], dep: d?.depots ?? [], say: say ?? null, readouts, wave: h.game().wave }
+    const cells = new Map(); for (const q of d?.rings ?? []) { const k = Math.floor(q.x) + ',' + Math.floor(q.y); cells.set(k, (cells.get(k) ?? 0) + 1) }
+    return { ringMax: Math.max(0, ...cells.values()), rings: (d?.rings ?? []).length, v: d?.vehicles ?? [], t: d?.towers ?? [], dep: d?.depots ?? [], say: say ?? null, readouts, wave: h.game().wave }
   })
   frames++
+  ringMax = Math.max(ringMax, f.ringMax); ringSum += f.rings
   if (f.say) f.readouts.push({ k: 'say', ...f.say })
   for (let a = 0; a < f.v.length; a++) for (let bb = a + 1; bb < f.v.length; bb++) {
     const A = f.v[a], B = f.v[bb], s = ov(A, B) / Math.min(A.w * A.h, B.w * B.h)
@@ -55,5 +58,5 @@ for (let i = 0; i < 30; i++) {
   if (shots && i % 10 === 5) await p.screenshot({ path: `${shots}/l${level}-${size}-t${i}.png` })
   if (i === 0) console.log('towers', f.t.length, 'vehicles', f.v.length, 'readouts', JSON.stringify(f.readouts.map((q) => q.k)))
 }
-console.log(JSON.stringify({ level, size, frames, worstVehicleOverlap: +worstV.toFixed(2), vehiclePairsOver20: vBad, readoutOnTower: rBad, by: Object.fromEntries(why) }))
+console.log(JSON.stringify({ level, size, frames, worstVehicleOverlap: +worstV.toFixed(2), vehiclePairsOver20: vBad, readoutOnTower: rBad, ringsPerCellMax: ringMax, ringsSeen: ringSum, by: Object.fromEntries(why) }))
 await b.close()
