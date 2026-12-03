@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-03 12:55 UTC
+Planning: lane A, 2026-12-03 12:55 UTC (done 13:20: items 819-823)
 
 
 
@@ -7736,5 +7736,57 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - hedge-l27-3d-P (2x) 240-720 x 460-930: a large white ring across the field with no tower selected, "+19" on it.
 - cath-game-D 1150-1250 x 505-700: Mara overlaps Shingle Bay's edge; Tomas's bubble covers Rivermead's corner (fold into 814 if it lands first).
 - cath-campaign-D 600-960 x 740-850: the dotted route from Shingle Bay runs into Cath's crates; the crates cover the chapter banner's pole.
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
+- **Size:** 1
+
+## 819. [ ] Runnel: the solve as a moment, and the board kept in view
+- **Today** (plan1203c runnel-solved-D 470-1110 x 640-880, runnel-D 470-1330 x 40-840): the result card slides over the board's lower third and Bea's beds; the board shrinks and jumps from x 470-1330 to 600-1200 between unsolved and solved, so the win reads as a layout change, not a payoff. On P the sheet leaves a dead band (runnel-solved-P y 650-730).
+- **Spec:**
+  - The board keeps its size and place when solved; the result card takes the room beside it at D (or under it on P) and covers none of the board's hexes.
+  - A staged solve of about 1.2 s: the last channel fills, the water runs on to Bea's garden along the ditch, Bea waters, then the card arrives. Reduced motion: one fade.
+  - P: the sheet packs to its content with no empty band.
+- **Accept:**
+  - A spec measures the board's box before and after the solve: it moves or resizes by no more than 2 px; the card overlaps no hex (D 1440x900, 1280x720; P 390x844).
+  - runnel-* specs pass; shots P/D at 0, 400 and 1200 ms after the last tap, light and dark.
+- **Size:** 2
+
+## 820. [ ] Runnel: fields that thirst and drink
+- **Today** (plan1203c runnel-D 470-1330 x 40-840, 650-700 x 195-240): the unsolved board is about 30 beige hexes alike; crop tiles carry a small icon; a channel already joined to the spring but not yet wet looks the same as a dead one.
+- **Spec:**
+  - Every field tile shows its crop wilting (drooped, desaturated) until water reaches it, then it perks up (a short spring, reduced motion: a fade).
+  - Channels joined to the spring's network but not yet filled take a damp tint, so the network's reach reads ahead of the water.
+  - Calmer, warmer land around the board at D (the grey wash at 390-640 x 220-860).
+- **Accept:**
+  - A pixel probe reads dry vs watered field crops differ by ΔL >= 15 at P and D; a damp channel differs from a dead one by >= 1.5:1.
+  - runnel-* specs pass; shots P/D fresh, half-solved and solved, light and dark.
+- **Size:** 2
+
+## 821. [ ] Hedgerow 3D: Cath reads as Cath on the field
+- **Today** (plan1203c hedge-l27-3d-D 755-800 x 280-390, hedge-l27-3d-P): the hero is a thin doll about 45 px wide, her face a few pixels; next to the sidebar's 2D Cath she reads as someone else. VISION: Cath is the face of every game.
+- **Spec:**
+  - Her 3D figure built from the bible's proportions (green coat, long dark hair with a shine band, the leaf pin), about 1.4x today, with a readable face (eyes, brows, rose lips) lit by a soft key.
+  - Pose states that match the 2D beats: idle, throwing a pie, cheering a kill, worried when a convoy breaks through.
+  - Within the 3D perf budget (one skinned or rigid-part mesh, no new draw calls per frame beyond 2).
+- **Accept:**
+  - At 1440x900 her drawn box is >= 60 px tall at the default camera; at P >= 40 px; her face's contrast to its surroundings >= 3:1.
+  - hedgerow-3dframe, -label-layer, -vehicles pass; shots 3D P/D each pose, before/after.
+- **Size:** 2
+
+## 822. [ ] Hedgerow: a fight you can read where the roads meet
+- **Today** (plan1203c hedge-l34-2d-D 330-650 x 745-870, hedge-l34-2d-P (2x) 260-480 x 1040-1140, hedge-l34-2d-D 545-740 x 145-178): where paths merge, lorries, splash rings and coins stack into one knot; the wave pill and Cath's bark sit on a tower's range ring.
+- **Spec:**
+  - Vehicles keep a minimum gap through a merge (they queue at the join instead of overlapping).
+  - Hit effects on their own layer, capped per cell and merged (one bigger splash, not five).
+  - Field readouts (wave pills, barks) avoid tower boxes, not just one another.
+- **Accept:**
+  - At round 15 of l27 and l34 (sandbox) no two vehicles' drawn boxes overlap by more than 20%; no readout overlaps a tower's box (2D P/D, 3D D).
+  - hedgerow-convoy, -swarm, -label-layer, -bark pass; shots l27/l34 2D/3D P/D before/after.
+- **Size:** 2
+
+## 823. [ ] Critique bug batch (plan1203c)
+- ns-street-P (2x landscape) 595-1095 x 565-665: the first job's lesson note sits in the middle of the street during play.
+- runnel-P 40-190 x 640-700: Cath and her hint bubble lie over the board's bottom-left rim and the path to Bea's garden.
+- hedge-menu-P (2x) 30-265 x 415-565: Cath's map pin collides with the level-31 medallion.
+- hedge-l27-3d-D 1065-1410 x 85-340: the 3D shop's packets still print the role word over the art at about 11 px (item 817 reached the 2D rack only).
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
