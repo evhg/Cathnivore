@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildDistrict } from "../games/cathode/src/render/levels/index";
 import * as THREE from "three";
-import { COAT_CUTS, crowdStanders, farCoat, farHead, limbParts, nearParts, standingParts } from "../games/cathode/src/render/crowd";
-import { carried, coatCut, limbAngles } from "../games/cathode/src/render/streetlife";
+import { COAT_CUTS, SKINS, crowdStanders, farCoat, farHead, limbParts, nearParts, standingParts } from "../games/cathode/src/render/crowd";
+import { BEANIES, HATS, SMOKE_ARM, beanieParts, carried, coatCut, cookCap, headWear, limbAngles, smokeLift, vendorKind } from "../games/cathode/src/render/streetlife";
 import { RIM_DRIPS, wetLayout, type WetPerson } from "../games/cathode/src/render/streetwet";
 import {
   DUCK_S,
@@ -353,5 +353,56 @@ describe("NIGHT SHIFT near passers-by (plan item 777)", () => {
     expect(Math.max(...still.map(Math.abs))).toBeLessThan(0.12);
     // The umbrella hand stays up at the shaft mid-stride.
     expect(limbAngles({ ...base, umbrella: true, ph: 1 })[3]).toBeCloseTo(0.75);
+  });
+
+  it("plan item 809: hats, hoods, beanies and bare heads on every tier; a beanie covers the hair; no headwear reads as skin", () => {
+    for (const tier of ["phone", "high"] as const) {
+      const plan = streetLife("market", tier);
+      const kinds = new Map<string, number>();
+      for (const a of plan.agents) kinds.set(headWear(a), (kinds.get(headWear(a)) ?? 0) + 1);
+      for (const k of ["hair", "hat", "hood", "beanie"]) expect(kinds.get(k) ?? 0, `${tier} ${k}`).toBeGreaterThanOrEqual(1);
+      // Umbrella holders, vendors and children are bare-headed.
+      for (const a of plan.agents) if (a.umbrella || a.role === "vendor" || (a.scale ?? 1) < 0.8) expect(headWear(a)).toBe("hair");
+      // Still no two neighbours alike (the beanie is a look of its own).
+      expect(dressClashes(plan, dressStreet(plan, 10, 9))).toBe(0);
+    }
+    // The beanie sits over the far head's hair ball (centre y 1.72, radius about 0.11) down to the brow.
+    const b = box(beanieParts(true));
+    expect(b.max.y).toBeGreaterThan(1.72 + 0.1);
+    expect(b.min.y).toBeLessThan(1.73);
+    expect(b.max.x).toBeGreaterThan(0.1);
+    // Felt and knit stay clear of the skin tones: every swatch at least 0.12 from every skin in sRGB.
+    const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+    for (const w of [...HATS, ...BEANIES])
+      for (const sk of SKINS) {
+        const [u, v] = [rgb(w), rgb(sk)];
+        expect(Math.hypot(u[0]! - v[0]!, u[1]! - v[1]!, u[2]! - v[2]!), `${w} vs ${sk}`).toBeGreaterThan(0.12);
+      }
+  });
+
+  it("plan item 809: vendors are cooks (whites, a cap) or fishmongers; smokers take a drag every few seconds", () => {
+    const plan = streetLife("market", "high");
+    const trades = new Set(plan.agents.map((a) => vendorKind(a)).filter(Boolean));
+    expect([...trades].sort()).toEqual(["cook", "fishmonger"]);
+    for (const a of plan.agents) if (a.role !== "vendor") expect(vendorKind(a)).toBeNull();
+    // The cap stands over the head (top of the hair ball about 1.82).
+    expect(box(cookCap(true)).max.y).toBeGreaterThan(1.86);
+    // Some standers smoke, nobody under an umbrella or walking does.
+    for (const tier of ["phone", "high"] as const) {
+      const ag = streetLife("market", tier).agents;
+      const smokers = ag.filter((a) => smokeLift(a, 0) !== null);
+      expect(smokers.length, tier).toBeGreaterThanOrEqual(2);
+      for (const a of smokers) {
+        expect(a.umbrella).toBe(false);
+        expect(["shelter", "shopper"]).toContain(a.role);
+        // Over 10 s the hand comes all the way up and all the way down.
+        const lifts = Array.from({ length: 200 }, (_, k) => smokeLift(a, k * 0.05)!);
+        expect(Math.max(...lifts)).toBe(1);
+        expect(Math.min(...lifts)).toBe(0);
+      }
+    }
+    const base = { moving: false, running: false, rider: false, umbrella: false, ph: 0, t: 0, seed: 1 };
+    expect(limbAngles({ ...base, smoke: 1 })[3]).toBeCloseTo(SMOKE_ARM.swing);
+    expect(limbAngles({ ...base, smoke: 0 })[3]).toBeLessThan(0.12);
   });
 });

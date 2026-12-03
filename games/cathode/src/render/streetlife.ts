@@ -9,7 +9,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { COAT_CUTS, HAIRS, LIMBS, SKINS, UMBRELLAS, farCoat, farHead, limbParts, nearParts, umbrellaParts, type CoatCut } from "./crowd";
 import { LAYER_NO_REFLECT } from "./reflection";
 import { RIM_DRIPS, addStreetWet, type WetPerson } from "./streetwet";
-import { dressStreet, hearShot, initialState, stepStreet, streetLife, visible, type AgentState, type StreetPlan, type StreetTier } from "../sim/streetlife";
+import { dressStreet, hearShot, initialState, stepStreet, streetLife, streetLook, visible, type AgentState, type StreetPlan, type StreetTier } from "../sim/streetlife";
 
 /** Wet wool in colours that read under neon: camel, olive, oxblood, cobalt, mustard, teal, charcoal, plum, rust,
  * navy. Plan item 745: deeper and more saturated than before (the sodium light warms them all toward beige). */
@@ -53,7 +53,7 @@ export function coatCut(a: { role: string; seed: number }, lo = false): CoatCut 
 }
 
 /** Plan item 796: swing (radians, + forward) of the left leg, right leg, left arm and right arm at gait phase `ph`. */
-export function limbAngles(o: { moving: boolean; running: boolean; rider: boolean; umbrella: boolean; ph: number; t: number; seed: number }): [number, number, number, number] {
+export function limbAngles(o: { moving: boolean; running: boolean; rider: boolean; umbrella: boolean; ph: number; t: number; seed: number; smoke?: number }): [number, number, number, number] {
   let legL = 0;
   let legR = 0;
   let armL = 0;
@@ -80,20 +80,105 @@ export function limbAngles(o: { moving: boolean; running: boolean; rider: boolea
   }
   // The umbrella's hand holds the shaft at the chest whatever the gait.
   if (o.umbrella) armR = 0.75;
+  // Plan item 809: a smoker's hand comes up to the mouth (folded in: see SMOKE_ARM).
+  else if (o.smoke) armR += (SMOKE_ARM.swing - armR) * o.smoke;
   return [legL, legR, armL, armR];
 }
 
+/** Plan item 809: a smoker's raised right arm: its swing, how short it folds (the limb is straight) and how far in. */
+export const SMOKE_ARM = { swing: 2.05, len: 0.3, tilt: 0.55 } as const;
+
+/**
+ * Plan item 809: a standing smoker (sheltering or shopping, no umbrella; about two in five) brings the cigarette up
+ * for a drag about every 7 s: 0 at rest, 1 at the lips. Null for anyone who doesn't smoke.
+ */
+export function smokeLift(a: { role: string; umbrella: boolean; seed: number }, t: number): number | null {
+  if (a.umbrella || (a.role !== "shelter" && a.role !== "shopper") || hash(a.seed * 4.4 + 2.2) >= 0.4) return null;
+  const T = 6 + hash(a.seed * 2.9) * 3;
+  const u = (((t + a.seed * 17) % T) + T) % T;
+  // Up over 0.5 s, held 1.2 s, down over 0.6 s.
+  if (u < 0.5) return u / 0.5;
+  if (u < 1.7) return 1;
+  if (u < 2.3) return 1 - (u - 1.7) / 0.6;
+  return 0;
+}
+
 /** A hood up: a shell round the back and top of the head, open at the face (+x), and its fall onto the collar. */
-function hoodParts(): THREE.BufferGeometry[] {
-  const shell = new THREE.SphereGeometry(0.135, 10, 8, Math.PI * 1.25, Math.PI * 1.5, 0, Math.PI * 0.72);
+function hoodParts(lo = false): THREE.BufferGeometry[] {
+  const shell = new THREE.SphereGeometry(0.135, lo ? 6 : 10, lo ? 3 : 8, Math.PI * 1.25, Math.PI * 1.5, 0, Math.PI * 0.72);
   shell.scale(1.05, 1.08, 1.0).translate(-0.01, 1.71, 0);
-  const fall = new THREE.CylinderGeometry(0.13, 0.17, 0.14, 10);
+  const fall = new THREE.CylinderGeometry(0.13, 0.17, 0.14, lo ? 6 : 10, 1, lo);
   fall.translate(-0.03, 1.56, 0);
   return [shell, fall];
 }
 
+/** A brimmed hat: crown and brim (plan item 745); `lo` the phone's cut. */
+function hatParts(lo = false): THREE.BufferGeometry[] {
+  if (lo) {
+    // (the phone's cut: a crown open at its foot and a brim as one disc, about 20 triangles)
+    const crown = new THREE.CylinderGeometry(0.1, 0.115, 0.14, 6, 1, true).translate(0.01, 1.81, 0);
+    const top = new THREE.CircleGeometry(0.1, 6).rotateX(-Math.PI / 2).translate(0.01, 1.88, 0);
+    const brim = new THREE.CircleGeometry(0.22, 8).rotateX(-Math.PI / 2).translate(0.01, 1.752, 0);
+    return [crown, top, brim];
+  }
+  return [
+    new THREE.CylinderGeometry(0.1, 0.115, 0.14, 10).translate(0.01, 1.81, 0),
+    new THREE.CylinderGeometry(0.22, 0.22, 0.025, 12).translate(0.01, 1.752, 0),
+  ];
+}
+
+/** Plan item 809: a dock hand's knit beanie: a snug dome over the skull to the brow and a turned-up cuff. */
+export function beanieParts(lo = false): THREE.BufferGeometry[] {
+  const dome = new THREE.SphereGeometry(0.122, lo ? 6 : 10, lo ? 3 : 6, 0, Math.PI * 2, 0, Math.PI * 0.5);
+  dome.scale(1.0, 1.12, 0.94).translate(-0.008, 1.735, 0);
+  const cuff = new THREE.CylinderGeometry(0.124, 0.126, 0.05, lo ? 6 : 10, 1, true);
+  cuff.scale(1.0, 1, 0.94).translate(-0.008, 1.74, 0);
+  return [dome, cuff];
+}
+
+/** Plan item 809: the shade a brim or a hood throws on the face (a dark plane over the brow and eyes). */
+function browShade(): THREE.BufferGeometry[] {
+  return [new THREE.PlaneGeometry(0.15, 0.055).rotateY(Math.PI / 2).translate(0.122, 1.712, 0)];
+}
+
+/** Plan item 809: what's on a far figure's head (the phone masks one mesh per person by this; the desktop draws a
+ * mesh per kind). Umbrella holders, vendors and children are bare-headed. */
+export type HeadWear = "hair" | "hat" | "hood" | "beanie";
+export function headWear(a: Parameters<typeof streetLook>[0]): HeadWear {
+  const look = streetLook(a);
+  return look === "hat" || look === "hood" || look === "beanie" ? look : "hair";
+}
+
+/** Knit colours: mustard, rust, navy, charcoal, oxblood, bottle green, cream. */
+export const BEANIES = ["#b8861c", "#a8482a", "#1e2c5a", "#2e2e34", "#6e1c22", "#1f5a44", "#d8cfb8"];
+/** Felt for the hats: black, brown, charcoal, chocolate, slate blue and a grey trilby (no camel: under the sodium lamps it read as skin). */
+export const HATS = ["#121214", "#2a2420", "#1a1c22", "#3a2a22", "#34465a", "#4a4a50"];
+
+/** Plan item 809: a vendor is a cook (whites: a white bib apron and a cook's cap) or a fishmonger (an oilcloth apron
+ * in butcher's blue, rubber green or canvas, bare-headed). */
+export function vendorKind(a: { role: string; seed: number }): "cook" | "fishmonger" | null {
+  if (a.role !== "vendor") return null;
+  return hash(a.seed * 6.7 + 0.3) < 0.5 ? "cook" : "fishmonger";
+}
+export const COOK_WHITES = ["#e8e4da", "#dcd6c8"];
+export const OILCLOTH = ["#3d6a8a", "#2f5a3e", "#c8b48a", "#5a2a24"];
+
+/** A cook's cap: a short pleated toque, its band at the brow and a puffed crown. */
+export function cookCap(lo = false): THREE.BufferGeometry[] {
+  const band = new THREE.CylinderGeometry(0.112, 0.112, 0.07, lo ? 6 : 10, 1, true).translate(-0.005, 1.775, 0);
+  const crown = new THREE.SphereGeometry(0.13, lo ? 6 : 10, lo ? 3 : 6, 0, Math.PI * 2, 0, Math.PI * 0.55);
+  crown.scale(1, 0.9, 1).translate(-0.005, 1.8, 0);
+  return [band, crown];
+}
+
 /** A vendor's apron: a bib on the chest, a skirt to the knee just proud of the coat's front (+x), and its tie. */
-function apronParts(): THREE.BufferGeometry[] {
+function apronParts(lo = false): THREE.BufferGeometry[] {
+  if (lo) {
+    // (the phone's cut: the bib and the skirt as two cards facing out, 4 triangles)
+    const bib = new THREE.PlaneGeometry(0.24, 0.3).rotateY(Math.PI / 2).translate(0.215, 1.2, 0);
+    const skirt = new THREE.PlaneGeometry(0.4, 0.56).rotateY(Math.PI / 2).rotateZ(-0.12).translate(0.265, 0.8, 0);
+    return [bib, skirt];
+  }
   const bib = new THREE.BoxGeometry(0.03, 0.3, 0.24);
   bib.translate(0.2, 1.2, 0);
   const skirt = new THREE.BoxGeometry(0.03, 0.56, 0.4);
@@ -102,6 +187,38 @@ function apronParts(): THREE.BufferGeometry[] {
   const tie = new THREE.BoxGeometry(0.32, 0.03, 0.46);
   tie.translate(0.06, 1.05, 0);
   return [bib, skirt, tie];
+}
+
+/** Plan item 809: the part codes in the phone's head mesh (0 is always drawn: the face and neck). */
+const WEAR_PART = { hair: 1, hat: 2, hood: 3, beanie: 4, shade: 5, apron: 6, cap: 7 } as const;
+/** aWearKind adds these for a vendor: a fishmonger's apron, or a cook's whites and cap. */
+const WEAR_FISH = 10;
+const WEAR_COOK = 20;
+
+/** Folds away the head parts a person isn't wearing (zero-size, so no fragments), and colours worn headwear by aWear. */
+function maskWear(mat: THREE.Material): void {
+  const base = mat.onBeforeCompile;
+  mat.onBeforeCompile = (shader, r) => {
+    base.call(mat, shader, r);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute float aPart;\nattribute float aWearKind;\nattribute vec3 aWear;")
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        float wearK = mod( aWearKind, 10.0 );
+        float trade = floor( aWearKind / 10.0 + 0.01 );
+        bool shaded = wearK > 1.5 && wearK < 3.5;
+        bool worn = aPart < 0.5 || ( aPart < 4.5 && abs( aPart - wearK ) < 0.5 ) || ( aPart > 4.5 && aPart < 5.5 && shaded )
+          || ( aPart > 5.5 && aPart < 6.5 && trade > 0.5 ) || ( aPart > 6.5 && trade > 1.5 );
+        if ( ! worn ) transformed = vec3( 0.0 );`,
+      )
+      .replace(
+        "#include <color_vertex>",
+        "#include <color_vertex>\nif ( ( aPart > 1.5 && aPart < 4.5 ) || ( aPart > 5.5 && aPart < 6.5 ) ) vColor.xyz = aWear;\nif ( aPart > 6.5 ) vColor.xyz = vec3( 0.86, 0.84, 0.8 );",
+      );
+  };
+  const key = mat.customProgramCacheKey.bind(mat);
+  mat.customProgramCacheKey = () => `${key()}|street-wear`;
 }
 
 function hash(n: number): number {
@@ -175,10 +292,7 @@ export function addStreetLife(
   const head = farHead(lo);
   const merge = (gs: THREE.BufferGeometry[]) => mergeGeometries(gs.map((g) => (g.index ? g.toNonIndexed() : g)), false)!;
   const hair = [new THREE.SphereGeometry(0.112, 10, 8).scale(1.02, 0.9, 0.97).translate(0, 1.72, 0)];
-  const hat = [
-    new THREE.CylinderGeometry(0.1, 0.115, 0.14, 10).translate(0.01, 1.81, 0),
-    new THREE.CylinderGeometry(0.22, 0.22, 0.025, 12).translate(0.01, 1.752, 0),
-  ];
+  const hat = hatParts();
   const box = [new THREE.BoxGeometry(0.42, 0.4, 0.42).translate(-0.62, 1.15, 0), new THREE.BoxGeometry(0.3, 0.03, 0.3).translate(-0.62, 0.94, 0)];
 
   const std = (rough: number, metal = 0) => wrap(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: rough, metalness: metal }));
@@ -197,7 +311,7 @@ export function addStreetLife(
   };
   /** `far`: a far-figure part the near figure replaces (hidden for agents drawn near). */
   const mk = (geo: THREE.BufferGeometry, mat: THREE.Material, who: number[], palette: string[] | null, salt: number, mirrored: boolean, onBike = false, pick?: (a: number) => number, far = false) => {
-    if (!who.length) return;
+    if (!who.length) return null;
     const mesh = new THREE.InstancedMesh(geo, mat, who.length);
     if (!(mirrored && reflect)) mesh.layers.set(LAYER_NO_REFLECT);
     mesh.castShadow = false;
@@ -208,15 +322,16 @@ export function addStreetLife(
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     scene.add(mesh);
     partsList.push({ mesh, who, onBike, far });
+    return mesh;
   };
   // Plan item 777: the near figures, NEAR_MAX slots per part filled each frame with the nearest walkers it applies to.
-  type NearPart = { mesh: THREE.InstancedMesh; take: (a: number) => boolean; paint: ((a: number) => THREE.Color) | null; slots: number[] };
+  type NearPart = { mesh: THREE.InstancedMesh; take: (a: number) => boolean; paint: ((a: number) => THREE.Color) | null; slots: number[]; dress?: (slot: number, a: number) => void };
   const nearList: NearPart[] = [];
   // Release gate 2026-11-30: every tier takes the phone's near cut (about 1.4k triangles a figure, not 5k): with the
   // full cut even 4 near figures took desktop firefight-12 to 665k triangles against its 650k budget.
   const near = eye ? nearParts(true) : null;
   const nearMax = lo ? NEAR_MAX.phone : NEAR_MAX.other;
-  const mkNear = (geo: THREE.BufferGeometry, mat: THREE.Material, take: (a: number) => boolean, paint: ((a: number) => THREE.Color) | null, mirrored: boolean) => {
+  const mkNear = (geo: THREE.BufferGeometry, mat: THREE.Material, take: (a: number) => boolean, paint: ((a: number) => THREE.Color) | null, mirrored: boolean, dress?: (mesh: THREE.InstancedMesh) => (slot: number, a: number) => void) => {
     const mesh = new THREE.InstancedMesh(geo, mat, nearMax);
     if (!(mirrored && reflect)) mesh.layers.set(LAYER_NO_REFLECT);
     mesh.castShadow = false;
@@ -227,18 +342,14 @@ export function addStreetLife(
     mesh.visible = false;
     if (paint) for (let i = 0; i < nearMax; i++) mesh.setColorAt(i, c.set(0xffffff));
     scene.add(mesh);
-    nearList.push({ mesh, take, paint, slots: [] });
+    nearList.push({ mesh, take, paint, slots: [], dress: dress?.(mesh) });
   };
   const all = plan.agents.map((a) => a.id);
-  // Plan item 745: three heads without umbrellas: a hat, a hood up against the rain, or bare hair.
-  const headKind = (i: number) => {
-    const a = plan.agents[i]!;
-    if (a.umbrella || a.role === "vendor") return "hair";
-    const k = hash(a.seed * 5.1);
-    return k < 0.3 ? "hat" : k < 0.6 ? "hood" : "hair";
-  };
+  // Plan item 745: heads without umbrellas: a hat, a hood up against the rain, a beanie (item 809), or bare hair.
+  const headKind = (i: number) => headWear(plan.agents[i]!);
   const hatted = (i: number) => headKind(i) === "hat";
   const hooded = (i: number) => headKind(i) === "hood";
+  const beanied = (i: number) => headKind(i) === "beanie";
   // Plan item 796: one coat mesh per cut (the phone draws two), and the limbs off the body in one mesh of their own.
   const coatMat = wrap(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0 }), COAT_LIGHT);
   for (const cut of COAT_CUTS) mk(merge(farCoat(cut, lo)), coatMat, all.filter((i) => coatCut(plan.agents[i]!, lo) === cut), STREET_COATS, 1, true, false, (a) => dress[a]!.coat, true);
@@ -266,7 +377,6 @@ export function addStreetLife(
         n.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: n.getAttribute("position").count }, () => [k.r, k.g, k.b]).flat(), 3));
         return n;
       });
-    const detail = wrap(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, metalness: 0, vertexColors: true }));
     // Plan item 745: one skin tone for everyone read as a crowd of mannequins. The instance colour multiplies the
     // vertex colours, so each person's tone is their skin over the base (the near-black parts barely move).
     const base = new THREE.Color(SKINS[0]!);
@@ -274,13 +384,73 @@ export function addStreetLife(
       const k = new THREE.Color(t);
       return `#${new THREE.Color(Math.min(1, k.r / base.r), Math.min(1, k.g / base.g), Math.min(1, k.b / base.b)).getHexString()}`;
     });
-    mk(merge([...tint(head.skin, SKINS[0]!), ...tint(head.dark, "#14130f"), ...tint([new THREE.SphereGeometry(0.112, 6, 4).scale(1.02, 0.9, 0.97).translate(0, 1.72, 0)], HAIRS[1]!)]), detail, all, tones, 2, false, false, undefined, true);
-    if (near) mkNear(merge([...tint(near.skin, SKINS[0]!), ...tint(near.dark, "#14130f"), ...tint(near.hair, HAIRS[1]!)]), detail, walker, (a) => tone(tones, 2, a), false);
+    // Plan item 809: the phone's heads in the same one draw: hair, a hat, a hood or a beanie are all in the mesh, and
+    // the shader folds away the ones a person isn't wearing (aPart against their aWearKind); headwear takes its own
+    // colour (aWear) rather than the skin tone, and a brim or hood shades the brow.
+    const part = (gs: THREE.BufferGeometry[], n: number) =>
+      gs.map((g) => {
+        g.setAttribute("aPart", new THREE.Float32BufferAttribute(new Float32Array(g.getAttribute("position").count).fill(n), 1));
+        return g;
+      });
+    const heads = [
+      ...part(tint(head.skin, SKINS[0]!), 0),
+      ...part(tint(head.dark, "#14130f"), 0),
+      ...part(tint([new THREE.SphereGeometry(0.112, 6, 4).scale(1.02, 0.9, 0.97).translate(0, 1.72, 0)], HAIRS[1]!), WEAR_PART.hair),
+      ...part(tint(hatParts(true), "#ffffff"), WEAR_PART.hat),
+      ...part(tint(hoodParts(true), "#ffffff"), WEAR_PART.hood),
+      ...part(tint(beanieParts(true), "#ffffff"), WEAR_PART.beanie),
+      ...part(tint(browShade(), "#1a1410"), WEAR_PART.shade),
+      ...part(tint(apronParts(true), "#ffffff"), WEAR_PART.apron),
+      ...part(tint(cookCap(true), "#ffffff"), WEAR_PART.cap),
+    ];
+    const headMat = wrap(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, metalness: 0, vertexColors: true }));
+    maskWear(headMat);
+    headMat.side = THREE.DoubleSide; // (the phone brim and shade are single cards)
+    const headMesh = mk(merge(heads), headMat, all, tones, 2, false, false, undefined, true);
+    /** Instance attributes for `n` heads, and a setter for slot j worn by agent a. */
+    const wearAttrs = (mesh: THREE.InstancedMesh, n: number) => {
+      const kind = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
+      const wear = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
+      mesh.geometry.setAttribute("aWearKind", kind);
+      mesh.geometry.setAttribute("aWear", wear);
+      return (j: number, a: number) => {
+        const w = headKind(a);
+        const trade = vendorKind(plan.agents[a]!);
+        kind.setX(j, WEAR_PART[w] + (trade === "cook" ? WEAR_COOK : trade ? WEAR_FISH : 0));
+        // (a vendor is bare-headed, so aWear carries the apron's colour)
+        const col = trade === "cook" ? tone(COOK_WHITES, 10, a) : trade ? tone(OILCLOTH, 10, a) : w === "hat" ? tone(HATS, 5, a) : w === "beanie" ? tone(BEANIES, 12, a) : w === "hood" ? tone(STREET_COATS, 9, a) : c.set(0xffffff);
+        wear.setXYZ(j, col.r, col.g, col.b);
+        kind.needsUpdate = true;
+        wear.needsUpdate = true;
+      };
+    };
+    if (headMesh) {
+      const set = wearAttrs(headMesh, all.length);
+      all.forEach((a, j) => set(j, a));
+    }
+    if (near) {
+      // Plan item 809: the near figure wears the same headwear as its far figure (the closest people read most).
+      const nearHeads = [
+        ...part(tint(near.skin, SKINS[0]!), 0),
+        ...part(tint(near.dark, "#14130f"), 0),
+        ...part(tint(near.hair, HAIRS[1]!), WEAR_PART.hair),
+        ...part(tint(hatParts(true), "#ffffff"), WEAR_PART.hat),
+        ...part(tint(hoodParts(true), "#ffffff"), WEAR_PART.hood),
+        ...part(tint(beanieParts(true), "#ffffff"), WEAR_PART.beanie),
+        ...part(tint(browShade(), "#1a1410"), WEAR_PART.shade),
+        ...part(tint(apronParts(true), "#ffffff"), WEAR_PART.apron),
+        ...part(tint(cookCap(true), "#ffffff"), WEAR_PART.cap),
+      ];
+      const nearMat = wrap(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, metalness: 0, vertexColors: true }));
+      maskWear(nearMat);
+      nearMat.side = THREE.DoubleSide;
+      mkNear(merge(nearHeads), nearMat, walker, (a) => tone(tones, 2, a), false, (mesh) => wearAttrs(mesh, nearMax));
+    }
   } else {
     const DARKS = ["#0e0f12", "#1a1816", "#22201e"];
     mk(merge(head.skin), std(0.6), all, SKINS, 2, false, false, undefined, true);
     mk(merge(head.dark), std(0.7), all, DARKS, 3, false, false, undefined, true);
-    mk(merge(hair), std(0.7), all.filter((i) => !hatted(i) && !hooded(i)), HAIRS, 4, false, false, undefined, true);
+    mk(merge(hair), std(0.7), all.filter((i) => !hatted(i) && !hooded(i) && !beanied(i)), HAIRS, 4, false, false, undefined, true);
     if (near) {
       mkNear(merge(near.skin), std(0.6), walker, (a) => tone(SKINS, 2, a), false);
       mkNear(merge(near.dark), std(0.7), walker, (a) => tone(DARKS, 3, a), false);
@@ -295,8 +465,14 @@ export function addStreetLife(
     hoodMat.side = THREE.DoubleSide;
     mk(merge(hoodParts()), hoodMat, all.filter(hooded), STREET_COATS, 9, true);
     // The vendors' aprons over their coats: oilcloth white, butcher's blue, canvas.
-    mk(merge(apronParts()), std(0.45), all.filter((i) => plan.agents[i]!.role === "vendor"), ["#d8d2c4", "#3d6a8a", "#c8b48a", "#e4e0d6"], 10, false);
-    mk(merge(hat), std(0.6), all.filter(hatted), ["#121214", "#2a2420", "#1a1c22", "#3a2a22"], 5, false);
+    // Plan item 809: cooks in whites with a cook's cap; fishmongers in oilcloth.
+    mk(merge(apronParts()), std(0.45), all.filter((i) => vendorKind(plan.agents[i]!) === "cook"), COOK_WHITES, 10, false);
+    mk(merge(apronParts()), std(0.3), all.filter((i) => vendorKind(plan.agents[i]!) === "fishmonger"), OILCLOTH, 10, false);
+    mk(merge(cookCap()), std(0.8), all.filter((i) => vendorKind(plan.agents[i]!) === "cook"), COOK_WHITES, 14, false);
+    mk(merge(hat), std(0.6), all.filter(hatted), HATS, 5, false);
+    // Plan item 809: the knit beanies (dock hands), and the shade a brim or a hood throws on the brow.
+    mk(merge(beanieParts()), std(0.9), all.filter(beanied), BEANIES, 12, false);
+    mk(merge(browShade()), std(0.9), all.filter((i) => hatted(i) || hooded(i)), ["#1a1410", "#120e0c"], 13, false, false, undefined, true);
   }
   // Plan item 745: the canopies stand nearest the lamps, so the people's strong volume light (world.ts PEOPLE_LIGHT,
   // tuned for coats in shadow), the wet sheen and the rim washed every colour on them to the same beige.
@@ -326,6 +502,26 @@ export function addStreetLife(
   const chosen: Array<[number, number]> = [];
   const isNear = new Uint8Array(plan.agents.length);
   const swing = plan.agents.map((): [number, number, number, number] => [0, 0, 0, 0]);
+  /** Plan item 809: each smoker's lift this frame (0 to 1), -1 when not smoking. */
+  const smoke = new Float32Array(plan.agents.length).fill(-1);
+  // The cigarettes' embers: one unlit HDR draw on high and ultra (the phone keeps its call budget: the drag shows in the arm).
+  const smokers = all.filter((i) => smokeLift(plan.agents[i]!, 0) !== null);
+  const emberSlot = new Map(smokers.map((a, k) => [a, k]));
+  const EMBER = new THREE.Color("#ff6a1a");
+  const em = new THREE.Matrix4();
+  const ep = new THREE.Vector3();
+  const ec = new THREE.Color();
+  const embers = !lo && smokers.length ? new THREE.InstancedMesh(new THREE.SphereGeometry(0.012, 5, 3), new THREE.MeshBasicMaterial({ color: 0xffffff }), smokers.length) : null;
+  if (embers) {
+    embers.layers.set(LAYER_NO_REFLECT);
+    embers.frustumCulled = false;
+    embers.name = "streetlife-embers";
+    for (let k = 0; k < smokers.length; k++) {
+      embers.setMatrixAt(k, zero);
+      embers.setColorAt(k, EMBER);
+    }
+    scene.add(embers);
+  }
   const lm = new THREE.Matrix4();
   const lq = new THREE.Quaternion();
   const le = new THREE.Euler();
@@ -377,7 +573,9 @@ export function addStreetLife(
       w.yaw = st.yaw;
       w.body = body[i]!;
       w.gait = moving && !rider ? ph : null;
-      swing[i] = limbAngles({ moving, running, rider, umbrella: a.umbrella, ph, t, seed: a.seed });
+      const sm = !moving && !rider && st.mood === "calm" ? smokeLift(a, t) : null;
+      smoke[i] = sm ?? -1;
+      swing[i] = limbAngles({ moving, running, rider, umbrella: a.umbrella, ph, t, seed: a.seed, smoke: sm ?? 0 });
       if (rider) {
         qr.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, st.yaw);
         bike[i]!.compose(p.set(st.x, y, st.z), qr, sc.set(1, 1, 1));
@@ -409,21 +607,33 @@ export function addStreetLife(
       for (let j = 0; j < 4; j++) {
         if (hidden) {
           limbs.setMatrixAt(i * 4 + j, zero);
+          if (j === 3 && embers && emberSlot.has(i)) embers.setMatrixAt(emberSlot.get(i)!, zero);
           continue;
         }
         const L = j < 2 ? LIMBS.leg : LIMBS.arm;
         const side = j % 2 === 0 ? -1 : 1;
         // The umbrella arm bends in towards the shaft; the others hang a touch out from the body.
         // (+x tilt moves the hand toward -z.)
-        const tilt = j === 3 && a.umbrella ? 0.45 : j >= 2 ? -side * 0.06 : 0;
+        const sm = j === 3 ? Math.max(0, smoke[i]!) : 0;
+        const tilt = j === 3 && a.umbrella ? 0.45 : j >= 2 ? -side * 0.06 + (SMOKE_ARM.tilt + side * 0.06) * sm : 0;
         le.set(tilt, 0, swing[i]![j]!, "ZXY");
         lq.setFromEuler(le);
-        const len = j === 3 && a.umbrella ? 0.34 : L.len;
+        const len = j === 3 && a.umbrella ? 0.34 : L.len + (SMOKE_ARM.len - L.len) * sm;
         lm.compose(lp.set(0, L.y, side * L.z), lq, ls.set(L.r, len, L.r));
         limbs.setMatrixAt(i * 4 + j, lm.premultiply(body[i]!));
+        // The ember rides the smoker's right hand, brighter on the drag.
+        if (j === 3 && embers && smoke[i]! >= 0) {
+          const e = emberSlot.get(i)!;
+          embers.setMatrixAt(e, em.makeTranslation(ep.set(0.02, -1, 0).applyMatrix4(lm)));
+          embers.setColorAt(e, ec.copy(EMBER).multiplyScalar(1 + 2.5 * smoke[i]!));
+        } else if (j === 3 && embers && emberSlot.has(i)) embers.setMatrixAt(emberSlot.get(i)!, zero);
       }
     });
     limbs.instanceMatrix.needsUpdate = true;
+    if (embers) {
+      embers.instanceMatrix.needsUpdate = true;
+      if (embers.instanceColor) embers.instanceColor.needsUpdate = true;
+    }
     for (const part of nearList) {
       let n = 0;
       let recolour = false;
@@ -432,6 +642,7 @@ export function addStreetLife(
         part.mesh.setMatrixAt(n, body[i]!);
         if (part.paint && part.slots[n] !== i) {
           part.mesh.setColorAt(n, part.paint(i));
+          part.dress?.(n, i);
           recolour = true;
         }
         part.slots[n] = i;

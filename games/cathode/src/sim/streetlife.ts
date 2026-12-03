@@ -407,8 +407,9 @@ export function visible(st: AgentState): boolean {
 
 // ------------------------------------------------------------ what they wear (plan item 745)
 
-/** A figure's silhouette: under an umbrella, a hat, a hood up, bare hair, a vendor's apron, or a child. */
-export type StreetLook = "umbrella" | "hat" | "hood" | "hair" | "apron" | "child";
+/** A figure's silhouette: under an umbrella, a hat, a hood up, a dock hand's knit beanie (plan item 809), bare hair, a
+ * vendor's apron, or a child. */
+export type StreetLook = "umbrella" | "hat" | "hood" | "beanie" | "hair" | "apron" | "child";
 
 /** Two people starting this close (m) stand side by side in the first view: they must not look alike. */
 export const NEIGHBOUR_M = 3;
@@ -427,7 +428,7 @@ export function streetLook(a: StreetAgent): StreetLook {
   if (a.role === "vendor") return "apron";
   if (a.umbrella) return "umbrella";
   const k = hash(a.seed * 5.1);
-  return k < 0.3 ? "hat" : k < 0.6 ? "hood" : "hair";
+  return k < 0.3 ? "hat" : k < 0.6 ? "hood" : k < 0.8 ? "beanie" : "hair";
 }
 
 /** The colour each agent's seed alone picks from a palette of `n` (render/streetlife.ts's first choice). */
