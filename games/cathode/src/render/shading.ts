@@ -208,6 +208,10 @@ const VOLUME_LIGHT = /* glsl */ `
     cShape = clamp( 1.0 + cSide * CATHODE_SHAPE * cHL, 0.22, 2.0 ) * mix( 0.62, 1.12, smoothstep( -0.7, 0.7, cWorldN.y ) );
   }
   vol *= cShape;
+  // Plan item 809: a soft knee over the brightest light (a stall's lamp at a metre), so a coat under it keeps its
+  // colour: unkneed, the lit side ran past white in the tonemap and every coat there read the same cream.
+  float cVolL = dot( vol, vec3( 0.2126, 0.7152, 0.0722 ) );
+  vol *= cVolL > CATHODE_KNEE ? ( CATHODE_KNEE + ( cVolL - CATHODE_KNEE ) / ( 1.0 + ( cVolL - CATHODE_KNEE ) / CATHODE_KNEE ) ) / cVolL : 1.0;
   #endif
   irradiance += vol * CATHODE_VOL_SCALE;
   #ifdef CATHODE_RIM
@@ -217,7 +221,9 @@ const VOLUME_LIGHT = /* glsl */ `
   #ifdef CATHODE_SHAPE
   cRim *= cShape;
   // (the key's lit side takes a share of the light above it as a wrap, so the split survives fog and the far ramp)
-  totalEmissiveRadiance += cRimVol * 0.3 * smoothstep( 0.2, 0.9, - normal.x ) * CATHODE_RIM;
+  // (plan item 809: the wrap is light falling on the cloth, so it takes the cloth's colour: added flat in the lamp's
+  // colour, it washed every coat toward the same beige under a stall lamp)
+  totalEmissiveRadiance += cRimVol * 0.3 * smoothstep( 0.2, 0.9, - normal.x ) * CATHODE_RIM * min( diffuseColor.rgb * 2.5, vec3( 1.0 ) );
   #endif
   totalEmissiveRadiance += cRimVol * cRim * CATHODE_RIM;
   #endif
@@ -235,6 +241,9 @@ const VOLUME_LIGHT = /* glsl */ `
 }
 #endif
 `;
+
+/** Plan item 809: above this luminance the light volume's light on the street's people rolls off (see VOLUME_LIGHT). */
+export const PEOPLE_KNEE = 0.35;
 
 export type SurfaceKind = "wall" | "ground" | "water" | "prop";
 
@@ -274,6 +283,7 @@ export function patchMaterial(mat: THREE.MeshStandardMaterial, s: SharedUniforms
   if (o.far) mat.defines.CATHODE_FAR = far;
   const shape = (o.shape ?? 0).toFixed(3);
   if (o.shape) mat.defines.CATHODE_SHAPE = shape;
+  if (o.shape) mat.defines.CATHODE_KNEE = PEOPLE_KNEE.toFixed(3);
   mat.customProgramCacheKey = () => `cathode-${o.kind}-${volScale}-${wet}-${bias}-${o.roadLines ? 1 : 0}-${rim}-${far}-${shape}`;
   mat.onBeforeCompile = (shader) => {
     bindShared(shader, s);
