@@ -5264,17 +5264,27 @@ body:has(#dlg-pause[open]) .paused-note {
   top: 0;
   left: 0;
   z-index: var(--z-hud);
-  display: inline-grid;
-  place-items: center;
-  min-width: 2.2em;
-  padding: 0.2em 0.5em;
-  border-radius: 99em;
-  background: var(--mat-brass);
-  box-shadow: 0 0 0 1.5px var(--brass-lo), 0 2px 6px color-mix(in srgb, var(--brass-lo) 45%, transparent);
-  color: var(--marks-ink);
-  font: 850 var(--fs-small) / 1 var(--font-num);
+  /* Plan item 806: a plain coin, not a second '+N' (the field's number already says it; the two met on the lane) */
+  width: 18px;
+  height: 18px;
   pointer-events: none;
   will-change: transform;
+}
+.coin-fly svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--brass-lo) 60%, transparent));
+}
+.coin-fly .coin-rim {
+  fill: var(--marks);
+  stroke: var(--marks-ink);
+  stroke-width: 1.5;
+}
+.coin-fly .coin-face {
+  fill: none;
+  stroke: var(--brass-hi);
+  stroke-width: 1.4;
 }
 
 /* Plan item 511: at D the round is a convoy: one strip across the ticket, a segment a vehicle type as wide as its share

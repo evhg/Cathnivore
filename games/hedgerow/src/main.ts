@@ -923,9 +923,9 @@ if (SANDBOX)
     convoy: () => (renderer as { convoyStats?: (g?: Game) => unknown } | null)?.convoyStats?.(game ?? undefined) ?? null,
     // Plan item 706: the 2D field's pooled gain numbers, swarm badges, vehicles and towers as drawn (CSS px).
     field2d: () => {
-      const r = renderer as { gainRects?: () => unknown; badgeBoxes?: unknown; vehicleBoxes?: unknown; towerBoxes?: unknown; depotBoxes?: unknown } | null
+      const r = renderer as { gainRects?: () => unknown; badgeBoxes?: unknown; vehicleBoxes?: unknown; towerBoxes?: unknown; depotBoxes?: unknown; chipBoxes?: unknown; sayBox?: unknown } | null
       // Plan item 707: and the depots' plates, for the convoy to keep clear of.
-      return r?.gainRects ? { gains: r.gainRects(), badges: r.badgeBoxes, vehicles: r.vehicleBoxes, towers: r.towerBoxes, depots: r.depotBoxes } : null
+      return r?.gainRects ? { gains: r.gainRects(), badges: r.badgeBoxes, vehicles: r.vehicleBoxes, towers: r.towerBoxes, depots: r.depotBoxes, chips: r.chipBoxes, say: r.sayBox } : null
     },
     // Plan item 410: the 3D fleet's and depot's main roughness against the farm's (null in 2D).
     materialLook: () => (renderer && is3D(renderer) ? renderer.materialLook() : null),
@@ -5416,49 +5416,53 @@ function coinFlight(from: HTMLElement, n: number): void {
 /** Pop pitch steps by rung: the smaller the rung that was hit, the higher the pop. */
 const RUNG_STEP: Partial<Record<EnemyKind, number>> = { courier: 7, drone: 7, hatchback: 5, quad: 5, van: 4, pickup: 2, sprinter: 1, lorry: 0, boss: -5 };
 
-// Plan item 468: a knockout's Marks fly from the vehicle to the purse as a coin with '+N' (at most six in the air);
-// the purse bumps as it lands. Reduced motion keeps the count and the field's own floater only.
+// Plan item 468: a knockout's Marks fly from the vehicle to the purse (at most six coins in the air); the purse bumps
+// as each lands. Reduced motion keeps the count and the field's own number only.
+// Plan item 806: a short stream of plain coins (one, two for 10+, three for 100+), not a '+N' pill: the field's number
+// already says how much, and the pill was a second reward label that met it (and the convoy's badge) on the lane.
 let coinsInAir = 0;
 let coinsLanded = 0;
 function flyCoin(x: number, y: number, n: number): void {
-  if (REDUCED || coinsInAir >= 6 || !renderer) return;
+  if (REDUCED || !renderer) return;
   const from = renderer.cellCenter(x - 0.5, y - 0.5);
   const purse = ui.hudMarks.parentElement!;
   const to = purse.getBoundingClientRect();
   if (!from || to.width === 0) return;
-  const coin = document.createElement("span");
-  coin.className = "coin-fly";
-  coin.setAttribute("aria-hidden", "true");
-  coin.textContent = `+${n}`;
-  document.body.append(coin);
-  coinsInAir++;
-  // The coin sits at the page's corner (components.css) and the keyframes carry it, so no inline style is set.
-  // Plan item 682: it lands on the purse's coin, not its middle, and fades as it lands: a '+1' in flight sat over the
-  // count's first digit ('93979' read '3979').
+  // Plan item 682: it lands on the purse's coin, not its middle, and fades as it lands.
   const ico = purse.querySelector("svg")?.getBoundingClientRect();
   const tx = ico && ico.width ? ico.left + ico.width / 2 : to.left + 16;
   const ty = to.top + to.height / 2;
   const at = (x: number, y: number, k: number) => `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${k})`;
-  // Plan item 748: it leaves the lane small and faint and comes to full size and ink once it has lifted off: the
-  // gold '+1', full size on the knockout's spot, hid the next vehicle in the file (P l27's lead lorry).
-  const a = coin.animate(
-    [
-      { transform: at(from.x, from.y, 0.5), opacity: 0.35 },
-      { transform: at(from.x + (tx - from.x) * 0.1, from.y + (ty - from.y) * 0.04 - 26, 0.85), opacity: 0.9, offset: 0.14 },
-      { transform: at(from.x + (tx - from.x) * 0.35, from.y + (ty - from.y) * 0.15 - 30, 1.15), opacity: 1, offset: 0.3 },
-      { transform: at(tx, ty, 0.6), opacity: 0 },
-    ],
-    { duration: 520, easing: "ease-in" },
-  );
-  const done = () => {
-    coin.remove();
-    coinsInAir--;
-    coinsLanded++;
-    ui.stage.dataset.coins = String(coinsLanded);
-    bump(purse, "gain");
-  };
-  a.onfinish = done;
-  a.oncancel = done;
+  const count = Math.min(6 - coinsInAir, n >= 100 ? 3 : n >= 10 ? 2 : 1);
+  for (let i = 0; i < count; i++) {
+    const coin = document.createElement("span");
+    coin.className = "coin-fly";
+    coin.setAttribute("aria-hidden", "true");
+    coin.innerHTML = COIN_SVG;
+    document.body.append(coin);
+    coinsInAir++;
+    // The coin sits at the page's corner (components.css) and the keyframes carry it, so no inline style is set.
+    // Plan item 748: it leaves the lane small and faint and comes to full size once it has lifted off.
+    const side = (i - (count - 1) / 2) * 14;
+    const a = coin.animate(
+      [
+        { transform: at(from.x, from.y, 0.5), opacity: 0.35 },
+        { transform: at(from.x + side + (tx - from.x) * 0.1, from.y + (ty - from.y) * 0.04 - 22, 0.9), opacity: 0.95, offset: 0.16 },
+        { transform: at(from.x + side * 0.6 + (tx - from.x) * 0.35, from.y + (ty - from.y) * 0.15 - 28, 1.1), opacity: 1, offset: 0.32 },
+        { transform: at(tx, ty, 0.6), opacity: 0 },
+      ],
+      { duration: 460, delay: i * 60, easing: "ease-in", fill: "backwards" },
+    );
+    const done = () => {
+      coin.remove();
+      coinsInAir--;
+      coinsLanded++;
+      ui.stage.dataset.coins = String(coinsLanded);
+      bump(purse, "gain");
+    };
+    a.onfinish = done;
+    a.oncancel = done;
+  }
 }
 
 // Plan item 468: which towers attacked in the last second, for the field's `data-attack` (e2e) and its count.
@@ -5545,7 +5549,11 @@ function bark(g: Game, kind: BarkKind): void {
   say(`Cath: ${line.text}`);
   barkTimer = window.setTimeout(hideBark, BARK_SHOW * 1000);
   clearInterval(barkWatch);
-  barkWatch = window.setInterval(() => (ui.cathBark.hidden ? clearInterval(barkWatch) : recheckBark(g)), 250);
+  barkWatch = window.setInterval(() => {
+    if (ui.cathBark.hidden) clearInterval(barkWatch);
+    else recheckBark(g);
+    shareSayBox();
+  }, 250);
 }
 
 /** Plan item 791: margin pieces that are buildings, which her bubble keeps off before any field or flock. */
@@ -5572,6 +5580,15 @@ function barkHard(canvas: DOMRect): Box[] {
  * hedge-l34-2d-D: 'Look at them go!' over the windmill lane's badge). While she speaks, a badge or plate that meets
  * her line moves it to the next clear corner (eased by CSS).
  */
+/** Plan item 806: Cath's line outranks a reward number: the 2D field keeps its '+N's off her bubble's box. */
+function shareSayBox(): void {
+  if (!renderer || is3D(renderer)) return;
+  const el = ui.cathBark;
+  const r = el.hidden || el.classList.contains("leaving") ? null : el.getBoundingClientRect();
+  const c = ui.canvas.getBoundingClientRect();
+  renderer.sayBox = r && r.width ? { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height } : null;
+}
+
 function recheckBark(g: Game): void {
   const el = ui.cathBark;
   if (el.hidden || el.classList.contains("leaving") || !barkShown) return;
@@ -5605,6 +5622,7 @@ function placeBark(g: Game): void {
   el.style.setProperty("--at-y", `${Math.round(spot.y - field.top)}px`);
   el.dataset.corner = spot.corner;
   barkShown = { text: el.querySelector("p")!.textContent ?? "", kind: el.dataset.kind as BarkKind, box: { x: spot.x, y: spot.y, w: spot.w, h: spot.h } };
+  shareSayBox();
 }
 
 function onEvents(g: Game, evs: GameEvent[]): void {

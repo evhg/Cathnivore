@@ -923,6 +923,9 @@ export class Renderer {
     return this.towerCovers.map((r) => ({ ...r }));
   }
 
+  /** Plan item 806: Cath's field line (CSS px from the canvas corner) while she speaks: no reward number stands on it. */
+  sayBox: Rect | null = null;
+
   private gainDrawn: Array<{ x: number; y: number; w: number; h: number; n: number; size: number; fading: boolean }> = [];
 
   private drawGains(game: Game, dt: number, X: (v: number) => number, Y: (v: number) => number, s: number): void {
@@ -965,7 +968,8 @@ export class Renderer {
         const clear = (dx: number, dy: number) => {
           const b = box(g.x + dx, g.y + dy);
           if (b.x < M || b.y < M || b.x + b.w > this.cssW - M || b.y + b.h > this.cssH - M) return false;
-          if ([this.vehicleBoxes, towers, this.badgeBoxes, this.barnBoxes, this.depotBoxes].some((boxes) => boxes.some((v) => overlaps(b, v)))) return false;
+          if ([this.vehicleBoxes, towers, this.badgeBoxes, this.chipBoxes, this.barnBoxes, this.depotBoxes].some((boxes) => boxes.some((v) => overlaps(b, v)))) return false;
+          if (this.sayBox && overlaps(b, this.sayBox)) return false;
           return others.every((o) => Math.hypot(X(o.x + o.dx) - X(g.x + dx), Y(o.y + o.dy) - Y(g.y + dy)) >= GAIN_MERGE_PX);
         };
         const steps: Array<[number, number]> = [[0, 0], [0, -0.5], [0, -1], [-0.9, -0.4], [0.9, -0.4], [-1.3, 0], [1.3, 0], [0, -1.6], [0, 0.8], [-1.2, -1.2], [1.2, -1.2],
@@ -983,6 +987,11 @@ export class Renderer {
             ctx.restore();
             continue;
           }
+          // Plan item 806: and with no number to join, it isn't drawn on top of whatever is there (its coins went to
+          // the purse): a reward is the field's lowest label.
+          merged.add(g);
+          ctx.restore();
+          continue;
         }
       }
       const rise = this.reducedMotion ? 0 : Math.max(0, g.quiet - GAIN_HOLD) * 0.9;
@@ -1018,6 +1027,15 @@ export class Renderer {
       // and it never rises into a lane's badge or a depot (P l34's '+236' rose into the badge over Hollowell).
       const risen = { x: cx - w / 2, y: cy - h / 2, w, h };
       if (rise > 0 && [this.badgeBoxes, this.depotBoxes].some((boxes) => boxes.some((v) => overlaps(risen, v)))) cy = Math.max(M + h / 2, Math.min(this.cssH - M - h / 2, Y(g.y + g.dy)));
+      // Plan item 806: one label layer, threat > Cath > reward: a convoy's count badge, column chip or depot sign that meets a number, or
+      // Cath's line placed over it, takes it off the field (its coins already went to the purse).
+      const at = { x: cx - w / 2, y: cy - h / 2, w, h };
+      // (the badges as drawn last frame, 4 px of air for a frame's drive)
+      if ([...this.badgeBoxes, ...this.chipBoxes, ...this.depotBoxes].some((v) => overlaps(at, { x: v.x - 4, y: v.y - 4, w: v.w + 8, h: v.h + 8 })) || (this.sayBox && overlaps(at, this.sayBox))) {
+        g.quiet = GAIN_LIFE + 1;
+        ctx.restore();
+        continue;
+      }
       ctx.globalAlpha = 1 - Math.max(0, (g.quiet - GAIN_HOLD) / (GAIN_LIFE - GAIN_HOLD));
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -1845,6 +1863,7 @@ export class Renderer {
     }
     items.sort((a, b) => a.y - b.y);
     this.columnChips = [];
+    this.chipBoxes = [];
     for (const it of items) it.draw();
     this.redrawn = 0;
     this.underSprite = 0;
@@ -2706,12 +2725,15 @@ export class Renderer {
       this.columnChips.push(() => this.columnChip(ctx, X, Y, s, col, p, layers));
     }
   }
-  /** Column "+N" chips waiting for the depth-sorted items to be drawn (plan item 677). */
+  /** Column "×N" chips waiting for the depth-sorted items to be drawn (plan item 677). */
   private columnChips: Array<() => void> = [];
+  /** Plan item 806: the column chips as drawn this frame (CSS px): a threat label, kept clear by the reward numbers. */
+  chipBoxes: Rect[] = [];
   private columnChip(ctx: CanvasRenderingContext2D, X: (v: number) => number, Y: (v: number) => number, s: number, col: ConvoyColumn, p: { x: number; y: number }, layers: number): void {
     {
       ctx.save();
-      const label = `+${col.count - layers}`;
+      // Plan item 806: '×N' (it was '+N', which read as a reward beside the field's gold '+N's)
+      const label = `×${col.count - layers}`;
       this.chipCount.set(col, col.count - layers);
       if (col.count - layers <= 0) {
         ctx.restore();
@@ -2722,12 +2744,20 @@ export class Renderer {
       const w = ctx.measureText(label).width + fs * 0.9;
       // Plan item 736: FIELD_MARGIN inside the field's edge (P l27's '+1' and '+9' were cut at the left).
       const cx = Math.max(FIELD_MARGIN, Math.min(this.cssW - w - FIELD_MARGIN, X(p.x) + s * 0.42));
-      const cy = Y(p.y + 0.2) - layers * s * 0.08 - fs * 0.7;
+      let cy = Y(p.y + 0.2) - layers * s * 0.08 - fs * 0.7;
+      // Plan item 806: a convoy's badge (last frame's) that meets the chip pushes it just below the badge, or above it at
+      // the field's foot (P l27's '×27' and the depot lane's badge met in one sample of six).
+      const ch = fs * 1.4;
+      for (const b of this.badgeBoxes) {
+        if (!(cx < b.x + b.w + 2 && cx + w > b.x - 2 && cy < b.y + b.h + 2 && cy + ch > b.y - 2)) continue;
+        cy = b.y + b.h + ch + 4 <= this.cssH - FIELD_MARGIN ? b.y + b.h + 4 : b.y - ch - 4;
+      }
       ctx.fillStyle = "rgba(255,250,238,0.95)";
       ctx.strokeStyle = "rgba(70,48,30,0.85)";
       ctx.lineWidth = Math.max(1.5, s * 0.03);
       ctx.beginPath();
-      ctx.roundRect(cx, cy, w, fs * 1.4, fs * 0.7);
+      ctx.roundRect(cx, cy, w, ch, fs * 0.7);
+      this.chipBoxes.push({ x: cx, y: cy, w, h: ch });
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = "#c0392b";

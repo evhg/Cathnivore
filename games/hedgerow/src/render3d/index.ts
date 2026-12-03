@@ -3755,7 +3755,7 @@ export class Renderer3D {
         }
         n++;
         this.countedCols.add(col);
-        el.firstElementChild!.textContent = `+${col.count - shown}`;
+        el.firstElementChild!.textContent = `×${col.count - shown}`;
         const p = enemyPoint(game.level, { dist: col.at ?? Math.max(0, col.dist), ...(col.lane ? { lane: col.lane } : {}) });
         const v = new THREE.Vector3(p.x, this.height(p.x, p.y) + 0.9, p.y).project(this.camera);
         el.hidden = false;

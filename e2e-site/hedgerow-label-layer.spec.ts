@@ -1,0 +1,75 @@
+import { expect, test } from '@playwright/test'
+
+// Plan item 806: the field's labels are one layer with a hierarchy, threat (convoy badges, column chips, depot signs,
+// the gate's plates) > Cath's line > reward ('+N'). Mid-round on l27 and l34 (2D, twelve towers, four rounds sent), a
+// reward number or text float never meets a threat label, Cath's line or another reward; at most three '+N' stand at
+// once; and the column chips count vehicles as '×N' (a '+N' read as a reward).
+type R = { x: number; y: number; w: number; h: number }
+type HG = {
+  game(): { level: { path: number[][]; path2?: number[][]; rows: number; cols: number; towers: string[] } }
+  place(g: unknown, kind: string, c: number, r: number): { ok: boolean }
+  arm?(g: unknown): void
+  sendWave(g: unknown, forced?: boolean): void
+  renderer(): { gainRects(): Array<R & { fading: boolean }>; floatRects(): R[]; shownQueue?: { plates: R[] } | null }
+  field2d(): { badges: R[]; chips: R[]; depots: R[] } | null
+}
+
+for (const level of [27, 34]) {
+  test(`level ${level} mid-round: rewards never meet a threat label, Cath's line or each other`, async ({ page }) => {
+    test.setTimeout(180_000)
+    const stars = Object.fromEntries(Array.from({ length: 37 }, (_, i) => [String(i + 1), 3]))
+    const tips = { build: true, hero: true, early: true, pie: true, spec: true, neighbours: true, rally: true, bridge: true }
+    await page.goto('/hedgerow/?sandbox=1&2d')
+    await page.evaluate(([s, t, l]) => localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars: s, seenBefore: { [l as number]: true }, seen: {}, tips: t })), [stars, tips, level] as const)
+    await page.goto(`/hedgerow/?sandbox=1&2d&level=${level}`)
+    await page.waitForFunction(() => !!(window as unknown as { hedgerow?: HG }).hedgerow?.game(), null, { timeout: 90_000 })
+    await page.addStyleTag({ content: '#intro { display: none !important; }' })
+    await page.evaluate(() => {
+      const h = (window as unknown as { hedgerow: HG }).hedgerow
+      const g = h.game()
+      const path = [...g.level.path, ...(g.level.path2 ?? [])]
+      const near = (c: number, r: number) => Math.min(...path.map(([pc, pr]) => Math.abs(pc! - c) + Math.abs(pr! - r)))
+      const spots: number[][] = []
+      for (let r = 0; r < g.level.rows; r++) for (let c = 0; c < g.level.cols; c++) spots.push([near(c, r), c, r])
+      spots.sort((a, b) => a[0]! - b[0]! || a[1]! - b[1]!)
+      let n = 0
+      for (const [, c, r] of spots) {
+        if (n >= 12) break
+        if (h.place(g, g.level.towers[n % g.level.towers.length]!, c!, r!).ok) n++
+      }
+      h.arm?.(g)
+      for (let i = 0; i < 4; i++) h.sendWave(g, true)
+    })
+    const meet = (a: R, b: R) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
+    let rewards = 0
+    let chips = 0
+    for (let i = 0; i < 24; i++) {
+      await page.waitForTimeout(400)
+      const f = await page.evaluate(() => {
+        const h = (window as unknown as { hedgerow: HG }).hedgerow
+        const r = h.renderer()
+        const d = h.field2d()!
+        const c = document.getElementById('canvas')!.getBoundingClientRect()
+        const bark = document.querySelector('#cath-bark:not([hidden]):not(.leaving)')?.getBoundingClientRect()
+        return {
+          gains: r.gainRects(),
+          floats: r.floatRects(),
+          threats: [...d.badges, ...d.chips, ...d.depots, ...(r.shownQueue?.plates ?? [])],
+          chips: d.chips.length,
+          say: bark && bark.width ? [{ x: bark.left - c.left, y: bark.top - c.top, w: bark.width, h: bark.height }] : [],
+        }
+      })
+      const reward = [...f.gains, ...f.floats]
+      rewards += f.gains.length
+      chips += f.chips
+      expect(f.gains.filter((g) => !g.fading).length, 'at most three numbers standing').toBeLessThanOrEqual(3)
+      for (const [k, a] of reward.entries()) {
+        for (const b of reward.slice(k + 1)) expect(meet(a, b), `reward ${JSON.stringify(a)} meets reward ${JSON.stringify(b)}`).toBe(false)
+        for (const t of f.threats) expect(meet(a, t), `reward ${JSON.stringify(a)} on threat ${JSON.stringify(t)}`).toBe(false)
+        for (const s of f.say) expect(meet(a, s), `reward ${JSON.stringify(a)} under Cath's line`).toBe(false)
+      }
+    }
+    expect(rewards, 'the field pays').toBeGreaterThan(4)
+    expect(chips, 'a column waits').toBeGreaterThan(0)
+  })
+}
