@@ -7685,7 +7685,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Greyscale shot: stall vs outlet tell apart by shape; board-scale, region-status, campaign-map pass; shots P/D light and dark.
 - **Size:** 3
 
-## 814. [ ] Cathnivore D: Hollowell's plan as a memo, and the board given the room
+## 814. [ ] Cathnivore D: Hollowell's plan as a memo, and the board given the room *(lane A, in progress)*
 - **Today** (plan1203b cath-game-D 1135-1340 x 20-245, 1345-1420 x 15-160, 35-300 x 610-800, 1150-1405 x 418-700): the Quarterly Plan is three pale cards in about 11 px text beside a separate grey portrait and a tab stack with red badges; the left rail ends in an empty "Takings to come" sketch; Mara and Tomas with their bubble lie over Shingle Bay's and Rivermead's edges. The board gets about 730 of 1440 px.
 - **Spec:**
   - The plan as one Hollowell memo on a clipboard: over-lit corporate header with the portrait, sterile type, each intent (Squeeze, Expand, Scout) a row with its icon and countdown pips.
