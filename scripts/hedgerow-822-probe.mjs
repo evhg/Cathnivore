@@ -1,13 +1,15 @@
 // Plan item 822: where the roads meet. On l27/l34 (2D, sandbox, 12 towers by the lane, four rounds sent) log per
 // frame: vehicle pairs whose drawn boxes overlap by more than 20% of the smaller, the wave pill / Cath's bark / gate
 // plates over a tower's box, and splash rings per cell. Usage: preview dist-site on :4180;
-//   node scripts/hedgerow-822-probe.mjs [level] [P|D] [shotsDir]
+//   [THROTTLE=6] [V=1] node scripts/hedgerow-822-probe.mjs [level] [P|D] [shotsDir]
 import { chromium } from '@playwright/test'
 const [level = '34', size = 'D', shots] = process.argv.slice(2)
 const vp = size === 'P' ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: 1440, height: 900 } }
 const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH })
 const c = await b.newContext(vp)
 const p = await c.newPage()
+// THROTTLE=6: slow the CPU (low frame rate, large dt steps) as four browsers at once did.
+if (process.env.THROTTLE) await (await c.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.THROTTLE) })
 const base = 'http://localhost:4180'
 const stars = Object.fromEntries(Array.from({ length: 37 }, (_, i) => [String(i + 1), 3]))
 const tips = { build: true, hero: true, early: true, pie: true, spec: true, neighbours: true, rally: true, bridge: true }
@@ -32,7 +34,7 @@ const ov = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, 
 let ringMax = 0, ringSum = 0
 let worstV = 0, vBad = 0, rBad = 0, frames = 0
 const why = new Map()
-for (let i = 0; i < 30; i++) {
+for (let i = 0; i < Number(process.env.N ?? 30); i++) {
   await p.waitForTimeout(400)
   const f = await p.evaluate(() => {
     const h = window.hedgerow, d = h.field2d(), r = h.renderer()
@@ -48,6 +50,7 @@ for (let i = 0; i < 30; i++) {
     return { ringMax: Math.max(0, ...cells.values()), rings: (d?.rings ?? []).length, v: d?.vehicles ?? [], t: d?.towers ?? [], dep: d?.depots ?? [], say: say ?? null, readouts, wave: h.game().wave }
   })
   frames++
+  if (process.env.V && i % 10 === 0) console.log('frame', i, 'wave', f.wave, 'vehicles', f.v.length)
   ringMax = Math.max(ringMax, f.ringMax); ringSum += f.rings
   if (f.say) f.readouts.push({ k: 'say', ...f.say })
   for (let a = 0; a < f.v.length; a++) for (let bb = a + 1; bb < f.v.length; bb++) {

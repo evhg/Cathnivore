@@ -2699,14 +2699,26 @@ export class Renderer {
           sl.dist = Math.max(floor, sl.dist - 0.04);
           box = this.vehicleBox(level, e, X, Y, s);
         }
-        const on = (b: Rect) => box.x < b.x + b.w - 1 && box.x + box.w > b.x + 1 && box.y < b.y + b.h - 1 && box.y + box.h > b.y + 1;
-        if (sl.dist <= this.laneStart(lane) + 1e-6 && this.laneStart(lane) > 0 && (ahead.slice(-2).some(on) || other.some(on))) {
+        // Plan item 822: "on" is a fifth of the smaller body covered (two abreast on a wide lane may touch).
+        const on = (b: Rect) => {
+          const ix = Math.min(box.x + box.w, b.x + b.w) - Math.max(box.x, b.x);
+          const iy = Math.min(box.y + box.h, b.y + b.h) - Math.max(box.y, b.y);
+          return ix > 1 && iy > 1 && ix * iy > 0.2 * Math.min(box.w * box.h, b.w * b.h);
+        };
+        if (ahead.slice(-2).some(on) || other.some(on)) {
           // Eased back to the depot's mouth and still on the one ahead: it waits at the depot, counted on the
-          // chip, rather than being drawn over that one (or the plate).
+          // chip, rather than being drawn over that one (or the plate). Plan item 822: and wherever easing a cell
+          // didn't clear it (a lane with no depot eased to 0; a swarmer catching a lorry where l34's lanes share a
+          // road): it joins the queue behind it, the column whose head is behind it on its lane, else the depot's.
           this.lay.slots.delete(e.id);
-          let col = this.lay.columns.find((c) => (c.lane ?? undefined) === lane && c.at === undefined);
+          let col: ConvoyColumn | undefined;
+          for (const c of this.lay.columns) {
+            if ((c.lane ?? undefined) !== lane || c.at === undefined || c.at > sl.dist) continue;
+            if (!col || c.at! > col.at!) col = c;
+          }
+          col ??= this.lay.columns.find((c) => (c.lane ?? undefined) === lane && c.at === undefined);
           if (!col) {
-            col = { ...(lane ? { lane } : {}), dist: e.dist, count: 0 };
+            col = { ...(lane ? { lane } : {}), dist: Math.min(e.dist, Math.max(0, this.laneStart(lane))), count: 0 };
             this.lay.columns.push(col);
           }
           this.lay.inColumn.set(e.id, col.count);

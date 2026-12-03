@@ -1,13 +1,15 @@
 import { expect, test } from '@playwright/test'
 
 // Plan item 45: a late round on level 38 (its last round, 19, sandbox, 2D) reads as a convoy of separate vehicles, not a
-// pile: 30 or more drawn one by one (40 before item 684 drew it in single file, each vehicle its whole length), and a
+// pile: 22 or more drawn one by one (40 before item 684 drew it in single file, each vehicle its whole length; 30
+// before item 822, when a dozen of those were drawn over another), none over another by more than a fifth, and a
 // tower's pooled Marks counter rises as it knocks layers off.
 type HG = {
   game(): { wave: number; enemies: unknown[]; towers: unknown[] }
   sendWave(g: unknown, force?: boolean): void
   place(g: unknown, kind: string, c: number, r: number): { ok: boolean }
   convoy(): { drawn: number; column: number; marks: number; shards: number } | null
+  field2d(): { vehicles: Array<{ x: number; y: number; w: number; h: number }> } | null
 }
 for (const reduced of [false, true])
   test(`a late round is a convoy${reduced ? ' (reduced motion)' : ''}`, async ({ page, hasTouch }) => {
@@ -29,10 +31,28 @@ for (const reduced of [false, true])
       g.wave = 18
       hg.sendWave(g, true)
     })
-    await page.waitForFunction(() => ((window as unknown as { hedgerow: HG }).hedgerow.convoy()?.drawn ?? 0) >= 30, null, { timeout: 120_000 })
+    await page.waitForFunction(() => ((window as unknown as { hedgerow: HG }).hedgerow.convoy()?.drawn ?? 0) >= 22, null, { timeout: 120_000 })
     await page.waitForFunction(() => ((window as unknown as { hedgerow: HG }).hedgerow.convoy()?.marks ?? 0) > 0, null, { timeout: 60_000 })
     const st = await page.evaluate(() => (window as unknown as { hedgerow: HG }).hedgerow.convoy())
-    expect(st!.drawn).toBeGreaterThanOrEqual(30)
+    // (a frame or two on, a few have joined a column or been knocked out)
+    expect(st!.drawn).toBeGreaterThanOrEqual(18)
+    // Plan item 822: no vehicle drawn over another (a fifth of the smaller body); 11 pairs at this point before.
+    for (let i = 0; i < 6; i++) {
+      const pairs = await page.evaluate(() => {
+        const v = (window as unknown as { hedgerow: HG }).hedgerow.field2d()!.vehicles
+        const out: string[] = []
+        for (let a = 0; a < v.length; a++)
+          for (let b = a + 1; b < v.length; b++) {
+            const A = v[a]!
+            const B = v[b]!
+            const o = Math.max(0, Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x)) * Math.max(0, Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y))
+            if (o > 0.2 * Math.min(A.w * A.h, B.w * B.h)) out.push(JSON.stringify([A, B]))
+          }
+        return out
+      })
+      expect(pairs, 'vehicles drawn over another').toEqual([])
+      await page.waitForTimeout(500)
+    }
     // Layers come off in shards of their colour, except under reduced motion.
     if (reduced) expect(st!.shards).toBe(0)
     else expect(st!.shards).toBeGreaterThan(0)
