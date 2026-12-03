@@ -7785,7 +7785,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 
 ## 823. [ ] Critique bug batch (plan1203c) *(lane A, in progress)*
 - ns-street-P (2x landscape) 595-1095 x 565-665: the first job's lesson note sits in the middle of the street during play.
-- runnel-P 40-190 x 640-700: Cath and her hint bubble lie over the board's bottom-left rim and the path to Bea's garden.
+- runnel-P 40-190 x 640-700: Cath and her hint bubble lie over the board's bottom-left rim and the path to Bea's garden. *(fixed 2026-12-03 lane A: on an upright phone the water bar starts at 124 px, past her shoulder (its first water was under her hair) and the dotted trail to Bea's garden starts at her side; her rise over the frame is item 458's design, kept (DECISIONS); her bubble never met the board (688 vs the stage's 678 foot); new runnel-dock-cath case, red before; shots scratchpad r823)*
 - hedge-menu-P (2x) 30-265 x 415-565: Cath's map pin collides with the level-31 medallion. *(fixed 2026-12-03 lane A: 5 px off the ring and a 6 deg lean on a phone; new hedgerow-map-you phone case)*
 - hedge-l27-3d-D 1065-1410 x 85-340: the 3D shop's packets still print the role word over the art at about 11 px (item 817 reached the 2D rack only). *(closed by measurement 2026-12-03 lane A: the 2D and 3D racks are one DOM with the same classes; the role word is 13 px on both, hedgerow-shop-pick's floor)*
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.

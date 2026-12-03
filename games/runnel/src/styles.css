@@ -5273,6 +5273,11 @@ body[data-mode='sunday'] .rail > .cal-title:first-of-type {
     mask-image: linear-gradient(var(--ink) 82%, transparent);
   }
   .app > .host .host-face[data-framing='half'] + .host-line { align-self: center; margin-bottom: 8px; }
+  /* Plan item 823: her head and shoulders stand over the frame's foot-left (16-116 px across), so what runs along the
+     foot starts past her: the water bar begins right of her shoulder (it began at 60 px, its first water under her
+     hair) and the valley's dotted trail to Bea's garden starts at her side rather than under her. */
+  .progress-tag { width: auto; margin-inline: 124px 20px; }
+  .vl-trail { clip-path: inset(-10px -10px -10px 26%); }
 }
 
 /* Plan item 466: a joined lip where two neighbours' channels meet: the channel's earth bridges the dark seam, its

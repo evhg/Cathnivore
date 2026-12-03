@@ -40,3 +40,28 @@ test('desktop host keeps the face portrait', async ({ page }) => {
   await page.goto('/runnel/?nohelp')
   await expect(page.locator('#host-face')).toHaveAttribute('data-framing', 'face')
 })
+
+// Plan item 823: her head and shoulders stand over the frame's foot-left, so what runs along the foot starts past her:
+// the water bar begins right of her (its first water was under her hair) and so does the dotted trail to Bea's garden.
+test('phone dock Cath: the water bar and the garden trail start past her', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) > 600, 'the upright phone dock')
+  await page.goto('/runnel/?nohelp')
+  await expect(page.locator('#host-face')).toHaveAttribute('data-framing', 'half')
+  await page.waitForTimeout(1200)
+  const m = await page.evaluate(() => {
+    const f = document.getElementById('host-face')!.getBoundingClientRect()
+    const bar = document.querySelector('.progress')!.getBoundingClientRect()
+    const trail = document.querySelector('.vl-trail')!
+    const t = trail.getBoundingClientRect()
+    // the trail's clip is inset(... left%): its drawn start is that share into its box
+    const inset = /inset\(([^)]*)\)/.exec(getComputedStyle(trail).clipPath)?.[1]?.split(/\s+/) ?? []
+    const left = inset[3] ?? inset[1] ?? inset[0] ?? '0%'
+    const start = t.left + (left.endsWith('%') ? (parseFloat(left) / 100) * t.width : parseFloat(left) || 0)
+    return { face: f.right, faceTop: f.top, faceBottom: f.bottom, bar: bar.left, barY: bar.top, trail: start, trailY: t.top }
+  })
+  // (both run at the height of her head and shoulders)
+  expect(m.barY).toBeGreaterThan(m.faceTop)
+  expect(m.trailY + 10).toBeGreaterThan(m.faceTop)
+  expect(m.bar).toBeGreaterThanOrEqual(m.face)
+  expect(m.trail).toBeGreaterThanOrEqual(m.face - 4)
+})
