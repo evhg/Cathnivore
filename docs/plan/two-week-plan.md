@@ -7720,7 +7720,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - runnel-* specs pass; shots P/D unsolved and solved, light and dark.
 - **Size:** 2
 
-## 817. [ ] Hedgerow D: the shop as seed packets that suggest a buy *(lane A, in progress)*
+## 817. [ ] Hedgerow D: the shop as seed packets that suggest a buy *(handed back 2026-12-03 09:45 by lane A after slice 1: `suggestBuy` (advice.ts, tests/hedgerow-suggest) marks one affordable packet `[data-suggested]` with a brass 'Pick' ribbon (one word: today's 85 px packet has no room for "Cath's pick") and her why in title/label, D only; hedgerow-shelf, -tray, -rack, -packets, -sidebar-type, -coach pass. Shots scratchpad a817 (l27/l34 2D D light/dark, 3D D, P unchanged). Next: slice 2, the packets themselves (art >= 64 px, name 14 px, price on a string tag, pressed-paper states, no shop text under 13 px), then the ribbon reads "Cath's pick"; a spec for exactly one [data-suggested].)*
 - **Today** (plan1203b hedge-l27-2d-D, hedge-l34-2d-D 1050-1430 x 75-720): 11 tower cards at about 85x80 px with 10-11 px role words printed over the art and small price tags; nothing says what to buy next.
 - **Spec:**
   - Each card a seed packet: art >= 64 px, the name at 14 px, the price on a string tag; can't-afford and locked as pressed-paper states.
