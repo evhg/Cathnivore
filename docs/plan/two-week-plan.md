@@ -7783,7 +7783,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - hedgerow-convoy, -swarm, -label-layer, -bark pass; shots l27/l34 2D/3D P/D before/after.
 - **Size:** 2
 
-## 823. [ ] Critique bug batch (plan1203c)
+## 823. [ ] Critique bug batch (plan1203c) *(lane A, in progress)*
 - ns-street-P (2x landscape) 595-1095 x 565-665: the first job's lesson note sits in the middle of the street during play.
 - runnel-P 40-190 x 640-700: Cath and her hint bubble lie over the board's bottom-left rim and the path to Bea's garden.
 - hedge-menu-P (2x) 30-265 x 415-565: Cath's map pin collides with the level-31 medallion. *(fixed 2026-12-03 lane A: 5 px off the ring and a 6 deg lean on a phone; new hedgerow-map-you phone case)*
