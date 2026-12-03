@@ -7696,7 +7696,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Hovering an intent draws an arrow whose end lies inside its target region; desktop-rail, rail-desk, desktop-no-scroll, table-producers pass; shots D 1440/1280 light and dark.
 - **Size:** 2
 
-## 815. [ ] Hedgerow 3D: the Hollowell fleet built as vehicles
+## 815. [ ] Hedgerow 3D: the Hollowell fleet built as vehicles *(lane A, in progress)*
 - **Today** (plan1203b hedge-l27-3d-D 240-670 x 280-750, hedge-l27-3d-P): the fleet is purple-and-black cuboids, much alike, oversized beside towers and plots, no turning wheels, no damage; the towers beside them are crafted.
 - **Spec:**
   - Each vehicle class its own silhouette (box lorry, Same-Day van, plated lorry, reefer, drone) in Hollowell's glossy plastic: livery with the H decal, chrome trim, glass, wheels that turn with distance.
