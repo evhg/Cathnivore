@@ -7772,7 +7772,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - hedgerow-3dframe, -label-layer, -vehicles pass; shots 3D P/D each pose, before/after.
 - **Size:** 2
 
-## 822. [ ] Hedgerow: a fight you can read where the roads meet
+## 822. [ ] Hedgerow: a fight you can read where the roads meet *(lane A, in progress)*
 - **Today** (plan1203c hedge-l34-2d-D 330-650 x 745-870, hedge-l34-2d-P (2x) 260-480 x 1040-1140, hedge-l34-2d-D 545-740 x 145-178): where paths merge, lorries, splash rings and coins stack into one knot; the wave pill and Cath's bark sit on a tower's range ring.
 - **Spec:**
   - Vehicles keep a minimum gap through a merge (they queue at the join instead of overlapping).
@@ -7783,7 +7783,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - hedgerow-convoy, -swarm, -label-layer, -bark pass; shots l27/l34 2D/3D P/D before/after.
 - **Size:** 2
 
-## 823. [x] Critique bug batch (plan1203c) *(done 2026-12-03 16:40, lane A: two lines fixed with specs this session (Runnel's phone foot, NIGHT SHIFT's lesson slip), two in the 14:51 session)*
+## 823. [x] Critique bug batch (plan1203c) *(done 2026-12-03 16:10, lane A: two lines fixed with specs this session (Runnel's phone foot, NIGHT SHIFT's lesson slip), two in the 14:51 session)*
 - ns-street-P (2x landscape) 595-1095 x 565-665: the first job's lesson note sits in the middle of the street during play. *(fixed 2026-12-03 lane A: on a phone held sideways the slip folds away 5 s after it is set (`TEACH_FOLD_MS`; sinks and fades, fade only under reduced motion), a new lesson unfolds it; the buttons it names keep their coach glow and the move stick's own tip comes back; it had been moved twice (items 737, 758) and still read as mid-street; cathode-hud's item 737 case asserts the fold; shots scratchpad n823 before/a1)*
 - runnel-P 40-190 x 640-700: Cath and her hint bubble lie over the board's bottom-left rim and the path to Bea's garden. *(fixed 2026-12-03 lane A: on an upright phone the water bar starts at 124 px, past her shoulder (its first water was under her hair) and the dotted trail to Bea's garden starts at her side; her rise over the frame is item 458's design, kept (DECISIONS); her bubble never met the board (688 vs the stage's 678 foot); new runnel-dock-cath case, red before; shots scratchpad r823)*
 - hedge-menu-P (2x) 30-265 x 415-565: Cath's map pin collides with the level-31 medallion. *(fixed 2026-12-03 lane A: 5 px off the ring and a 6 deg lean on a phone; new hedgerow-map-you phone case)*
