@@ -45,6 +45,21 @@ describe("Hedgerow 3D crops (plan item 539)", () => {
     crops.sync(newGame(level), 0, 1);
     expect(crops.shapesShown()).toBeGreaterThanOrEqual(3);
   });
+
+  // Plan item 824: the patchwork costs two draw calls a crop (its plants' shapes merged, its heads) plus the field's
+  // shared seedlings and flowers; slice 1's beds cost eight each.
+  it("the patchwork draws in 2 + 2 a crop meshes", () => {
+    for (const id of [27, 34]) {
+      const level = LEVELS.find((l) => l.id === id)!;
+      const canvas = { dataset: {} } as unknown as HTMLCanvasElement & { dataset: { crops?: string } };
+      const crops = new Crops(level, () => 0, canvas, true);
+      const kinds = (canvas.dataset.crops ?? "").split(" ").filter(Boolean).length;
+      expect(kinds).toBeGreaterThanOrEqual(2);
+      let meshes = 0;
+      crops.group.traverse((o) => void ((o as THREE.Mesh).isMesh && meshes++));
+      expect(meshes).toBe(2 + 2 * kinds);
+    }
+  });
 });
 
 // Plan item 703: the convoy's classes tell apart by colour as well as shape: each chromatic body (the Round Book's

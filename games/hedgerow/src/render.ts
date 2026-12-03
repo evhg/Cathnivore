@@ -45,7 +45,7 @@ import { PUFF, fireTint } from "./firetint";
 import { cathSvg, type CathExpression } from "../../../shared/cath/cath";
 import { crayonNextBillboard, gateSignRect, isWonLevel, paintBackground, rng, themeFor } from "./theme";
 import { LIVE_PIECES, drawMarginLife, lastMargin, type Placed } from "./margins";
-import { cropOf, occupiedPlots, ripeCount, shownCrops } from "./growth";
+import { cropAt, occupiedPlots, ripeCount, shownCrops } from "./growth";
 import { drawCrop } from "./cropart";
 import { drawSwingBridge } from "./bridgeart";
 import { swarms, type Swarm } from "./swarm";
@@ -1131,11 +1131,11 @@ export class Renderer {
       const cctx = c.getContext("2d")!;
       cctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       const { cellSize: s, offX, offY } = this.view;
-      const crop = cropOf(game.level);
+      // Plan item 824: each plot grows its patch's crop (growth.ts `cropAt`, the 3D field's own pick)
       for (const [k, st] of stages) {
         if (st === 0 || occupied.has(k)) continue;
         const [col, row] = k.split(",").map(Number) as [number, number];
-        drawCrop(cctx, crop, st, offX + col * s, offY + row * s, s, col * 31 + row * 17 + game.level.id);
+        drawCrop(cctx, cropAt(game.level, col, row), st, offX + col * s, offY + row * s, s, col * 31 + row * 17 + game.level.id);
       }
       this.crops = c;
       this.cropKey = ck;
