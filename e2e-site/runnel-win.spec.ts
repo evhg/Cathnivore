@@ -400,9 +400,12 @@ test('on an upright phone the solve keeps the whole board, and the result peeks 
   const rest = await page.evaluate(() => {
     const s = document.getElementById('win-strip')!.getBoundingClientRect()
     const g = document.querySelector('.bea-garden')!.getBoundingClientRect()
-    return { h: s.height, garden: g.width > 0 && g.bottom <= s.top && g.top >= 0, actions: getComputedStyle(document.querySelector('.strip-actions')!).display }
+    const stage = document.querySelector('.stage')!.getBoundingClientRect()
+    return { h: s.height, roomy: document.getElementById('win-strip')!.hasAttribute('data-roomy'), clear: s.top - stage.bottom, garden: g.width > 0 && g.bottom <= s.top && g.top >= 0, actions: getComputedStyle(document.querySelector('.strip-actions')!).display }
   })
-  expect(rest.h).toBeLessThanOrEqual(140)
+  // (plan item 819: with room under the board the peek carries her line too, and still stands clear of the board's frame)
+  if (rest.roomy) expect(rest.clear).toBeGreaterThanOrEqual(8)
+  else expect(rest.h).toBeLessThanOrEqual(140)
   expect(rest.garden).toBe(true)
   expect(rest.actions).toBe('none')
   expect(await drawn()).toBeGreaterThanOrEqual(0.85)

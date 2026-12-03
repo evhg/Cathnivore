@@ -304,6 +304,9 @@ function finish(): void {
   playWin()
   beaRunsOut()
   ui.announce.textContent = 'Solved. Every field is watered.'
+  // Plan item 819: while the water plays out the foot says only 'Solved': its 'See result' squeezed the note beside her
+  // into one word a line ('Next / in / 10h 42m') a second before the result itself arrived.
+  document.body.classList.add('win-pending')
   // Plan item 68: the strip waits for the bloom to reach the board's last ring (110 ms a ring, then the bloom).
   const rings = Math.max(0, ...puzzle.cells.map((c) => Math.max(Math.abs(c.q), Math.abs(c.r), Math.abs(c.q + c.r))))
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -1609,6 +1612,7 @@ function parNote(taps: number, par: number): string {
 // ---- dialogs ----------------------------------------------------------------------------------------
 
 function showWin(): void {
+  document.body.classList.remove('win-pending')
   $<HTMLDivElement>('win-cath').innerHTML = cathMoment('win', 'bust')
   const isDaily = mode === 'daily'
   const isOrchard = mode === 'orchard'
@@ -1735,6 +1739,7 @@ function showStrip(isDaily: boolean, streak: number): void {
   // so the watered board and Bea's garden stay in view; a tap or an upward drag opens it for the buttons.
   setStripPeek(matchMedia(PEEK_MQ).matches)
   strip.root.hidden = false
+  document.body.classList.remove('win-pending')
   document.body.classList.add('has-win-strip')
   placeStrip()
   // (Plan item 694: a result docked in the rail takes its foot, so she steps back to the valley)
@@ -1754,6 +1759,7 @@ function setStripPeek(peek: boolean): void {
   stripMore.setAttribute('aria-expanded', String(!peek))
   stripMore.querySelector('.sm-word')!.textContent = peek ? 'More' : 'Less'
   stripMore.setAttribute('aria-label', peek ? 'Show the result in full' : 'Fold the result down')
+  placeStrip()
 }
 stripMore.addEventListener('click', (e) => {
   e.stopPropagation()
@@ -1786,6 +1792,17 @@ let postcardRecheck = 0
 let postcardSettled = false
 function placeStrip(): void {
   if (strip.root.hidden) return
+  // Plan item 819: on an upright phone the peek fills the room under the board with her line about the result (it left
+  // a 65 px empty band between the board's frame and the peek at 390x844), and only when that room is there.
+  if (matchMedia(PEEK_MQ).matches) {
+    strip.root.removeAttribute('data-roomy')
+    const frame = document.querySelector('.stage') ?? ui.board
+    const below = frame.getBoundingClientRect().bottom
+    if (strip.root.hasAttribute('data-peek') && innerHeight - below - strip.root.offsetHeight >= 64) {
+      strip.root.setAttribute('data-roomy', '')
+      if (strip.root.getBoundingClientRect().top < below + 8) strip.root.removeAttribute('data-roomy')
+    }
+  }
   const r = ui.board.getBoundingClientRect()
   let left = r.left
   let right = r.right
