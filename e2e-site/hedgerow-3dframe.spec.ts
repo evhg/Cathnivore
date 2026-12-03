@@ -269,6 +269,10 @@ async function plotLuminance(page: import('@playwright/test').Page, level: numbe
   // The drifting cloud shadows off, so the sampled frame doesn't depend on when it was taken.
   await page.evaluate(() => (window as unknown as { hedgerow: HGL }).hedgerow.noCloudShadows3d())
   await page.waitForTimeout(2000)
+  // A twisted level's rule banner shows 400 ms after the level opens, for 1.7 s; on a slow frame it was still up at
+  // the sample and hid the phone's top two rows (lighter, further off): P read 0.253 on 66 plots, 0.276 on 82.
+  await page.waitForFunction(() => !document.querySelector('#banner.show'), null, { timeout: 30_000 })
+  await page.waitForTimeout(600)
   // Plots the field shows: the canvas is the topmost element at the plot's centre with every overlay made hit-testable
   // (the coach bubble is pointer-events: none, so a plain elementFromPoint saw through it and sampled its white paper
   // as field: P read 0.244 with the bubble up and 0.199 without, so the test passed or failed by when the bubble showed).
