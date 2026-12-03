@@ -1781,8 +1781,9 @@ export class Renderer3D {
           const y = this.height(e.x, e.y);
           const big = isBig(e.kind);
           if (e.bounty === 0 && !big) {
-            // Fleet: the last layer's pop already paid; leave a scrap of parcel tape, no decal or floater.
-            this.debris.emit(e.x, y + 0.2, e.y, ["#c79a62", "#ffe27a"], 3, 0.05, 1.6);
+            // Fleet: the last layer's pop already paid, so no decal or floater. Plan item 815: its parcels burst out
+            // (cardboard and tape), a few scraps when motion is reduced.
+            this.debris.emit(e.x, y + 0.25, e.y, ["#c79a62", "#b0844e", "#e8d2a6", "#ffe27a"], this.reducedMotion ? 3 : 9, 0.07, 1.8);
             break;
           }
           // A lawyer's briefcase bursts: papers everywhere, drifting down slowly.
