@@ -5611,7 +5611,10 @@ function barkHard(canvas: DOMRect): Box[] {
   // Item 805: and the convoys' count badges (2D draws them on the canvas; 3D's are the `.swarm-badge` above): at l34
   // her 'Look at them go!' sat on the windmill lane's '112 60 32 13' (plan1202b hedge-l34-2d-D).
   const badges = (renderer as { badgeBoxes?: Box[] }).badgeBoxes ?? [];
-  for (const b of [...(q?.leads ?? []), ...(q?.plates ?? []), ...badges]) hard.push({ x: b.x + canvas.left, y: b.y + canvas.top, w: b.w, h: b.h });
+  // Plan item 828: with 6 px of air, so her bubble's tail doesn't rest on a badge's edge (plan1203d hedge-l34-2d-D:
+  // 'Look at them go!' 3 px above the windmill lane's '111 60 31 13').
+  const AIR = 6;
+  for (const b of [...(q?.leads ?? []), ...(q?.plates ?? []), ...badges]) hard.push({ x: b.x + canvas.left - AIR, y: b.y + canvas.top - AIR, w: b.w + AIR * 2, h: b.h + AIR * 2 });
   return hard;
 }
 

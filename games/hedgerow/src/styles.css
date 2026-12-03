@@ -5577,7 +5577,17 @@ img.act-scene {
   width: var(--yard-w);
   height: var(--yard-h);
   border-radius: 3px;
-  background: var(--grain), linear-gradient(180deg, var(--corp-tarmac), var(--corp-tarmac-lo));
+  /* Plan item 828: a painted loading bay, so the forecourt reads as Hollowell's yard, not an empty grey box: orange
+     'keep clear' hatching inside a white bay line, over the tarmac. */
+  box-sizing: border-box;
+  padding: 5px;
+  background:
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--corp-brand) 62%, transparent) 0 2.5px, transparent 2.5px 8px),
+    var(--grain),
+    linear-gradient(180deg, var(--corp-tarmac), var(--corp-tarmac-lo));
+  background-clip: content-box, padding-box, padding-box;
+  outline: 1.5px solid color-mix(in srgb, var(--plastic) 75%, transparent);
+  outline-offset: -4px;
   box-shadow:
     0 0 0 2px var(--corp-kerb),
     inset 0 0 0 3px var(--corp-tarmac),
