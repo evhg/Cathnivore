@@ -14,6 +14,8 @@ const S = 50 // hex circumradius in SVG units
  *  (was 1.35), so a dry ditch's inked edge spans 30% of the drawn tile across (25 of 83.6), a groove, not a beam. */
 const CW = 1.23
 const WATER_W = 1.75
+/** Plan item 816: the dry bed's width across (SVG units; styles.css .groove-bed, item 747's 13.7). */
+const BED_W = 13.7
 /** Plan item 264: how far a tile's side shows under its face (SVG units). */
 const TILE_SIDE = 5
 const APOTHEM = (S * Math.sqrt(3)) / 2
@@ -92,6 +94,8 @@ export class Board {
   private readonly joins: SVGGElement
   private readonly nbrs: number[][]
   private joinKeys = new Set<string>()
+  /** Plan item 816: the tile under the pointer or with focus, whose joined seams glint (-1: none). */
+  private hot = -1
   private flow: Flow
   private readonly reducedMotion: boolean
   private pressTimer = 0
@@ -405,6 +409,23 @@ export class Board {
         crumb.style.setProperty('stroke-dashoffset', `${((seed >>> (d * 3 + (side > 0 ? 1 : 0))) % 7) * 0.9}`)
       }
       el('line', { x1: st.x, y1: st.y, x2: end.x, y2: end.y, class: 'groove-bed' }, grooves)
+      // Plan item 816: the trench's mouth at the tile's edge, flared a little wider than the bed, so two mouths meeting
+      // across a seam read as one channel joined (and a mouth facing a blank edge as a dead end).
+      {
+        const m0 = APOTHEM - 7
+        const m1 = APOTHEM + 1.5
+        const w0 = BED_W / 2
+        const w1 = BED_W / 2 + 2.4
+        const c0 = edgePoint(d, m0)
+        const c1 = edgePoint(d, m1)
+        const pts = [
+          [c0.x + nx * w0, c0.y + ny * w0],
+          [c1.x + nx * w1, c1.y + ny * w1],
+          [c1.x - nx * w1, c1.y - ny * w1],
+          [c0.x - nx * w0, c0.y - ny * w0],
+        ]
+        el('polygon', { points: pts.map(([x, y]) => `${x!.toFixed(2)},${y!.toFixed(2)}`).join(' '), class: 'ditch-mouth' }, grooves)
+      }
       // Plan item 772: the dry floor cracked: a seeded hairline wandering down the bed (gone once the water runs).
       {
         const pts: string[] = []
@@ -455,7 +476,8 @@ export class Board {
       el('circle', { r: S * 0.155 * CW, class: 'hub-basin' }, grooves)
     }
     if (!plot) {
-      el('circle', { r: S * 0.1 * WATER_W, class: 'hub-bed' }, grooves)
+      // (plan item 816: the dry bed's own width, so a bend's joint is the trench, not a dark knob over it)
+      el('circle', { r: BED_W / 2, class: 'hub-bed' }, grooves)
       el('circle', { r: S * 0.1 * WATER_W, class: 'hub-water' }, waters)
     }
     // Plan item 323: the hub is wooden, not a grey washer: a plank rim (CSS). Plan item 675: in it a small mill wheel
@@ -749,7 +771,18 @@ export class Board {
       cancelPress()
       if (!wasLongPress) this.handlers.onTurn(index, !e.shiftKey)
     })
-    root.addEventListener('pointerleave', cancelPress)
+    root.addEventListener('pointerleave', () => {
+      cancelPress()
+      if (this.hot === index) this.markHot(-1)
+    })
+    // Plan item 816: a mouse over a tile (or keyboard focus on it) lights its joined seams, so you can check a
+    // connection before any water runs.
+    root.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') this.markHot(index)
+    })
+    root.addEventListener('blur', () => {
+      if (this.hot === index) this.markHot(-1)
+    })
     root.addEventListener('pointercancel', cancelPress)
     root.addEventListener('contextmenu', (e) => {
       e.preventDefault()
@@ -768,7 +801,17 @@ export class Board {
       }
       root.setAttribute('tabindex', '0')
       this.focusIndex = index
+      this.markHot(index)
     })
+  }
+
+  private markHot(index: number): void {
+    this.hot = index
+    const me = String(index)
+    for (const g of this.joins.children as HTMLCollectionOf<SVGGElement>) {
+      const [a, b] = (g.dataset.join ?? '').split('-')
+      g.classList.toggle('hot', index >= 0 && (a === me || b === me))
+    }
   }
 
   private onKey(e: KeyboardEvent, index: number): void {
@@ -875,15 +918,17 @@ export class Board {
         // a connection a turn has just made glints once (not on the first draw, nor one that was already there)
         if (!initial && turned.size && !this.joinKeys.has(g.dataset.join)) g.classList.add('glint')
         g.classList.toggle('wet', flow.wet.has(i) && flow.wet.has(j))
-        el('rect', { x: -4.6, y: -9.5, width: 9.2, height: 19, class: 'join-lip' }, g)
-        el('rect', { x: -4.8, y: -3.25, width: 9.6, height: 6.5, class: 'join-bed' }, g)
+        // (plan item 816: as wide as the trench and its bed now are; item 466's were item 61's narrower section)
+        el('rect', { x: -4.6, y: -11, width: 9.2, height: 22, class: 'join-lip' }, g)
+        el('rect', { x: -4.8, y: -BED_W / 2 - 2.4, width: 9.6, height: BED_W + 4.8, class: 'join-bed' }, g)
         // Plan item 687: a dry match is lit: two bright stitches across the seam either side of the bed, so a tap shows
         // progress before any water flows (the joined lip alone was the channel's own earth, unseen).
-        for (const ty of [-7.6, 7.6]) el('rect', { x: -1.2, y: ty - 2.6, width: 2.4, height: 5.2, rx: 1.2, class: 'join-tick' }, g)
+        for (const ty of [-10.4, 10.4]) el('rect', { x: -1.2, y: ty - 2.6, width: 2.4, height: 5.2, rx: 1.2, class: 'join-tick' }, g)
       }
     })
 
     this.joinKeys = keys
+    if (this.hot >= 0) this.markHot(this.hot)
 
     // Puddles where water spills onto dry ground: drawn unrotated, at the spilling edge.
     this.puddles.replaceChildren()

@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
 
-// Plan item 723: the route reads on the dry board before any water runs. Plan item 783: the dry ditch is pale cracked
-// clay (its floor's mean OKLab L 0.58 or more at D) and its 3:1 off the tile's face is carried by the ink edge (sampled
-// from shot pixels just outside the walls, the darkest across the edge band; the tile's face read with its channels
-// hidden), the trench 6 px+ across on a phone, and every dry field shows its wilted crop.
+// Plan item 723: the route reads on the dry board before any water runs. Plan item 816 (was item 783's pale clay with
+// an ink edge, which read as logs): the dry ditch is a cut-earth trench whose dark bed stands 3:1 or more off its
+// tile's face (the bed's median along its axis from shot pixels; the face read with the channels hidden), the trench
+// 6 px+ across on a phone, and every dry field shows its wilted crop.
 for (const [name, size] of [['P', { width: 390, height: 844 }], ['D', { width: 1440, height: 900 }]] as const) {
-  test(`the dry route is a clay ditch with an inked edge you can trace (${name})`, async ({ page }, info) => {
+  test(`the dry route is a trench with a dark bed you can trace (${name})`, async ({ page }, info) => {
     test.skip(info.project.name !== 'site-desktop', 'sets its own viewport; one run is enough')
     await page.setViewportSize(size)
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
@@ -66,24 +66,12 @@ for (const [name, size] of [['P', { width: 390, height: 844 }], ['D', { width: 1
           const k1 = 2 / (1 + rho)
           const ex = cx + k1 * (b2.x + b2.width / 2 - cx)
           const ey = cy + k1 * (b2.y + b2.height / 2 - cy)
-          // the edge: the ink line either side of the walls (board units 12.4-17 from the bed's axis, through the
-          // walls' rough filter), the darkest pixel across it at each step, the median along the ditch
-          const m0 = bed.getScreenCTM()!
-          const unit = Math.hypot(m0.a, m0.b)
-          const ux = (ex - cx) / Math.hypot(ex - cx, ey - cy)
-          const uy = (ey - cy) / Math.hypot(ex - cx, ey - cy)
-          for (const side of [1, -1]) {
-            const along: number[] = []
-            for (let f0 = 0.4; f0 <= 0.75; f0 += 0.05) {
-              const f = rho + (1 - rho) * f0
-              const px = cx + (ex - cx) * f
-              const py = cy + (ey - cy) * f
-              let dark = 1
-              for (let o = 12.4; o <= 17; o += 0.4) dark = Math.min(dark, L(F, px - uy * o * unit * side, py + ux * o * unit * side))
-              along.push(dark)
-            }
-            best = Math.max(best, cr(med(along), face))
+          const bed816: number[] = []
+          for (let f0 = 0.4; f0 <= 0.75; f0 += 0.05) {
+            const f = rho + (1 - rho) * f0
+            bed816.push(L(F, cx + (ex - cx) * f, cy + (ey - cy) * f))
           }
+          best = Math.max(best, cr(med(bed816), face))
           for (let f0 = 0.4; f0 <= 0.75; f0 += 0.05) {
             const f = rho + (1 - rho) * f0
             floor.push(okL(F, cx + (ex - cx) * f, cy + (ey - cy) * f))
@@ -105,10 +93,10 @@ for (const [name, size] of [['P', { width: 390, height: 844 }], ['D', { width: 1
       return { n: tiles.length, worst: Math.min(...tiles), median: med(tiles), width: Math.min(...widths), fields: fields.length, wilted: wilted.length, floor: floor.reduce((a, b) => a + b, 0) / floor.length, share }
     }, [full, plain] as const)
     expect(r.n).toBeGreaterThan(5)
-    expect(r.worst, `the weakest ditch edge vs its tile (median ${r.median.toFixed(2)})`).toBeGreaterThanOrEqual(3)
-    if (name === 'D') expect(r.floor, 'the dry floor\'s mean OKLab L').toBeGreaterThanOrEqual(0.58)
+    expect(r.worst, `the weakest ditch bed vs its tile (median ${r.median.toFixed(2)})`).toBeGreaterThanOrEqual(3)
+    // (plan item 816: the bed is dark earth, not item 783's pale clay)
+    if (name === 'D') expect(r.floor, 'the dry bed\'s mean OKLab L').toBeLessThanOrEqual(0.5)
     expect(r.width, 'the trench floor across, px').toBeGreaterThanOrEqual(6)
-    // (a phone keeps a wider ink line, 39.5%: under 1.5 px it can't carry the 3:1 under golden light)
     expect(r.share, 'the ditch across, share of the tile').toBeLessThanOrEqual(name === 'D' ? 0.3 : 0.4)
     expect(r.fields).toBeGreaterThan(0)
     expect(r.wilted, 'a wilted crop on every dry field').toBe(r.fields)

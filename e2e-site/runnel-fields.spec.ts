@@ -8,7 +8,7 @@ test('a watered field sprouts and a dry one is cracked', async ({ page }) => {
   await expect(page.locator('.tiles > g.cell').first()).toBeVisible()
   // Before any water: every field is dry and cracked, with no shoots.
   const dry = page.locator('.cell.ground-field:not(.wet)').first()
-  await expect(dry.locator('.field-cracks')).toHaveCSS('opacity', /^0\.5/)
+  await expect(dry.locator('.field-cracks')).toHaveCSS('opacity', /^0\.35/) // (plan item 816: quieter, 0.55 -> 0.35)
   await expect(dry.locator('.sprout').first()).toHaveCSS('opacity', '0')
   await page.evaluate(() => (window as unknown as { runnelTest: { nearlySolve: () => void } }).runnelTest.nearlySolve())
   const wet = page.locator('.cell.wet.ground-field[data-wet]').first()

@@ -57,6 +57,12 @@
   --ditch-clay-lit: #f3dfb4;
   --ditch-clay-shade: #9a7350;
   --ditch-ink: #2b1f15;
+  /* Plan item 816: the dry trench's dark bed and its lit bank line (light scheme) */
+  --ditch-bed: #4d3421;
+  --ditch-bank-line: #f6e7c3;
+  /* (a plot's short stub darker still: a plot's face is the board's darkest light tile, and under golden light the bed
+     read 2.8:1 on it) */
+  --ditch-bed-plot: #36241a;
   --water-run: #3d8fc4;
   --groove-bed-wet: #3a2a1a;
   --bank-sun: #f2e2b6;
@@ -197,6 +203,12 @@
     --groove-floor: var(--groove-bed);
     --water-run: var(--water);
     --groove-bed-wet: #6f5236;
+    /* Plan item 816: at night the dry trench is moonlit sand down its bed between darker walls, symmetric (one pale
+       bank beside a dark one read as a plank) */
+    --ditch-bed-night: #e2c497;
+    --ditch-wall-night: #7a5c3d;
+    --ditch-wall-night-lit: #8a6b49;
+    --ditch-bank-night: #e3cda2;
     --bank-sun: #f6e2bb;
     --bank-shade: #9c7a52;
     --pebble: #e8dcc4;

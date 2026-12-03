@@ -6117,3 +6117,74 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   .win-strip:not([data-peek]) .strip-actions { animation: strip-fade 200ms ease both; }
   .strip-more svg { transition: none; }
 }
+
+/* Plan item 816: a dry channel reads as a cut-earth trench, not a log. Item 783's section was lit like a cylinder (an
+   ink-dark wall on one side, a cream one on the other, a pale floor between and a dark knob where two spokes met),
+   so every ditch read as a felled trunk. Now the section is symmetric and dark at the bottom: a thin lit bank line
+   at the ground's edge, two clay walls a step apart (the sun still tells one from the other, gently), and a dark bed
+   down the middle that carries the route's contrast; round joins, so a bend is one trench. */
+@media (prefers-color-scheme: light) {
+  .cell:not(.wet) .groove-cut { stroke: var(--ditch-bank-line); stroke-width: 25; }
+  @media (max-width: 700px) { .cell:not(.wet) .groove-cut { stroke-width: 26; } }
+  .cell:not(.wet) .groove { stroke: var(--ditch-clay-shade); }
+  .cell:not(.wet) .bank { stroke: var(--ditch-clay-shade); }
+  .cell:not(.wet) .bank.sun { stroke: var(--ditch-clay); }
+  .cell:not(.wet) .groove-bed { stroke: var(--ditch-bed); }
+  .cell:not(.wet) .bed-crack { stroke: color-mix(in oklab, var(--ditch-bed) 55%, var(--ditch-clay)); opacity: 0.55; }
+  .cell:not(.wet) .hub-cut { fill: var(--ditch-bank-line); }
+  .cell:not(.wet) .hub-groove { fill: var(--ditch-clay-shade); }
+  .cell:not(.wet) .hub-bed,
+  .cell:not(.wet) .ditch-mouth { fill: var(--ditch-bed); }
+  .cell:not(.wet) .hub-basin { fill: var(--ditch-bed); }
+  .join:not(.wet) .join-lip { fill: var(--ditch-clay-shade); }
+  .join:not(.wet) .join-bed { fill: var(--ditch-bed); }
+}
+.groove-cut,
+.groove,
+.bank,
+.groove-bed,
+.groove-lip { stroke-linecap: round; }
+/* each open edge ends in a mouth a little wider than the bed, so two mouths meeting across a seam read as joined */
+.ditch-mouth { fill: var(--groove-bed); transition: fill 380ms ease var(--delay, 0ms); }
+.wet .ditch-mouth { fill: var(--groove-bed-wet); }
+/* ...the tile grounds calmer: one tone per kind, the furrows, clover and grain toned down (they were louder than the
+   channels' edges). */
+.furrow-line { opacity: 0.2; }
+.meadow-clover { opacity: 0.3; }
+.meadow-flower { opacity: 0.7; }
+.tile-grain { opacity: 0.5; }
+.field-cracks { opacity: 0.35; }
+@media (prefers-color-scheme: dark) {
+  .cell:not(.wet) .groove-cut { display: inline; stroke: var(--ditch-bank-night); stroke-width: 25; }
+  .cell:not(.wet) .groove,
+  .cell:not(.wet) .bank { stroke: var(--ditch-wall-night); }
+  .cell:not(.wet) .bank.sun { stroke: var(--ditch-wall-night-lit); }
+  .cell:not(.wet) .groove-bed { stroke: var(--ditch-bed-night); }
+  .cell:not(.wet) .bed-crack { stroke: color-mix(in oklab, var(--ditch-bed-night) 60%, var(--ditch-wall-night)); opacity: 0.6; }
+  .cell:not(.wet) .hub-cut { fill: var(--ditch-bank-night); }
+  .cell:not(.wet) .hub-groove { fill: var(--ditch-wall-night); }
+  .cell:not(.wet) .hub-bed,
+  .cell:not(.wet) .ditch-mouth { fill: var(--ditch-bed-night); }
+  .join:not(.wet) .join-lip { fill: var(--ditch-wall-night); }
+  .join:not(.wet) .join-bed { fill: var(--ditch-bed-night); }
+}
+/* Plan item 816: the tile you point at or focus lights its joined-but-dry seams (a faint glint across each), so a
+   connection can be checked before the water reaches it. */
+.join.hot:not(.wet) .join-tick {
+  fill: var(--water-hi);
+  filter: drop-shadow(0 0 1.6px var(--water-hi));
+  animation: join-hot 1.4s ease-in-out infinite alternate;
+}
+@keyframes join-hot {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .join.hot:not(.wet) .join-tick { animation: none; }
+}
+.join.hot:not(.wet) .join-lip { fill: color-mix(in oklab, var(--water-hi) 40%, var(--ditch-clay-shade)); }
+@media (prefers-color-scheme: light) {
+  .cell.field:not(.reservoir):not(.wet) .groove-bed,
+  .cell.field:not(.reservoir):not(.wet) .ditch-mouth { stroke: var(--ditch-bed-plot); }
+  .cell.field:not(.reservoir):not(.wet) .ditch-mouth { fill: var(--ditch-bed-plot); stroke: none; }
+}
