@@ -4537,7 +4537,9 @@ function ProducerLineBubble({ reply }: { reply: ProducerReply & { n: number } })
       // Plan item 780: beside Hollowell's desk wing that column is 125-140 px, five or six lines for nine words, and tall
       // enough to cover Pell. There the bubble is 200 px and may lie over the outer corner of the hex beside it for the
       // few seconds it speaks, never over a region's name plate.
-      if (wingEl && room < 200) {
+      // Plan item 814: only where that column is under 112 px: from 112 px the narrow bubble beside Rivermead keeps
+      // every hex clear (at 1440x900 the 200 px one lay over Rivermead's lower-right corner).
+      if (wingEl && room < 112) {
         width = 200
         left = map.right - 8 - width
         el.style.setProperty('--pl-left', `${left - at.left}px`)
@@ -4559,14 +4561,21 @@ function ProducerLineBubble({ reply }: { reply: ProducerReply & { n: number } })
           el.style.setProperty('--pl-w', `${width}px`)
         }
       }
-      // Plan item 780: the bubble drops into the empty top of its speaker's box (at most 24 px) rather than over Pell's
+      // Plan item 780: the bubble drops into the empty top of its speaker's box rather than over Pell's (no longer
+      // capped at 24 px: item 814's narrow-column bubble is taller, and may brush the top of a producer's head)
       // portrait wing above it.
       el.style.removeProperty('--pl-dy')
+      // Plan item 814: placed first, so its width and foot are the placed ones when the drop is measured (on the first
+      // pass it was measured at the unplaced width, and came out short until the entrance ended).
+      el.dataset.placed = 'map'
       const wing = wingEl?.getBoundingClientRect()
       if (wing && wing.width > 0) {
         const now = el.getBoundingClientRect()
-        const dy = wing.bottom + 6 - now.top
-        if (dy > 0 && now.left < wing.right && wing.left < now.right) el.style.setProperty('--pl-dy', `${Math.min(dy, 24)}px`)
+        // Plan item 814: its layout top, not its drawn one: mid-entrance (scale .85 from the foot) the drawn top sits
+        // lower, and the drop came out short of the wing.
+        const top = at.top + el.offsetTop
+        const dy = wing.bottom + 6 - top
+        if (dy > 0 && now.left < wing.right && wing.left < now.right) el.style.setProperty('--pl-dy', `${dy}px`)
       }
       // Item 553: the tail points down at whoever is speaking, wherever the slide left the bubble (it sat fixed at the
       // bubble's right, so a slid bubble pointed at the other producer).

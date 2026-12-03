@@ -36,8 +36,18 @@ export function PlanArrows({ slot, regions, stripRef }: { slot: Slot | null; reg
         const cx = hex.left + hex.width / 2
         const cy = hex.top + hex.height / 2
         // Leave from the row's side that faces the hex, end a third of the way in from the hex's centre toward it.
-        const sx = cx < from.left ? from.left : cx > from.right ? from.right : from.left + from.width / 2
-        const sy = from.top + from.height / 2
+        // A hex below a row of the side-by-side plaque (1280): leave from the row's foot, nearest the hex, and from under
+        // the slogan tab hung beneath the plan where the line would cross it, not across the row's own words.
+        const sideBySide = (strip?.getBoundingClientRect().width ?? 0) > from.width * 2
+        const below = sideBySide && cy > from.bottom + 24
+        const sx = below
+          ? Math.min(Math.max(cx, from.left + 12), from.right - 12)
+          : cx < from.left ? from.left : cx > from.right ? from.right : from.left + from.width / 2
+        let sy = below ? from.bottom : from.top + from.height / 2
+        if (below) {
+          const tab = strip?.querySelector('.plan-plaque-tab')?.getBoundingClientRect()
+          if (tab && tab.width && sx > tab.left && sx < tab.right && tab.top < sy + 12) sy = Math.max(sy, tab.bottom)
+        }
         const ex = cx + (sx - cx) * 0.18
         const ey = cy + (sy - cy) * 0.18
         // A gentle bow, like a line pencilled on a memo.

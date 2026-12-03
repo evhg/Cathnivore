@@ -7211,6 +7211,42 @@ html.no-animations .folk-walk, html.no-animations .folk-walk .folk-face[data-dir
   }
 }
 
+/* Plan item 814: on a shorter desktop table the plaque's three moves are one memo sheet too, ruled into columns,
+   laid on item 531's graphite (the desk stage below does the same in rows). */
+@media (min-width: 1024px) {
+  /* (the sheet is drawn on the rows: the plaque's graphite ::before paints over the strip's own background) */
+  .game.game[data-table-cath] .table-head:not([data-desk-wing]) .plan-strip[data-corp] { gap: 0; }
+  .game.game[data-table-cath] .table-head:not([data-desk-wing]) .plan-strip[data-corp] .plan-strip-item:nth-child(n) {
+    filter: none;
+    background:
+      linear-gradient(var(--hollowell), var(--hollowell-lo)) bottom / 100% 3px no-repeat,
+      linear-gradient(180deg, var(--corp-plaque-hi), var(--corp-acrylic) 40%, var(--corp-acrylic-lo));
+    box-shadow: inset 0 1px 0 var(--corp-chrome), inset 0 -1px 0 var(--corp-chrome);
+  }
+  .game.game[data-table-cath] .table-head:not([data-desk-wing]) .plan-strip[data-corp] .plan-strip-item:first-child {
+    border-radius: 6px 0 0 6px;
+    box-shadow: inset 0 0 0 1px var(--corp-chrome);
+  }
+  .game.game[data-table-cath] .table-head:not([data-desk-wing]) .plan-strip[data-corp] .plan-strip-item:last-child {
+    border-radius: 0 6px 6px 0;
+    box-shadow: inset -1px 1px 0 var(--corp-chrome), inset 0 -1px 0 var(--corp-chrome), inset 1px 0 0 color-mix(in srgb, var(--corp-chrome) 55%, transparent);
+  }
+  .game.game[data-table-cath] .table-head:not([data-desk-wing]) .plan-strip[data-corp] .plan-strip-item:nth-child(2) {
+    box-shadow: inset 0 1px 0 var(--corp-chrome), inset 0 -1px 0 var(--corp-chrome), inset 1px 0 0 color-mix(in srgb, var(--corp-chrome) 55%, transparent);
+  }
+  .game.game[data-table-cath] .table-head:not([data-desk-wing]) .plan-strip[data-corp] .plan-strip-item > button:first-child {
+    background: none;
+    box-shadow: none;
+  }
+  .game.game[data-table-cath] .table-head:not([data-desk-wing]) .plan-strip[data-corp] .plan-strip-item:has(.plan-strip-active),
+  .game.game[data-table-cath] .table-head:not([data-desk-wing]) .plan-strip[data-corp] .plan-strip-item:hover {
+    filter: none;
+    translate: none;
+    background: color-mix(in srgb, var(--corp-lightbox) 80%, transparent);
+    box-shadow: inset 0 -3px 0 var(--hollowell), inset 1px 0 0 color-mix(in srgb, var(--corp-chrome) 55%, transparent);
+  }
+}
+
 /* Plan item 780: on a tall desktop Hollowell is one presence at the table: a glossy, over-lit graphite desk in the
    cloth's top-right corner. The Quarterly Plan's three moves lie on its top under a name strip,
    the drawer tabs stand on its outer edge, and Graham Pell's portrait (150 px, head and shoulders, rim-lit) sits
@@ -7259,6 +7295,51 @@ html.no-animations .folk-walk, html.no-animations .folk-walk .folk-face[data-dir
     translate: none;
     border-radius: 0 0 8px 8px;
   }
+
+  /* Plan item 814: the three moves are one Hollowell memo on the desk, not three acrylic panels: a single sheet of
+     clinical stock clipped under the name strip, each move a row ruled off the next, the orange rail once at its foot. */
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip {
+    gap: 0;
+    /* (2 px kept clear on the right, as item 780 had it: the rows end short of the drawer tabs) */
+    padding: 4px 2px 3px 0;
+    border-radius: 3px 3px 6px 6px;
+    background:
+      linear-gradient(var(--hollowell), var(--hollowell-lo)) bottom / 100% 3px no-repeat,
+      linear-gradient(180deg, var(--corp-plaque-hi), var(--corp-acrylic) 40%, var(--corp-acrylic-lo));
+    box-shadow:
+      inset 0 0 0 1px var(--corp-chrome),
+      0 6px 10px -3px rgb(var(--shadow-ink) / .45),
+      0 1px 2px rgb(var(--shadow-ink) / .3);
+  }
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip-item,
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip-item:nth-child(n) { filter: none; }
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip-item + .plan-strip-item {
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--corp-chrome) 55%, transparent);
+  }
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip-item > button:first-child {
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  /* a looked-at row is lit on the sheet (the candor glow around a whole panel read as a fourth card) */
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip-item:has(.plan-strip-active),
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip-item:hover {
+    filter: none;
+    translate: none;
+    background: color-mix(in srgb, var(--corp-lightbox) 80%, transparent);
+    box-shadow: inset 3px 0 0 var(--hollowell), inset 0 1px 0 color-mix(in srgb, var(--corp-chrome) 55%, transparent);
+  }
+  /* the name strip is the memo's letterhead: graphite, over-lit, the orange rule under it */
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-plaque-tab {
+    border-radius: 3px 3px 0 0;
+    background:
+      linear-gradient(var(--hollowell), var(--hollowell-lo)) bottom / 100% 2px no-repeat,
+      linear-gradient(180deg, color-mix(in srgb, var(--corp-plaque-hi) 22%, var(--corp-slate)), var(--corp-slate));
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--corp-plaque-hi) 45%, transparent);
+    color: var(--corp-plaque-hi);
+  }
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-plaque-tab b,
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-plaque-sign { color: var(--hollowell-highlight); }
 
   /* the wing: his portrait window down the desk's outer edge */
   .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .rival {
