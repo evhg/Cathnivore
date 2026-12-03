@@ -7708,7 +7708,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - hedgerow-vehicles, -convoy, -label-layer, hedgerow-3dframe pass; shots 3D P/D before/after; fps under SwiftShader not below today's.
 - **Size:** 2
 
-## 816. [ ] Runnel: channels that read before they're wet *(lane A, in progress)*
+## 816. [x] Runnel: channels that read before they're wet *(done 2026-12-03 09:30, lane A, 8d11fd34 + spec: a symmetric trench section (lit bank line, clay walls, dark bed; at night a moonlit sand bed between darker walls) replaces item 783's cylinder-lit clay that read as logs; round joins, a flared mouth at each open edge, joined seams as wide as the trench; a tile under the pointer or focus glints its joined dry seams (runnel-seam-glint); grounds calmer (furrows .2, clover .3, grain .5, field cracks .35). runnel-route now measures the bed 3:1+ off its tile (P and D); runnel-tiles passes every sky, light and dark (plot stubs take a darker bed for golden light). All runnel-* specs pass (phone+desktop, --retries=0). Shots scratchpad b816/a816c (unsolved, zoom, solved; P/D light/dark; hover). Key art re-shot.)*
 - **Today** (plan1203b runnel-D 470-1330 x 40-820, runnel-P 5-385 x 265-650): dry channels are brown log shapes on beige and tan tiles with blotchy texture; where tiles meet you can't see whether two channels join, which is the puzzle. The solved board is clean; the 99% before it is muddy.
 - **Spec:**
   - Dry channels as crisp cut-earth trenches: a dark bed, a lighter bank line, a clear mouth at each edge so two mouths meeting read as joined.
