@@ -3254,6 +3254,8 @@ function towerTray(p: HTMLElement, g: Game): void {
     name.textContent = TOWERS[kind].name.replace("Courthouse", "Court\u00ADhouse");
     // Plan item 682: a name too long for a tight four-a-row band's one line (Seed Cannon, Market Stall, Courthouse)
     if (TOWERS[kind].name.length > 10 || TOWERS[kind].name === "Courthouse") b.dataset.longName = "";
+    // Plan item 817: a name past one line at 14 px on the tall desktop's band (Farmers' Union Hall) takes two
+    if (TOWERS[kind].name.length > 14) b.dataset.twoLine = "";
     const role = towerRole(kind);
     const glyph = document.createElement("span");
     glyph.className = `tray-role role-${role}`;

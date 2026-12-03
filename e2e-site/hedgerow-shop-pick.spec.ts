@@ -1,0 +1,44 @@
+import { expect, test } from '@playwright/test'
+
+// Plan item 817: at a 1440x900 desktop the long rack's packets show the tower at 64 px, no shop text is under 13 px,
+// and exactly one affordable packet is Cath's pick ([data-suggested], her why in its title); none when nothing is
+// affordable. Level 34 (eleven towers, the four-to-a-row shelf), with a real purse.
+const seed = (l: number) => {
+  const stars: Record<number, number> = {}
+  for (let i = 1; i < l; i++) stars[i] = 3
+  return JSON.stringify({ version: 3, stars, seenBefore: { [l]: true }, tips: { build: true, hero: true, early: true, pie: true, spec: true, neighbours: true, rally: true } })
+}
+type W = { hedgerow: { game(): { marks: number }; refresh?(): void } }
+
+test('level 34 at 1440x900: 64 px packet art, shop text 13 px+, one Cath pick', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1400, 'desktop rack')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/hedgerow/?sandbox=1&2d')
+  await page.evaluate((s) => localStorage.setItem('hedgerow:v1', s), seed(34))
+  await page.goto('/hedgerow/?sandbox=1&2d&level=34')
+  await page.waitForFunction(() => !!(window as unknown as Partial<W>).hedgerow?.game(), null, { timeout: 30_000 })
+  await page.evaluate(() => { const w = window as unknown as W; w.hedgerow.game().marks = 450; w.hedgerow.refresh?.() })
+  await expect(page.locator('.tray.tray-long .tray-tower').first()).toBeVisible()
+  await expect(page.locator('.tray-tower[data-suggested]')).toHaveCount(1)
+  const pick = page.locator('.tray-tower[data-suggested]')
+  await expect(pick).toHaveAttribute('data-affordable', '')
+  await expect(pick).toHaveAttribute('title', /Cath's pick: \S/)
+  const r = await page.locator('.tray-wrap').evaluate((wrap) => {
+    const icons = [...wrap.querySelectorAll<HTMLElement>('.tray-tower img.tray-icon')].map((i) => Math.min(i.getBoundingClientRect().width, i.getBoundingClientRect().height))
+    const small: string[] = []
+    for (const el of wrap.querySelectorAll<HTMLElement>('*')) {
+      const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim())
+      if (!text || !el.getClientRects().length) continue
+      const cs = getComputedStyle(el)
+      if (cs.visibility === 'hidden' || cs.opacity === '0') continue
+      if (parseFloat(cs.fontSize) < 13) small.push(`${el.className} ${cs.fontSize}`)
+    }
+    return { icons, small }
+  })
+  expect(r.icons.length).toBeGreaterThanOrEqual(10)
+  expect(Math.min(...r.icons)).toBeGreaterThanOrEqual(64)
+  expect(r.small).toEqual([])
+  // Nothing affordable: no pick.
+  await page.evaluate(() => { const w = window as unknown as W; w.hedgerow.game().marks = 0; w.hedgerow.refresh?.() })
+  await expect(page.locator('.tray-tower[data-suggested]')).toHaveCount(0)
+})

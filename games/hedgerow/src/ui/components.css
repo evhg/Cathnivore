@@ -6241,3 +6241,62 @@ body:has(#dlg-pause[open]) .paused-note {
     pointer-events: none;
   }
 }
+
+/* Plan item 817 slice 2: the long rack's packets at a tall desktop (1440x900): the tower is the packet's picture at
+   64 px (it was 56), its foot printed under the name band as a seed packet's picture runs under its variety strip (the
+   column is full at 1440x900, so the rows keep item 788's 79 px); the name at 14 px; the price on a paper tag tied on
+   with a string; and a packet out of reach pressed flat into the shelf (sunk, its paper dulled and creased) rather
+   than only greyed. */
+@media (min-width: 900px) and (min-height: 861px) {
+  #panel .tray-wrap .tray.tray-long > .tray-tower { padding-top: 0; }
+  #panel .tray-wrap .tray.tray-long > .tray-tower img.tray-icon {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    min-height: 64px;
+    margin: 0 0 -5px;
+    translate: -5px 0;
+    object-fit: contain;
+  }
+  #panel .tray-wrap .tray.tray-long > .tray-tower .tray-name {
+    padding: 1px 0 2px;
+    font-size: 0.875rem;
+    letter-spacing: -0.04em;
+    -webkit-line-clamp: 1;
+    white-space: nowrap;
+    text-overflow: clip;
+  }
+  /* (Seed Cannon and Market Stall fill the band: set a little tighter so a wider fallback face still fits; a name too
+     long for one line takes two, the band rising over the picture's foot) */
+  #panel .tray-wrap .tray.tray-long > .tray-tower[data-long-name] .tray-name { letter-spacing: -0.05em; word-spacing: -0.05em; }
+  #panel .tray-wrap .tray.tray-long > .tray-tower[data-two-line] .tray-name { -webkit-line-clamp: 2; white-space: normal; line-height: 1; }
+  #panel .tray-wrap .tray.tray-long > .tray-tower[data-two-line] img.tray-icon { margin-bottom: -18px; }
+  /* the string: a loop from the tag's hole up over the packet's crimp */
+  #panel .tray-wrap .tray.tray-long > .tray-tower .build-cost { top: 6px; right: 3px; }
+  #panel .tray-wrap .tray.tray-long > .tray-tower .build-cost::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    bottom: 50%;
+    width: 9px;
+    height: 10px;
+    border: 1.5px solid var(--ink-2);
+    border-right: 0;
+    border-bottom: 0;
+    border-radius: 9px 0 0 0;
+    pointer-events: none;
+  }
+  #panel .tray-wrap .tray.tray-long > .tray-tower .tray-suggest { top: 6px; }
+  /* too dear: the packet pressed flat (sunk into the shelf, a crease across its face) */
+  #panel .tray-wrap .tray.tray-long > .tray-tower:not([data-affordable]) {
+    outline: 0;
+    background:
+      linear-gradient(160deg, transparent 0 47%, color-mix(in srgb, var(--line) 16%, transparent) 47% 49%, color-mix(in srgb, var(--paper-hi) 40%, transparent) 49% 51%, transparent 51%),
+      color-mix(in srgb, var(--paper-2) 82%, var(--line));
+    box-shadow: inset 0 2px 4px color-mix(in srgb, var(--ink) 24%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--line) 50%, transparent);
+  }
+  #panel .tray-wrap .tray.tray-long > .tray-tower:not([data-affordable]) .tray-name {
+    background: color-mix(in srgb, var(--band) 14%, var(--paper-2));
+    color: var(--ink-2);
+  }
+}

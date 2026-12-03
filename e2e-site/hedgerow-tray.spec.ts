@@ -219,7 +219,11 @@ test('plan item 87: the tower shop is seed packets with names', async ({ page, h
   })
   const dear = page.locator('.tray-tower:disabled').first()
   await expect(dear).toBeVisible()
-  expect(await dear.evaluate((b) => [getComputedStyle(b).outlineStyle, getComputedStyle(b.querySelector('.build-cost')!).textDecorationLine])).toEqual(['dashed', 'line-through'])
+  // (Plan item 817: on the long rack at a tall desktop the dashed outline became a packet pressed flat into the
+  // shelf, an inset shadow and a crease: still shape, not colour alone.)
+  const [outline, struck, shadow] = await dear.evaluate((b) => [getComputedStyle(b).outlineStyle, getComputedStyle(b.querySelector('.build-cost')!).textDecorationLine, getComputedStyle(b).boxShadow])
+  expect(struck).toBe('line-through')
+  expect(outline === 'dashed' || shadow.includes('inset'), `${outline} / ${shadow}`).toBe(true)
 })
 
 // Plan item 87: at D Coming up and Cath's notebook share one card with two tabs; the notebook tab carries a dot
