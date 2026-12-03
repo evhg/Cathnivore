@@ -7730,7 +7730,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - hedgerow-shelf, -tray, -rack, -packets, -sidebar-type pass; shots 2D and 3D D, plus P unchanged.
 - **Size:** 2
 
-## 818. [ ] Critique bug batch (plan1203b) *(lane A, in progress)*
+## 818. [x] Critique bug batch (plan1203b) *(done 2026-12-03 07:15, lane A: line 1 fixed (a 2D convoy badge level with its queue ran its dashed leader from inside the pill across the total ('94' read '§4'); it now leaves from the pill's near end; hedgerow-swarm, -label-layer, -bark pass; shots scratchpad a818 l34 2D D). Lines 2, 3 and 5 closed by decision (DECISIONS 2026-12-03); line 4 folded into 814.)*
 - hedge-l34-2d-D 555-760 x 150-182: the wave pill sits on the windmill's range ring under Cath's bubble; a sail overprints its first digit.
 - hedge-l34-2d-P (2x) 370-765 x 290-470: Cath's bubble covers a field row and the Market Stall, stacked against the pill.
 - hedge-l27-3d-P (2x) 240-720 x 460-930: a large white ring across the field with no tower selected, "+19" on it.

@@ -2892,7 +2892,10 @@ export class Renderer {
     ctx.stroke();
     // Plan item 706: docked away from its queue, a thin leader runs from the pointer to a dot on the queue.
     if (Math.hypot(ax - x, ay - (y0 + h + h * 0.3)) > h * 0.9) {
-      const lx = Math.max(x0 + h * 0.5, Math.min(x0 + w - h * 0.5, ax));
+      // Plan item 818: a queue level with the pill leaves from its near end (it left from inside, across the total: l34 D's
+      // '94' read '§4' under the dashes).
+      const level = ay >= y0 && ay <= y0 + h && (ax < x0 || ax > x0 + w);
+      const lx = level ? (ax < x0 ? x0 : x0 + w) : Math.max(x0 + h * 0.5, Math.min(x0 + w - h * 0.5, ax));
       const ly = ay < y0 ? y0 : ay > y0 + h ? y0 + h + h * 0.3 : y0 + h / 2;
       ctx.save();
       ctx.lineWidth = Math.max(1.5, h * 0.07);
