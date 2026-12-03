@@ -137,7 +137,7 @@ const LOWER: Record<CathOutfit, { trousers: string; line: string; boots: string;
   wax: { trousers: '#5B5446', line: '#2C2820', boots: '#2F6B3A' },
   pinny: { trousers: '#6E7C4B', line: '#2E3520', boots: '#6B4A2B' },
   gown: { trousers: '#5A1829', line: '#2A0A12', boots: '#2A1A1E', skirt: { fill: '#6E1F33', line: '#2A0A12', to: 772 } },
-  trench: { trousers: '#2A2A30', line: '#0E0F12', boots: '#1C1D22', skirt: { fill: '#2C2D33', line: '#0E0F12', to: 640 } },
+  trench: { trousers: '#2A2A30', line: '#0E0F12', boots: '#1C1D22' },
 }
 
 /** Plan item 305: her ground contact, a soft two-tone pool under her boots so she stands on whatever she's drawn
@@ -162,12 +162,14 @@ function legShade(id: string, legs: readonly string[], fill: string): string {
  * than the leather along the foot, a turned cuff at the top of the shaft and a polish highlight on each toe.
  */
 function bootFinish(leather: string): string {
-  return `<path fill="${C.ink}" opacity="0.85" d="M181 868 L196 868 L195 883 L184 883 Z M212 870 L227 870 L226 884 L215 884 Z"/>
-<path fill="none" stroke="${C.ink}" stroke-width="3" stroke-linecap="round" opacity="0.7" d="M140 875 Q150 878 180 877 M228 878 Q248 879 263 877"/>
-<path fill="none" stroke="${C.ink}" stroke-width="1.3" opacity="0.55" d="M162 820 L194 820 M215 826 L246 826"/>
-<path fill="none" stroke="${leather}" stroke-width="2" opacity="0.6" d="M163 817 L193 817 M216 823 L245 823"/>
-<ellipse cx="146" cy="868" rx="6.5" ry="2.4" transform="rotate(-12 146 868)" fill="#ffffff" opacity="0.38"/>
-<ellipse cx="257" cy="870" rx="6.5" ry="2.4" transform="rotate(14 257 870)" fill="#ffffff" opacity="0.38"/>`
+  // Plan item 808: a pointed toe and a separate block heel under each boot, the arch lifted off the ground between them.
+  return `<path fill="${C.ink}" opacity="0.85" d="M185 870 L196 870 L196 880 L185 880 Z M213 874 L225 874 L225 883 L213 883 Z"/>
+<path fill="none" stroke="${C.ink}" stroke-width="2.6" stroke-linecap="round" opacity="0.7" d="M127 876 Q140 878 160 875 M243 879 Q258 880 273 879"/>
+<path fill="none" stroke="${C.ink}" stroke-width="1.3" opacity="0.55" d="M159 826 L192 826 M213 832 L246 832"/>
+<path fill="none" stroke="${leather}" stroke-width="2" opacity="0.6" d="M159 823 L192 823 M213 829 L246 829"/>
+<path fill="none" stroke="${C.ink}" stroke-width="1" opacity="0.35" d="M150 858 Q156 866 168 868 M252 862 Q248 870 236 872"/>
+<ellipse cx="136" cy="870" rx="7" ry="2.3" transform="rotate(-14 136 870)" fill="#ffffff" opacity="0.4"/>
+<ellipse cx="266" cy="872" rx="7" ry="2.3" transform="rotate(14 266 872)" fill="#ffffff" opacity="0.4"/>`
 }
 
 /** Plan item 442: the walking pose's boots finished like the standing ones: heels and a polish highlight on each toe. */
@@ -213,16 +215,20 @@ ${walkBootFinish()}</g><g transform="${LEG_STRETCH}">${leg(back)}${legShade(id +
   // thigh rounds out from the hip.
   // Plan item 551 (critique: 'thin pale legs read as tights'): a straight-leg trouser, wider than the leg under it,
   // falling from the hip to a hem that breaks over the boot, a pressed crease down each leg's front.
-  const right = 'M145 490 L200 490 C200 600 199 720 198 826 Q186 833 173 829 Q160 833 149 827 C147 720 145 600 145 490 Z'
-  const left = 'M200 490 L255 490 C254 600 252 720 251 832 Q239 839 228 835 Q216 839 205 833 C204 760 202 640 200 490 Z'
+  // Plan item 808 (critique: 'tube legs'): each trouser leg narrows from the hip to the knee and falls straight to a
+  // hem that breaks over the boot; the legs part below the crotch, the relaxed leg's knee turns in with folds at the
+  // bend, and each boot has a pointed toe and a block heel with the arch lifted between them.
+  const right = 'M143 490 L200 490 L200 512 C197 560 194 610 190 688 C188 740 190 790 192 826 Q183 833 174 830 Q163 834 155 828 C153 790 149 740 149 688 C147 610 143 560 143 490 Z'
+  const left = 'M200 490 L257 490 C257 560 254 610 251 688 C250 740 249 790 248 832 Q239 839 230 836 Q219 840 210 834 C211 790 212 740 210 688 C208 610 205 560 200 512 Z'
   return `<g transform="${LEG_SHIFT}">${groundShadow(203, 80)}</g>
-<g transform="${LEG_SHIFT}">${boot('M162 812 L194 812 C193 828 192 846 195 862 Q196 878 182 878 L144 878 Q132 878 139 867 L159 852 C161 840 163 826 162 812 Z')}${boot('M215 818 L246 818 C245 834 244 848 247 856 L266 868 Q273 880 261 880 L224 880 Q212 880 212 868 C213 850 216 834 215 818 Z')}
-<path fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round" d="M168 820 L168 846 M222 826 L222 850"/>
+<g transform="${LEG_SHIFT}">${boot('M158 812 L192 812 C192 834 193 850 195 862 L196 880 L185 880 L184 870 Q172 869 160 875 L132 878 Q121 878 126 870 Q138 862 152 856 C156 842 158 828 158 812 Z')}${boot('M212 818 L246 818 C246 836 247 850 252 860 Q266 866 277 871 Q284 880 271 880 L242 880 Q232 876 225 874 L225 883 L213 883 L212 862 C211 848 212 834 212 818 Z')}
+<path fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round" d="M165 830 L164 852 M219 836 L219 858"/>
 ${bootFinish(o.boots)}</g>
 <g transform="${LEG_STRETCH}">${leg(right)}${leg(left)}${legShade(id, [right, left], o.line)}
-<path class="cath-crease" fill="none" stroke="${o.line}" stroke-width="1.1" opacity="0.55" d="M173 506 L172 826 M228 508 L229 833"/>
-<path fill="none" stroke="#ffffff" stroke-width="1" opacity="0.22" d="M175 510 L174 822 M230 512 L231 829"/>
-<path fill="none" stroke="${o.line}" stroke-width="1.3" stroke-linecap="round" opacity="0.45" d="M151 812 Q161 819 172 815 M207 818 Q217 825 228 821 M184 817 Q190 822 197 819 M238 823 Q244 828 250 825"/></g>
+<path class="cath-crease" fill="none" stroke="${o.line}" stroke-width="1.1" opacity="0.55" d="M171 506 C170 600 170 720 173 828 M229 508 C231 600 230 720 229 834"/>
+<path fill="none" stroke="#ffffff" stroke-width="1" opacity="0.22" d="M174 510 C173 600 173 720 176 824 M232 512 C234 600 233 720 232 830"/>
+<path class="cath-folds" fill="none" stroke="${o.line}" stroke-width="1.2" stroke-linecap="round" opacity="0.45" d="M212 676 Q222 684 232 682 M213 694 Q221 699 229 698 M153 688 Q160 692 166 690 M188 664 Q184 672 186 680"/>
+<path fill="none" stroke="${o.line}" stroke-width="1.3" stroke-linecap="round" opacity="0.45" d="M154 812 Q164 819 175 815 M209 818 Q219 825 230 821 M184 817 Q190 822 194 819 M238 823 Q244 828 249 825"/></g>
 <g transform="${LEG_STRETCH}">${skirt}</g>`
 }
 
@@ -260,7 +266,7 @@ export function cathSvg(options: CathOptions = {}): string {
 ${defs(id)}
 ${framing === 'full' ? `<g class="cath-figure"><g class="cath-lower">${lowerBody(id, outfit, pose)}</g>` : ''}
 ${headOpen}<g class="cath-hair-back">${hairBack(id)}</g>${headClose}
-${slimOpen}<g class="cath-body">${outfit === 'field' && framing === 'full' ? fieldOutfit(id, true) : OUTFITS[outfit](id)}${poseLayer(pose, outfit, 'back', options.pointAt, options.wand)}</g>${slimClose}
+${slimOpen}<g class="cath-body">${framing === 'full' && outfit in LONG_OUTFITS ? LONG_OUTFITS[outfit as keyof typeof LONG_OUTFITS](id) : OUTFITS[outfit](id)}${poseLayer(pose, outfit, 'back', options.pointAt, options.wand)}</g>${slimClose}
 ${headOpen}<g class="cath-head">
 ${neck(id)}
 ${NECKWEAR[outfit](id)}
@@ -737,6 +743,39 @@ C290 582 286 552 282 516
 C278 478 270 440 262 406`,
 )
 
+/** Plan item 808: at full length the market and noir trenches are real trench coats, flaring from the belted waist
+ *  to a hem just above the knee, the front panel lapped over from the belt down and kicked open at the hem (they were
+ *  a waist jacket over a boxed skirt; an opening from the belt read as culottes). */
+const TRENCH_HEM = 688
+const TRENCH_LONG = JACKET.replace(
+  `${'C132 440 125 472 123 495'}
+Q122 501 129 501
+L271 501
+Q278 501 277 495
+C275 472 268 440 262 406`,
+  `C128 444 120 494 114 550
+C109 600 104 650 102 ${TRENCH_HEM - 10}
+Q101 ${TRENCH_HEM} 110 ${TRENCH_HEM}
+L188 ${TRENCH_HEM}
+L199 ${TRENCH_HEM - 46}
+L212 ${TRENCH_HEM}
+L290 ${TRENCH_HEM}
+Q299 ${TRENCH_HEM} 298 ${TRENCH_HEM - 10}
+C296 650 291 600 286 550
+C280 494 272 444 262 406`,
+)
+
+/** Plan item 808: the long trench's skirt: drape folds from the belt, slanted pocket welts, a stitched hem. */
+function trenchSkirt(line: string, shade: string, light: string): string {
+  return `${brush([150, 440], [140, 560], [128, 680], 0.3, 2.6, 0.3, shade, ' opacity="0.7"')}
+${brush([176, 446], [174, 560], [170, 684], 0.3, 1.8, 0.3, shade, ' opacity="0.5"')}
+${brush([250, 440], [262, 560], [272, 680], 0.3, 2.2, 0.3, shade, ' opacity="0.5"')}
+${brush([226, 446], [228, 560], [232, 684], 0.3, 1.6, 0.3, light, ' opacity="0.45"')}
+<path fill="none" stroke="${line}" stroke-width="1.6" stroke-linecap="round" d="M134 470 L156 492 M266 470 L244 492"/>
+<path fill="none" stroke="${light}" stroke-width="0.9" stroke-dasharray="2.2 2" opacity="0.7" d="M108 ${TRENCH_HEM - 7} L187 ${TRENCH_HEM - 7} M213 ${TRENCH_HEM - 7} L292 ${TRENCH_HEM - 7} M210 438 L203 ${TRENCH_HEM - 50}"/>
+<path fill="none" stroke="${line}" stroke-width="1.5" stroke-linecap="round" d="M206 434 L199 ${TRENCH_HEM - 46}"/>`
+}
+
 /** A garment body with its cel shading: fill, an optional texture, the shadow side, the shadow the locks
  *  cast on it, and a rim light along the lit edge. */
 function garment(id: string, key: string, d: string, fill: string, line: string, shadow: string, texture = ''): string {
@@ -864,16 +903,17 @@ ${brush([246, 420], [252, 456], [248, 496], 0.3, 2.4, 0.3, '#C9667F', ' opacity=
 <path fill="none" stroke="#FFF6E6" stroke-width="1" opacity="0.6" d="M128 290 C140 330 140 380 134 420 M272 290 C262 330 260 380 266 420"/>`
 }
 
-function marketOutfit(id: string): string {
+function marketOutfit(id: string, long = false): string {
   // A camel trench (gabardine twill) with wide lapels and a belted waist; the knit scarf is drawn in
   // NECKWEAR so it wraps over the neck.
-  const coat = JACKET.replace('L200 404', 'L200 380')
+  const coat = (long ? TRENCH_LONG : JACKET).replace('L200 404', 'L200 380')
   const lapel = (f: 1 | -1) => {
     const x = mirror(f)
     return `M${x(183)} 250 L${x(150)} 276 L${x(162)} 292 L${x(148)} 304 L200 380 Z`
   }
   return `<path fill="url(#${id}-blouse)" stroke="${C.ink}" stroke-width="1.6" d="M182 254 L218 254 L222 420 L178 420 Z"/>
 ${garment(id, 'tr', coat, `url(#${id}-camel)`, C.camelLine, '#7E5A2E', 'gab')}
+${long ? trenchSkirt(C.camelLine, '#7E5A2E', C.camelLight) : ''}
 <path fill="#7E5A2E" opacity="0.6" transform="translate(-3 4)" d="${lapel(1)}"/>
 <path fill="#7E5A2E" opacity="0.45" transform="translate(-3 4)" d="${lapel(-1)}"/>
 <path fill="${C.camel}" stroke="${C.camelLine}" stroke-width="1.6" stroke-linejoin="round" d="${lapel(1)}"/>
@@ -889,10 +929,10 @@ ${brush([252, 340], [262, 352], [258, 366], 0.3, 1.6, 0.3, '#7E5A2E', ' opacity=
 <circle cx="168" cy="330" r="3.2" fill="${C.camelShade}" stroke="${C.camelLine}" stroke-width="1"/><circle cx="232" cy="330" r="3.2" fill="${C.camelShade}" stroke="${C.camelLine}" stroke-width="1"/>`
 }
 
-function trenchOutfit(id: string): string {
+function trenchOutfit(id: string, long = false): string {
   // CATHODE's noir edition: a charcoal gabardine trench, collar up, belted, over a cream silk blouse, with
   // a single strand of pearls. Black leather gloves at her clasped hands.
-  const coat = JACKET.replace('L200 404', 'L200 380')
+  const coat = (long ? TRENCH_LONG : JACKET).replace('L200 404', 'L200 380')
   const lapel = (f: 1 | -1) => {
     const x = mirror(f)
     return `M${x(183)} 250 L${x(146)} 272 L${x(160)} 292 L${x(146)} 306 L200 380 Z`
@@ -901,6 +941,7 @@ function trenchOutfit(id: string): string {
   return `<path fill="url(#${id}-blouse)" stroke="${C.ink}" stroke-width="1.6" d="M182 254 L218 254 L222 420 L178 420 Z"/>
 <path fill="none" stroke="#F4EFE6" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0.1 4.4" d="M184 258 Q200 290 216 258"/>
 ${garment(id, 'tn', coat, '#2C2D33', '#0E0F12', '#131418', 'gab')}
+${long ? trenchSkirt('#0E0F12', '#131418', '#5A5D66') : ''}
 <path fill="#0E0F12" opacity="0.6" transform="translate(-3 4)" d="${lapel(1)}"/>
 <path fill="#0E0F12" opacity="0.45" transform="translate(-3 4)" d="${lapel(-1)}"/>
 <path fill="#33353C" stroke="#0E0F12" stroke-width="1.6" stroke-linejoin="round" d="${lapel(1)}"/>
@@ -923,6 +964,13 @@ const OUTFITS: Record<CathOutfit, (id: string) => string> = {
   pinny: pinnyOutfit,
   gown: gownOutfit,
 }
+
+/** Plan items 524 and 808: the coats that carry on past the waist at full length. */
+const LONG_OUTFITS = {
+  field: (id: string) => fieldOutfit(id, true),
+  market: (id: string) => marketOutfit(id, true),
+  trench: (id: string) => trenchOutfit(id, true),
+} as const
 
 // Pieces that sit over the neck (drawn in the head group, beneath the chin).
 const NECKWEAR: Record<CathOutfit, (id: string) => string> = {

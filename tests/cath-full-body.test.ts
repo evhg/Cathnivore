@@ -97,3 +97,21 @@ describe('full-length stance', () => {
     expect(cathSvg({ framing: 'bust', animate: true })).not.toContain('cath-figure')
   })
 })
+
+// Plan item 808: a figure as good as her bust: the legs part below the crotch and narrow to the knee, and at full
+// length the market and noir trenches are knee-length coats (not a waist jacket over a boxed skirt).
+describe('full-length figure (plan item 808)', () => {
+  it('her trouser legs part below the crotch and narrow from hip to knee', () => {
+    const s = cathSvg({ framing: 'full' })
+    const legs = [...s.matchAll(/<path fill="#AE8A5C" stroke="#5E4428" stroke-width="2" stroke-linejoin="round" d="([^"]+)"/g)].map((m) => m[1]!)
+    expect(legs[0]).toContain('L200 490 L200 512')
+    expect(legs[1]).toMatch(/C\d+ \d+ 205 560 200 512 Z$/)
+  })
+  for (const outfit of ['market', 'trench'] as const) {
+    it(`the ${outfit} trench reaches the knee at full length and stays a jacket at the bust`, () => {
+      expect(cathSvg({ framing: 'full', outfit })).toContain('L188 688')
+      expect(cathSvg({ framing: 'bust', outfit })).not.toContain('L188 688')
+      expect(cathSvg({ framing: 'full', outfit })).toContain('data-cath-legwear="trousers"')
+    })
+  }
+})

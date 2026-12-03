@@ -23,10 +23,12 @@ describe('Cath is illustrated (plan item 442)', () => {
       expect(body.size, [...body].join(' ')).toBeGreaterThanOrEqual(3)
     })
   }
+  // Plan item 808: a block heel under each boot, a pointed toe and the arch lifted off the ground between them.
   it('her standing boots have a heel, a sole and a polish highlight', () => {
     const lower = section(cathSvg({ framing: 'full' }), 'cath-lower', 'cath-hair-back')
-    expect(lower).toMatch(/M181 868 L196 868/)
-    expect(lower.match(/<ellipse[^>]+fill="#ffffff" opacity="0\.38"/g)?.length).toBe(2)
+    expect(lower).toMatch(/M185 870 L196 870 L196 880 L185 880 Z/)
+    expect(lower).toMatch(/L184 870 Q172 869 160 875 L132 878/)
+    expect(lower.match(/<ellipse[^>]+fill="#ffffff" opacity="0\.4"/g)?.length).toBe(2)
   })
 })
 
