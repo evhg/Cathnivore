@@ -478,7 +478,12 @@ export function addStreetLife(
   // tuned for coats in shadow), the wet sheen and the rim washed every colour on them to the same beige.
   const umbMat = wrap(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0 }), UMBRELLA_LIGHT);
   umbMat.side = THREE.DoubleSide;
-  mk(merge(umbrellaParts()), umbMat, all.filter((i) => plan.agents[i]!.umbrella), STREET_UMBRELLAS, 6, true, false, (a) => dress[a]!.umbrella);
+  const umbWho = all.filter((i) => plan.agents[i]!.umbrella);
+  const umbMesh = mk(merge(umbrellaParts()), umbMat, umbWho, STREET_UMBRELLAS, 6, true, false, (a) => dress[a]!.umbrella);
+  // Plan item 809: a couple's one umbrella, a size up and held half-way over the partner.
+  const sharing = umbMesh ? umbWho.map((a, j) => [a, j] as const).filter(([a]) => plan.agents[a]!.shares !== undefined) : [];
+  const SHARE_SCALE = new THREE.Matrix4().makeScale(1.35, 1, 1.35);
+  const shareM = new THREE.Matrix4();
   const riders = all.filter((i) => plan.agents[i]!.role === "cyclist" || plan.agents[i]!.role === "courier");
   mk(merge(bikeParts()), std(0.4, 0.6), riders, ["#1a1c20", "#3a3e44", "#6a1a1a"], 7, true, true);
   // The courier's insulated box: Hollowell orange, the same as the takeaway bags in the stalls (not on the phone).
@@ -600,6 +605,11 @@ export function addStreetLife(
     for (const { mesh, who, onBike, far } of partsList) {
       who.forEach((a, j) => mesh.setMatrixAt(j, far && isNear[a] ? zero : (onBike ? bike : body)[a]!));
       mesh.instanceMatrix.needsUpdate = true;
+    }
+    for (const [a, j] of sharing) {
+      if (states[a]!.mood !== "calm" || (body[a]!.elements[0] === 0 && body[a]!.elements[5] === 0)) continue;
+      shareM.makeTranslation(plan.agents[a]!.shares! / 2, 0, 0).multiply(body[a]!).multiply(SHARE_SCALE);
+      umbMesh!.setMatrixAt(j, shareM);
     }
     // Plan item 796: each limb hangs from its joint on the body and swings about the shoulders' line (z).
     plan.agents.forEach((a, i) => {

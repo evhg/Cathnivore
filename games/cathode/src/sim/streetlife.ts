@@ -24,6 +24,8 @@ export interface StreetAgent {
   scale?: number;
   /** Where along the path they start (0..1; defaults to `seed`): a companion shares its lead's, so the two walk together. */
   phase?: number;
+  /** Plan item 809: a lead holding the umbrella over their partner too: the partner's x offset (the canopy leans their way). */
+  shares?: number;
 }
 
 export interface StreetPlan {
@@ -166,6 +168,8 @@ export function streetLife(district: string | undefined, tier: StreetTier): Stre
       const s2 = hash(i * 7.31 + 91.3);
       const child = p.with.who === "child";
       const dx = p.with.dx;
+      // Plan item 809: a couple under one umbrella: the lead's canopy is held over both.
+      if (!child && umbrella) agents[agents.length - 1]!.shares = dx;
       agents.push({
         id: agents.length,
         role: p.role,

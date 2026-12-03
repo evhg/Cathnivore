@@ -401,6 +401,18 @@ describe("NIGHT SHIFT near passers-by (plan item 777)", () => {
         expect(Math.min(...lifts)).toBe(0);
       }
     }
+    // A couple under one umbrella: the lead holds it over a partner who has none.
+    for (const tier of ["phone", "high"] as const) {
+      const ag = streetLife("market", tier).agents;
+      const sharers = ag.filter((a) => a.shares !== undefined);
+      expect(sharers.length, tier).toBeGreaterThanOrEqual(1);
+      for (const a of sharers) {
+        const partner = ag[a.id + 1]!;
+        expect(a.umbrella).toBe(true);
+        expect(partner.umbrella).toBe(false);
+        expect(partner.phase).toBe(a.seed);
+      }
+    }
     const base = { moving: false, running: false, rider: false, umbrella: false, ph: 0, t: 0, seed: 1 };
     expect(limbAngles({ ...base, smoke: 1 })[3]).toBeCloseTo(SMOKE_ARM.swing);
     expect(limbAngles({ ...base, smoke: 0 })[3]).toBeLessThan(0.12);
