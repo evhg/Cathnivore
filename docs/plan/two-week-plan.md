@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-02 23:55 UTC (done 00:20: items 806-812)
+Planning: lane A, 2026-12-02 23:55 UTC (done 00:05: items 806-812)
 
 
 
@@ -7663,7 +7663,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - phone-counter, cath-pop-reaction, cath-beats, table-cath pass; shots P light and dark.
 - **Size:** 2
 
-## 812. [ ] Critique bug batch (plan1203)
+## 812. [ ] Critique bug batch (plan1203) *(lane A, in progress)*
 - hedge-l27-3d-D 1095-1430 x 600-830: the 3D desktop sidebar's COMING UP rounds strip is clipped at the panel's foot (numbers cut, no icons), and KEEP GOING wraps under the tray with dead space; 2D at the same level is right.
 - hedge-l27-3d-D 450-530 x 190-205: the "Bridge up!" callout barely shows over the field.
 - cath-game-D 1405-1425 x 60-80: the Hollowell plan's "1" badge sits over the MARKET/PLAN column's edge.
