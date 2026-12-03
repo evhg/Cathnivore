@@ -17,6 +17,8 @@ describe("Hedgerow shop suggestion", () => {
         expect(suggestBuy(spawns, lv.towers, [], cost, cheapest - 1), at).toBeNull();
         for (const marks of [cheapest, cheapest * 3, 100000]) {
           const tip = suggestBuy(spawns, lv.towers, [], cost, marks);
+          // whenever a packet is affordable there is exactly one pick
+          expect(tip, at).not.toBeNull();
           if (!tip) continue;
           expect(lv.towers, at).toContain(tip.tower);
           expect(cost(tip.tower), at).toBeLessThanOrEqual(marks);

@@ -6272,8 +6272,8 @@ body:has(#dlg-pause[open]) .paused-note {
   #panel .tray-wrap .tray.tray-long > .tray-tower[data-two-line] .tray-name { -webkit-line-clamp: 2; white-space: normal; line-height: 1; }
   #panel .tray-wrap .tray.tray-long > .tray-tower[data-two-line] img.tray-icon { margin-bottom: -18px; }
   /* the string: a loop from the tag's hole up over the packet's crimp */
-  #panel .tray-wrap .tray.tray-long > .tray-tower .build-cost { top: 6px; right: 3px; }
-  #panel .tray-wrap .tray.tray-long > .tray-tower .build-cost::after {
+  #panel .tray-wrap .tray > .tray-tower .build-cost { top: 6px; right: 3px; }
+  #panel .tray-wrap .tray > .tray-tower .build-cost::after {
     content: "";
     position: absolute;
     left: 3px;
@@ -6286,9 +6286,9 @@ body:has(#dlg-pause[open]) .paused-note {
     border-radius: 9px 0 0 0;
     pointer-events: none;
   }
-  #panel .tray-wrap .tray.tray-long > .tray-tower .tray-suggest { top: 6px; }
+  #panel .tray-wrap .tray > .tray-tower .tray-suggest { top: 6px; }
   /* too dear: the packet pressed flat (sunk into the shelf, a crease across its face) */
-  #panel .tray-wrap .tray.tray-long > .tray-tower:not([data-affordable]) {
+  #panel .tray-wrap .tray > .tray-tower:not([data-affordable]) {
     outline: 0;
     background:
       linear-gradient(160deg, transparent 0 47%, color-mix(in srgb, var(--line) 16%, transparent) 47% 49%, color-mix(in srgb, var(--paper-hi) 40%, transparent) 49% 51%, transparent 51%),

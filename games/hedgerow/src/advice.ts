@@ -6,6 +6,7 @@ import { ENEMIES, TOWERS, isBig, towerStats, type EnemyKind, type TowerKind } fr
 import { countersFor, needsUpgrade, traitsOf, type Trait } from "./intro";
 import { towerBadges, type Lock } from "./counters";
 import { PROPERTIES } from "./fleet";
+import { towerRole, type TowerRole } from "./roles";
 
 export interface RoundAdvice {
   kind: EnemyKind;
@@ -151,5 +152,17 @@ export function suggestBuy(
     return s.damage > 0 || s.thorns > 0 || !!s.piles;
   });
   const best = [...hitters].sort((a, b) => cost(b) - cost(a))[0];
-  return best ? { tower: best, why: `The strongest tower you can afford for the next round's ${name}.` } : null;
+  if (best) return { tower: best, why: `The strongest tower you can afford for the next round's ${name}.` };
+  // Nothing in reach hits: the most useful of what is (a slow before a boost before an earner), so a pick still
+  // shows whenever a packet is affordable.
+  const ROLE_WHY: Partial<Record<TowerRole, string>> = {
+    slow: `it slows the next round's ${name}, so your towers land more hits`,
+    boost: `it lifts the towers beside it for the next round's ${name}`,
+    income: `it earns Marks toward a tower for the next round's ${name}`,
+  };
+  const ORDER: TowerRole[] = ["slow", "boost", "income"];
+  const rest = [...can].sort((a, b) => ORDER.indexOf(towerRole(a)) - ORDER.indexOf(towerRole(b)) || cost(a) - cost(b));
+  const pick = rest[0]!;
+  const why = ROLE_WHY[towerRole(pick)] ?? `it's in reach for the next round's ${name}`;
+  return { tower: pick, why: `${why[0]!.toUpperCase()}${why.slice(1)}.` };
 }
