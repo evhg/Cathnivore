@@ -7673,7 +7673,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 2
 
-## 813. [ ] Cathnivore: pieces that read at a glance
+## 813. [ ] Cathnivore: pieces that read at a glance *(lane A, in progress)*
 - **Today** (plan1203b cath-game-D 520-1250 x 50-720, cath-game-P 10-385 x 135-480): each region holds same-sized sticker chips (player stalls, Hollowell "H" outlets, "?" media cards, meeples) about 24-30 px at D and 14-18 px at P; stalls and outlets share size, outline and saturation, and the landmark is the biggest thing on the hex, so the eye reads scenery, not who holds what.
 - **Spec:**
   - Fixed piece slots per region kept clear of the landmark; the landmark steps back (smaller, softer) behind them.
