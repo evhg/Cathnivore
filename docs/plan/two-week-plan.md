@@ -7708,7 +7708,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - hedgerow-vehicles, -convoy, -label-layer, hedgerow-3dframe pass; shots 3D P/D before/after; fps under SwiftShader not below today's.
 - **Size:** 2
 
-## 816. [ ] Runnel: channels that read before they're wet
+## 816. [ ] Runnel: channels that read before they're wet *(lane A, in progress)*
 - **Today** (plan1203b runnel-D 470-1330 x 40-820, runnel-P 5-385 x 265-650): dry channels are brown log shapes on beige and tan tiles with blotchy texture; where tiles meet you can't see whether two channels join, which is the puzzle. The solved board is clean; the 99% before it is muddy.
 - **Spec:**
   - Dry channels as crisp cut-earth trenches: a dark bed, a lighter bank line, a clear mouth at each edge so two mouths meeting read as joined.

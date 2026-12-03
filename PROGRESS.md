@@ -3,6 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
+- Lane A (08:51 12-03): working on 816 (Runnel dry channels).
 - Lane A (07:51 12-03): CI green on 23c49ab5, E2E green on fab9103f. **814 done** (slice 2 0ccd987e: plan as one memo sheet at 1440 and 1280, the reply bubble off the hexes beside Pell's wing, 1280 plan lines from the row's foot; board width and the ledger sketch closed by decision). Open unclaimed: 815-817, 319, 543. Next release: 19:51 12-03 (lane A). Lock released.
 - Lane A (06:51 12-03): CI green on fab9103f, E2E green on 17bb1ebd. **Planning** (plan1203b, one critique subagent; items 813-818). **818 done** (2D convoy badge leader no longer crosses its total; rest by decision), **813 closed by measurement**, **814 slice 1** (plan move lines to the board), handed back. Open unclaimed: 814-817, 319, 543. Next release: 19:51 12-03 (lane A). Lock released.
 - Lane A (05:51 12-03): CI green on 17bb1ebd, E2E green on 51567178. **809 done** (slice 5 coats keep their colour under stall lamps; slice 6 near figures stride and lift the cigarette, vertex-shader rig; perf alone phone 260/258k, desktop 407/602k). Open unclaimed: 319, 543 only: **next session plans** (CLAUDE.md step 4). Next release: 19:51 12-03 (lane A). Lock released.
