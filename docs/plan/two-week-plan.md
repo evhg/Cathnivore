@@ -7761,7 +7761,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - runnel-* specs pass; shots P/D fresh, half-solved and solved, light and dark.
 - **Size:** 2
 
-## 821. [ ] Hedgerow 3D: Cath reads as Cath on the field
+## 821. [ ] Hedgerow 3D: Cath reads as Cath on the field *(lane A, in progress)*
 - **Today** (plan1203c hedge-l27-3d-D 755-800 x 280-390, hedge-l27-3d-P): the hero is a thin doll about 45 px wide, her face a few pixels; next to the sidebar's 2D Cath she reads as someone else. VISION: Cath is the face of every game.
 - **Spec:**
   - Her 3D figure built from the bible's proportions (green coat, long dark hair with a shine band, the leaf pin), about 1.4x today, with a readable face (eyes, brows, rose lips) lit by a soft key.
