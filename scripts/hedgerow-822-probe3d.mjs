@@ -26,7 +26,7 @@ await p.evaluate(() => {
   h.arm?.(g)
   for (let i = 0; i < 4; i++) h.sendWave(g, true)
 })
-let bad = 0, seen = 0, frames = 0, barks = 0, barkOn = 0
+let bad = 0, seen = 0, frames = 0, pairs = 0, vmax = 0, barks = 0, barkOn = 0
 for (let i = 0; i < Number(process.env.N ?? 20); i++) {
   await p.waitForTimeout(1000)
   const f = await p.evaluate(() => {
@@ -36,10 +36,16 @@ for (let i = 0; i < Number(process.env.N ?? 20); i++) {
     const cv = document.getElementById('canvas').getBoundingClientRect()
     const e = document.querySelector('#cath-bark:not([hidden]):not(.leaving)')?.getBoundingClientRect()
     const bark = e && e.width ? { x: e.left - cv.left, y: e.top - cv.top, w: e.width, h: e.height } : null
-    return { n: q.length, on: q.filter((a) => t.some((b) => meet(a, b))).length, bark: !!bark, barkOn: !!bark && t.some((b) => meet(bark, b)) }
+    const v = window.hedgerow.renderer().rungBoxes()
+    let pairs = 0
+    for (let a = 0; a < v.length; a++) for (let k = a + 1; k < v.length; k++) {
+      const A = v[a], B = v[k], o = Math.max(0, Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x)) * Math.max(0, Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y))
+      if (o > 0.2 * Math.min(A.w * A.h, B.w * B.h)) pairs++
+    }
+    return { pairs, vehicles: v.length, n: q.length, on: q.filter((a) => t.some((b) => meet(a, b))).length, bark: !!bark, barkOn: !!bark && t.some((b) => meet(bark, b)) }
   })
-  frames++; seen += f.n; if (f.on) bad++; if (f.bark) barks++; if (f.barkOn) barkOn++
+  frames++; seen += f.n; pairs += f.pairs; vmax = Math.max(vmax, f.vehicles); if (f.on) bad++; if (f.bark) barks++; if (f.barkOn) barkOn++
   if (shots && i % 8 === 4) await p.screenshot({ path: `${shots}/l${level}-3d-${size}-t${i}.png` })
 }
-console.log(JSON.stringify({ level, size, frames, readouts: seen, framesWithReadoutOnTower: bad, framesWithBark: barks, barkOnTower: barkOn }))
+console.log(JSON.stringify({ level, size, frames, readouts: seen, framesWithReadoutOnTower: bad, framesWithBark: barks, barkOnTower: barkOn, vehicleMax: vmax, vehiclePairsOver20: pairs }))
 await b.close()
