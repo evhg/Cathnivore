@@ -17,6 +17,42 @@ export function cropOf(level: Pick<Level, "id">): Crop {
   return ACT_CROPS[(act - 1) % ACT_CROPS.length]!;
 }
 
+/**
+ * Plan item 824: the crop on one plot. The field is a patchwork of fields, not one crop repeated: the plots fall in
+ * 3 x 3-cell blocks, the blocks are ranked by a hash seeded by the level, and by plot count the first ~55% grow the
+ * act's own crop, the next ~30% the next act's, the rest the one after (so every level shows 2+ crops, its own the
+ * most, and neighbouring plots share a field).
+ */
+const patchCache = new WeakMap<Level, Map<string, Crop>>();
+export function cropAt(level: Level, col: number, row: number): Crop {
+  let m = patchCache.get(level);
+  if (!m) {
+    m = new Map();
+    const own = ACT_CROPS.indexOf(cropOf(level));
+    const blocks = new Map<string, number>();
+    for (const p of growthPlots(level)) {
+      const b = `${Math.floor(p.col / 3)},${Math.floor(p.row / 3)}`;
+      blocks.set(b, (blocks.get(b) ?? 0) + 1);
+    }
+    const total = [...blocks.values()].reduce((a, b) => a + b, 0);
+    const ranked = [...blocks.keys()].sort((a, b) => {
+      const [ac, ar] = a.split(",").map(Number) as [number, number];
+      const [bc, br] = b.split(",").map(Number) as [number, number];
+      return hash(level.id * 7 + 3, ac, ar) - hash(level.id * 7 + 3, bc, br);
+    });
+    let done = 0;
+    ranked.forEach((b, i) => {
+      // the first block is always the act's own, the last never is (a level of one block keeps its own)
+      const at = done / Math.max(1, total);
+      const k = i === 0 ? 0 : at < 0.55 ? 0 : at < 0.85 || ranked.length < 3 ? 1 : 2;
+      m!.set(b, ACT_CROPS[(own + k) % ACT_CROPS.length]!);
+      done += blocks.get(b)!;
+    });
+    patchCache.set(level, m);
+  }
+  return m.get(`${Math.floor(col / 3)},${Math.floor(row / 3)}`) ?? cropOf(level);
+}
+
 /** An Endless field has no last round; its crop is fully grown by round 20. */
 const ENDLESS_ROUNDS = 20;
 

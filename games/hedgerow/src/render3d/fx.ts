@@ -537,7 +537,9 @@ export class Floaters {
       y += it.off.y;
       const k = it.age / it.life;
       it.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${k < 0.15 ? 0.6 + k * 3 : 1.05 - k * 0.1})`;
-      it.el.style.opacity = String(Math.min(1, 2.2 * (1 - k)));
+      // Plan item 824: whole until its last quarter-second, then a quick fade: a 0.5 s fade left callouts ghosted on
+      // the pale field ('+67', 'Bridge up' at under 3:1 in plan1203d hedge-l27-3d) for half their life.
+      it.el.style.opacity = String(Math.min(1, 4.4 * (1 - k)));
     }
     for (const it of this.items) if (it.age >= it.life) it.el.remove();
     this.items = this.items.filter((it) => it.age < it.life);

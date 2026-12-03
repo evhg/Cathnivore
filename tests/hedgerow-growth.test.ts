@@ -2,7 +2,7 @@
 // ripens it all. Drawing only.
 import { describe, expect, it } from "vitest";
 import { LEVELS } from "../games/hedgerow/src/levels";
-import { cropOf, cropStage, cropStages, growthPlots, harvestAt, ripeCount, shownCrops, HARVEST_SECONDS } from "../games/hedgerow/src/growth";
+import { cropAt, cropOf, cropStage, cropStages, growthPlots, harvestAt, ripeCount, shownCrops, HARVEST_SECONDS } from "../games/hedgerow/src/growth";
 import { plotLooks } from "../games/hedgerow/src/plotlook";
 import { drainEvents, newGame, sendWave, stepGame } from "../games/hedgerow/src/engine";
 
@@ -98,3 +98,19 @@ describe("growth", () => {
     expect(g.leaks).toBe(events);
   });
 });
+
+// Plan item 824: the field is a patchwork: every level grows 2+ crops in 3 x 3 blocks, its act's own the most.
+describe('cropAt', () => {
+  it('sows every level with 2+ crops, the act crop the majority, block-wise', () => {
+    for (const l of LEVELS) {
+      const n = new Map<string, number>()
+      const plots = growthPlots(l)
+      for (const p of plots) n.set(cropAt(l, p.col, p.row), (n.get(cropAt(l, p.col, p.row)) ?? 0) + 1)
+      if (plots.length < 6) continue
+      expect(n.size, `level ${l.id}`).toBeGreaterThanOrEqual(2)
+      expect(Math.max(...n.values()), `level ${l.id}`).toBe(n.get(cropOf(l)))
+      // a 3 x 3 block is one field
+      for (const p of plots) expect(cropAt(l, p.col, p.row)).toBe(cropAt(l, Math.floor(p.col / 3) * 3, Math.floor(p.row / 3) * 3))
+    }
+  })
+})

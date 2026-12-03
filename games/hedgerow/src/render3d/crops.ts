@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Game, Level } from "../engine";
-import { cropOf, growthPlots, occupiedPlots, ripeCount, shownCrops, type Crop, type CropStage } from "../growth";
+import { cropAt, growthPlots, occupiedPlots, ripeCount, shownCrops, type Crop, type CropStage } from "../growth";
 import { withSway } from "./terrain";
 
 /** Plan item 539: a clump of parts as one geometry (each made non-indexed, so polyhedra and cones merge). */
@@ -150,7 +150,69 @@ interface Slot {
   seed: number;
 }
 
+/**
+ * Plan item 824: the field's crops, a patchwork: one bed of instanced meshes per crop the level grows (growth.ts
+ * `cropAt`), each over its own plots. Reads the stages once and hands each bed the field's state.
+ */
 export class Crops {
+  readonly group = new THREE.Group();
+  private readonly beds: CropBed[] = [];
+  private sig = "";
+  private wonAt: number | null = null;
+  private game: Game | null = null;
+
+  constructor(
+    level: Level,
+    heightAt: (x: number, z: number) => number,
+    private readonly canvas: HTMLCanvasElement,
+    reducedMotion: boolean,
+    bedTints: ReadonlyMap<string, THREE.Color> = new Map(),
+    bedLooks: ReadonlyMap<string, string> = new Map(),
+  ) {
+    const byCrop = new Map<Crop, Set<string>>();
+    for (const p of growthPlots(level)) {
+      const c = cropAt(level, p.col, p.row);
+      if (!byCrop.has(c)) byCrop.set(c, new Set());
+      byCrop.get(c)!.add(p.key);
+    }
+    for (const [crop, keys] of byCrop) {
+      const bed = new CropBed(level, crop, keys, heightAt, reducedMotion, bedTints, bedLooks);
+      this.beds.push(bed);
+      this.group.add(bed.group);
+    }
+    this.canvas.dataset.crops = [...byCrop.keys()].join(" ");
+  }
+
+  /** Plan item 539 (tests): how many distinct plant and seedling shapes stand on the field (any slot shown). */
+  shapesShown(): number {
+    return this.beds.reduce((n, b) => n + b.shapesShown(), 0);
+  }
+
+  /** Reads the field off the game, then each bed retargets its plants, eases them and writes the matrices that moved. */
+  sync(game: Game, t: number, dt: number): void {
+    if (this.game !== game) {
+      this.game = game;
+      this.wonAt = null;
+      this.sig = "";
+    }
+    if (game.phase === "won") this.wonAt ??= t;
+    else this.wonAt = null;
+    const stages = shownCrops(game, this.wonAt === null ? null : t - this.wonAt);
+    const occupied = occupiedPlots(game);
+    let sig = "";
+    for (const [k, st] of stages) sig += occupied.has(k) ? "x" : st;
+    const changed = sig !== this.sig;
+    if (changed) {
+      this.sig = sig;
+      this.canvas.dataset.ripe = String(ripeCount(stages, occupied));
+      this.canvas.dataset.cropSig = sig;
+      this.canvas.dataset.harvest = this.wonAt === null ? "" : "1";
+    }
+    for (const b of this.beds) b.sync(stages, occupied, changed, dt);
+  }
+}
+
+class CropBed {
   readonly group = new THREE.Group();
   private plants: Variants;
   private heads: THREE.InstancedMesh;
@@ -160,10 +222,7 @@ export class Crops {
   private readonly flowering: boolean[] = [];
   private slots: Slot[] = [];
   private look: Look;
-  private sig = "";
   private moving = true;
-  private wonAt: number | null = null;
-  private game: Game | null = null;
   private readonly mx = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly up = new THREE.Vector3(0, 1, 0);
@@ -172,18 +231,20 @@ export class Crops {
 
   constructor(
     level: Level,
+    crop: Crop,
+    keys: ReadonlySet<string>,
     heightAt: (x: number, z: number) => number,
-    private readonly canvas: HTMLCanvasElement,
     private readonly reducedMotion: boolean,
-    bedTints: ReadonlyMap<string, THREE.Color> = new Map(),
-    bedLooks: ReadonlyMap<string, string> = new Map(),
+    bedTints: ReadonlyMap<string, THREE.Color>,
+    bedLooks: ReadonlyMap<string, string>,
   ) {
-    this.look = LOOKS[cropOf(level)];
+    this.look = LOOKS[crop];
     // Plan item 506: three drills of four plants a plot (were four plants, which vanished at play distance and left
     // the bed reading as bare paving), close enough that neighbours touch and each drill reads as a row.
     const spots: Array<[number, number]> = [];
     for (const v of [0.24, 0.5, 0.76]) for (const u of [0.18, 0.39, 0.61, 0.82]) spots.push([u + (v === 0.5 ? 0.04 : 0), v]);
     for (const plot of growthPlots(level)) {
+      if (!keys.has(plot.key)) continue;
       spots.forEach(([u, v], i) => {
         const j = Math.abs(Math.sin(level.id * 3.1 + plot.col * 12.9898 + plot.row * 78.233 + i * 4.7)) % 1;
         const x = plot.col + u + (j - 0.5) * 0.04;
@@ -236,25 +297,10 @@ export class Crops {
     return n;
   }
 
-  /** Reads the field off the game, retargets each plant, eases them and writes the matrices that moved. */
-  sync(game: Game, t: number, dt: number): void {
-    if (this.game !== game) {
-      this.game = game;
-      this.wonAt = null;
-      this.sig = "";
-    }
-    if (game.phase === "won") this.wonAt ??= t;
-    else this.wonAt = null;
-    const stages = shownCrops(game, this.wonAt === null ? null : t - this.wonAt);
-    const occupied = occupiedPlots(game);
-    let sig = "";
-    for (const [k, st] of stages) sig += occupied.has(k) ? "x" : st;
-    if (sig !== this.sig) {
-      this.sig = sig;
+  /** Retargets each plant from the field's stages, eases them and writes the matrices that moved. */
+  sync(stages: ReadonlyMap<string, CropStage>, occupied: ReadonlySet<string>, changed: boolean, dt: number): void {
+    if (changed) {
       this.moving = true;
-      this.canvas.dataset.ripe = String(ripeCount(stages, occupied));
-      this.canvas.dataset.cropSig = sig;
-      this.canvas.dataset.harvest = this.wonAt === null ? "" : "1";
       const col = new THREE.Color();
       this.slots.forEach((s, i) => {
         const st = occupied.has(s.key) ? 0 : (stages.get(s.key) ?? 0);
