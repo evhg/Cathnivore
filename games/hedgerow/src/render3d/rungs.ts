@@ -110,7 +110,7 @@ function bakeModel(root: THREE.Object3D): THREE.BufferGeometry {
     const hub = new Float32Array(n * 4);
     if (w && w.userData.wheel !== undefined) {
       const c = w.getWorldPosition(new THREE.Vector3());
-      for (let i = 0; i < n; i++) hub.set([c.x, c.y, c.z, w.userData.wheel as number], i * 4);
+      for (let i = 0; i < n; i++) hub.set([c.x, c.y, c.z, 1], i * 4);
     }
     g.setAttribute("wheel", new THREE.BufferAttribute(hub, 4));
     parts.push(g);
@@ -121,12 +121,13 @@ function bakeModel(root: THREE.Object3D): THREE.BufferGeometry {
 }
 
 /**
- * Plan item 815: the wheels roll. Each wheel vertex carries its axle and radius (`wheel`, baked), each vehicle the
- * distance it has driven in model units (`roll`, per instance), and the vertex turns about the axle (z, the models
- * face +x) by -roll / radius: no extra draw calls, the spokes and hubs visibly turning as a convoy moves and stopping
- * when it is held.
+ * Plan item 815: the wheels roll. Each wheel vertex carries its axle (`wheel`: centre x, y, z, and 1; baked) and each
+ * vehicle its wheels' turn as a cosine and sine (`roll`, per instance, worked out once a frame on the CPU for the
+ * Fleet's 0.07-cell wheel, so the vertex shader does no trigonometry: under SwiftShader a per-vertex sin and cos cost
+ * the phone 6% of its frames). The vertex turns about the axle (z: the models face +x); no extra draw calls.
  */
-const ROLL_HEAD = "attribute vec4 wheel;\nattribute float roll;\nvec2 rollTurn(vec2 d) { float a = wheel.w > 0.0 ? -roll / wheel.w : 0.0; float c = cos(a); float s = sin(a); return vec2(c * d.x - s * d.y, s * d.x + c * d.y); }";
+const WHEEL_R = 0.07;
+const ROLL_HEAD = "attribute vec4 wheel;\nattribute vec2 roll;\nvec2 rollTurn(vec2 d) { return wheel.w > 0.5 ? vec2(roll.x * d.x - roll.y * d.y, roll.y * d.x + roll.x * d.y) : d; }";
 function rollWheels(sh: { vertexShader: string }): void {
   sh.vertexShader = sh.vertexShader
     .replace("#include <common>", `#include <common>\n${ROLL_HEAD}`)
@@ -170,8 +171,10 @@ export class RungInstances {
   private lengths = new Map<EnemyKind, number>();
   /** Each kind's model width (its z extent at scale 1). */
   private widths = new Map<EnemyKind, number>();
-  /** Plan item 815: each kind's per-instance driven distance (model units), which rolls its wheels. */
+  /** Plan item 815: each kind's per-instance wheel turn (cosine, sine), which rolls its wheels. */
   private rolls = new Map<EnemyKind, THREE.InstancedBufferAttribute>();
+  /** Plan item 815: the driven distance (model units) of each kind's first instance this frame, for the e2e check. */
+  private driven = new Map<EnemyKind, number>();
   private m = new THREE.Matrix4();
   private q = new THREE.Quaternion();
   private s = new THREE.Vector3();
@@ -196,9 +199,9 @@ export class RungInstances {
       geo.computeBoundingBox();
       this.lengths.set(kind, geo.boundingBox ? geo.boundingBox.max.x - geo.boundingBox.min.x : 0.55);
       this.widths.set(kind, geo.boundingBox ? geo.boundingBox.max.z - geo.boundingBox.min.z : 0.3);
-      // Plan item 815: each vehicle's driven distance, shared by its body and its ink hull (same instance index);
+      // Plan item 815: each vehicle's wheel turn, shared by its body and its ink hull (same instance index);
       // the ghosts don't read it, so their wheels hold still.
-      const roll = new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY), 1);
+      const roll = new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY * 2).fill(1), 2);
       roll.setUsage(THREE.DynamicDrawUsage);
       geo.setAttribute("roll", roll);
       this.rolls.set(kind, roll);
@@ -314,7 +317,9 @@ export class RungInstances {
       this.s.setScalar(k * grow);
       this.m.compose(this.p, this.q, this.s);
       ink.setMatrixAt(i, this.m);
-      (this.rolls.get(kind)!.array as Float32Array)[i] = roll / k;
+      const a = -roll / k / WHEEL_R;
+      this.rolls.get(kind)!.setXY(i, Math.cos(a), Math.sin(a));
+      if (i === 0) this.driven.set(kind, roll / k);
     }
     // Its materials: steel, wrap, mesh, frost and hazard bands tint the whole vehicle.
     this.tint.copy(livery);
@@ -385,7 +390,7 @@ export class RungInstances {
       const hub = g.attributes.wheel!.array as Float32Array;
       let wheelVerts = 0;
       for (let i = 3; i < hub.length; i += 4) if (hub[i]! > 0) wheelVerts++;
-      const roll = (this.rolls.get(kind)!.array as Float32Array)[0]!;
+      const roll = this.driven.get(kind) ?? 0;
       out.push({ kind, len: (bb.max.x - bb.min.x) * k, wide: (bb.max.z - bb.min.z) * k, high: (bb.max.y - bb.min.y) * k, verts: g.attributes.position!.count, wheelVerts, drawn: mesh.count, roll });
     }
     return out;
