@@ -7631,7 +7631,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - portfolio-*, games-* site specs and Cathnivore's campaign specs pass; keyart-fresh after `npm run keyart`; shots P/D.
 - **Size:** 3
 
-## 809. [ ] NIGHT SHIFT: the crowd dressed as people
+## 809. [ ] NIGHT SHIFT: the crowd dressed as people *(lane A, in progress)*
 - **Today** (plan1203 ns-street-P 480-540 x 360-470): item 796 modelled the mid-street crowd's stride, but up close the figures are pale, featureless dummies beside the detailed street.
 - **Spec:**
   - 6-8 archetypes (fishmonger in an apron, raincoat with umbrella, cook, dock hand in a beanie, office coat with hat, couple under one umbrella), each a palette from the street's grade, not pale grey.
