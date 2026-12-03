@@ -4039,9 +4039,11 @@ body:has(#dlg-pause[open]) .paused-note {
   position: absolute;
   left: 0;
   top: 0;
-  font: 800 var(--fs-body) / 1 var(--font-ui);
+  /* Plan item 806: sized and outlined to read on grass (a 16 px '+7' in a brass-brown edge sank into the dark field
+     at D, plan1203 hedge-l27-3d): the bounty floaters' dark outline and a number's size */
+  font: 800 var(--fs-num-l) / 1 var(--font-ui);
   color: var(--brass-hi);
-  -webkit-text-stroke: 3px var(--brass-lo);
+  -webkit-text-stroke: 4px color-mix(in srgb, var(--ink-on-fixed-fill) 92%, transparent);
   paint-order: stroke fill;
   pointer-events: none;
   will-change: transform, opacity;
