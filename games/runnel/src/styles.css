@@ -6242,3 +6242,19 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 .win-pending #btn-new { display: none; }
 /* (with Watch, item 478's fourth key, the keys keep the card's whole width, two by two) */
 .win-strip[data-dock-top]:has(#strip-watch:not([hidden])) .strip-actions { grid-column: 1 / -1; }
+
+/* Plan item 820: a dry ditch the water already spills against is damp: its bed takes the water's tint (a seep, not
+   yet a stream) and its cracks close, so the network's reach reads ahead of the water. 1.5:1+ off a dead bed. */
+#board .cell[data-damp]:not(.wet):not(.reservoir) .groove-bed { stroke: var(--ditch-bed-damp); }
+#board .cell[data-damp]:not(.wet):not(.reservoir) :is(.hub-bed, .hub-basin, .ditch-mouth) { fill: var(--ditch-bed-damp); stroke: none; }
+#board .cell[data-damp]:not(.wet) .bed-crack { opacity: 0; }
+#board .cell:not(.wet) :is(.groove-bed, .hub-bed, .hub-basin, .ditch-mouth) { transition: stroke 380ms ease, fill 380ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  #board .cell:not(.wet) :is(.groove-bed, .hub-bed, .hub-basin, .ditch-mouth) { transition: none; }
+}
+/* Plan item 820: at D the land round the dry board is calmer: the valley's kale (a cool slate under dark rows, the grey
+   wash beside the board) keeps its colour (a kept crop: tinting it toward straw moved its hue 48 degrees at the solve,
+   runnel-greened) but its rows go soft until the water reaches it or the solve's wave greens the valley. */
+@media (min-width: 1100px) and (min-height: 640px) {
+  #valley-paint:not([data-greened]) .vl-f-kale:not([data-wet]) + .vl-furrow { opacity: 0.5; transition: opacity 650ms ease; }
+}

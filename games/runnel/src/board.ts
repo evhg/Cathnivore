@@ -930,6 +930,21 @@ export class Board {
     this.joinKeys = keys
     if (this.hot >= 0) this.markHot(this.hot)
 
+    // Plan item 820: a dry tile the water already spills against is damp: its ditch bed darkens with seep and its
+    // cracks close, so the network's reach reads ahead of the water (one right turn there and it runs).
+    const damp = new Set<number>()
+    for (const [i, mask] of flow.leakMask)
+      for (let d = 0; d < 6; d++) {
+        const j = this.nbrs[i]?.[d] ?? -1
+        if (mask & (1 << d) && j >= 0 && !flow.wet.has(j) && this.puzzle.cells[j]!.kind !== 'stone') damp.add(j)
+      }
+    this.puzzle.cells.forEach((_, i) => {
+      const root = this.views[i]?.root
+      if (!root) return
+      if (damp.has(i)) root.dataset.damp = ''
+      else delete root.dataset.damp
+    })
+
     // Puddles where water spills onto dry ground: drawn unrotated, at the spilling edge.
     this.puddles.replaceChildren()
     for (const [i, mask] of flow.leakMask) {

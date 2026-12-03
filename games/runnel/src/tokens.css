@@ -16,7 +16,7 @@
   /* Plan item 729: a wilted crop on its dry plot: its own colours gone dusty (--wilt-dust), inked so it reads 3:1+ on
      the clay under every sky (tests/runnel-wilt). */
   --wilt-ink: #3a2814;
-  --wilt-dust: #9c8462;
+  --wilt-dust: #6e5a40;
   /* the field crops' own colours (styles.css .pumpkin, .leaf-outer...), which a wilted crop mixes with the dust */
   --crop-pumpkin: #e8892b;
   --crop-leaf: #7ea84a;
@@ -63,6 +63,8 @@
   /* (a plot's short stub darker still: a plot's face is the board's darkest light tile, and under golden light the bed
      read 2.8:1 on it) */
   --ditch-bed-plot: #36241a;
+  /* Plan item 820: a damp bed (the water spills against it, not yet in it): the seep's slate blue, as dark as --ditch-bed (the route keeps 3:1 on the tile) but OKLab 0.1+ off it in hue */
+  --ditch-bed-damp: #1d3d5c;
   --water-run: #3d8fc4;
   --groove-bed-wet: #3a2a1a;
   --bank-sun: #f2e2b6;
@@ -186,8 +188,8 @@
     --tile-shadow: rgb(0 0 0 / .5);
     --dry-meadow: #4a4c31; /* plan item 323: 10%+ off a wet tile (was #4f5236, 9%) */
     --parched: #6e4630;
-    --wilt-ink: #e9d6a6;
-    --wilt-dust: #8a7656;
+    --wilt-ink: #f3e6c4;
+    --wilt-dust: #ddcca6;
     --dry-field: #5d482d; /* a dry field 12% darker: under the morning wash the right-edge tiles lifted to 2.7:1 under their channels (runnel-tiles) */
     --furrow: #3e2f20;
     --clover: #6f8a4c;
@@ -208,6 +210,8 @@
     --ditch-bed-night: #e2c497;
     --ditch-wall-night: #7a5c3d;
     --ditch-wall-night-lit: #8a6b49;
+    /* Plan item 820: at night a damp bed is moonlit sand gone cool blue, as pale as --ditch-bed-night (3:1+ on the tile) but OKLab 0.1+ off it */
+    --ditch-bed-damp: #a9c6d6;
     --ditch-bank-night: #e3cda2;
     --bank-sun: #f6e2bb;
     --bank-shade: #9c7a52;
