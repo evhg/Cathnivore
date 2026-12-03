@@ -72,6 +72,10 @@ function iconMesh(prop: Property): THREE.InstancedMesh {
 /** The kinds drawn instanced on fleet levels (the boss keeps its own animated model; the Influencer is its pink hatchback). */
 export const INSTANCED_RUNGS: readonly EnemyKind[] = ["courier", "hatchback", "van", "pickup", "sprinter", "lorry", "drone", "quad", "steel", "artic", "transporter", "influencer"];
 
+/** The Fleet's size on the field: each model at this times its `enemyScale`. Plan item 815: 1 (it was 1.3, about a
+ *  third bigger, so a lorry filled the road edge to edge and dwarfed the towers and plots beside it). */
+export const FLEET_SCALE = 1;
+
 /** Per-kind instance capacity: the engine's live cap, plus a little room. */
 const CAPACITY = 360;
 
@@ -246,12 +250,12 @@ export class RungInstances {
   /** Plan item 657: a kind's drawn width across the lane, in cells (undefined when it isn't instanced). */
   drawnWidth(kind: EnemyKind): number | undefined {
     const l = this.widths.get(kind);
-    return l === undefined ? undefined : l * enemyScale(kind) * 1.3;
+    return l === undefined ? undefined : l * enemyScale(kind) * FLEET_SCALE;
   }
 
   drawnLength(kind: EnemyKind): number | undefined {
     const l = this.lengths.get(kind);
-    return l === undefined ? undefined : l * enemyScale(kind) * 1.3;
+    return l === undefined ? undefined : l * enemyScale(kind) * FLEET_SCALE;
   }
 
   add(kind: EnemyKind, x: number, ground: number, z: number, heading: number, bob: number, ghost = false, pm = 0, livery: THREE.Color = WHITE, flash = 0): void {
@@ -260,7 +264,7 @@ export class RungInstances {
     const used = ghost ? this.ghostUsed : this.used;
     const i = used.get(kind) ?? 0;
     if (i >= CAPACITY) return;
-    const k = enemyScale(kind) * 1.3 * (ghost ? 0.92 : 1);
+    const k = enemyScale(kind) * FLEET_SCALE * (ghost ? 0.92 : 1);
     this.p.set(x, ground + enemyLift(kind) + bob, z);
     this.q.setFromAxisAngle(this.up, heading);
     if (this.tilt) this.q.premultiply(this.tiltQ.setFromAxisAngle(this.xAxis, -this.tilt));
