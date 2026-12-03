@@ -7834,7 +7834,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - cathode-street specs pass; cathode-perf phone firefight-12 within budget, run alone; shots P/D before/after.
 - **Size:** 2
 
-## 828. [ ] Critique bug batch (plan1203d)
+## 828. [ ] Critique bug batch (plan1203d) *(lane A, in progress)*
 - hedge-l34-2d-D 630-840 x 82-145: Cath's bubble touches the convoy bar under it (its '111' crowded under the tail).
 - hedge-l34-2d-D 545-595 x 645-670, 475-520 x 515-540: '+83', '+13' olive on green field, under 3:1.
 - hedge-l34-2d-D 195-290 x 712-738: an empty grey rectangle under the lower depot.
