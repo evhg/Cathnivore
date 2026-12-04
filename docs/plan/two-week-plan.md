@@ -7888,7 +7888,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
-## 833. [ ] NIGHT SHIFT D: the title as a poster, wordmark and lit Cath *(plan1204b)* *(lane A, in progress)*
+## 833. [x] NIGHT SHIFT D: the title as a poster, wordmark and lit Cath *(plan1204b)* *(done 2026-12-04 09:40, lane A: 6513fc2c + follow-up. The wordmark wasn't absent but uninked: its fill waited on a draw-in that a heavy first frame held back for seconds (probed: fill 0 six seconds after the title showed). The name is now inked from the first frame and a blood-red pen traces it; at 1440x900 it is 81 px tall (735 px wide, was 70). The Ledger hangs 12 px right of the menu's cutting under the subtitle, one board with the menu and the List (on a short desktop it rises to clear the List, else takes its old place). Cath's light closed by measurement, no poster re-render: her face box reads 98 mean luminance against 42 for the frame's right third (2.3x, needs 1.5x). New cathode-front case; scripts/cathode-833-shots.mjs.)*
 - **Today** (ns-title-D): the "NIGHT SHIFT" wordmark is missing at D (faint corner rules only at 60-420 x 90-190; the phone title has it), the Ledger card (410-770 x 220-510) floats mid-frame, and Cath (900-1180 x 260-900) is a dark coat on a grey street with no light on her. First check whether the wordmark is caught mid-fade under webdriver or really absent.
 - **Spec:**
   - The wordmark top-left at D at about 120 px with its red rule, always visible once the title shows.
