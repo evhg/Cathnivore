@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-04 02:07 UTC
+Planning: lane A, 2026-12-04 02:07 UTC (done 02:30: items 829-832)
 
 
 
@@ -7839,5 +7839,51 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - hedge-l34-2d-D 545-595 x 645-670, 475-520 x 515-540: '+83', '+13' olive on green field, under 3:1.
 - hedge-l34-2d-D 195-290 x 712-738: an empty grey rectangle under the lower depot.
 - ns-title-P (2x) 30-200 x 830-965: the job lines (THE JOB / TOMAS REED ...) pale over Cath's dark coat with no plate; the Ledger strip crosses her torso.
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
+- **Size:** 1
+
+## 829. [ ] Runnel: real water in the channels
+- **Today** (plan1204a runnel-D 680-1250 x 90-760, runnel-solved-D 540-1250 x 90-790): wet channels read as blue plastic conduit with bolts at the joints: no surface, no flow direction, no shimmer; solved, every field turns one green and the water sinks into it.
+- **Spec:**
+  - A wet channel draws as water in its trench: a deep-to-shallow gradient across the section (darker centre, lit edge against the bank), a flow pattern that drifts away from the spring (CSS/SVG pattern offset, about 18 px/s at D), a white foam fleck where channels meet or turn; the bolts and pipe joints go.
+  - Water reaching a field plays a 400 ms ring on it before item 820's drink.
+  - Solved: channels keep 3:1 against the fields they water (water lightens toward sky, fields stay deep green).
+  - Reduced motion: the flow pattern holds still.
+- **Accept:**
+  - Spec: a wet channel has no joint/bolt elements and carries the flow pattern; its animation is paused under emulated reduced motion.
+  - Sampled luminance on runnel-solved-D: channel vs adjacent field >= 3:1; light and dark scheme.
+  - Shots P and D before/after, unsolved and solved.
+- **Size:** 2
+
+## 830. [ ] Cathnivore: the campaign atlas fills with colour
+- **Today** (plan1204a cath-campaign-D 60-720 x 170-860, 740-960 x 170-460; cath-campaign-P): every region is the same washed pastel whether free or not, the route is a faint dotted line, and the chapter pennant floats alone in an empty middle column.
+- **Spec:**
+  - A region Hollowell holds is drawn in its glossy grey (desaturated, the H seal over it); a freed region carries its full region palette. Freeing one (a chapter won) floods its colour out from the centre over about 1 s, with the wax seal pressed on it.
+  - The chapter route is an inked path that draws on up to the current chapter; chapters ahead stay pencilled.
+  - The chapter pennant plants on the current chapter's region on the map; the middle column goes to Cath and her line, sized up.
+- **Accept:**
+  - Seeded saves with 0, 3 and 6 chapters won: each freed region's mean saturation in the shot is >= 25 points above a held one's; a spec checks `data-freed` per region.
+  - Reduced motion: the flood is a fade (spec with emulated reduced motion).
+  - Shots P and D before/after (0 and 3 chapters won).
+- **Size:** 2
+
+## 831. [ ] Site: the portfolio with Cath as host and each game in its own frame
+- **Today** (plan1204a portfolio-D 630-1215 x 150-530, 1230-1350 x 225-635; portfolio-P 280-370 x 205-410): the four game tiles are flat screenshots in identical frames, Cath a small figure at the side pointing at them; on a phone she is 90 px beside the headline and the tiles start below the fold (y 555); games-D's NIGHT SHIFT card (1040-1330 x 580-800) is a murky grey render beside three bright boards.
+- **Spec:**
+  - Each game's tile gets a frame in its own material (Cathnivore's painted wood and bunting, Runnel's almanac paper, Hedgerow's seed packet, NIGHT SHIFT's lit noir window), its name set in its game's own type.
+  - Cath stands as the host at the tiles (D at least 1.6x today's height; P a half-figure of at least 150 px above the first tile, the first tile's top above the fold).
+  - NIGHT SHIFT's card art re-shot from the street's new focal frame (item 827) so it holds its own beside the bright games (`npm run keyart nightshift`).
+- **Accept:**
+  - e2e-site: the first tile's top < 844 at 390x844; Cath's box height at D >= 1.6x the 2026-12-04 measure; each tile carries a distinct `data-frame`.
+  - NIGHT SHIFT card art mean luminance within 70% of the other cards' mean; keyart-fresh passes.
+  - Lighthouse (gate 7) holds; shots P and D before/after.
+- **Size:** 2
+
+## 832. [ ] Critique bug batch (plan1204a)
+- cath-game-D 470-600 x 830-870: the hand card title 'Buy Late Harvest Fai' is clipped (item 787 meant every title to read).
+- hedge-l27-3d-P 630-770 x 650-800: 3D Cath reads as tilted about 40 degrees, as if falling (a pose, or the top-down camera foreshortening her?).
+- hedge-l27-2d-D 1065-1240 x 85-160: the 'Cath's pick' tag collides with the Scarecrow price chip.
+- runnel-P 125-370 x 668-680: the phone's fields-watered bar has no label.
+- ns-title-P 30-200 x 840-960: 'THE JOB' list low contrast over Cath's dark coat.
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
