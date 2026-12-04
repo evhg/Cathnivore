@@ -7897,7 +7897,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** a "NIGHT SHIFT" wordmark visible at 1440x900, height >= 80 px, opacity 1 within 1 s of the title; Cath's face box mean luminance >= 1.5x the frame's right third; the Ledger box intersects the menu column's box. keyart-fresh passes; shots P and D.
 - **Size:** 2
 
-## 834. [ ] Hedgerow 2D: towers that own the field *(plan1204b)*
+## 834. [ ] Hedgerow 2D: towers that own the field *(plan1204b)* *(lane A, in progress)*
 - **Today** (hedge-l27-2d-D, hedge-l34-2d-D and P): towers are 45-60 px (scarecrow 525-590 x 580-670, windmill 525-590 x 310-410, cannon 400-460 x 490-545) on tan bases at the same saturation as the cottages, huts and flower plots; the wildflower ground (280-780 x 100-880) is as busy as the pieces, so the eye finds the lane and the lorries, not the defence.
 - **Spec:**
   - Ground and plots at about 70% saturation with lower texture contrast; towers at full colour with a cast shadow and an ink outline.
