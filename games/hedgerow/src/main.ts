@@ -905,6 +905,8 @@ if (SANDBOX)
     faceProbe: () => (renderer && is3D(renderer) ? renderer.faceProbe() : null),
     // Plan item 459: her whole 3D figure's box on the page (CSS px), for the size checks.
     figureBox: () => (renderer && is3D(renderer) ? renderer.cathScreenBox() : null),
+    // Plan item 832: her body's lean from the screen's vertical (degrees), null in 2D.
+    cathTilt: () => (renderer && is3D(renderer) ? renderer.cathTilt() : null),
     towerHeights: () => (renderer && is3D(renderer) ? renderer.towerHeights() : null),
     towerMasks: (n?: number) => (renderer && is3D(renderer) ? renderer.towerMasks(n) : null),
     vehicleBoxes: () => (renderer && game && is3D(renderer) ? renderer.vehicleBoxes(game) : []),

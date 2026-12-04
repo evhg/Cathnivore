@@ -135,11 +135,15 @@ test('on level 27 she stands as the hero and her face holds 3:1 against her hair
   await page.goto('/hedgerow/?sandbox=1&level=27')
   type R = { x: number; y: number; w: number; h: number }
   type Pt = { x: number; y: number }
-  type X = { hedgerow?: { game: () => unknown; figureBox?: () => R | null; faceProbe?: () => { skin: Pt[]; hair: Pt[] } | null } }
+  type X = { hedgerow?: { game: () => unknown; figureBox?: () => R | null; faceProbe?: () => { skin: Pt[]; hair: Pt[] } | null; cathTilt?: () => number | null } }
   await page.waitForFunction(() => !!(window as unknown as X).hedgerow?.game() && !!(window as unknown as X).hedgerow!.figureBox?.(), null, { timeout: 120_000 })
   await page.waitForTimeout(8000)
   const f = await page.evaluate(() => (window as unknown as X).hedgerow!.figureBox!()!)
   expect(f.h, JSON.stringify(f)).toBeGreaterThanOrEqual(hasTouch ? 70 : 150)
+  // Plan item 832: she stands up the screen, not tipped over (her lean back on the phone's steep view went sideways
+  // along her three-quarter turn, and she read as falling at 40 deg).
+  const tilt = await page.evaluate(() => (window as unknown as X).hedgerow!.cathTilt!()!)
+  expect(Math.abs(tilt), `tilt ${tilt}`).toBeLessThanOrEqual(12)
   const probe = await page.evaluate(() => (window as unknown as X).hedgerow!.faceProbe!()!)
   const png = (await page.screenshot()).toString('base64')
   const m = await page.evaluate(async ({ png, probe }) => {

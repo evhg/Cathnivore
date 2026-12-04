@@ -258,6 +258,9 @@ const DUSK_HORIZON = new THREE.Color("#ee7440");
 
 /** Plan item 98: the camera elevation (radians above the horizon) past which Cath leans back towards the lens. */
 const CATH_LEAN_FROM = 0.95;
+const CATH_AXIS_X = new THREE.Vector3(1, 0, 0);
+const CATH_AXIS_Y = new THREE.Vector3(0, 1, 0);
+const CATH_Q1 = new THREE.Quaternion();
 
 /** Plan item 515: how much each 3D tower's body is scaled over its model (its plinth isn't), so the defences stand
  * as the field's landmarks: the tall ones about 1.3-1.5x a farmer, the squat ones as tall as a farmer, each body
@@ -1271,6 +1274,17 @@ export class Renderer3D {
     const r = this.canvas.getBoundingClientRect();
     const b = this.boxRect(new THREE.Box3().setFromObject(this.cath), r.width, r.height);
     return { x: b.x + r.left, y: b.y + r.top, w: b.w, h: b.h };
+  }
+  /** Plan item 832 (tests): how far her body's axis (her feet to her head's base, in her root's frame) leans from the
+   * screen's vertical, in degrees. */
+  cathTilt(): number | null {
+    if (!this.cath?.visible) return null;
+    this.cath.updateMatrixWorld(true);
+    const foot = this.cath.localToWorld(new THREE.Vector3(0, 0, 0)).project(this.camera);
+    const top = this.cath.localToWorld(new THREE.Vector3(0, CATH_HEAD_Y, 0)).project(this.camera);
+    const r = this.canvas.getBoundingClientRect();
+    const dx = (top.x - foot.x) * r.width / 2, dy = (top.y - foot.y) * r.height / 2;
+    return (Math.atan2(dx, dy) * 180) / Math.PI;
   }
   /** Plan item 102: her face's box on screen in CSS px (the modelled head's face sphere), for the size checks. */
   faceBox(): { x: number; y: number; w: number; h: number } | null {
@@ -3046,7 +3060,7 @@ export class Renderer3D {
     // Plan item 98: a phone's camera looks down so steeply that she read as the crown of her head (a dark blob).
     // On a steep view she leans back a little, like a paper doll on a board, so her face and coat turn up to it.
     const elev = Math.atan2(this.camera.position.y - y, Math.hypot(this.camera.position.x - h.x, this.camera.position.z - h.y));
-    c.rotation.x = -Math.min(0.55, Math.max(0, (elev - CATH_LEAN_FROM) * 1.1));
+    const leanBack = -Math.min(0.55, Math.max(0, (elev - CATH_LEAN_FROM) * 1.1));
     const walking = Math.hypot(h.tx - h.x, h.ty - h.y) > 0.03 && h.down === 0;
     this.syncPrints(h, walking, dt);
     // Plan item 255: standing, she turns to face the camera (her figure is drawn for a lens on +z; an upright phone's
@@ -3057,8 +3071,18 @@ export class Renderer3D {
       // (her face is set three-quarters, 30 deg toward her facing side of the lens, so that much less)
       const want = walking || h.down > 0 ? 0 : Math.max(-2.2, Math.min(2.2, az - h.facing * 0.52));
       this.rootYaw += (want - this.rootYaw) * Math.min(1, this.reducedMotion ? 1 : dt * 4);
-      c.rotation.order = "YXZ";
-      c.rotation.y = this.rootYaw;
+      // Plan item 832: the lean back is toward the lens itself, not along her own facing: leaned in her frame, set
+      // three-quarters (and further when walking), on the phone's steep view she read as tipped 40 deg sideways, as
+      // if falling (plan1204a hedge-l27-3d-P). So: turn to the lens, lean back, then turn her the rest of the way.
+      // (No lean on a desktop's low view, where this is her old yaw alone.)
+      // (along the view's own heading, not toward the camera's spot: off the frame's middle that heading tipped her
+      // outward, 21 deg at level 27's phone view against 39 before)
+      const look = this.camera.getWorldDirection(this.v2);
+      const view = Math.atan2(-look.x, -look.z);
+      c.quaternion
+        .setFromAxisAngle(CATH_AXIS_Y, view)
+        .multiply(CATH_Q1.setFromAxisAngle(CATH_AXIS_X, leanBack))
+        .multiply(CATH_Q1.setFromAxisAngle(CATH_AXIS_Y, this.rootYaw - view));
     }
     const ud = c.userData;
     const fig = ud.fig as THREE.Group;

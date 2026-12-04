@@ -7879,11 +7879,11 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Lighthouse (gate 7) holds; shots P and D before/after.
 - **Size:** 2
 
-## 832. [ ] Critique bug batch (plan1204a) *(lane A, in progress)* *(earlier, handed back 2026-12-04 02:35 by lane A: line 1 reproduced, not fixed: Quick Game seed 4 at 1440x900, one row, 'Buy Letter­press Flyers' runs 7 px under the next card and 'Supply 1 Outlet' 2 px. Game.tsx fan(): the name overflows its face in 3 lines with the strip kept, so it takes the strip back (--lap 0) and goes 2 lines wide; item 566's re-deal of the next card clear then fails the fifth-of-a-card rule (or reverts), so the wide name stays under. Checking the text's right edge against the next card's planned --x (not its rect) finds it; the missing piece is the fallback when the re-deal fails (a tighter name that fits 3 lines with the strip, or a 2-row deal). e2e hand-names-clear only covers seed 13; add seed 4)*
-- cath-game-D 470-600 x 830-870: the hand card title 'Buy Late Harvest Fai' is clipped (item 787 meant every title to read).
-- hedge-l27-3d-P 630-770 x 650-800: 3D Cath reads as tilted about 40 degrees, as if falling (a pose, or the top-down camera foreshortening her?).
-- hedge-l27-2d-D 1065-1240 x 85-160: the 'Cath's pick' tag collides with the Scarecrow price chip.
-- runnel-P 125-370 x 668-680: the phone's fields-watered bar has no label.
-- ns-title-P 30-200 x 840-960: 'THE JOB' list low contrast over Cath's dark coat.
+## 832. [x] Critique bug batch (plan1204a) *(done 2026-12-04 03:40, lane A: cb6442e4, 2193cbae, f3b9e6e1 and the 3D Cath commit; see the lines)*
+- cath-game-D 470-600 x 830-870: the hand card title 'Buy Late Harvest Fai' is clipped (item 787 meant every title to read). *(fixed cb6442e4: a one-row deal that can't clear a long name is retried after the tight-name check, then goes to rows; reproduced on seed 4 (7 px and 2 px under), hand-names-clear covers seeds 13 and 4)*
+- hedge-l27-3d-P 630-770 x 650-800: 3D Cath reads as tilted about 40 degrees, as if falling (a pose, or the top-down camera foreshortening her?). *(fixed: her lean back toward a steep lens ran along her three-quarter turn, so on a phone it read sideways; it now leans toward the lens with the turn after it. `hedgerow.cathTilt()`; hedgerow-cath3d holds |tilt| <= 12 deg; D unchanged)*
+- hedge-l27-2d-D 1065-1240 x 85-160: the 'Cath's pick' tag collides with the Scarecrow price chip. *(fixed f3b9e6e1: no box overlap, but the tag's string ran up into the sash; that tag hangs 4-5 px under it without the loop, hedgerow-shop-pick asserts it)*
+- runnel-P 125-370 x 668-680: the phone's fields-watered bar has no label. *(fixed 2193cbae: '10/34 fields' on a paper tag at the bar's end, clear of Bea's garden sign; runnel-valley asserts it)*
+- ns-title-P 30-200 x 840-960: 'THE JOB' list low contrast over Cath's dark coat. *(closed by measurement: the job lines are 8.3:1 on the coat at 390x844 2x, the red kicker 4.5:1 as large bold caps; scripts/cathode-832-jobhint.mjs)*
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
