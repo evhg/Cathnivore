@@ -7897,7 +7897,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** a "NIGHT SHIFT" wordmark visible at 1440x900, height >= 80 px, opacity 1 within 1 s of the title; Cath's face box mean luminance >= 1.5x the frame's right third; the Ledger box intersects the menu column's box. keyart-fresh passes; shots P and D.
 - **Size:** 2
 
-## 834. [ ] Hedgerow 2D: towers that own the field *(plan1204b)*
+## 834. [ ] Hedgerow 2D: towers that own the field *(plan1204b)* *(lane A, in progress)*
 - **Today** (hedge-l27-2d-D, hedge-l34-2d-D and P): towers are 45-60 px (scarecrow 525-590 x 580-670, windmill 525-590 x 310-410, cannon 400-460 x 490-545) on tan bases at the same saturation as the cottages, huts and flower plots; the wildflower ground (280-780 x 100-880) is as busy as the pieces, so the eye finds the lane and the lorries, not the defence.
 - **Spec:**
   - Ground and plots at about 70% saturation with lower texture contrast; towers at full colour with a cast shadow and an ink outline.
@@ -7906,7 +7906,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at D every tower sprite's box >= 64 px, at P >= 44 CSS px; tower sprites' mean chroma >= 1.4x the non-lane ground's; no scenery prop box larger than the smallest tower's. Hedgerow level tests and the 2D specs pass; shots P and D.
 - **Size:** 2
 
-## 835. [ ] Runnel P: give the board the screen *(plan1204b)* *(lane A, in progress)*
+## 835. [x] Runnel P: give the board the screen *(plan1204b)* *(done 2026-12-04 08:15, lane A: 8c05e503. At 390x844 the board box is 118-733 (615 px, was 222-620), hexes 77 px across, every hex centre hits its hex (runnel-board-room). By decision the numbers are a wooden plaque over the valley's top-right corner rather than inside the header (the header has no room for them beside the wordmark and three 44 px keys); Cath's line docks over the valley's foot and a tap hides it until her next line; Cath's Week rides the almanac strip on the daily.)*
 - **Today** (runnel-P): four rows of chrome (header, tabs, "Cath's Week" pill, stats; y 0-215) push the board to 222-678 (456 px tall, hexes about 50 px with dense joints: fiddly taps on a hard daily); Cath's hint (640-780) and the almanac strip (790-830) take the bottom.
 - **Spec:**
   - Header and stats merged into one bar of about 56 px (time, taps and par in the wooden header); the tabs a segmented control in it or behind it.
