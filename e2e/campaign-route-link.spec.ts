@@ -43,6 +43,15 @@ for (const [width, height] of [[1440, 900], [1280, 800]] as const) {
     expect(other.b).toBeLessThanOrEqual(12)
     // her chapter's standard follows the route; its banner tops her column and ends above her bubble
     await expect(page.locator('[data-standard]')).toHaveAttribute('data-standard', 'the-plan')
+    // Plan item 830: and its pennant is planted at the route's stop on the map, above the disc
+    await expect(page.locator('.cmp-map-svg [data-pennant]')).toHaveAttribute('data-pennant', 'the-plan')
+    const flag = await page.evaluate(() => {
+      const f = document.querySelector('.cmp-map-pennant')!.getBoundingClientRect()
+      const d = document.querySelector('.cmp-pin[data-chapter="the-plan"] .cmp-pin-disc')!.getBoundingClientRect()
+      return { dx: Math.abs(f.left - d.left), w: d.width, bottom: f.bottom, mid: d.top + d.height / 2 }
+    })
+    expect(flag.dx).toBeLessThanOrEqual(flag.w)
+    expect(flag.bottom).toBeLessThanOrEqual(flag.mid)
     const box = await page.evaluate(() => {
       const r = (s: string) => document.querySelector(s)!.getBoundingClientRect()
       return { banner: r('.cmp-standard-banner'), line: r('.cmp-map-host .cmp-cath-line'), map: r('.cmp-map'), pole: r('.cmp-standard-pole') }

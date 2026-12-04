@@ -280,6 +280,8 @@ test('regions read freed, current or locked: markets in colour, Hollowell outlet
   expect(await page.locator('.cmp-map [data-building="outlet"]').count()).toBeGreaterThanOrEqual(1)
   await page.waitForTimeout(300)
   await page.mouse.move(1, 1)
+  // the land's colour, not the markers on it (the chapter's pennant is dyed the chapter's colour)
+  await page.locator('.cmp-map-pennant').evaluate((el) => el.setAttribute('visibility', 'hidden'))
   // Mean HSV saturation over each region's face (a grid inside 0.85 of its inner radius), from a screenshot of the page.
   const boxes = await regions.evaluateAll((els) =>
     els.map((e) => {

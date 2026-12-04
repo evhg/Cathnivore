@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Chapter } from '../content/chapters'
 import { REGIONS } from '../content/map'
 import { CHAPTER_HOMES, MAP_AXIAL, currentChapterIndex, liberatedRegions } from '../content/campaignMap'
-import { BUNTING, CATH_SIZE, LANDMARK_SCALE, LANDMARKS, cathBox, MAP_FACE_R, MAP_R, landmarkAt, nameBaseline, nameLines, pinCentre, postAt, regionCentre, riverPath } from '../content/campaignMapLayout'
+import { BUNTING, CATH_SIZE, PENNANT, LANDMARK_SCALE, LANDMARKS, cathBox, MAP_FACE_R, MAP_R, landmarkAt, nameBaseline, nameLines, pinCentre, postAt, regionCentre, riverPath } from '../content/campaignMapLayout'
 import { BOARD_FACE_R, GroundArt } from './Map'
 import type { RegionId } from '../engine/types'
 import { Landmark } from './Landmark'
@@ -251,12 +251,12 @@ export default function CampaignMap({
   celebrate,
   lit,
   host,
-  standard,
   onPick,
   picked,
   onPoint,
   overlay,
   departing,
+  standard,
 }: {
   chapters: Chapter[]
   completed: string[]
@@ -562,6 +562,26 @@ export default function CampaignMap({
             </g>
           )
         })}
+        {/* Plan item 830: the chapter's pennant is planted on the map at its stop (the chapter pointed at or chosen, else
+            Cath's), dyed the chapter's colour: it was a banner in the empty column beside the atlas. */}
+        {(() => {
+          const at = lit ? chapters.findIndex((c) => c.id === lit) : here
+          if (at < 0 || allDone) return null
+          const p = pins[at]!
+          return (
+            <g className="cmp-map-pennant" data-pennant={chapters[at]!.id} data-n={at + 1} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`} aria-hidden="true">
+              <path d={`M${PENNANT.poleX} -10 V${PENNANT.top}`} className="cmp-pennant-pole" />
+              <circle cx={PENNANT.poleX} cy={PENNANT.top - 0.4} r={1.3} className="cmp-pennant-knob" />
+              <g className="cmp-pennant-fly">
+                <path
+                  d={`M${PENNANT.poleX + 0.5} ${PENNANT.top + 0.6} H${PENNANT.poleX + PENNANT.flagW} L${PENNANT.poleX + PENNANT.flagW - 3.6} ${PENNANT.top + 0.6 + PENNANT.flagH / 2 - 0.3} L${PENNANT.poleX + PENNANT.flagW} ${PENNANT.top + PENNANT.flagH - 0.6} H${PENNANT.poleX + 0.5} Z`}
+                  className="cmp-pennant-flag"
+                />
+                <path d={`M${PENNANT.poleX + 0.5} ${PENNANT.top + 2.2} H${PENNANT.poleX + PENNANT.flagW - 1.2} M${PENNANT.poleX + 0.5} ${PENNANT.top + PENNANT.flagH - 2.2} H${PENNANT.poleX + PENNANT.flagW - 1.2}`} className="cmp-pennant-hem" />
+              </g>
+            </g>
+          )
+        })()}
         {/* Positioned by CSS transform (custom properties, set without a style attribute) so a walk between
             pins can transition. */}
         <g

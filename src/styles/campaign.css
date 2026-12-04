@@ -2343,6 +2343,25 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
 @media (prefers-reduced-motion: reduce) {
   .cmp-standard-banner { animation: none; }
 }
+/* Plan item 830: the chapter's pennant planted at its stop on the map, in the chapter's colour (the banner that stood
+   in the column beside the atlas); it sways a little from the pole. */
+.cmp-map-pennant { --pennant: var(--clay); pointer-events: none; }
+.cmp-map-pennant[data-n='2'] { --pennant: var(--sea); }
+.cmp-map-pennant[data-n='3'] { --pennant: var(--pasture-deep); }
+.cmp-map-pennant[data-n='4'] { --pennant: var(--wheat-ink); }
+.cmp-map-pennant[data-n='5'] { --pennant: var(--p-sol); }
+.cmp-map-pennant[data-n='6'] { --pennant: var(--p-mara); }
+.cmp-pennant-pole { stroke: var(--wood-lo); stroke-width: 1.5; stroke-linecap: round; }
+.cmp-pennant-knob { fill: var(--wheat); stroke: var(--ink-on-fixed-fill); stroke-width: .6; }
+.cmp-pennant-flag { fill: var(--pennant); stroke: var(--ink-on-fixed-fill); stroke-width: .8; stroke-linejoin: round; }
+.cmp-pennant-hem { stroke: var(--wheat); stroke-width: .7; stroke-dasharray: 1.4 1; }
+.cmp-pennant-fly { transform-box: view-box; transform-origin: -4px -21px; animation: cmp-pennant-fly 2.6s ease-in-out infinite alternate; }
+@keyframes cmp-pennant-fly { from { transform: skewY(-3deg) scaleX(.96); } to { transform: skewY(2deg); } }
+.cmp-map-pennant { filter: drop-shadow(0 1px .4px color-mix(in srgb, var(--ink) 30%, transparent)); }
+@media (prefers-reduced-motion: reduce) {
+  .cmp-pennant-fly { animation: none; }
+}
+:root.reduce-motion .cmp-pennant-fly { animation: none; }
 @media (max-width: 1099.98px), (max-height: 639.98px) {
   .cmp-route-link { display: none; }
   .cmp-standard { display: none; }

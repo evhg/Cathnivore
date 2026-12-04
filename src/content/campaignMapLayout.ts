@@ -110,6 +110,13 @@ export function pinBox(p: { x: number; y: number }): Box {
   return { x0: p.x - PIN_R, y0: p.y - PIN_R, x1: p.x + PIN_R, y1: p.y + PIN_R }
 }
 
+/** Plan item 830: the chapter's pennant planted at its stop: a pole from the disc's top-left, the flag flying right in
+ *  the gap between the region's name, its landmark and Cath's marker. Pin-relative geometry, and its box. */
+export const PENNANT = { poleX: -4, top: -24.4, flagW: 15, flagH: 9 }
+export function pennantBox(pin: { x: number; y: number }): Box {
+  return { x0: pin.x + PENNANT.poleX - 1, y0: pin.y + PENNANT.top - 1.6, x1: pin.x + PENNANT.poleX + PENNANT.flagW, y1: pin.y + PENNANT.top + PENNANT.flagH }
+}
+
 export interface MapLayout {
   free: Set<RegionId>
   here: number

@@ -25,6 +25,8 @@ for (const [s, o] of Object.entries(SIZES)) {
     await p.mouse.move(2, 2)
     await p.waitForTimeout(1800)
     await p.screenshot({ path: `${out}/${tag}-${s}-won${won}.png` })
+    // the land's colour, not the markers on it (the chapter's pennant is dyed the chapter's colour)
+    await p.evaluate(() => document.querySelector('.cmp-map-pennant')?.setAttribute('visibility', 'hidden'))
     const png = (await p.screenshot()).toString('base64')
     const sat = await p.evaluate(async (b64) => {
       const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode()

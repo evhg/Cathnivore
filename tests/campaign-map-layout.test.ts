@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CHAPTERS } from '../src/content/chapters'
 import { MAP_AXIAL } from '../src/content/campaignMap'
-import { LANDMARKS, boxesMeet, campaignMapLayout, pinBox, regionCentre, type Box } from '../src/content/campaignMapLayout'
+import { LANDMARKS, boxesMeet, campaignMapLayout, cathBox, nameBox, pennantBox, pinBox, regionCentre, type Box } from '../src/content/campaignMapLayout'
 import type { RegionId } from '../src/engine/types'
 
 // Plan item 49: on every map the campaign can show (no chapter won, each prefix of wins, all won), no region
@@ -12,6 +12,19 @@ const points = Array.from({ length: ids.length + 1 }, (_, n) => ids.slice(0, n))
 describe('the campaign map layout', () => {
   it('gives every region a landmark', () => {
     for (const id of Object.keys(MAP_AXIAL)) expect(LANDMARKS[id], id).toBeDefined()
+  })
+
+  // Plan item 830: the chapter's pennant, at any stop, keeps off every name, landmark and other stop, and off Cath's
+  // marker when she stands at that stop.
+  it('plants the pennant clear of names, landmarks, other stops and Cath', () => {
+    const m = campaignMapLayout(ids, [])
+    m.pins.forEach((pin, i) => {
+      const f = pennantBox(pin)
+      for (const id of Object.keys(MAP_AXIAL) as RegionId[]) expect(boxesMeet(f, nameBox(id)), `pennant ${i + 1} vs name ${id}`).toBe(false)
+      for (const l of m.landmarks) expect(boxesMeet(f, l.box), `pennant ${i + 1} vs landmark ${l.id}`).toBe(false)
+      m.pins.forEach((q, j) => j !== i && expect(boxesMeet(f, pinBox(q)), `pennant ${i + 1} vs pin ${j + 1}`).toBe(false))
+      expect(boxesMeet(f, cathBox(pin)), `pennant ${i + 1} vs Cath`).toBe(false)
+    })
   })
 
   for (const completed of points) {
