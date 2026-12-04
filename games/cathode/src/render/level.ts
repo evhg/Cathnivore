@@ -138,7 +138,13 @@ export interface Level {
   groundHeight(x: number, z: number): number;
   /** Optional per-district look; the Drowned Market's defaults apply when absent. */
   theme?: DistrictTheme;
+  /** Plan item 842: the facade kit's modules as placed along the street (id, where), for the kit's coverage test. */
+  modules?: Array<{ id: KitModule; x: number; z: number }>;
 }
+
+/** Plan item 842: the market street's facade kit. Every module is built from the street's existing materials, so the
+ * builder merges it into draw calls the street already makes (the phone's 260-call budget). */
+export type KitModule = "shopShutter" | "shopGlass" | "shopHalfShutter" | "shopDark" | "fascia" | "awning" | "neonBracket" | "plate" | "window" | "windowSurround" | "pilaster" | "balcony" | "acUnit" | "downpipe" | "fireEscape" | "wires" | "ledStrip" | "waterDoor";
 
 export interface DistrictTheme {
   name: string;
@@ -201,6 +207,10 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
   const vents: THREE.Vector3[] = [];
   const drips: THREE.Vector3[] = [];
   const bulbs: THREE.Vector3[] = [];
+  const modules: NonNullable<Level["modules"]> = [];
+  const mod = (id: KitModule, x: number, z: number) => modules.push({ id, x, z });
+  // The kit's own random stream, so dressing it doesn't reshuffle the street's lit windows and signs.
+  const kr = prng(842);
   let seed = 1;
   const light = (pos: THREE.Vector3, color: string, intensity: number, range: number, normal: THREE.Vector3 | null = null, flicker = 0, real = true) =>
     lights.push({ pos, color: C(color), intensity, range, normal, flicker, seed: seed++, real });
@@ -334,6 +344,41 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
   const W = L.westFacade;
   const gf = L.groundFloor;
   const st = L.storey;
+  // ---- Plan item 842: the facade kit's small modules (all existing materials: no new draw calls).
+  /** A lintel over a window: the opening reads as cut into the wall, not a decal on it. */
+  // (Only the faces a player sees: the street looks up at the facades, so tops, backs and the tiny ends go; the phone
+  // keeps its triangle budget, 260k with the mirror and shadow passes drawing the street again.)
+  // The phone's street sits at its 260k triangle budget (firefight-12, 2026-12-04) with about 2k to spare: there the
+  // kit keeps its wires and the windows' rooms (a shader, no triangles) and leaves out the relief.
+  const relief = quality !== "phone";
+  const back = (out: 1 | -1) => (out > 0 ? "nx" : "px");
+  const surround = (wallX: number, out: 1 | -1, y: number, z: number) => {
+    mod("windowSurround", wallX, z);
+    if (!relief) return;
+    b.box("concreteB", wallX + out * 0.07, y + 1.8, z, 0.14, 0.14, 1.5, { uv: 1, skip: ["top", back(out), "pz", "nz"] });
+  };
+  /** A downpipe's hopper head under the cornice and its wall brackets. */
+  const downpipe = (wallX: number, out: 1 | -1, H: number, z: number) => {
+    mod("downpipe", wallX, z);
+    if (!relief) return;
+    b.box("pipe", wallX + out * 0.14, H - 0.25, z, 0.24, 0.3, 0.3);
+    for (let y = 2.2; y < H - 1; y += 3.3) b.box("darkMetal", wallX + out * 0.06, y, z, 0.12, 0.06, 0.2, { skip: ["top", back(out)] });
+  };
+  /** One upper-floor bay of a west building: a lintel, and now and then a shallow balcony with a rail and a pot. */
+  const westBay = (k: number, y: number, z: number, onWalkway: boolean, bd: Bld) => {
+    surround(W, 1, y, z);
+    const nearFire = bd.fire && z > bd.z0 + 0.8 && z < bd.z0 + 5.9;
+    if (k >= 2 && !onWalkway && !nearFire && kr() < 0.16 && relief) {
+      const d = 0.75;
+      b.box("concreteB", W + d / 2, y - 0.12, z, d, 0.14, 1.75, { uv: 1, skip: ["nx"] });
+      // rail: a top bar, the two returns and five balusters
+      b.box("darkMetal", W + d - 0.02, y + 0.86, z, 0.04, 0.04, 1.75, { skip: ["pz", "nz"] });
+      for (const e of [-1, 1]) b.box("darkMetal", W + d / 2, y + 0.86, z + e * 0.86, d, 0.04, 0.04, { skip: ["px", "nx"] });
+      for (let i = 0; i < 5; i++) b.box("darkMetal", W + d - 0.02, y + 0.38, z - 0.8 + i * 0.4, 0.03, 0.96, 0.03, { skip: ["top", "bottom"] });
+      if (kr() < 0.6) b.cylinder("rust", V(W + 0.3, y - 0.05, z + 0.5), V(W + 0.3, y + 0.3, z + 0.5), 0.16, 6);
+      mod("balcony", W, z);
+    }
+  };
   for (const bd of west) {
     const H = gf + st * (bd.storeys - 1);
     const len = bd.z1 - bd.z0;
@@ -356,6 +401,7 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
     const shopZ0 = bd.z0 + 0.6;
     const shopZ1 = bd.z1 - 0.6;
     const sx = W - 0.55;
+    mod(bd.shop === "shutter" ? "shopShutter" : bd.shop === "halfShutter" ? "shopHalfShutter" : bd.shop === "glass" ? "shopGlass" : "shopDark", W, zc);
     if (bd.shop === "shutter" || bd.shop === "halfShutter") {
       const top = bd.shop === "shutter" ? gf - 0.85 : gf - 0.85;
       const bottom = bd.shop === "shutter" ? 0 : 1.15;
@@ -376,6 +422,7 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
     }
     // The fascia sign.
     if (bd.fascia) {
+      mod("fascia", W, zc);
       const w = Math.min(len - 2.2, bd.fascia.text.length * 0.42 + 0.8);
       sign({
         text: bd.fascia.text,
@@ -397,10 +444,12 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
       aw.rotateZ(-0.32);
       aw.translate(W + 0.7, gf - 0.95, zc);
       b.add("tarp", aw, 0);
+      mod("awning", W, zc);
       for (let z = bd.z0 + 1.2; z < bd.z1 - 1; z += r(1.5, 3)) drips.push(V(W + 1.4, gf - 1.2, z));
     }
     if (rand() < 0.75 && bd.storeys > 2 && !(bd.z0 < 52 && bd.z1 > 25)) {
       const stack = [pick(["酒", "鮨", "薬", "宿", "麺", "茶", "灯"]), pick(["BAR", "24H", "ATM", "OPEN", "VAPE"]), pick(["占", "魚", "肉", "湯"])];
+      mod("neonBracket", W, bd.z0 + 1.0);
       stack.forEach((t, i) => {
         const c = pick([NEON.pink, NEON.cyan, NEON.amber, NEON.green, NEON.violet, NEON.white]);
         blade(t, c, V(W + 0.62, 6.4 - i * 0.62, bd.z0 + 1.0), 0.52, 0.86, "blade", i === 1 ? 2 : 1);
@@ -410,6 +459,8 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
     if (bd.blade) {
       const h = Math.min(H - gf - 1.2, bd.blade.text.length * 1.15 + 0.6);
       blade(bd.blade.text, bd.blade.color, V(W + 1.05, gf + 0.9 + h / 2, bd.z1 - 1.2), h, 1.15, bd.blade.style ?? "blade", 1);
+      mod("neonBracket", W, bd.z1 - 1.2);
+      if (bd.blade.en) mod("plate", W, bd.z1 - 1.2);
       // (plan item 804: 0.86 m, was 0.72: on a phone at half render scale its letters were 5 px tall and blurred into the face)
       if (bd.blade.en) plate(bd.blade.en, bd.blade.color, W, 1, gf + 0.22, bd.z1 - 1.2, 0.86);
       b.box("darkMetal", W + 0.3, gf + 1.0, bd.z1 - 1.2, 0.6, 0.08, 0.08);
@@ -424,15 +475,25 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
         const z = bd.z0 + bay * (i + 0.5);
         const lit = rand() < 0.36;
         windows.push({ pos: V(W + 0.03, y + 0.85, z), normal: V(1, 0, 0), w: 1.25, h: 1.75, tile: winTile(rand, lit), lit: lit ? r(1.1, 2.4) : 0 });
+        mod("window", W, z);
         const onWalkway = k === 1 && z > 25 && z < 52;
         if (rand() < 0.22 && !onWalkway) {
           b.box("acUnit", W + 0.32, y - 0.25, z + r(-0.3, 0.3), 0.62, 0.55, 0.85, { uv: 1 });
           drips.push(V(W + 0.55, y - 0.55, z));
+          mod("acUnit", W, z);
         }
         b.box("concreteB", W + 0.06, y - 0.06, z, 0.12, 0.1, 1.45, { uv: 1 });
+        westBay(k, y, z, onWalkway, bd);
       }
     }
     b.cylinder("pipe", V(W + 0.12, 0, bd.z0 + 0.15), V(W + 0.12, H, bd.z0 + 0.15), 0.07, 6);
+    downpipe(W, 1, H, bd.z0 + 0.15);
+    // Plan item 842: piers between the bays, so the upper mass reads as built bays, not a slab with decals.
+    for (let i = 1; i < bays; i++) {
+      const z = bd.z0 + bay * i;
+      if (relief) b.boxMinMax(bd.mat, W, gf - 0.1, z - 0.2, W + 0.18, H, z + 0.2, { uv: 2, skip: ["nx", "top"] });
+      mod("pilaster", W, z);
+    }
     // Rooftop clutter: a water tank, vents, an aerial.
     if (rand() < 0.7) {
       const tz = bd.z0 + r(2, len - 2);
@@ -453,7 +514,10 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
       b.tagLast("none");
     }
     // Fire escape: a platform per floor, rails and zig-zag stairs.
-    if (bd.fire) fireEscape(b, W, bd.z0 + 1.5, bd.z0 + 5.2, bd.storeys, drips);
+    if (bd.fire) {
+      fireEscape(b, W, bd.z0 + 1.5, bd.z0 + 5.2, bd.storeys, drips);
+      mod("fireEscape", W, bd.z0 + 3.3);
+    }
   }
 
   // Alleys: side walls exist (building boxes); a back wall, dumpster, bags, a lamp over a door.
@@ -776,6 +840,7 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
     if (rand() < 0.6) {
       const dz = ed.z0 + r(1.5, len - 1.5);
       b.boxMinMax("rust", E - 0.05, 0.6, dz - 0.7, E, 2.8, dz + 0.7);
+      mod("waterDoor", E, dz);
       const p = V(E - 0.3, 3.1, dz);
       b.box("glowWarm", p.x, p.y, p.z, 0.15, 0.15, 0.4);
       light(p, "#ffbb77", 2.6, 6, V(-1, 0, 0));
@@ -788,7 +853,14 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
         const z = ed.z0 + bay * (i + 0.5);
         const lit = rand() < 0.4;
         windows.push({ pos: V(E - 0.03, y + 0.85, z), normal: V(-1, 0, 0), w: 1.25, h: 1.75, tile: winTile(rand, lit), lit: lit ? r(1.0, 2.6) : 0 });
-        if (rand() < 0.18) b.box("acUnit", E - 0.32, y - 0.25, z, 0.62, 0.55, 0.85, { uv: 1 });
+        mod("window", E, z);
+        if (rand() < 0.18) {
+          b.box("acUnit", E - 0.32, y - 0.25, z, 0.62, 0.55, 0.85, { uv: 1 });
+          mod("acUnit", E, z);
+        }
+        // Plan item 842: a sill and a lintel round every window, as on the west side.
+        if (relief) b.box("concreteB", E - 0.06, y - 0.06, z, 0.12, 0.1, 1.45, { uv: 1, skip: ["bottom", "px", "pz", "nz"] });
+        surround(E, -1, y, z);
       }
     }
     // Ground floor windows over the canal.
@@ -797,17 +869,29 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
       windows.push({ pos: V(E - 0.03, 2.4, ed.z0 + bay * (i + 0.5)), normal: V(-1, 0, 0), w: 1.25, h: 1.75, tile: winTile(rand, lit), lit: lit ? r(0.8, 2) : 0 });
     }
     for (let k = 1; k < ed.storeys; k++) b.boxMinMax("concreteB", E - 0.14, gf + st * (k - 1) - 0.1, ed.z0, E, gf + st * (k - 1) + 0.1, ed.z1, { uv: 1 });
+    for (let i = 1; i < bays; i++) {
+      const z = ed.z0 + bay * i;
+      if (relief) b.boxMinMax(ed.mat, E - 0.18, gf - 0.1, z - 0.2, E, H, z + 0.2, { uv: 2, skip: ["px", "top"] });
+      mod("pilaster", E, z);
+    }
+    if (ed.storeys > 2) {
+      if (relief) b.cylinder("pipe", V(E - 0.12, 0.6, ed.z0 + 0.25), V(E - 0.12, H, ed.z0 + 0.25), 0.07, 6);
+      downpipe(E, -1, H, ed.z0 + 0.25);
+    }
     if (ed.sign) {
       const [text, color, style] = ed.sign;
       const big = style === "tube" && text.length < 8;
       const w = big ? 9 : Math.min(len - 1.5, text.length * 0.55 + 1);
       const h = big ? 2.4 : 1.1;
       sign({ text, style, color, w, h, center: V(E - 0.15, big ? H - 3 : gf + 0.2, zc), normal: V(-1, 0, 0), flicker: 1, intensity: style === "tube" ? 6 : 2.6 }, big ? 1.6 : 1);
+      mod("fascia", E, zc);
     }
     if (ed.blade) {
       const [text, color] = ed.blade;
       const h = Math.min(H - 6, text.length * 1.6 + 0.8);
       blade(text, color, V(E - 1.3, gf + 2 + h / 2, ed.z1 - 1.0), h, 1.6, rand() < 0.5 ? "bladeTube" : "blade", 1);
+      mod("neonBracket", E, ed.z1 - 1.0);
+      if (ed.en) mod("plate", E, ed.z1 - 1.0);
       b.box("darkMetal", E - 0.6, gf + 2.2, ed.z1 - 1.0, 1.2, 0.08, 0.08);
       b.box("darkMetal", E - 0.6, gf + 1.8 + h, ed.z1 - 1.0, 1.2, 0.08, 0.08);
       if (ed.en) plate(ed.en[0], ed.en[1] === "tube" ? NEON.pink : color, E, -1, gf + 1.2, ed.z1 - 1.0, 1.0, ed.en[1]);
@@ -819,6 +903,7 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
       for (let k = 2; k < ed.storeys; k += 2 + Math.floor(rand() * 2)) {
         const y = gf + st * (k - 1) + 0.12;
         b.boxMinMax(key, E - 0.2, y, ed.z0 + 0.2, E - 0.14, y + 0.07, ed.z1 - 0.2);
+        mod("ledStrip", E, zc);
         for (let z = ed.z0 + 2; z < ed.z1; z += 5) light(V(E - 0.8, y, z), col, 1.6, 5, V(-1, 0, 0), 0, false);
       }
     }
@@ -827,6 +912,22 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
       b.cylinder("darkMetal", V(E + 4, H + 0.5, zc), V(E + 4, H + r(5, 11), zc), 0.05, 4);
       b.tagLast("none");
     }
+  }
+  // Plan item 842: service wires slung across the street between the facades, sagging, in the lamps' light.
+  for (const z0 of [58, 47, 31, 19, -9, -22, -37, -50, -63]) {
+    const z1 = z0 + (kr() - 0.5) * 3;
+    const ya = 9 + kr() * 3;
+    const yb = 9.5 + kr() * 3.5;
+    const sag = 0.8 + kr() * 0.8;
+    const n = 6;
+    let prev = V(W + 0.1, ya, z0);
+    for (let i = 1; i <= n; i++) {
+      const t = i / n;
+      const p = V(W + 0.1 + (E - 0.1 - W - 0.1) * t, ya + (yb - ya) * t - sag * Math.sin(t * Math.PI), z0 + (z1 - z0) * t);
+      b.cylinder("darkMetal", prev, p, 0.018, 3);
+      prev = p;
+    }
+    mod("wires", (W + E) / 2, (z0 + z1) / 2);
   }
   // A small water taxi moored at the south steps (the extract), with a lantern.
   {
@@ -1139,6 +1240,7 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
   void quality;
 
   return {
+    modules,
     builder: b,
     markers,
     lights,

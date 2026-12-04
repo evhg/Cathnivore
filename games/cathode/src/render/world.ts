@@ -644,8 +644,11 @@ function addWindows(scene: THREE.Scene, level: Level, shared: ReturnType<typeof 
   const base = mat.onBeforeCompile;
   mat.onBeforeCompile = (shader, r) => {
     base.call(mat, shader, r);
+    // Plan item 842: each lit pane is a room behind the glass (interior mapping): the view ray, in the window's own
+    // frame, runs into a box 2.6 m deep; where it lands on a side wall, the floor or the ceiling the light falls off,
+    // so the rooms keep their depth as the player walks past, from the same single instanced draw.
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute vec2 aWin;\nvarying float vWinLit;")
+      .replace("#include <common>", "#include <common>\nattribute vec2 aWin;\nvarying float vWinLit;\nvarying vec2 vTileUv;\nvarying vec3 vRoomDir;")
       .replace(
         "#include <uv_vertex>",
         `#include <uv_vertex>
@@ -653,11 +656,46 @@ function addWindows(scene: THREE.Scene, level: Level, shared: ReturnType<typeof 
         vec2 cUv = ( uv + cTile * vec2( 1.0, -1.0 ) + vec2( 0.0, ${WIN_ROWS - 1}.0 ) ) / vec2( ${WIN_COLS}.0, ${WIN_ROWS}.0 );
         vMapUv = cUv;
         vEmissiveMapUv = cUv;
-        vWinLit = aWin.y;`,
+        vWinLit = aWin.y;
+        vTileUv = uv;
+        {
+          mat3 im = mat3( modelMatrix * instanceMatrix );
+          vec3 wp = ( modelMatrix * instanceMatrix * vec4( position, 1.0 ) ).xyz;
+          vec3 v = wp - cameraPosition;
+          float sw = length( im[0] );
+          float sh = length( im[1] );
+          vRoomDir = vec3( dot( v, im[0] / sw ) / sw, dot( v, im[1] / sh ) / sh, dot( v, normalize( im[2] ) ) / 2.6 );
+        }`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying float vWinLit;")
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vWinLit;");
+      .replace("#include <common>", "#include <common>\nvarying float vWinLit;\nvarying vec2 vTileUv;\nvarying vec3 vRoomDir;")
+      .replace(
+        "#include <emissivemap_fragment>",
+        `#include <emissivemap_fragment>
+        totalEmissiveRadiance *= vWinLit;
+        {
+          // the glass's rect in the tile (textures.ts windowAtlas: 10 px in, 26 px off the foot of 128x192)
+          vec2 g0 = vec2( 0.078, 0.083 );
+          vec2 g1 = vec2( 0.922, 0.948 );
+          vec2 q = ( vTileUv - g0 ) / ( g1 - g0 );
+          if ( q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0 && vRoomDir.z < 0.0 ) {
+            vec3 d = vRoomDir;
+            d.xy /= ( g1 - g0 );
+            vec2 tw = ( step( 0.0, d.xy ) - q ) / d.xy;
+            float tb = -1.0 / d.z;
+            float t = min( min( tw.x, tw.y ), tb );
+            float depth = clamp( t * -d.z, 0.0, 1.0 );
+            float shade = 1.0;
+            if ( t < tb - 1e-4 ) {
+              // a side wall, the floor or the ceiling: brighter toward the glass's lamp-lit back, the ceiling darkest
+              bool sideHit = tw.x < tw.y;
+              float face = sideHit ? 0.62 : ( d.y > 0.0 ? 0.38 : 0.7 );
+              shade = face * mix( 0.55, 1.0, depth );
+            }
+            totalEmissiveRadiance *= shade;
+          }
+        }`,
+      );
   };
   mat.customProgramCacheKey = () => "cathode-windows";
   const geo = new THREE.PlaneGeometry(1, 1);
