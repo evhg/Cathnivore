@@ -7932,7 +7932,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
-## 838. [ ] Hedgerow phone 2D: the depot and its queue kept readable *(plan1204c)*
+## 838. [ ] Hedgerow phone 2D: the depot and its queue kept readable *(plan1204c)* *(lane A, in progress)*
 - **Today** (hedge-l27-2d-P 335-465 x 1175-1255, hedge-l34-2d-P 100-470 x 1030-1210, hedge-l34-2d-D 320-660 x 740-885): at the depot the "146 TO GO" sign, the "x66"/"x111" swarm chips, queued vans and towers' rings pile into one knot exactly where the fight is; on a phone two van-count bubbles are cut by the left edge (5-115 x 288-345, 5-100 x 970-1020).
 - **Spec:**
   - The TO GO sign docks to a fixed slot beside its depot, on the side away from the lane, never over the depot, the lane or a tower.
