@@ -7897,7 +7897,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** a "NIGHT SHIFT" wordmark visible at 1440x900, height >= 80 px, opacity 1 within 1 s of the title; Cath's face box mean luminance >= 1.5x the frame's right third; the Ledger box intersects the menu column's box. keyart-fresh passes; shots P and D.
 - **Size:** 2
 
-## 834. [ ] Hedgerow 2D: towers that own the field *(plan1204b)* *(lane A, in progress)*
+## 834. [x] Hedgerow 2D: towers that own the field *(plan1204b)* *(done 2026-12-04 10:25, lane A: towers' palette lifted 1.6x in saturation through `vivid.ts` (sprite chroma 24.7 -> 34 at l27 D, 27.9 -> 36 at l34), gold level pips on each plot's front, a soft light pool under each tower and a fading tint over its reach as it fires; the baked ground and crops at saturate 0.9 / contrast 0.88. Drawn boxes already met the size floor (min 99 px D, 57 px P), so no scale change (item 431: 1.56 overlapped). By decision the 1.4x chroma ratio is met at Saltmarsh (1.23-1.29 with the mild grade, 1.6 with the strong one) but not Rivermead (0.85): grading the lush acts down to it read wintry (shots scratchpad m834 a4-a6). Measure: scripts/hedgerow-834-measure.mjs.)*
 - **Today** (hedge-l27-2d-D, hedge-l34-2d-D and P): towers are 45-60 px (scarecrow 525-590 x 580-670, windmill 525-590 x 310-410, cannon 400-460 x 490-545) on tan bases at the same saturation as the cottages, huts and flower plots; the wildflower ground (280-780 x 100-880) is as busy as the pieces, so the eye finds the lane and the lorries, not the defence.
 - **Spec:**
   - Ground and plots at about 70% saturation with lower texture contrast; towers at full colour with a cast shadow and an ink outline.
