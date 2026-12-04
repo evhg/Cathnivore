@@ -7842,7 +7842,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
-## 829. [ ] Runnel: real water in the channels *(lane A, in progress)* *(handed back 2026-12-04 03:38 by lane A before slice 1: the 'bolts' are most likely `.shimmer` (styles.css ~843: round caps 3.2 wide, dasharray 0.08 0.34 of pathLength, a row of dots down each wet spoke), and the 'joints' the dark `.wet .hub-lip`/`.groove-lip` rims at tile edges (`--lip-wet`); a wet channel is one flat `.water` line (stroke 7.5, 13.1 at one breakpoint ~5672) drawn in board.ts ~465. Slice 1: shimmer to long thin butt streaks drifting from the spring (the `flow` keyframes already run, reversed on `.in`), a narrower darker centre line in `waters` for the deep-to-shallow section, lip-wet toward the bank's own colour; then the field ring and the solved 3:1)*
+## 829. [ ] Runnel: real water in the channels *(lane A, in progress: slices 1-2 c35a025d, closing)* *(handed back 2026-12-04 03:38 by lane A before slice 1: the 'bolts' are most likely `.shimmer` (styles.css ~843: round caps 3.2 wide, dasharray 0.08 0.34 of pathLength, a row of dots down each wet spoke), and the 'joints' the dark `.wet .hub-lip`/`.groove-lip` rims at tile edges (`--lip-wet`); a wet channel is one flat `.water` line (stroke 7.5, 13.1 at one breakpoint ~5672) drawn in board.ts ~465. Slice 1: shimmer to long thin butt streaks drifting from the spring (the `flow` keyframes already run, reversed on `.in`), a narrower darker centre line in `waters` for the deep-to-shallow section, lip-wet toward the bank's own colour; then the field ring and the solved 3:1)*
 - **Today** (plan1204a runnel-D 680-1250 x 90-760, runnel-solved-D 540-1250 x 90-790): wet channels read as blue plastic conduit with bolts at the joints: no surface, no flow direction, no shimmer; solved, every field turns one green and the water sinks into it.
 - **Spec:**
   - A wet channel draws as water in its trench: a deep-to-shallow gradient across the section (darker centre, lit edge against the bank), a flow pattern that drifts away from the spring (CSS/SVG pattern offset, about 18 px/s at D), a white foam fleck where channels meet or turn; the bolts and pipe joints go.
@@ -7855,7 +7855,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D before/after, unsolved and solved.
 - **Size:** 2
 
-## 830. [ ] Cathnivore: the campaign atlas fills with colour
+## 830. [ ] Cathnivore: the campaign atlas fills with colour *(lane A, in progress)*
 - **Today** (plan1204a cath-campaign-D 60-720 x 170-860, 740-960 x 170-460; cath-campaign-P): every region is the same washed pastel whether free or not, the route is a faint dotted line, and the chapter pennant floats alone in an empty middle column.
 - **Spec:**
   - A region Hollowell holds is drawn in its glossy grey (desaturated, the H seal over it); a freed region carries its full region palette. Freeing one (a chapter won) floods its colour out from the centre over about 1 s, with the wax seal pressed on it.
