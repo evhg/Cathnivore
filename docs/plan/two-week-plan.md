@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-04 11:53 UTC
+Planning: lane A, 2026-12-04 11:53 UTC (done 12:08: items 838-843)
 
 
 
@@ -7929,5 +7929,55 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - runnel-solved-D 155-245 x 449-462 (and P 175-260 x 805-820): the seven "on par" squares are about 10 px, too small to read. *(fixed 005c90bb: they were the streak's jars; each is now a 14x18 px jam jar with a lid, water to the shoulder when kept, the row ending in its count ('1 day'); runnel-board-room asserts it, shots P/D)*
 - cath-game-P 10-80 x 500-590: Cath at the counter cut by the left edge, Bea's "MUM" drawing over her lower half. *(fixed 62a129c0: she isn't cut (her hair starts at x 18); the drawing, propped in front of her by design (item 811), is 36 px and leans on the counter's front below her hands (it was 46 px over her hands and half her coat); shot phone-4-game before/after)*
 - hedge-l34-2d-D 630-840 x 85-145: Cath's "Look at them go!" bubble covers the river strip and the windmill's range ring. *(lane A 10:30: the strip is one of l34's `setPieces`, not terrain water (only 3 pond cells are), so `placeBark`'s soft boxes need the set pieces' boxes (and the towers' reach rings at a low weight); a water-cell weight was tried and reverted as it can't reach it.) (lane A 11:45: it is l34's `lock` landmark, cells (6..8, 0) of `sceneryCells(g.level)`, not the flood piece; soft boxes from `cellBoxes(g, scenery.has)` at k 4 in `placeBark` were tried and reverted: hedgerow-bark l27 D, l34 P/D went red locally (heroMood 'cheer' vs 'rest', the same cases flaked on CI's e8102984 run), not separated in time.)*
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
+- **Size:** 1
+
+## 838. [ ] Hedgerow phone 2D: the depot and its queue kept readable *(plan1204c)*
+- **Today** (hedge-l27-2d-P 335-465 x 1175-1255, hedge-l34-2d-P 100-470 x 1030-1210, hedge-l34-2d-D 320-660 x 740-885): at the depot the "146 TO GO" sign, the "x66"/"x111" swarm chips, queued vans and towers' rings pile into one knot exactly where the fight is; on a phone two van-count bubbles are cut by the left edge (5-115 x 288-345, 5-100 x 970-1020).
+- **Spec:**
+  - The TO GO sign docks to a fixed slot beside its depot, on the side away from the lane, never over the depot, the lane or a tower.
+  - Vans queued at a depot fold into one convoy token with a count (item 822's chips stay for the lane).
+  - Every count bubble is clamped inside the field's box.
+- **Accept:** in a `?sandbox=1` l27 and l34 scene at wave 18 (P and D), the boxes of the TO GO signs, the count chips, the depot and the tower sprites don't overlap (e2e); every chip's box lies inside the viewport. Hedgerow 2D specs pass; shots P and D.
+- **Size:** 2
+
+## 839. [ ] Cathnivore: regions alive on the table *(plan1204c)*
+- **Today** (cath-game-D board 520-1260 x 40-730, Kingsmarket 770-1010 x 280-480; cath-game-P 10-385 x 140-490): each hex is a pale painted ground with villagers at low opacity; the landmark is a small outline drawing; the board reads as a diagram, not "big, rich, alive" (VISION principle 2).
+- **Spec:**
+  - Each region's landmark drawn about 1.6x larger on a lit ground patch with a contact shadow, the pieces laid around it.
+  - Three small ambient loops per region (bunting sway, a walking villager, a bobbing boat, smoke, a turning sail), CSS transforms only, off under reduced motion and paused while the tab is hidden.
+  - Villagers at full opacity in the region's own palette.
+- **Accept:** landmark box width >= 30% of its hex at 1440 and 390; each region has >= 3 `[data-ambient]` elements with running animations, none under reduced motion (e2e); board-scales and region-status specs pass; gate 7 (Lighthouse) still passes; shots P and D, light and dark.
+- **Size:** 3
+
+## 840. [ ] Runnel D: the rail as Bea's almanac on the table *(plan1204c)*
+- **Today** (runnel-D 16-346 x 10-890): a stack of rounded web cards (header, tabs, stats, almanac); the how-to line ("Tap a tile to turn it...") is a tiny note at the bottom corner (15-145 x 820-885). The board side is a crafted diorama; the rail breaks principle 1.
+- **Spec:**
+  - The rail is one object: a clothbound almanac open on the table, with a ribbon, the date and weather as written entries, the stats as pencil tallies, the modes as page tabs on its edge.
+  - The how-to line moves into Cath's bubble at reading size near the top.
+- **Accept:** at 1440x900 the rail has at most 2 visually separate containers (counted by elements with their own background/border in the rail); the instruction text >= 15 px with its top in the top 60% of the viewport; Runnel specs pass; shots D (and P unchanged).
+- **Size:** 2
+
+## 841. [ ] Hedgerow 2D: a painted patchwork field *(plan1204c)*
+- **Today** (hedge-l27-2d-D 270-780 x 100-880, hedge-l27-2d-P 30-750 x 220-1380): the plots sit under a grey-green wash with speckle noise; dull next to the 3D view of the same level with its crisp crop rows (item 824). 2D is the no-WebGL fallback and what many phones get.
+- **Spec:**
+  - The 2D ground painted as the 3D patchwork: crop kinds per plot (rows, cabbages, wheat, flowers), each its own hue, hedge borders between plots, one light direction with soft plot shadows, no global veil.
+  - Item 834's ratio kept: the towers' chroma still leads the ground's.
+- **Accept:** over the field box adjacent plots differ in mean luminance by >= 6% on average; the ground's mean HSL saturation >= 0.3; tower sprites' chroma >= 1.2x the non-lane ground's (hedgerow-834-measure); Hedgerow 2D specs pass; keyart re-shot; shots P and D.
+- **Size:** 2
+
+## 842. [ ] NIGHT SHIFT: the market street's facades built as a kit *(plan1204c)*
+- **Today** (ns-street-P 0-460 x 0-500, 700-1100 x 40-300, 1000-1340 x 0-280): the wet asphalt and lamp pools are good, but the buildings are flat slabs with emissive window squares: greybox, not neon noir.
+- **Spec:** a modular facade kit of >= 8 instanced modules (shopfronts with shutters and awnings, fire escapes, AC units and drainpipes, neon signs on brackets, windows with a cheap interior-mapped room behind), dressed along the market street.
+- **Accept:** every 20 m of the street shows >= 6 distinct module ids (a unit test over the level's dressing); `scripts/cathode-perf.mjs` phone firefight-12 stays within its budget (260 calls) run alone; posters re-rendered if title sources change (keyart-fresh); shots P (844x390) and D.
+- **Size:** 3
+
+## 843. [ ] Critique bug batch (plan1204c)
+- runnel-solved-P 125-275 x 598-606: the fields bar reads "34/34 fields" but its fill shows empty.
+- cath-campaign-P 75-115 x 355-400 (and D 230-255 x 415-465): the dashed Hollowell route runs through the "Brindle Hills" label.
+- ns-play-D 790-890 x 40-560: the slung rifle clips through her hood and head; ns-play-P 680-720 x 585-870: a pistol floats beside the crate.
+- runnel-P 2-35 x 355-430: the board's left column touches the frame (about 3 px left margin against 30 px right).
+- ns-title-D 457-650 x 505-548: the Ledger's classified line is about 9 px condensed type.
+- hedge-l34-2d-P 370-765 x 255-365: Cath's "Look at them go!" bubble over the top row in a wave (see item 837's l34 line).
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
