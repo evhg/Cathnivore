@@ -1217,16 +1217,20 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
   // Plan item 779: the tight-name check below runs after the fan in the same commit and can change a card's name size
   // (16 px to 14 px at 1440x900); the fan is laid out again then, so its strip and overlap checks read the real faces.
   const refanRef = useRef<(() => void) | null>(null)
+  // Plan item 832: a one-row deal that couldn't clear a long name (below) is retried once the tight-name check has set
+  // the names' real size; only if it still fails does the hand go to rows.
+  const dealFailRef = useRef(false)
   useLayoutEffect(() => {
     if (!handOnTable) {
       fanKeyRef.current = ''
       return
     }
     // (`again`: the re-lay after the tight-name check keeps the first lay's one row or rows)
-    const fan = (again = false): void => {
+    const fan = (again = false, forceRows = false): void => {
     const hand = document.querySelector<HTMLElement>('.table-hand')
     const cards = [...document.querySelectorAll<HTMLElement>('.table-hand .action-item')]
     if (!hand || cards.length === 0) return
+    dealFailRef.current = false
     // Plan item 154: every card keeps its whole face. Cards overlap by at most a fifth of a card; a turn with more
     // cards than one row holds that way lays them out as two rows of shorter, landscape cards (`data-rows`), each
     // still showing its picture, whole name and cost. Cards sit at measured spots (`--x`, `--y`), not in a flex
@@ -1278,7 +1282,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       widths = cards.map((c) => c.offsetWidth)
       rows = plan(1, widths)
     }
-    if (again ? wasRows : !fits(rows, widths)) {
+    if (forceRows || (again ? wasRows : !fits(rows, widths))) {
       hand.dataset.rows = '2'
       widen()
       widths = cards.map((c) => c.offsetWidth)
@@ -1352,6 +1356,10 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
     // Plan item 566: a card that took its strip back is never covered there: in one row the next card is dealt clear
     // of it, the others overlapping a little more to make the room (at most a fifth of a card, as ever). The 1440x900
     // critique's 'Harbour Stall Licence' ran under Graft.
+    // Plan item 832: where no such deal fits (the others would overlap past a fifth, or another name would run off its
+    // face), the hand goes to two rows, where no card lies over another: seed 4's 'Buy Letterpress Flyers' ran 7 px
+    // under the next card at 1440x900.
+    let dealt = open.size === 0
     if (rows.length === 1 && open.size > 0) {
       const n = cards.length
       const sum = widths.reduce((x, y) => x + y, 0)
@@ -1374,6 +1382,11 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
         // the others overlap more now: if that pushes another name off its face, the deal stays as it was
         if (cards.some((c, i) => !open.has(i) && i < n - 1 && overflows(c)))
           cards.forEach((c, i) => ['--x', '--lap', '--lap-i'].forEach((k, j) => c.style.setProperty(k, was[i]![j]!)))
+        else dealt = true
+      }
+      if (!dealt && !forceRows) {
+        if (again) fan(true, true)
+        else dealFailRef.current = true
       }
     }
     }
@@ -1383,7 +1396,10 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       fanKeyRef.current = key
       fan()
     }
-    const onResize = () => fan()
+    const onResize = () => {
+      fan()
+      if (dealFailRef.current) fan(true)
+    }
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   })
@@ -1670,7 +1686,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       return b.scrollHeight > b.clientHeight + 1 || [...b.children].some((c) => c.getBoundingClientRect().bottom > bottom + 1)
     })
     for (const b of tight) b.setAttribute('data-tight', '')
-    if (isDesktop && (tight.length !== wasTight.length || tight.some((b) => !wasTight.includes(b)))) refanRef.current?.()
+    if (isDesktop && (dealFailRef.current || tight.length !== wasTight.length || tight.some((b) => !wasTight.includes(b)))) refanRef.current?.()
   })
   // Plan item 141: on a phone the card strip scrolls sideways, so after each move the card Cath suggests is
   // brought into view if it's off the strip (never fighting the player's own scroll between moves).
