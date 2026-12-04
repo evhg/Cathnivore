@@ -7915,7 +7915,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at 390x844 the board's box height >= 580 px with its top <= 130; a hex's inscribed circle >= 44 CSS px; elementFromPoint at every hex centre hits that hex. Runnel specs pass; shots P and D.
 - **Size:** 2
 
-## 836. [ ] NIGHT SHIFT key art: a sharp, lit frame for the cards *(plan1204b)*
+## 836. [ ] NIGHT SHIFT key art: a sharp, lit frame for the cards *(plan1204b)* *(lane A, in progress)*
 - **Today** (portfolio-D 637-905 x 338-510, games-D 1040-1330 x 540-805): after item 831's grade it is lit, but still the only soft print: the umbrella canopy fills the top, Cath is soft, "LUNA" unreadable at card size.
 - **Spec:** a dedicated `?keyart` camera: Cath head and shoulders three-quarter on, lit by a neon sign, rain behind her rather than in front, no canopy filling the frame, depth of field on the background only. Re-shoot with `npm run keyart nightshift` (item 831's grade still applies; retune its face ellipse to the new framing).
 - **Accept:** Laplacian variance of the 960 print >= 60% of the others' median; Cath's face box >= 25% of the print's height; item 831's luminance check still passes.
