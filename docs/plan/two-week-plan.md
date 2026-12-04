@@ -7972,7 +7972,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** every 20 m of the street shows >= 6 distinct module ids (a unit test over the level's dressing); `scripts/cathode-perf.mjs` phone firefight-12 stays within its budget (260 calls) run alone; posters re-rendered if title sources change (keyart-fresh); shots P (844x390) and D.
 - **Size:** 3
 
-## 843. [ ] Critique bug batch (plan1204c)
+## 843. [ ] Critique bug batch (plan1204c) *(lane A, in progress)*
 - runnel-solved-P 125-275 x 598-606: the fields bar reads "34/34 fields" but its fill shows empty.
 - cath-campaign-P 75-115 x 355-400 (and D 230-255 x 415-465): the dashed Hollowell route runs through the "Brindle Hills" label.
 - ns-play-D 790-890 x 40-560: the slung rifle clips through her hood and head; ns-play-P 680-720 x 585-870: a pistol floats beside the crate.
