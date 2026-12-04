@@ -1880,7 +1880,8 @@ h1 {
   /* --hang: how far she steps into the page's right margin (up to 12% of the show, 32 px short of the window's edge: at 12 px her dais read as cut by the window, critique plan1118a);
      --cw: one print's width, so two prints, their gaps and her column fill the show plus that step. */
   .hero-show {
-    --hang: min(12%, (100vw - min(var(--page), 100vw - 2 * var(--gutter))) / 2 - 32px);
+    /* plan item 831: a taller host (main.ts fitHost) steps further into the margin where it is wide, so the prints keep their size */
+    --hang: min(12% + var(--cath-w) - max(23%, 178px), (100vw - min(var(--page), 100vw - 2 * var(--gutter))) / 2 - 32px);
     --cath-w: max(23%, 178px); /* plan item 778: never under 178 px (about 445 px tall); the prints make room */
     --cw: calc((100% + var(--hang) - var(--cath-w) - 5%) / 2);
     /* plan item 778: she steps this far in toward the wall and stands this much lower (her shoulder near the rows' seam),

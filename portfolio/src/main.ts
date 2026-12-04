@@ -70,9 +70,39 @@ startPosterPlay(
     },
   },
 )
+if (heroCath) fitHost(heroCath)
 if (heroCath) present = presentWork(heroCath, showCards, () => (touring = false))
 void shipped(document.querySelector<HTMLElement>('#shipped-text'))
 void studio(document.querySelector<HTMLElement>('#studio'))
+
+/** Plan item 831: at D Cath is the wall's host, as tall as the hero lets her stand: from the prints' top down to just
+ *  above the studio band (or the numbers), 178 px wide (444 tall) at the least and 285 (711, 1.6x) at the most. The
+ *  prints give her the width (`--cw` reads `--cath-w`). Set on load, on resize and when the band fills in. */
+function fitHost(cath: HTMLElement): void {
+  const show = cath.closest<HTMLElement>('.hero-show')
+  if (!show) return
+  const ASPECT = 444 / 178 // her full-length drawing's height over its width
+  const fit = () => {
+    if (!matchMedia('(min-width: 1100px)').matches) {
+      show.style.removeProperty('--cath-w')
+      show.style.removeProperty('--cath-top')
+      return
+    }
+    const band = document.querySelector<HTMLElement>('#studio:not([hidden])') ?? document.querySelector<HTMLElement>('.hero .stats')
+    if (!band) return
+    const s = show.getBoundingClientRect()
+    const top = s.top + s.height * 0.02
+    // her dais and contact shadow run about 6% past her boots; keep them 16 px clear of the band
+    const room = (band.getBoundingClientRect().top - 16 - top) / 1.06
+    const w = Math.max(178, Math.min(285, room / ASPECT))
+    show.style.setProperty('--cath-w', `${Math.round(w)}px`)
+    show.style.setProperty('--cath-top', '2%')
+  }
+  fit()
+  addEventListener('resize', fit)
+  const band = document.querySelector('#studio')
+  if (band) new MutationObserver(fit).observe(band, { attributes: true, attributeFilter: ['hidden'] })
+}
 
 /** Wires Cath to the wall; returns how the tour presents a print (null: back to rest). `endTour` runs on the first
  *  point or focus on a print. */

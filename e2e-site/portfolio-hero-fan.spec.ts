@@ -97,3 +97,27 @@ test('each print has its own frame', async ({ page }) => {
   expect(new Set(frames.map((f) => f[1])).size).toBe(4)
   expect(new Set(frames.map((f) => f[2])).size).toBeGreaterThanOrEqual(3)
 })
+
+// Plan item 831: at D Cath hosts the wall, standing from the prints' top to just above the studio band: taller than
+// item 778's 444 px wherever the hero has room (1.6x, 711 px, on a 1440 px tall window), the prints keeping their size
+// where the margin lets her step out.
+test('Cath stands as tall as the hero lets her host the wall', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1100, 'the desktop wall')
+  for (const [w, h, tall, print] of [[1440, 900, 500, 250], [1920, 1080, 560, 280], [2560, 1440, 705, 280]] as const) {
+    await page.setViewportSize({ width: w, height: h })
+    await page.goto('/')
+    await page.waitForTimeout(2500)
+    const m = await page.evaluate(() => {
+      const r = (s: string) => document.querySelector(s)!.getBoundingClientRect()
+      const band = document.querySelector('#studio:not([hidden])') ?? document.querySelector('.hero .stats')!
+      return { cath: r('#hero-cath svg'), a: r('.show-a'), band: band.getBoundingClientRect().top, scroll: document.documentElement.scrollWidth - innerWidth }
+    })
+    const at = `${w}x${h} ${JSON.stringify(m)}`
+    expect(m.cath.height, at).toBeGreaterThanOrEqual(tall)
+    expect(m.cath.bottom, at).toBeLessThanOrEqual(m.band)
+    expect(Math.abs(m.cath.top - m.a.top), at).toBeLessThanOrEqual(4)
+    expect(m.a.width, at).toBeGreaterThanOrEqual(print)
+    expect(m.cath.right, at).toBeLessThanOrEqual(w - 32)
+    expect(m.scroll, at).toBeLessThanOrEqual(0)
+  }
+})
