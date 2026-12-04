@@ -2924,7 +2924,8 @@ export class Renderer {
       // Plan item 825: and off the road (on a lane running across, the chip by the head sat on the road ahead of it at
       // P l27): the lane's verge above or below the head, or either side of a lane running up or down, too.
       const onRoad = (x: number, y: number) => this.roadCover({ x, y, w, h: ch }) > 0.1;
-      if (hits(cx, cy, this.towerBoxes, 0) || onRoad(cx, cy)) {
+      // Plan item 838: and off a depot and its board (P l27's '×12' lay half under the mouth depot's wall).
+      if (hits(cx, cy, this.towerBoxes, 0) || hits(cx, cy, this.depotBoxes, 2) || onRoad(cx, cy)) {
         const hx = X(p.x), hy = Y(p.y + 0.2), ry = Y(p.y), e = this.laneR + 3;
         const spots = [
           [hx - s * 0.42 - w, cy],
@@ -2952,7 +2953,7 @@ export class Renderer {
           free = ring.filter(ok).sort((a, b) => Math.hypot(a[0] + w / 2 - hx, a[1] + ch / 2 - ry) - Math.hypot(b[0] + w / 2 - hx, b[1] + ch / 2 - ry))[0];
         }
         // (none clear of the road too: off the towers comes first, as item 822 had it)
-        if (!free && hits(cx, cy, this.towerBoxes, 0)) free = spots.find(([x, y]) => !hits(x, y, this.towerBoxes, 0) && !hits(x, y, this.badgeBoxes, 2) && !hits(x, y, this.depotBoxes, 2));
+        if (!free && (hits(cx, cy, this.towerBoxes, 0) || hits(cx, cy, this.depotBoxes, 2))) free = spots.find(([x, y]) => !hits(x, y, this.towerBoxes, 0) && !hits(x, y, this.badgeBoxes, 2) && !hits(x, y, this.depotBoxes, 2));
         if (free) [cx, cy] = free;
       }
       ctx.fillStyle = "rgba(255,250,238,0.95)";

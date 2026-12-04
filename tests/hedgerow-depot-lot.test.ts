@@ -2,7 +2,7 @@
 // field (every tower plot is in it) or each other; a depot beside its road has a forecourt joining it to the road.
 import { describe, expect, it } from "vitest";
 import { LEVELS } from "../games/hedgerow/src/levels";
-import { depotSpots, marginRoads, PHONE_DEPOT, type Layout } from "../games/hedgerow/src/theme";
+import { boardDock, depotSpots, marginRoads, PHONE_DEPOT, type Layout } from "../games/hedgerow/src/theme";
 import type { Level } from "../games/hedgerow/src/engine";
 
 // The canvas sizes the 2D field gets at D (1440 x 900) and P (390 x 844), as render.ts resize() lays it out.
@@ -58,4 +58,33 @@ describe("hedgerow depot lots (item 795)", () => {
       expect(placed).toBeGreaterThan(LEVELS.length * 0.5);
       expect(yards).toBeGreaterThan(placed * 0.3);
     });
+});
+
+// Plan item 838: a phone depot's TO GO board docks where it meets neither the field (its lane and towers), a margin
+// road nor another depot, whenever any slot round the building is clear; and l34's lower board leaves the roof.
+describe("hedgerow phone depot boards (item 838)", () => {
+  const board = { w: 66, h: 41 };
+  it("every level at P: a docked board meets no field, road or depot, and l34's lower one leaves the roof", () => {
+    let docked = 0;
+    for (const level of LEVELS) {
+      const L = layoutFor(level, 390, 650, true);
+      const spots = depotSpots(level, L, [Math.round(L.cell * 2), Math.max(48, Math.round(L.cell * 1.3)), PHONE_DEPOT]);
+      const field = { x: L.offX, y: L.offY, w: level.cols * L.cell, h: level.rows * L.cell };
+      const roads = marginRoads(level, L);
+      const lots = spots.map((sp) => ({ x: sp.x, y: sp.y, w: sp.size, h: sp.size }));
+      const placed: Array<{ x: number; y: number; w: number; h: number }> = [];
+      spots.forEach((sp, k) => {
+        if (sp.size >= 100) return;
+        const d = boardDock(level, L, lots[k]!, board, [...lots.filter((_, j) => j !== k), ...placed], sp.size < 72 ? 1.28 : 1);
+        placed.push(d.box);
+        const why = `level ${level.id} lane ${sp.lane}: ${d.side}`;
+        const clear = !meets(d.box, field) && !roads.some((rd) => meets(d.box, rd)) && !lots.some((b, j) => j !== k && meets(d.box, b));
+        // (the roof is the fallback where nothing is clear; any other slot is clear by construction)
+        if (d.side !== "top") expect(clear, why).toBe(true);
+        if (d.side !== "top") docked++;
+        if (level.id === 34 && sp.y > L.height / 2) expect(d.side, why).not.toBe("top");
+      });
+    }
+    expect(docked).toBeGreaterThan(0);
+  });
 });

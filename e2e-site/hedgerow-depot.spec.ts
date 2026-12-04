@@ -65,12 +65,13 @@ test('the depot keeps clear of the gate sign and its board fits', async ({ page 
   await expect(page.locator('[data-depot]').first()).toBeAttached()
   const boards = await page.locator('.depot-board').evaluateAll((els) => els.map((e) => ({ sw: e.scrollWidth, cw: e.clientWidth })))
   for (const b of boards) expect(b.sw).toBeLessThanOrEqual(b.cw + 1)
-  // Plan item 201: the rep stands along the rail, clear of the board's end (his shoulder sat on it).
+  // Plan item 201: the rep stands along the rail, clear of the board's end (his shoulder sat on it). (Plan item 838: a
+  // phone board docked beside the building stands past him, on his other side.)
   const gaps = await page.locator('.depot:not(.depot-3d)').evaluateAll((els) =>
     els.map((d) => {
       const b = d.querySelector('.depot-board')!.getBoundingClientRect()
       const r = d.querySelector('.depot-rep')!.getBoundingClientRect()
-      return r.left - b.right
+      return Math.max(r.left - b.right, b.left - r.right, r.top - b.bottom, b.top - r.bottom)
     }),
   )
   for (const g of gaps) expect(g).toBeGreaterThanOrEqual(0)

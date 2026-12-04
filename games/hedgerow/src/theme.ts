@@ -2275,3 +2275,43 @@ export function drawDecor(
     }
   }
 }
+
+/** Plan item 838: where a phone depot's TO GO board docks: on the roof, beside the building or under it. */
+export type BoardDock = "top" | "right" | "left" | "bottom" | "under";
+
+/**
+ * Plan item 838: a small (phone) depot's board docks to a fixed slot beside its building, never over the field (its
+ * lane and towers), a margin road, the forecourt or another depot. The roof first (item 795's rooftop sign), then the
+ * side away from the field, then under it; where none is clear, the roof. On l34 P the lower depot's two-line board
+ * stood over the field's foot, on a tower, every frame of a round. `depot` and `avoid` in the canvas's CSS px; the
+ * board's right end on the roof sits at 75% of the building (item 805, clear of the rep), and on the right side past
+ * `repRight` (the rep stands outside a tiny depot's wall, item 246).
+ */
+export function boardDock(
+  level: Level,
+  L: Layout,
+  depot: Box2,
+  board: { w: number; h: number },
+  avoid: readonly Box2[],
+  repRight = 1,
+  mouth?: { lane: number; line: { w: number; h: number } },
+): { side: BoardDock; box: Box2 } {
+  const s = L.cell;
+  const field: Box2 = { x: L.offX, y: L.offY, w: level.cols * s, h: level.rows * s };
+  const g = 4;
+  const cy = depot.y + depot.h / 2 - board.h / 2;
+  const tries: Array<{ side: BoardDock; box: Box2 }> = [
+    { side: "top", box: { x: depot.x + depot.w * 0.75 - board.w, y: depot.y + depot.h * 0.38 - board.h, w: board.w, h: board.h } },
+    { side: "right", box: { x: depot.x + depot.w * repRight + g, y: cy, w: board.w, h: board.h } },
+    { side: "left", box: { x: depot.x - g - board.w, y: cy, w: board.w, h: board.h } },
+    { side: "bottom", box: { x: depot.x + depot.w / 2 - board.w / 2, y: depot.y + depot.h + g, w: board.w, h: board.h } },
+  ];
+  // A mouth depot (item 391) stands on its lane in the field: its board goes under it on one line, over its own
+  // lead-in road (nothing drives there: the vans leave from the building), where the margin holds it.
+  const line = mouth?.line;
+  if (line) tries.push({ side: "under", box: { x: depot.x + depot.w / 2 - line.w / 2, y: depot.y + depot.h + 2, w: line.w, h: line.h } });
+  const roads = marginRoads(level, L).filter((rd) => !mouth || rd.lane !== mouth.lane);
+  const ok = (b: Box2): boolean =>
+    b.x >= 2 && b.y >= 2 && b.x + b.w <= L.width - 2 && b.y + b.h <= L.height - 2 && !meets(b, field) && !roads.some((rd) => meets(b, rd, 1)) && !avoid.some((a) => meets(b, a, 2));
+  return tries.find((t) => ok(t.box)) ?? tries[0]!;
+}

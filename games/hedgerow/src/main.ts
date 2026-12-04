@@ -213,7 +213,7 @@ import { depotSvg, jettySvg, repMood, repSvg, type RepMood } from "./depot";
 import { holdsKnockout, KNOCKOUT_MS, renderStep } from "./knockout";
 import { doorstepCleared, doorstepLeak, doorstepRound, doorstepShown, doorstepSwept, newDoorstep, saleBoard, type Doorstep } from "./doorstep";
 import { dayLamps, dayPhase } from "./sunlight";
-import { depotSpots, lastCrayon, mouthDepot, PHONE_DEPOT, setWonLevels } from "./theme";
+import { boardDock, depotSpots, lastCrayon, mouthDepot, PHONE_DEPOT, setWonLevels, type Box2 } from "./theme";
 import { KITS, xpFor } from "./hero";
 import { OUTFITS, isUnlocked as outfitUnlocked, outfitFor, shareOutfit, wear, wornOutfit } from "./wardrobe";
 import { actScene, renderMap } from "./map";
@@ -6063,7 +6063,10 @@ function syncDepots(g: Game): void {
   r.depotMouths = mouths;
   // Plan item 537: the depots' boxes in the canvas's CSS px, so the queue's name tag keeps off them (it lay under the
   // upper depot at D l34).
-  r.depotBoxes = spots.map((sp) => ({ x: sp.x + stage.left - canvas.left, y: sp.y + stage.top - canvas.top, w: sp.size, h: sp.size }));
+  // (with the rep, who stands outside a tiny depot's wall: item 246)
+  r.depotBoxes = spots.map((sp) => ({ x: sp.x + stage.left - canvas.left, y: sp.y + stage.top - canvas.top, w: sp.size * (sp.size < 72 ? 1.28 : 1), h: sp.size }));
+  // Plan item 838: and a phone board docked beside its building (the chips and tags keep off it too).
+  r.depotBoxes.push(...dockedBoards);
   // Toggled in place, not rebuilt: rebuilding the depots' SVG in the round's call frame delayed that frame.
   if (layer0) for (const el of layer0.querySelectorAll<HTMLElement>(".depot")) el.toggleAttribute("data-showdown", standOut);
   // (The counts are written in place below, not keyed: a rebuild per vehicle leaving would redo the SVG each spawn.)
@@ -6131,7 +6134,49 @@ function syncDepots(g: Game): void {
     }),
   );
   writeBoards(layer);
+  // Plan item 838: a phone depot's TO GO board docks beside its building, off the field, its roads and the other
+  // depots (on l34 P the lower depot's board stood over the field's foot, on a tower). A mouth depot (item 391) stands
+  // on its lane: its board goes under it, on one line, where the margin holds it.
+  const cdx = canvas.left - stage.left, cdy = canvas.top - stage.top;
+  const lotOf = (sp: (typeof spots)[number]): Box2 => ({ x: sp.x - cdx, y: sp.y - cdy, w: sp.size, h: sp.size });
+  // (another depot with its rep, outside a tiny one's wall; and every forecourt, its own too)
+  const others = (sp: (typeof spots)[number]): Box2[] =>
+    spots.flatMap((o) => {
+      const lot = lotOf(o);
+      const yard = o.yard ? [{ x: lot.x + o.yard.x, y: lot.y + o.yard.y, w: o.yard.w, h: o.yard.h }] : [];
+      return o === sp ? yard : [{ ...lot, w: lot.w * (o.size < 72 ? 1.28 : 1) }, ...yard];
+    });
+  dockedBoards = [];
+  for (const sp of spots) {
+    const el = layer.querySelector<HTMLElement>(`.depot[data-depot="${sp.lane}"]`);
+    const bd = el?.querySelector<HTMLElement>(".depot-board");
+    if (!el || !bd) continue;
+    delete el.dataset.dock;
+    if (sp.size >= 100) continue;
+    // (measured as it reads mid-round, two lines (or one, under a mouth depot), with room for another digit)
+    const going = bd.hasAttribute("data-going");
+    bd.setAttribute("data-going", "");
+    const size = { w: bd.offsetWidth + 10, h: bd.offsetHeight };
+    el.dataset.dock = "under";
+    const line = { w: bd.offsetWidth + 10, h: bd.offsetHeight };
+    delete el.dataset.dock;
+    bd.toggleAttribute("data-going", going);
+    const mouth = mouths.has(sp.lane) ? { lane: sp.lane, line } : undefined;
+    const dock = boardDock(L, layout2, lotOf(sp), size, [...others(sp), ...dockedBoards], sp.size < 72 ? 1.28 : 1, mouth);
+    // (where the margin can't hold it, a mouth depot's board stands on its roof centred over its own lane, not reaching
+    // across the next cell's tower: D l27's met the Radio Mast)
+    if (mouth && dock.side !== "under") {
+      el.dataset.dock = "over";
+      const lot = lotOf(sp);
+      dockedBoards.push({ x: lot.x + lot.w / 2 - size.w / 2, y: lot.y + lot.h * 0.38 - size.h, w: size.w, h: size.h });
+      continue;
+    }
+    if (dock.side !== "top") el.dataset.dock = dock.side;
+    dockedBoards.push(dock.box);
+  }
 }
+/** Plan item 838: the phone boards docked beside their depots this layout, in the canvas's CSS px. */
+let dockedBoards: Box2[] = [];
 
 let twistKey = "";
 let twistWarned = "";
