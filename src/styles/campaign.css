@@ -905,6 +905,12 @@ html.no-animations .campaign-screen * {
 /* Plan item 830: the hatch is slate (its Hollowell orange tinted held land salmon); the orange stays on the tape. */
 .cmp-hold-line { stroke: var(--corp-slate); stroke-width: 1.4; opacity: 0.18; }
 .is-next .cmp-map-ground { stroke: var(--wheat); stroke-width: 4; }
+/* Plan item 846: the current chapter's homes breathe a slow wheat glow (still under reduced motion). */
+.cmp-map-hex.is-next > .cmp-map-ground { animation: cmp-next-glow 2800ms ease-in-out infinite alternate; }
+@keyframes cmp-next-glow { from { stroke-opacity: 0.55; } to { stroke-opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .cmp-map-hex.is-next > .cmp-map-ground { animation: none; }
+}
 /* Plan item 113: the chapter under the pointer or focus lights its regions on the map over 600 ms. */
 .cmp-map-hex > .cmp-map-ground { transition: stroke-width 600ms ease-out, filter 600ms ease-out; }
 .cmp-map-hex[data-lit="true"] > .cmp-map-ground {
@@ -927,7 +933,7 @@ html.no-animations .campaign-screen * {
 .cmp-map-hex[data-state='current'] .cmp-map-paint { filter: saturate(0.55); }
 /* Plan item 830: the freed region's colour floods out from its centre (CampaignMap's FloodLayer grows the disc); the
    hex under it stays grey until the flood is over, and its full-colour copy carries the bloom. */
-.cmp-map .cmp-map-hex.is-flooding > :is(.cmp-map-ground, .cmp-map-paint) { filter: saturate(0); transition: none; animation: none; }
+.cmp-map .cmp-map-hex.is-flooding > :is(.cmp-map-ground, .cmp-map-paint) { filter: var(--held-land); transition: none; animation: none; }
 .cmp-map-flood > .cmp-map-ground, .cmp-map-flood > .cmp-map-paint { filter: saturate(1.8) brightness(0.97); transition: none; }
 .cmp-map-flood > .cmp-map-paint { animation: cmp-bloom 800ms ease-out both; }
 .cmp-map-flood[data-flood='shut'] > .cmp-map-paint { animation: none; }
@@ -943,7 +949,7 @@ html.no-animations .campaign-screen * {
 }
 @keyframes cmp-seal-fade { 0% { opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes cmp-bloom {
-  0% { filter: saturate(0); }
+  0% { filter: var(--held-land); }
   60% { filter: saturate(2.2) brightness(1.04); }
   100% { filter: saturate(1.8) brightness(0.97); }
 }
@@ -964,7 +970,7 @@ html.no-animations .campaign-screen * {
 @keyframes cmp-stall-up { from { transform: scale(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
 /* Plan item 830: a held region's landmark is grey with its land; freeing it brings its colour back with the ground. */
 .cmp-map-dress .cmp-landmark { transition: filter 800ms ease-out; }
-.cmp-map-dress.is-held .cmp-landmark { filter: saturate(0) drop-shadow(0 1.5px 0.5px color-mix(in srgb, var(--ink) 22%, transparent)); }
+.cmp-map-dress.is-held .cmp-landmark { filter: var(--held-ink) drop-shadow(0 1.5px 0.5px color-mix(in srgb, var(--ink) 22%, transparent)); }
 
 .cmp-map-name {
   font: 700 12px/1 var(--font-display); /* Plan item 201: 12.7 px on a 390 phone (11 read as 11.6) */
@@ -2008,6 +2014,14 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
   .campaign-screen > .cmp-path .cmp-card { padding-block: 8px; }
 }
 
+/* Plan item 846: Hollowell's held land is its own world, not a greyed-out one: the painted ground drained, then
+   re-lit cool and sterile (a pale acrylic blue under the shrink-wrap), so it reads glossy and corporate against the
+   freed regions' warm painted greens and golds. Landmarks keep their ink, cooled to match. */
+.cmp-map {
+  --held-land: grayscale(1) sepia(1) hue-rotate(168deg) saturate(2.8) brightness(1.03);
+  --held-ink: grayscale(1) sepia(0.45) hue-rotate(168deg) saturate(1.5);
+}
+
 /* Plan item 580: the map's regions are the board's tiles: an inked face with the table's light and bevel on a
    tile body, and Hollowell's held land under its glossy shrink-wrap (a clear film and one long streak), which
    peels away when the region is freed. */
@@ -2032,22 +2046,22 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
 .cmp-map-hex.is-free .cmp-map-wrap { opacity: 0; }
 /* Plan item 830: held land (the next chapter's too) is Hollowell's grey, ground and paint; a freed region is the
    board's palette deepened, so freeing one reads across the room. */
-.cmp-map-hex.is-held > .cmp-map-ground, .cmp-map-hex.is-held > .cmp-map-paint { filter: saturate(0); }
+.cmp-map-hex.is-held > .cmp-map-ground, .cmp-map-hex.is-held > .cmp-map-paint { filter: var(--held-land); }
 .cmp-map-hex.is-free > .cmp-map-ground, .cmp-map-hex.is-free > .cmp-map-paint { filter: saturate(1.8) brightness(0.97); }
 /* at night the grey land sits back (full brightness, under the film, it read as silver brighter than freed land) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .cmp-map-hex.is-held > .cmp-map-ground,
-  :root:not([data-theme='light']) .cmp-map-hex.is-held > .cmp-map-paint { filter: saturate(0) brightness(0.62); }
+  :root:not([data-theme='light']) .cmp-map-hex.is-held > .cmp-map-paint { filter: var(--held-land) brightness(0.62); }
   :root:not([data-theme='light']) .cmp-map-hex.is-held .cmp-map-wrap { opacity: 0.5; }
 }
 :root[data-theme='dark'] .cmp-map-hex.is-held > .cmp-map-ground,
-:root[data-theme='dark'] .cmp-map-hex.is-held > .cmp-map-paint { filter: saturate(0) brightness(0.62); }
+:root[data-theme='dark'] .cmp-map-hex.is-held > .cmp-map-paint { filter: var(--held-land) brightness(0.62); }
 :root[data-theme='dark'] .cmp-map-hex.is-held .cmp-map-wrap { opacity: 0.5; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .cmp-map-hex.is-flooding > :is(.cmp-map-ground, .cmp-map-paint) { filter: saturate(0) brightness(0.62); }
+  :root:not([data-theme='light']) .cmp-map-hex.is-flooding > :is(.cmp-map-ground, .cmp-map-paint) { filter: var(--held-land) brightness(0.62); }
 }
-:root[data-theme='dark'] .cmp-map-hex.is-flooding > :is(.cmp-map-ground, .cmp-map-paint) { filter: saturate(0) brightness(0.62); }
-.cmp-map-hex.is-held[data-lit='true'] > .cmp-map-ground { filter: saturate(0) drop-shadow(0 0 6px var(--wheat)) brightness(1.08); }
+:root[data-theme='dark'] .cmp-map-hex.is-flooding > :is(.cmp-map-ground, .cmp-map-paint) { filter: var(--held-land) brightness(0.62); }
+.cmp-map-hex.is-held[data-lit='true'] > .cmp-map-ground { filter: var(--held-land) drop-shadow(0 0 6px var(--wheat)) brightness(1.08); }
 .cmp-map-hex.is-free[data-lit='true'] > .cmp-map-ground { filter: saturate(1.8) drop-shadow(0 0 6px var(--wheat)) brightness(1.04); }
 .cmp-map-trail [data-leg='1'] { animation-delay: 140ms; }
 .cmp-map-trail [data-leg='2'] { animation-delay: 280ms; }

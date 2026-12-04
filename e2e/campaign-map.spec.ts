@@ -334,14 +334,15 @@ test('regions read freed, current or locked: markets in colour, Hollowell outlet
     return xs.reduce((a, b) => a + b, 0) / xs.length
   }
   expect(mean('freed')).toBeGreaterThan(mean('locked') * 1.25)
-  // Plan item 830: held land (the next chapter's home too) is Hollowell's grey; freed land is 25 points more saturated.
-  expect(mean('freed') - mean('locked', 'current')).toBeGreaterThanOrEqual(0.25)
+  // Plan item 830 set held land grey and freed land 25 points more saturated; item 846 re-lights held land in Hollowell's
+  // cool acrylic, kept apart from freed land by hue (its own case), with freed land still the richer: 10 points.
+  expect(mean('freed') - mean('locked', 'current')).toBeGreaterThanOrEqual(0.1)
   // The road Cath has walked is inked solid, leg by leg.
   await expect(page.locator('.cmp-map-trail [data-leg]')).toHaveCount(3)
   expect(await page.locator('.cmp-map-trail [data-leg]').first().evaluate((el) => getComputedStyle(el).strokeDasharray)).not.toMatch(/^\d+(\.\d+)?px, [3-9]/)
 })
 
-test('plan item 830: a fresh campaign is all grey, a finished one all colour, and the walked road draws on', async ({ page }) => {
+test('plan item 830: a fresh campaign is all Hollowell, a finished one all colour, and the walked road draws on', async ({ page }) => {
   for (const won of [0, 6]) {
     await page.addInitScript(
       ([c]) => localStorage.setItem('cathnivore:campaign:v1', JSON.stringify({ version: 1, completed: c, tutorialDone: true })),
@@ -351,10 +352,79 @@ test('plan item 830: a fresh campaign is all grey, a finished one all colour, an
     await page.getByRole('button', { name: 'Campaign' }).click()
     await expect(page.locator('.cmp-map [data-liberated="true"]')).toHaveCount(won ? 7 : 0)
     const f = await page.locator('.cmp-map [data-region="oakvale"] > .cmp-map-paint').evaluate((el) => getComputedStyle(el).filter)
-    expect(f).toContain(won ? 'saturate(1.8)' : 'saturate(0)')
+    // plan item 846: held land is Hollowell's cool acrylic (re-lit, not greyed out)
+    expect(f).toContain(won ? 'saturate(1.8)' : 'hue-rotate(')
   }
   expect(await page.locator('.cmp-map-trail [data-leg]').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-trail-in')
 })
+
+// Plan item 846: Hollowell's held land is glossy and cool, not a greyed-out widget: every held region's face measures
+// HSV saturation >= 0.20, and held land stays apart from freed land by hue (>= 30 degrees) or luminance (>= 15%).
+for (const scheme of ['light', 'dark'] as const) {
+  test(`plan item 846: held land in Hollowell's own colour, apart from freed land (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme })
+    await page.addInitScript(() =>
+      localStorage.setItem('cathnivore:campaign:v1', JSON.stringify({ version: 1, completed: ['fresh-meat', 'word-of-mouth', 'growing-season'], tutorialDone: true })),
+    )
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Campaign' }).click()
+    await expect(page.locator('.cmp-map [data-liberated="true"]')).toHaveCount(4)
+    await page.waitForTimeout(900)
+    await page.mouse.move(1, 1)
+    await page.addStyleTag({ content: '.cmp-ticket, .cmp-ticket-lead, .cmp-pin, .cmp-map-pennant { visibility: hidden !important; }' })
+    // saturation as seen (markers and all); hue and luminance of the land itself, with what stands on it hidden
+    const shot = (await page.screenshot()).toString('base64')
+    const land = await page.addStyleTag({
+      content: '.cmp-map-dress, .cmp-landmark, .cmp-tape, .cmp-bunting, .cmp-map-name, .cmp-map-route, .cmp-map-trail, .cmp-map-river, .cmp-map-road, .cmp-map-lane, .cmp-map-cath, [class^="cmp-pin"] { visibility: hidden !important; }',
+    })
+    const landShot = (await page.screenshot()).toString('base64')
+    await land.evaluate((el) => el.remove())
+    const read = (shot: string) => page.evaluate(async (shot) => {
+      const img = new Image()
+      img.src = `data:image/png;base64,${shot}`
+      await img.decode()
+      const c = document.createElement('canvas')
+      c.width = img.width
+      c.height = img.height
+      const g = c.getContext('2d')!
+      g.drawImage(img, 0, 0)
+      const k = img.width / innerWidth
+      const out: { held: boolean; s: number; hx: number; hy: number; l: number }[] = []
+      for (const e of document.querySelectorAll('.cmp-map [data-region]')) {
+        const r = e.querySelector('.cmp-map-ground')!.getBoundingClientRect()
+        const cx = r.x + r.width / 2, cy = r.y + r.height / 2, rad = Math.min(r.width, r.height) / 2
+        let s = 0, n = 0, hx = 0, hy = 0, l = 0
+        for (let gy = -10; gy <= 10; gy++)
+          for (let gx = -10; gx <= 10; gx++) {
+            if (Math.hypot(gx, gy) > 8.5) continue
+            const d = g.getImageData(Math.round((cx + (gx / 10) * rad) * k), Math.round((cy + (gy / 10) * rad) * k), 1, 1).data
+            const R = d[0]!, G = d[1]!, B = d[2]!
+            const mx = Math.max(R, G, B), mn = Math.min(R, G, B)
+            s += mx ? (mx - mn) / mx : 0
+            l += (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255
+            n++
+            if (mx > mn) {
+              const h = (mx === R ? (G - B) / (mx - mn) : mx === G ? 2 + (B - R) / (mx - mn) : 4 + (R - G) / (mx - mn)) * (Math.PI / 3)
+              hx += Math.cos(h) * (mx - mn)
+              hy += Math.sin(h) * (mx - mn)
+            }
+          }
+        out.push({ held: e.getAttribute('data-liberated') !== 'true', s: s / n, hx, hy, l: l / n })
+      }
+      return out
+    }, shot)
+    const seen = await read(shot)
+    for (const h of seen.filter((x) => x.held)) expect(h.s, 'a held region reads in colour').toBeGreaterThanOrEqual(0.2)
+    const res = await read(landShot)
+    const held = res.filter((x) => x.held), freed = res.filter((x) => !x.held)
+    expect(held.length).toBeGreaterThan(0)
+    const hue = (xs: typeof res) => Math.atan2(xs.reduce((a, x) => a + x.hy, 0), xs.reduce((a, x) => a + x.hx, 0)) * (180 / Math.PI)
+    const lum = (xs: typeof res) => xs.reduce((a, x) => a + x.l, 0) / xs.length
+    const dh = Math.abs(((hue(held) - hue(freed) + 540) % 360) - 180)
+    const dl = Math.abs(lum(held) - lum(freed)) / Math.max(lum(held), lum(freed))
+    expect(dh >= 30 || dl >= 0.15, `hue apart ${dh.toFixed(0)} deg, luminance apart ${(dl * 100).toFixed(0)}%`).toBe(true)
+  })
+}
 
 // Plan item 279: each region's landmark reads at a glance: 48 px or more on a desktop, 28 px or more on a phone.
 test("every region's landmark is large enough to read", async ({ page }) => {
