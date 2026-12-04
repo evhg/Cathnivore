@@ -6532,3 +6532,23 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   }
   .rail-doodle::before { content: none; }
 }
+@media (min-width: 1100px) and (min-height: 640px) {
+  /* Plan item 840: the how-to is the page's first written line, under the day's figures, at reading size: the foot's
+     corner note was 15 px in the screen's bottom 7%. It takes the grid's empty fourth row (the host's, collapsed to
+     the rail at D), so the rail below keeps its height and Cath her room. */
+  body:not(.in-lesson) .app[data-rail-cath]:not(:has(#rail-more[open])) .foot {
+    grid-row: 4;
+    min-height: 0;
+    padding: 4px 16px 0;
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+  body:not(.in-lesson) .app[data-rail-cath]:not(:has(#rail-more[open])) .foot .hint {
+    font-family: var(--font-display);
+    font-size: var(--fs-body);
+    font-style: italic;
+    line-height: 1.3;
+    color: var(--ink);
+    white-space: normal;
+  }
+}

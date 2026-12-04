@@ -1053,9 +1053,14 @@ function placeRailCath(cath: HTMLElement): boolean {
   const deco = document.querySelector<HTMLElement>('.farm-deco')
   if (!app || !rail || !box || !say || !deco) return false
   const r = rail.getBoundingClientRect()
-  const room = Math.floor(innerHeight - r.bottom - 12)
   // (plan item 819: a result top-docked over the almanac leaves the rail's foot to her)
   const docked = document.querySelector('.has-win-strip:not(.has-postcard)') !== null && !document.querySelector('.win-strip[data-dock-top]:not([hidden])')
+  // (plan item 840: with her in the rail the how-to line moves up onto the page above the almanac, so the rail stands
+  // that much lower; measure the room with the line where it will be)
+  const was = app.dataset.railCath !== undefined
+  if (!was && !document.body.classList.contains('in-lesson')) app.dataset.railCath = ''
+  const room = Math.floor(innerHeight - rail.getBoundingClientRect().bottom - 12)
+  if (!was) delete app.dataset.railCath
   if (document.body.classList.contains('in-lesson') || !r.height || docked || room < RAIL_CATH_MIN) {
     if (app.dataset.railCath !== undefined) {
       delete app.dataset.railCath
