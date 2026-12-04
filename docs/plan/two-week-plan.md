@@ -7897,7 +7897,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** a "NIGHT SHIFT" wordmark visible at 1440x900, height >= 80 px, opacity 1 within 1 s of the title; Cath's face box mean luminance >= 1.5x the frame's right third; the Ledger box intersects the menu column's box. keyart-fresh passes; shots P and D.
 - **Size:** 2
 
-## 834. [ ] Hedgerow 2D: towers that own the field *(plan1204b)* *(lane A, in progress)*
+## 834. [ ] Hedgerow 2D: towers that own the field *(plan1204b)*
 - **Today** (hedge-l27-2d-D, hedge-l34-2d-D and P): towers are 45-60 px (scarecrow 525-590 x 580-670, windmill 525-590 x 310-410, cannon 400-460 x 490-545) on tan bases at the same saturation as the cottages, huts and flower plots; the wildflower ground (280-780 x 100-880) is as busy as the pieces, so the eye finds the lane and the lorries, not the defence.
 - **Spec:**
   - Ground and plots at about 70% saturation with lower texture contrast; towers at full colour with a cast shadow and an ink outline.
@@ -7921,7 +7921,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** Laplacian variance of the 960 print >= 60% of the others' median; Cath's face box >= 25% of the print's height; item 831's luminance check still passes.
 - **Size:** 1
 
-## 837. [ ] Critique bug batch (plan1204b) *(handed back 2026-12-04 07:30 by lane A: no line closed yet; see the Saltmarsh note)*
+## 837. [ ] Critique bug batch (plan1204b) *(handed back 2026-12-04 07:30 by lane A: no line closed yet; see the Saltmarsh note)* *(lane A, in progress)*
 - hedge-menu-P x110-210 and x440-560, y340-1330 (2x): pale vertical bands the full map height read as rendering artifacts; hedge-menu-D x520-700, y200-890 the same.
 - hedge-menu-P (2x): labels detached from their nodes ("Sandbag Sunday" 235-488 x 645-690 left of its node 510-640 x 650-780; "Compulsory Purchase" 330-645 x 855-900 right of node 33; "Next / The River Rises" over node 31's flag 275-510 x 440-545).
 - cath-setup-P 240-305 x 258-280: "Saltmarsh" runs into its "3" badge. *(lane A 07:30: every Setup-P disc rim sits about 2 px from its name's box (Map.tsx `fitPlaquesOnce`, `DISC_CLEAR` 4 units); a 5 px on-screen floor (`5 / ctm.a`) cleared it but broke region-status 'discs sit on their own plates at 360/390 px' and 'the statuses fit a 375 px phone'; 3 px passed but gained 0.7 px. Needs the plate widened with the clearance, not the disc pushed out.)*
