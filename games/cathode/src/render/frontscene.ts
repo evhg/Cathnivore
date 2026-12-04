@@ -166,6 +166,9 @@ export interface FrontScene {
 const LOOP_S = 36;
 /** Plan item 481: the test-fire target's spot on an upright phone, in her frame (+x to her left, -z behind her), on a drum. */
 const TARGET_UPRIGHT: [number, number, number] = [0.42, -0.9, 0.88]; // x, z, and the drum's height (m)
+/** Plan item 843: the upright drum's turn about its axis (rad), its label off the propped gun (the Butcher's word,
+ *  the widest left on one line, turns less so its first letter stays off the drum's edge). */
+const DRUM_TURN = (cls: string | null | undefined) => (cls === "butcher" ? -0.48 : -0.6);
 const FOV = 38;
 /** Cath stands 1.2 m north of the job's start, facing south down the street: the push passes her shoulder. */
 const CATH_BACK = 1.2;
@@ -348,10 +351,14 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
     drumMat.emissiveMap = map;
     drumMat.roughness = cls === "gunslinger" ? 0.8 : 0.6;
     drumMat.metalness = cls === "gunslinger" ? 0 : 0.25;
+    drum.rotation.y = DRUM_TURN(cls);
   };
   const drum = new THREE.Mesh(drumGeometry(TARGET_UPRIGHT[2]), drumMat);
   drum.name = "target-drum";
   drum.position.copy(targetUpright);
+  // Plan item 843: the drum turned so its label faces the lens left of the gun the pick props upright at the screen's
+  // right edge (item 716), which stood over the stencil's middle ('LOT 14' read 'LOT  4').
+  drum.rotation.y = DRUM_TURN(null);
   drum.visible = false;
   world.scene.add(drum);
   targetUpright.y += TARGET_UPRIGHT[2];
@@ -1841,10 +1848,19 @@ function drumTexture(cls: (typeof TARGET_CLASSES)[number] = "fixer"): THREE.Text
     } else if (paint.label === "stencil") {
       // a stencilled word across the band: the Ghost's lot number, the Butcher's LARD
       g.fillStyle = cls === "ghost" ? "rgba(216,207,138,0.85)" : "rgba(168,38,30,0.9)";
+      // (the Ghost's lot number stacked on two lines, the Butcher's word at 16 px: wider, they ran under the gun the
+      // upright pick props at the screen's edge, item 843)
       g.font = "bold 20px sans-serif";
       g.textAlign = "center";
       g.textBaseline = "middle";
-      g.fillText(cls === "ghost" ? "LOT 44" : "LARD", 128, 24);
+      if (cls === "ghost") {
+        g.font = "bold 17px sans-serif";
+        g.fillText("LOT", 128, 15);
+        g.fillText("44", 128, 33);
+      } else {
+        g.font = "bold 16px sans-serif";
+        g.fillText("LARD", 128, 24);
+      }
       g.fillRect(104, 52, 48, 3);
     } else if (paint.label === "brand") {
       // a burned-in brand: a ring and a star

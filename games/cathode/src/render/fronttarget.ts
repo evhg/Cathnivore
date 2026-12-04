@@ -13,7 +13,7 @@ type TargetClass = (typeof TARGET_CLASSES)[number];
 
 /** The crate's paint and stencil per class: slat colours, end battens, the stencil word and its ink. */
 export const CRATE_LOOK: Record<TargetClass, { slats: [string, string]; batten: string; word: string; ink: string }> = {
-  ghost: { slats: ["#4e5734", "#5a643c"], batten: "#3a4126", word: "7.62 MM", ink: "#d8cf8a" },
+  ghost: { slats: ["#4e5734", "#5a643c"], batten: "#3a4126", word: "7.62", ink: "#d8cf8a" },
   butcher: { slats: ["#a08a6a", "#b09a78"], batten: "#7a6648", word: "PRIME", ink: "#a8261e" },
   gunslinger: { slats: ["#5a3418", "#673c1c"], batten: "#3e2210", word: "BOURBON", ink: "#1c0e06" },
   wirewitch: { slats: ["#55606a", "#606c76"], batten: "#3c444c", word: "SPARES", ink: "#e8ecef" },
