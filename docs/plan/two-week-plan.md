@@ -7941,7 +7941,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** in a `?sandbox=1` l27 and l34 scene at wave 18 (P and D), the boxes of the TO GO signs, the count chips, the depot and the tower sprites don't overlap (e2e); every chip's box lies inside the viewport. Hedgerow 2D specs pass; shots P and D.
 - **Size:** 2
 
-## 839. [ ] Cathnivore: regions alive on the table *(plan1204c)*
+## 839. [ ] Cathnivore: regions alive on the table *(plan1204c)* *(lane A, in progress)*
 - **Today** (cath-game-D board 520-1260 x 40-730, Kingsmarket 770-1010 x 280-480; cath-game-P 10-385 x 140-490): each hex is a pale painted ground with villagers at low opacity; the landmark is a small outline drawing; the board reads as a diagram, not "big, rich, alive" (VISION principle 2).
 - **Spec:**
   - Each region's landmark drawn about 1.6x larger on a lit ground patch with a contact shadow, the pieces laid around it.
