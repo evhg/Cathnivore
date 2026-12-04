@@ -378,7 +378,7 @@ for (const scheme of ['light', 'dark'] as const) {
       content: '.cmp-map-dress, .cmp-landmark, .cmp-tape, .cmp-bunting, .cmp-map-name, .cmp-map-route, .cmp-map-trail, .cmp-map-river, .cmp-map-road, .cmp-map-lane, .cmp-map-cath, [class^="cmp-pin"] { visibility: hidden !important; }',
     })
     const landShot = (await page.screenshot()).toString('base64')
-    await land.evaluate((el) => el.remove())
+    await land.evaluate((el) => (el as Element).remove())
     const read = (shot: string) => page.evaluate(async (shot) => {
       const img = new Image()
       img.src = `data:image/png;base64,${shot}`
