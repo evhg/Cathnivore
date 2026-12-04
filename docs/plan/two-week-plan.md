@@ -7992,7 +7992,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Measured first** (lane A 18:20, plan1204d hedge-l27-2d-D): the grid fills the canvas height (field y 100-880 of 75-890), so height is the limiting axis and the fit already holds there at D; the side bands are the level's margin scenery. Measure P, 3D P and every level before building: if most levels pass, shrink this to the levels that don't.
 - **Size:** 2
 
-## 845. [ ] Hedgerow: one label layer, nothing drawn over a counter *(plan1204d)*
+## 845. [ ] Hedgerow: one label layer, nothing drawn over a counter *(plan1204d)* *(lane A, in progress)*
 - **Today:** labels are placed one by one and collide: hedge-l34-2d-P 370-765 x 255-365 Cath's bubble hides the depot's '122 TO GO' (350-480 x 220-300, only '122 T' shows); hedge-l27-2d-P 490-520 x 1250-1285 a van draws over the '145' digits and the counter plate (440-650 x 1245-1295) covers the depot's 'HOLLOWELL' sign; hedge-l27-2d-D 735-930 x 770-805 the wave-preview pill sits on plots. (Items 837/843's l34 bubble lines fold into this.)
 - **Spec:**
   - A single in-world label layer drawn after every sprite (counters, wave pill, Cath's bubble, '+N' coins); vehicles never paint over label text.
