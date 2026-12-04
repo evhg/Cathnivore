@@ -16,7 +16,7 @@ const SIZES0 = { P: { viewport: { width: 390, height: 844 }, hasTouch: true, isM
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH })
 const SIZES = process.env.ONLY ? { [process.env.ONLY]: SIZES0[process.env.ONLY] } : SIZES0
 for (const [s, o] of Object.entries(SIZES)) {
-  for (const won of [0, 3, 6]) {
+  for (const won of (process.env.WON ? [+process.env.WON] : [0, 3, 6])) {
     const ctx = await browser.newContext({ ...o, reducedMotion: 'reduce', colorScheme: process.env.DARK ? 'dark' : 'light' })
     const p = await ctx.newPage()
     await p.addInitScript(([k, c]) => localStorage.setItem(k, JSON.stringify({ version: 1, completed: c, tutorialDone: true })), [key, CH.slice(0, won)])
@@ -56,12 +56,13 @@ for (const [s, o] of Object.entries(SIZES)) {
             h = (h * 60 * Math.PI) / 180; const w = (mx - mn) / 255; hx += Math.cos(h) * w; hy += Math.sin(h) * w
           }
         }
-        ;(r.getAttribute('data-liberated') === 'true' ? res.freed : res.held).push([+(S / n).toFixed(1), Math.round(((Math.atan2(hy, hx) * 180) / Math.PI + 360) % 360), +((L / n) * 100).toFixed(1)])
+        ;(r.getAttribute('data-liberated') === 'true' ? res.freed : res.held).push([+(S / n).toFixed(1), Math.round(((Math.atan2(hy, hx) * 180) / Math.PI + 360) % 360), +((L / n) * 100).toFixed(1), r.getAttribute('data-region')])
       }
       return res
     }, png)
     const mean = (xs, i = 0) => (xs.length ? (xs.reduce((a, b) => a + b[i], 0) / xs.length).toFixed(1) : '-')
     console.log(s, 'won', won, 'freed sat/hue/lum', mean(sat.freed), mean(sat.freed, 1), mean(sat.freed, 2), 'held', mean(sat.held), mean(sat.held, 1), mean(sat.held, 2), 'min held sat', sat.held.length ? Math.min(...sat.held.map((x) => x[0])) : '-')
+    if (process.env.VERBOSE) console.log(JSON.stringify(sat.held))
     await ctx.close()
   }
 }

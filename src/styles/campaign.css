@@ -851,7 +851,10 @@ html.no-animations .campaign-screen * {
 .cmp-tower-body { fill: color-mix(in srgb, var(--corp-slate) 70%, var(--sea)); stroke: var(--corp-slate); stroke-width: 0.6; stroke-linejoin: round; }
 .cmp-tower-edge { stroke: color-mix(in srgb, var(--surface) 55%, transparent); stroke-width: 0.6; }
 .cmp-tower-floors { stroke: color-mix(in srgb, var(--surface) 30%, transparent); stroke-width: 0.4; }
-.cmp-tower-sign { fill: var(--hollowell); }
+.cmp-billboard-board { fill: color-mix(in srgb, var(--paper-on-fixed-fill) 88%, var(--sea)); stroke: var(--hollowell-ink); stroke-width: 0.6; }
+.cmp-billboard-band { fill: var(--hollowell); }
+.cmp-billboard-h { stroke: var(--paper-on-fixed-fill); stroke-width: 0.8; stroke-linecap: round; }
+.cmp-billboard-line { stroke: var(--corp-slate); stroke-width: 0.7; stroke-linecap: round; opacity: 0.6; }
 @media (max-width: 600px) {
   /* under 11 px on a phone's map: the title alone */
   .cmp-cartouche-sub { display: none; }
@@ -954,7 +957,10 @@ html.no-animations .campaign-screen * {
   100% { filter: saturate(1.8) brightness(0.97); }
 }
 
-.cmp-outlet-wall { fill: color-mix(in srgb, var(--ink) 30%, var(--paper-2)); stroke: var(--hollowell-ink); stroke-width: 0.7; stroke-linejoin: round; }
+.cmp-outlet-wall { fill: color-mix(in srgb, var(--paper-on-fixed-fill) 86%, var(--sea)); stroke: var(--hollowell-ink); stroke-width: 0.7; stroke-linejoin: round; }
+/* Plan item 846: Hollowell builds in white plastic and chrome: a bright trim under the fascia, a gloss down the wall */
+.cmp-outlet-trim { stroke: color-mix(in srgb, var(--paper-on-fixed-fill) 70%, var(--sea)); stroke-width: 0.9; stroke-linecap: round; }
+.cmp-outlet-gloss { stroke: var(--paper-on-fixed-fill); stroke-width: 0.9; stroke-linecap: round; opacity: 0.9; }
 .cmp-outlet-fascia { fill: var(--hollowell); stroke: var(--hollowell-ink); stroke-width: 0.7; stroke-linejoin: round; }
 .cmp-outlet-sign { stroke: var(--paper-on-fixed-fill); stroke-width: 1.1; stroke-linecap: round; }
 .cmp-outlet-door { fill: color-mix(in srgb, var(--ink) 75%, var(--paper-2)); }
@@ -2018,7 +2024,7 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
    re-lit cool and sterile (a pale acrylic blue under the shrink-wrap), so it reads glossy and corporate against the
    freed regions' warm painted greens and golds. Landmarks keep their ink, cooled to match. */
 .cmp-map {
-  --held-land: grayscale(1) sepia(1) hue-rotate(168deg) saturate(2.8) brightness(1.03);
+  --held-land: grayscale(1) sepia(1) hue-rotate(168deg) saturate(4.4) brightness(0.98);
   --held-ink: grayscale(1) sepia(0.45) hue-rotate(168deg) saturate(1.5);
 }
 
@@ -2033,6 +2039,8 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
 .cmp-map-hex:not(.is-next) > .cmp-map-ground { stroke: var(--ink-on-fixed-fill); stroke-width: 1.1; stroke-linejoin: round; }
 .cmp-map-light, .cmp-map-bevel, .cmp-map-wrap { pointer-events: none; }
 .cmp-map-bevel { fill: none; stroke: var(--paper-on-fixed-fill); stroke-opacity: 0.3; stroke-width: 1.2; }
+/* Plan item 846: held land's tile edge is chromed, a bright cool rim where the freed tile has a soft one */
+.cmp-map-hex.is-held .cmp-map-bevel { stroke: color-mix(in srgb, var(--paper-on-fixed-fill) 80%, var(--sea)); stroke-opacity: 0.7; stroke-width: 1.4; }
 .cmp-light-hi { stop-color: var(--paper-on-fixed-fill); stop-opacity: 0.22; }
 .cmp-light-clear { stop-color: var(--paper-on-fixed-fill); stop-opacity: 0; }
 .cmp-shade-clear { stop-color: var(--ink); stop-opacity: 0; }

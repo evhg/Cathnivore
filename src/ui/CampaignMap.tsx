@@ -42,6 +42,9 @@ function Outlet() {
       <path d="M-4.5 -11.5 H4.5" className="cmp-outlet-sign" />
       <path d="M-2 2 V-5 H2 V2 Z" className="cmp-outlet-door" />
       <path d="M-5.5 -7 H-3.2 V-4.4 H-5.5 Z M3.2 -7 H5.5 V-4.4 H3.2 Z" className="cmp-outlet-window" />
+      {/* Plan item 846: white plastic under a chrome trim, one gloss stripe down the wall */}
+      <path d="M-6.5 -8.6 H6.5" className="cmp-outlet-trim" />
+      <path d="M-5.2 -7.6 V0.6" className="cmp-outlet-gloss" />
     </g>
   )
 }
@@ -222,7 +225,14 @@ function HollowellTower() {
       <path d="M-4 0 V-30 L0 -35 L4 -30 V0 Z" className="cmp-tower-body" />
       <path d="M0 -35 V0" className="cmp-tower-edge" />
       <path d="M-4 -24 H4 M-4 -18 H4 M-4 -12 H4 M-4 -6 H4" className="cmp-tower-floors" />
-      <rect x={-2.6} y={-31} width={5.2} height={4} rx={0.8} className="cmp-tower-sign" />
+      {/* Plan item 846: Hollowell's billboard on the tower's face, orange on white plastic (beside it, it met the
+          market landmark) */}
+      <g className="cmp-billboard">
+        <rect x={-4.6} y={-31.5} width={9.2} height={8} rx={0.8} className="cmp-billboard-board" />
+        <rect x={-3.6} y={-30.5} width={7.2} height={4} rx={0.5} className="cmp-billboard-band" />
+        <path d="M-1.5 -29.7 V-27.3 M1.5 -29.7 V-27.3 M-1.5 -28.5 H1.5" className="cmp-billboard-h" />
+        <path d="M-3 -25 H3" className="cmp-billboard-line" />
+      </g>
     </g>
   )
 }
