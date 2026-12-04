@@ -925,7 +925,23 @@ html.no-animations .campaign-screen * {
 .cmp-map-paint { transition: filter 800ms ease-out; }
 .cmp-map-hex[data-state='locked'] .cmp-map-paint { filter: saturate(0.3) brightness(0.97); }
 .cmp-map-hex[data-state='current'] .cmp-map-paint { filter: saturate(0.55); }
-.cmp-map-hex.is-flooding .cmp-map-paint { animation: cmp-bloom 800ms ease-out both; }
+/* Plan item 830: the freed region's colour floods out from its centre (CampaignMap's FloodLayer grows the disc); the
+   hex under it stays grey until the flood is over, and its full-colour copy carries the bloom. */
+.cmp-map .cmp-map-hex.is-flooding > :is(.cmp-map-ground, .cmp-map-paint) { filter: saturate(0); transition: none; animation: none; }
+.cmp-map-flood > .cmp-map-ground, .cmp-map-flood > .cmp-map-paint { filter: saturate(1.8) brightness(0.97); transition: none; }
+.cmp-map-flood > .cmp-map-paint { animation: cmp-bloom 800ms ease-out both; }
+.cmp-map-flood[data-flood='shut'] > .cmp-map-paint { animation: none; }
+.cmp-flood-seal { animation: cmp-seal-press 2400ms var(--ease-settle) 150ms both; transform-box: fill-box; transform-origin: 50% 50%; }
+.cmp-flood-seal { filter: drop-shadow(0 1.5px 0.6px color-mix(in srgb, var(--ink) 40%, transparent)); }
+@keyframes cmp-seal-press {
+  0% { transform: scale(1.9) rotate(-14deg); opacity: 0; }
+  12% { transform: scale(0.9) rotate(0deg); opacity: 1; }
+  18% { transform: scale(1.04); opacity: 1; }
+  24% { transform: none; opacity: 1; }
+  82% { transform: none; opacity: 1; }
+  100% { transform: scale(0.96); opacity: 0; }
+}
+@keyframes cmp-seal-fade { 0% { opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes cmp-bloom {
   0% { filter: saturate(0); }
   60% { filter: saturate(2.2) brightness(1.04); }
@@ -1165,14 +1181,18 @@ html.no-animations .campaign-screen * {
   .campaign-screen .cmp-map[data-phase='walk'] .cmp-map-cath,
   .campaign-screen .cmp-map[data-phase='flood'] .is-flooding .cmp-bunting,
   .campaign-screen .cmp-map-next { animation: cmp-fade 400ms ease both !important; }
-  .campaign-screen .cmp-map-hex.is-flooding .cmp-map-paint { animation: cmp-colour-in 800ms ease both !important; }
+  .campaign-screen .cmp-map-flood[data-flood='open'] { animation: cmp-fade 800ms ease both !important; }
+  .campaign-screen .cmp-map-flood > .cmp-map-paint { animation: cmp-colour-in 800ms ease both !important; }
+  .campaign-screen .cmp-flood-seal { animation: cmp-seal-fade 2400ms ease both !important; }
   .campaign-screen .cmp-map-dress.is-flooding .cmp-stall { animation: cmp-fade 800ms ease both !important; }
 }
 :root.reduce-motion .campaign-screen .cmp-map-cath { transition: none !important; }
 :root.reduce-motion .campaign-screen .cmp-map[data-phase='walk'] .cmp-map-cath,
 :root.reduce-motion .campaign-screen .cmp-map[data-phase='flood'] .is-flooding .cmp-bunting,
 :root.reduce-motion .campaign-screen .cmp-map-next { animation: cmp-fade 400ms ease both !important; }
-:root.reduce-motion .campaign-screen .cmp-map-hex.is-flooding .cmp-map-paint { animation: cmp-colour-in 800ms ease both !important; }
+:root.reduce-motion .campaign-screen .cmp-map-flood[data-flood='open'] { animation: cmp-fade 800ms ease both !important; }
+:root.reduce-motion .campaign-screen .cmp-map-flood > .cmp-map-paint { animation: cmp-colour-in 800ms ease both !important; }
+:root.reduce-motion .campaign-screen .cmp-flood-seal { animation: cmp-seal-fade 2400ms ease both !important; }
 :root.reduce-motion .campaign-screen .cmp-map-dress.is-flooding .cmp-stall { animation: cmp-fade 800ms ease both !important; }
 @keyframes cmp-colour-in { from { filter: saturate(0); } to { filter: saturate(1.8) brightness(0.97); } }
 html.no-animations .campaign-screen .cmp-map * { animation: none !important; }
@@ -2020,6 +2040,10 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
 :root[data-theme='dark'] .cmp-map-hex.is-held > .cmp-map-ground,
 :root[data-theme='dark'] .cmp-map-hex.is-held > .cmp-map-paint { filter: saturate(0) brightness(0.62); }
 :root[data-theme='dark'] .cmp-map-hex.is-held .cmp-map-wrap { opacity: 0.5; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .cmp-map-hex.is-flooding > :is(.cmp-map-ground, .cmp-map-paint) { filter: saturate(0) brightness(0.62); }
+}
+:root[data-theme='dark'] .cmp-map-hex.is-flooding > :is(.cmp-map-ground, .cmp-map-paint) { filter: saturate(0) brightness(0.62); }
 .cmp-map-hex.is-held[data-lit='true'] > .cmp-map-ground { filter: saturate(0) drop-shadow(0 0 6px var(--wheat)) brightness(1.08); }
 .cmp-map-hex.is-free[data-lit='true'] > .cmp-map-ground { filter: saturate(1.8) drop-shadow(0 0 6px var(--wheat)) brightness(1.04); }
 .cmp-map-trail [data-leg='1'] { animation-delay: 140ms; }

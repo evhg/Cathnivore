@@ -4,7 +4,7 @@ import { REGIONS } from '../content/map'
 import { CHAPTER_HOMES, MAP_AXIAL, currentChapterIndex, liberatedRegions } from '../content/campaignMap'
 import { BUNTING, CATH_SIZE, PENNANT, LANDMARK_SCALE, LANDMARKS, cathBox, MAP_FACE_R, MAP_R, landmarkAt, nameBaseline, nameLines, pinCentre, postAt, regionCentre, riverPath } from '../content/campaignMapLayout'
 import { BOARD_FACE_R, GroundArt } from './Map'
-import type { RegionId } from '../engine/types'
+import type { RegionId, RegionType } from '../engine/types'
 import { Landmark } from './Landmark'
 import { cathSvg } from '../../shared/cath/cath'
 
@@ -223,6 +223,68 @@ function HollowellTower() {
       <path d="M0 -35 V0" className="cmp-tower-edge" />
       <path d="M-4 -24 H4 M-4 -18 H4 M-4 -12 H4 M-4 -6 H4" className="cmp-tower-floors" />
       <rect x={-2.6} y={-31} width={5.2} height={4} rx={0.8} className="cmp-tower-sign" />
+    </g>
+  )
+}
+
+// Plan item 830: freeing a region floods its colour out from the centre over ~1 s: a full-colour copy of its ground
+// and paint, clipped to a disc that grows (driven per frame, since a CSS-animated clip disc repaints unevenly across
+// browsers). Before the flood the disc is shut; with reduced motion (or animations off) it is open and the copy fades.
+const FLOOD_MS = 1000
+function prefersStill(): boolean {
+  if (typeof window === 'undefined') return true
+  const root = document.documentElement
+  return root.classList.contains('reduce-motion') || root.classList.contains('no-animations') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+}
+function FloodLayer({ id, type, open }: { id: RegionId; type: RegionType; open: boolean }) {
+  const full = MAP_FACE_R * 1.16
+  const disc = useRef<SVGCircleElement>(null)
+  const [still] = useState(prefersStill)
+  useEffect(() => {
+    const el = disc.current
+    if (!el || !open || still) return
+    let raf = 0
+    const t0 = performance.now()
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / FLOOD_MS)
+      // ease-out: the colour rushes from the centre and settles at the hex's corners
+      el.setAttribute('r', (full * (1 - (1 - k) ** 3)).toFixed(2))
+      if (k < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [open, still, full])
+  const clip = `cmp-flood-${id}`
+  return (
+    <g className="cmp-map-flood" data-flood={open ? 'open' : 'shut'} clipPath={`url(#${clip})`}>
+      <clipPath id={clip}>
+        <circle ref={disc} className="cmp-flood-disc" r={open && still ? full : 0} />
+      </clipPath>
+      <polygon points={hexPoints(MAP_FACE_R)} className="cmp-map-ground" />
+      <g transform={`scale(${GROUND_SCALE.toFixed(4)})`} className="cmp-map-paint">
+        <GroundArt type={type} id={id} clip={`cmp-ground-flood-${id}`} />
+      </g>
+    </g>
+  )
+}
+
+/** Plan item 830: the co-op's wax seal (the locked postcard's, item 279), pressed on a region as it is freed. */
+function FloodSeal({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`} aria-hidden="true">
+      <g className="cmp-flood-seal" data-flood-seal="">
+        <path
+          className="cmp-vseal-wax"
+          d={Array.from({ length: 12 }, (_, k) => {
+            const a = (k / 12) * Math.PI * 2
+            const r = k % 2 ? 12.5 : 14
+            return `${k ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`
+          }).join(' ') + ' Z'}
+        />
+        <circle className="cmp-vseal-rim" r={9.5} />
+        <path className="cmp-vseal-leaf" d="M-5 4 C-5 -3 0 -7 6 -6 C6 0 2 5 -5 4 Z M-5 4 L3 -3" />
+        <path className="cmp-vseal-shine" d="M-9 -6 A11 11 0 0 1 -3 -10.5" />
+      </g>
     </g>
   )
 }
@@ -463,6 +525,7 @@ export default function CampaignMap({
               <g transform={`scale(${GROUND_SCALE.toFixed(4)})`} className="cmp-map-paint">
                 <GroundArt type={type} id={id} clip={`cmp-ground-${id}`} />
               </g>
+              {flooding.has(id) && <FloodLayer id={id} type={type} open={phase !== 'before'} />}
               <polygon points={hexPoints(MAP_FACE_R)} className="cmp-map-tint" />
               <polygon points={hexPoints(MAP_FACE_R)} className="cmp-map-hatch" fill="url(#cmp-hold-hatch)" />
               <polygon points={hexPoints(MAP_FACE_R)} className="cmp-map-light" fill="url(#cmp-tile-light)" />
@@ -516,6 +579,8 @@ export default function CampaignMap({
               )}
               {/* item 553: over a two-line name the tape or bunting hangs 3 units higher (its placards touched the name's caps) */}
               <g transform={`translate(${c.x.toFixed(1)} ${(c.y - (nameLines(id).length > 1 ? 3 : 0)).toFixed(1)})`}>{isFree ? <Bunting /> : <HollowellTape />}</g>
+              {/* item 830: the seal goes under the name, so the name reads through the moment */}
+              {flooding.has(id) && phase !== 'before' && <FloodSeal x={c.x} y={c.y} />}
               {/* Plan item 47: a two-word name goes on two lines, so it stays inside its own hex. */}
               <text x={c.x.toFixed(1)} y={(c.y + nameBaseline(id)).toFixed(1)} className="cmp-map-name">
                 {nameLines(id).length > 1

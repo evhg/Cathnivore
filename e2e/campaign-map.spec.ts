@@ -148,9 +148,17 @@ test('a first win plays the chapter-complete moment: the region floods, Cath wal
   // It starts with chapter 1's regions still held and Cath at its pin...
   await expect(map).toHaveAttribute('data-phase', /before|flood/)
   await page.screenshot({ path: `e2e/screenshots/cmpmap/moment-${test.info().project.name}-1.png` })
+  // Plan item 830: the colour floods out from the region's centre over ~1 s (the disc grows from shut to past the
+  // hex's corners), with the co-op's wax seal pressed on it.
+  const disc = page.locator('.cmp-map [data-region="brindleHills"] .cmp-flood-disc')
+  await expect(page.locator('.cmp-map [data-region="brindleHills"] .cmp-map-flood')).toHaveAttribute('data-flood', 'open', { timeout: 6000 })
+  const r1 = Number(await disc.getAttribute('r'))
+  await expect.poll(async () => Number(await disc.getAttribute('r')), { timeout: 3000 }).toBeGreaterThan(Math.max(r1, 52))
+  await expect(page.locator('[data-flood-seal]')).toHaveCount(2)
+  expect(await page.locator('[data-flood-seal]').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-seal-press')
   await expect(map).toHaveAttribute('data-phase', 'walk', { timeout: 6000 })
   // Plan item 248: the freed regions bloom their colour back once, in 600-1000 ms.
-  const paint = page.locator('.cmp-map [data-region="brindleHills"] .cmp-map-paint')
+  const paint = page.locator('.cmp-map [data-region="brindleHills"] .cmp-map-flood > .cmp-map-paint')
   expect(await paint.evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-bloom')
   const ms = await paint.evaluate((el) => parseFloat(getComputedStyle(el).animationDuration) * 1000)
   expect(ms).toBeGreaterThanOrEqual(600)
@@ -187,8 +195,11 @@ test('under reduced motion the moment fades instead of walking', async ({ page }
   const cath = page.locator('.cmp-map-cath')
   expect(await cath.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s')
   expect(await cath.evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-fade')
-  // Plan item 248: the bloom is a plain colour fade here.
-  expect(await page.locator('.cmp-map [data-region="brindleHills"] .cmp-map-paint').evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-colour-in')
+  // Plan item 248: the bloom is a plain colour fade here (item 830: the flood's disc is open at once, the copy fades in).
+  expect(await page.locator('.cmp-map [data-region="brindleHills"] .cmp-map-flood > .cmp-map-paint').evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-colour-in')
+  expect(await page.locator('.cmp-map [data-region="brindleHills"] .cmp-map-flood').evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-fade')
+  expect(Number(await page.locator('.cmp-map [data-region="brindleHills"] .cmp-flood-disc').getAttribute('r'))).toBeGreaterThan(52)
+  expect(await page.locator('[data-flood-seal]').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-seal-fade')
   // Plan item 415: the ribbon only fades.
   expect(await page.locator('.cmp-ribbon-end.is-r').evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-ribbon-fade')
   // Plan item 556: no seal crack, only the fade.
