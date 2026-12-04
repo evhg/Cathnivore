@@ -19,7 +19,7 @@ const VIEW_H = 476
 const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : {})
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, colorScheme: 'light', reducedMotion: 'reduce' })
-  await page.goto(`${url}?shot`)
+  await page.goto(`${url}?shot&liveboard`)
   await page.locator('.title-board .map .region-hex').first().waitFor()
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(4000) // the opening's deal, done

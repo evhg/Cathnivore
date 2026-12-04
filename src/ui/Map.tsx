@@ -219,6 +219,12 @@ function RegionTextureDefs() {
         <stop offset="0.5" className="gloss-candor-mid" />
         <stop offset="1" className="gloss-candor-base" />
       </linearGradient>
+      {/* Plan item 839: the warm patch of light each landmark stands in (stop colours are tokens: table.css). */}
+      <radialGradient id="lm-pool" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" className="lm-pool-hi" />
+        <stop offset="0.7" className="lm-pool-mid" />
+        <stop offset="1" className="lm-pool-lo" />
+      </radialGradient>
       <linearGradient id="tile-light" x1="0.15" y1="0" x2="0.75" y2="1">
         <stop offset="0" stopColor="white" stopOpacity={0.18} />
         <stop offset="0.42" stopColor="white" stopOpacity={0} />
@@ -578,7 +584,7 @@ export function ProducerMini({ pid, n, scale: s, countR, clip, showInitial, face
           </g>
         ))}
         {/* the awning: stripes of their colour and paper, a darker valance scalloped along its lip */}
-        <g className="stall-awning awning-stir">
+        <g className="stall-awning awning-stir" data-ambient="awning">
           <polygon points={`${cx - hw + 1.2 * s},${top} ${cx + hw - 1.2 * s},${top} ${cx + aw},${lip} ${cx - aw},${lip}`} fill="var(--paper)" stroke="var(--ink)" strokeWidth={0.8} strokeLinejoin="round" />
           {Array.from({ length: stripes }, (_, i) =>
             i % 2 ? null : (
@@ -717,9 +723,9 @@ function LiberatedLife({ x, y, seed }: { x: number; y: number; seed: number }) {
         <rect x={cx - 3} y={cy + 3} width={5} height={7} fill="var(--wheat)" stroke="var(--ink)" strokeWidth={0.6} />
       </g>
       {[0, 1, 2].map((i) => (
-        <circle key={i} className="life-smoke" data-puff={i} cx={cx + 6} cy={cy - 15 - i * 6} r={2.6 + i * 1.2} fill="var(--paper-hi)" stroke="var(--ink)" strokeWidth={0.6} opacity={0.75 - i * 0.18} />
+        <circle key={i} className="life-smoke" data-ambient="smoke" data-puff={i} cx={cx + 6} cy={cy - 15 - i * 6} r={2.6 + i * 1.2} fill="var(--paper-hi)" stroke="var(--ink)" strokeWidth={0.6} opacity={0.75 - i * 0.18} />
       ))}
-      <path className="life-bird" d={`M ${x - R * 0.3 - 6},${y - R * 0.34} q 3,-4 6,0 q 3,-4 6,0`} fill="none" stroke="var(--ink)" strokeWidth={1.4} strokeLinecap="round" />
+      <path className="life-bird" data-ambient="bird" d={`M ${x - R * 0.3 - 6},${y - R * 0.34} q 3,-4 6,0 q 3,-4 6,0`} fill="none" stroke="var(--ink)" strokeWidth={1.4} strokeLinecap="round" />
     </g>
   )
 }
@@ -854,7 +860,7 @@ export function TerrainArt({ type, id }: { type: RegionType; id: string }) {
         {bush(-40)}
         {bush(38)}
         <g transform={`translate(${-30 * flip},-40) scale(${flip},1)`}>
-          <g className="idle-sheep" data-idle="sheep" data-seed={seed}>
+          <g className="idle-sheep" data-idle="sheep" data-ambient="sheep" data-seed={seed}>
             <path d="M-6,3 v5 M-2,4 v4 M3,4 v4 M6,3 v5" {...line} strokeWidth={1.3} />
             <path d="M-9,1 q-2,-6 3,-7 q2,-4 6,-2 q4,-3 7,1 q4,1 2,6 q1,4 -4,4 h-10 q-5,0 -4,-2 z" fill="var(--paper-hi)" {...line} strokeWidth={1.2} />
             <g className="idle-sheep-head">
@@ -877,7 +883,7 @@ export function TerrainArt({ type, id }: { type: RegionType; id: string }) {
       <g fill="none" {...line} opacity={0.75} transform={`scale(${flip},1)`}>
         {extra === 0 && <path d="M-6,-30 q6,-10 12,0 z" fill="var(--clay)" />}
         {[-1, 1].map((d) => (
-          <g key={d} className="idle-wheat" data-idle="wheat" data-seed={(seed + (d > 0 ? 2 : 0)) % 4}>
+          <g key={d} className="idle-wheat" data-idle="wheat" data-ambient="wheat" data-seed={(seed + (d > 0 ? 2 : 0)) % 4}>
             <path d={`M${d * 24},-4 Q${d * 36},-16 ${d * 52},-28`} />
             <path d={`M${d * 34},0 Q${d * 46},-12 ${d * 62},-22`} />
             <path d={`M${d * 44},4 Q${d * 56},-6 ${d * 70},-14`} />
@@ -889,7 +895,7 @@ export function TerrainArt({ type, id }: { type: RegionType; id: string }) {
   if (type === 'coast') {
     const boat = (cx: number, k: number) => (
       <g key={cx} transform={`translate(${cx},-14) scale(${k})`}>
-        <g className="idle-boat" data-idle="boat" data-seed={(seed + (k < 1 ? 1 : 0)) % 4}>
+        <g className="idle-boat" data-idle="boat" data-ambient="boat" data-seed={(seed + (k < 1 ? 1 : 0)) % 4}>
           <path d="M-12,2 L12,2 L8,10 L-8,10 Z" fill="var(--clay)" {...line} />
           <path d="M0,0 L0,-20 M0,-20 L11,-2 L0,-2 Z" fill="var(--paper)" {...line} />
         </g>
@@ -907,11 +913,11 @@ export function TerrainArt({ type, id }: { type: RegionType; id: string }) {
     <g opacity={0.9}>
       <g transform="translate(0,-38)">
         <path d="M14,30 L14,6" {...line} strokeWidth={1.2} />
-        <path className="idle-pennant" data-idle="pennant" data-seed={seed} d="M14,6 L26,9.5 L14,13 Z" fill="var(--clay)" {...line} strokeWidth={1} />
+        <path className="idle-pennant" data-idle="pennant" data-ambient="pennant" data-seed={seed} d="M14,6 L26,9.5 L14,13 Z" fill="var(--clay)" {...line} strokeWidth={1} />
         <path d="M-7,30 L-7,4 L0,-8 L7,4 L7,30 Z" fill="var(--paper)" {...line} />
         <circle cx={0} cy={9} r={4.5} fill="var(--paper)" {...line} />
         <path d="M0,9 L2,10" {...line} strokeWidth={1.2} />
-        <path className="idle-clock" data-idle="clock" data-seed={seed} d="M0,9 L0,5.5" {...line} strokeWidth={1.2} />
+        <path className="idle-clock" data-idle="clock" data-ambient="clock" data-seed={seed} d="M0,9 L0,5.5" {...line} strokeWidth={1.2} />
       </g>
     </g>
   )
@@ -1382,10 +1388,18 @@ export default function Map({ state, enemyTurn, highlight, threat, onSelect, onI
               const grip = gripStage(r)
               const edge = atTheEdge(r)
               return (
+                <>
+                {/* Plan item 839: the landmark stands in a lit patch of its ground, a contact shadow at its foot (a sibling,
+                    so the landmark's own box, which the pieces and folk keep clear of, is the art's). */}
+                <g className="board-landmark-ground" data-landmark-ground={BOARD_LANDMARKS[id]} transform={`translate(${x + spot.x}, ${y + spot.y}) scale(${spot.scale})`} pointerEvents="none">
+                  <ellipse className="lm-pool" cx={0} cy={8.4} rx={19} ry={7.6} fill="url(#lm-pool)" />
+                  <ellipse className="lm-contact" cx={0.4} cy={11.6} rx={12.8} ry={2.4} />
+                </g>
                 <g className="board-landmark" data-landmark={BOARD_LANDMARKS[id]} data-full={spot.scale >= landmarkMinScale(hexPx, BOARD_LANDMARKS[id]) - 1e-9 || undefined} data-target={Math.round(landmarkMinScale(hexPx) * LANDMARK_ART_H * (hexPx / HEX_R))} data-grip={grip} data-edge={edge || undefined} data-cx={x} data-cy={y} transform={`translate(${x + spot.x}, ${y + spot.y}) scale(${spot.scale})`} pointerEvents="none">
                   <Landmark kind={BOARD_LANDMARKS[id]} />
                   <GripProps stage={grip} edge={edge} />
                 </g>
+                </>
               )
             })()}
             <PressureRing

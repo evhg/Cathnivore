@@ -2356,7 +2356,7 @@ html.no-animations .title-beat *, html.no-animations .title-cath[data-beat] .tit
    and the page never goes idle (Lighthouse: no TTI, blocking time 450-700 ms). There it holds the pose a hidden tab
    holds (item 249); the vans still drive, the attract beat still plays, Cath still breathes. Desktop is unchanged. */
 @media (max-width: 760px) {
-  .title-map-wrap :is([data-idle], .idle-sheep-head, .awning-stir, .folk-walk, .folk-walk .folk-face[data-dir], .amb-bob, .amb-glide, .amb-lamp, .amb-sway, .amb-sails, .amb-smoke circle) {
+  .title-map-wrap :is([data-idle], .idle-sheep-head, .awning-stir, .folk-walk, .folk-walk .folk-face[data-dir], [class^='amb-'], .amb-smoke circle) {
     animation-play-state: paused;
   }
 }

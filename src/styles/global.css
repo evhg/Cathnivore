@@ -3593,6 +3593,17 @@ html.no-animations .tray-thud .piece-slot:first-child .enemy-stack { animation: 
 .region-ground [data-phase="1"] { animation-delay: -1.7s; }
 .region-ground [data-phase="2"] { animation-delay: -3.4s; }
 .region-ground [data-phase="3"] { animation-delay: -5.1s; }
+/* Plan item 839: the still landmarks move too: Kingsmarket's clock hand and stall awning, Oakvale's crowns in the wind,
+   Brindle's hen pecking, Highmoor's flock grazing. */
+.board-landmark .amb-hand { transform-box: fill-box; transform-origin: 50% 100%; animation: amb-turn 30s linear infinite; }
+.board-landmark .amb-flap { transform-box: fill-box; transform-origin: 50% 0; animation: amb-flap 2.6s ease-in-out infinite; }
+.board-landmark .amb-crown { transform-box: fill-box; transform-origin: 50% 100%; animation: amb-crown 5.4s ease-in-out infinite; }
+.board-landmark .amb-graze { animation: amb-graze 6s ease-in-out infinite; }
+.board-landmark [data-phase="1"] { animation-delay: -1.9s; }
+.board-landmark [data-phase="2"] { animation-delay: -3.7s; }
+@keyframes amb-flap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.84); } }
+@keyframes amb-crown { 0%, 100% { transform: rotate(-2.4deg); } 50% { transform: rotate(2.4deg); } }
+@keyframes amb-graze { 0%, 55%, 100% { transform: translate(0, 0); } 65%, 90% { transform: translate(.3px, 1.6px); } }
 @keyframes amb-turn { to { transform: rotate(360deg); } }
 @keyframes amb-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(0.9px) rotate(-2deg); } }
 @keyframes amb-lamp { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
@@ -3602,7 +3613,7 @@ html.no-animations .tray-thud .piece-slot:first-child .enemy-stack { animation: 
   .board-landmark [class^='amb-'], .region-ground [class^='amb-'], .board-landmark .amb-smoke circle { animation: none; }
 }
 html.no-animations .board-landmark [class^='amb-'], html.no-animations .region-ground [class^='amb-'], html.no-animations .board-landmark .amb-smoke circle { animation: none; }
-html[data-tab-hidden] .board-landmark .amb-smoke circle { animation-play-state: paused; }
+html[data-tab-hidden] :is(.board-landmark, .region-ground) :is([class^='amb-'], .amb-smoke circle) { animation-play-state: paused; }
 /* Plan item 84: at D the Difficulty and Map panels end at their content (cards laid on the cloth) rather than
    stretching to the row and leaving an empty band at their foot. */
 @media (min-width: 1100px) {

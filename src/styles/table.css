@@ -2292,6 +2292,7 @@ html.no-animations .cath-companion .cameo {
   .liberated-life .life-bird,
   .liberated-life .bunting-flag { animation: none; }
 }
+html[data-tab-hidden] .liberated-life :is(.life-smoke, .life-bird, .bunting-flag) { animation-play-state: paused; }
 
 /* plan item 28: the table's props, under the board (the map is positioned after them, so it paints over
    them wherever a layout reaches a corner) */
@@ -6015,6 +6016,11 @@ html.no-animations .action-tray .actions[data-fan] > .action-item[data-fan] { tr
 .closeup-land[data-control='free'] .land-layer {
   filter: saturate(1.7) sepia(0.04);
 }
+/* Plan item 839: the warm patch of light a board landmark stands in, and its contact shadow. */
+.lm-pool-hi { stop-color: var(--paper-hi); stop-opacity: .85; }
+.lm-pool-mid { stop-color: var(--paper-hi); stop-opacity: .5; }
+.lm-pool-lo { stop-color: var(--wheat); stop-opacity: 0; }
+.board-landmark-ground .lm-contact { fill: var(--ink); opacity: .26; }
 .wrap-film-hi { stop-color: var(--wrap-film); stop-opacity: 0.16; }
 .wrap-film-clear { stop-color: var(--wrap-film); stop-opacity: 0.03; }
 .wrap-film-lo { stop-color: var(--wrap-film); stop-opacity: 0.1; }

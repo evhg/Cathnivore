@@ -14,7 +14,7 @@ export default function RegionFolk({ folk, control, seed }: { folk: readonly Sho
         const walk = { ['--wx' as string]: `${dx}px`, ['--wy' as string]: `${f.y1 - f.y0}px` } as CSSProperties
         return (
           <g key={i} transform={`translate(${f.x0},${f.y0})`}>
-            <g className={dx ? 'folk-walk' : 'folk-stand'} data-pace={(i + seed) % 3} style={walk}>
+            <g className={dx ? 'folk-walk' : 'folk-stand'} data-ambient={dx ? 'walk' : undefined} data-pace={(i + seed) % 3} style={walk}>
               <g transform={`scale(${f.s})`}>
                 <g className="folk-face" data-dir={dx < 0 ? 'l' : 'r'}>
                   <ellipse cx={0} cy={0} rx={3.8} ry={0.9} className="folk-shadow" />
