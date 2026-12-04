@@ -256,7 +256,7 @@ for (const level of [1, 27]) {
 // 7x7 px patch at each one's centre, off the lanes and clear of the HUD) sits within 10% of the desktop's at levels 1, 12 and 27; at 34
 // the flood meadow's crops fill most of each plot's patch and the bound is 15%.
 type HGL = HGF & { cellCenter(c: number, r: number): { x: number; y: number } | null; noCloudShadows3d(): boolean }
-async function plotLuminance(page: import('@playwright/test').Page, level: number, shot: string): Promise<number> {
+async function plotLuminance(page: import('@playwright/test').Page, level: number, shot: string): Promise<Record<string, number>> {
   await page.goto('/hedgerow/?sandbox=1')
   await page.evaluate((l) => {
     const stars: Record<string, number> = {}
@@ -312,8 +312,7 @@ async function plotLuminance(page: import('@playwright/test').Page, level: numbe
     x.drawImage(img, 0, 0)
     const k = img.width / innerWidth
     const lin = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
-    let L = 0
-    let n = 0
+    const out: Record<string, number> = {}
     for (let r = 0; r < lv.rows; r++)
       for (let c = 0; c < lv.cols; c++) {
         const q = skip.has(`${c},${r}`) ? null : h.cellCenter(c, r)
@@ -323,9 +322,11 @@ async function plotLuminance(page: import('@playwright/test').Page, level: numbe
         const py = Math.round(q.y * k)
         if (px < 4 || py < 4 || px > img.width - 4 || py > img.height - 4) continue
         const d = x.getImageData(px - 3, py - 3, 7, 7).data
-        for (let i = 0; i < d.length; i += 4, n++) L += 0.2126 * lin(d[i]!) + 0.7152 * lin(d[i + 1]!) + 0.0722 * lin(d[i + 2]!)
+        let L = 0
+        for (let i = 0; i < d.length; i += 4) L += 0.2126 * lin(d[i]!) + 0.7152 * lin(d[i + 1]!) + 0.0722 * lin(d[i + 2]!)
+        out[`${c},${r}`] = L / (d.length / 4)
       }
-    return L / n
+    return out
   }, [png, visible] as const)
 }
 test.describe('phone plot luminance', () => {
@@ -338,11 +339,18 @@ test.describe('phone plot luminance', () => {
       const baseURL = info.project.use.baseURL
       const phone = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
       const desk = await browser.newContext({ baseURL, viewport: { width: 1440, height: 900 } })
-      const p = await plotLuminance(await phone.newPage(), level, info.outputPath('phone.png'))
-      const d = await plotLuminance(await desk.newPage(), level, info.outputPath('desk.png'))
+      const pc = await plotLuminance(await phone.newPage(), level, info.outputPath('phone.png'))
+      const dc = await plotLuminance(await desk.newPage(), level, info.outputPath('desk.png'))
       await phone.close()
       await desk.close()
-      console.log(`735 plots level ${level}: P ${p.toFixed(3)} D ${d.toFixed(3)}`)
+      // The same plots on both: the two frames show different rows (the far rows read lighter), so means over each
+      // frame's own plots swung with the framing, not the grade (red on 1811c299: P 0.230 D 0.208 over different sets).
+      const both = Object.keys(pc).filter((k) => k in dc)
+      expect(both.length, 'plots both frames show').toBeGreaterThanOrEqual(20)
+      const mean = (m: Record<string, number>) => both.reduce((a, k) => a + m[k]!, 0) / both.length
+      const p = mean(pc)
+      const d = mean(dc)
+      console.log(`735 plots level ${level}: P ${p.toFixed(3)} D ${d.toFixed(3)} on ${both.length} plots (P ${Object.keys(pc).length}, D ${Object.keys(dc).length})`)
       expect(Math.abs(p - d) / d, `P ${p.toFixed(3)} D ${d.toFixed(3)}`).toBeLessThanOrEqual(bound)
     })
   }
