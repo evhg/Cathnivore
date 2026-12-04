@@ -6976,12 +6976,14 @@ html.no-animations .table-cath-figure { animation: none; }
     filter: drop-shadow(0 2px 3px rgb(var(--shadow-ink) / .35));
   }
   .counter-bench .table-producer[data-lead] .table-producer-name { z-index: var(--z-lift); }
+  /* Plan item 837: at 46 px her drawing hid Cath's clasped hands and half her coat (plan1204b cath-game-P); smaller
+     and lower, it leans on the counter's front below her hands. */
   .map-wrap .cath-dock > .beas-drawing {
     top: auto;
-    bottom: 1px;
-    left: 4px;
-    width: 46px;
-    rotate: -7deg;
+    bottom: -3px;
+    left: 0;
+    width: 36px;
+    rotate: -9deg;
     z-index: var(--z-lift);
   }
 }
