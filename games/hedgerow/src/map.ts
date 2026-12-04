@@ -1523,12 +1523,14 @@ export function groundBase(n: number): string {
   return mixHex(richer(g.base, 2.6), mean, 0.7);
 }
 
-export function groundSvg(n: number, won: boolean[] = [], wt = 1): string {
+export function groundSvg(n: number, won: boolean[] = [], wt = 1, narrow = false): string {
   const i = (((n - 1) % GROUND.length) + GROUND.length) % GROUND.length;
   const g = GROUND[i]!;
   const rand = mulberry(4271 * (i + 1));
-  const C = 7;
-  const R = 4;
+  // Plan item 837: a phone's act is about 2.5x taller than wide, and the ground is stretched over it, so its seven
+  // columns of fields became full-height pale and yellow strips that read as rendering artifacts: four by eight there.
+  const C = narrow ? 4 : 7;
+  const R = narrow ? 8 : 4;
   const v: Pt[][] = [];
   for (let r = 0; r <= R; r++) {
     v.push([]);
@@ -2840,7 +2842,7 @@ export function renderMap(list: HTMLElement, levels: Level[], data: SaveData, op
     // Plan item 18: the act's ground fills the whole band edge to edge, under its banner and its lane.
     // Plan item 663: the land's plain colour, behind the act's banner, so its fades meet paint, not hedges.
     li.style.setProperty("--ground-base", groundBase(n));
-    li.style.setProperty("--ground", `url("${svgImg(groundSvg(n, lvs.map((lv) => (data.stars[String(lv.id)] ?? 0) > 0), matchMedia("(max-width: 599px)").matches ? 0.6 : 1))}")`);
+    li.style.setProperty("--ground", `url("${svgImg(groundSvg(n, lvs.map((lv) => (data.stars[String(lv.id)] ?? 0) > 0), matchMedia("(max-width: 599px)").matches ? 0.6 : 1, matchMedia("(max-width: 599px)").matches))}")`);
     li.dataset.act = String(n);
     trail.append(path);
     // Plan item 274: the act's landmark props, settled on open ground once the stops are laid out (layoutLanes).
