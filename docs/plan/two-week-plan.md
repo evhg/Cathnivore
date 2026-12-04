@@ -7879,7 +7879,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Lighthouse (gate 7) holds; shots P and D before/after.
 - **Size:** 2
 
-## 832. [ ] Critique bug batch (plan1204a) *(lane A, in progress)*
+## 832. [ ] Critique bug batch (plan1204a) *(handed back 2026-12-04 02:35 by lane A: line 1 reproduced, not fixed: Quick Game seed 4 at 1440x900, one row, 'Buy Letter­press Flyers' runs 7 px under the next card and 'Supply 1 Outlet' 2 px. Game.tsx fan(): the name overflows its face in 3 lines with the strip kept, so it takes the strip back (--lap 0) and goes 2 lines wide; item 566's re-deal of the next card clear then fails the fifth-of-a-card rule (or reverts), so the wide name stays under. Checking the text's right edge against the next card's planned --x (not its rect) finds it; the missing piece is the fallback when the re-deal fails (a tighter name that fits 3 lines with the strip, or a 2-row deal). e2e hand-names-clear only covers seed 13; add seed 4)*
 - cath-game-D 470-600 x 830-870: the hand card title 'Buy Late Harvest Fai' is clipped (item 787 meant every title to read).
 - hedge-l27-3d-P 630-770 x 650-800: 3D Cath reads as tilted about 40 degrees, as if falling (a pose, or the top-down camera foreshortening her?).
 - hedge-l27-2d-D 1065-1240 x 85-160: the 'Cath's pick' tag collides with the Scarecrow price chip.
