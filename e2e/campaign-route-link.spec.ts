@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 // rail, crossing Cath's column at her feet; she stands there at 328 px+ (the
 // most the gap between the atlas and the rail holds: the item asked 340, which shrank the atlas and left chapter 2's
 // ticket no place by its stop).
-for (const [width, height] of [[1440, 900], [1280, 800]] as const) {
+for (const [width, height] of [[1440, 900], [1280, 800], [1920, 1080]] as const) {
   test(`the route links the stop and its chapter, Cath on it, at ${width}x${height}`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'desktop only')
     await page.setViewportSize({ width, height })
@@ -36,6 +36,9 @@ for (const [width, height] of [[1440, 900], [1280, 800]] as const) {
     expect(first.a).toBeLessThanOrEqual(12)
     expect(first.b).toBeLessThanOrEqual(12)
     expect(first.cath).toBeGreaterThanOrEqual(328)
+    // Plan item 830: on a wider, taller window the spread widens to 1520 and she grows with it (340 px there before)
+    if (width >= 1920) expect(first.cath).toBeGreaterThanOrEqual(420)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     // pointing at another chapter in the rail moves the route to it
     await page.locator('li.cmp-stop[data-chapter="the-plan"]').hover()
     const other = await check('the-plan')
