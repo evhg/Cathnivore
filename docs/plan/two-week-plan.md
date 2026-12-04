@@ -7966,7 +7966,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** over the field box adjacent plots differ in mean luminance by >= 6% on average; the ground's mean HSL saturation >= 0.3; tower sprites' chroma >= 1.2x the non-lane ground's (hedgerow-834-measure); Hedgerow 2D specs pass; keyart re-shot; shots P and D.
 - **Size:** 2
 
-## 842. [ ] NIGHT SHIFT: the market street's facades built as a kit *(plan1204c)*
+## 842. [ ] NIGHT SHIFT: the market street's facades built as a kit *(plan1204c)* *(lane A, in progress)*
 - **Today** (ns-street-P 0-460 x 0-500, 700-1100 x 40-300, 1000-1340 x 0-280): the wet asphalt and lamp pools are good, but the buildings are flat slabs with emissive window squares: greybox, not neon noir.
 - **Spec:** a modular facade kit of >= 8 instanced modules (shopfronts with shutters and awnings, fire escapes, AC units and drainpipes, neon signs on brackets, windows with a cheap interior-mapped room behind), dressed along the market street.
 - **Accept:** every 20 m of the street shows >= 6 distinct module ids (a unit test over the level's dressing); `scripts/cathode-perf.mjs` phone firefight-12 stays within its budget (260 calls) run alone; posters re-rendered if title sources change (keyart-fresh); shots P (844x390) and D.
