@@ -8011,7 +8011,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each held region's mean HSV saturation >= 0.20 at P and D (measured over its hex); held vs freed stay distinct (mean hue difference >= 30 deg or luminance >= 15%); region names >= 4.5:1 on both looks; campaign-* specs pass; key art and title board picture re-shot if the map's look reaches them; shots P and D, light and dark.
 - **Size:** 2
 
-## 847. [ ] Runnel: the solve pays off at Bea's garden *(plan1204d)*
+## 847. [ ] Runnel: the solve pays off at Bea's garden *(plan1204d)* *(lane A, in progress)*
 - **Today** (plan1204d runnel-solved-D 1265-1345 x 765-850, -P 310-335 x 525-555): Bea, the story's point, is a 70x80 px figure at D and 25x30 at P; on a phone the result sheet (10-380 x 710-844) covers the board's foot; the solve's payoff is the card.
 - **Spec:**
   - First check what the solve already plays (items 650, 829's revival). Then: the water's arrival runs field by field in graph distance from the spring, the view eases to Bea's garden as a vignette >= 3x today's size (Bea watering and waving, Cath reacting), and only then the result card.
