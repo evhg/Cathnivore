@@ -24,12 +24,12 @@ const FILL: Partial<Record<BedLook, [string, string]>> = {
   // Plan item 688: Saltmarsh's beds and margins are deep and near-opaque, so the pale sand lane reads 3:1 against them
   // (the old 0.72-alpha pale fills sat at 1.35-1.9:1 and read as a tinted grid).
   // Glassy samphire: a deep green flush, darker toward the foot.
-  samphire: ["rgba(78,120,70,0.95)", "rgba(66,104,62,0.96)"],
+  samphire: ["rgba(66,116,46,0.95)", "rgba(54,100,40,0.96)"],
   // Sea-lavender: grey-green rosettes under a haze of mauve. Plan item 440: the bed itself is the rosettes' grey-green
   // (a mauve fill read as purple board tiles); the mauve is only the flower sprays, a step down in value and chroma.
-  lavender: ["rgba(100,106,96,0.95)", "rgba(86,92,84,0.96)"],
+  lavender: ["rgba(86,106,70,0.95)", "rgba(72,92,58,0.96)"],
   // Salt grazing: a short, deep sea-green sward.
-  saltgrass: ["rgba(62,114,94,0.95)", "rgba(52,98,82,0.96)"],
+  saltgrass: ["rgba(50,108,84,0.95)", "rgba(42,92,72,0.96)"],
   // Hill oats: a green-gold crop in ear.
   oats: ["rgba(206,200,120,0.7)", "rgba(178,172,96,0.74)"],
   // Turnips: dark leafy rows on red-brown hill soil.

@@ -3688,9 +3688,9 @@ const BG_SATURATE = 1.55;
 
 /** Plan item 834: the baked ground's (and the crops') saturation and texture contrast, and the towers' colour lift
  * (`vivid`): the towers' sprite chroma rose about 35% (24.7 to 33 at level 27) while the field keeps its colour. */
-const GROUND_SATURATE = 0.9;
+const GROUND_SATURATE = 0.85;
 const GROUND_CONTRAST = 0.88;
-const TOWER_SATURATE = 1.6;
+const TOWER_SATURATE = 2.1;
 /** Plan item 834: how long a tower's reach stays tinted after it fires (s). */
 const FIRE_TINT_SECONDS = 0.6;
 

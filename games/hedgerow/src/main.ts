@@ -1,5 +1,5 @@
 import { fieldFace } from "./cathface";
-import { plotLooks } from "./plotlook";
+import { fieldAt, plotLooks } from "./plotlook";
 import { LANDMARKS, landmarkKinds } from "./landmarks";
 import "../../../shared/ui/base.css";
 import "../../../shared/ui/palette.css";
@@ -832,6 +832,11 @@ if (SANDBOX)
     cellCenter: (c: number, r: number) => renderer?.cellCenter(c, r) ?? null,
     // Plan item 703: the renderer itself, for scripts that probe the 3D scene (shadow casters, materials).
     renderer: () => renderer,
+    // Plan item 841: each cell's field id (-1 off a field), for the patchwork's measure
+    fields: () => {
+      const lv = game?.level;
+      return lv ? Array.from({ length: lv.rows }, (_, r) => Array.from({ length: lv.cols }, (_, c) => fieldAt(lv, c, r)?.id ?? -1)) : null;
+    },
     // Plan item 468: the towers (damage or slow) with a live vehicle in reach now, for the attack spec.
     inReach: () =>
       game

@@ -728,12 +728,14 @@ function paintPlots(ctx: CanvasRenderingContext2D, level: Level, L: Layout): voi
             // Furrows run the field's long way (a square field picks by seed).
             const across = n > m || (n === m && (c * 31 + r * 17 + level.id) % 2 === 0);
             paintPlot(ctx, x, y, s, look, across, c * 131 + r * 71 + level.id * 7, n, m);
+            if (look !== "puddle") patchBed(ctx, x, y, s, n, m, f.id + level.id);
             if (look !== "puddle") litBed(ctx, x, y, s, n, m, away);
           }
         } else if (!join(c, -1)) {
           let n = 1;
           while (join(c + n - 1, 1)) n++;
           paintPlot(ctx, x, y, s, look, n > 1 || (c * 31 + r * 17 + level.id) % 2 === 0, c * 131 + r * 71 + level.id * 7, n);
+          if (look !== "puddle") patchBed(ctx, x, y, s, n, 1, (f?.id ?? c * 7 + r * 3) + level.id);
           if (look !== "puddle") litBed(ctx, x, y, s, n, 1, away);
         }
         if (look === "puddle") paintPuddle(ctx, x, y, s, c * 131 + r * 71 + level.id * 7);
@@ -915,6 +917,31 @@ function litBed(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, 
   ctx.strokeStyle = e;
   ctx.lineWidth = Math.max(1, s * 0.03);
   ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * Plan item 841: the 2D field as a painted patchwork, as the 3D view's crop beds read: each field takes one of a few
+ * washes over its own crop (ripe gold, deep green, russet, fresh green, a cool shade), in soft light so the crop's
+ * own marks show through, so neighbouring fields differ in hue and value rather than all sitting under one grey-green.
+ * Consecutive field ids take washes far apart in value.
+ */
+const PATCH: ReadonlyArray<string> = [
+  "rgba(255,214,120,0.36)",
+  "rgba(14,46,14,0.62)",
+  "rgba(196,112,44,0.34)",
+  "rgba(10,40,44,0.58)",
+  "rgba(206,232,120,0.32)",
+  "rgba(44,60,8,0.6)",
+];
+function patchBed(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, n: number, m: number, id: number): void {
+  const i = s * 0.1;
+  ctx.save();
+  ctx.globalCompositeOperation = "soft-light";
+  ctx.fillStyle = PATCH[((id % PATCH.length) + PATCH.length) % PATCH.length]!;
+  ctx.beginPath();
+  ctx.roundRect(x + i, y + i, n * s - i * 2, m * s - i * 2, s * 0.18);
+  ctx.fill();
   ctx.restore();
 }
 
