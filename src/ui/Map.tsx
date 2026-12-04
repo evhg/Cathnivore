@@ -2049,6 +2049,12 @@ function fitPlaquesOnce(svg: SVGSVGElement): Element[] | null {
   const edge1 = ctm && ctm.a > 0 && box.width > 0 ? (box.right - ctm.e) / ctm.a : Infinity
   // Plan item 578: the disc's rim stands 4 units clear of the name's last letter (it met the 'r' of Highmoor at D).
   const DISC_CLEAR = 4
+  // Plan item 837 (cath-setup-P: 'Saltmarsh' ran into its '2'): 4 units are 2 px on a phone's Setup board, so the
+  // clearance has an on-screen floor (4 px) where the row has room; the plate reaches on under the disc by the same
+  // amount (`ext`), so the disc still sits on its own plate (item 805) and the name stays centred in what shows.
+  const clearFor = (k: number | undefined) => (k && k > 0 ? Math.max(DISC_CLEAR, 4 / k) : DISC_CLEAR)
+  const CLEAR = clearFor(ctm?.a)
+  for (const p of plates) if (p.disc > 0) p.disc += CLEAR - DISC_CLEAR
   const rowOf = (sign: Element, y0: number, y1: number) => plates.filter((p) => p.sign !== sign && p.y0 < y1 && y0 < p.y1)
   // Plan item 550: the status disc rides the plaque's right end, or its left end where the right would meet the next
   // region's plate (a phone's middle row: Brindle Hills beside Kingsmarket). Where both ends would (Kingsmarket between
@@ -2064,23 +2070,40 @@ function fitPlaquesOnce(svg: SVGSVGElement): Element[] | null {
     // box bounds the row as its neighbours do.
     const lo = Math.max(edge0, ...row.filter((p) => p.x1 <= g.cx).map((p) => p.x1 + p.disc)) + GAP
     const hi = Math.min(edge1, ...row.filter((p) => p.x0 >= g.cx).map((p) => p.x0)) - GAP
-    let clear = DISC_CLEAR
+    let clear = CLEAR
     const reach = (rr: number) => g.w / 2 + Math.max(14, rr + clear) + rr
-    if (g.cx + reach(r) <= hi) continue
-    // Plan item 607: every other disc rides its plaque's right end, so where the right end would meet the next plate
-    // the sign first slides away from it (as far as the board's edge allows) and keeps its disc on the right; it flips
-    // to the left end only where sliding can't make room (Brindle Hills sat apart from every other badge on a phone).
-    const slide = hi - (g.cx + reach(r))
-    if (g.cx - g.w / 2 - 8 + slide >= lo) {
-      g.cx += slide
-      own.x0 += slide
-      own.x1 += slide
-      g.status.setAttribute('data-fit-r', String(r))
-      g.status.setAttribute('data-fit-side', 'right')
-      g.status.setAttribute('data-fit-clear', String(clear))
-      continue
+    // Plan item 837: the on-screen floor first, then a unit less at a time down to item 578's 4 units, before anything shrinks or a name shortens
+    let placed = false
+    for (const c of [CLEAR, ...Array.from({ length: Math.ceil(CLEAR - DISC_CLEAR) }, (_, i) => Math.max(DISC_CLEAR, CLEAR - i - 1))]) {
+      clear = c
+      if (g.cx + reach(r) <= hi) {
+        if (c !== CLEAR) g.status.setAttribute('data-fit-clear', String(c))
+        placed = true
+        break
+      }
+      // Plan item 607: every other disc rides its plaque's right end, so where the right end would meet the next plate
+      // the sign first slides away from it (as far as the board's edge allows) and keeps its disc on the right; it
+      // flips to the left end only where sliding can't make room (Brindle Hills sat apart from every other badge on a
+      // phone).
+      const slide = hi - (g.cx + reach(r))
+      if (g.cx - g.w / 2 - 8 + slide >= lo) {
+        g.cx += slide
+        own.x0 += slide
+        own.x1 += slide
+        g.status.setAttribute('data-fit-r', String(r))
+        g.status.setAttribute('data-fit-side', 'right')
+        g.status.setAttribute('data-fit-clear', String(clear))
+        placed = true
+        break
+      }
+      if (g.cx - reach(r) >= lo) {
+        // (the side is chosen with the discs placed, below)
+        if (c !== CLEAR) g.status.setAttribute('data-fit-clear', String(c))
+        placed = true
+        break
+      }
     }
-    if (g.cx - reach(r) >= lo) continue
+    if (placed) continue
     // where the row is tight (a phone's middle row) the clearance gives way before the disc shrinks
     clear = 1
     // the sign's span with the disc on its right [cx - w/2 - 8, cx + reach], or on its left [cx - reach, cx + w/2 + 8]
@@ -2107,12 +2130,12 @@ function fitPlaquesOnce(svg: SVGSVGElement): Element[] | null {
     g.plate.setAttribute('x', String(g.cx - g.w / 2 - 8))
     g.plate.setAttribute('width', String(g.w + 16))
   }
-  for (const { status, cx, w, sign } of signs) {
+  for (const { status, cx, w, sign, plate } of signs) {
     if (!status) continue
     const r0 = Number(status.getAttribute('data-r'))
     const r = Number(status.getAttribute('data-fit-r') ?? r0)
     const fitSide = status.getAttribute('data-fit-side')
-    const clear = Number(status.getAttribute('data-fit-clear') ?? DISC_CLEAR)
+    const clear = Number(status.getAttribute('data-fit-clear') ?? CLEAR)
     status.removeAttribute('data-fit-r')
     status.removeAttribute('data-fit-side')
     status.removeAttribute('data-fit-clear')
@@ -2122,6 +2145,11 @@ function fitPlaquesOnce(svg: SVGSVGElement): Element[] | null {
     const left = fitSide ? fitSide === 'left' : meets(cx + off) && !meets(cx - off) && cx - off - r >= edge0 + GAP
     const scale = r < r0 ? ` scale(${(r / r0).toFixed(3)})` : ''
     status.setAttribute('transform', `translate(${left ? cx - off : cx + off} ${cy})${scale}`)
+    const ext = Math.max(0, clear - DISC_CLEAR)
+    if (ext > 0) {
+      if (left) plate.setAttribute('x', String(cx - w / 2 - 8 - ext))
+      plate.setAttribute('width', String(w + 16 + ext))
+    }
     if (left) status.setAttribute('data-side', 'left')
     else status.removeAttribute('data-side')
   }

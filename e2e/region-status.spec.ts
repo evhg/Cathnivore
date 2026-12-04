@@ -99,12 +99,15 @@ for (const width of [360, 390]) {
       return signs.map((s) => {
         const d = s.querySelector('.region-status')!.getBoundingClientRect()
         const others = signs.filter((o) => o !== s).map((o) => gap(d, o.querySelector('.region-plaque')!.getBoundingClientRect()))
-        return { sign: s.getAttribute('data-sign'), own: gap(d, s.querySelector('.region-plaque')!.getBoundingClientRect()), other: Math.min(...others) }
+        const name = s.querySelector('.region-name')!.getBoundingClientRect()
+        return { sign: s.getAttribute('data-sign'), own: gap(d, s.querySelector('.region-plaque')!.getBoundingClientRect()), other: Math.min(...others), name: gap(d, name) }
       })
     })
     for (const r of rows) {
       expect(r.own, JSON.stringify(r)).toBeLessThanOrEqual(0)
       expect(r.other, JSON.stringify(r)).toBeGreaterThanOrEqual(2)
+      // Plan item 837 (cath-setup-P: 'Saltmarsh' ran into its '2', 1.9 px): at 390 px every name stands 3.5 px clear
+      if (width === 390) expect(r.name, JSON.stringify(r)).toBeGreaterThanOrEqual(3.5)
     }
   })
 }
