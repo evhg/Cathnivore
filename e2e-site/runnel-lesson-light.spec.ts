@@ -21,7 +21,8 @@ async function valleyLuma(page: Page, near = true) {
     const sx = c.width / innerWidth
     const v = document.querySelector('svg.valley')!.getBoundingClientRect()
     const bd = document.querySelector('#board .tiles')!.getBoundingClientRect()
-    const skip = [...document.querySelectorAll('.valley-cath, .valley-say')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0)
+    // (item 835: on a phone the daily's numbers plaque and Cath's docked line stand over the valley; they are chrome)
+    const skip = [...document.querySelectorAll('.valley-cath, .valley-say, body:not(.in-lesson) .hud, body:not(.in-lesson) .host-line, body:not(.in-lesson) .host-face')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0)
     const lin = (u: number) => ((u /= 255) <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4)
     let sum = 0
     let n = 0

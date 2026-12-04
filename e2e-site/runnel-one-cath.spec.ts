@@ -125,7 +125,8 @@ test('her face follows the water: worried on a spill, delighted on the solve', a
   await expect(cath).toHaveAttribute('data-pose', 'wave')
 })
 
-// Plan item 407: on an upright phone she is docked under the board, her portrait and line in one card, off the field.
+// Plan item 407: on an upright phone she is docked at the board's foot, her portrait and line in one card, off the tiles
+// (item 835 moved the dock over the valley's foot, inside the stage).
 for (const date of ['2026-11-03', '2026-11-04', '2026-11-08']) {
   test(`one Cath on a phone: docked under the board (${date})`, async ({ page, hasTouch }) => {
     test.skip(!hasTouch, 'the phone')
@@ -138,8 +139,10 @@ for (const date of ['2026-11-03', '2026-11-04', '2026-11-08']) {
       const board = document.getElementById('board')!.getBoundingClientRect()
       const st = document.querySelector('.stage')!.getBoundingClientRect()
       const line = getComputedStyle(document.getElementById('host-line')!)
-      const meets = host.left < board.right && board.left < host.right && host.top < board.bottom && board.top < host.bottom
-      return { below: host.top >= st.bottom - 1, meets, font: parseFloat(line.fontSize), onScreen: host.bottom <= innerHeight }
+      // Plan item 835: the dock now stands over the valley's foot, inside the stage, but over no tile.
+      const tiles = [...document.querySelectorAll('#board polygon.tile')].map((t) => t.getBoundingClientRect())
+      const meets = tiles.some((t) => host.left < t.right && t.left < host.right && host.top < t.bottom && t.top < host.bottom)
+      return { below: host.bottom <= st.bottom + 1 && host.top >= board.top, meets, font: parseFloat(line.fontSize), onScreen: host.bottom <= innerHeight }
     })
     expect(m.below).toBe(true)
     expect(m.meets).toBe(false)

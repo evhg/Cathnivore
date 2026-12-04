@@ -2,6 +2,8 @@
    its dark ("night") values and its type. Board variables are untouched. */
 :root {
   color-scheme: light;
+  /* Plan item 835: the phone's numbers plaque comes before the stage it hangs over */
+  --z-over-board: 5;
   --dry: #ecd7a9;
   --dry-edge: #c9a56d;
   /* Plan item 90: a tile is a solid piece: a dark rim, a lit bevel, a cast shadow on the valley */

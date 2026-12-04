@@ -86,6 +86,13 @@ const ui = {
 }
 
 const host = createHost($<HTMLSpanElement>('host-face'), $<HTMLParagraphElement>('host-line'), document.getElementById('valley-cath'), () => scheduleValleyPlace())
+// Plan item 835: on an upright phone her line docks over the valley's foot; a tap puts it away until her next line.
+const phoneDockQuery = matchMedia('(max-width: 600px) and (orientation: portrait) and (min-height: 700px)')
+$<HTMLParagraphElement>('host-line').addEventListener('click', (e) => {
+  if (!phoneDockQuery.matches || document.body.classList.contains('in-lesson')) return
+  const dock = (e.currentTarget as HTMLElement).parentElement
+  if (dock) dock.dataset.hushed = ''
+})
 /** Cath's spot (and her line's) and the folk round her, placed once on the next frame however many renders and lines
  *  asked for it: each placement measures the valley, and the lesson's handover ran it three times in one task, holding
  *  the daily's board past 1.5 s on a busy CI (E2E red on 03c4226). */
@@ -299,7 +306,7 @@ function finish(): void {
     }
   }
   save(data)
-  mountWeekChip(document.getElementById('week-slot'), 'Runnel', document, saveView()) // plan item 677: the solve counts on the chip at once
+  for (const slot of ['week-slot', 'pal-week']) mountWeekChip(document.getElementById(slot), 'Runnel', document, saveView()) // plan item 677: the solve counts on the chip at once
   board.celebrate()
   playWin()
   beaRunsOut()
@@ -3034,4 +3041,4 @@ const workshop = initWorkshop({
   toast: (t) => (ui.toast.textContent = t),
 })
 
-mountWeekChip(document.getElementById('week-slot'), 'Runnel', document, saveView())
+for (const slot of ['week-slot', 'pal-week']) mountWeekChip(document.getElementById(slot), 'Runnel', document, saveView())

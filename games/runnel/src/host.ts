@@ -138,6 +138,8 @@ export function createHost(face: HTMLElement, line: HTMLElement, stage?: HTMLEle
       drawStage(expression)
     }
     line.textContent = text
+    // Plan item 835: a line tapped away on a phone (it docks over the valley's foot) comes back with her next one.
+    if (text !== shown) delete line.parentElement?.dataset.hushed
     if (text !== shown && shown) {
       face.classList.remove('perk')
       void face.offsetWidth

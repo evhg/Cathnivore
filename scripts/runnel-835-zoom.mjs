@@ -1,0 +1,13 @@
+import { chromium } from '@playwright/test'
+const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH })
+const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
+const p = await c.newPage()
+await p.clock.setFixedTime(new Date('2026-11-17T10:00:00Z'))
+await p.goto('http://localhost:4180/runnel/')
+await p.evaluate(() => localStorage.setItem('runnel:v1', JSON.stringify({ version: 1, climbDone: true, seenHelp: true })))
+await p.goto('http://localhost:4180/runnel/'); await p.waitForTimeout(2500)
+await p.screenshot({ path: process.argv[2] + '-foot.png', clip: { x: 0, y: 520, width: 390, height: 324 } })
+console.log(await p.evaluate(() => ['.progress-tag', '.progress', '.bea-garden', '.valley-cath', '.host-face', '.host-line', '.pal'].map(s => { const r = document.querySelector(s)?.getBoundingClientRect(); return s + ' ' + (r ? [r.left, r.top, r.right, r.bottom].map(Math.round) : '-') }).join('\n')))
+const hexes = await p.evaluate(() => { let lo = 1e9, hi = 0; for (const t of document.querySelectorAll('#board polygon.tile')) { const r = t.getBoundingClientRect(); lo = Math.min(lo, r.top); hi = Math.max(hi, r.bottom) } return [lo, hi].map(Math.round) })
+console.log('hex span y', hexes)
+await b.close()
