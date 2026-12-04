@@ -265,6 +265,9 @@ export interface PatchOptions {
   /** Plan item 768: the street's people: how strongly the side facing the volume's light outshines the far side (0 or
    * unset: lit evenly all round). */
   shape?: number;
+  /** Plan item 827: the market's material breakup (asphalt: patched trenches, gully grates and covers; pavement: kerb
+   * stones; walls: weathered patches and a damp band). */
+  breakup?: boolean;
 }
 
 /**
@@ -284,7 +287,8 @@ export function patchMaterial(mat: THREE.MeshStandardMaterial, s: SharedUniforms
   const shape = (o.shape ?? 0).toFixed(3);
   if (o.shape) mat.defines.CATHODE_SHAPE = shape;
   if (o.shape) mat.defines.CATHODE_KNEE = PEOPLE_KNEE.toFixed(3);
-  mat.customProgramCacheKey = () => `cathode-${o.kind}-${volScale}-${wet}-${bias}-${o.roadLines ? 1 : 0}-${rim}-${far}-${shape}`;
+  if (o.breakup) mat.defines.CATHODE_BREAKUP = "";
+  mat.customProgramCacheKey = () => `cathode-${o.kind}-${volScale}-${wet}-${bias}-${o.roadLines ? 1 : 0}-${rim}-${far}-${shape}-${o.breakup ? 1 : 0}`;
   mat.onBeforeCompile = (shader) => {
     bindShared(shader, s);
     let fs = shader.fragmentShader;
@@ -322,6 +326,17 @@ function wetWall(fs: string): string {
       float cStreak = smoothstep( 0.42, 0.75, texture2D( uNoise, cStreakUv ).g + texture2D( uNoise, cStreakUv * vec2( 3.1, 0.6 ) ).b * 0.35 );
       float cSplash = 1.0 - smoothstep( 0.15, 0.9, vFogWorld.y );
       cWet = clamp( ( 0.35 + cStreak * 0.65 + cSplash + cUp ) * CATHODE_WET, 0.0, 1.0 );
+      #ifdef CATHODE_BREAKUP
+      // Plan item 827: weathering, so a near wall is not one even slab: broad patches a shade paler or darker (old
+      // render, repairs, soot), a damp band rising unevenly from the pavement and a pale tide mark along its top.
+      float cRun = vFogWorld.x + vFogWorld.z;
+      float cAge = texture2D( uNoise, vec2( cRun * 0.055, vFogWorld.y * 0.07 ) ).r * 0.7 + texture2D( uNoise, vec2( cRun, vFogWorld.y ) * 0.21 ).b * 0.3;
+      float cDampTop = 0.5 + texture2D( uNoise, vec2( cRun * 0.09, 0.37 ) ).g * 0.75;
+      float cDamp = ( 1.0 - smoothstep( cDampTop - 0.1, cDampTop + 0.02, vFogWorld.y ) ) * ( 1.0 - cUp );
+      float cTide = ( 1.0 - smoothstep( 0.0, 0.05, abs( vFogWorld.y - cDampTop - 0.04 ) ) ) * ( 1.0 - cUp );
+      diffuseColor.rgb *= mix( 0.7, 1.32, smoothstep( 0.32, 0.68, cAge ) ) * mix( 1.0, 0.62, cDamp );
+      diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.5 + 0.02, cTide * 0.55 );
+      #endif
       #endif
       diffuseColor.rgb *= mix( 1.0, 0.5, cWet );`,
     )
@@ -347,6 +362,7 @@ function mirrorGround(fs: string, water: boolean): string {
       "#include <color_fragment>",
       /* glsl */ `#include <color_fragment>
       ${puddle}
+      ${water ? "" : GROUND_BREAKUP}
       ${water ? "" : "#ifdef CATHODE_ROAD_LINES\n      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.62, 0.55, 0.32 ), cathodeRoadLines( vFogWorld.xz ) );\n      #endif"}
       // Wet asphalt is dark; standing water darker still.
       diffuseColor.rgb *= mix( 0.42, 0.16, cPuddle );`,
@@ -400,6 +416,34 @@ uniform mat4 uReflMatrix;
 uniform float uReflOn;
 `;
 
+/**
+ * Plan item 827: the market's ground breakup (CATHODE_BREAKUP). On the asphalt (CATHODE_ROAD_LINES): trenches and
+ * pothole repairs cut into the old surface, some raised and dry (paler), some sunk and holding a sheet of water, each
+ * edged by a sealed seam that holds a thin line of water; a gully grate in each gutter every 11 m. On the pavement: a
+ * pale kerb of granite blocks along each road edge, shedding the water the flags hold.
+ */
+const GROUND_BREAKUP = /* glsl */ `
+      #ifdef CATHODE_BREAKUP
+      #ifdef CATHODE_ROAD_LINES
+      {
+        vec4 cP = cathodeRoadPatch( cXZ );
+        float cSunk = cP.y * smoothstep( 0.38, 0.52, texture2D( uNoise, cXZ * 0.31 ).g );
+        cPuddle = mix( cPuddle, cPuddle * 0.25, cP.x );
+        cPuddle = max( cPuddle, max( cSunk, cP.z * 0.75 ) );
+        diffuseColor.rgb *= mix( 1.0, 1.45, cP.x );
+        // Gully grates: dark iron with bars across the flow; no standing water on them.
+        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.07, 0.07, 0.075 ) * ( 0.55 + 0.45 * step( 0.5, fract( cXZ.y * 11.0 ) ) ), cP.w );
+        cPuddle *= 1.0 - cP.w;
+      }
+      #else
+      {
+        float cKerb = cathodeKerb( cXZ );
+        diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.7 + 0.03, cKerb );
+        cPuddle *= 1.0 - 0.85 * cKerb;
+      }
+      #endif
+      #endif`;
+
 /** Worn road paint: a broken centre line, solid edge lines and a pedestrian crossing near the flyover. */
 const ROAD_LINES = /* glsl */ `
 float cathodeRoadLines( vec2 p ) {
@@ -417,4 +461,30 @@ float cathodeRoadLines( vec2 p ) {
   float wear = smoothstep( 0.35, 0.65, texture2D( uNoise, p * 0.21 ).g );
   return m * wear * 0.85;
 }
+#ifdef CATHODE_BREAKUP
+// (raised patch, sunk patch, seam, grate): a patch in some cells of a 2.3 x 5.1 m grid, a gully grate at each kerb.
+vec4 cathodeRoadPatch( vec2 p ) {
+  vec2 sz = vec2( 2.3, 5.1 );
+  vec2 cell = floor( p / sz );
+  float h = cathodeHash( cell );
+  vec2 hw = vec2( 0.4 + cathodeHash( cell + 7.1 ) * 0.6, 0.7 + cathodeHash( cell + 3.3 ) * 1.5 );
+  vec2 d = abs( fract( p / sz ) * sz - sz * 0.5 ) - hw;
+  float e = max( d.x, d.y );
+  float on = step( 0.58, h );
+  float inside = ( 1.0 - smoothstep( -0.02, 0.02, e ) ) * on;
+  float seam = ( 1.0 - smoothstep( 0.015, 0.045, abs( e ) ) ) * on;
+  float sunk = step( 0.82, h );
+  // Gullies: 0.5 x 0.9 m in each gutter, every 11 m.
+  float gz = abs( fract( p.y / 11.0 + 0.3 ) * 11.0 - 5.5 );
+  float gw = min( abs( p.x + 6.2 ), abs( p.x - 3.2 ) );
+  float grate = ( 1.0 - smoothstep( 0.22, 0.25, gw ) ) * ( 1.0 - smoothstep( 0.42, 0.45, gz ) );
+  return vec4( inside * ( 1.0 - sunk ), inside * sunk, seam, grate );
+}
+// The pavement's kerb: 0.3 m granite blocks along the west road edge and the market quay's, a joint every 0.9 m.
+float cathodeKerb( vec2 p ) {
+  float band = max( 1.0 - smoothstep( 0.13, 0.16, abs( p.x - ( ${(FLOOD.roadWest - 0.15).toFixed(2)} ) ) ), 1.0 - smoothstep( 0.13, 0.16, abs( p.x - 3.65 ) ) );
+  float joint = smoothstep( 0.43, 0.445, abs( fract( p.y / 0.9 ) - 0.5 ) * 0.9 );
+  return band * ( 1.0 - joint );
+}
+#endif
 `;

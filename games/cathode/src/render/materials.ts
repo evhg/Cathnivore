@@ -28,12 +28,14 @@ export function createMaterials(pbr: Record<PbrId, PbrSet>, s: SharedUniforms, q
       color: new THREE.Color(o.color ?? "#ffffff"),
     });
   };
-  const wall = (mat: THREE.MeshStandardMaterial, volume = 1, wet = 0.8) => patchMaterial(mat, s, { kind: "wall", volume, wet });
+  // Plan item 827: the market's surfaces get material breakup (patched tarmac, kerbs, weathered walls) in the shader.
+  const breakup = !district || district === "market";
+  const wall = (mat: THREE.MeshStandardMaterial, volume = 1, wet = 0.8) => patchMaterial(mat, s, { kind: "wall", volume, wet, breakup });
   const prop = (mat: THREE.MeshStandardMaterial, volume = 1, wet = 0.6) => patchMaterial(mat, s, { kind: "prop", volume, wet });
 
   // The ground: asphalt with road paint, pavements with fewer puddles.
-  m.asphalt = patchMaterial(set("asphalt_02", { color: "#8a8a8a", normal: 0.9 }), s, { kind: "ground", roadLines: true, puddleBias: 0.02 });
-  m.pavement = patchMaterial(set("concrete_pavement", { color: "#9a958e", normal: 0.8 }), s, { kind: "ground", puddleBias: -0.04 });
+  m.asphalt = patchMaterial(set("asphalt_02", { color: "#8a8a8a", normal: 0.9 }), s, { kind: "ground", roadLines: true, puddleBias: 0.02, breakup });
+  m.pavement = patchMaterial(set("concrete_pavement", { color: "#9a958e", normal: 0.8 }), s, { kind: "ground", puddleBias: -0.04, breakup });
   // Hollowell Plaza (plan item 4): granite setts painted at load (plazatex.ts) instead of poured concrete.
   if (district === "plaza") {
     const p = plazaTextures(quality).plazaSetts;
