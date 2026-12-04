@@ -4,6 +4,7 @@
   color-scheme: light;
   /* Plan item 835: the phone's numbers plaque comes before the stage it hangs over */
   --z-over-board: 5;
+  --z-under: -1; /* plan item 840: grid pseudo-items painted under their column (the D almanac) */
   --dry: #ecd7a9;
   --dry-edge: #c9a56d;
   /* Plan item 90: a tile is a solid piece: a dark rim, a lit bevel, a cast shadow on the valley */
@@ -84,6 +85,10 @@
   --lip-field: #a87a3c;
   --lip-wet: #5f8f3a;
   --stake: #8a5a2e;
+  /* plan item 840: the almanac's green bookcloth cover (D rail) */
+  --book-cloth: #44602f;
+  --book-cloth-2: #34491f;
+  --book-gilt: #f1dfae;
   --stake-hi: #b9814a;
   --twine: #e6d3a6;
   --water: #2a6f9a;
@@ -175,6 +180,9 @@
     color-scheme: dark;
     --ditch-bank-opacity: .55; /* plan item 226: the trench's shoulder needs more weight on the night grass */
     --ws-wood-1: #4a3626;
+    --book-cloth: #2f4321;
+    --book-cloth-2: #233219;
+    --book-gilt: #e9d49c;
     --ws-wood-2: #3a2a1d;
     --ws-on-wood: #f3e9d8;
     --paper: #1c1714;

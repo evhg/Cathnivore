@@ -6414,3 +6414,121 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   body:not(.in-lesson) .stage .bea-garden { bottom: 118px; }
   body:not(.in-lesson) .stage .spring-sign { left: 4px; top: 50px; }
 }
+
+/* Plan item 840: at D the left column is one object, Bea's clothbound almanac lying open on the table: a green
+   bookcloth cover with the wordmark stamped on its head, one ruled page under it (the modes are page tabs standing
+   on the page's top edge, the selected one joined to it), a ribbon tucked in at the head, and the rail's figures,
+   Cath's Week and the day's line written on the page rather than boxed in cards of their own. The cover and the page
+   are the grid's own pseudo-items, so they size with the column and paint under it. */
+@media (min-width: 1100px) and (min-height: 640px) {
+  .app { isolation: isolate; }
+  .app::before,
+  .app::after {
+    content: '';
+    grid-column: 1;
+    z-index: var(--z-under);
+    pointer-events: none;
+  }
+  /* the cover: bookcloth with a fine weave, its corners rounded and worn a shade lighter */
+  .app::before {
+    grid-row: 1 / -1;
+    margin: -4px -10px 0;
+    border-radius: 10px 14px 14px 10px;
+    background:
+      repeating-linear-gradient(90deg, color-mix(in srgb, var(--book-gilt) 5%, transparent) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--book-cloth-2) 60%, transparent) 0 1px, transparent 1px 3px),
+      linear-gradient(170deg, var(--book-cloth), var(--book-cloth-2));
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--book-gilt) 14%, transparent),
+      inset 10px 0 12px -6px color-mix(in srgb, var(--book-cloth-2) 80%, transparent),
+      0 10px 24px color-mix(in srgb, var(--soil) 34%, transparent),
+      0 2px 0 color-mix(in srgb, var(--soil) 30%, transparent);
+  }
+  /* the page: from under the tabs to the cover's foot, ruled, the gutter shaded at its left, a ribbon at its head */
+  .app::after {
+    grid-row: 2 / -1;
+    margin: 43px -2px -4px;
+    border-radius: 3px 6px 6px 3px;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--clay) 80%, var(--ink)), var(--clay)) right 30px top 0 / 14px 64px no-repeat,
+      linear-gradient(90deg, color-mix(in srgb, var(--ink) 12%, transparent), transparent 18px),
+      repeating-linear-gradient(180deg, transparent 0 23px, color-mix(in srgb, var(--ink) 6%, transparent) 23px 24px),
+      var(--paper-2);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--soil) 25%, transparent), 3px 3px 0 -1px color-mix(in srgb, var(--paper) 70%, var(--paper-2)), 5px 5px 0 -2px color-mix(in srgb, var(--soil) 22%, var(--paper-2));
+  }
+  /* the head of the cover carries the wordmark; the plank and its shadow go */
+  .top[data-signboard] {
+    background: none;
+    box-shadow: none;
+  }
+  .top[data-signboard] .wordmark { color: var(--book-gilt); }
+  .top[data-signboard] :is(.back, .icon-label) { color: var(--book-gilt); }
+  /* the modes: paper tabs standing on the page's edge; the open one is the page's own paper */
+  .modes .segmented {
+    align-items: flex-end;
+    gap: 3px;
+    padding: 0 6px;
+    border-radius: 0;
+    background: none;
+  }
+  .modes .segmented button {
+    min-height: 40px;
+    padding: 8px 14px 6px;
+    border-radius: 8px 8px 0 0;
+    background: color-mix(in srgb, var(--paper-2) 72%, var(--soil));
+    color: color-mix(in srgb, var(--ink) 82%, var(--paper));
+    box-shadow: inset 0 -3px 4px -2px color-mix(in srgb, var(--ink) 22%, transparent);
+  }
+  .modes .segmented button[aria-selected='true'] {
+    min-height: 44px;
+    margin-bottom: -1px;
+    background: var(--paper-2);
+    color: var(--ink);
+    box-shadow: none;
+  }
+  .modes .segmented button:not([aria-selected='true']):hover { background: color-mix(in srgb, var(--paper-2) 86%, var(--soil)); }
+  /* Cath's Week as a line written on the page */
+  .modes .week-chip {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+    text-decoration: underline 1px color-mix(in srgb, var(--ink) 35%, transparent);
+    text-underline-offset: 3px;
+  }
+  /* the rail is the same page, not a card on it */
+  .rail {
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+}
+@media (min-width: 1100px) and (min-height: 640px) {
+  /* Plan item 840: the foot's line is pencil on the page, not a note tacked to it */
+  body:not(.in-lesson) .app[data-rail-cath] .foot .hint {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+    text-align: left;
+  }
+  body:not(.in-lesson) .app[data-rail-cath] .foot .hint::before { content: none; }
+  /* the ribbon's swallowtail */
+  .app::after {
+    background:
+      linear-gradient(45deg, var(--paper-2) 50%, transparent 0) right 37px top 56px / 7px 8px no-repeat,
+      linear-gradient(-45deg, var(--paper-2) 50%, transparent 0) right 30px top 56px / 7px 8px no-repeat,
+      linear-gradient(90deg, color-mix(in srgb, var(--ink) 18%, transparent), transparent 3px) right 30px top 0 / 14px 64px no-repeat,
+      linear-gradient(180deg, color-mix(in srgb, var(--clay) 70%, var(--ink)), var(--clay) 30%) right 30px top 0 / 14px 64px no-repeat,
+      linear-gradient(90deg, color-mix(in srgb, var(--ink) 12%, transparent), transparent 18px),
+      repeating-linear-gradient(180deg, transparent 0 23px, color-mix(in srgb, var(--ink) 6%, transparent) 23px 24px),
+      var(--paper-2);
+  }
+}
+@media (min-width: 1100px) and (min-height: 880px) {
+  /* Plan item 840: Bea's crayon drawing is drawn on the almanac's page itself, not on a slip pinned to it */
+  .rail-doodle {
+    background: none;
+    box-shadow: none;
+  }
+  .rail-doodle::before { content: none; }
+}
