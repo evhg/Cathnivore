@@ -488,7 +488,7 @@ export default function CampaignMap({
           ))}
         </g>
         <g className="cmp-map-trail" aria-hidden="true">
-          {legs.map((leg, j) => (leg.walked ? <path key={j} d={leg.d} data-leg={j} /> : null))}
+          {legs.map((leg, j) => (leg.walked ? <path key={j} d={leg.d} data-leg={j} pathLength={1} /> : null))}
         </g>
         {route && (
           <g className="cmp-map-route" data-to={chapters[target]!.id} key={`route-${chapters[target]!.id}`} aria-hidden="true">

@@ -279,11 +279,12 @@ test('regions read freed, current or locked: markets in colour, Hollowell outlet
   await expect(page.locator('.cmp-map [data-building="stall"]')).toHaveCount(4)
   expect(await page.locator('.cmp-map [data-building="outlet"]').count()).toBeGreaterThanOrEqual(1)
   await page.waitForTimeout(300)
-  // Mean HSV saturation of each region's inner box, from a screenshot of the page.
+  await page.mouse.move(1, 1)
+  // Mean HSV saturation over each region's face (a grid inside 0.85 of its inner radius), from a screenshot of the page.
   const boxes = await regions.evaluateAll((els) =>
     els.map((e) => {
       const r = e.querySelector('.cmp-map-ground')!.getBoundingClientRect()
-      return { state: e.getAttribute('data-state'), x: r.x + r.width * 0.3, y: r.y + r.height * 0.3, w: r.width * 0.4, h: r.height * 0.4 }
+      return { state: e.getAttribute('data-state'), x: r.x + r.width / 2, y: r.y + r.height / 2, rad: Math.min(r.width, r.height) / 2 }
     }),
   )
   const shot = (await page.screenshot()).toString('base64')
@@ -299,23 +300,47 @@ test('regions read freed, current or locked: markets in colour, Hollowell outlet
       g.drawImage(img, 0, 0)
       const k = img.width / innerWidth
       return boxes.map((b) => {
-        const d = g.getImageData(Math.round(b.x * k), Math.round(b.y * k), Math.max(1, Math.round(b.w * k)), Math.max(1, Math.round(b.h * k))).data
         let sum = 0
-        for (let i = 0; i < d.length; i += 4) {
-          const mx = Math.max(d[i]!, d[i + 1]!, d[i + 2]!)
-          const mn = Math.min(d[i]!, d[i + 1]!, d[i + 2]!)
-          sum += mx === 0 ? 0 : (mx - mn) / mx
-        }
-        return { state: b.state, s: sum / (d.length / 4) }
+        let n = 0
+        for (let gy = -10; gy <= 10; gy++)
+          for (let gx = -10; gx <= 10; gx++) {
+            if (Math.hypot(gx, gy) > 8.5) continue
+            const d = g.getImageData(Math.round((b.x + (gx / 10) * b.rad) * k), Math.round((b.y + (gy / 10) * b.rad) * k), 1, 1).data
+            const mx = Math.max(d[0]!, d[1]!, d[2]!)
+            const mn = Math.min(d[0]!, d[1]!, d[2]!)
+            sum += mx === 0 ? 0 : (mx - mn) / mx
+            n++
+          }
+        return { state: b.state, s: sum / n }
       })
     },
     { shot, boxes },
   )
-  const mean = (st: string) => {
-    const xs = sats.filter((x) => x.state === st).map((x) => x.s)
+  const mean = (...st: string[]) => {
+    const xs = sats.filter((x) => st.includes(String(x.state))).map((x) => x.s)
     return xs.reduce((a, b) => a + b, 0) / xs.length
   }
   expect(mean('freed')).toBeGreaterThan(mean('locked') * 1.25)
+  // Plan item 830: held land (the next chapter's home too) is Hollowell's grey; freed land is 25 points more saturated.
+  expect(mean('freed') - mean('locked', 'current')).toBeGreaterThanOrEqual(0.25)
+  // The road Cath has walked is inked solid, leg by leg.
+  await expect(page.locator('.cmp-map-trail [data-leg]')).toHaveCount(3)
+  expect(await page.locator('.cmp-map-trail [data-leg]').first().evaluate((el) => getComputedStyle(el).strokeDasharray)).not.toMatch(/^\d+(\.\d+)?px, [3-9]/)
+})
+
+test('plan item 830: a fresh campaign is all grey, a finished one all colour, and the walked road draws on', async ({ page }) => {
+  for (const won of [0, 6]) {
+    await page.addInitScript(
+      ([c]) => localStorage.setItem('cathnivore:campaign:v1', JSON.stringify({ version: 1, completed: c, tutorialDone: true })),
+      [['fresh-meat', 'word-of-mouth', 'growing-season', 'the-plan', 'friends-in-low-places', 'kingsmarket'].slice(0, won)],
+    )
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Campaign' }).click()
+    await expect(page.locator('.cmp-map [data-liberated="true"]')).toHaveCount(won ? 7 : 0)
+    const f = await page.locator('.cmp-map [data-region="oakvale"] > .cmp-map-paint').evaluate((el) => getComputedStyle(el).filter)
+    expect(f).toContain(won ? 'saturate(1.8)' : 'saturate(0)')
+  }
+  expect(await page.locator('.cmp-map-trail [data-leg]').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-trail-in')
 })
 
 // Plan item 279: each region's landmark reads at a glance: 48 px or more on a desktop, 28 px or more on a phone.

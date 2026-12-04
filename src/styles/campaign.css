@@ -897,10 +897,13 @@ html.no-animations .campaign-screen * {
 .is-held .cmp-map-tint { fill: color-mix(in srgb, var(--hollowell) 22%, transparent); }
 /* Plan item 248: a locked region is Hollowell's grey country: a slate wash over its drained ground, the orange hatch on top. */
 .cmp-map-hex[data-state='locked'] .cmp-map-tint { fill: color-mix(in srgb, var(--corp-slate) 16%, transparent); }
-.is-free .cmp-map-tint { fill: color-mix(in srgb, var(--pasture) 10%, transparent); }
+/* Plan item 830: every held region (the next chapter's too) sits under the same slate wash; a freed one has no wash. */
+.cmp-map-hex.is-held .cmp-map-tint { fill: color-mix(in srgb, var(--corp-slate) 18%, transparent); }
+.is-free .cmp-map-tint { fill: transparent; }
 .cmp-map-hatch { pointer-events: none; transition: opacity 600ms ease; }
 .is-free .cmp-map-hatch { opacity: 0; }
-.cmp-hold-line { stroke: var(--hollowell); stroke-width: 1.4; opacity: 0.32; }
+/* Plan item 830: the hatch is slate (its Hollowell orange tinted held land salmon); the orange stays on the tape. */
+.cmp-hold-line { stroke: var(--corp-slate); stroke-width: 1.4; opacity: 0.18; }
 .is-next .cmp-map-ground { stroke: var(--wheat); stroke-width: 4; }
 /* Plan item 113: the chapter under the pointer or focus lights its regions on the map over 600 ms. */
 .cmp-map-hex > .cmp-map-ground { transition: stroke-width 600ms ease-out, filter 600ms ease-out; }
@@ -924,10 +927,11 @@ html.no-animations .campaign-screen * {
 .cmp-map-hex[data-state='current'] .cmp-map-paint { filter: saturate(0.55); }
 .cmp-map-hex.is-flooding .cmp-map-paint { animation: cmp-bloom 800ms ease-out both; }
 @keyframes cmp-bloom {
-  0% { filter: saturate(0.3) brightness(0.97); }
-  60% { filter: saturate(1.35) brightness(1.06); }
-  100% { filter: none; }
+  0% { filter: saturate(0); }
+  60% { filter: saturate(2.2) brightness(1.04); }
+  100% { filter: saturate(1.8) brightness(0.97); }
 }
+
 .cmp-outlet-wall { fill: color-mix(in srgb, var(--ink) 30%, var(--paper-2)); stroke: var(--hollowell-ink); stroke-width: 0.7; stroke-linejoin: round; }
 .cmp-outlet-fascia { fill: var(--hollowell); stroke: var(--hollowell-ink); stroke-width: 0.7; stroke-linejoin: round; }
 .cmp-outlet-sign { stroke: var(--paper-on-fixed-fill); stroke-width: 1.1; stroke-linecap: round; }
@@ -942,7 +946,9 @@ html.no-animations .campaign-screen * {
 .cmp-outlet, .cmp-stall { filter: drop-shadow(0 1px 0.4px color-mix(in srgb, var(--ink) 25%, transparent)); }
 .cmp-map-dress.is-flooding .cmp-stall { animation: cmp-stall-up 700ms var(--ease-settle) both; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes cmp-stall-up { from { transform: scale(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
-.cmp-map-dress.is-held .cmp-landmark { opacity: 0.88; }
+/* Plan item 830: a held region's landmark is grey with its land; freeing it brings its colour back with the ground. */
+.cmp-map-dress .cmp-landmark { transition: filter 800ms ease-out; }
+.cmp-map-dress.is-held .cmp-landmark { filter: saturate(0) drop-shadow(0 1.5px 0.5px color-mix(in srgb, var(--ink) 22%, transparent)); }
 
 .cmp-map-name {
   font: 700 12px/1 var(--font-display); /* Plan item 201: 12.7 px on a 390 phone (11 read as 11.6) */
@@ -973,15 +979,16 @@ html.no-animations .campaign-screen * {
    way ahead in dotted ink over it and the way Cath has walked inked solid in the co-op's green. */
 .cmp-map-road {
   fill: none;
-  stroke: color-mix(in srgb, var(--wheat) 45%, var(--surface));
+  /* Plan item 830: a pale pencilled road (the sand read as colour on held land); the walked legs are inked over it */
+  stroke: color-mix(in srgb, var(--ink-on-fixed-fill) 8%, var(--paper-on-fixed-fill));
   stroke-width: 8;
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.9;
+  opacity: 0.75;
 }
 .cmp-map-lane {
   fill: none;
-  stroke: var(--soil);
+  stroke: var(--ink-on-fixed-fill);
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-dasharray: 0.1 5.5;
@@ -989,12 +996,13 @@ html.no-animations .campaign-screen * {
 .cmp-map-trail path {
   fill: none;
   stroke: var(--pasture-deep);
-  stroke-width: 3;
+  stroke-width: 3.4;
   stroke-linecap: round;
-  stroke-dasharray: 4 3.2;
-  animation: cmp-trail-in 900ms ease-out both;
+  /* Plan item 830: the walked road is inked solid and draws on leg by leg (pathLength 1) */
+  stroke-dasharray: 1 1;
+  animation: cmp-trail-in 700ms ease-out both;
 }
-@keyframes cmp-trail-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cmp-trail-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .cmp-map-trail path { animation: none; } }
 /* Plan item 753: the road to the chosen chapter, drawn from Cath's stop (its mask's stroke unrolls over 600 ms). */
 .cmp-route-ink {
@@ -1069,7 +1077,7 @@ html.no-animations .campaign-screen * {
   from { opacity: 0.25; }
   to { opacity: 0.85; }
 }
-.cmp-map-lane .is-ahead { opacity: 0.35; }
+.cmp-map-lane .is-ahead { opacity: 0.5; }
 /* her marker when the presenter stands beside the map: a leaf pin, not a second Cath */
 .cmp-leaf-body { fill: var(--pasture-deep); stroke: var(--paper-on-fixed-fill); stroke-width: 1.2; }
 .cmp-leaf-leaf { fill: color-mix(in srgb, var(--wheat) 70%, var(--paper-on-fixed-fill)); }
@@ -1166,7 +1174,7 @@ html.no-animations .campaign-screen * {
 :root.reduce-motion .campaign-screen .cmp-map-next { animation: cmp-fade 400ms ease both !important; }
 :root.reduce-motion .campaign-screen .cmp-map-hex.is-flooding .cmp-map-paint { animation: cmp-colour-in 800ms ease both !important; }
 :root.reduce-motion .campaign-screen .cmp-map-dress.is-flooding .cmp-stall { animation: cmp-fade 800ms ease both !important; }
-@keyframes cmp-colour-in { from { filter: saturate(0.3) brightness(0.97); } to { filter: none; } }
+@keyframes cmp-colour-in { from { filter: saturate(0); } to { filter: saturate(1.8) brightness(0.97); } }
 html.no-animations .campaign-screen .cmp-map * { animation: none !important; }
 
 /* Plan item 35: the title's Campaign key shows the map's progress. */
@@ -1999,8 +2007,25 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
 .cmp-streak-1 { stop-color: var(--wrap-shine); stop-opacity: 0.6; }
 .cmp-map-wrap { transition: opacity 600ms ease-out; }
 .cmp-map-hex.is-free .cmp-map-wrap { opacity: 0; }
-/* held land drains further under the film; the freed ground is the board's full colour */
-.cmp-map-hex[data-state='locked'] .cmp-map-paint { filter: saturate(0.22) brightness(1.02); }
+/* Plan item 830: held land (the next chapter's too) is Hollowell's grey, ground and paint; a freed region is the
+   board's palette deepened, so freeing one reads across the room. */
+.cmp-map-hex.is-held > .cmp-map-ground, .cmp-map-hex.is-held > .cmp-map-paint { filter: saturate(0); }
+.cmp-map-hex.is-free > .cmp-map-ground, .cmp-map-hex.is-free > .cmp-map-paint { filter: saturate(1.8) brightness(0.97); }
+/* at night the grey land sits back (full brightness, under the film, it read as silver brighter than freed land) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .cmp-map-hex.is-held > .cmp-map-ground,
+  :root:not([data-theme='light']) .cmp-map-hex.is-held > .cmp-map-paint { filter: saturate(0) brightness(0.62); }
+  :root:not([data-theme='light']) .cmp-map-hex.is-held .cmp-map-wrap { opacity: 0.5; }
+}
+:root[data-theme='dark'] .cmp-map-hex.is-held > .cmp-map-ground,
+:root[data-theme='dark'] .cmp-map-hex.is-held > .cmp-map-paint { filter: saturate(0) brightness(0.62); }
+:root[data-theme='dark'] .cmp-map-hex.is-held .cmp-map-wrap { opacity: 0.5; }
+.cmp-map-hex.is-held[data-lit='true'] > .cmp-map-ground { filter: saturate(0) drop-shadow(0 0 6px var(--wheat)) brightness(1.08); }
+.cmp-map-hex.is-free[data-lit='true'] > .cmp-map-ground { filter: saturate(1.8) drop-shadow(0 0 6px var(--wheat)) brightness(1.04); }
+.cmp-map-trail [data-leg='1'] { animation-delay: 140ms; }
+.cmp-map-trail [data-leg='2'] { animation-delay: 280ms; }
+.cmp-map-trail [data-leg='3'] { animation-delay: 420ms; }
+.cmp-map-trail [data-leg='4'] { animation-delay: 560ms; }
 /* Plan item 580: the moment a region is freed, Hollowell's wrap peels off it from the near corner (it rests on the
    held land until the flood begins). */
 .cmp-map[data-phase='before'] .cmp-map-hex.is-flooding .cmp-map-wrap { opacity: 1; transition: none; }
