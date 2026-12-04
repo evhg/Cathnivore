@@ -7921,7 +7921,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** Laplacian variance of the 960 print >= 60% of the others' median; Cath's face box >= 25% of the print's height; item 831's luminance check still passes.
 - **Size:** 1
 
-## 837. [ ] Critique bug batch (plan1204b)
+## 837. [ ] Critique bug batch (plan1204b) *(lane A, in progress)*
 - hedge-menu-P x110-210 and x440-560, y340-1330 (2x): pale vertical bands the full map height read as rendering artifacts; hedge-menu-D x520-700, y200-890 the same.
 - hedge-menu-P (2x): labels detached from their nodes ("Sandbag Sunday" 235-488 x 645-690 left of its node 510-640 x 650-780; "Compulsory Purchase" 330-645 x 855-900 right of node 33; "Next / The River Rises" over node 31's flag 275-510 x 440-545).
 - cath-setup-P 240-305 x 258-280: "Saltmarsh" runs into its "3" badge.
