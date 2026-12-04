@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-04 17:58 UTC (done 18:25: items 844-849; the 3D Cath proposal is item 319)
+Planning: lane A, 2026-12-04 17:58 UTC (done 18:11: items 844-849; the 3D Cath proposal is item 319)
 
 
 
@@ -8025,7 +8025,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** pairwise silhouette IoU between class renders (same camera, alpha mask) <= 0.85; D thumbnails >= 72 CSS px tall with mean luminance >= 0.25; cathode-perf (alone) phone firefight-12 within budget; cathode-classpick specs pass; posters re-rendered if title sources change; shots P (844x390) and D.
 - **Size:** 3
 
-## 849. [ ] Critique bug batch (plan1204d)
+## 849. [ ] Critique bug batch (plan1204d) *(lane A, in progress)*
 - ns-play-D 1133-1250 x 175-187 (and P 300-525 x 1385-1410): the class stat deltas read inverted: bonuses '+4', '+7' in danger red, penalties '-6', '-5' neutral grey.
 - ns-street-P (1688x780) 1120-1200 x 330-780: the first-person weapon rises into the waypoint label 'UNDER THE LAMP · 8 m' (890-1215 x 305-345).
 - cath-title-P 100-340 x 365-510 vs cath-setup-P 75-330 x 265-430: region names differ by screen on a phone ('Moor', 'Salt', 'Kings' on the title board; 'Brindle', 'River' on the Setup; full names in game).
