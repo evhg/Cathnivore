@@ -6282,3 +6282,66 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 @media (min-width: 1100px) and (min-height: 640px) {
   #valley-paint:not([data-greened]) .vl-f-kale:not([data-wet]) + .vl-furrow { opacity: 0.5; transition: opacity 650ms ease; }
 }
+
+/* Plan item 829: real water in the channels. A wet channel is water in its trench, not a blue pipe: the ribbon lit at
+   its edges against the banks, a deeper run down its middle (both fill with the cascade), two thin streaks of light
+   drifting downstream on it (about 18 px/s at D; still under reduced motion), white foam where it turns or meets. The
+   seam between two wet tiles carries the same water across (no darker coupling), and the trench's mouth under the
+   water takes the bank's colour. Solved, the water lightens toward the sky and the fields it waters deepen, 3:1+. */
+.water { stroke: var(--water-edge); }
+.water.water-deep { stroke: color-mix(in oklab, var(--water-deep) 72%, var(--water-edge)); stroke-width: 7; }
+.won .water.water-deep { stroke: color-mix(in oklab, var(--water-deep) 38%, var(--water-edge-won)); }
+.shimmer {
+  stroke: color-mix(in oklab, var(--water-hi) 85%, var(--foam));
+  stroke-width: 1.1;
+  stroke-linecap: butt;
+  stroke-dasharray: 0.2 0.25;
+}
+.shimmer-b { stroke-width: 0.8; stroke-dasharray: 0.12 0.33; stroke-dashoffset: 0.17; }
+.wet .shimmer { opacity: 0.8; animation: flow 1.5s linear infinite; }
+.wet .shimmer-b { opacity: 0.6; animation-duration: 1.9s; }
+@keyframes flow { to { stroke-dashoffset: -0.45; } }
+.foam-fleck { fill: var(--foam); }
+.foam { opacity: 0; }
+.wet .foam { opacity: 0.85; transition: opacity 300ms linear calc(var(--delay, 0ms) + 160ms); }
+.join-water,
+.join-deep { opacity: 0; }
+.join.wet .join-water { opacity: 1; fill: var(--water-edge); }
+.join.wet .join-deep { opacity: 1; fill: color-mix(in oklab, var(--water-deep) 72%, var(--water-edge)); }
+.won .join.wet .join-deep { fill: color-mix(in oklab, var(--water-deep) 38%, var(--water-edge-won)); }
+.join.wet .join-lip,
+.join.wet .join-bed,
+.wet .ditch-mouth { fill: var(--groove-wet); }
+.wet .groove-lip,
+.wet .hub-lip { stroke: var(--groove-wet); fill: var(--groove-wet); }
+.won { --water-edge: var(--water-edge-won); }
+.won .join.wet .join-water { fill: var(--water-edge-won); }
+.won .cell.field.wet:not(.reservoir) .tile { filter: brightness(0.66); transition: filter 650ms ease 300ms; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .won .cell.field.wet:not(.reservoir) .tile { filter: brightness(0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wet .shimmer { animation: none; }
+  .won .cell.field.wet:not(.reservoir) .tile { transition: none; }
+}
+/* Plan item 829: the water reaching a field rings its plot first: a 400 ms ring of bright water out over the plot's
+   rim as the front arrives; the crop drinks (item 729's revival) as the ring spreads past it. Reduced motion: no ring. */
+@media (prefers-reduced-motion: no-preference) {
+  .cell.field.wet:not(.instant, .reservoir) .field-plot .splash {
+    stroke: var(--water-hi);
+    stroke-width: 3.2;
+    animation: plot-ring 400ms cubic-bezier(0.2, 0.7, 0.3, 1) both calc(var(--delay, 0ms) + 60ms);
+  }
+  .cell.field.wet:not(.reservoir) .field-plot .crop {
+    transition-delay: calc(var(--delay, 0ms) + 380ms);
+  }
+  .cell.field.wet:not(.reservoir) .field-plot .crop :is(.stalk, .ear, .pumpkin, .pumpkin-side, .leaf-outer, .leaf-inner, .vein, .root, .frond, .frond-fill, .petal, .seedhead) {
+    transition-delay: calc(var(--delay, 0ms) + 380ms);
+  }
+  .cell.field.wet:not(.instant, .reservoir) .spark-drop { animation-delay: calc(var(--delay, 0ms) + 400ms); }
+}
+@keyframes plot-ring {
+  0% { opacity: 0; transform: scale(0.55); }
+  20% { opacity: 0.95; }
+  100% { opacity: 0; transform: scale(1.45); }
+}

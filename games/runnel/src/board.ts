@@ -16,6 +16,8 @@ const CW = 1.23
 const WATER_W = 1.75
 /** Plan item 816: the dry bed's width across (SVG units; styles.css .groove-bed, item 747's 13.7). */
 const BED_W = 13.7
+/** Plan item 829: the water ribbon's width (styles.css `.water`'s stroke), carried across a wet seam. */
+const WATER_JOIN = 13.1
 /** Plan item 264: how far a tile's side shows under its face (SVG units). */
 const TILE_SIDE = 5
 const APOTHEM = (S * Math.sqrt(3)) / 2
@@ -458,12 +460,41 @@ export class Board {
         const o = ((h >> 2) % 3 - 1) * 1.3 * CW
         el('circle', { cx: st.x + (end.x - st.x) * t + nx * o, cy: st.y + (end.y - st.y) * t + ny * o, r: 0.7 + (h % 2) * 0.35, class: 'pebble' }, grooves)
       }
+      // Plan item 829: water in its trench, not a pipe: the ribbon's lit edges against the banks, a deeper run down the
+      // middle (its own line, filling with the ribbon), and two thin streaks of light drifting downstream on it.
       const water = el('line', { x1: st.x, y1: st.y, x2: end.x, y2: end.y, pathLength: 1, class: 'water' }, waters)
       water.dataset.dir = String(d)
       view.water[d] = water
+      const deep = el('line', { x1: st.x, y1: st.y, x2: end.x, y2: end.y, pathLength: 1, class: 'water water-deep' }, waters)
+      deep.dataset.dir = String(d)
       view.spokeDirs.push(d)
-      const sh = el('line', { x1: st.x, y1: st.y, x2: end.x, y2: end.y, pathLength: 1, class: 'shimmer' }, shimmer)
-      sh.dataset.dir = String(d)
+      for (const [k, o] of [[0, 2.3], [1, -2.6]] as const) {
+        const sh = el('line', { x1: st.x + nx * o, y1: st.y + ny * o, x2: end.x + nx * o, y2: end.y + ny * o, pathLength: 1, class: k ? 'shimmer shimmer-b' : 'shimmer' }, shimmer)
+        sh.dataset.dir = String(d)
+      }
+    }
+    // Plan item 829: white foam where the water turns or meets (a bend, a hub), never on a straight run or a plot.
+    {
+      const dirs = view.spokeDirs
+      const straight = dirs.length === 2 && Math.abs(dirs[0]! - dirs[1]!) === 3
+      if (!plot && dirs.length >= 2 && !straight) {
+        const foam = el('g', { class: 'foam' }, shimmer)
+        const r = dirs.length >= 3 ? S * 0.2 * CW + 1 : 0
+        for (const d of dirs) {
+          const a = (Math.PI / 180) * 60 * d
+          const [px, py] = [-Math.sin(a), Math.cos(a)]
+          const c = r ? edgePoint(d, r + 3.2) : { x: 0, y: 0 }
+          const h = (seed >>> (d * 3 + 5)) & 7
+          const fx = c.x + px * (h - 3.5) * 0.5
+          const fy = c.y + py * (h - 3.5) * 0.5
+          el('ellipse', { cx: fx.toFixed(2), cy: fy.toFixed(2), rx: 1.6 + (h & 3) * 0.3, ry: 0.9, transform: `rotate(${d * 60} ${fx.toFixed(2)} ${fy.toFixed(2)})`, class: 'foam-fleck' }, foam)
+          if (!r) break
+        }
+        if (!r) {
+          el('ellipse', { cx: 2.2, cy: -1.4, rx: 1.1, ry: 0.7, class: 'foam-fleck' }, foam)
+          el('ellipse', { cx: -1.8, cy: 1.9, rx: 0.8, ry: 0.55, class: 'foam-fleck' }, foam)
+        }
+      }
     }
     // Plan item 687: the plank rim and its mill wheel only where three or more channels meet (a hub). On every tile they
     // were the loudest repeated shape on the board, louder than the channels; a bend or a run now reads as a ditch.
@@ -921,6 +952,10 @@ export class Board {
         // (plan item 816: as wide as the trench and its bed now are; item 466's were item 61's narrower section)
         el('rect', { x: -4.6, y: -11, width: 9.2, height: 22, class: 'join-lip' }, g)
         el('rect', { x: -4.8, y: -BED_W / 2 - 2.4, width: 9.6, height: BED_W + 4.8, class: 'join-bed' }, g)
+        // Plan item 829: wet, the seam carries the channel's own water across (its lit edges and deep middle), so two
+        // tiles' water reads as one stream, not a pipe with a coupling.
+        el('rect', { x: -5, y: -WATER_JOIN / 2, width: 10, height: WATER_JOIN, class: 'join-water' }, g)
+        el('rect', { x: -5, y: -3.5, width: 10, height: 7, class: 'join-deep' }, g)
         // Plan item 687: a dry match is lit: two bright stitches across the seam either side of the bed, so a tap shows
         // progress before any water flows (the joined lip alone was the channel's own earth, unseen).
         for (const ty of [-10.4, 10.4]) el('rect', { x: -1.2, y: ty - 2.6, width: 2.4, height: 5.2, rx: 1.2, class: 'join-tick' }, g)
@@ -980,7 +1015,7 @@ export class Board {
   /** Marks the spoke the water enters by, so its shimmer runs inwards and the others run outwards. */
   private setInflow(view: CellView, cell: Cell, inflow: number | undefined): void {
     const solvedDir = inflow === undefined ? -1 : (((inflow - cell.rot) % 6) + 6) % 6
-    for (const d of view.spokeDirs) view.water[d]?.classList.toggle('in', d === solvedDir)
+    view.piece?.querySelectorAll<SVGLineElement>('.water').forEach((w) => w.classList.toggle('in', Number(w.dataset.dir) === solvedDir))
     view.piece?.querySelectorAll<SVGLineElement>('.shimmer').forEach((s) => {
       s.classList.toggle('in', Number(s.dataset.dir) === solvedDir)
     })

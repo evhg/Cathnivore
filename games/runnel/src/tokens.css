@@ -66,6 +66,12 @@
   /* Plan item 820: a damp bed (the water spills against it, not yet in it): the seep's slate blue, as dark as --ditch-bed (the route keeps 3:1 on the tile) but OKLab 0.1+ off it in hue */
   --ditch-bed-damp: #1d3d5c;
   --water-run: #3d8fc4;
+  /* Plan item 829: water in its trench: lit at its edges against the banks, deep down the middle; a solved board's
+     water lightens toward the sky (3:1+ on the deepened fields it waters). */
+  --water-edge: #6fb6e0;
+  --water-deep: #2a6f9a;
+  --water-edge-won: #a9dcf2;
+  --foam: #f4fbff;
   --groove-bed-wet: #3a2a1a;
   --bank-sun: #f2e2b6;
   --bank-shade: #2c2720;
@@ -204,6 +210,9 @@
     --groove-bed: #8c6a44;
     --groove-floor: var(--groove-bed);
     --water-run: var(--water);
+    --water-edge: #86cdea;
+    --water-deep: #2f86ae;
+    --water-edge-won: #b8e8f8;
     --groove-bed-wet: #6f5236;
     /* Plan item 816: at night the dry trench is moonlit sand down its bed between darker walls, symmetric (one pale
        bank beside a dark one read as a plank) */
