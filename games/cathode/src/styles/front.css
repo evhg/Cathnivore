@@ -467,7 +467,7 @@
 .logo-svg {
   display: block;
   /* plan item 833: the name 80 px tall at 1440x900 (44vw held it at 70: 980 u is 735 px there) */
-  width: min(calc(var(--u) * 980), 52vw);
+  width: min(calc(var(--u) * 980), 44vw);
   height: auto;
   overflow: visible;
 }
@@ -478,6 +478,11 @@
   stroke-width: 6;
   stroke-opacity: 0;
   filter: drop-shadow(0 0 calc(var(--u) * 14) rgb(var(--black-rgb) / .85));
+}
+/* Plan item 833: the name 80 px tall at 1440x900 (44vw held it at 70); a shorter or wider desktop keeps 44vw, where
+   a taller name pushed the menu onto The List's heading (1366x768, 1920x1080). */
+@media (min-width: 1200px) and (max-width: 1700px) and (min-height: 860px) {
+  .logo-svg { width: min(calc(var(--u) * 980), 52vw); }
 }
 /* The draw-in (S9.3), plan item 833: the name is inked from the first frame (a fill that waited on the draw was
    still at 0 when a heavy first frame held the animation back: shots read 'no wordmark'), and a blood-red pen traces
@@ -1451,7 +1456,7 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
 @media (min-width: 900px) and (min-height: 521px) {
   .dossier.front-page {
     /* plan item 833: beside the menu's cutting its head stays under the subtitle (66 u up ran over it) */
-    top: calc(var(--dossier-top, 0px) - var(--u) * 22);
+    top: calc(var(--dossier-top, 0px) - var(--u) * 22 - var(--dossier-raise, 0px));
     width: calc(var(--u) * 560);
     gap: calc(var(--u) * 6);
     padding: calc(var(--u) * 10) calc(var(--u) * 14);

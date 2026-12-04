@@ -467,16 +467,30 @@ function liftLedger(box: HTMLElement, tab: HTMLElement): void {
 function placeDossier(box: HTMLElement | null): void {
   if (!box) return;
   box.style.removeProperty("--dossier-left");
+  box.style.removeProperty("--dossier-raise");
   // Plan item 833: at D the paper hangs just right of the menu's cutting (it floated mid-frame), so the two read as
   // one board on the left.
   const menuEl = document.getElementById("menu");
   if (menuEl && menuEl.offsetParent === box.offsetParent) box.style.setProperty("--dossier-x", `${menuEl.offsetLeft + menuEl.offsetWidth}px`);
+  else box.style.removeProperty("--dossier-x");
   const wall = document.getElementById("the-list-wall");
   const parent = box.offsetParent;
   if (!wall || !parent || !box.classList.contains("is-open")) return;
-  const b = box.getBoundingClientRect();
+  let b = box.getBoundingClientRect();
   const w = wall.getBoundingClientRect();
   if (b.height === 0 || w.height === 0) return;
+  // A short desktop: beside the menu the paper's foot would meet the List. It rises as far as the subtitle allows;
+  // past that it takes its old place over the street (item 505's), and item 194's push past the List after that.
+  if (box.style.getPropertyValue("--dossier-x") && b.bottom > w.top - 12 && b.left < w.right) {
+    const need = b.bottom - (w.top - 12);
+    const sub = document.getElementById("title-sub")?.getBoundingClientRect();
+    if (sub && b.top - need >= sub.bottom + 4) box.style.setProperty("--dossier-raise", `${Math.ceil(need)}px`);
+    else {
+      box.style.removeProperty("--dossier-x");
+      box.style.setProperty("--dossier-raise", "calc(var(--u) * 44)");
+    }
+    b = box.getBoundingClientRect();
+  }
   if (b.bottom > w.top - 12 && b.left < w.right) {
     box.style.setProperty("--dossier-left", `${Math.round(w.right - parent.getBoundingClientRect().left + 28)}px`);
   }
