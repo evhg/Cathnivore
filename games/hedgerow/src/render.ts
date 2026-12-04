@@ -81,6 +81,7 @@ import {
 } from "./sprites";
 import { dayLamps, dayPhase, dayShadowDir, dayShadowLength, daySunRgb, dayWarmth } from "./sunlight";
 import { driverFace } from "./fleetfaces";
+import { vivid } from "./vivid";
 
 /** Plan item 322: a tower on the field is drawn this much over its cell's size. */
 // Plan item 431: 1.4 cells (was 1.2): a tower is the thing worth looking at on the field, not a token on its plot (at
@@ -1131,6 +1132,8 @@ export class Renderer {
       const cctx = c.getContext("2d")!;
       cctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       const { cellSize: s, offX, offY } = this.view;
+      // Plan item 834: the crops are ground too, stepped back with it
+      vivid(cctx, GROUND_SATURATE);
       // Plan item 824: each plot grows its patch's crop (growth.ts `cropAt`, the 3D field's own pick)
       for (const [k, st] of stages) {
         if (st === 0 || occupied.has(k)) continue;
@@ -1223,6 +1226,25 @@ export class Renderer {
         const gctx = grade.getContext("2d");
         if (gctx && "filter" in gctx) {
           gctx.filter = `saturate(${BG_SATURATE})`;
+          gctx.drawImage(this.bg, 0, 0);
+          bctx.save();
+          bctx.setTransform(1, 0, 0, 1, 0, 0);
+          bctx.clearRect(0, 0, this.bg.width, this.bg.height);
+          bctx.drawImage(grade, 0, 0);
+          bctx.restore();
+        }
+      }
+      // Plan item 834: the ground steps back from the towers: the whole baked frame a little less saturated and its
+      // texture contrast softened (the wildflower speckle was as busy as the pieces). Baked once. (Graded cell by cell
+      // around the lane and water, the lane's verges and the ponds' banks stood out as green squares; graded to 1.4x
+      // under the towers' chroma, Rivermead read wintry: DECISIONS 2026-12-04.)
+      {
+        const grade = document.createElement("canvas");
+        grade.width = this.bg.width;
+        grade.height = this.bg.height;
+        const gctx = grade.getContext("2d");
+        if (gctx && "filter" in gctx) {
+          gctx.filter = `saturate(${GROUND_SATURATE}) contrast(${GROUND_CONTRAST})`;
           gctx.drawImage(this.bg, 0, 0);
           bctx.save();
           bctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1416,6 +1438,8 @@ export class Renderer {
             ctx.scale(pop, pop);
             ctx.translate(-X(tw.col + 0.5), -Y(tw.row + 0.8));
           }
+          // Plan item 834: towers in full colour over the stepped-back ground
+          vivid(ctx, TOWER_SATURATE);
           if (tw.mega && tw.annex) {
             // A megastructure: its partner stands on the annex plot, both on one gilded plinth.
             const other = MEGAS[tw.mega].from[0] === tw.kind ? MEGAS[tw.mega].from[1] : MEGAS[tw.mega].from[0];
@@ -1466,8 +1490,11 @@ export class Renderer {
             s * FIELD_TOWER * fit.scale,
             t + tw.id * 0.37,
           );
+          vivid(ctx, 1);
           if (stack !== 1) ctx.restore();
           if (fitted) ctx.restore();
+          // Plan item 834: its level as gold pips on the front of its plot
+          drawLevelPips(ctx, X(tw.col + 0.5), Y(tw.row + 0.9), s, Math.min(5, tw.tier));
           if (tw.crown !== undefined) {
             // A Crown (M5): a gold ring under the tower and a little crown over it.
             ctx.save();
@@ -1882,6 +1909,37 @@ export class Renderer {
       ctx.beginPath();
       ctx.arc(X(c) + (X(1) - X(0)) * 0.25, Y(r) + (Y(1) - Y(0)) * 0.5, (X(1) - X(0)) * 0.16, 0, Math.PI * 2);
       ctx.fill();
+    }
+    // Plan item 834: under every tower, on the ground and under the sorted pieces: a soft pool of light that lifts it
+    // off the busy field, and while it fires a fading tint over its reach.
+    for (const tw of game.towers) {
+      const cx = X(tw.col + 0.5);
+      const cy = Y(tw.row + 0.62);
+      const pool = ctx.createRadialGradient(cx, cy, 0, cx, cy, s * 0.62);
+      pool.addColorStop(0, "rgba(255, 248, 225, 0.42)");
+      pool.addColorStop(0.65, "rgba(255, 248, 225, 0.18)");
+      pool.addColorStop(1, "rgba(255, 248, 225, 0)");
+      ctx.fillStyle = pool;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, s * 0.62, s * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const since = this.fired.get(tw.id) ?? 9;
+      if (since < FIRE_TINT_SECONDS && game.phase === "wave") {
+        const st = towerStats(tw);
+        if (st.range > 0) {
+          const a = 0.11 * (1 - since / FIRE_TINT_SECONDS);
+          const r = st.range * s;
+          const tint = ctx.createRadialGradient(X(tw.col + 0.5), Y(tw.row + 0.5), r * 0.2, X(tw.col + 0.5), Y(tw.row + 0.5), r);
+          const rgb = st.slow < 1 ? "140, 220, 120" : "255, 226, 150";
+          tint.addColorStop(0, `rgba(${rgb}, 0)`);
+          tint.addColorStop(0.8, `rgba(${rgb}, ${a.toFixed(3)})`);
+          tint.addColorStop(1, `rgba(${rgb}, 0)`);
+          ctx.fillStyle = tint;
+          ctx.beginPath();
+          ctx.arc(X(tw.col + 0.5), Y(tw.row + 0.5), r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
     }
     items.sort((a, b) => a.y - b.y);
     this.columnChips = [];
@@ -3626,6 +3684,37 @@ export class Renderer {
 /** Plan item 568: how much the 2D field's baked ground is saturated, toward the 3D diorama's colour (1.7 put the 2D pond
  * 20 dE from the 3D one, past hedgerow-water's 15). */
 const BG_SATURATE = 1.55;
+
+/** Plan item 834: the baked ground's (and the crops') saturation and texture contrast, and the towers' colour lift
+ * (`vivid`): the towers' sprite chroma rose about 35% (24.7 to 33 at level 27) while the field keeps its colour. */
+const GROUND_SATURATE = 0.9;
+const GROUND_CONTRAST = 0.88;
+const TOWER_SATURATE = 1.6;
+/** Plan item 834: how long a tower's reach stays tinted after it fires (s). */
+const FIRE_TINT_SECONDS = 0.6;
+
+/** Plan item 834: a tower's level, `n` gold pips in a row centred on (x, y) on its plot's front edge. */
+function drawLevelPips(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, n: number): void {
+  if (n < 1) return;
+  const r = Math.max(2.2, s * 0.05);
+  const gap = r * 2.6;
+  ctx.save();
+  ctx.lineWidth = Math.max(1, r * 0.45);
+  ctx.strokeStyle = "#3b2a1a";
+  for (let i = 0; i < n; i++) {
+    const px = x + (i - (n - 1) / 2) * gap;
+    ctx.fillStyle = "#f2c94c";
+    ctx.beginPath();
+    ctx.arc(px, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+    ctx.beginPath();
+    ctx.arc(px - r * 0.3, y - r * 0.3, r * 0.35, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
 
 
 /** The width of a swarm badge's row of types (at most three) and its total, for layout. */
