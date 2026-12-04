@@ -7972,9 +7972,9 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** every 20 m of the street shows >= 6 distinct module ids (a unit test over the level's dressing); `scripts/cathode-perf.mjs` phone firefight-12 stays within its budget (260 calls) run alone; posters re-rendered if title sources change (keyart-fresh); shots P (844x390) and D.
 - **Size:** 3
 
-## 843. [ ] Critique bug batch (plan1204c) *(lane A, in progress)*
+## 843. [ ] Critique bug batch (plan1204c) *(handed back 2026-12-04 12:30 by lane A: 3 of 6 lines closed)*
 - runnel-solved-P 125-275 x 598-606: the fields bar reads "34/34 fields" but its fill shows empty. *(fixed lane A 12:20: it was full, but its done fill turned `--pasture` green on the valley's green (91,127,58 on 105,147,67); it now stays water with a bright lip (66,129,166), blue against the grass. At D the tag fades on a solve (item 650), unchanged. Shots scratchpad plan1204c/a843 runnel-solved-P.)*
-- cath-campaign-P 75-115 x 355-400 (and D 230-255 x 415-465): the dashed Hollowell route runs through the "Brindle Hills" label.
+- cath-campaign-P 75-115 x 355-400 (and D 230-255 x 415-465): the dashed Hollowell route runs through the "Brindle Hills" label. *(lane A 12:28: at D it is the dark dashed route from Highmoor's HQ down to chapter 1's stop, grazing the 's' of 'Hills' (`CampaignMap.tsx` route path); needs the path bent round the label's box, not yet started.)*
 - ns-play-D 790-890 x 40-560: the slung rifle clips through her hood and head; ns-play-P 680-720 x 585-870: a pistol floats beside the crate.
 - runnel-P 2-35 x 355-430: the board's left column touches the frame (about 3 px left margin against 30 px right). *(closed by measurement lane A 12:20: the daily's hexes run 6.7 to 383.3 at 390 px, 6.7 px each side: centred.)*
 - ns-title-D 457-650 x 505-548: the Ledger's classified line is about 9 px condensed type. *(fixed lane A 12:25: it was 13 px (the --fs-1 floor) at 78% width; now full width, still three lines in the card. Shots scratchpad plan1204c/a843 ns-title-D.)*
