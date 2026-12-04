@@ -6246,7 +6246,7 @@ body:has(#dlg-pause[open]) .paused-note {
     pointer-events: none;
   }
   /* that one packet's price tag hangs just under her sash */
-  #panel .tray-wrap .tray > .tray-tower[data-suggested] .build-cost { top: 20px; }
+  #panel .tray-wrap .tray > .tray-tower[data-suggested] .build-cost { top: 22px; }
 }
 
 /* Plan item 817 slice 2: the long rack's packets at a tall desktop (1440x900): the tower is the packet's picture at
@@ -6295,7 +6295,10 @@ body:has(#dlg-pause[open]) .paused-note {
   }
   /* her sash runs along the packet's crimp; that packet's tag hangs just under it */
   #panel .tray-wrap .tray > .tray-tower .tray-suggest { top: 0; }
-  #panel .tray-wrap .tray > .tray-tower[data-suggested] .build-cost { top: 21px; }
+  /* Plan item 832: tied on under the sash, its string ran up into it and the two read as one collision (plan1204a
+     hedge-l27-2d-D): that packet's tag hangs a little lower and without its loop (the sash is its tie). */
+  #panel .tray-wrap .tray > .tray-tower[data-suggested] .build-cost { top: 23px; }
+  #panel .tray-wrap .tray > .tray-tower[data-suggested] .build-cost::after { content: none; }
   /* too dear: the packet pressed flat (sunk into the shelf, a crease across its face) */
   #panel .tray-wrap .tray > .tray-tower:not([data-affordable]) {
     outline: 0;

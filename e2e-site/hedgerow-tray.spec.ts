@@ -119,6 +119,8 @@ test('plan item 31: on a phone the notebook opens in the round drawer', async ({
 
 test('plan items 69 and 84: at D the whole roster fits the tray: no packet past its edge, no more-tab, nothing cut', async ({ page, hasTouch }) => {
   test.skip(hasTouch, 'the desktop side column')
+  // four level loads: 26 s alone locally, so the default 30 s timed out under CI's load (E2E on cc7916d1)
+  test.setTimeout(75_000)
   for (const [width, height, level] of [[1440, 900, 12], [1280, 800, 12], [1440, 900, 21], [1440, 900, 40]] as const) {
     await page.setViewportSize({ width, height })
     await page.goto(URL)

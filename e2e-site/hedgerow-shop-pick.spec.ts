@@ -30,7 +30,9 @@ test(`level ${level} at 1440x900: 64 px packet art, shop text 13 px+, one Cath p
     const box = (s: string) => b.querySelector<HTMLElement>(s)!.getBoundingClientRect()
     const t = box('.tray-suggest'), c = box('.build-cost'), p = b.getBoundingClientRect()
     const el = b.querySelector<HTMLElement>('.tray-suggest')!
-    return { inside: t.left >= p.left - 0.5 && t.right <= p.right + 0.5 && t.top >= p.top - 0.5, oneLine: t.height < 24, fits: el.scrollWidth <= el.clientWidth + 1, clear: c.top >= t.bottom - 1 }
+    // Plan item 832: a 4 px gap, and no tag string running up into the sash (plan1204a: the two read as a collision)
+    const loop = getComputedStyle(b.querySelector('.build-cost')!, '::after').content
+    return { inside: t.left >= p.left - 0.5 && t.right <= p.right + 0.5 && t.top >= p.top - 0.5, oneLine: t.height < 24, fits: el.scrollWidth <= el.clientWidth + 1, clear: c.top >= t.bottom + 3.5 && (loop === 'none' || loop === 'normal') }
   })
   expect(sash).toEqual({ inside: true, oneLine: true, fits: true, clear: true })
   const r = await page.locator('.tray-wrap').evaluate((wrap) => {
