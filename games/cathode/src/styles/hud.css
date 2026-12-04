@@ -1339,6 +1339,37 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
 .hud-wp.named.on-cross .hud-wp-dist { visibility: visible; }
 .hud-wp.named .hud-wp-dist { font-size: var(--fs-2); letter-spacing: .06em; background: rgb(var(--shade-rgb) / .82); }
 .hud-wp.named.on-cross .hud-wp-dist { bottom: max(44px, calc(var(--u) * 44)); }
+/* Plan item 827: a named objective's tag hangs from a thin leader to the diamond (the world prompt's language): the
+   leader rises off the diamond at 55 degrees and the tag's index edge sits on its end, so the label belongs to a spot
+   in the street, not to the middle of the screen. Right of 60% of the width it mirrors to the left. */
+.hud-wp-lead { display: none; }
+.hud-wp.named .hud-wp-lead {
+  --ll: calc(var(--u) * 58);
+  display: block;
+  position: absolute;
+  left: calc(var(--d) * .3);
+  top: calc(var(--d) * -.3);
+  width: var(--ll);
+  height: max(1px, calc(var(--u) * 2));
+  background: linear-gradient(90deg, var(--cyan), rgb(var(--cyan-rgb) / .55));
+  box-shadow: 0 0 calc(var(--u) * 6) rgb(var(--shade-rgb) / .8);
+  transform: rotate(-55deg);
+  transform-origin: left center;
+}
+.hud-wp.named.flip .hud-wp-lead { left: auto; right: calc(var(--d) * .3); transform: rotate(55deg); transform-origin: right center; }
+.hud-wp.named.named:not(.off) .hud-wp-dist {
+  visibility: visible;
+  left: calc(var(--d) * .3 + var(--u) * 58 * .574);
+  right: auto;
+  top: calc(var(--d) * -.3 - var(--u) * 58 * .819);
+  bottom: auto;
+  transform: translateY(-50%);
+}
+.hud-wp.named.named.flip:not(.off) .hud-wp-dist { left: auto; right: calc(var(--d) * .3 + var(--u) * 58 * .574); }
+/* Over the reticle the diamond still steps back, but stays visible enough to read as the leader's anchor. */
+.hud-wp.named.near:not(.off) .hud-wp-mark { opacity: .85; }
+/* Over the street's own mark (the first job's turning gem) the gem is the diamond: the HUD draws only the tag. */
+.hud-wp.world-mark .hud-wp-mark { display: none; }
 /* Over the reticle's line, the plate goes above the diamond, away from the crosshair. */
 .hud-wp.lbl-up .hud-wp-dist { top: auto; bottom: max(30px, calc(var(--d) * .78 + var(--u) * 16)); }
 .hud-wp.lbl-up.near .hud-wp-dist { transform: translateX(-50%); }

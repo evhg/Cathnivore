@@ -64,6 +64,7 @@ test.describe('NIGHT SHIFT HUD (plan item 29)', () => {
 
   // Plan item 658: the first frame says where to walk: stage 0's objective is dead ahead under the crosshair, where an
   // unnamed marker steps back; its named plate stays, above the reticle, legible (12 px+) and on a dark plate.
+  // Plan item 827: the plate hangs from a leader to the gem in the street.
   test('the first street frame names where to walk, clear of the crosshair', async ({ page, hasTouch }) => {
     test.setTimeout(400_000)
     await boot(page, hasTouch ? { width: 844, height: 390 } : { width: 1440, height: 900 })
@@ -74,12 +75,28 @@ test.describe('NIGHT SHIFT HUD (plan item 29)', () => {
       const b = plate.getBoundingClientRect()
       const cs = getComputedStyle(plate)
       const cx = innerWidth / 2, cy = innerHeight / 2
-      return { text: plate.textContent, visible: cs.visibility !== 'hidden' && b.width > 0 && !wp.hidden, size: parseFloat(cs.fontSize), overCross: b.left < cx + 12 && b.right > cx - 12 && b.top < cy + 12 && b.bottom > cy - 12 }
+      // Plan item 827: the tag hangs from a leader whose foot is on the projected marker (the street's gem), and the
+      // tag's edge sits on the leader's other end.
+      const lead = wp.querySelector<HTMLElement>('.hud-wp-lead')!.getBoundingClientRect()
+      const flip = wp.classList.contains('flip')
+      const px = parseFloat(wp.style.getPropertyValue('--px')), py = parseFloat(wp.style.getPropertyValue('--py'))
+      const foot = flip ? [lead.right, lead.bottom] : [lead.left, lead.bottom]
+      const head = flip ? [lead.left, lead.top] : [lead.right, lead.top]
+      const edge = flip ? b.right : b.left
+      return {
+        text: plate.textContent, visible: cs.visibility !== 'hidden' && b.width > 0 && !wp.hidden, size: parseFloat(cs.fontSize), overCross: b.left < cx + 12 && b.right > cx - 12 && b.top < cy + 12 && b.bottom > cy - 12,
+        worldMark: wp.classList.contains('world-mark'), leadLen: Math.hypot(lead.width, lead.height),
+        footOff: Math.hypot(foot[0]! - px, foot[1]! - py), headOff: Math.hypot(head[0]! - edge, head[1]! - (b.top + b.bottom) / 2),
+      }
     })
     expect(r.text).toMatch(/^UNDER THE LAMP \u00b7 \d+ m$/)
     expect(r.visible).toBe(true)
     expect(r.size).toBeGreaterThanOrEqual(12)
     expect(r.overCross).toBe(false)
+    expect(r.worldMark).toBe(true)
+    expect(r.leadLen).toBeGreaterThan(20)
+    expect(r.footOff).toBeLessThanOrEqual(12)
+    expect(r.headOff).toBeLessThanOrEqual(8)
   })
 
   test('the round count drops when she fires', async ({ page, hasTouch }) => {

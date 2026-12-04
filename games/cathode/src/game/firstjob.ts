@@ -278,6 +278,8 @@ class Lamp {
  * first frame (the HUD is held for the area title), and goes when she reaches it.
  */
 export class ArrivalMark {
+  /** Plan item 827: the gem's height over the spot (the HUD's tag hangs its leader from it). */
+  static readonly GEM_Y = 1.55;
   readonly group = new THREE.Group();
   private readonly gem: THREE.Mesh;
   private readonly ring: THREE.Mesh;
@@ -285,7 +287,7 @@ export class ArrivalMark {
   constructor(at: THREE.Vector3, scene: THREE.Scene) {
     const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3, 0.9), transparent: true, opacity: 0.95 }));
     gem.scale.set(0.75, 1.3, 0.75);
-    gem.position.y = 1.55;
+    gem.position.y = ArrivalMark.GEM_Y;
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(0.55, 0.85, 48),
       new THREE.MeshBasicMaterial({ color: 0xe8b04a, map: poolTexture(), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }),

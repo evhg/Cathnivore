@@ -60,7 +60,8 @@ export interface HudState {
   /** Armour and resistances, one short line (empty when she has none). */
   defence?: string;
   /** Where the objective is on screen (0..1 each way), metres away, and whether it's behind her. */
-  waypoint?: { x: number; y: number; dist: number; behind: boolean; name?: string } | null;
+  /** `mark`: a world marker stands at the spot (plan item 827), so the HUD draws no diamond of its own, only the tag. */
+  waypoint?: { x: number; y: number; dist: number; behind: boolean; name?: string; mark?: boolean } | null;
   /** Plan item 29: her heading (radians clockwise from north) and the objective's place on the compass tape. */
   compass?: { heading: number; tick: { x: number; off: boolean } | null; lt?: { x: number; off: boolean } | null } | null;
   /** Aiming down the sights (the objective marker steps back, S7.2). */
@@ -519,6 +520,8 @@ export class Hud {
       this.wp.setAttribute("aria-hidden", "true");
       el("span", "hud-wp-mark", this.wp);
       el("span", "hud-wp-arrow", this.wp);
+      // Plan item 827: a named objective's tag hangs off a thin leader from the diamond, so it reads as that spot's label.
+      el("span", "hud-wp-lead", this.wp);
       this.wpDist = el("span", "hud-wp-dist num", this.wp);
     }
     this.show(this.wp, !!s.waypoint);
@@ -585,6 +588,9 @@ export class Hud {
       // the first frame the goal is dead ahead, and the bare street said nothing about where to walk.
       const named = !!w.name && !off;
       this.wp.classList.toggle("named", named);
+      // Plan item 827: the tag rises up and to the right off the diamond; right of 60% of the width, up and to the left.
+      this.wp.classList.toggle("flip", named && px > W * 0.6);
+      this.wp.classList.toggle("world-mark", !off && !!w.mark);
       this.wp.classList.toggle("lbl-up", !off && (named ? onCross || py < H / 2 : py < H / 2 && rc < Math.max(160, 180 * u)));
       this.wp.classList.toggle("pulse", this.wpPulse > 0);
       this.text(this.wpDist!, w.name ? `${w.name.toUpperCase()} \u00b7 ${Math.round(w.dist)} m` : `${Math.round(w.dist)} m`);

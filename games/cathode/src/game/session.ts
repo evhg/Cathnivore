@@ -46,7 +46,7 @@ import { Audio } from "./audio";
 import { CLASS_WEAPON, Progress } from "./progress";
 import { Pickups, gunDrop } from "./pickups";
 import type { Item } from "../sim/loot";
-import { FIRST_CONTACT_M, FirstJob, TAKEDOWN_POSE, TAKE_RANGE } from "./firstjob";
+import { ArrivalMark, FIRST_CONTACT_M, FirstJob, TAKEDOWN_POSE, TAKE_RANGE } from "./firstjob";
 import { codesFor, keyLabel } from "../controls";
 import { CrispJob } from "./crispjob";
 import { QuayJob } from "./quayjob";
@@ -3215,16 +3215,19 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     const lt = !quiet && ltKnown && lieutenant?.alive ? tapeTick(heading, player.pos, lieutenant.position) : null;
     return { heading, tick: t ? tapeTick(heading, player.pos, t) : null, lt };
   }
-  function waypoint(): { x: number; y: number; dist: number; behind: boolean; name?: string } | null {
+  function waypoint(): { x: number; y: number; dist: number; behind: boolean; name?: string; mark?: boolean } | null {
     const t = objectiveAt();
     if (!t || dead || stageQuiet) return null;
     // The diamond floats 1.2 m over the objective; over the first gun's case it rides above the beacon's shaft, so
     // the beam reads whole under it instead of being capped by the marker.
-    const lift = job?.case && t === job.case.gunAt ? job.case.markLift : 1.2;
+    // Plan item 827: over the first mark it rides the gem itself: the world marker is the diamond, and the tag's
+    // leader hangs from it.
+    const mark = !!job?.mark && job.target === t;
+    const lift = job?.case && t === job.case.gunAt ? job.case.markLift : mark ? ArrivalMark.GEM_Y : 1.2;
     const p = wpScratch.copy(t).setY(t.y + lift).project(world.camera);
     const behind = p.z > 1;
     const name = job?.target === t ? job.targetName : null;
-    return { x: (behind ? -p.x : p.x) * 0.5 + 0.5, y: -p.y * 0.5 + 0.5, dist: player.pos.distanceTo(t), behind, ...(name ? { name } : {}) };
+    return { x: (behind ? -p.x : p.x) * 0.5 + 0.5, y: -p.y * 0.5 + 0.5, dist: player.pos.distanceTo(t), behind, ...(name ? { name } : {}), ...(mark ? { mark } : {}) };
   }
 
   /**
