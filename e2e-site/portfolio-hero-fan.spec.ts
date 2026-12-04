@@ -121,3 +121,30 @@ test('Cath stands as tall as the hero lets her host the wall', async ({ page }) 
     expect(m.scroll, at).toBeLessThanOrEqual(0)
   }
 })
+
+// Plan item 831: NIGHT SHIFT's noir print holds its own beside the three daylit boards (scripts/keyart.mjs grades it):
+// its mean luminance is at least 70% of theirs.
+test("NIGHT SHIFT's print is lit to stand beside the others", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1100, 'one viewport is enough')
+  await page.goto('/')
+  const means = await page.evaluate(async () => {
+    const out: Record<string, number> = {}
+    for (const g of ['cathnivore', 'runnel', 'hedgerow', 'nightshift']) {
+      const img = new Image()
+      img.src = `/work/games-${g}-640.webp`
+      await img.decode()
+      const c = document.createElement('canvas')
+      c.width = img.naturalWidth
+      c.height = img.naturalHeight
+      const x = c.getContext('2d')!
+      x.drawImage(img, 0, 0)
+      const d = x.getImageData(0, 0, c.width, c.height).data
+      let sum = 0
+      for (let i = 0; i < d.length; i += 4) sum += 0.299 * d[i]! + 0.587 * d[i + 1]! + 0.114 * d[i + 2]!
+      out[g] = sum / (d.length / 4)
+    }
+    return out
+  })
+  const others = (means.cathnivore! + means.runnel! + means.hedgerow!) / 3
+  expect(means.nightshift!, JSON.stringify(means)).toBeGreaterThanOrEqual(others * 0.7)
+})

@@ -24,33 +24,70 @@ const browser = await chromium.launch({
 })
 const page = async () => (await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce' })).newPage()
 
-/** Encodes an image (base64 PNG or WebP) as WebP at each width; returns [width, bytes][] */
-async function encode(b64, mime) {
+/** Encodes an image (base64 PNG or WebP) as WebP at each width; returns [width, bytes][]. `grade` (NIGHT_GRADE)
+ *  re-lights the frame first. */
+async function encode(b64, mime, grade = null) {
   const enc = await browser.newPage()
   const outs = await enc.evaluate(
-    async ([src, sizes]) => {
+    async ([src, sizes, grade]) => {
       const img = new Image()
       img.src = src
       await img.decode()
+      let source = img
+      if (grade) {
+        // Plan item 831: the card print beside three daylit boards. The street's darks are exposed up (x`gain` in
+        // the deepest shadow, fading to none at a third of full light, so nothing bright clips) and the city's cool
+        // ambient light is screened into them; her face and shirt (`face`, an ellipse) keep the render's own light,
+        // which an all-over lift washed out (2026-12-04 shots).
+        const c = document.createElement('canvas')
+        c.width = img.naturalWidth
+        c.height = img.naturalHeight
+        const g = c.getContext('2d')
+        g.drawImage(img, 0, 0)
+        const d = g.getImageData(0, 0, c.width, c.height)
+        const px = d.data
+        const { face, gain, fill } = grade
+        const fillCol = [0.62, 0.66, 0.9]
+        for (let y = 0; y < c.height; y++) {
+          for (let x = 0; x < c.width; x++) {
+            const i = (y * c.width + x) * 4
+            const r = Math.hypot((x - face.x * c.width) / (face.rx * c.width), (y - face.y * c.height) / (face.ry * c.height))
+            const keep = Math.min(1, Math.max(0, (r - 0.8) / 0.6)) // 0 on her face, 1 on the street
+            const lin = [0, 1, 2].map((k) => (px[i + k] / 255) ** 2.2)
+            const L = 0.299 * lin[0] + 0.587 * lin[1] + 0.114 * lin[2]
+            const k1 = 1 + (gain - 1) * Math.min(1, Math.max(0, 1 - L * 3)) * keep
+            const o = lin.map((v) => Math.min(1, v * k1) ** (1 / 2.2))
+            const dark = (1 - (o[0] + o[1] + o[2]) / 3) ** 2
+            for (let k = 0; k < 3; k++) px[i + k] = Math.round((1 - (1 - o[k]) * (1 - fill * fillCol[k] * dark * 2 * keep)) * 255)
+          }
+        }
+        g.putImageData(d, 0, 0)
+        source = c
+      }
+      const nw = img.naturalWidth, nh = img.naturalHeight
       return sizes.map((w) => {
-        const h = Math.round((img.naturalHeight / img.naturalWidth) * w)
+        const h = Math.round((nh / nw) * w)
         const c = document.createElement('canvas')
         c.width = w
         c.height = h
         const g = c.getContext('2d')
         g.imageSmoothingQuality = 'high'
-        g.drawImage(img, 0, 0, w, h)
+        g.drawImage(source, 0, 0, w, h)
         return [w, c.toDataURL('image/webp', w >= 1440 ? 0.8 : 0.74).split(',')[1]]
       })
     },
-    [`data:${mime};base64,${b64}`, SIZES],
+    [`data:${mime};base64,${b64}`, SIZES, grade],
   )
   await enc.close()
   return outs
 }
 
+// Plan item 831: NIGHT SHIFT's print is a noir street (mean luminance 56 where the others read about 139); its grade
+// brings it to 70% of theirs: the street lifted out of black, her face as the render lit it.
+const NIGHT_GRADE = { face: { x: 0.665, y: 0.37, rx: 0.13, ry: 0.3 }, gain: 5, fill: 0.12 }
+
 async function write(name, b64, mime = 'image/png') {
-  for (const [w, data] of await encode(b64, mime)) {
+  for (const [w, data] of await encode(b64, mime, name === 'nightshift' ? NIGHT_GRADE : null)) {
     const file = `${out}/games-${name}${w === 1440 ? '' : `-${w}`}.webp`
     writeFileSync(file, Buffer.from(data, 'base64'))
     console.log(file, Math.round(Buffer.from(data, 'base64').length / 1024), 'KB')
@@ -160,7 +197,10 @@ const shoot = {
 const manifest = existsSync(KEYART_MANIFEST) ? JSON.parse(readFileSync(KEYART_MANIFEST, 'utf8')) : {}
 for (const name of want) {
   if (!shoot[name]) throw new Error(`unknown game: ${name}`)
-  const shot = await shoot[name]()
+  // KEYART_FROM=<image> re-encodes (and grades) an earlier shot instead of shooting again (NIGHT SHIFT's street
+  // takes minutes under SwiftShader); the manifest still records the sources it was shot from.
+  const from = process.env.KEYART_FROM
+  const shot = from ? { b64: readFileSync(from).toString('base64'), mime: from.endsWith('.png') ? 'image/png' : 'image/webp' } : await shoot[name]()
   if (typeof shot === 'string') await write(name, shot)
   else await write(name, shot.b64, shot.mime)
   // Plan item 116: what this art was drawn from (tests/keyart-fresh.test.ts). Only for the real output folder.
