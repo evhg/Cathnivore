@@ -37,7 +37,8 @@ test('the desktop rail is an almanac page, not a form', async ({ page }) => {
       return 0.2126 * f(r!) + 0.7152 * f(g!) + 0.0722 * f(b!)
     }
     let bgEl: Element | null = document.querySelector('#rail')
-    let bg = 'rgba(0, 0, 0, 0)'
+    // Plan item 840: at D the page is the grid's own pseudo-item (.app::after) lying under the rail
+    let bg = getComputedStyle(document.querySelector('.app')!, '::after').backgroundColor
     while (bgEl && /rgba\(0, 0, 0, 0\)|transparent/.test(bg)) {
       bg = getComputedStyle(bgEl).backgroundColor
       bgEl = bgEl.parentElement
