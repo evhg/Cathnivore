@@ -7950,7 +7950,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** landmark box width >= 30% of its hex at 1440 and 390; each region has >= 3 `[data-ambient]` elements with running animations, none under reduced motion (e2e); board-scales and region-status specs pass; gate 7 (Lighthouse) still passes; shots P and D, light and dark.
 - **Size:** 3
 
-## 840. [ ] Runnel D: the rail as Bea's almanac on the table *(plan1204c)* *(lane A, in progress)*
+## 840. [ ] Runnel D: the rail as Bea's almanac on the table *(plan1204c)* *(handed back 2026-12-04 15:45 by lane A: slice 1 done, the how-to line open)* *(slice 1 lane A: one almanac object, cover + page as the grid's pseudo-items, modes as page tabs, ribbon; probe scripts/runnel-840-probe.mjs: 2 containers at 1440x900 (page, bubble), was 7; light and dark shot, scratchpad s840 a2/a4/a5. How-to tried as her bubble's second line (bold 15 px): it tipped the bubble past 4 lines into drop mode, showing only 203 px of her (runnel-rail-cath needs 260), and its top was 660 (73%); reverted. Next: free ~90 px of the page (e.g. the three figures as one pencil-tally row, the week line into the page head) so she stands higher, then the how-to in her bubble.)*
 - **Today** (runnel-D 16-346 x 10-890): a stack of rounded web cards (header, tabs, stats, almanac); the how-to line ("Tap a tile to turn it...") is a tiny note at the bottom corner (15-145 x 820-885). The board side is a crafted diorama; the rail breaks principle 1.
 - **Spec:**
   - The rail is one object: a clothbound almanac open on the table, with a ribbon, the date and weather as written entries, the stats as pencil tallies, the modes as page tabs on its edge.
