@@ -467,6 +467,10 @@ function liftLedger(box: HTMLElement, tab: HTMLElement): void {
 function placeDossier(box: HTMLElement | null): void {
   if (!box) return;
   box.style.removeProperty("--dossier-left");
+  // Plan item 833: at D the paper hangs just right of the menu's cutting (it floated mid-frame), so the two read as
+  // one board on the left.
+  const menuEl = document.getElementById("menu");
+  if (menuEl && menuEl.offsetParent === box.offsetParent) box.style.setProperty("--dossier-x", `${menuEl.offsetLeft + menuEl.offsetWidth}px`);
   const wall = document.getElementById("the-list-wall");
   const parent = box.offsetParent;
   if (!wall || !parent || !box.classList.contains("is-open")) return;

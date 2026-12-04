@@ -466,7 +466,8 @@
    wide and on a phone, and a soft ink shadow lifts it off whatever sign the dolly passes. */
 .logo-svg {
   display: block;
-  width: min(calc(var(--u) * 980), 44vw);
+  /* plan item 833: the name 80 px tall at 1440x900 (44vw held it at 70: 980 u is 735 px there) */
+  width: min(calc(var(--u) * 980), 52vw);
   height: auto;
   overflow: visible;
 }
@@ -478,16 +479,19 @@
   stroke-opacity: 0;
   filter: drop-shadow(0 0 calc(var(--u) * 14) rgb(var(--black-rgb) / .85));
 }
-/* The draw-in (S9.3): the strokes over 900 ms, then the fill. */
+/* The draw-in (S9.3), plan item 833: the name is inked from the first frame (a fill that waited on the draw was
+   still at 0 when a heavy first frame held the animation back: shots read 'no wordmark'), and a blood-red pen traces
+   its outline over 620 ms, then lifts. */
 .logo.is-drawing .logo-text {
+  stroke: var(--blood);
+  stroke-width: 36;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   stroke-opacity: 1;
-  fill-opacity: 0;
-  animation: logo-stroke 900ms cubic-bezier(.5, 0, .3, 1) forwards, logo-fill 600ms ease 820ms forwards;
+  animation: logo-stroke 620ms cubic-bezier(.5, 0, .3, 1) forwards, logo-lift 360ms ease 600ms forwards;
 }
 @keyframes logo-stroke { to { stroke-dashoffset: 0; } }
-@keyframes logo-fill { from { fill-opacity: 0; } to { fill-opacity: 1; stroke-opacity: 0; } }
+@keyframes logo-lift { to { stroke-opacity: 0; } }
 /* A blood rule under the name. */
 .logo::after {
   content: "";
@@ -935,7 +939,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .front-grain { animation: none; }
-  .logo.is-drawing .logo-text { animation: logo-fill 1ms forwards; }
+  .logo.is-drawing .logo-text { animation: logo-lift 1ms forwards; }
   .gate-plate, .coldopen, .coldopen-line, .front-bars i, .menu-item, .menu-item::before { transition-duration: 1ms; }
   .menu-item[data-lit] { animation: none; }
   .gate-plate.is-wiping { animation-duration: 1ms; }
@@ -1330,7 +1334,8 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
     position: absolute;
     top: var(--dossier-top, 0);
     /* Plan item 194: past the List's last print when beside the menu its foot would meet the List (main.ts). */
-    left: var(--dossier-left, calc(var(--u) * 470));
+    /* Plan item 833: else just right of the menu's cutting (main.ts --dossier-x), one board on the left. */
+    left: var(--dossier-left, calc(var(--dossier-x, var(--u) * 444) + var(--u) * 26));
     display: grid;
     gap: calc(var(--u) * 4);
     width: calc(var(--u) * 200);
@@ -1445,7 +1450,8 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
 .front-page .fp-where .dossier-tag::before { content: "\00A0\00B7\00A0"; font-style: normal; }
 @media (min-width: 900px) and (min-height: 521px) {
   .dossier.front-page {
-    top: calc(var(--dossier-top, 0px) - var(--u) * 66);
+    /* plan item 833: beside the menu's cutting its head stays under the subtitle (66 u up ran over it) */
+    top: calc(var(--dossier-top, 0px) - var(--u) * 22);
     width: calc(var(--u) * 560);
     gap: calc(var(--u) * 6);
     padding: calc(var(--u) * 10) calc(var(--u) * 14);
@@ -2042,3 +2048,4 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
   .title-col:has(.ledger-tab:not([hidden])) #menu-hint { visibility: visible; }
   .title-col:has(.dossier.is-unfolded.is-open) #menu-hint { visibility: hidden; }
 }
+

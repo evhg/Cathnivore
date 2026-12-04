@@ -445,6 +445,37 @@ test('at D the focused New Case shows its dossier', async ({ page, hasTouch }) =
 })
 
 // Plan item 89: the loading line is gone once the title is up (a frozen frame held it under the menu).
+// Plan item 833: at D the wordmark is whole (80 px or taller, fully inked) within a second of the title, and the
+// Ledger hangs beside the menu's cutting as one board on the left (it floated mid-frame), under the subtitle.
+test('at D the wordmark is inked within a second and the Ledger hangs beside the menu', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'the desktop title')
+  test.setTimeout(200_000)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/nightshift/?shot')
+  await page.evaluate(() => localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full', quality: 'phone' })))
+  await page.goto('/nightshift/?rs=0.5')
+  await page.waitForFunction(() => document.querySelector('#title-word.is-drawing'), null, { timeout: 150_000 })
+  // inked from the first frame of the draw-in (the pen traces over it), not only once the animation has run
+  expect(await page.evaluate(() => Number(getComputedStyle(document.querySelector('#title-word .logo-text')!).fillOpacity))).toBe(1)
+  await page.waitForTimeout(1000)
+  const ink = await page.evaluate(() => {
+    const t = document.querySelector('#title-word .logo-text')!
+    return { fill: Number(getComputedStyle(t).fillOpacity), h: document.querySelector('#title-word .logo-svg')!.getBoundingClientRect().height }
+  })
+  expect(ink.fill).toBe(1)
+  expect(ink.h).toBeGreaterThanOrEqual(80)
+  await expect(page.locator('#dossier.is-open')).toBeVisible()
+  await page.waitForTimeout(500)
+  const m = await page.evaluate(() => {
+    const box = (s: string) => { const r = document.querySelector(s)!.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom } }
+    return { menu: box('#menu'), col: box('.title-col'), paper: box('#dossier'), sub: box('#title-sub') }
+  })
+  const meets = (a: typeof m.menu, b: typeof m.menu) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+  expect(meets(m.paper, m.col), JSON.stringify(m)).toBe(true)
+  expect(m.paper.left - m.menu.right, JSON.stringify(m)).toBeLessThanOrEqual(40)
+  expect(m.paper.top, JSON.stringify(m)).toBeGreaterThanOrEqual(m.sub.bottom)
+})
+
 test('the boot line leaves the title once it is built', async ({ page }) => {
   test.setTimeout(200_000)
   await page.goto('/nightshift/?shot')
