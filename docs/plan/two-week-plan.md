@@ -7921,13 +7921,13 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** Laplacian variance of the 960 print >= 60% of the others' median; Cath's face box >= 25% of the print's height; item 831's luminance check still passes.
 - **Size:** 1
 
-## 837. [ ] Critique bug batch (plan1204b) *(handed back 2026-12-04 07:30 by lane A: no line closed yet; see the Saltmarsh note)* *(lane A, in progress)*
+## 837. [ ] Critique bug batch (plan1204b) *(handed back 2026-12-04 08:40 by lane A: 2 of 7 lines closed; see the Saltmarsh note)*
 - hedge-menu-P x110-210 and x440-560, y340-1330 (2x): pale vertical bands the full map height read as rendering artifacts; hedge-menu-D x520-700, y200-890 the same.
 - hedge-menu-P (2x): labels detached from their nodes ("Sandbag Sunday" 235-488 x 645-690 left of its node 510-640 x 650-780; "Compulsory Purchase" 330-645 x 855-900 right of node 33; "Next / The River Rises" over node 31's flag 275-510 x 440-545).
 - cath-setup-P 240-305 x 258-280: "Saltmarsh" runs into its "3" badge. *(lane A 07:30: every Setup-P disc rim sits about 2 px from its name's box (Map.tsx `fitPlaquesOnce`, `DISC_CLEAR` 4 units); a 5 px on-screen floor (`5 / ctm.a`) cleared it but broke region-status 'discs sit on their own plates at 360/390 px' and 'the statuses fit a 375 px phone'; 3 px passed but gained 0.7 px. Needs the plate widened with the clearance, not the disc pushed out.)*
 - hedge-l27-3d-P 575-680 x 1420-1550 (2x): the fourth shop card (Radio Mast) cut by the next-page chevron, its name and price hidden.
-- runnel-solved-D 155-245 x 449-462 (and P 175-260 x 805-820): the seven "on par" squares are about 10 px, too small to read.
-- cath-game-P 10-80 x 500-590: Cath at the counter cut by the left edge, Bea's "MUM" drawing over her lower half.
+- runnel-solved-D 155-245 x 449-462 (and P 175-260 x 805-820): the seven "on par" squares are about 10 px, too small to read. *(fixed 005c90bb: they were the streak's jars; each is now a 14x18 px jam jar with a lid, water to the shoulder when kept, the row ending in its count ('1 day'); runnel-board-room asserts it, shots P/D)*
+- cath-game-P 10-80 x 500-590: Cath at the counter cut by the left edge, Bea's "MUM" drawing over her lower half. *(fixed 62a129c0: she isn't cut (her hair starts at x 18); the drawing, propped in front of her by design (item 811), is 36 px and leans on the counter's front below her hands (it was 46 px over her hands and half her coat); shot phone-4-game before/after)*
 - hedge-l34-2d-D 630-840 x 85-145: Cath's "Look at them go!" bubble covers the river strip and the windmill's range ring.
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
