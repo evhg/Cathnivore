@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-04 17:58 UTC
+Planning: lane A, 2026-12-04 17:58 UTC (done 18:25: items 844-849; the 3D Cath proposal is item 319)
 
 
 
@@ -7979,5 +7979,57 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - runnel-P 2-35 x 355-430: the board's left column touches the frame (about 3 px left margin against 30 px right). *(closed by measurement lane A 12:20: the daily's hexes run 6.7 to 383.3 at 390 px, 6.7 px each side: centred.)*
 - ns-title-D 457-650 x 505-548: the Ledger's classified line is about 9 px condensed type. *(fixed lane A 12:25: it was 13 px (the --fs-1 floor) at 78% width; now full width, still three lines in the card. Shots scratchpad plan1204c/a843 ns-title-D.)*
 - hedge-l34-2d-P 370-765 x 255-365: Cath's "Look at them go!" bubble over the top row in a wave (see item 837's l34 line).
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
+- **Size:** 1
+
+## 844. [ ] Hedgerow 2D: the camera fits the field *(plan1204d)*
+- **Today** (plan1204d hedge-l27-2d-D 15-1037 x 0-900): the playable field (hedges, plots, road) spans x 265-785, about 51% of the canvas width; the rest is lake and an empty right margin, so towers draw about 45 px tall. l34 fits much better: the framing changes level to level. (3D was fitted by item 78; hedge-l27-3d-P still leaves 105-350 and 1290-1390 of 1688 off-field.)
+- **Spec:**
+  - Each level's playable bounds (lane, plots, depots, plus a tower's reach) computed once, unit-tested over every level.
+  - The 2D view transform fits those bounds with a fixed padding for the viewport; scenery becomes a border that bleeds to the edges, never the subject. Refit on resize and rotation; CLOSER stays a manual zoom.
+  - The 3D phone camera's fit uses the same bounds.
+- **Accept:** for every level at 390x844 and 1440x900, in `?2d` and 3D, the projected bounds cover >= 85% of the play area along its limiting axis (exposed on `window.hedgerow`, e2e over a sample of 6 levels); no plot or depot off screen; l27 D 2D tower sprites >= 1.4x today's height. Hedgerow 2D specs and level tests pass; key art re-shot; shots P and D.
+- **Size:** 2
+
+## 845. [ ] Hedgerow: one label layer, nothing drawn over a counter *(plan1204d)*
+- **Today:** labels are placed one by one and collide: hedge-l34-2d-P 370-765 x 255-365 Cath's bubble hides the depot's '122 TO GO' (350-480 x 220-300, only '122 T' shows); hedge-l27-2d-P 490-520 x 1250-1285 a van draws over the '145' digits and the counter plate (440-650 x 1245-1295) covers the depot's 'HOLLOWELL' sign; hedge-l27-2d-D 735-930 x 770-805 the wave-preview pill sits on plots. (Items 837/843's l34 bubble lines fold into this.)
+- **Spec:**
+  - A single in-world label layer drawn after every sprite (counters, wave pill, Cath's bubble, '+N' coins); vehicles never paint over label text.
+  - Placement by candidates with a cost (other labels, depot signs, towers, the lane at the front): Cath's bubble tries top-left, top-right, bottom; the wave pill docks on the lane's mouth off the plots; '+N' staggers.
+  - `window.hedgerow.labels()` returns every label's box for tests.
+- **Accept:** in `?sandbox=1` l27 and l34 at wave 18, P and D, 2D: pairwise label intersection 0, label-vs-depot-sign 0, the wave pill clear of every plot box; counter text >= 4.5:1 on its plate; hedgerow-bark and -depot specs pass; shots P and D.
+- **Size:** 2
+
+## 846. [ ] Cathnivore: Hollowell's land glossy, not grey, on the campaign map *(plan1204d)*
+- **Today** (plan1204d cath-campaign-D 60-720 x 170-860, -P 35-375 x 225-545): every held region is grey hatch under shrink-wrap with grey line-art landmarks, mean saturation 0.07-0.10 against 0.42 for the same regions on the board; it reads as a disabled widget. VISION: the corporations' world is glossy, plastic and over-lit, not greyed out.
+- **Spec:**
+  - Held regions in Hollowell's own look: white plastic and chrome sheen, Hollowell orange on the bunting-free outlets and a billboard, sterile cool light; landmarks keep their ink but on that plastic.
+  - Freed regions keep the board's warm painted art (item 830's flood stays the reveal).
+  - The current chapter's homes carry a slow glow (off under reduced motion).
+- **Accept:** each held region's mean HSV saturation >= 0.20 at P and D (measured over its hex); held vs freed stay distinct (mean hue difference >= 30 deg or luminance >= 15%); region names >= 4.5:1 on both looks; campaign-* specs pass; key art and title board picture re-shot if the map's look reaches them; shots P and D, light and dark.
+- **Size:** 2
+
+## 847. [ ] Runnel: the solve pays off at Bea's garden *(plan1204d)*
+- **Today** (plan1204d runnel-solved-D 1265-1345 x 765-850, -P 310-335 x 525-555): Bea, the story's point, is a 70x80 px figure at D and 25x30 at P; on a phone the result sheet (10-380 x 710-844) covers the board's foot; the solve's payoff is the card.
+- **Spec:**
+  - First check what the solve already plays (items 650, 829's revival). Then: the water's arrival runs field by field in graph distance from the spring, the view eases to Bea's garden as a vignette >= 3x today's size (Bea watering and waving, Cath reacting), and only then the result card.
+  - A tap skips to the card; reduced motion fades only; the whole moment <= 2.5 s.
+- **Accept:** a test hook records each field's light time, rising with graph distance; the settled solved frame's garden box >= 25% of the board's width at P and D; solve to card <= 2500 ms, <= 300 ms after a tap; no transforms under reduced motion; Runnel specs pass; shots P and D.
+- **Size:** 2
+
+## 848. [ ] NIGHT SHIFT: five classes, five silhouettes *(plan1204d)*
+- **Today** (plan1204d ns-play-P 30-750 x 1040-1150, ns-play-D 58-106 x 175-635, hero 600-900 x 80-850): the class pick shows one grey coat for every class; the thumbnails are near-black and about 48 px tall at D; the choice has no visual weight.
+- **Spec:**
+  - Each class its own outfit over Cath's face and hair, kept classy (character bible): Ghost a hooded long coat, Butcher a leather apron and cleaver holster, Gunslinger a wide brim and duster, Wirewitch a glowing cable shawl, Fixer a utility harness; shared rig, outfit pieces as swapped meshes.
+  - A signature idle pose and a key light in the class colour on the pick; thumbnails rendered from those, readable.
+- **Accept:** pairwise silhouette IoU between class renders (same camera, alpha mask) <= 0.85; D thumbnails >= 72 CSS px tall with mean luminance >= 0.25; cathode-perf (alone) phone firefight-12 within budget; cathode-classpick specs pass; posters re-rendered if title sources change; shots P (844x390) and D.
+- **Size:** 3
+
+## 849. [ ] Critique bug batch (plan1204d)
+- ns-play-D 1133-1250 x 175-187 (and P 300-525 x 1385-1410): the class stat deltas read inverted: bonuses '+4', '+7' in danger red, penalties '-6', '-5' neutral grey.
+- ns-street-P (1688x780) 1120-1200 x 330-780: the first-person weapon rises into the waypoint label 'UNDER THE LAMP · 8 m' (890-1215 x 305-345).
+- cath-title-P 100-340 x 365-510 vs cath-setup-P 75-330 x 265-430: region names differ by screen on a phone ('Moor', 'Salt', 'Kings' on the title board; 'Brindle', 'River' on the Setup; full names in game).
+- runnel-D 135-300 x 570-592: 'The month' weekday strip is about 10 px with pale letters on paper (check AA).
+- hedge-menu-D (e.g. 290-400 x 385-500): level medallions measure saturation 0.06-0.09: every state reads locked (check against the map's lock states before changing).
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
