@@ -8007,6 +8007,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Held regions in Hollowell's own look: white plastic and chrome sheen, Hollowell orange on the bunting-free outlets and a billboard, sterile cool light; landmarks keep their ink but on that plastic.
   - Freed regions keep the board's warm painted art (item 830's flood stays the reveal).
   - The current chapter's homes carry a slow glow (off under reduced motion).
+- **Where it lives** (lane A 19:35): the grey is `src/styles/campaign.css` l2035 (`.is-held > .cmp-map-ground, .cmp-map-paint { filter: saturate(0) }`, l2039-2045 darker in dark mode, l2050 the lit home), the slate tint l901 and the hatch pattern `#cmp-hold-hatch` (`CampaignMap.tsx` l460, l539); landmarks l967 (`saturate(0)`). The shrink-wrap film and streak (item 580) stay as Hollowell's gloss. Item 830's flood (`FloodLayer`) reveals the painted ground under it. Measure with scripts/campaign-830-shots.mjs (it prints face saturation).
 - **Accept:** each held region's mean HSV saturation >= 0.20 at P and D (measured over its hex); held vs freed stay distinct (mean hue difference >= 30 deg or luminance >= 15%); region names >= 4.5:1 on both looks; campaign-* specs pass; key art and title board picture re-shot if the map's look reaches them; shots P and D, light and dark.
 - **Size:** 2
 
