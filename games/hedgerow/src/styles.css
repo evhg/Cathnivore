@@ -6148,6 +6148,16 @@ img.act-scene {
   #screen-select .trail .node:disabled .level-stars.level-lock { display: none; }
   #screen-select .trail .node:disabled .level-lock + .level-medals + .level-name,
   #screen-select .trail .node:disabled .level-lock + .level-name { margin-top: 0; }
+  /* Plan item 837: the name's stack (its tag, stars and medals) is centred on its coin's height, between two flexible
+     spacer rows: hung from the coin's top it stood 24 px high, level with the road above, and read as that stop's. */
+  #screen-select .trail .node { grid-template-rows: 1fr repeat(4, auto) 1fr; }
+  #screen-select .trail .node > .level-num { grid-row: 1 / -1; }
+  #screen-select .trail .node::before,
+  #screen-select .trail .node::after { content: ""; grid-column: 2; }
+  #screen-select .trail > .stop.vc2 .node::before,
+  #screen-select .trail > .stop.vc2 .node::after { grid-column: 1; }
+  #screen-select .trail .node::before { grid-row: 1; }
+  #screen-select .trail .node::after { grid-row: -2; }
 }
 
 /* Plan item 372 (phone): the sheet rides the act down to its end but stops above the hedge, so the gate the lane
