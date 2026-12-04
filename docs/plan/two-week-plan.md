@@ -8001,7 +8001,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** in `?sandbox=1` l27 and l34 at wave 18, P and D, 2D: pairwise label intersection 0, label-vs-depot-sign 0, the wave pill clear of every plot box; counter text >= 4.5:1 on its plate; hedgerow-bark and -depot specs pass; shots P and D.
 - **Size:** 2
 
-## 846. [ ] Cathnivore: Hollowell's land glossy, not grey, on the campaign map *(plan1204d)*
+## 846. [ ] Cathnivore: Hollowell's land glossy, not grey, on the campaign map *(plan1204d)* *(lane A, in progress)*
 - **Today** (plan1204d cath-campaign-D 60-720 x 170-860, -P 35-375 x 225-545): every held region is grey hatch under shrink-wrap with grey line-art landmarks, mean saturation 0.07-0.10 against 0.42 for the same regions on the board; it reads as a disabled widget. VISION: the corporations' world is glossy, plastic and over-lit, not greyed out.
 - **Spec:**
   - Held regions in Hollowell's own look: white plastic and chrome sheen, Hollowell orange on the bunting-free outlets and a billboard, sterile cool light; landmarks keep their ink but on that plastic.
