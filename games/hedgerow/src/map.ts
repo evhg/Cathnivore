@@ -1410,7 +1410,9 @@ const GROUND: Ground[] = [
   { base: "#e4ddcb", patches: ["#d2c7a4", "#dccab3", "#c4c79e"], hedge: "#6e6650", leaf: "#8f8a66" },
   { base: "#dfe4c6", patches: ["#c6d8a4", "#e2d6a8", "#a9cfc0"], hedge: "#66784c", leaf: "#8a9c66" },
   // Plan item 702: Rivermead's water meadow was #c0dbc2, which the richer() lift made a near-white mint (a pale column down the phone map)
-  { base: "#e4ebcd", patches: ["#cde0ab", "#e6e0ad", "#aac9a8"], hedge: "#4f7a3c", leaf: "#78a355" },
+  // Plan item 837: and its #aac9a8 still lifted to a mint (#89e084) that read as a pale teal column beside the lime and
+  // gold fields at D: a warmer sage (lifted to a meadow green)
+  { base: "#e4ebcd", patches: ["#cde0ab", "#e6e0ad", "#acc896"], hedge: "#4f7a3c", leaf: "#78a355" },
   { base: "#dfe5c5", patches: ["#c4d69c", "#d8d399", "#b6cb91"], hedge: "#41612f", leaf: "#678a43" },
   { base: "#efe3c6", patches: ["#e3cf9c", "#ecd9b4", "#b9d0b0"], hedge: "#7a7058", leaf: "#a09878" },
   { base: "#e4d6c4", patches: ["#d6b99a", "#dcc6a0", "#c3c193"], hedge: "#5e4e40", leaf: "#85725e" },
