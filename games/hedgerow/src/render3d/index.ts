@@ -5,6 +5,7 @@
 // isn't available.
 
 import { fitCamera3d } from "./camerafit";
+import { playBounds } from "../fieldfit";
 import { brambleGeometry } from "./bramble";
 import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
@@ -883,8 +884,10 @@ export class Renderer3D {
     const rows = game.level.rows;
     // Plan item 78: fitted to the field per aspect ratio (camerafit.ts), the field filling the frame with a band of
     // hills and sky above it.
-    const fit = fitCamera3d(cols, rows, this.w / this.h);
-    const target = new THREE.Vector3(...fit.target);
+    // Plan item 844: fitted to the level's playable bounds (the whole grid on every level so far), shared with 2D.
+    const b = playBounds(game.level);
+    const fit = fitCamera3d(b.c1 - b.c0, b.r1 - b.r0, this.w / this.h);
+    const target = new THREE.Vector3(fit.target[0] + b.c0, fit.target[1], fit.target[2] + b.r0);
     const dir = new THREE.Vector3(0, Math.sin(fit.el), Math.cos(fit.el));
     const hi = fit.dist;
     // resize() set the aspect; the projection has to follow it (the old search loop refreshed it as a side effect).
@@ -1128,11 +1131,15 @@ export class Renderer3D {
     // Screen px to world x at the field's middle row.
     const [a, b] = xs([[0, 0, rows / 2], [cols, 0, rows / 2]]);
     const perPx = cols / Math.max(1, b! - a!);
+    // Plan item 844: the field's spare is bound at its near row, the widest, where a world step moves more px than at
+    // the middle row (level 27 at D leaned its near corner 10 px past the canvas's right edge).
+    const [na, nb] = xs([[0, 0, rows], [cols, 0, rows]]);
+    const perPxNear = cols / Math.max(1, nb! - na!);
     // Content moves right (the view leans left) for a depot off the left edge, and the other way for the right.
     const need = d0 < 0 ? 6 - d0 : d1 - w + 6;
     const room = d0 < 0 ? spareR : spareL;
-    const shift = Math.max(0, Math.min(need, room));
-    return (d0 < 0 ? -shift : shift) * perPx;
+    const world = Math.max(0, Math.min(need * perPx, room * perPxNear));
+    return d0 < 0 ? -world : world;
   }
   /** Plan item 215: whether this view opens closer than the whole field (an upright phone). */
   get hasCloseFrame(): boolean {
@@ -1713,6 +1720,35 @@ export class Renderer3D {
     if (hasTwist(game.level, "nocath")) return false;
     const p = this.worldAt(clientX, clientY);
     return Math.hypot(p.x - game.hero.x, p.y - game.hero.y) < 0.4;
+  }
+
+  /** Plan item 844: the level's playable bounds at the home view (fitted, leaned to its depots, no zoom or player pan):
+   *  `field` the lane and plots on the ground, `box` with every depot too (CSS px within the canvas). */
+  fieldBox(game: Game): { x: number; y: number; w: number; h: number; field: { x: number; y: number; w: number; h: number } } {
+    const b = playBounds(game.level);
+    const cam = this.fittedCamera();
+    cam.position.x += this.homePanX;
+    cam.lookAt(this.v3.copy(this.camTarget).setX(this.camTarget.x + this.homePanX));
+    cam.updateMatrixWorld();
+    const rect = (pts: Array<[number, number, number]>) => {
+      const ps = pts.map(([x, y, z]) => {
+        const p = this.v1.set(x, y, z).project(cam);
+        return [(p.x * 0.5 + 0.5) * this.w, (-p.y * 0.5 + 0.5) * this.h] as const;
+      });
+      const xs = ps.map((p) => p[0]);
+      const ys = ps.map((p) => p[1]);
+      return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+    };
+    const field = rect([[b.c0, 0, b.r0], [b.c1, 0, b.r0], [b.c0, 0, b.r1], [b.c1, 0, b.r1]]);
+    const pts: Array<[number, number, number]> = [];
+    for (const o of (this.ground?.group.userData.depots as THREE.Object3D[] | undefined) ?? []) {
+      const d = new THREE.Box3().setFromObject(o);
+      if (!d.isEmpty()) for (let k = 0; k < 8; k++) pts.push([k & 1 ? d.max.x : d.min.x, k & 2 ? d.max.y : d.min.y, k & 4 ? d.max.z : d.min.z]);
+    }
+    if (!pts.length) return { ...field, field };
+    const dep = rect(pts);
+    const x = Math.min(field.x, dep.x), y = Math.min(field.y, dep.y);
+    return { x, y, w: Math.max(field.x + field.w, dep.x + dep.w) - x, h: Math.max(field.y + field.h, dep.y + dep.h) - y, field };
   }
 
   /** The screen position of a cell's centre, in client pixels (keyboard focus, tests). */

@@ -7982,7 +7982,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
-## 844. [ ] Hedgerow 2D: the camera fits the field *(plan1204d)* *(lane A, in progress)*
+## 844. [x] Hedgerow 2D: the camera fits the field *(plan1204d)* *(done 2026-12-04 22:20, lane A: `fieldfit.ts` `playBounds` (lane + plots; the whole grid on all 100 levels, unit-tested) drives the 2D cell fit (`fit2dCell`) and the 3D camera; `window.hedgerow.fit()` gives the bounds as drawn (depots included; 3D at its home view) and their cover; tests/hedgerow-fieldfit (every level, 2D and 3D, P and D stages >= 0.85) and e2e-site/hedgerow-fieldfit (6 levels 2D, 3 in 3D, P+D: cover 0.90-0.98, field inside, depots on screen). Found: the 3D depot lean converted px at the middle row, so the near row slid 10 px past the canvas (l27 D, field right 1034 vs 1024; now 1017): bound at the near row. Cut by decision: l27 D towers 1.4x taller: height is its limiting axis (field 95% of it), so 1.4x would crop a third of the rows. Key art re-shot. Shots scratchpad s844 b/a.)*
 - **Today** (plan1204d hedge-l27-2d-D 15-1037 x 0-900): the playable field (hedges, plots, road) spans x 265-785, about 51% of the canvas width; the rest is lake and an empty right margin, so towers draw about 45 px tall. l34 fits much better: the framing changes level to level. (3D was fitted by item 78; hedge-l27-3d-P still leaves 105-350 and 1290-1390 of 1688 off-field.)
 - **Spec:**
   - Each level's playable bounds (lane, plots, depots, plus a tower's reach) computed once, unit-tested over every level.

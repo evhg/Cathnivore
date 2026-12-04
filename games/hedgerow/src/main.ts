@@ -125,6 +125,7 @@ import { fieldCards, initUnlocks, isOpen, markFieldCardSeen, markUnlockSeen, pen
 import { LEVELS } from "./levels";
 import { fieldReach, Renderer } from "./render";
 import type { Renderer3D } from "./render3d";
+import { coverage } from "./fieldfit";
 
 /** The 3D renderer and three.js load as their own chunk: the map screen doesn't need them, so the first
  * load is a third the size. They're prefetched while the map is up, and awaited before the first level. */
@@ -832,6 +833,13 @@ if (SANDBOX)
     cellCenter: (c: number, r: number) => renderer?.cellCenter(c, r) ?? null,
     // Plan item 703: the renderer itself, for scripts that probe the 3D scene (shadow casters, materials).
     renderer: () => renderer,
+    // Plan item 844: the playable bounds as drawn, the canvas, and how much of it they fill along the limiting axis.
+    fit: () => {
+      if (!game || !renderer) return null;
+      const box = renderer.fieldBox(game);
+      const cv = ui.canvas.getBoundingClientRect();
+      return { mode: is3D(renderer) ? "3d" : "2d", box, canvas: { x: cv.left, y: cv.top, w: cv.width, h: cv.height }, cover: coverage(box, cv.width, cv.height) };
+    },
     // Plan item 841: each cell's field id (-1 off a field), for the patchwork's measure
     fields: () => {
       const lv = game?.level;

@@ -43,6 +43,7 @@ import {
 import { fieldFace } from "./cathface";
 import { PUFF, fireTint } from "./firetint";
 import { cathSvg, type CathExpression } from "../../../shared/cath/cath";
+import { fit2dCell, playBounds } from "./fieldfit";
 import { crayonNextBillboard, gateSignRect, isWonLevel, paintBackground, rng, themeFor } from "./theme";
 import { LIVE_PIECES, drawMarginLife, lastMargin, type Placed } from "./margins";
 import { cropAt, cropKinds, occupiedPlots, ripeCount, shownCrops } from "./growth";
@@ -450,14 +451,14 @@ export class Renderer {
     // Plan item 576: an upright phone's field filled the width, so the act's place (Saltmarsh's shore, Rivermead's
     // river) never showed and the depot stood on the lane; the gate's side keeps a strip of the act's land for both.
     const strip = this.phoneStrip(game, rect.width);
-    const cell = Math.floor(
-      Math.min((rect.width - Math.abs(strip)) / (game.level.cols + 0.3), rect.height / (game.level.rows + 0.6)),
-    );
-    const spare = rect.width - cell * game.level.cols;
+    // Plan item 844: the view fits the level's playable bounds (its lane and plots; the whole grid on every level so far).
+    const b = playBounds(game.level);
+    const cell = fit2dCell(b.c1 - b.c0, b.r1 - b.r0, rect.width, rect.height, strip);
+    const spare = rect.width - cell * (b.c1 - b.c0);
     this.view = {
       cellSize: cell,
-      offX: Math.floor(strip > 0 ? strip + (spare - strip) / 2 : strip < 0 ? (spare + strip) / 2 : spare * this.frameLeft),
-      offY: Math.floor((rect.height - cell * game.level.rows) / 2 + cell * 0.15),
+      offX: Math.floor(strip > 0 ? strip + (spare - strip) / 2 : strip < 0 ? (spare + strip) / 2 : spare * this.frameLeft) - b.c0 * cell,
+      offY: Math.floor((rect.height - cell * (b.r1 - b.r0)) / 2 + cell * 0.15) - b.r0 * cell,
     };
     this.bgKey = "";
   }
@@ -566,6 +567,22 @@ export class Renderer {
   cellCenter(col: number, row: number): { x: number; y: number } {
     const rect = this.canvas.getBoundingClientRect();
     return { x: rect.left + this.view.offX + (col + 0.5) * this.view.cellSize, y: rect.top + this.view.offY + (row + 0.5) * this.view.cellSize };
+  }
+
+  /** Plan item 844: the level's playable bounds as drawn (CSS px within the canvas). */
+  fieldBox(game: Game): { x: number; y: number; w: number; h: number; field: { x: number; y: number; w: number; h: number } } {
+    const b = playBounds(game.level);
+    const { cellSize: s, offX, offY } = this.view;
+    const field = { x: offX + b.c0 * s, y: offY + b.r0 * s, w: (b.c1 - b.c0) * s, h: (b.r1 - b.r0) * s };
+    // The depots stand beside their gates, off the grid (an upright phone keeps a strip of land for them, item 576).
+    const cv = this.canvas.getBoundingClientRect();
+    const sheds = [...document.querySelectorAll(".depot > svg")].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+    if (!sheds.length) return { ...field, field };
+    const x = Math.min(field.x, ...sheds.map((r) => r.left - cv.left));
+    const y = Math.min(field.y, ...sheds.map((r) => r.top - cv.top));
+    const x1 = Math.max(field.x + field.w, ...sheds.map((r) => r.right - cv.left));
+    const y1 = Math.max(field.y + field.h, ...sheds.map((r) => r.bottom - cv.top));
+    return { x, y, w: x1 - x, h: y1 - y, field };
   }
 
   /** Which way the enemy nearest this x was walking, so a fallen one tips forward. */
