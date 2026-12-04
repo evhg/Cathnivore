@@ -727,6 +727,7 @@ function paintPlots(ctx: CanvasRenderingContext2D, level: Level, L: Layout): voi
             const m = f.r1 - f.r0 + 1;
             // Furrows run the field's long way (a square field picks by seed).
             const across = n > m || (n === m && (c * 31 + r * 17 + level.id) % 2 === 0);
+            if (look !== "puddle") plotShadow(ctx, x, y, s, n, m, away);
             paintPlot(ctx, x, y, s, look, across, c * 131 + r * 71 + level.id * 7, n, m);
             if (look !== "puddle") patchBed(ctx, x, y, s, n, m, f.id + level.id);
             if (look !== "puddle") litBed(ctx, x, y, s, n, m, away);
@@ -734,6 +735,7 @@ function paintPlots(ctx: CanvasRenderingContext2D, level: Level, L: Layout): voi
         } else if (!join(c, -1)) {
           let n = 1;
           while (join(c + n - 1, 1)) n++;
+          if (look !== "puddle") plotShadow(ctx, x, y, s, n, 1, away);
           paintPlot(ctx, x, y, s, look, n > 1 || (c * 31 + r * 17 + level.id) % 2 === 0, c * 131 + r * 71 + level.id * 7, n);
           if (look !== "puddle") patchBed(ctx, x, y, s, n, 1, (f?.id ?? c * 7 + r * 3) + level.id);
           if (look !== "puddle") litBed(ctx, x, y, s, n, 1, away);
@@ -743,6 +745,15 @@ function paintPlots(ctx: CanvasRenderingContext2D, level: Level, L: Layout): voi
         const below = leadIn.has(`${c},${r + 1}`) ? undefined : looks.get(`${c},${r + 1}`);
         const flat = (l: PlotLook | undefined) => (l === "puddle" ? "earth" : l);
         if (below && !sameField(level, c, r, c, r + 1) && flat(below) !== flat(look)) paintFieldHedge(ctx, x, y + s, s, c * 37 + r * 11 + level.id, away);
+        // Plan item 841: and where it meets a different crop to its right, the hedge runs down the grass between them.
+        const right = leadIn.has(`${c + 1},${r}`) ? undefined : looks.get(`${c + 1},${r}`);
+        if (right && !sameField(level, c, r, c + 1, r) && flat(right) !== flat(look)) {
+          ctx.save();
+          ctx.translate(x + s, y);
+          ctx.rotate(Math.PI / 2);
+          paintFieldHedge(ctx, 0, 0, s, c * 41 + r * 13 + level.id, { x: away.y, y: -away.x });
+          ctx.restore();
+        }
         continue;
       }
       ctx.fillStyle = "rgba(60,80,20,0.07)";
@@ -934,6 +945,18 @@ const PATCH: ReadonlyArray<string> = [
   "rgba(206,232,120,0.32)",
   "rgba(44,60,8,0.6)",
 ];
+/** Plan item 841: a bed's soft shadow on the grass, cast down-sun (the 3D beds' contact shadow). Baked once. */
+function plotShadow(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, n: number, m: number, away: { x: number; y: number }): void {
+  const i = s * 0.1;
+  ctx.save();
+  if ("filter" in ctx) ctx.filter = `blur(${Math.max(1, s * 0.035).toFixed(1)}px)`;
+  ctx.fillStyle = "rgba(20,26,8,0.5)";
+  ctx.beginPath();
+  ctx.roundRect(x + i + away.x * s * 0.09, y + i + away.y * s * 0.09, n * s - i * 2, m * s - i * 2, s * 0.18);
+  ctx.fill();
+  ctx.restore();
+}
+
 function patchBed(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, n: number, m: number, id: number): void {
   const i = s * 0.1;
   ctx.save();
