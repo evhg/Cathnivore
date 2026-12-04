@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-04 07:12 UTC
+Planning: lane A, 2026-12-04 07:12 UTC (done 07:24: items 833-837)
 
 
 
@@ -7885,5 +7885,49 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - hedge-l27-2d-D 1065-1240 x 85-160: the 'Cath's pick' tag collides with the Scarecrow price chip. *(fixed f3b9e6e1: no box overlap, but the tag's string ran up into the sash; that tag hangs 4-5 px under it without the loop, hedgerow-shop-pick asserts it)*
 - runnel-P 125-370 x 668-680: the phone's fields-watered bar has no label. *(fixed 2193cbae: '10/34 fields' on a paper tag at the bar's end, clear of Bea's garden sign; runnel-valley asserts it)*
 - ns-title-P 30-200 x 840-960: 'THE JOB' list low contrast over Cath's dark coat. *(closed by measurement: the job lines are 8.3:1 on the coat at 390x844 2x, the red kicker 4.5:1 as large bold caps; scripts/cathode-832-jobhint.mjs)*
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
+- **Size:** 1
+
+## 833. [ ] NIGHT SHIFT D: the title as a poster, wordmark and lit Cath *(plan1204b)*
+- **Today** (ns-title-D): the "NIGHT SHIFT" wordmark is missing at D (faint corner rules only at 60-420 x 90-190; the phone title has it), the Ledger card (410-770 x 220-510) floats mid-frame, and Cath (900-1180 x 260-900) is a dark coat on a grey street with no light on her. First check whether the wordmark is caught mid-fade under webdriver or really absent.
+- **Spec:**
+  - The wordmark top-left at D at about 120 px with its red rule, always visible once the title shows.
+  - A rim and key light on Cath and a practical/neon pool behind her, so the right half reads as the poster (re-render the posters, `scripts/cathode-poster.mjs`).
+  - The Ledger pinned to the menu column as one board on the left; the List row kept.
+- **Accept:** a "NIGHT SHIFT" wordmark visible at 1440x900, height >= 80 px, opacity 1 within 1 s of the title; Cath's face box mean luminance >= 1.5x the frame's right third; the Ledger box intersects the menu column's box. keyart-fresh passes; shots P and D.
+- **Size:** 2
+
+## 834. [ ] Hedgerow 2D: towers that own the field *(plan1204b)*
+- **Today** (hedge-l27-2d-D, hedge-l34-2d-D and P): towers are 45-60 px (scarecrow 525-590 x 580-670, windmill 525-590 x 310-410, cannon 400-460 x 490-545) on tan bases at the same saturation as the cottages, huts and flower plots; the wildflower ground (280-780 x 100-880) is as busy as the pieces, so the eye finds the lane and the lorries, not the defence.
+- **Spec:**
+  - Ground and plots at about 70% saturation with lower texture contrast; towers at full colour with a cast shadow and an ink outline.
+  - Towers drawn about 1.3x larger, level pips on the base, a soft range tint while firing.
+  - Scenery buildings stay smaller than any tower.
+- **Accept:** at D every tower sprite's box >= 64 px, at P >= 44 CSS px; tower sprites' mean chroma >= 1.4x the non-lane ground's; no scenery prop box larger than the smallest tower's. Hedgerow level tests and the 2D specs pass; shots P and D.
+- **Size:** 2
+
+## 835. [ ] Runnel P: give the board the screen *(plan1204b)*
+- **Today** (runnel-P): four rows of chrome (header, tabs, "Cath's Week" pill, stats; y 0-215) push the board to 222-678 (456 px tall, hexes about 50 px with dense joints: fiddly taps on a hard daily); Cath's hint (640-780) and the almanac strip (790-830) take the bottom.
+- **Spec:**
+  - Header and stats merged into one bar of about 56 px (time, taps and par in the wooden header); the tabs a segmented control in it or behind it.
+  - "Cath's Week" moves into the almanac strip.
+  - The board grows into the freed space; Cath's hint a dismissible bubble over the board's bottom edge.
+- **Accept:** at 390x844 the board's box height >= 580 px with its top <= 130; a hex's inscribed circle >= 44 CSS px; elementFromPoint at every hex centre hits that hex. Runnel specs pass; shots P and D.
+- **Size:** 2
+
+## 836. [ ] NIGHT SHIFT key art: a sharp, lit frame for the cards *(plan1204b)*
+- **Today** (portfolio-D 637-905 x 338-510, games-D 1040-1330 x 540-805): after item 831's grade it is lit, but still the only soft print: the umbrella canopy fills the top, Cath is soft, "LUNA" unreadable at card size.
+- **Spec:** a dedicated `?keyart` camera: Cath head and shoulders three-quarter on, lit by a neon sign, rain behind her rather than in front, no canopy filling the frame, depth of field on the background only. Re-shoot with `npm run keyart nightshift` (item 831's grade still applies; retune its face ellipse to the new framing).
+- **Accept:** Laplacian variance of the 960 print >= 60% of the others' median; Cath's face box >= 25% of the print's height; item 831's luminance check still passes.
+- **Size:** 1
+
+## 837. [ ] Critique bug batch (plan1204b)
+- hedge-menu-P x110-210 and x440-560, y340-1330 (2x): pale vertical bands the full map height read as rendering artifacts; hedge-menu-D x520-700, y200-890 the same.
+- hedge-menu-P (2x): labels detached from their nodes ("Sandbag Sunday" 235-488 x 645-690 left of its node 510-640 x 650-780; "Compulsory Purchase" 330-645 x 855-900 right of node 33; "Next / The River Rises" over node 31's flag 275-510 x 440-545).
+- cath-setup-P 240-305 x 258-280: "Saltmarsh" runs into its "3" badge.
+- hedge-l27-3d-P 575-680 x 1420-1550 (2x): the fourth shop card (Radio Mast) cut by the next-page chevron, its name and price hidden.
+- runnel-solved-D 155-245 x 449-462 (and P 175-260 x 805-820): the seven "on par" squares are about 10 px, too small to read.
+- cath-game-P 10-80 x 500-590: Cath at the counter cut by the left edge, Bea's "MUM" drawing over her lower half.
+- hedge-l34-2d-D 630-840 x 85-145: Cath's "Look at them go!" bubble covers the river strip and the windmill's range ring.
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
