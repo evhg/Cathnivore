@@ -223,6 +223,145 @@ function pinnedMap(k: Kit, f: THREE.Matrix4): void {
   for (const [x, y] of pins) framed(k, f, new THREE.SphereGeometry(0.012, 8, 6), 0xff3a40, [x, y, 0.02], [0, 0, 0], 2.2);
 }
 
+/** Plan item 826, slice 2: each class's wall piece hangs on the bare wall right of her head, in front of the painted
+ * flat (z > -1.29), x 0.3-0.6 (further right is behind the D file card), like the Ghost's map. Frame `f`: x across, y
+ * up, its face at z 0. Each is merged into its class's two draw calls. */
+const WALL_AT = (x: number, y: number, s = 0.8, tilt = -0.03): THREE.Matrix4 =>
+  new THREE.Matrix4().compose(new THREE.Vector3(x, y, -1.2), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, tilt)), new THREE.Vector3(s, s, s));
+
+/** The Butcher's chalkboard of cuts: a slate in a pine frame, a chalk side of beef divided into its cuts, prices down
+ * its right, and a magnetic strip under it with four knives hanging, their blades catching the key. */
+function cutsBoard(k: Kit, f: THREE.Matrix4): void {
+  framed(k, f, new RoundedBoxGeometry(0.6, 0.46, 0.03, 2, 0.008), 0x9a7448, [0, 0, -0.015]);
+  framed(k, f, new THREE.BoxGeometry(0.54, 0.4, 0.004), 0x23272a, [0, 0, 0.002]);
+  // the chalk beef: an outline of strokes, then the lines between its cuts
+  const outline: Array<[number, number]> = [
+    [-0.22, 0.02], [-0.17, 0.09], [-0.05, 0.11], [0.08, 0.1], [0.14, 0.12], [0.17, 0.08], [0.15, 0.0],
+    [0.12, -0.08], [0.02, -0.1], [-0.1, -0.09], [-0.19, -0.06], [-0.22, 0.02],
+  ];
+  const stroke = (x0: number, y0: number, x1: number, y1: number, hex = 0xe4e2da, w = 0.007) => {
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    framed(k, f, new THREE.BoxGeometry(len + w, w, 0.002), hex, [(x0 + x1) / 2 - 0.06, (y0 + y1) / 2 + 0.03, 0.006], [0, 0, Math.atan2(y1 - y0, x1 - x0)]);
+  };
+  for (let i = 0; i < outline.length - 1; i++) stroke(...outline[i]!, ...outline[i + 1]!);
+  for (const [x0, y0, x1, y1] of [
+    [-0.1, 0.11, -0.12, -0.09],
+    [0.0, 0.11, 0.01, -0.1],
+    [0.08, 0.1, 0.07, -0.09],
+    [-0.12, 0.0, 0.07, 0.0],
+  ] as const)
+    stroke(x0, y0, x1, y1, 0xc8c4b8, 0.005);
+  // one cut chalked in red, the day's special
+  framed(k, f, new THREE.BoxGeometry(0.085, 0.095, 0.002), 0xb83a30, [-0.11, 0.083, 0.004]);
+  // prices down the right, in chalk dashes
+  for (let r = 0; r < 5; r++) {
+    framed(k, f, new THREE.BoxGeometry(0.05, 0.008, 0.002), 0xe4e2da, [0.17, 0.14 - r * 0.06, 0.006]);
+    framed(k, f, new THREE.BoxGeometry(0.03, 0.008, 0.002), r === 1 ? 0xd8c050 : 0xe4e2da, [0.225, 0.14 - r * 0.06, 0.006]);
+  }
+  // the knife strip under the board, four knives hanging point down
+  framed(k, f, new THREE.BoxGeometry(0.5, 0.035, 0.02), 0x2a2c30, [0, -0.3, 0.0]);
+  for (const [x, len, w] of [
+    [-0.18, 0.2, 0.045],
+    [-0.07, 0.24, 0.06],
+    [0.05, 0.16, 0.035],
+    [0.16, 0.22, 0.09],
+  ] as const) {
+    framed(k, f, new THREE.BoxGeometry(w * 0.55, 0.09, 0.022), 0x2a1810, [x, -0.3 + 0.02 + 0.045, 0.016]);
+    framed(k, f, new THREE.BoxGeometry(w, len, 0.004), 0xd6dce2, [x, -0.3 - len / 2 + 0.01, 0.014]);
+    framed(k, f, new THREE.BoxGeometry(0.004, len - 0.02, 0.006), 0xffffff, [x + w / 2 - 0.004, -0.3 - len / 2 + 0.01, 0.016]);
+  }
+}
+
+/** The Gunslinger's gun belt hung on a peg: tooled leather with a row of brass rounds in its loops, a silver buckle, the
+ * holster hanging empty (she wears the gun). (A framed tintype above it read with the belt's curve as a face.) */
+function gunBelt(k: Kit, f: THREE.Matrix4): void {
+  framed(k, f, new THREE.CylinderGeometry(0.018, 0.018, 0.06, 8), 0x8a6a40, [0, 0.12, 0.03], [Math.PI / 2, 0, 0]);
+  // the belt hangs from the peg as a loop: two sides down and its curve at the bottom
+  const loop = new THREE.TorusGeometry(0.17, 0.022, 6, 24, Math.PI);
+  loop.scale(1, 1.25, 0.6);
+  framed(k, f, loop, 0x6a3e1c, [0, -0.1, 0.02], [0, 0, Math.PI]);
+  // each side from the peg down to the loop's end (a strap's foot at x +-0.17, y -0.1)
+  for (const x of [-0.17, 0.17]) framed(k, f, new THREE.BoxGeometry(0.044, Math.hypot(0.17, 0.22) + 0.02, 0.02), 0x6a3e1c, [x / 2, 0.01, 0.02], [0, 0, Math.atan2(x, 0.22)]);
+  // rounds in their loops round the curve
+  for (let i = 0; i < 9; i++) {
+    const a = Math.PI * (0.15 + (0.7 * i) / 8);
+    const x = Math.cos(a) * 0.17;
+    const y = -0.1 - Math.sin(a) * 0.17 * 1.25;
+    framed(k, f, new THREE.CylinderGeometry(0.007, 0.007, 0.045, 6), 0xd8a848, [x, y, 0.036], [0, 0, a - Math.PI / 2]);
+  }
+  framed(k, f, new THREE.BoxGeometry(0.07, 0.06, 0.012), 0xdfe4e8, [0.15, -0.16, 0.04], [0, 0, 0.9]);
+  // the holster, empty, hanging off the loop's right
+  framed(k, f, new RoundedBoxGeometry(0.09, 0.2, 0.04, 2, 0.012), 0x4a2a12, [0.13, -0.38, 0.035], [0, 0, 0.18]);
+  framed(k, f, new THREE.BoxGeometry(0.07, 0.012, 0.042), 0xc89a58, [0.115, -0.29, 0.04], [0, 0, 0.18]);
+}
+
+/** The Wirewitch's patch panel: a rack-mount strip of ports, each lit in the city's colours, patch cords looping out of
+ * them in a droop, and a hand-written label tape. */
+function patchPanel(k: Kit, f: THREE.Matrix4): void {
+  framed(k, f, new RoundedBoxGeometry(0.62, 0.22, 0.05, 2, 0.008), 0x2c3038, [0, 0, -0.025]);
+  framed(k, f, new THREE.BoxGeometry(0.58, 0.035, 0.004), 0xe8e4d4, [0, 0.085, 0.002]);
+  const lights = [0x5ff6e8, 0xe05cff, 0x40ff70, 0xff9a30];
+  for (let r = 0; r < 2; r++)
+    for (let c = 0; c < 12; c++) {
+      const x = -0.26 + c * 0.047;
+      const y = 0.025 - r * 0.07;
+      framed(k, f, new THREE.BoxGeometry(0.03, 0.028, 0.004), 0x0c0e10, [x, y, 0.002]);
+      if ((c * 5 + r * 3) % 4 !== 0) framed(k, f, new THREE.BoxGeometry(0.008, 0.006, 0.003), lights[(c + r) % 4]!, [x + 0.01, y + 0.018, 0.004], [0, 0, 0], 4);
+    }
+  // patch cords: drooping loops from port to port, each its own colour
+  for (const [c0, r0, c1, r1, hex, sag] of [
+    [1, 0, 5, 1, 0x2a6ae0, 0.12],
+    [3, 1, 8, 0, 0xe0c020, 0.16],
+    [6, 0, 10, 1, 0xd8262e, 0.1],
+    [9, 1, 11, 0, 0xe8e8e8, 0.07],
+  ] as const) {
+    const a = new THREE.Vector3(-0.26 + c0 * 0.047, 0.025 - r0 * 0.07, 0.02).applyMatrix4(f);
+    const b = new THREE.Vector3(-0.26 + c1 * 0.047, 0.025 - r1 * 0.07, 0.02).applyMatrix4(f);
+    const m = a.clone().lerp(b, 0.5);
+    m.y -= sag;
+    m.z += 0.05;
+    k.tube([a.toArray() as [number, number, number], m.toArray() as [number, number, number], b.toArray() as [number, number, number]], 0.006, hex);
+  }
+}
+
+/** The Fixer's blueprint, pinned on ply: a blue sheet with a charge drawn in white (a cylinder in elevation, its fuse, a
+ * section through it, dimension lines) and a title block; four steel pins. */
+function blueprint(k: Kit, f: THREE.Matrix4): void {
+  framed(k, f, new THREE.BoxGeometry(0.68, 0.52, 0.018), 0x8a7458, [0, 0, -0.03]);
+  framed(k, f, new THREE.BoxGeometry(0.6, 0.44, 0.004), 0x1f4f8a, [0, 0, 0.002]);
+  const line = (x0: number, y0: number, x1: number, y1: number, w = 0.006) => {
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    framed(k, f, new THREE.BoxGeometry(len + w, w, 0.002), 0xe6f0ff, [(x0 + x1) / 2, (y0 + y1) / 2, 0.006], [0, 0, Math.atan2(y1 - y0, x1 - x0)]);
+  };
+  // the charge in elevation: a capsule's sides and ends, its bands, the fuse curling off its top
+  line(-0.2, -0.12, -0.2, 0.08);
+  line(-0.08, -0.12, -0.08, 0.08);
+  line(-0.2, -0.12, -0.08, -0.12);
+  line(-0.2, 0.08, -0.08, 0.08);
+  for (const y of [-0.06, 0.02]) line(-0.2, y, -0.08, y, 0.004);
+  line(-0.14, 0.08, -0.12, 0.14, 0.004);
+  line(-0.12, 0.14, -0.07, 0.16, 0.004);
+  // the section: a circle of strokes with its core
+  for (let i = 0; i < 16; i++) {
+    const a0 = (i / 16) * Math.PI * 2;
+    const a1 = ((i + 1) / 16) * Math.PI * 2;
+    line(0.08 + Math.cos(a0) * 0.07, 0.02 + Math.sin(a0) * 0.07, 0.08 + Math.cos(a1) * 0.07, 0.02 + Math.sin(a1) * 0.07);
+  }
+  framed(k, f, new THREE.CircleGeometry(0.025, 12), 0xe6f0ff, [0.08, 0.02, 0.006]);
+  // dimension lines and the title block
+  line(-0.23, -0.12, -0.23, 0.08, 0.003);
+  line(0.01, -0.07, 0.15, -0.07, 0.003);
+  framed(k, f, new THREE.BoxGeometry(0.16, 0.07, 0.002), 0x2a64a8, [0.19, -0.16, 0.005]);
+  for (let r = 0; r < 3; r++) line(0.13, -0.14 - r * 0.018, 0.13 + 0.12 - r * 0.03, -0.14 - r * 0.018, 0.004);
+  for (const [x, y] of [
+    [-0.28, 0.2],
+    [0.28, 0.2],
+    [-0.28, -0.2],
+    [0.28, -0.2],
+  ] as const)
+    framed(k, f, new THREE.SphereGeometry(0.01, 6, 5), 0xd8dde2, [x, y, 0.012]);
+}
+
 function ghost(k: Kit): string[] {
   k.begin("parapet-ledge");
   // The parapet she stands inside: a low wall each side, its coping a lighter wet stone.
@@ -343,7 +482,9 @@ function butcher(k: Kit): string[] {
     k.box(0.5, 0.42, 0.4, 0x9aa2a8, [x, 0.21, z]);
     k.box(0.44, 0.03, 0.34, 0xdff4ff, [x, 0.41, z], [0, 0, 0], 1.4);
   }
-  return ["hook-rail", "steel-locker", "chopping-block", "hanging-scale", "ice-tubs"];
+  k.begin("cuts-board");
+  cutsBoard(k, WALL_AT(0.45, 1.28, 0.75));
+  return ["hook-rail", "steel-locker", "chopping-block", "hanging-scale", "ice-tubs", "cuts-board"];
 }
 
 function gunslinger(k: Kit): string[] {
@@ -411,7 +552,9 @@ function gunslinger(k: Kit): string[] {
   k.add(coat, 0x2a1c14, [hx + 0.05, 1.2, hz + 0.05]);
   k.cyl(0.13, 0.2, 0.02, 0x4a3420, [hx, 1.84, hz], [0, 0, 0.2], 14);
   k.cyl(0.08, 0.09, 0.1, 0x4a3420, [hx, 1.9, hz], [0, 0, 0.2], 12);
-  return ["card-table", "bentwood-chair", "hanging-lamp", "bottle-shelf", "coat-stand"];
+  k.begin("gun-belt");
+  gunBelt(k, WALL_AT(0.46, 1.62, 0.9, 0));
+  return ["card-table", "bentwood-chair", "hanging-lamp", "bottle-shelf", "coat-stand", "gun-belt"];
 }
 
 function wirewitch(k: Kit): string[] {
@@ -514,7 +657,9 @@ function wirewitch(k: Kit): string[] {
   k.add(dish, 0xb8bcc0, [1.75, 2.25, -2.1], [Math.PI / 2 + 0.5, 0, 0.4]);
   k.cyl(0.012, 0.012, 0.4, STEEL, [1.75, 2.25, -1.9], [Math.PI / 2 + 0.5, 0, 0.4], 6);
   k.box(0.06, 0.4, 0.06, DARK, [1.75, 1.95, -2.25]);
-  return ["cable-runs", "crt-terminal", "server-rack", "monitor-stack", "satellite-dish"];
+  k.begin("patch-panel");
+  patchPanel(k, WALL_AT(0.45, 1.82, 0.8, 0));
+  return ["cable-runs", "crt-terminal", "server-rack", "monitor-stack", "satellite-dish", "patch-panel"];
 }
 
 function fixer(k: Kit): string[] {
@@ -601,7 +746,9 @@ function fixer(k: Kit): string[] {
   k.cyl(0.07, 0.05, 0.16, 0x2a2a2a, [tx - 0.12, 1.55, tz + 0.05], [0, 0, 0], 10);
   for (const ry of [0, Math.PI / 2]) k.box(0.13, 0.008, 0.008, 0x2a2a2a, [tx - 0.12, 1.47, tz + 0.05], [0, ry, 0]);
   k.add(new THREE.SphereGeometry(0.045, 10, 8), 0xffd890, [tx - 0.12, 1.47, tz + 0.05], [0, 0, 0], 7);
-  return ["workbench", "charges", "jerrycans", "gas-cylinders", "oil-drum", "tool-chest"];
+  k.begin("blueprint");
+  blueprint(k, WALL_AT(0.42, 1.62, 0.8));
+  return ["workbench", "charges", "jerrycans", "gas-cylinders", "oil-drum", "tool-chest", "blueprint"];
 }
 
 const BUILD: Record<string, (k: Kit) => string[]> = { ghost, butcher, gunslinger, wirewitch, fixer };
