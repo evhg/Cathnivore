@@ -7842,7 +7842,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
-## 829. [ ] Runnel: real water in the channels
+## 829. [ ] Runnel: real water in the channels *(lane A, in progress)*
 - **Today** (plan1204a runnel-D 680-1250 x 90-760, runnel-solved-D 540-1250 x 90-790): wet channels read as blue plastic conduit with bolts at the joints: no surface, no flow direction, no shimmer; solved, every field turns one green and the water sinks into it.
 - **Spec:**
   - A wet channel draws as water in its trench: a deep-to-shallow gradient across the section (darker centre, lit edge against the bank), a flow pattern that drifts away from the spring (CSS/SVG pattern offset, about 18 px/s at D), a white foam fleck where channels meet or turn; the bolts and pipe joints go.
@@ -7879,7 +7879,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Lighthouse (gate 7) holds; shots P and D before/after.
 - **Size:** 2
 
-## 832. [x] Critique bug batch (plan1204a) *(done 2026-12-04 03:40, lane A: cb6442e4, 2193cbae, f3b9e6e1 and the 3D Cath commit; see the lines)*
+## 832. [x] Critique bug batch (plan1204a) *(done 2026-12-04 03:40, lane A: cb6442e4, 2193cbae, f3b9e6e1 391eec69; see the lines)*
 - cath-game-D 470-600 x 830-870: the hand card title 'Buy Late Harvest Fai' is clipped (item 787 meant every title to read). *(fixed cb6442e4: a one-row deal that can't clear a long name is retried after the tight-name check, then goes to rows; reproduced on seed 4 (7 px and 2 px under), hand-names-clear covers seeds 13 and 4)*
 - hedge-l27-3d-P 630-770 x 650-800: 3D Cath reads as tilted about 40 degrees, as if falling (a pose, or the top-down camera foreshortening her?). *(fixed: her lean back toward a steep lens ran along her three-quarter turn, so on a phone it read sideways; it now leans toward the lens with the turn after it. `hedgerow.cathTilt()`; hedgerow-cath3d holds |tilt| <= 12 deg; D unchanged)*
 - hedge-l27-2d-D 1065-1240 x 85-160: the 'Cath's pick' tag collides with the Scarecrow price chip. *(fixed f3b9e6e1: no box overlap, but the tag's string ran up into the sash; that tag hangs 4-5 px under it without the loop, hedgerow-shop-pick asserts it)*
