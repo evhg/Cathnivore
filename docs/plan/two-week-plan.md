@@ -7958,7 +7958,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at 1440x900 the rail has at most 2 visually separate containers (counted by elements with their own background/border in the rail); the instruction text >= 15 px with its top in the top 60% of the viewport; Runnel specs pass; shots D (and P unchanged).
 - **Size:** 2
 
-## 841. [ ] Hedgerow 2D: a painted patchwork field *(plan1204c)*
+## 841. [ ] Hedgerow 2D: a painted patchwork field *(plan1204c)* *(lane A, in progress)*
 - **Today** (hedge-l27-2d-D 270-780 x 100-880, hedge-l27-2d-P 30-750 x 220-1380): the plots sit under a grey-green wash with speckle noise; dull next to the 3D view of the same level with its crisp crop rows (item 824). 2D is the no-WebGL fallback and what many phones get.
 - **Spec:**
   - The 2D ground painted as the 3D patchwork: crop kinds per plot (rows, cabbages, wheat, flowers), each its own hue, hedge borders between plots, one light direction with soft plot shadows, no global veil.
