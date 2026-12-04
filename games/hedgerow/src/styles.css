@@ -878,6 +878,8 @@ button {
   .cath-bark { max-width: 230px; gap: 6px; }
   .cath-bark-face { width: 44px; height: 44px; }
 }
+/* plan item 845: no spot clear of the lane and every counter: her line narrows (bark.ts) */
+.cath-bark[data-narrow] { max-width: 176px; }
 
 /* ---- plan item 95: Cath's advice for the round, said beside her on the field before Go ----
    Placed by main.ts (cathsay.ts) off the lane's tiles and within reach of her; the tail points at her. */

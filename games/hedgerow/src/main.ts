@@ -1055,6 +1055,33 @@ if (SANDBOX)
     },
     // Plan item 713: her round line (client px) and the lane cells', and a way to make her speak now.
     bark: () => (barkShown && !ui.cathBark.hidden ? { ...barkShown, lanes: laneBoxes(game!) } : null),
+    // Plan item 845: every in-world label as drawn (viewport px): Cath's line, the depots' TO GO boards and their reps,
+    // the gate plates, and the 2D field's count badges, chips and '+N' gains (the 3D badges are `.swarm-badge`).
+    labels: () => {
+      const out: Array<Box & { kind: string }> = [];
+      const dom = (sel: string, kind: string) => {
+        for (const e of document.querySelectorAll<HTMLElement>(sel)) {
+          const r = e.getBoundingClientRect();
+          if (r.width && r.height) out.push({ kind, x: r.left, y: r.top, w: r.width, h: r.height });
+        }
+      };
+      if (!ui.cathBark.hidden && !ui.cathBark.classList.contains("leaving")) dom("#cath-bark", "say");
+      dom(".depot-board", "board");
+      dom(".depot-rep", "rep");
+      dom(".gate-plate", "plate");
+      dom(".swarm-badge", "badge");
+      const c = ui.canvas.getBoundingClientRect();
+      const r = renderer as { gainRects?: () => Box[]; badgeBoxes?: Box[]; chipBoxes?: Box[] } | null;
+      const add = (bs: Box[] | undefined, kind: string) => {
+        for (const b of bs ?? []) out.push({ kind, x: b.x + c.left, y: b.y + c.top, w: b.w, h: b.h });
+      };
+      if (r && !is3D(r)) {
+        add(r.badgeBoxes, "badge");
+        add(r.chipBoxes, "chip");
+        add(r.gainRects?.(), "gain");
+      }
+      return out;
+    },
     testBark: (kind: BarkKind) => {
       if (!game) return false;
       barkGate.reset();
@@ -5617,7 +5644,7 @@ const MARGIN_BUILDINGS = new Set(["mill", "hut", "kiln", "cabin", "stall", "towe
 /** The boxes (viewport px) her line must stay off: the tray, the gate plates, the convoys' count badges... */
 function barkHard(canvas: DOMRect): Box[] {
   const hard: Box[] = [];
-  const sel = ".tray-wrap, .controls, #btn-send, .banner.show, .gate-plate, .depot, .round-rosette, .cath-dock:not([hidden]), #bubble:not([hidden]), .cath-say:not([hidden]), .replay-bar:not([hidden]), .swarm-badge";
+  const sel = ".tray-wrap, .controls, #btn-send, .banner.show, .gate-plate, .depot, .depot-board, .depot-rep, .round-rosette, .cath-dock:not([hidden]), #bubble:not([hidden]), .cath-say:not([hidden]), .replay-bar:not([hidden]), .swarm-badge";
   for (const o of document.querySelectorAll<HTMLElement>(sel)) {
     const r = o.getBoundingClientRect();
     if (r.width && r.height) hard.push({ x: r.left, y: r.top, w: r.width, h: r.height });
@@ -5675,7 +5702,17 @@ function placeBark(g: Game): void {
   // world paints its own margins).
   if (!is3D(renderer!) && lastMargin)
     for (const p of lastMargin.pieces) soft.push({ x: canvas.left + p.x - p.w / 2, y: canvas.top + p.y - p.h / 2, w: p.w, h: p.h, k: MARGIN_BUILDINGS.has(p.kind) ? 40 : 1 });
-  const spot = barkCorner({ x: fx, y: fy, w: fr - fx, h: fb - fy }, { w: el.offsetWidth, h: el.offsetHeight }, laneBoxes(g), hard, soft);
+  const area = { x: fx, y: fy, w: fr - fx, h: fb - fy };
+  const lanes = laneBoxes(g);
+  delete el.dataset.narrow;
+  let spot = barkCorner(area, { w: el.offsetWidth, h: el.offsetHeight }, lanes, hard, soft);
+  // Plan item 845: where no spot clears the lane and every counter (l34 on a phone), her line narrows to more lines.
+  if (spot.cost >= 1e3) {
+    el.dataset.narrow = "";
+    const thin = barkCorner(area, { w: el.offsetWidth, h: el.offsetHeight }, lanes, hard, soft);
+    if (thin.cost < spot.cost) spot = thin;
+    else delete el.dataset.narrow;
+  }
   el.style.setProperty("--at-x", `${Math.round(spot.x - field.left)}px`);
   el.style.setProperty("--at-y", `${Math.round(spot.y - field.top)}px`);
   el.dataset.corner = spot.corner;

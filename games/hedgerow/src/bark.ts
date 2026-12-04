@@ -81,7 +81,7 @@ export function barkCorner(
   hard: readonly Box[],
   soft: ReadonlyArray<Box & { k?: number }> = [],
   inset = 8,
-): Box & { corner: BarkCorner } {
+): Box & { corner: BarkCorner; cost: number } {
   const w = Math.min(size.w, field.w - inset * 2);
   const h = Math.min(size.h, field.h - inset * 2);
   let best: (Box & { corner: BarkCorner }) | null = null;
@@ -111,5 +111,29 @@ export function barkCorner(
       }
     }
   });
-  return best!;
+  // Plan item 845: with the depots' boards hard too, an edge may have no clear spot (l34 on a phone: every edge spot
+  // met a board, a gate plate or the lane); then the field's inside, scanned on a grid, past the edges' every cost.
+  if (bestScore >= 1e3) {
+    const nx = 10;
+    const ny = 14;
+    for (let i = 0; i <= nx; i++)
+      for (let j = 0; j <= ny; j++) {
+        const x = field.x + inset + (i / nx) * Math.max(0, field.w - inset * 2 - w);
+        const y = field.y + inset + (j / ny) * Math.max(0, field.h - inset * 2 - h);
+        const box = { x, y, w, h };
+        let hardA = 0;
+        for (const b of hard) hardA += overlap(box, b);
+        let laneA = 0;
+        for (const b of lane) laneA += overlap(box, b);
+        let softA = 0;
+        for (const b of soft) softA += overlap(box, b) * (b.k ?? 1);
+        const score = (hardA > 0 ? 1e12 + hardA * 1e6 : 0) + laneA * 1000 + softA + 500;
+        if (score < bestScore) {
+          bestScore = score;
+          const corner: BarkCorner = `${y + h / 2 > field.y + field.h / 2 ? "b" : "t"}${x + w / 2 > field.x + field.w / 2 ? "r" : "l"}` as BarkCorner;
+          best = { ...box, corner };
+        }
+      }
+  }
+  return { ...best!, cost: bestScore };
 }
