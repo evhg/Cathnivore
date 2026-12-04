@@ -5466,16 +5466,28 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 }
 .sn-stamp[data-par='under'] { color: var(--water-deep, var(--soil)); }
 .sn-jars { display: inline-flex; align-items: flex-end; gap: 3px; }
+/* Plan item 837: the streak's seven jars were 10 px squares that read as noise beside the stamp (plan1204b runnel-
+   solved); each is now a small jam jar, 14 px across: a lid over a shouldered glass, water to its shoulder when kept. */
 .sn-jars i {
-  width: 10px;
-  height: 14px;
+  position: relative;
+  width: 14px;
+  height: 18px;
+  margin-top: 4px;
   border: 1.5px solid var(--ink-muted);
-  border-top-width: 3px;
-  border-radius: 2px 2px 3px 3px;
-  background: transparent;
+  border-radius: 3px 3px 4px 4px;
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
 }
-.sn-jars i[data-full] { background: linear-gradient(transparent 30%, var(--water) 30%); border-color: var(--soil); }
-.sn-jars-n { margin-left: 3px; font-weight: 700; color: var(--soil); }
+.sn-jars i::before {
+  content: '';
+  position: absolute;
+  inset: -5px -1.5px auto;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--ink-muted);
+}
+.sn-jars i[data-full] { background: linear-gradient(transparent 28%, var(--water) 28%); border-color: var(--soil); }
+.sn-jars i[data-full]::before { background: var(--soil); }
+.sn-jars-n { margin-left: 5px; font-weight: 700; color: var(--soil); white-space: nowrap; }
 
 /* Plan item 615 slice 2: what today's solve planted in Bea's garden, drawn ripe as it will grow, with its gold star
    when solved on par or under. */

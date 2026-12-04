@@ -1719,7 +1719,9 @@ function showStrip(isDaily: boolean, streak: number): void {
     }
     const n = document.createElement('span')
     n.className = 'sn-jars-n'
-    n.textContent = streak > 7 ? `${streak}` : ''
+    // Plan item 837: the jars carry their count in words, so the row reads as the streak, not as seven boxes
+    n.textContent = `${streak} day${streak === 1 ? '' : 's'}`
+    n.setAttribute('aria-hidden', 'true')
     jars.append(n)
     parts.push(jars)
   }

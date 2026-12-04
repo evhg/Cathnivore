@@ -53,3 +53,19 @@ test("a tap puts Cath's docked line away until her next one", async ({ page }) =
   await expect(line).not.toHaveText(before!)
   await expect(page.locator('.host')).not.toHaveAttribute('data-hushed')
 })
+
+// Plan item 837 (plan1204b runnel-solved): the solve's streak row read as seven 10 px squares. Each jar is now 14 px
+// across with its lid, and the row says the streak in words.
+test('the solve strip draws the streak as jars 14 px across, with its count in words', async ({ page }) => {
+  await page.goto('/runnel/')
+  await page.evaluate(() => localStorage.setItem('runnel:v1', JSON.stringify({ version: 1, climbDone: true, seenHelp: true })))
+  await page.goto('/runnel/?shotwin')
+  const jars = page.locator('#strip-nums .sn-jars i')
+  await expect(jars).toHaveCount(7, { timeout: 10_000 })
+  await expect(page.locator('#win-strip')).toBeVisible({ timeout: 10_000 })
+  for (const box of await jars.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ w: r.width, h: r.height })))) {
+    expect(box.w).toBeGreaterThanOrEqual(14)
+    expect(box.h).toBeGreaterThanOrEqual(18)
+  }
+  await expect(page.locator('#strip-nums .sn-jars-n')).toHaveText(/^\d+ days?$/)
+})
