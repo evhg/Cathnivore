@@ -64,6 +64,7 @@ import {
   enemyClass,
   isPlot,
   landmarkAt,
+  sceneryCells,
   laneCellsOf,
   hasTwist,
   flooded,
@@ -1054,7 +1055,12 @@ if (SANDBOX)
       return b && { ...b, x: b.x + f.left, y: b.y + f.top };
     },
     // Plan item 713: her round line (client px) and the lane cells', and a way to make her speak now.
-    bark: () => (barkShown && !ui.cathBark.hidden ? { ...barkShown, lanes: laneBoxes(game!) } : null),
+    // (item 837: and the landmarks' cells, which her line keeps off before open grass)
+    bark: () => {
+      if (!barkShown || ui.cathBark.hidden) return null;
+      const scenery = sceneryCells(game!.level);
+      return { ...barkShown, lanes: laneBoxes(game!), scenery: cellBoxes(game!, (c, r) => scenery.has(`${c},${r}`)) };
+    },
     // Plan item 845: every in-world label as drawn (viewport px): Cath's line, the depots' TO GO boards and their reps,
     // the gate plates, and the 2D field's count badges, chips and '+N' gains (the 3D badges are `.swarm-badge`).
     labels: () => {
@@ -5702,6 +5708,10 @@ function placeBark(g: Game): void {
   // world paints its own margins).
   if (!is3D(renderer!) && lastMargin)
     for (const p of lastMargin.pieces) soft.push({ x: canvas.left + p.x - p.w / 2, y: canvas.top + p.y - p.h / 2, w: p.w, h: p.h, k: MARGIN_BUILDINGS.has(p.kind) ? 40 : 1 });
+  // Plan item 837 (hedge-l34-2d-D: 'Look at them go!' over the lock): the level's landmarks (a lock, a mill, a
+  // bridge) weigh 4x their area, so her line keeps off the field's set pieces before the open grass.
+  const scenery = sceneryCells(g.level);
+  if (scenery.size) for (const b of cellBoxes(g, (c, r) => scenery.has(`${c},${r}`))) soft.push({ ...b, k: 4 });
   const area = { x: fx, y: fy, w: fr - fx, h: fb - fy };
   const lanes = laneBoxes(g);
   delete el.dataset.narrow;

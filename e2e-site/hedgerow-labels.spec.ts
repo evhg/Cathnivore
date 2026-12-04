@@ -41,16 +41,18 @@ for (const level of [27, 34]) {
         return (window as unknown as { hedgerow: { testBark: (k: string) => boolean } }).hedgerow.testBark('combo')
       })
       await page.waitForTimeout(500)
-      const ls = await page.evaluate(() => {
-        const h = (window as unknown as { hedgerow: { testBark: (k: string) => boolean; labels: () => L[] } }).hedgerow
+      const { ls, scenery } = await page.evaluate(() => {
+        const h = (window as unknown as { hedgerow: { testBark: (k: string) => boolean; labels: () => L[]; bark: () => { scenery: L[] } | null } }).hedgerow
         document.getElementById('bubble')!.hidden = true
-        return h.labels()
+        return { ls: h.labels(), scenery: h.bark()?.scenery ?? [] }
       })
       if (process.env.SHOT_DIR && i === Number(process.env.SHOT_AT ?? 3)) await page.screenshot({ path: `${process.env.SHOT_DIR}/l${level}-${page.viewportSize()!.width < 600 ? 'P' : 'D'}.png` })
       const say = ls.filter((l) => l.kind === 'say')
       spoke += say.length
       const counters = ls.filter((l) => ['board', 'rep', 'plate', 'badge'].includes(l.kind))
       for (const s of say) expect(counters.filter((c) => meet(s, c)), `say ${JSON.stringify(s)}`).toEqual([])
+      // Plan item 837 (hedge-l34-2d-D: 'Look at them go!' over the lock): and off the level's landmarks
+      for (const s of say) expect(scenery.filter((c) => meet(s, c)), `say on a landmark ${JSON.stringify(s)}`).toEqual([])
       const boards = ls.filter((l) => l.kind === 'board')
       for (let a = 0; a < boards.length; a++) for (let b = a + 1; b < boards.length; b++) expect(meet(boards[a]!, boards[b]!)).toBe(false)
     }
