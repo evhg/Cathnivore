@@ -7823,7 +7823,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - cathode-classpick specs pass; cathode-title-perf within budget, run alone.
 - **Size:** 2
 
-## 827. [ ] NIGHT SHIFT street: the objective you can see in the world
+## 827. [ ] NIGHT SHIFT street: the objective you can see in the world *(lane A, in progress)*
 - **Today** (plan1203d ns-street-P (2x) 655-998 x 282-320, 0-450 x 200-620): the 'UNDER THE LAMP · 12 m' tag floats mid-screen with nothing tying it to a place, and the lamp it names isn't the brightest thing in the frame; the left wall is a dark blurred slab, the road uniform black.
 - **Spec:**
   - The objective tag hangs from a thin leader line to a world marker at its spot; off-screen it slides to the edge with an arrow.
