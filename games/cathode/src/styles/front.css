@@ -1451,7 +1451,8 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
   pointer-events: none;
 }
 .front-page .fp-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.front-page .fp-classified { font: 500 var(--fs-1) / 1.2 var(--font-ui); font-stretch: var(--wdth-label); }
+/* plan item 843: the classified at full width (78% condensed, its 13 px read as about 9 px type at 1440x900) */
+.front-page .fp-classified { font: 500 var(--fs-1) / 1.2 var(--font-ui); }
 .front-page .fp-where .dossier-tag::before { content: "\00A0\00B7\00A0"; font-style: normal; }
 @media (min-width: 900px) and (min-height: 521px) {
   .dossier.front-page {

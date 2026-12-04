@@ -7976,8 +7976,8 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - runnel-solved-P 125-275 x 598-606: the fields bar reads "34/34 fields" but its fill shows empty. *(fixed lane A 12:20: it was full, but its done fill turned `--pasture` green on the valley's green (91,127,58 on 105,147,67); it now stays water with a bright lip (66,129,166), blue against the grass. At D the tag fades on a solve (item 650), unchanged. Shots scratchpad plan1204c/a843 runnel-solved-P.)*
 - cath-campaign-P 75-115 x 355-400 (and D 230-255 x 415-465): the dashed Hollowell route runs through the "Brindle Hills" label.
 - ns-play-D 790-890 x 40-560: the slung rifle clips through her hood and head; ns-play-P 680-720 x 585-870: a pistol floats beside the crate.
-- runnel-P 2-35 x 355-430: the board's left column touches the frame (about 3 px left margin against 30 px right).
-- ns-title-D 457-650 x 505-548: the Ledger's classified line is about 9 px condensed type.
+- runnel-P 2-35 x 355-430: the board's left column touches the frame (about 3 px left margin against 30 px right). *(closed by measurement lane A 12:20: the daily's hexes run 6.7 to 383.3 at 390 px, 6.7 px each side: centred.)*
+- ns-title-D 457-650 x 505-548: the Ledger's classified line is about 9 px condensed type. *(fixed lane A 12:25: it was 13 px (the --fs-1 floor) at 78% width; now full width, still three lines in the card. Shots scratchpad plan1204c/a843 ns-title-D.)*
 - hedge-l34-2d-P 370-765 x 255-365: Cath's "Look at them go!" bubble over the top row in a wave (see item 837's l34 line).
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
