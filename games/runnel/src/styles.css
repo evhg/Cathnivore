@@ -6345,3 +6345,8 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   20% { opacity: 0.95; }
   100% { opacity: 0; transform: scale(1.45); }
 }
+/* (with Cath's face in the left column, above the almanac, her bubble keeps room for a three-line line: the solve's
+   longer line grew it a line and pushed the rail and page 10 px down at 1100x700, a scroll the solve added) */
+@media (min-width: 1100px) and (min-height: 640px) {
+  .app[data-valley-cath='none'] > .host { min-height: calc(3 * 1.32 * 1.0625rem + 18px); }
+}
