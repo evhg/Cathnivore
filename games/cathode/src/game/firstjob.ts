@@ -238,33 +238,92 @@ function poolTexture(): THREE.DataTexture {
   return poolTex;
 }
 
-/** A street lamp hung over the first guard, so he reads as a silhouette in the rain from down the street. */
+/** Plan item 827: the beam's falloff down its length: bright under the shade, gone a little above the road. */
+let beamTex: THREE.DataTexture | null = null;
+function beamTexture(): THREE.DataTexture {
+  if (beamTex) return beamTex;
+  const N = 64;
+  const d = new Uint8Array(N * 4);
+  for (let y = 0; y < N; y++) {
+    // v runs 0 at the cone's base (the road) to 1 at its tip (the shade).
+    const v = (y + 0.5) / N;
+    const k = Math.pow(v, 1.6) * Math.min(1, v * 5);
+    d[y * 4] = d[y * 4 + 1] = d[y * 4 + 2] = Math.round(k * 255);
+    d[y * 4 + 3] = 255;
+  }
+  beamTex = new THREE.DataTexture(d, 1, N);
+  beamTex.magFilter = THREE.LinearFilter;
+  beamTex.minFilter = THREE.LinearFilter;
+  beamTex.needsUpdate = true;
+  return beamTex;
+}
+
+/**
+ * A street lamp hung over the first guard, so he reads as a silhouette in the rain from down the street. Plan item
+ * 827: a focal lamp (the one stage 0's tag names, 'Under the lamp', hung over the first mark) is the street's focal
+ * light while that objective is live: a hotter bulb, a soft beam of lit rain under the shade and a wide sodium pool on
+ * the wet road, the brightest stretch of road in the first frame. `calm()` turns it into an ordinary lamp.
+ */
 class Lamp {
   readonly group = new THREE.Group();
   private unlight: (() => void) | null;
-  constructor(at: THREE.Vector3, scene: THREE.Scene, light?: JobHost["light"]) {
+  private readonly pool: THREE.Mesh;
+  private readonly beam: THREE.Mesh | null = null;
+  private readonly bulb: THREE.Mesh;
+  constructor(
+    private readonly at: THREE.Vector3,
+    scene: THREE.Scene,
+    private readonly light?: JobHost["light"],
+    focal = false,
+  ) {
     const metal = new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.5, metalness: 0.8 });
     const shade = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.22, 16, 1, true), metal);
     shade.position.y = 3.3;
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 3.6, 1.6) }));
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), new THREE.MeshBasicMaterial({ color: focal ? new THREE.Color(10, 6, 2.6) : new THREE.Color(6, 3.6, 1.6) }));
     bulb.position.y = 3.2;
+    this.bulb = bulb;
     const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 3, 4), metal);
     cable.position.y = 4.9;
     // A pool of light on the wet street under him: a soft radial falloff (C11 review: a hard-edged disc read as a
-    // painted stage floor from the takedown camera), so the real lamp and the wet road do the work.
+    // painted stage floor from the takedown camera), so the real lamp and the wet road do the work. A focal lamp's
+    // pool is wider and five times as strong, so from the street's mouth it is the one lit patch of road ahead.
     const pool = new THREE.Mesh(
-      new THREE.CircleGeometry(2.6, 48),
-      new THREE.MeshBasicMaterial({ color: 0xffa860, map: poolTexture(), transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false }),
+      new THREE.CircleGeometry(focal ? 3.4 : 2.6, 48),
+      new THREE.MeshBasicMaterial({ color: 0xffa860, map: poolTexture(), transparent: true, opacity: focal ? 0.5 : 0.1, blending: THREE.AdditiveBlending, depthWrite: false }),
     );
     pool.rotation.x = -Math.PI / 2;
     pool.position.y = 0.03;
+    this.pool = pool;
     this.group.add(shade, bulb, cable, pool);
+    if (focal) {
+      // The beam: an open cone of faint additive light from the shade to just over the road.
+      const beam = new THREE.Mesh(
+        new THREE.ConeGeometry(1.7, 3.1, 24, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xffb070, map: beamTexture(), transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+      );
+      beam.position.y = 3.2 - 3.1 / 2;
+      this.beam = beam;
+      this.group.add(beam);
+    }
     this.group.position.copy(at);
     scene.add(this.group);
     // C10 review: at 9 the lamp lit the pool decal and not him (the owner's audit frame read x0.95 of the street).
     // The light is 1.2 m over his helmet and 3 m over the street, so a brighter lamp lifts his helmet and
     // shoulders six times as much as the stones round him.
-    this.unlight = light?.(at.clone().add(new THREE.Vector3(0, 3, 0)), SODIUM, 24, 9) ?? null;
+    this.unlight = this.lit(focal);
+  }
+  private lit(focal: boolean): (() => void) | null {
+    return this.light?.(this.at.clone().add(new THREE.Vector3(0, 3, 0)), SODIUM, focal ? 44 : 24, focal ? 11 : 9) ?? null;
+  }
+  /** Plan item 827: no longer the objective: an ordinary lamp (no beam, the plain pool and light). */
+  calm(): void {
+    if (!this.beam?.parent) return;
+    this.beam.removeFromParent();
+    (this.pool.material as THREE.MeshBasicMaterial).opacity = 0.1;
+    this.pool.scale.setScalar(2.6 / 3.4);
+    (this.bulb.material as THREE.MeshBasicMaterial).color.setRGB(6, 3.6, 1.6);
+    this.unlight?.();
+    this.unlight = this.lit(false);
   }
   remove(): void {
     this.group.removeFromParent();
@@ -317,6 +376,12 @@ export const TAKEDOWN_POSE = { x: -1.5, z: 37.7, yaw: 0 };
 export const FIRST_GUARD = { x: -1.5, z: 36.5 };
 /** Plan item 7: how far down the street (m) she is from him when the job shows him to her (the first-contact frame). */
 export const FIRST_CONTACT_M = 8.7;
+/**
+ * Plan item 827: the first mark and its focal lamp, on the open road just short of the low market wall across the
+ * street (the mark used to stand at the contact line, 3.4 m on, behind the wall: its ring and any pool there were hidden
+ * from the street's mouth). Stage 1 still starts at the contact line.
+ */
+export const ARRIVAL = { x: -2, z: FIRST_GUARD.z + FIRST_CONTACT_M + 3.4 };
 /** Tomas's pistol case. */
 // S7.1's placement rule: within 15 degrees of her facing at the takedown, within 10 m, in plain sight on a stall in
 // the middle of the street (it used to sit 12 m off behind the pawn shop's car, 47% of the way to the screen edge).
@@ -355,6 +420,8 @@ export class FirstJob {
   private pickup: Case | null = null;
   private spent: Case[] = [];
   private lamp: Lamp | null = null;
+  /** Plan item 827: the lamp over the first mark, focal while stage 0's tag names it. */
+  private arrivalLamp: Lamp | null = null;
   /** Plan item 639: the first mark, a diamond in the street over stage 0's target. */
   mark: ArrivalMark | null = null;
   private wait = 0;
@@ -426,6 +493,8 @@ export class FirstJob {
     this.wave = [];
     this.lamp?.remove();
     this.lamp = null;
+    this.arrivalLamp?.remove();
+    this.arrivalLamp = null;
     this.mark?.remove();
     this.mark = null;
     this.wait = 0;
@@ -443,7 +512,7 @@ export class FirstJob {
     switch (stage) {
       case 0:
         this.objective = "Walk down the street.";
-        this.target = this.P(-2, FIRST_GUARD.z + FIRST_CONTACT_M);
+        this.target = this.P(ARRIVAL.x, ARRIVAL.z);
         this.targetName = "Under the lamp";
         this.lesson("move");
         this.moveLesson = true;
@@ -453,6 +522,7 @@ export class FirstJob {
         // and the mark stands in the street, so the arrival has somewhere to look.
         this.lamp ??= new Lamp(this.P(FIRST_GUARD.x, FIRST_GUARD.z), h.scene, h.light);
         this.mark ??= new ArrivalMark(this.target, h.scene);
+        this.arrivalLamp ??= new Lamp(this.P(ARRIVAL.x - 0.4, ARRIVAL.z - 0.6), h.scene, h.light, true);
         break;
       case 1: {
         this.objective = "A Hollowell guard under the lamp ahead. Take him down quietly.";
@@ -462,6 +532,7 @@ export class FirstJob {
         this.lamp ??= new Lamp(this.P(FIRST_GUARD.x, FIRST_GUARD.z), h.scene, h.light);
         this.mark?.remove();
         this.mark = null;
+        this.arrivalLamp?.calm();
         // The marker sits on him, so he can be found in the rain (owner, iPhone: "I don't see anyone").
         this.target = g.position.clone().setY(g.position.y + 1.9);
         this.lesson("takedown");
@@ -569,6 +640,8 @@ export class FirstJob {
         if (cleared) {
           this.lamp?.remove();
           this.lamp = null;
+          this.arrivalLamp?.remove();
+          this.arrivalLamp = null;
           this.wave = [];
           this.wait = 1.2;
           this.goto(2);
