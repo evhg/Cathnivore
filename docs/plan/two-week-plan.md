@@ -7973,7 +7973,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Size:** 3
 
 ## 843. [ ] Critique bug batch (plan1204c) *(lane A, in progress)*
-- runnel-solved-P 125-275 x 598-606: the fields bar reads "34/34 fields" but its fill shows empty.
+- runnel-solved-P 125-275 x 598-606: the fields bar reads "34/34 fields" but its fill shows empty. *(fixed lane A 12:20: it was full, but its done fill turned `--pasture` green on the valley's green (91,127,58 on 105,147,67); it now stays water with a bright lip (66,129,166), blue against the grass. At D the tag fades on a solve (item 650), unchanged. Shots scratchpad plan1204c/a843 runnel-solved-P.)*
 - cath-campaign-P 75-115 x 355-400 (and D 230-255 x 415-465): the dashed Hollowell route runs through the "Brindle Hills" label.
 - ns-play-D 790-890 x 40-560: the slung rifle clips through her hood and head; ns-play-P 680-720 x 585-870: a pistol floats beside the crate.
 - runnel-P 2-35 x 355-430: the board's left column touches the frame (about 3 px left margin against 30 px right).

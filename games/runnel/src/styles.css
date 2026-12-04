@@ -417,8 +417,10 @@ button {
   transition: transform 400ms ease, background 400ms;
 }
 
+/* Plan item 843: full, the bar stays water with a bright lip: the pasture green it turned sat on the valley's own green
+   and a phone read '34/34 fields' over a bar that looked empty (plan1204c runnel-solved-P). */
 .progress-fill.done {
-  background: var(--pasture);
+  background: linear-gradient(var(--water-hi), var(--water-edge) 45%, var(--water));
 }
 
 .foot {
