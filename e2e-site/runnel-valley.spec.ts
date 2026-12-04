@@ -97,8 +97,9 @@ test('the progress track is drawn under its fill', async ({ page }) => {
 })
 
 // Plan item 773: at D the watering bar is a labelled gauge on a paper tag (alone it read as a stray dark pill under the
-// board, plan1129b runnel-D); a phone keeps the bare bar, its foot being Cath's and the garden sign's.
-test('the watering bar is named and counted at D only', async ({ page }) => {
+// board, plan1129b runnel-D). Plan item 832: a phone's bar is counted too ('10/34 fields' on a small tag at its end, the
+// bare bar read as an unlabelled line, plan1204a runnel-P), the tag clear of Bea's garden sign above it.
+test('the watering bar is named and counted at D, counted on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/runnel/?nohelp')
   await expect(page.locator('.tiles > g.cell').first()).toBeVisible()
@@ -110,5 +111,12 @@ test('the watering bar is named and counted at D only', async ({ page }) => {
   expect(bar.x + bar.width).toBeLessThan(tag.x + tag.width)
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.locator('.progress-label')).toBeHidden()
-  await expect(page.locator('.progress-count')).toBeHidden()
+  const count = page.locator('.progress-count')
+  await expect(count).toBeVisible()
+  expect(await count.evaluate((e) => getComputedStyle(e, '::after').content)).toBe('" fields"')
+  const c = (await count.boundingBox())!
+  const b2 = (await page.locator('.progress').boundingBox())!
+  expect(c.x).toBeGreaterThanOrEqual(b2.x + b2.width)
+  expect(c.x + c.width).toBeLessThanOrEqual(390)
+  expect(b2.width, 'the bar keeps a readable length').toBeGreaterThan(100)
 })

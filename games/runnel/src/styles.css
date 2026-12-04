@@ -368,7 +368,25 @@ button {
   width: min(320px, 70%);
   margin: 0 auto;
 }
-.progress-label, .progress-count { display: none; }
+.progress-label { display: none; }
+/* Plan item 832: without its label a phone's bar read as a bare dark line (plan1204a runnel-P): its count sits at the
+   bar's end on a small paper tag ('10/34 fields'), the way the valley's signs are lettered. */
+.progress-count {
+  flex: none;
+  margin-inline-start: 8px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 25%, transparent);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  /* (a little low on the bar: on a phone Bea's garden sign stands right above the bar's end) */
+  translate: 0 3px;
+  white-space: nowrap;
+}
+.progress-count:not(:empty)::after { content: ' fields'; }
 @media (min-width: 1100px) and (min-height: 640px) {
   .progress-tag {
     gap: 10px;
@@ -385,7 +403,8 @@ button {
     white-space: nowrap;
   }
   .progress-label { display: inline; font-weight: 700; letter-spacing: .04em; }
-  .progress-count { display: inline; font-variant-numeric: tabular-nums; min-width: 3.5em; text-align: right; }
+  .progress-count { display: inline; margin: 0; padding: 0; background: none; box-shadow: none; font-size: inherit; line-height: inherit; translate: none; min-width: 3.5em; text-align: right; }
+  .progress-count:not(:empty)::after { content: none; }
 }
 
 .progress-fill {
