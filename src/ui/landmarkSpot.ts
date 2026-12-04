@@ -115,7 +115,9 @@ export function boxAt(p: { x: number; y: number }, scale = 1, kind?: LandmarkKin
   const h = ART_HALF * scale
   if (!kind) return { x0: p.x - h, y0: p.y - h, x1: p.x + h, y1: p.y + h }
   const e = LANDMARK_EXTENT[kind]
-  return { x0: p.x - h, y0: p.y - (e.top + STROKE) * scale, x1: p.x + h, y1: p.y + (e.bottom + STROKE) * scale }
+  // Plan item 839: the strokes reach past the fills sideways too (the mill wheel's ink drew 1 px onto an Outlet).
+  const w = (ART_HALF + STROKE) * scale
+  return { x0: p.x - w, y0: p.y - (e.top + STROKE) * scale, x1: p.x + w, y1: p.y + (e.bottom + STROKE) * scale }
 }
 
 export function overlaps(a: Box, b: Box, pad = PAD): boolean {
