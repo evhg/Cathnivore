@@ -52,6 +52,21 @@
   --game-runnel: #74c3f2;
   --game-nightshift: #d68cff;
   --game-site: #f4c774;
+  /* Plan item 831: each game's print hangs in its own game's material. */
+  --frame-wood: #8a5a34;
+  --frame-wood-hi: #b98250;
+  --frame-wood-lo: #4e301b;
+  --frame-bunt-a: #d9644a;
+  --frame-bunt-b: #79a94a;
+  --frame-bunt-c: #e8b94a;
+  --frame-paper: #efe6cf;
+  --frame-paper-ink: #2c3850;
+  --frame-kraft: #c7a26b;
+  --frame-kraft-lo: #8d6c3f;
+  --frame-packet: #33662a;
+  --frame-noir: #0b0a12;
+  --frame-neon: #ff4fa0;
+  --frame-neon-b: #52e6ff;
   --live: #8ef0a8;
   --live-halo: rgba(142, 240, 168, 0.35);
 

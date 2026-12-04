@@ -2423,3 +2423,109 @@ h1 {
     text-align: center;
   }
 }
+
+/* Plan item 831: each print in its own game's material, its name in its own voice: Cathnivore's painted market wood
+   under a string of bunting, Runnel's almanac paper with an inked double rule, Hedgerow's kraft seed packet with its
+   green band, NIGHT SHIFT's black window frame lit by its neon. (Fraunces carries the three country games, as it does
+   in each of them; NIGHT SHIFT's name is spaced capitals; no new font loads.) */
+.show-card[data-frame] .show-label { text-transform: none; }
+.show-card[data-frame='market'] .show-label {
+  background: linear-gradient(180deg, var(--frame-wood), var(--frame-wood-lo));
+  color: var(--frame-paper);
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 60%, transparent), inset 0 1px 0 color-mix(in srgb, var(--frame-paper) 35%, transparent);
+}
+.show-card[data-frame='almanac'] .show-label {
+  background: var(--frame-paper);
+  color: var(--frame-paper-ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.14em;
+  box-shadow: inset 0 0 0 1px var(--frame-paper-ink), inset 0 0 0 3px var(--frame-paper), inset 0 0 0 4px color-mix(in srgb, var(--frame-paper-ink) 55%, transparent);
+}
+.show-card[data-frame='packet'] .show-label {
+  background: var(--frame-packet);
+  color: var(--frame-paper);
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 55%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--frame-paper) 30%, transparent);
+}
+.show-card[data-frame='noir'] .show-label {
+  background: var(--frame-noir);
+  color: var(--frame-neon);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  text-shadow: 0 0 6px color-mix(in srgb, var(--frame-neon) 70%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--frame-neon) 55%, transparent), 0 0 10px color-mix(in srgb, var(--frame-neon) 30%, transparent);
+}
+@media (min-width: 1100px) {
+  .hero-show .show-card[data-frame='market'] {
+    box-shadow:
+      0 0 0 2px var(--frame-wood-lo),
+      0 0 0 7px var(--frame-wood),
+      0 0 0 8px var(--frame-wood-hi),
+      0 0 0 9px var(--frame-wood-lo),
+      0 34px 50px -20px var(--show-shadow);
+  }
+  .hero-show .show-card[data-frame='almanac'] {
+    box-shadow:
+      0 0 0 5px var(--frame-paper),
+      0 0 0 6px var(--frame-paper-ink),
+      0 0 0 8px var(--frame-paper),
+      0 0 0 9px color-mix(in srgb, var(--frame-paper-ink) 60%, var(--frame-paper)),
+      0 34px 50px -20px var(--show-shadow);
+  }
+  .hero-show .show-card[data-frame='packet'] {
+    box-shadow:
+      0 0 0 1px var(--frame-kraft-lo),
+      0 0 0 8px var(--frame-kraft),
+      0 0 0 9px var(--frame-kraft-lo),
+      0 34px 50px -20px var(--show-shadow);
+  }
+  .hero-show .show-card[data-frame='noir'] {
+    box-shadow:
+      0 0 0 6px var(--frame-noir),
+      0 0 0 7px color-mix(in srgb, var(--frame-neon) 70%, transparent),
+      0 0 22px 6px color-mix(in srgb, var(--frame-neon) 26%, transparent),
+      0 34px 50px -20px var(--show-shadow);
+  }
+  .hero-show .show-card[data-frame]:is(:hover, :focus-visible) { translate: 0 -3px; }
+  /* the market's string of bunting hung inside the frame's top (the card clips what hangs outside it) */
+  .hero-show .show-card[data-frame='market']::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 10px;
+    z-index: var(--z-2);
+    background: repeating-linear-gradient(90deg, var(--frame-bunt-a) 0 18px, var(--frame-bunt-c) 18px 36px, var(--frame-bunt-b) 36px 54px);
+    mask: conic-gradient(from -45deg at 50% 100%, var(--ink) 90deg, transparent 0) 0 0 / 18px 100% repeat-x;
+    filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--ink) 50%, transparent));
+    pointer-events: none;
+  }
+  /* the seed packet's perforated tear line along its top */
+  .hero-show .show-card[data-frame='packet']::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 3px;
+    height: 4px;
+    z-index: var(--z-2);
+    background: radial-gradient(circle at 50% 50%, var(--frame-kraft) 1.4px, transparent 1.9px) 0 0 / 7px 4px repeat-x;
+    pointer-events: none;
+  }
+}
+@media (max-width: 1099.98px) {
+  .show-strip .show-card[data-frame='market'] { background: var(--frame-wood); box-shadow: 0 0 0 4px var(--frame-wood-lo), 0 18px 26px -14px var(--show-shadow); }
+  .show-strip .show-card[data-frame='almanac'] { background: var(--frame-paper); box-shadow: 0 0 0 3px var(--frame-paper), 0 0 0 4px var(--frame-paper-ink), 0 18px 26px -14px var(--show-shadow); }
+  .show-strip .show-card[data-frame='packet'] { background: var(--frame-kraft); box-shadow: 0 0 0 4px var(--frame-kraft-lo), 0 18px 26px -14px var(--show-shadow); }
+  .show-strip .show-card[data-frame='noir'] { background: var(--frame-noir); box-shadow: 0 0 0 3px var(--frame-noir), 0 0 0 4px color-mix(in srgb, var(--frame-neon) 65%, transparent), 0 0 16px 2px color-mix(in srgb, var(--frame-neon) 22%, transparent), 0 18px 26px -14px var(--show-shadow); }
+}

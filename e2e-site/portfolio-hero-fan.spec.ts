@@ -85,3 +85,15 @@ test('Cath stands full length on a lit floor, not fading out; the phone strip sh
     for (const r of cards) expect(r.left >= -1 && r.right <= vw + 1, JSON.stringify(r)).toBe(true)
   }
 })
+
+// Plan item 831: each game's print hangs in its own game's material (wood and bunting, almanac paper, seed packet,
+// noir window), its name in its own voice; no two frames alike.
+test('each print has its own frame', async ({ page }) => {
+  await page.goto('/')
+  const frames = await page.locator('.show-card').evaluateAll((els) => els.map((e) => [(e as HTMLElement).dataset.frame, getComputedStyle(e).boxShadow, getComputedStyle(e.querySelector('.show-label')!).fontFamily + getComputedStyle(e.querySelector('.show-label')!).color]))
+  expect(frames).toHaveLength(4)
+  expect(new Set(frames.map((f) => f[0])).size).toBe(4)
+  expect(frames.every((f) => f[0])).toBe(true)
+  expect(new Set(frames.map((f) => f[1])).size).toBe(4)
+  expect(new Set(frames.map((f) => f[2])).size).toBeGreaterThanOrEqual(3)
+})
