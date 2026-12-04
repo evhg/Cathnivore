@@ -7982,7 +7982,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
-## 844. [ ] Hedgerow 2D: the camera fits the field *(plan1204d)*
+## 844. [ ] Hedgerow 2D: the camera fits the field *(plan1204d)* *(lane A, in progress)*
 - **Today** (plan1204d hedge-l27-2d-D 15-1037 x 0-900): the playable field (hedges, plots, road) spans x 265-785, about 51% of the canvas width; the rest is lake and an empty right margin, so towers draw about 45 px tall. l34 fits much better: the framing changes level to level. (3D was fitted by item 78; hedge-l27-3d-P still leaves 105-350 and 1290-1390 of 1688 off-field.)
 - **Spec:**
   - Each level's playable bounds (lane, plots, depots, plus a tower's reach) computed once, unit-tested over every level.
