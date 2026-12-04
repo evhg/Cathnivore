@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-04 02:17 UTC
+Planning: lane A, 2026-12-04 02:07 UTC
 
 
 
@@ -7823,7 +7823,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - cathode-classpick specs pass; cathode-title-perf within budget, run alone.
 - **Size:** 2
 
-## 827. [x] NIGHT SHIFT street: the objective you can see in the world *(done 2026-12-04 02:15, lane A)* *(slice 1, cc7916d1: the tag hangs from a cyan leader to the street's gem (no HUD diamond over a world mark), mirrored past 60% width; cathode-hud asserts the leader's foot within 12 px of the projected gem. Slice 2, 6cbfe9db: a focal lamp over the first mark (mark moved 3.4 m on, in front of the low market wall that hid it), beam + wide pool, calmed on arrival; `scripts/cathode-827-measure.mjs` P and D: pool ranks 1st of 34 visible road spots (155 vs 135; 145 vs 126). Left: the wall/road breakup line. Phone firefight-12 already reads 260/260 calls, so the breakup must merge into existing builder materials (level.ts `b.add`/`b.box` on the market's materials: zero new calls), then re-run cathode-perf alone and shoot P/D. Slice 3: the breakup in the shaders (CATHODE_BREAKUP, market only): patched and sunk tarmac with wet seams, gully grates, a granite kerb, weathered walls with a damp band; zero new draw calls (phone firefight-12 260/260 alone), the pool still ranks 1st (P 155 vs 134, D 144 vs 125); cathode-street, -arrival 4/4 --retries=0)*
+## 827. [x] NIGHT SHIFT street: the objective you can see in the world *(done 2026-12-04 02:05, lane A)* *(slice 1, cc7916d1: the tag hangs from a cyan leader to the street's gem (no HUD diamond over a world mark), mirrored past 60% width; cathode-hud asserts the leader's foot within 12 px of the projected gem. Slice 2, 6cbfe9db: a focal lamp over the first mark (mark moved 3.4 m on, in front of the low market wall that hid it), beam + wide pool, calmed on arrival; `scripts/cathode-827-measure.mjs` P and D: pool ranks 1st of 34 visible road spots (155 vs 135; 145 vs 126). Left: the wall/road breakup line. Phone firefight-12 already reads 260/260 calls, so the breakup must merge into existing builder materials (level.ts `b.add`/`b.box` on the market's materials: zero new calls), then re-run cathode-perf alone and shoot P/D. Slice 3: the breakup in the shaders (CATHODE_BREAKUP, market only): patched and sunk tarmac with wet seams, gully grates, a granite kerb, weathered walls with a damp band; zero new draw calls (phone firefight-12 260/260 alone), the pool still ranks 1st (P 155 vs 134, D 144 vs 125); cathode-street, -arrival 4/4 --retries=0)*
 - **Today** (plan1203d ns-street-P (2x) 655-998 x 282-320, 0-450 x 200-620): the 'UNDER THE LAMP · 12 m' tag floats mid-screen with nothing tying it to a place, and the lamp it names isn't the brightest thing in the frame; the left wall is a dark blurred slab, the road uniform black.
 - **Spec:**
   - The objective tag hangs from a thin leader line to a world marker at its spot; off-screen it slides to the edge with an arrow.
