@@ -86,7 +86,7 @@ test.describe('NIGHT SHIFT HUD (plan item 29)', () => {
       return {
         text: plate.textContent, visible: cs.visibility !== 'hidden' && b.width > 0 && !wp.hidden, size: parseFloat(cs.fontSize), overCross: b.left < cx + 12 && b.right > cx - 12 && b.top < cy + 12 && b.bottom > cy - 12,
         worldMark: wp.classList.contains('world-mark'), leadLen: Math.hypot(lead.width, lead.height),
-        footOff: Math.hypot(foot[0]! - px, foot[1]! - py), headOff: Math.hypot(head[0]! - edge, head[1]! - (b.top + b.bottom) / 2),
+        rightFrac: b.right / innerWidth, footOff: Math.hypot(foot[0]! - px, foot[1]! - py), headOff: Math.hypot(head[0]! - edge, head[1]! - (b.top + b.bottom) / 2),
       }
     })
     expect(r.text).toMatch(/^UNDER THE LAMP \u00b7 \d+ m$/)
@@ -97,6 +97,8 @@ test.describe('NIGHT SHIFT HUD (plan item 29)', () => {
     expect(r.leadLen).toBeGreaterThan(20)
     expect(r.footOff).toBeLessThanOrEqual(12)
     expect(r.headOff).toBeLessThanOrEqual(8)
+    // Plan item 849: a dead-ahead tag hangs up and to the left, clear of the held weapon right of centre.
+    expect(r.rightFrac).toBeLessThanOrEqual(0.55)
   })
 
   test('the round count drops when she fires', async ({ page, hasTouch }) => {

@@ -588,8 +588,10 @@ export class Hud {
       // the first frame the goal is dead ahead, and the bare street said nothing about where to walk.
       const named = !!w.name && !off;
       this.wp.classList.toggle("named", named);
-      // Plan item 827: the tag rises up and to the right off the diamond; right of 60% of the width, up and to the left.
-      this.wp.classList.toggle("flip", named && px > W * 0.6);
+      // Plan item 827: the tag rises up and to the right off the diamond; right of 40% of the width, up and to the left.
+      // (Plan item 849: 60% hung a dead-ahead tag over the held weapon, which always rises right of centre: The Pin's
+      // tip ran into 'UNDER THE LAMP' on a phone.)
+      this.wp.classList.toggle("flip", named && px > W * 0.4);
       this.wp.classList.toggle("world-mark", !off && !!w.mark);
       this.wp.classList.toggle("lbl-up", !off && (named ? onCross || py < H / 2 : py < H / 2 && rc < Math.max(160, 180 * u)));
       this.wp.classList.toggle("pulse", this.wpPulse > 0);
