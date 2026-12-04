@@ -7879,7 +7879,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Lighthouse (gate 7) holds; shots P and D before/after.
 - **Size:** 2
 
-## 832. [ ] Critique bug batch (plan1204a)
+## 832. [ ] Critique bug batch (plan1204a) *(lane A, in progress)*
 - cath-game-D 470-600 x 830-870: the hand card title 'Buy Late Harvest Fai' is clipped (item 787 meant every title to read).
 - hedge-l27-3d-P 630-770 x 650-800: 3D Cath reads as tilted about 40 degrees, as if falling (a pose, or the top-down camera foreshortening her?).
 - hedge-l27-2d-D 1065-1240 x 85-160: the 'Cath's pick' tag collides with the Scarecrow price chip.
