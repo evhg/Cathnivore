@@ -433,9 +433,18 @@ export default function CampaignMap({
     }
     const homes = CHAPTER_HOMES[chapters[target]!.id] ?? []
     const end = pins[target]!
+    // Plan item 843: the spur to each further home bows away from the pin's own hex, so it doesn't run straight
+    // through that hex's name (chapter 1's spur to Highmoor crossed 'Brindle Hills').
+    const own = homes[0] ? centre(homes[0]) : end
     for (const h of homes.slice(1)) {
       const c = centre(h)
-      d += ` M${end.x.toFixed(1)} ${end.y.toFixed(1)} L${c.x.toFixed(1)} ${c.y.toFixed(1)}`
+      const mx = (end.x + c.x) / 2
+      const my = (end.y + c.y) / 2
+      let nx = -(c.y - end.y)
+      let ny = c.x - end.x
+      if (nx * (mx - own.x) + ny * (my - own.y) < 0) [nx, ny] = [-nx, -ny]
+      const k = 0.2
+      d += ` M${end.x.toFixed(1)} ${end.y.toFixed(1)} Q${(mx + nx * k).toFixed(1)} ${(my + ny * k).toFixed(1)} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`
     }
     return d === `M${herPin.x.toFixed(1)} ${herPin.y.toFixed(1)}` ? null : d
   })()
