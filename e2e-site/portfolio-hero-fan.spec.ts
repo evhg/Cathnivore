@@ -148,3 +148,42 @@ test("NIGHT SHIFT's print is lit to stand beside the others", async ({ page }) =
   const others = (means.cathnivore! + means.runnel! + means.hedgerow!) / 3
   expect(means.nightshift!, JSON.stringify(means)).toBeGreaterThanOrEqual(others * 0.7)
 })
+
+// Plan item 836: NIGHT SHIFT's print is as sharp as the boards beside it: the Laplacian variance of its 960 px print's
+// luma is at least 60% of the other three's median (it was 24%: a soft 3D frame under a canopy).
+test("NIGHT SHIFT's print is sharp beside the others", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1100, 'one viewport is enough')
+  await page.goto('/')
+  const lap = await page.evaluate(async () => {
+    const out: Record<string, number> = {}
+    for (const g of ['cathnivore', 'runnel', 'hedgerow', 'nightshift']) {
+      const img = new Image()
+      img.src = `/work/games-${g}-960.webp`
+      await img.decode()
+      const c = document.createElement('canvas')
+      const w = (c.width = img.naturalWidth)
+      const h = (c.height = img.naturalHeight)
+      const x = c.getContext('2d')!
+      x.drawImage(img, 0, 0)
+      const d = x.getImageData(0, 0, w, h).data
+      const L = new Float32Array(w * h)
+      for (let i = 0; i < w * h; i++) L[i] = 0.299 * d[i * 4]! + 0.587 * d[i * 4 + 1]! + 0.114 * d[i * 4 + 2]!
+      let s = 0
+      let s2 = 0
+      let n = 0
+      for (let y = 1; y < h - 1; y++) {
+        for (let xx = 1; xx < w - 1; xx++) {
+          const i = y * w + xx
+          const v = 4 * L[i]! - L[i - 1]! - L[i + 1]! - L[i - w]! - L[i + w]!
+          s += v
+          s2 += v * v
+          n++
+        }
+      }
+      out[g] = s2 / n - (s / n) ** 2
+    }
+    return out
+  })
+  const others = [lap.cathnivore!, lap.runnel!, lap.hedgerow!].sort((a, b) => a - b)
+  expect(lap.nightshift!, JSON.stringify(lap)).toBeGreaterThanOrEqual(others[1]! * 0.6)
+})

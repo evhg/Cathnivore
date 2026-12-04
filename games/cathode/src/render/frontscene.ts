@@ -210,8 +210,13 @@ const MENU_MOOD: Record<string, { pose: string; face: FaceExpression }> = {
   credits: { pose: "fond", face: "smirk" },
 };
 const MENU_MOOD_S = 4;
-/** Plan item 585: how much closer to her head the key-art lens stands than the title's (2: half the distance). */
-const KEYART_PUSH = 1.9;
+/** Plan item 836: the key-art lens. `push`: how much closer to her head it stands than the title's (item 585's 1.9
+ *  framed her waist-up under a wall of canopy); `orbit`: radians it swings round her head, her three-quarter with
+ *  the lit shop window and the LUNA sign beside her face; `furl`: her umbrella furled in her fist, so no canopy fills
+ *  the frame's top (leaned back or aside, it filled the street behind her instead; 2026-12-04 probes).
+ *  `window.__keyart` overrides these for tuning (scripts/nightshift-836-shots.mjs). */
+const KEYART = { push: 2.3, orbit: -0.22, furl: 1 };
+const keyartLens = (): typeof KEYART => ({ ...KEYART, ...((globalThis as { __keyart?: Partial<typeof KEYART> }).__keyart ?? {}) });
 /** Plan item 585: the key art's toe (the title's 0.6 crushed the street round her to black at card size). */
 const KEYART_TOE = 0;
 /** Plan item 574: how much of the street's fog the class pick clears (0.5: half). */
@@ -864,6 +869,9 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
   let clock = 0;
   let idleK = 0;
   const idleHead = new THREE.Vector3();
+  const keyartTurn = new THREE.Quaternion();
+  let keyartFurled = false;
+  const UP = new THREE.Vector3(0, 1, 0);
   const idleReduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function aim(t: number, dt: number): void {
     const u = (((t / LOOP_S) % 1) + 1) % 1;
@@ -952,8 +960,15 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
     // Plan item 585: the key-art shoot comes in along the same line to her head (which keeps its place in the frame),
     // so at card size she reads as the poster's subject: her head about a fifth of its height, not a tenth.
     if (o.keyart && titleK > 0.5) {
+      const ka = keyartLens();
       idleHead.set(0, 0, 0).applyMatrix4(cath.head.matrixWorld);
-      cam.position.sub(idleHead).divideScalar(KEYART_PUSH).add(idleHead);
+      cam.position.sub(idleHead).divideScalar(ka.push).add(idleHead);
+      // Plan item 836: swung round her head on the vertical, the lens turning with it, so her head keeps its place.
+      if (ka.orbit) {
+        keyartTurn.setFromAxisAngle(UP, ka.orbit);
+        cam.position.sub(idleHead).applyQuaternion(keyartTurn).add(idleHead);
+        cam.quaternion.premultiply(keyartTurn);
+      }
     }
     canvas.dataset.idlePush = (idleK * titleK).toFixed(2);
     if (!o.still) {
@@ -1068,6 +1083,8 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
       }
     }
     cath.update(dt, time, world.wind);
+    // Plan item 836: the poster's umbrella is furled in her fist.
+    if (o.keyart && keyartLens().furl && !keyartFurled) cath.indoors((keyartFurled = true));
     // The rain round the sign dims as the wardrobe's class key takes over.
     neon.update(time, o.still, cam, 1 - 0.7 * wd.w);
     // Plan item 767: the title's street (the sodium lamp's cone, the passer-by's umbrella) stands between the lens and

@@ -73,6 +73,24 @@ async function encode(b64, mime, grade = null) {
         const g = c.getContext('2d')
         g.imageSmoothingQuality = 'high'
         g.drawImage(source, 0, 0, w, h)
+        if (grade?.sharpen) {
+          // Plan item 836: print sharpening at the print's own size, an unsharp mask (a 3x3 binomial blur's
+          // difference times `sharpen`): the render's soft 3D edges against three crisp 2D boards.
+          const d = g.getImageData(0, 0, w, h)
+          const a = d.data
+          const src = new Uint8ClampedArray(a)
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const i = (y * w + x) * 4
+              for (let k = 0; k < 3; k++) {
+                const at = (dx, dy) => src[i + (dy * w + dx) * 4 + k]
+                const blur = (4 * at(0, 0) + 2 * (at(-1, 0) + at(1, 0) + at(0, -1) + at(0, 1)) + at(-1, -1) + at(1, -1) + at(-1, 1) + at(1, 1)) / 16
+                a[i + k] = src[i + k] + grade.sharpen * (src[i + k] - blur)
+              }
+            }
+          }
+          g.putImageData(d, 0, 0)
+        }
         return [w, c.toDataURL('image/webp', w >= 1440 ? 0.8 : 0.74).split(',')[1]]
       })
     },
@@ -82,9 +100,11 @@ async function encode(b64, mime, grade = null) {
   return outs
 }
 
+const SHARPEN = Number(process.env.KEYART_SHARPEN ?? 1.2)
 // Plan item 831: NIGHT SHIFT's print is a noir street (mean luminance 56 where the others read about 139); its grade
 // brings it to 70% of theirs: the street lifted out of black, her face as the render lit it.
-const NIGHT_GRADE = { face: { x: 0.665, y: 0.37, rx: 0.13, ry: 0.3 }, gain: 5, fill: 0.12 }
+// Plan item 836: the face ellipse follows the poster's closer framing, and the print is sharpened (`sharpen`).
+const NIGHT_GRADE = { face: { x: 0.69, y: 0.4, rx: 0.12, ry: 0.3 }, gain: 5, fill: 0.12, sharpen: SHARPEN }
 
 async function write(name, b64, mime = 'image/png') {
   for (const [w, data] of await encode(b64, mime, name === 'nightshift' ? NIGHT_GRADE : null)) {
