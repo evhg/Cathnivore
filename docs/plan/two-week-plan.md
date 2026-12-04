@@ -7978,7 +7978,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - ns-play-D 790-890 x 40-560: the slung rifle clips through her hood and head; ns-play-P 680-720 x 585-870: a pistol floats beside the crate.
 - runnel-P 2-35 x 355-430: the board's left column touches the frame (about 3 px left margin against 30 px right). *(closed by measurement lane A 12:20: the daily's hexes run 6.7 to 383.3 at 390 px, 6.7 px each side: centred.)*
 - ns-title-D 457-650 x 505-548: the Ledger's classified line is about 9 px condensed type. *(fixed lane A 12:25: it was 13 px (the --fs-1 floor) at 78% width; now full width, still three lines in the card. Shots scratchpad plan1204c/a843 ns-title-D.)*
-- hedge-l34-2d-P 370-765 x 255-365: Cath's "Look at them go!" bubble over the top row in a wave (see item 837's l34 line).
+- hedge-l34-2d-P 370-765 x 255-365: Cath's "Look at them go!" bubble over the top row in a wave (see item 837's l34 line). *(moved lane A 18:25 to item 845, the one label layer, with item 837's l34 line.)*
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
@@ -8026,7 +8026,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** pairwise silhouette IoU between class renders (same camera, alpha mask) <= 0.85; D thumbnails >= 72 CSS px tall with mean luminance >= 0.25; cathode-perf (alone) phone firefight-12 within budget; cathode-classpick specs pass; posters re-rendered if title sources change; shots P (844x390) and D.
 - **Size:** 3
 
-## 849. [ ] Critique bug batch (plan1204d) *(lane A, in progress)*
+## 849. [x] Critique bug batch (plan1204d) *(done 2026-12-04 18:25, lane A: 2 fixed (the month strip's letters, the objective tag clear of the weapon), 3 closed by decision or measurement)*
 - ns-play-D 1133-1250 x 175-187 (and P 300-525 x 1385-1410): the class stat deltas read inverted: bonuses '+4', '+7' in danger red, penalties '-6', '-5' neutral grey. *(closed by decision lane A 18:15: not inverted; the one-accent rule (C13T) stamps her leads in the accent red and leaves the rest in the card's ink, as the dials' edge band does (item 656); green/red good/bad would add a second accent.)*
 - ns-street-P (1688x780) 1120-1200 x 330-780: the first-person weapon rises into the waypoint label 'UNDER THE LAMP · 8 m' (890-1215 x 305-345). *(fixed lane A 18:22: the named tag flips up-left past 40% of the width (was 60%), so a dead-ahead tag hangs over the street's left, clear of the weapon that always rises right of centre; cathode-hud 'names where to walk' asserts its right edge <= 55% (P and D pass). Shots scratchpad a849 ns-street-P.)*
 - cath-title-P 100-340 x 365-510 vs cath-setup-P 75-330 x 265-430: region names differ by screen on a phone ('Moor', 'Salt', 'Kings' on the title board; 'Brindle', 'River' on the Setup; full names in game). *(closed by decision lane A 18:25: one rule, not three: every board's plaques take the region's short name when the full one can't fit its hex at that size (Map.tsx `fitPlaquesOnce`); the title's board is the smallest, so it shortens most. Full names everywhere would need 9 px type on the title board.)*
