@@ -306,20 +306,38 @@ for (const scheme of ['light', 'dark'] as const) {
 test("on an upright phone the solve plays out into Bea's garden before the result", async ({ page }) => {
   test.skip(page.viewportSize()!.width > 600, 'the upright phone')
   await page.goto('/runnel/?nohelp&shotsolve')
-  await page.locator('[data-last]').click()
-  const t0 = Date.now()
-  await page.locator('.bea-garden[data-beat]').waitFor({ state: 'attached', timeout: 3000 })
-  await page.waitForTimeout(600)
-  const m = await page.evaluate(() => {
-    const g = document.querySelector('.bea-garden')!.getBoundingClientRect()
-    return { w: g.width, h: g.height, inView: g.left >= 0 && g.top >= 0 && g.right <= innerWidth && g.bottom <= innerHeight, strip: document.getElementById('win-strip')!.hidden }
+  // Measured when the beat begins, its step-up run to the end (a sample 600 ms after the beat, or any frame-by-frame
+  // watch, read a half-grown garden or the risen result on a loaded CI runner, where no frame lands mid-beat): the
+  // garden's stepped-up size, whether it's wholly in view and the result still hidden, and how long after the tap
+  // the result rose.
+  await page.locator('[data-last]').waitFor()
+  await page.evaluate(() => {
+    type Beat = { w: number; h: number; inView: boolean; strip: boolean; after: number }
+    const w = window as unknown as { __beat: Promise<Beat> }
+    let tap = 0
+    document.querySelector('[data-last]')!.addEventListener('click', () => { tap ||= performance.now() }, { capture: true })
+    const gEl = document.querySelector<HTMLElement>('.bea-garden')!
+    const strip = document.getElementById('win-strip')!
+    w.__beat = new Promise((done) => {
+      let beat = { w: 0, h: 0, inView: false, strip: false }
+      new MutationObserver(() => {
+        if (gEl.hasAttribute('data-beat') && !beat.w) {
+          for (const a of gEl.getAnimations()) a.finish()
+          const g = gEl.getBoundingClientRect()
+          beat = { w: g.width, h: g.height, inView: g.left >= 0 && g.top >= 0 && g.right <= innerWidth && g.bottom <= innerHeight, strip: strip.hidden }
+        }
+      }).observe(gEl, { attributes: true, attributeFilter: ['data-beat'] })
+      new MutationObserver(() => { if (!strip.hidden) done({ ...beat, after: performance.now() - tap }) }).observe(strip, { attributes: true })
+    })
   })
+  await page.locator('[data-last]').click()
+  const m = await page.evaluate(() => (window as unknown as { __beat: Promise<{ w: number; h: number; inView: boolean; strip: boolean; after: number }> }).__beat)
   expect(m.w).toBeGreaterThanOrEqual(140)
   expect(m.h).toBeGreaterThanOrEqual(90)
   expect(m.inView).toBe(true)
   expect(m.strip).toBe(true)
   await page.locator('#win-strip').waitFor({ state: 'visible', timeout: 10_000 })
-  expect(Date.now() - t0).toBeGreaterThanOrEqual(1400)
+  expect(m.after).toBeGreaterThanOrEqual(1400)
   // the beat ends as the result rises
   await expect(page.locator('.bea-garden[data-beat]')).toHaveCount(0)
 })
