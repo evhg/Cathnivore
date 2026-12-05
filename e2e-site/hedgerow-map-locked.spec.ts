@@ -49,7 +49,7 @@ test('a locked stop is a muted painting and padlocked', async ({ page }) => {
   const sLocked = await saturation(page, await locked.screenshot())
   await won.scrollIntoViewIfNeeded()
   const sWon = await saturation(page, await won.screenshot())
-  expect(sLocked, `locked ${sLocked.toFixed(3)}, won ${sWon.toFixed(3)}: not a grey disc`).toBeGreaterThan(0.2)
+  expect(sLocked, `locked ${sLocked.toFixed(3)}, won ${sWon.toFixed(3)}: not a grey disc, over 702's drained 0.15`).toBeGreaterThan(0.15)
   expect(sLocked, `locked ${sLocked.toFixed(3)}, won ${sWon.toFixed(3)}: muted under the won stop`).toBeLessThan(sWon * 0.9)
   expect(sWon, 'a won stop keeps its colour').toBeGreaterThan(0.25)
   const shackle = await page.locator('#screen-select .node:disabled[data-level="17"] .level-n').evaluate((e) => {

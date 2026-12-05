@@ -485,6 +485,16 @@ const ACT_STOPS: string[][] = [
   ["scroll", "clocktower", "boat", "silo", "inn", "stall", "court", "bubble", "tent", "crown"],
 ];
 
+/**
+ * Plan item 874: the sky over act `n`'s stops (1-based), its water lifted toward the paper, so each coin is a little
+ * painting of the place (a sky over its ground) rather than an icon on a disc.
+ */
+export function stopSky(n: number): string {
+  const w = PALS[(((n - 1) % PALS.length) + PALS.length) % PALS.length]!.water;
+  const mix = (i: number): number => Math.round(parseInt(w.slice(1 + 2 * i, 3 + 2 * i), 16) * 0.55 + parseInt(PAPER.slice(1 + 2 * i, 3 + 2 * i), 16) * 0.45);
+  return `#${[0, 1, 2].map((i) => mix(i).toString(16).padStart(2, "0")).join("")}`;
+}
+
 /** The landmark's name for level `id` (1-based; acts of ten). */
 export function stopArtKey(id: number): string {
   const act = Math.floor((id - 1) / 10) % ACT_STOPS.length;

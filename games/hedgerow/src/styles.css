@@ -7168,8 +7168,11 @@ img.act-scene {
   /* (the rim is padding, not a border, so the pin, badge and bunting keep their places on the coin's edge) */
   border: 0;
   padding: var(--rim);
-  background-origin: content-box, border-box, border-box;
-  background-clip: content-box, border-box, border-box;
+  /* Plan item 874: a sky over the field (the act's own, `--stop-sky` from map.ts), so each coin is a painting of the
+     place; a locked one's sky is weathered toward the old field. */
+  --coin-sky: linear-gradient(to bottom, var(--stop-sky, transparent) 0 30%, color-mix(in srgb, var(--stop-sky, transparent) 45%, transparent) 46%, transparent 60%);
+  background-origin: content-box, content-box, border-box, border-box;
+  background-clip: content-box, content-box, border-box, border-box;
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--rim-line) 55%, transparent),
     inset 0 3px 5px color-mix(in srgb, var(--rim-line) 30%, transparent),
@@ -7179,27 +7182,32 @@ img.act-scene {
 }
 #screen-select .stop > .node:not(:disabled) > .level-num.vignette {
   background-image:
+    var(--coin-sky),
     radial-gradient(ellipse 70% 60% at 50% 35%, var(--map-plinth-top), var(--map-plinth-base)),
     var(--woodgrain),
     var(--rim-wood);
 }
 #screen-select .stop > .node.cleared > .level-num.vignette {
   background-image:
+    var(--coin-sky),
     radial-gradient(ellipse 70% 60% at 50% 35%, var(--map-turf-top), var(--pasture)),
     var(--woodgrain),
     var(--rim-wood);
 }
 #screen-select .stop > .node.next:not(.cleared) > .level-num.vignette {
   background-image:
+    var(--coin-sky),
     radial-gradient(ellipse 70% 60% at 50% 35%, color-mix(in srgb, var(--wheat) 45%, var(--paper)), color-mix(in srgb, var(--wheat) 80%, var(--soil))),
     var(--woodgrain),
     var(--rim-wood);
 }
 /* Locked: weathered silver-grey oak, a parchment field, the landmark printed in sepia, sunk 3 px into the land. */
 #screen-select .stop > .node:disabled > .level-num.vignette {
+  --coin-sky: linear-gradient(to bottom, color-mix(in srgb, var(--stop-sky, transparent) 55%, var(--map-rim-old-field-hi)) 0 30%, transparent 58%);
   --rim-wood: radial-gradient(circle at 38% 22%, var(--map-rim-old-hi), var(--map-rim-old) 58%, var(--map-rim-old-lo));
   --rim-line: var(--map-rim-old-line);
   background-image:
+    var(--coin-sky),
     radial-gradient(ellipse 70% 60% at 50% 35%, color-mix(in srgb, var(--map-turf-top) 40%, var(--map-rim-old-field-hi)), color-mix(in srgb, var(--pasture) 55%, var(--map-rim-old-field))),
     var(--woodgrain),
     var(--rim-wood);
@@ -7226,6 +7234,7 @@ img.act-scene {
     --rim-wood: radial-gradient(circle at 38% 22%, color-mix(in srgb, var(--map-rim-old-hi) 65%, black), color-mix(in srgb, var(--map-rim-old) 62%, black) 58%, color-mix(in srgb, var(--map-rim-old-lo) 60%, black));
     --rim-line: color-mix(in srgb, var(--map-rim-old-line) 50%, black);
     background-image:
+      var(--coin-sky),
       radial-gradient(ellipse 70% 60% at 50% 35%, color-mix(in srgb, var(--map-rim-old-field-hi) 70%, black), color-mix(in srgb, var(--map-rim-old-field) 60%, black)),
       var(--woodgrain),
       var(--rim-wood);

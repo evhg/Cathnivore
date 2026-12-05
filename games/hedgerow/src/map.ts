@@ -14,7 +14,7 @@ import { briefExpression } from "./brief";
 import { startPlatePreview, type PlatePreview } from "./platepreview";
 import { openActs } from "./unlocks";
 import { landState, stopLandSvg } from "./stopland";
-import { stopArtKey, stopArtSvg } from "./stopart";
+import { stopArtKey, stopArtSvg, stopSky } from "./stopart";
 import { actProps, scenerySpots, settle } from "./scenery";
 import { isUnlocked, medalsOf, remixMedalsOf, DIFFICULTY_MEDALS, REMIX_MEDALS, type SaveData } from "./store";
 
@@ -2846,6 +2846,8 @@ export function renderMap(list: HTMLElement, levels: Level[], data: SaveData, op
     li.style.setProperty("--ground-base", groundBase(n));
     li.style.setProperty("--ground", `url("${svgImg(groundSvg(n, lvs.map((lv) => (data.stars[String(lv.id)] ?? 0) > 0), matchMedia("(max-width: 599px)").matches ? 0.6 : 1, matchMedia("(max-width: 599px)").matches))}")`);
     li.dataset.act = String(n);
+    // Plan item 874: the sky every stop's coin paints over its landmark, in the act's own light.
+    li.style.setProperty("--stop-sky", stopSky(n));
     trail.append(path);
     // Plan item 274: the act's landmark props, settled on open ground once the stops are laid out (layoutLanes).
     const scenery = document.createElement("div");
