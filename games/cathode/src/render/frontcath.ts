@@ -38,7 +38,7 @@ export interface FrontCath {
    */
   stance(kind: string | null, instant?: boolean): void;
   /** Plan item 180: the stance she holds now, its weight (0..1; 1 once the blend is done), how long the last blend took (loop s) and her posing hand. */
-  readonly poseState: { kind: string | null; w: number; blendS: number; hand: [number, number, number]; prop: HeldProp | null; gap: number | null; strap: number | null; joints: string; ready: number };
+  readonly poseState: { kind: string | null; w: number; blendS: number; hand: [number, number, number]; prop: HeldProp | null; gap: number | null; strap: number | null; holster: number | null; joints: string; ready: number };
   /** Plan item 136: the class idle playing now, how far through it is (0..1) and the gun in her hand, or null. */
   readonly clipState: { kind: string; u: number; prop: HeldProp | null } | null;
   /**
@@ -4924,9 +4924,31 @@ float reliefShade( vec2 uv ) {
         for (let i = 0; i < pos.count; i++) best = Math.min(best, v.fromBufferAttribute(pos, i).applyMatrix4(sling.matrixWorld).distanceTo(at));
         strap = r(best);
       }
+      // Plan item 859: with the Gunslinger's kit on, the gap (m) from her hand to the holstered revolver it hovers over.
+      let holster: number | null = null;
+      const gs = kits.get("gunslinger");
+      if (gs?.visible) {
+        let rev: THREE.Object3D | null = null;
+        gs.traverse((o) => {
+          if (o.name === "kit-gunslinger-revolver") rev = o;
+        });
+        if (rev) {
+          group.updateMatrixWorld(true);
+          const at = foreL.localToWorld(gripPt.clone());
+          const v = new THREE.Vector3();
+          let best = Infinity;
+          (rev as THREE.Object3D).traverse((o) => {
+            const m = o as THREE.Mesh;
+            if (!m.isMesh || !o.visible) return;
+            const pos = m.geometry.attributes.position as THREE.BufferAttribute;
+            for (let i = 0; i < pos.count; i++) best = Math.min(best, v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).distanceTo(at));
+          });
+          if (best < Infinity) holster = r(best);
+        }
+      }
       const q = (n: number) => Math.round(n * 100) / 100;
       const joints = [...upperL.matrix.elements, ...foreL.matrix.elements, chest.rotation.x, chest.rotation.y, chest.rotation.z, pelvis.rotation.y, pelvis.rotation.z, headPivot.rotation.x, headPivot.rotation.y, headPivot.rotation.z].map(q).join(",");
-      return { kind: stanceNow, w: stanceW, blendS, hand: [r(handNow.x), r(handNow.y), r(handNow.z)] as [number, number, number], prop: propNow, gap, strap, joints, ready: r(readyK) };
+      return { kind: stanceNow, w: stanceW, blendS, hand: [r(handNow.x), r(handNow.y), r(handNow.z)] as [number, number, number], prop: propNow, gap, strap, holster, joints, ready: r(readyK) };
     },
     ready(yaw = 0) {
       readyWant = true;
