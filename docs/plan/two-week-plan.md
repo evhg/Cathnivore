@@ -8113,7 +8113,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots of the portfolio and /games/ at P and D, before and after.
 - **Size:** 1
 
-## 859. [ ] NIGHT SHIFT: Cath's hands hold what she carries *(plan1205c)*
+## 859. [ ] NIGHT SHIFT: Cath's hands hold what she carries *(plan1205c)* *(lane A, in progress)*
 - **Today** (plan1205c ns-play-D 640-720 x 330-400, ns-title-D, ns-street-D): at the class pick the Ghost's right hand floats open beside the rifle and the left hand doesn't close on what it carries; on the title the umbrella hand reads as a mitten near the shaft, not around it. Every class pose and the title pose are the same hand: the props look pasted on.
 - **Spec:** each prop Cath carries (umbrella, each class's weapon or tool) gets a named grip socket (and a second socket where two hands hold it). The pose solver (the same IK the arms already use) places each wrist on its socket, and the hand takes a closed grip shape (fingers curled round the shaft: a per-hand curl on the existing hand mesh, or 543's fingers if that has landed). A hand with nothing to hold rests at the side or in a pocket, never open in the air. Re-render the posters and the key art after.
 - **Accept:**
@@ -8132,7 +8132,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots solved and unsolved, P and D, before and after.
 - **Size:** 1
 
-## 861. [ ] Hedgerow 2D: each fleet type has its own silhouette *(plan1205c)* *(lane A, in progress)*
+## 861. [x] Hedgerow 2D: each fleet type has its own silhouette *(plan1205c)* *(closed by inspection 2026-12-05 09:28, lane A: already built: item 285/749's top-down kinds (scooter, box lorry, pickup, high-roof van, delivery van, hatchback, drone...) with e2e-site/hedgerow-vehicles holding every pair of Fleet classes at mask IoU <= 0.8 and tone-or-shape apart; l34 D shows them apart. l27's column of lookalike purple shells is its 'Sealed lorries' twist (a wrapped shell, by design), and a wave of one kind is one kind.)*
 - **Today** (plan1205c hedge-l27-2d-D 280-580 x 300-760, hedge-l27-2d-P, hedge-l34-2d-*): from above, the convoy's types are near-identical lozenges in purple or blue; the only cue is the colour. The player can't tell an armoured lorry from a van at a glance, so they can't plan against what is coming. Item 857 added wear; type still doesn't read.
 - **Spec:** each fleet type's 2D sprite gets a top-down silhouette of its own, drawn in the 2D sprite module: a box lorry (long, cab plus a separate box with a gap), a van (short, rounded bonnet), a plated or sealed lorry (angular, with rivet plates), the airborne drone (a cross with four rotor discs and a ground shadow) and the heavy plant (tracks either side). Hollowell's livery stripe on each. Wheels show as dark tabs that tick as it moves (off under reduced motion). The roster cards in the Next panel use the same art.
 - **Accept:**
