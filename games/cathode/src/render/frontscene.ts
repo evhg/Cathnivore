@@ -12,7 +12,7 @@
 
 import { keyDip } from "./keydip";
 import { gunIcon, gunReel, type GunReel } from "./gunportrait";
-import { bookingPhoto } from "./bookingphoto";
+import { bookingPhoto, classSilhouetteIoU } from "./bookingphoto";
 import { CATH_HERO } from "../game/armdress";
 import * as THREE from "three";
 import { testFireLook } from "../game/testfire";
@@ -160,6 +160,8 @@ export interface FrontScene {
   gunIcon(weaponCls: string, cls?: string): string | null;
   /** Plan item 588: a class's booking photo, the 3D Cath in its coat, kit, pose and face under a noir key (cached). */
   bookingPhoto(cls: string): string | null;
+  /** Item 848: pairwise silhouette IoU between the five classes as dressed and posed for the pick (a check). */
+  classSilhouettes(): Record<string, number>;
   readonly stats: { frames: number; drawCalls: number; triangles: number; cathTriangles: number; ms: number };
 }
 
@@ -1753,6 +1755,10 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
       const key = CLASS_KEY[cls];
       if (!key) return null;
       return bookingPhoto(world.renderer, phone, cls, { coat: CLASS_COAT[cls] ?? null, key, expression: CLASS_EXPRESSION[cls] ?? "smirk" }, Object.keys(CLASS_KEY));
+    },
+    classSilhouettes() {
+      const looks = Object.fromEntries(Object.entries(CLASS_KEY).map(([cls, key]) => [cls, { coat: CLASS_COAT[cls] ?? null, key, expression: CLASS_EXPRESSION[cls] ?? "smirk" }]));
+      return classSilhouetteIoU(world.renderer, phone, looks);
     },
   };
   return scene;

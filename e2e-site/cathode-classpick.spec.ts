@@ -815,6 +815,46 @@ test('the booking photos are 3D stills of her, five different looks', async ({ p
   for (const d of diff) expect(d, JSON.stringify(diff)).toBeGreaterThanOrEqual(0.15)
 })
 
+// Item 848: five classes, five silhouettes. At D the booking photos stand 72 px or more and read (mean relative
+// luminance 0.25 or more, dimmed as they are unpicked: at brightness .62 they measured 0.12); and her whole figure,
+// dressed and posed per class through one lens, overlaps any other class's by 85% (IoU) or less.
+test('at D the booking photos are 72 px and lit; the five class figures differ in silhouette', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'the desktop lineup; the phone tabs keep their 48 px photos')
+  test.setTimeout(240_000)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await fresh(page, hasTouch)
+  await page.goto('/nightshift/?front=classpick&shot&t=8&class=gunslinger&rs=0.5')
+  const mugs = page.locator('.cp-opt > .cp-opt-mug')
+  await expect(page.locator('.cp-opt > .cp-opt-mug[data-photo="3d"] img.cp-mug-photo')).toHaveCount(5, { timeout: 150_000 })
+  await page.waitForTimeout(600) // the filter's 200 ms ease
+  const lums: number[] = []
+  for (let i = 0; i < 5; i++) {
+    const m = mugs.nth(i)
+    const box = (await m.boundingBox())!
+    expect(box.height).toBeGreaterThanOrEqual(72)
+    const png = (await page.screenshot({ clip: box, timeout: 120_000 })).toString('base64')
+    lums.push(await page.evaluate(async (b64) => {
+      const img = new Image()
+      img.src = `data:image/png;base64,${b64}`
+      await img.decode()
+      const c = document.createElement('canvas')
+      c.width = img.naturalWidth
+      c.height = img.naturalHeight
+      const x = c.getContext('2d')!
+      x.drawImage(img, 0, 0)
+      const d = x.getImageData(0, 0, c.width, c.height).data
+      const lin = (v: number) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4 }
+      let sum = 0
+      for (let i = 0; i < d.length; i += 4) sum += 0.2126 * lin(d[i]!) + 0.7152 * lin(d[i + 1]!) + 0.0722 * lin(d[i + 2]!)
+      return sum / (d.length / 4)
+    }, png))
+  }
+  for (const l of lums) expect(l, JSON.stringify(lums)).toBeGreaterThanOrEqual(0.25)
+  const iou = await page.evaluate(() => (window as unknown as { cathodeFront: { scene(): { classSilhouettes(): Record<string, number> } } }).cathodeFront.scene().classSilhouettes())
+  expect(Object.keys(iou)).toHaveLength(10)
+  for (const v of Object.values(iou)) expect(v, JSON.stringify(iou)).toBeLessThanOrEqual(0.85)
+})
+
 // Plan item 709: at 390x844 the role's name, its gun and the hold bar are in view without scrolling; the role tabs are
 // 44 px+ with 8 px+ between; the roster is in colour, and the red rule under the picked tab stands 3:1+ against the
 // others' rule.

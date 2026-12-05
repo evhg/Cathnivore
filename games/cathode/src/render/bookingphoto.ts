@@ -9,8 +9,8 @@
 import * as THREE from "three";
 import { buildFrontCath, type FaceExpression, type FrontCath } from "./frontcath";
 
-/** A photo's size in device pixels (the rows show it at 64x78 u, 48 px wide or more). */
-export const BOOKING_PHOTO = { width: 168, height: 204 };
+/** A photo's size in device pixels (the rows show it at 64x78 u, 48 px wide or more; item 848: 86x104 u at D, 78 px tall). */
+export const BOOKING_PHOTO = { width: 208, height: 252 };
 
 export interface BookingLook {
   /** The class's coat colour (hex), or null for her black trench. */
@@ -22,8 +22,10 @@ export interface BookingLook {
 }
 
 /** Above her feet: where the lens aims (her chin) and how far back it stands for head and shoulders. */
-const AIM_Y = 1.6;
-const LENS = { x: 0.16, y: 1.64, z: 1.38, fov: 21 };
+// Item 848: aimed 7 cm lower and 2 degrees wider, so her face stands in the photo's upper half, clear of the file
+// placard across its foot (at 78 px tall the placard sat over her mouth), and the Gunslinger's brim still fits.
+const AIM_Y = 1.53;
+const LENS = { x: 0.16, y: 1.6, z: 1.38, fov: 23 };
 /** How long her pose is run in before the shot (s at 30 fps): long enough for the stance's blend to finish. */
 const SETTLE_STEPS = 24;
 
@@ -53,12 +55,16 @@ export class BookingRoom {
     const key = new THREE.SpotLight(0xffecd6, 1, 0, 0.5, 0.35, 2);
     key.position.set(-1.15, 2.2, 0.55);
     key.target.position.set(0, AIM_Y + 0.05, 0);
-    key.intensity = 3.2 * key.position.distanceToSquared(key.target.position);
+    // Item 848: brighter (was 3.2): at D the five photos measured a mean luminance of 0.12-0.13 dimmed, near-black.
+    key.intensity = 4.6 * key.position.distanceToSquared(key.target.position);
     this.scene.add(key, key.target);
     // The rim in the class's colour from behind her other shoulder, and a whisper of cool fill so the shadow side keeps its shape.
     this.rim = new THREE.DirectionalLight(0xffffff, 5);
     this.rim.position.set(1.1, 2.2, -1.4);
-    this.scene.add(this.rim, new THREE.HemisphereLight(0x8090a8, 0x060608, 0.12));
+    // Item 848: a soft fill from the lens side (the shadow half of her face kept readable at 64 px wide).
+    const fill = new THREE.DirectionalLight(0xd8e0f0, 0.55);
+    fill.position.set(0.9, 1.7, 1.6);
+    this.scene.add(this.rim, fill, new THREE.HemisphereLight(0x8090a8, 0x060608, 0.3));
 
     const { width, height } = BOOKING_PHOTO;
     this.target = new THREE.WebGLRenderTarget(width, height, { samples: 4 });
@@ -71,9 +77,40 @@ export class BookingRoom {
     this.image = this.ctx.createImageData(width, height);
   }
 
-  /** Dresses her as `cls` and returns the still's image URL. */
-  shoot(cls: string, look: BookingLook): string {
-    const { cath, renderer } = this;
+  /**
+   * Item 848: her whole figure dressed and posed as `cls`, through one fixed full-length lens, as an alpha mask
+   * (1 where she covers the pixel), rows bottom up. A check, not drawn: the pick's silhouettes must differ by class.
+   */
+  silhouette(cls: string, look: BookingLook, w = 96, h = 192): Uint8Array {
+    this.dress(cls, look);
+    const cam = new THREE.PerspectiveCamera(30, w / h, 0.05, 20);
+    cam.position.set(0, 0.98, 4.4);
+    cam.lookAt(0, 0.98, 0);
+    cam.updateMatrixWorld(true);
+    const target = new THREE.WebGLRenderTarget(w, h);
+    const px = new Uint8Array(w * h * 4);
+    const { renderer } = this;
+    const prevTarget = renderer.getRenderTarget();
+    const prevClear = renderer.getClearColor(new THREE.Color());
+    const prevAlpha = renderer.getClearAlpha();
+    try {
+      renderer.setClearColor(0x000000, 0);
+      renderer.setRenderTarget(target);
+      renderer.clear();
+      renderer.render(this.scene, cam);
+      renderer.readRenderTargetPixels(target, 0, 0, w, h, px);
+    } finally {
+      renderer.setRenderTarget(prevTarget);
+      renderer.setClearColor(prevClear, prevAlpha);
+      target.dispose();
+    }
+    const mask = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) mask[i] = px[i * 4 + 3]! > 8 ? 1 : 0;
+    return mask;
+  }
+
+  private dress(cls: string, look: BookingLook): void {
+    const { cath } = this;
     cath.coat(look.coat != null ? new THREE.Color(look.coat) : null);
     cath.kit(cls);
     cath.stance(cls, true);
@@ -88,6 +125,12 @@ export class BookingRoom {
       cath.update(1 / 30, this.t, { x: 0, z: 0 });
     }
     this.scene.updateMatrixWorld(true);
+  }
+
+  /** Dresses her as `cls` and returns the still's image URL. */
+  shoot(cls: string, look: BookingLook): string {
+    const { cath, renderer } = this;
+    this.dress(cls, look);
     this.camera.updateMatrixWorld(true);
     cath.setRim(this.rim.position.clone().normalize().transformDirection(this.camera.matrixWorldInverse));
 
@@ -142,4 +185,31 @@ export function bookingPhoto(renderer: THREE.WebGLRenderer, phone: boolean, cls:
     room = null;
   }
   return url;
+}
+
+/**
+ * Item 848: pairwise silhouette overlap (intersection over union of the full-figure alpha masks, one lens) between
+ * the classes as the pick dresses and poses them. A fresh room, dropped after.
+ */
+export function classSilhouetteIoU(renderer: THREE.WebGLRenderer, phone: boolean, looks: Record<string, BookingLook>): Record<string, number> {
+  const r = new BookingRoom(renderer, phone);
+  try {
+    const masks = Object.entries(looks).map(([cls, look]) => [cls, r.silhouette(cls, look)] as const);
+    const out: Record<string, number> = {};
+    for (let i = 0; i < masks.length; i++)
+      for (let j = i + 1; j < masks.length; j++) {
+        const a = masks[i]![1];
+        const b = masks[j]![1];
+        let and = 0;
+        let or = 0;
+        for (let k = 0; k < a.length; k++) {
+          and += a[k]! & b[k]!;
+          or += a[k]! | b[k]!;
+        }
+        out[`${masks[i]![0]}-${masks[j]![0]}`] = or ? and / or : 1;
+      }
+    return out;
+  } finally {
+    r.dispose();
+  }
 }
