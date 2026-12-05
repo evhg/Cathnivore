@@ -8122,7 +8122,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots of the title, the five classes and the street, P and D, before and after; `keyart-fresh` passes.
 - **Size:** 2
 
-## 860. [ ] Runnel: the solved board's water stays water *(plan1205c)* *(lane A, in progress)*
+## 860. [x] Runnel: the solved board's water stays water *(plan1205c)* *(closed by decision 2026-12-05 09:20, lane A: the pale solved water is item 829's measured answer: e2e-site/runnel-real-water samples the channel's middle (the 7-unit deep run, +-3.5) against the deepened field and needs 3:1; a middle as deep as the unsolved one sits a few points off the darkened field, so both read as one dark band. The orange 'joints' are item 675's mill wheels, turning once watered (item 772), not pipe fittings: they stay.)*
 - **Today** (plan1205c runnel-solved-D 560-1240 x 90-790, runnel-solved-P): item 829 gave the wet channels depth, but when the board is solved `--water-edge-won` lightens the water to pale blue-white rods with orange cog joints at every hub. The solve, the best moment, reads as a pipe diagram over washed-out ground. The unsolved board's wet spokes from the spring (runnel-D 760-1060 x 380-560) look deeper than the solved board's.
 - **Spec:** solved water keeps 829's deep-to-lit section and its drift, and gains a brighter lit edge and a sky glint instead of a lighter body. The hub joints (orange rings) go: water meets water in a pool with a foam ring. The fields already deepen (829), so the contrast between the channel and its field comes from the water's dark centre, not from a pale body.
 - **Accept:**
@@ -8141,7 +8141,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots at l27 and l34, 2D, P and D, before and after; the hedgerow perf budget holds.
 - **Size:** 2
 
-## 862. [ ] Cathnivore: Cath reacts at the table *(plan1205c)*
+## 862. [ ] Cathnivore: Cath reacts at the table *(plan1205c)* *(lane A, in progress)*
 - **Today** (plan1205c cath-game-D 350-500 x 400-640, cath-game-P): Cath wears the same face on the table as on the title and the Setup, whatever happens in play. The title already switches her to `delighted` on its beat (`TitleArt.tsx`); the table never does. VISION: Cath is the face of every game, and a face that doesn't react is a sticker.
 - **Spec:** the table's Cath takes an expression from the last game event: a buy or an Open Stall `delighted`, a Squeeze or Injunction against the player `worried`, a liberated region `wink` (or the closest the shared art has; add it to `shared/cath/` if missing), a partner's line `listening`. She holds it about 2.5 s, then eases back to neutral. Reduced motion swaps the face without the ease. The event map is a pure function (`cathMoodFor(event)`), unit-tested.
 - **Accept:**
