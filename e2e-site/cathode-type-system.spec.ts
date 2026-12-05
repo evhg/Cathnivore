@@ -86,6 +86,9 @@ for (const size of [{ width: 1440, height: 900 }, { width: 844, height: 390 }]) 
       const c = (window as unknown as { cathode?: { job?: unknown; stats: { frames: number } } }).cathode
       return !!c?.job && c.stats.frames >= 3
     }, null, { timeout: 200_000 })
+    // The loading card eases its figure out on rAF before it closes: under a loaded CI runner it was still up, its
+    // shrinking district map read as 0.34 px text (E2E 2026-12-05). The HUD is what's checked here.
+    await page.waitForFunction(() => document.getElementById('loading')?.hidden !== false, null, { timeout: 120_000 })
     await page.waitForTimeout(1500)
     const r = await page.evaluate(() => {
       const faces = new Set<string>()
