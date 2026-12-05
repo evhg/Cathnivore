@@ -58,7 +58,6 @@ import { LIMP_ROLL, RungInstances, WEAR_TINT, liveryOf } from "./rungs";
 import { RUNGS, wearStage } from "../fleet";
 import { swarms } from "../swarm";
 import { ABREAST, columnNear, GAP_3D, layOutField, SLOT_LEN, noConvoy, placeOnLane, type Convoy, type ConvoyColumn } from "../convoy";
-import { enemyIcon } from "../icons";
 import { gateQueue, type GateQueue } from "../gatequeue";
 import { FarmFolk, type Folk } from "../farmfolk";
 import { FolkMeshes, inkFigure } from "./folk";
@@ -3847,15 +3846,8 @@ export class Renderer3D {
         const total = document.createElement("b");
         total.textContent = String(sw.count);
         slot.el.replaceChildren(total);
-        for (const k of sw.kinds.slice(0, 3)) {
-          const part = document.createElement("span");
-          const im = document.createElement("img");
-          im.src = enemyIcon(k.kind);
-          im.alt = "";
-          // One type: the total says it all.
-          part.append(im, sw.kinds.length > 1 ? String(k.n) : "");
-          slot.el.append(part);
-        }
+        // Plan item 871: one number over the make-up bar, no sprite a type (the full pill ran ~195 px over two rows of
+        // plots at P: plan1205e hedge-l27-3d-P '244 / 130 / 67 / 28'); the types are in its bar's colours.
         // Plan item 45: the whole make-up as one stacked bar along the badge's foot.
         const bar = document.createElement("i");
         bar.className = "swarm-mix";

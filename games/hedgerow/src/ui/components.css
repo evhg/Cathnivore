@@ -4041,6 +4041,9 @@ body:has(#dlg-pause[open]) .paused-note {
 }
 .swarm-badge {
   padding-bottom: 7px;
+  /* Plan item 871: a total over its make-up bar, wide enough that a one-digit queue's bar still reads */
+  justify-content: center;
+  min-width: 48px;
 }
 .tower-marks {
   position: absolute;
