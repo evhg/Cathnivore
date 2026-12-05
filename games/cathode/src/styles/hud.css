@@ -1809,7 +1809,9 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
   .hud-tl::before {
     content: "";
     position: absolute;
-    inset: -16px -64px -26px -28px;
+    /* Plan item 869: a plate bound to the block (it ran 64 px past the bars and dimmed a fifth of the street at
+       844x390): it ends a short feather past the bar's end. */
+    inset: -12px -20px -14px -28px;
     z-index: calc(var(--z-lift) * -1);
     /* Plan item 638: a scrim, not just a pool: the street behind the block is blurred and held dark to the bars'
        end (a shop sign's lettering read through the HP bar), fading out only past the cluster's right edge.
@@ -1818,8 +1820,8 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
     background: linear-gradient(90deg, rgb(var(--shade-rgb) / .6), rgb(var(--shade-rgb) / .5) 62%, rgb(var(--shade-rgb) / 0));
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
-    -webkit-mask-image: linear-gradient(90deg, rgb(var(--shade-rgb)) 60%, transparent), linear-gradient(180deg, transparent, rgb(var(--shade-rgb)) 18px, rgb(var(--shade-rgb)) calc(100% - 30px), transparent);
-    mask-image: linear-gradient(90deg, rgb(var(--shade-rgb)) 60%, transparent), linear-gradient(180deg, transparent, rgb(var(--shade-rgb)) 18px, rgb(var(--shade-rgb)) calc(100% - 30px), transparent);
+    -webkit-mask-image: linear-gradient(90deg, rgb(var(--shade-rgb)) calc(100% - 24px), transparent), linear-gradient(180deg, transparent, rgb(var(--shade-rgb)) 12px, rgb(var(--shade-rgb)) calc(100% - 14px), transparent);
+    mask-image: linear-gradient(90deg, rgb(var(--shade-rgb)) calc(100% - 24px), transparent), linear-gradient(180deg, transparent, rgb(var(--shade-rgb)) 12px, rgb(var(--shade-rgb)) calc(100% - 14px), transparent);
     -webkit-mask-composite: source-in;
     mask-composite: intersect;
     pointer-events: none;
@@ -2420,23 +2422,23 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
      lower street clear in play (the critiques kept finding it mid-street); the buttons it names keep their glow. */
   .hud-teach.on.folded { opacity: 0; translate: 0 12px; transition-duration: 400ms; }
   :root.reduce-motion .hud-teach.on.folded { translate: 0 0; }
-  /* Plan item 737: 3 s after it changes, the case note folds to a red-pencil diamond (the eyebrow and words fold away
-     over 200 ms); the marker in the street still names the place, and a new objective unfolds it. */
+  /* Plan item 737: 3 s after it changes, the case note folds away (the eyebrow and words over 200 ms); the marker
+     in the street still names the place, and a new objective unfolds it. Plan item 869: it folded to a red-pencil
+     diamond, an unlabelled mark over the vitals that the critiques kept asking about; now it leaves no mark, and
+     stays in the page for a screen reader. */
   .hud-tl > .hud-objective { transition: opacity 200ms var(--ease-out); }
   .hud-tl > .hud-objective.folded {
-    width: 14px;
-    height: 14px;
+    position: absolute;
+    width: 1px;
+    height: 1px;
     padding: 0;
-    margin: 4px 0 2px 3px;
+    margin: 0;
     overflow: hidden;
-    color: transparent;
-    text-shadow: none;
-    rotate: 45deg;
-    border: 2px solid var(--stamp-red);
-    background: rgb(var(--shade-rgb) / .6);
+    clip-path: inset(50%);
+    opacity: 0;
   }
   .hud-tl > .hud-objective.folded::before { display: none; }
-  .hud-tl > .hud-objective.folded > .hud-objective-text { display: none; }
+  .hud-tl > .hud-objective.folded ~ .hud-vitals { padding-top: 0; border-top-color: transparent; }
   /* Health as a ledger line: ruled above and below like a row of the case file's accounts, faint column rules
      behind the bar, and the figure in the file's display face. */
   .hud-hp-row {

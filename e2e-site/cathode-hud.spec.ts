@@ -310,8 +310,13 @@ test.describe('NIGHT SHIFT HUD (plan item 29)', () => {
     test.setTimeout(400_000)
     await boot(page)
     await expect(page.locator('.hud-teach.on')).toBeVisible({ timeout: 60_000 })
-    // The case note folds to its diamond 3 s after it is set.
+    // The case note folds away 3 s after it is set (plan item 869: no diamond left behind).
     await expect(page.locator('.hud-objective.folded')).toHaveCount(1, { timeout: 60_000 })
+    // Plan item 869: the folded note leaves no unlabelled mark over the vitals, and its words stay in the page.
+    await expect.poll(() => page.evaluate(() => {
+      const o = document.querySelector('.hud-objective')!, r = o.getBoundingClientRect()
+      return r.width <= 1 && r.height <= 1 && Number(getComputedStyle(o).opacity) < 0.05 && (o.textContent ?? '').length > 0
+    }), { timeout: 5_000 }).toBe(true)
     const share = await page.evaluate(() => {
       const W = innerWidth, H = innerHeight
       const boxes: DOMRect[] = []
