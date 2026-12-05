@@ -9,6 +9,7 @@ const sizes = [
   ['D', 1440, 900, 1],
   ['D720', 1280, 720, 1],
   ['P', 390, 844, 3],
+  ...(process.env.MORE ? [['D1080', 1920, 1080, 1], ['D1100', 1100, 800, 1]] : []),
 ]
 const browser = await chromium.launch()
 for (const [name, w, h, dpr] of sizes) {

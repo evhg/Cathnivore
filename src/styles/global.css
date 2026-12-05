@@ -5709,7 +5709,8 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
   .setup[data-steps] .pin-tin :is(.pin-tin-head, .pin-name, .pin-when),
   .setup[data-steps] .setup-table[data-setup-table] .pin-tin :is(.pin-name, .pin-when),
   .setup[data-steps] .setup-table[data-setup-table] .pin-tin li[data-week] .pin-when,
-  .setup[data-steps] .market-event[data-flyer] .market-event-eyebrow { font-size: var(--fs-small); letter-spacing: 0.04em; white-space: nowrap; }
+  .setup[data-steps] .market-event[data-flyer] .market-event-eyebrow { font-size: var(--fs-small); }
+  .setup[data-steps] .market-event[data-flyer] .market-event-eyebrow { letter-spacing: 0.04em; white-space: nowrap; }
   .setup[data-steps] .setup-table[data-setup-table] .producer-card .pc-leaf-pin { flex: none; }
   .setup[data-steps] .setup-table[data-setup-table] .pin-tin li .pin-when,
   .setup[data-steps] .setup-table[data-setup-table] .pin-tin li[data-week] .pin-when { white-space: normal; text-align: center; line-height: 1.15; }
@@ -5744,4 +5745,12 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
   .setup[data-steps] .setup-table[data-setup-table] .step-who { grid-template-columns: 120px minmax(0, 1fr); gap: 10px; }
   .setup[data-steps] .setup-table[data-setup-table] .producer-grid { gap: 8px; }
   .setup[data-steps] .setup-table[data-setup-table] .setup-seed .opening-preview .map { height: calc(100vh - 500px); }
+}
+@media (min-width: 1100px) and (max-width: 1279px) {
+  /* the week's notice hung off the stall's left post over the table's right edge, now Hollowell's memo: it hangs
+     across the stall's width under its board, as it does from 1280 px (item 710), and she stands a size down */
+  .setup[data-steps] .market-event[data-flyer] { justify-self: stretch; width: auto; margin: 104px 8px 0; padding: 0 0 6px; transform: rotate(-.6deg); transform-origin: 50% 0; }
+  .setup[data-steps] .market-event[data-flyer]::before { left: 14px; margin-left: 0; }
+  .setup[data-steps] .market-event[data-flyer] .market-event-name { font-size: var(--fs-body); }
+  .setup[data-steps] .setup-cath-says { margin-left: 0; }
 }
