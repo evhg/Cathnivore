@@ -4709,6 +4709,9 @@ html.no-animations .setup[data-phone-steps] .setup-board-stage .opening-preview 
   .setup[data-steps] .setup-table[data-setup-table] .setup-step[data-step='2'],
   .setup[data-steps] .setup-table[data-setup-table] .setup-step[data-step='2'] .setup-seed { display: contents; }
   .setup[data-steps] .setup-table[data-setup-table] .setup-step[data-step='2'] > .step-head { grid-area: h2; margin: 0; }
+  /* Item 855: 'Where you trade' on one line like steps 1 and 3 (it wrapped in the maps' 170-196 px column): a size down
+     with the width, 15.3-19.2 px from 1100 to 1440 */
+  .setup[data-steps] .setup-table[data-setup-table] .setup-step[data-step='2'] > .step-head .step-words { white-space: nowrap; }
   .setup[data-steps] .setup-table[data-setup-table] .setup-step[data-step='3'] { grid-area: how; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
   .setup[data-steps] .setup-table[data-setup-table] .setup-step[data-step='3'] > .step-head { margin: 0; }
 
@@ -4742,6 +4745,7 @@ html.no-animations .setup[data-phone-steps] .setup-board-stage .opening-preview 
   /* The step heads beside the board read a size down, so 'How hard Hollowell pushes' keeps to two lines at most. */
   .setup[data-steps] .setup-table[data-setup-table] :is(.setup-step[data-step='2'], .setup-step[data-step='3']) > .step-head { font-size: var(--fs-lead); align-items: center; }
   .setup[data-steps] .setup-table[data-setup-table] :is(.setup-step[data-step='2'], .setup-step[data-step='3']) .step-num { width: 28px; height: 28px; font-size: var(--fs-body); }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-step[data-step='2'] > .step-head { font-size: min(var(--fs-lead) * .96, 1.25vw + 1.5px); gap: 8px; }
   /* The pins: a row of badges; their names stay for screen readers (this week's is ringed). */
   .setup[data-steps] .setup-table[data-setup-table] .pin-tin ul { display: flex; gap: 10px; }
   .setup[data-steps] .setup-table[data-setup-table] .pin-tin :is(.pin-name, .pin-when) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
