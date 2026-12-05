@@ -515,7 +515,8 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
     // Plan item 842: piers between the bays, so the upper mass reads as built bays, not a slab with decals.
     for (let i = 1; i < bays; i++) {
       const z = bd.z0 + bay * i;
-      if (relief) b.boxMinMax(bd.mat, W, gf - 0.1, z - 0.2, W + 0.18, H, z + 0.2, { uv: 2, skip: ["nx", "top"] });
+      // (the phone too, since slice 3: the fire escapes' sub-pixel balusters pay for them)
+      b.boxMinMax(bd.mat, W, gf - 0.1, z - 0.2, W + 0.18, H, z + 0.2, { uv: 2, skip: ["nx", "top"] });
       mod("pilaster", W, z);
     }
     // Rooftop clutter: a water tank, vents, an aerial.
@@ -539,7 +540,7 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
     }
     // Fire escape: a platform per floor, rails and zig-zag stairs.
     if (bd.fire) {
-      fireEscape(b, W, bd.z0 + 1.5, bd.z0 + 5.2, bd.storeys, drips);
+      fireEscape(b, W, bd.z0 + 1.5, bd.z0 + 5.2, bd.storeys, drips, relief);
       mod("fireEscape", W, bd.z0 + 3.3);
       // Slice 2: a caged lamp over the top landing's door, someone's way out lit for the night.
       if (relief) {
@@ -1338,7 +1339,9 @@ function winTile(rand: () => number, lit: boolean): number {
 }
 
 /** A fire escape on a west facade: landings per floor, rails and stairs between them. */
-function fireEscape(b: Builder, wx: number, z0: number, z1: number, storeys: number, drips: THREE.Vector3[]): void {
+/** `fine`: the 1-2 cm balusters and ladder rungs, under a pixel on a phone at half scale; the phone spends those
+ * triangles on the facades' piers instead (plan item 842). */
+function fireEscape(b: Builder, wx: number, z0: number, z1: number, storeys: number, drips: THREE.Vector3[], fine = true): void {
   const depth = 1.15;
   for (let k = 1; k < storeys; k++) {
     const y = L.groundFloor + L.storey * (k - 1) - 0.05;
@@ -1346,7 +1349,7 @@ function fireEscape(b: Builder, wx: number, z0: number, z1: number, storeys: num
     // Rails.
     b.cylinder("darkMetal", V(wx + depth, y + 1.0, z0), V(wx + depth, y + 1.0, z1), 0.022, 4);
     for (const z of [z0, z1]) b.cylinder("darkMetal", V(wx + depth, y, z), V(wx + depth, y + 1.0, z), 0.022, 4);
-    for (let z = z0 + 0.4; z < z1; z += 0.4) b.cylinder("darkMetal", V(wx + depth, y, z), V(wx + depth, y + 1.0, z), 0.01, 3);
+    if (fine) for (let z = z0 + 0.4; z < z1; z += 0.4) b.cylinder("darkMetal", V(wx + depth, y, z), V(wx + depth, y + 1.0, z), 0.01, 3);
     b.shotCollide(new THREE.Box3(V(wx + depth - 0.03, y, z0), V(wx + depth + 0.03, y + 1.0, z1)), "metal");
     drips.push(V(wx + depth, y - 0.06, (z0 + z1) / 2), V(wx + depth * 0.5, y - 0.06, z1 - 0.3));
     // Stairs to the landing above: a slanted stringer pair with treads.
@@ -1368,5 +1371,5 @@ function fireEscape(b: Builder, wx: number, z0: number, z1: number, storeys: num
   // Drop ladder.
   const yl = L.groundFloor - 0.1;
   for (const z of [z1 - 0.9, z1 - 0.45]) b.cylinder("darkMetal", V(wx + depth - 0.1, yl - 2.2, z), V(wx + depth - 0.1, yl, z), 0.018, 4);
-  for (let y = yl - 2.1; y < yl; y += 0.3) b.cylinder("darkMetal", V(wx + depth - 0.1, y, z1 - 0.9), V(wx + depth - 0.1, y, z1 - 0.45), 0.012, 3);
+  if (fine) for (let y = yl - 2.1; y < yl; y += 0.3) b.cylinder("darkMetal", V(wx + depth - 0.1, y, z1 - 0.9), V(wx + depth - 0.1, y, z1 - 0.45), 0.012, 3);
 }
