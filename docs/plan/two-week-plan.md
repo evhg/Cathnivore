@@ -8103,7 +8103,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots at l27 and l34, P and D.
 - **Size:** 2
 
-## 858. [ ] Site: NIGHT SHIFT's tile in the portfolio and on /games/ shows Cath, not a light cone *(plan1205b)*
+## 858. [ ] Site: NIGHT SHIFT's tile in the portfolio and on /games/ shows Cath, not a light cone *(plan1205b)* *(lane A, in progress)*
 - **Today** (plan1205b portfolio-D tile about 632-905 x 335-510, portfolio-P, games-D): the tile is a washed-out cone of lamp light with a small, flat Cath in it. It is the weakest of the four tiles beside Cathnivore's stall, Runnel's valley and Hedgerow's field.
 - **Spec:** the NIGHT SHIFT `?keyart` frame becomes a close three-quarter shot of Cath under the umbrella, with neon rim light, the street's bokeh behind and the lamp's cone off her face. Her head and shoulders fill the frame's left-middle third, where the tile's crop keeps them at 960 and 640. Re-shoot with `npm run keyart nightshift`.
 - **Accept:**
