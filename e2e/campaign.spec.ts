@@ -10,6 +10,9 @@ import { test, expect } from '@playwright/test'
 // time, to avoid a flaky gate on the ~30% of seeds where even HeuristicBot loses chapter 3.
 for (const title of ['Fresh Meat', 'Word of Mouth', 'Growing Season', 'The Plan', 'Friends in Low Places', 'Kingsmarket']) {
   test(`campaign chapter "${title}" plays through its opening scene and reaches its end screen`, async ({ page }) => {
+    // A whole autoplayed chapter: at 1440x900 chapter 3 runs 12+ rounds at ~1 s each (style recalcs over the desktop
+    // rail), past the 30 s default on a loaded runner (E2E 2026-12-05).
+    test.setTimeout(90_000)
     const errors: string[] = []
     page.on('pageerror', (err) => errors.push(String(err)))
 
@@ -26,7 +29,7 @@ for (const title of ['Fresh Meat', 'Word of Mouth', 'Growing Season', 'The Plan'
     await expect(page.locator('.scene')).toBeVisible()
     await page.getByRole('button', { name: 'Continue' }).click()
 
-    await expect(page.locator('.end-screen')).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('.end-screen')).toBeVisible({ timeout: 75_000 })
     const won = (await page.locator('.end-screen.is-win').count()) > 0
     await page.getByRole('button', { name: 'Continue' }).click()
 
@@ -49,6 +52,7 @@ for (const title of ['Fresh Meat', 'Word of Mouth', 'Growing Season', 'The Plan'
 // DECISIONS.md). No `?e2eAutoplay=1` here: autoplay auto-dismisses the scene the instant it appears
 // (Game.tsx), which would skip the exact window this bug lived in.
 test('chapter 3 "Growing Season": dismissing the round-5 reveal then reloading before any action does not replay it', async ({ page }) => {
+  test.setTimeout(60_000)
   const errors: string[] = []
   page.on('pageerror', (err) => errors.push(String(err)))
 
