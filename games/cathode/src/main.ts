@@ -665,7 +665,11 @@ function listDots(wall: HTMLElement): void {
     dots.querySelectorAll("i").forEach((d, i) => d.classList.toggle("is-on", i === at));
   };
   mark();
-  wall.onscroll = mark;
+  // Plan item 872: she glances down at The List as it scrolls under her (a glance already playing runs on).
+  wall.onscroll = () => {
+    mark();
+    scene?.cath.glance();
+  };
 }
 
 /**

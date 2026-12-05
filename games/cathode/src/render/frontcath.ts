@@ -72,6 +72,9 @@ export interface FrontCath {
    * toward it and tips to the focused row, easing there in about 150 ms (`instant` cuts). `gaze` is the target now.
    */
   look(v: number | null, instant?: boolean): void;
+  /** Plan item 872: a glance down (The List scrolled under her): her head tips down and back over GLANCE_S; a call
+   *  while one plays is ignored. */
+  glance(): void;
   readonly gaze: number;
   /** C14: pulls her rim from the street's pink toward `c` by `w` (0..1): the wardrobe's class colour. */
   /** `keyGain` scales the face key (plan item 505: the landscape title's brighter face). */
@@ -98,7 +101,7 @@ export interface FrontCath {
   readonly expressionNow: FaceExpression;
   /** Plan item 175: the idle loop now: breath (-1..1), the weight shift (-1..1), the umbrella's sway (rad), blinks so
    *  far and whether the lids are shut this frame. */
-  readonly idle: { breath: number; weight: number; sway: number; blinks: number; blinking: boolean };
+  readonly idle: { breath: number; weight: number; sway: number; blinks: number; blinking: boolean; glance: number };
   /** Plan item 175: the shut-eyed face, for the scene to upload up front (not on her first blink). */
   readonly blinkMap: THREE.Texture;
   dispose(): void;
@@ -3233,7 +3236,11 @@ float reliefShade( vec2 uv ) {
   let blinkAt = 2.2;
   let blinkT0 = -1;
   let blinks = 0;
-  const idleNow = { breath: 0, weight: 0, sway: 0, blinks: 0, blinking: false };
+  const idleNow = { breath: 0, weight: 0, sway: 0, blinks: 0, blinking: false, glance: 0 };
+  // Plan item 872: the glance down (loop time it began; pending until the next update reads the clock).
+  const GLANCE_S = 1.6;
+  let glanceT0 = -100;
+  let glancePending = false;
   // Plan item 187: the menu gaze (null: none, the head's idle drift alone), eased at a 60 ms time constant.
   let gazeWant: number | null = null;
   let gazeNow = 0;
@@ -3281,10 +3288,23 @@ float reliefShade( vec2 uv ) {
     // Plan item 187: toward the menu (her right, +y turns her head that way as she faces the lens) and down its rows.
     headPivot.rotation.y += gazeW * 0.22;
     headPivot.rotation.x += gazeW * (0.04 + gazeNow * 0.09);
+    // Plan item 872: the glance down at The List: in over a fifth, held, back over the last 30%.
+    if (t < glanceT0 - 2) glanceT0 = -100; // time ran backwards (a held clock), past a stepped replay
+    if (glancePending) {
+      if (t - glanceT0 > GLANCE_S) glanceT0 = t;
+      glancePending = false;
+    }
+    {
+      const gu = (t - glanceT0) / GLANCE_S;
+      const sm = (x: number) => x * x * (3 - 2 * x);
+      const gw = gu < 0 || gu > 1 ? 0 : gu < 0.2 ? sm(gu / 0.2) : gu > 0.7 ? sm((1 - gu) / 0.3) : 1;
+      headPivot.rotation.x += gw * 0.16;
+      idleNow.glance = gw;
+    }
     legs.forEach((l, i) => (l.rotation.z = legRest[i]! + w * 0.01));
     // The umbrella sways a touch in the wind.
     umb.rotation.z = 0.06 + Math.sin(t * 0.9) * 0.015 + wind.x * 0.004;
-    // Plan item 175: a blink every 3 to 5 s, the lids shut for 130 ms (the shut face swapped in as the map).
+    // Plan item 175: a blink every 4 to 6 s (item 872; was 3 to 5), the lids shut for 130 ms (the shut face swapped in as the map).
     if (t < blinkAt - 6) {
       // Time ran backwards (a screenshot's held clock): start over.
       blinkAt = t + 1.5;
@@ -3293,7 +3313,7 @@ float reliefShade( vec2 uv ) {
     if (t >= blinkAt) {
       blinks++;
       blinkT0 = t;
-      blinkAt = t + 3 + ((blinks * 1.618) % 2);
+      blinkAt = t + 4 + ((blinks * 1.618) % 2);
     }
     // Plan item 205: a frame that outlasts the blink (a slow renderer, 90 ms+) keeps her eyes open: held for a whole
     // slow frame, a blink reads as eyes closed, not a blink.
@@ -4837,6 +4857,9 @@ float reliefShade( vec2 uv ) {
     },
     get gaze() {
       return gazeWant ?? 0;
+    },
+    glance() {
+      glancePending = true;
     },
     look(v, instant) {
       gazeWant = v === null ? null : THREE.MathUtils.clamp(v, -1, 1);

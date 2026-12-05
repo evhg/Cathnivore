@@ -14,7 +14,7 @@ const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor
 await p.goto(`http://localhost:${port}/nightshift/?shot`)
 const q = phone ? 'phone' : 'high'
 await p.evaluate((q) => localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full', quality: q })), q)
-await p.goto(`http://localhost:${port}/nightshift/?front=title&shot&t=${t}&quality=${q}`)
+await p.goto(`http://localhost:${port}/nightshift/?front=${process.env.FRONT ?? 'title'}&shot&t=${t}&quality=${q}${process.env.EXTRA ?? ''}`)
 await p.waitForFunction(() => window.cathodeFront?.ready === true, null, { timeout: 150_000 })
 await p.waitForFunction(() => window.cathodeFront.scene().stats.frames > 1 && document.getElementById('front-fallback')?.classList.contains('is-off'), null, { timeout: 150_000 })
 await p.evaluate(() => { const f = document.getElementById('front-fallback'); if (f) f.style.display = 'none' })
