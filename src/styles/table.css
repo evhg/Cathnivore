@@ -7738,3 +7738,23 @@ html.no-animations .action-tray .actions:not([data-fan]) .action-item[data-hand-
   @keyframes ledger-page-out { from { opacity: 0; } }
 }
 html.no-animations .actions-sheet .rail-book .round-ledger-roll { animation: none; }
+
+/* Plan item 870: the boards name themselves, so the rail drops its form headings at D: the partner's board carries
+   their name and seat (its 'Partner's farm' heading stays for screen readers), and the closed shelf's goal card says
+   'Saving for' or 'Cath's pick' on its own eyebrow (the shelf's 'Saving for' head showed above it, twice). */
+@media (min-width: 1024px) {
+  .desktop-col-left .farm-inline:has(> .partner-mat) > .farm-inline-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .actions-sheet .actions[data-shelf]:not([data-shelf-open]):has(> .goal-feature) > .action-head-later { display: none; }
+}
+/* (870: with the headings gone the blank page's room grew; Bea's sketch takes it, up to 180 px, centred in the room) */
+@media (min-width: 1024px) {
+  .actions-sheet .rail-book .round-ledger[data-empty][data-sketch="yes"] .ledger-sketch { height: calc(var(--sketch-room, 0px) - 14px); justify-content: center; }
+  .actions-sheet .rail-book .round-ledger[data-empty][data-sketch="yes"] .ledger-sketch svg { flex: 0 1 auto; max-height: 180px; }
+}

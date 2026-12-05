@@ -79,7 +79,8 @@ test('the actions are a hand of cards at the table edge at D', async ({ page }, 
     const n = await cards.count()
     expect(n, `${width}x${height}`).toBeGreaterThanOrEqual(3)
     await expect(page.locator('.actions [data-hand-card]')).toHaveCount(0)
-    await expect(page.locator('.actions .action-head-later')).toBeVisible()
+    // (plan item 870: at D the closed shelf's goal card names it, its eyebrow 'Saving for' or 'Cath's pick', in place of the head)
+    await expect(page.locator('.actions :is(.action-head-later, .goal-feature):visible').first()).toBeVisible()
     const hexes = await Promise.all((await page.locator('.region-hex').all()).map(async (h) => (await h.locator('polygon').first().boundingBox())!))
     for (const card of await cards.all()) {
       const c = (await card.boundingBox())!
