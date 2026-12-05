@@ -1075,9 +1075,11 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
     for (let x = -9; x < 9; x += 2.8)
       for (let k = 1; k < 6; k++) {
         const lit = rand() < 0.3;
-        // (Plan item 868: the office front covers x 2..9.4; its own windows are drawn below.)
+        const win = { pos: V(x, gf + 0.9 + (k - 1) * st + 0.85, zS + 0.03), normal: V(0, 0, 1), w: 1.25, h: 1.75, tile: winTile(rand, lit), lit: lit ? r(1, 2.2) : 0 };
+        // (Plan item 868: the office front covers x 2..9.4; its own windows are drawn below. The skipped window still
+        // draws its random numbers, so everything seeded after it in the district stays where it was.)
         if (x > OFFICE_FRONT.min.x - 0.6 && x < OFFICE_FRONT.max.x + 0.6) continue;
-        windows.push({ pos: V(x, gf + 0.9 + (k - 1) * st + 0.85, zS + 0.03), normal: V(0, 0, 1), w: 1.25, h: 1.75, tile: winTile(rand, lit), lit: lit ? r(1, 2.2) : 0 });
+        windows.push(win);
       }
     // Plan item 868: Crisp's market office closes the vista. Square to the street at the quay's end, a warm brick front
     // proud of the block: a lit door on the quay, three storeys over it, the middle one lit warm with Crisp's men behind
@@ -1087,12 +1089,15 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
     // hundred triangles: the phone's street sits at its 260k budget), all in existing materials (no new draw calls).
     {
       const F = OFFICE_FRONT;
+      // Its own random stream: drawing from the district's would move every prop seeded after it (and a shopper
+      // into a crate).
+      const rand = prng(868);
       const zf = F.max.z;
       const cx = (F.min.x + F.max.x) / 2;
       const only = (keep: string) => ["px", "nx", "top", "bottom", "pz", "nz"].filter((f) => f !== keep);
       // The front: brick from the quay up east of the gate, and from the first floor up over the gate's east end.
-      b.boxMinMax("brickRed", L.roadE, F.min.y, zS - 0.1, F.max.x, F.max.y, zf, { uv: 2, skip: ["top", "bottom", "nz"] });
-      b.boxMinMax("brickRed", F.min.x, gf, zS - 0.1, L.roadE, F.max.y, zf, { uv: 2, skip: ["top", "bottom", "nz", "px"] });
+      b.boxMinMax("brickRed", L.roadE, F.min.y, zS - 0.1, F.max.x, F.max.y, zf, { uv: 2, skip: ["top", "bottom", "nz"], collide: "concrete" });
+      b.boxMinMax("brickRed", F.min.x, gf, zS - 0.1, L.roadE, F.max.y, zf, { uv: 2, skip: ["top", "bottom", "nz", "px"], collide: "concrete" });
       // Floor bands, the cornice and the parapet's coping.
       for (const y of [gf, gf + st, gf + 2 * st]) b.boxMinMax("concreteB", F.min.x - 0.05, y - 0.1, zf, F.max.x + 0.05, y + 0.1, zf + 0.12, { uv: 1, skip: ["top", "bottom", "nz"] });
       b.boxMinMax("concreteB", F.min.x - 0.2, F.max.y - 1.75, zf, F.max.x + 0.2, F.max.y - 1.4, zf + 0.3, { uv: 1, skip: ["nz"] });
@@ -1160,7 +1165,7 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
       // The blade: vertical enamel, lit glyphs on a dark face, square to the street on the front's west pier.
       const bx = F.min.x + 0.0;
       sign({ text: "CRISP&SONS", style: "blade", color: NEON.ice, w: 1.0, h: 7.6, center: V(bx, 9.6, zf + 0.35), normal: V(0, 0, 1), flicker: 0, intensity: 6 }, 0.8);
-      b.boxMinMax("blackPaint", bx - 0.58, 5.7, zf + 0.1, bx + 0.58, 13.5, zf + 0.3, { skip: ["top", "bottom", "nz"] });
+      b.boxMinMax("blackPaint", bx - 0.58, 5.7, zf + 0.1, bx + 0.58, 13.5, zf + 0.3, { skip: ["top", "bottom", "nz"], cover: "thin", mat: "metalSheet" });
       sign({ text: "MARKET OFFICE", style: "box", color: NEON.ice, w: 5.6, h: 0.95, center: V(cx + 0.4, F.max.y - 0.75, zf + 0.06), normal: V(0, 0, 1), flicker: 0, intensity: 4.5, lit: true }, 0.8);
     }
   }
