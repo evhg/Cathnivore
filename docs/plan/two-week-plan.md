@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-05 08:55 UTC
+Planning: lane A, 2026-12-05 08:55 UTC (done 09:20: items 859-863)
 
 
 
@@ -8111,4 +8111,52 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - In the 640 webp, under 15% of pixels have L* > 85.
   - Her projected head box (`window.cathodeFront.scene()` in `?keyart`) is at least 18% of the frame's height and lies inside the crop at both sizes.
   - Shots of the portfolio and /games/ at P and D, before and after.
+- **Size:** 1
+
+## 859. [ ] NIGHT SHIFT: Cath's hands hold what she carries *(plan1205c)*
+- **Today** (plan1205c ns-play-D 640-720 x 330-400, ns-title-D, ns-street-D): at the class pick the Ghost's right hand floats open beside the rifle and the left hand doesn't close on what it carries; on the title the umbrella hand reads as a mitten near the shaft, not around it. Every class pose and the title pose are the same hand: the props look pasted on.
+- **Spec:** each prop Cath carries (umbrella, each class's weapon or tool) gets a named grip socket (and a second socket where two hands hold it). The pose solver (the same IK the arms already use) places each wrist on its socket, and the hand takes a closed grip shape (fingers curled round the shaft: a per-hand curl on the existing hand mesh, or 543's fingers if that has landed). A hand with nothing to hold rests at the side or in a pocket, never open in the air. Re-render the posters and the key art after.
+- **Accept:**
+  - A spec (`?shot`, `window.cathodeFront`) reads each hand bone's world position and its socket in the title pose and all five class poses: within 3 cm wherever a socket exists.
+  - No hand stands more than 12 cm from the body or a prop in any of those poses.
+  - Shots of the title, the five classes and the street, P and D, before and after; `keyart-fresh` passes.
+- **Size:** 2
+
+## 860. [ ] Runnel: the solved board's water stays water *(plan1205c)*
+- **Today** (plan1205c runnel-solved-D 560-1240 x 90-790, runnel-solved-P): item 829 gave the wet channels depth, but when the board is solved `--water-edge-won` lightens the water to pale blue-white rods with orange cog joints at every hub. The solve, the best moment, reads as a pipe diagram over washed-out ground. The unsolved board's wet spokes from the spring (runnel-D 760-1060 x 380-560) look deeper than the solved board's.
+- **Spec:** solved water keeps 829's deep-to-lit section and its drift, and gains a brighter lit edge and a sky glint instead of a lighter body. The hub joints (orange rings) go: water meets water in a pool with a foam ring. The fields already deepen (829), so the contrast between the channel and its field comes from the water's dark centre, not from a pale body.
+- **Accept:**
+  - On a solved board (P and D, light and dark) the mean L* of the channel centre line is within 8 of the unsolved wet channel's, and at least 15 below the solved field ground beside it (a pixel probe, e2e-site).
+  - No orange (hue 20-40, saturation > 0.4) pixels within 6 px of a hub's centre.
+  - The channel still holds 3:1 against the field (829's runnel-real-water spec passes).
+  - Shots solved and unsolved, P and D, before and after.
+- **Size:** 1
+
+## 861. [ ] Hedgerow 2D: each fleet type has its own silhouette *(plan1205c)*
+- **Today** (plan1205c hedge-l27-2d-D 280-580 x 300-760, hedge-l27-2d-P, hedge-l34-2d-*): from above, the convoy's types are near-identical lozenges in purple or blue; the only cue is the colour. The player can't tell an armoured lorry from a van at a glance, so they can't plan against what is coming. Item 857 added wear; type still doesn't read.
+- **Spec:** each fleet type's 2D sprite gets a top-down silhouette of its own, drawn in the 2D sprite module: a box lorry (long, cab plus a separate box with a gap), a van (short, rounded bonnet), a plated or sealed lorry (angular, with rivet plates), the airborne drone (a cross with four rotor discs and a ground shadow) and the heavy plant (tracks either side). Hollowell's livery stripe on each. Wheels show as dark tabs that tick as it moves (off under reduced motion). The roster cards in the Next panel use the same art.
+- **Accept:**
+  - A unit test renders each type's sprite mask at one scale: the intersection over union of any two types' masks is under 0.75, and no two types' bounding aspect ratios are within 15%.
+  - The Next panel's icons match the field's sprites (same draw function, checked in the test).
+  - Shots at l27 and l34, 2D, P and D, before and after; the hedgerow perf budget holds.
+- **Size:** 2
+
+## 862. [ ] Cathnivore: Cath reacts at the table *(plan1205c)*
+- **Today** (plan1205c cath-game-D 350-500 x 400-640, cath-game-P): Cath wears the same face on the table as on the title and the Setup, whatever happens in play. The title already switches her to `delighted` on its beat (`TitleArt.tsx`); the table never does. VISION: Cath is the face of every game, and a face that doesn't react is a sticker.
+- **Spec:** the table's Cath takes an expression from the last game event: a buy or an Open Stall `delighted`, a Squeeze or Injunction against the player `worried`, a liberated region `wink` (or the closest the shared art has; add it to `shared/cath/` if missing), a partner's line `listening`. She holds it about 2.5 s, then eases back to neutral. Reduced motion swaps the face without the ease. The event map is a pure function (`cathMoodFor(event)`), unit-tested.
+- **Accept:**
+  - `cathMoodFor` unit test covers every event kind.
+  - An e2e spec (D and P) plays a buy and sees `data-expression` on the table's Cath change within 300 ms, then return to neutral within 4 s.
+  - At least 4 distinct expressions are reachable in play.
+  - Shots of each expression at the table, P and D.
+- **Size:** 1
+
+## 863. [ ] Critique bug batch (plan1205c)
+- runnel-D 830-1025 x 848-862 (and runnel-P, the same bar): at 0/34 the 'Fields watered' track is solid dark brown across its whole width, so it reads as full. The empty track needs a light groove and the fill a distinct colour.
+- cath-game-D 1403-1427 x 8-30: the Market button's '2' badge is cut by the top of the viewport.
+- cath-game-D 1240-1340 x 100-120: 'STAGE I' sits right-aligned on its own line above the EXPAND row, detached from it. Put it in the row it labels.
+- hedge-l34-2d-P 175-525 x 365-475: Cath's 'Look at them go!' bubble covers a tower and the road. Bubbles avoid placed towers (the label layer, item 845) or dock to her.
+- hedge-l27-2d-D 525-590 x 780-820 (and -P 330-540 x 1325-1365): the '154 TO GO' counter covers the top of Hollowell's depot and the lorry entering it.
+- hedge-l27-3d-D 420-505 x 180-200 and hedge-l34-2d-D 475-520 x 505-530: 'Bridge up!' and '+13' floaters, pale on pale. Item 855 closed this as mid-fade; it's raised again: measure the floater's contrast at every alpha above 0.5, and give it the field labels' plate or a dark outline if it's under 3:1.
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
