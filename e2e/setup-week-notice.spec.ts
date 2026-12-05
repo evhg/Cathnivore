@@ -7,6 +7,9 @@ for (const [width, height] of [
   [1440, 900],
   [1280, 800],
   [1920, 1080],
+  // Plan item 854: the narrow desktop too (1100-1279 px), where it hung bottom-aligned over her coat
+  [1100, 800],
+  [1200, 900],
 ] as const) {
   test(`the week's notice hangs in the stall at ${width}x${height}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-chromium', 'the desktop setup')
