@@ -351,7 +351,9 @@ button {
   border-radius: 99px;
   /* Item 766: empty, the pale pill read as a stray white bar on the valley (plan1129a runnel-D); it is a dug channel
      the water fills as the board solves: the trough's own bed, sunk under a lip. */
-  background: var(--groove-bed, var(--paper-2));
+  /* Plan item 863: the dry bed in the groove's full brown read as a full bar at 0/34 (plan1205c runnel-D): it is the
+     trough's pale dry floor, the brown only in its shaded lip, so the water's blue is the only thing that reads as filled. */
+  background: color-mix(in srgb, var(--groove-bed, var(--ink)) 22%, var(--paper-2));
   box-shadow:
     inset 0 2px 2px color-mix(in srgb, var(--ink) 30%, transparent),
     0 1px 0 color-mix(in srgb, var(--paper) 55%, transparent);

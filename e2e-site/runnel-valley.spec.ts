@@ -77,7 +77,13 @@ test('the progress track is drawn under its fill', async ({ page }) => {
   await page.goto('/runnel/?nohelp')
   await expect(page.locator('.tiles > g.cell').first()).toBeVisible()
   const bar = (await page.locator('.progress').boundingBox())!
-  const want = await page.locator('.progress').evaluate((e) => getComputedStyle(e).backgroundColor.match(/\d+/g)!.slice(0, 3).map(Number))
+  const want = await page.locator('.progress').evaluate((e) => {
+    // (through a canvas: a color-mix() computes to color(srgb ...), not rgb())
+    const x = document.createElement('canvas').getContext('2d')!
+    x.fillStyle = getComputedStyle(e).backgroundColor
+    x.fillRect(0, 0, 1, 1)
+    return [...x.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+  })
   // the unfilled right end, away from the rounded cap
   const shot = await page.screenshot({ clip: { x: bar.x + bar.width - 24, y: bar.y + 2, width: 8, height: Math.max(2, bar.height - 4) } })
   const probe = await page.context().newPage()
@@ -120,3 +126,29 @@ test('the watering bar is named and counted at D, counted on a phone', async ({ 
   expect(c.x + c.width).toBeLessThanOrEqual(390)
   expect(b2.width, 'the bar keeps a readable length').toBeGreaterThan(100)
 })
+
+// Plan item 863: at 0/34 the dry track was the groove's full brown and read as a full bar (plan1205c runnel-D); the
+// empty bed is pale, so the blue fill is the only part that reads as filled, light and dark, P and D.
+for (const scheme of ['light', 'dark'] as const) {
+  test(`the empty watering bar reads empty (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.goto('/runnel/?nohelp')
+    await expect(page.locator('.tiles > g.cell').first()).toBeVisible()
+    const [track, fill] = await page.evaluate(() => {
+      const x = document.createElement('canvas').getContext('2d')!
+      const rgb = (s: string) => { x.clearRect(0, 0, 1, 1); x.fillStyle = s; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data.slice(0, 3)] }
+      const lum = (c: number[]) => {
+        const [r, g, b] = c.map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4 })
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+      }
+      const t = lum(rgb(getComputedStyle(document.querySelector('.progress')!).backgroundColor))
+      const f = lum(rgb(getComputedStyle(document.querySelector('.progress-fill')!).backgroundColor))
+      return [t, f]
+    })
+    // the bed and the water that fills it at least 1.6:1 apart (light: a pale bed under blue; dark: a dark bed under
+    // bright water)
+    const [hi, lo] = scheme === 'light' ? [track, fill] : [fill, track]
+    const ratio = (hi + 0.05) / (lo + 0.05)
+    expect(ratio, `track ${track} fill ${fill}`).toBeGreaterThanOrEqual(1.6)
+  })
+}
