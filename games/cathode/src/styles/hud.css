@@ -1621,12 +1621,13 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
   height: 120px;
   margin: -60px 0 0 -60px;
   border-radius: 50%;
-  background: rgb(var(--ink-rgb) / .07);
-  opacity: .75;
-  transition: opacity var(--d-1) var(--ease-out);
+  /* plan item 854: the rest look is in the fills (were .07 and .42 under the whole stick's .75 opacity, which also
+     took its words down to about half strength: 'MOVE' read 2.5:1 on a grey wall) */
+  background: rgb(var(--ink-rgb) / .053);
   pointer-events: none;
 }
-.stick.on { opacity: 1; }
+.stick.on { background: rgb(var(--ink-rgb) / .07); }
+.stick.on .stick-knob { background: rgb(var(--ink-rgb) / .42); }
 .stick-knob {
   position: absolute;
   left: 50%;
@@ -1635,7 +1636,7 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
   height: 46px;
   margin: -23px 0 0 -23px;
   border-radius: 50%;
-  background: rgb(var(--ink-rgb) / .42);
+  background: rgb(var(--ink-rgb) / .32);
   transform: translate(var(--kx, 0), var(--ky, 0));
 }
 .stick-label,
@@ -1650,20 +1651,27 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
 .stick-label {
   position: absolute;
   left: 50%;
-  top: calc(100% + 6px);
+  top: calc(100% + 2px);
   transform: translateX(-50%);
+}
+/* Plan item 854: the stick's words sit on the look hint's pool of shade at its strength, so they hold over a lit
+   wall sign or a grey wall ('FLICK UP: JUMP' crossed a sign, 'MOVE' read about 2.5:1 on grey). */
+.stick-label,
+.stick-tip {
+  padding: var(--sp-1) var(--sp-4);
+  color: rgb(var(--ink-rgb) / .9);
+  background: radial-gradient(closest-side, rgb(var(--shade-rgb) / .8), rgb(var(--shade-rgb) / .68) 72%, transparent);
 }
 .stick.on .stick-label { opacity: 0; }
 /* Plan item 44: Jump and Crouch are flicks of the move thumb. The tip shows under "Move" until the first flick. */
 .stick-tip {
   position: absolute;
-  left: 0;
-  bottom: calc(100% + 6px);
+  left: calc(-1 * var(--sp-4));
+  bottom: calc(100% + 2px);
   white-space: nowrap;
   font: 700 var(--fs-1)/1 var(--font-ui);
   letter-spacing: .06em;
   text-transform: uppercase;
-  color: rgb(var(--ink-rgb) / .62);
   text-shadow: var(--hud-shadow);
   font-stretch: var(--wdth-label);
   transition: opacity 600ms var(--ease-out);
