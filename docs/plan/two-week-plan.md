@@ -8209,7 +8209,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots of ns-street P and D, before and after.
 - **Size:** 2
 
-## 869. [ ] Critique bug batch, NIGHT SHIFT (plan1205d)
+## 869. [ ] Critique bug batch, NIGHT SHIFT (plan1205d) *(lane A, in progress)*
 - plan1205d ns-street-D shows the case board, not play: `scripts/plan-shots.mjs` (~142) swallows the 400 s wait and shoots whatever is up. Fail loudly or shoot D at `rs=0.5` like P, so critiques see the D HUD. *(closed 2026-12-05, lane A: a missed wait now says so and reshoots D at rs=0.5; a second miss, or a miss at P, throws (the job loop logs 'failed') instead of shooting the board. Checked by eslint and node --check; the full nightshift job (about 15 min) not run.)*
 - ns-street-P 0-460 x 0-200: a dark gradient behind the vitals dims the street, and a red diamond (20-60 x 25-60) has no label. Bound the vitals' backing to their own plate (item 699's language) and label or drop the diamond.
 - ns-street-P 1370-1640 x 135-185: 'DRAG TO AIM' sits on a black smudge wider than its words: a bounded pill or a text shadow only. *(closed 2026-12-05, lane A: the shade pool now ends a short step past the words (padding sp-6 -> sp-3, .74 to 82%): at P 2x the shade ran about 100 px past each end, now about 40; the word ends keep their density (item 726). Shots scratchpad s869/hint-cmp.)*
@@ -8236,7 +8236,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at P and D the face's lit and shadow sides differ by at least 25 L* (probe), two catchlights an eye visible at P 2x, a blink seen within 6 s of a live frame; phone firefight-12 still within 260 calls (no new call on the street). Posters re-rendered. Shots P and D.
 - **Size:** 2
 
-## 873. [ ] Runnel: a first day with no zeros *(plan1205e)*
+## 873. [ ] Runnel: a first day with no zeros *(plan1205e)* *(lane A, in progress)*
 - **Today** (plan1205e runnel-D 15-345 x 470-590): a new player's almanac reads '0 days kept, 0 watered, 0 best run' over an empty month strip; runnel-P 15-380 x 750-790 three zeros. A page of zeros is the first impression.
 - **Build:** with no history the almanac shows Bea's pencil sketch of today's garden (the spring, the beds, par in pencil) and one line from Cath; after the first solve the figures arrive with a stamp (400-1200 ms; a fade under reduced motion). Also (plan1205e runnel-D 40-185 x 740-805) 'Bea's drawing' beside Cath reads as a staff of dots: make it a clear crayon picture pinned as a page, or drop it.
 - **Accept:** on a fresh save at P and D no '0' figure shows before the first solve; after it the stamp plays within 400-1200 ms (spec); the returning player's almanac unchanged. Shots P and D, light and dark.
