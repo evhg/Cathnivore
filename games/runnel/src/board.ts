@@ -274,7 +274,9 @@ export class Board {
     const cx = (minX + maxX) / 2
     const cy = (minY + maxY) / 2
     // Plan item 77: a framed sparse board (the lesson) keeps a margin, so its tiles clear the spring house and garden.
-    const pad = this.puzzle.frameRadius === undefined ? 6 : S * 0.7
+    // Plan item 853: 8 units (was 6), so on a 390 px phone the outer tiles' rims sit 6 px+ inside the board's frame
+    // (5.4 px before, the rim meeting the frame's own edge).
+    const pad = this.puzzle.frameRadius === undefined ? 8 : S * 0.7
     this.svg.setAttribute('viewBox', `${cx - w / 2 - pad} ${cy - h / 2 - pad} ${w + pad * 2} ${h + pad * 2 + 8}`)
   }
 
