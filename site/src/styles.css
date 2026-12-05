@@ -2437,3 +2437,12 @@ body {
   .hero-game-play { justify-self: stretch; margin: 4px 8px 8px; padding: 9px 10px; text-align: center; }
   .hero-dots { display: none; }
 }
+
+/* Plan item 852: on a phone all four games' names are on the first screen (at 390x844 the second row's logos fell
+   under the fold). The hero's sky above the kicker is 3vh (was 7vh, about 59 px of empty sky) and the buttons stand
+   20 px under the counter's foot (were 30; the counter hangs 16 px below its box, so they still clear it). Short
+   phones keep their own 3vh rule. */
+@media (max-width: 599.98px) {
+  .stall-hero { padding-top: 3vh; }
+  .stall-hero .hero-text > .cta-row { margin-top: 20px; }
+}

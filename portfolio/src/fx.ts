@@ -178,9 +178,11 @@ export function ago(ms: number): string {
 }
 
 /** Plan item 454: the hero's live line under the stats. Build sessions start at :21 and :51 every hour. */
-export function shippedLine(sinceMs: number, commit: string | undefined, now: Date): string {
+export function shippedLine(sinceMs: number, commit: string | undefined, now: Date, short = false): string {
   const m = now.getUTCMinutes()
   const next = m < 21 ? 21 - m : m < 51 ? 51 - m : 81 - m
+  // Plan item 852: the phone's form fits one line at 360 px (two lines pushed the second row of prints under the fold)
+  if (short) return `Live: shipped ${ago(sinceMs)}. Next build in ${next} min.`
   const build = commit && /^[0-9a-f]{7,}$/.test(commit) ? `, build ${commit.slice(0, 7)}` : ''
   // Plan item 689: short enough to sit between the studio's two number pairs at 1280 px+ with air either side
   return `Live: shipped ${ago(sinceMs)}${build}. Next build session in ${next} min.`

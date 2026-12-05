@@ -229,7 +229,15 @@ async function shipped(el: HTMLElement | null): Promise<void> {
     const { buildTime, commit } = (await res.json()) as { buildTime?: string; commit?: string }
     const at = buildTime ? Date.parse(buildTime) : NaN
     if (!Number.isFinite(at)) return
-    el.textContent = shippedLine(Date.now() - at, commit, new Date())
+    // Plan item 852: both forms, the long one at D and the one-line one on a phone (CSS picks)
+    const since = Date.now() - at
+    const long = document.createElement('span')
+    long.className = 'shipped-long'
+    long.textContent = shippedLine(since, commit, new Date())
+    const short = document.createElement('span')
+    short.className = 'shipped-short'
+    short.textContent = shippedLine(since, commit, new Date(), true)
+    el.replaceChildren(long, short)
   } catch {
     // Offline: the static line stays.
   }

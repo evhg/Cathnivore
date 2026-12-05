@@ -75,7 +75,10 @@ test('Cath presents the print you point at', async ({ page }) => {
 
 test('the stats end on a live last-shipped line', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('#shipped-text')).toHaveText(/^Live: shipped .+ Next build session in \d+ min\.$/)
+  // Plan item 852: the long form at D, a one-line short form on a phone
+  const phone = page.viewportSize()!.width <= 720
+  await expect(page.locator(phone ? '#shipped-text .shipped-short' : '#shipped-text .shipped-long')).toHaveText(phone ? /^Live: shipped .+ Next build in \d+ min\.$/ : /^Live: shipped .+ Next build session in \d+ min\.$/)
+  await expect(page.locator(phone ? '#shipped-text .shipped-long' : '#shipped-text .shipped-short')).toBeHidden()
   const box = (await page.locator('#shipped').boundingBox())!
   const stats = (await page.locator('.hero .stats').boundingBox())!
   // Plan item 509: on a phone it is the studio's pulse over the prints, above the fold.
@@ -86,6 +89,8 @@ test('the stats end on a live last-shipped line', async ({ page }) => {
     const first = (await page.locator('.show-a').boundingBox())!
     expect(line.y + line.height).toBeLessThanOrEqual(first.y)
     expect(line.y + line.height).toBeLessThanOrEqual(page.viewportSize()!.height)
+    // Plan item 852: one line at 390 and 360 px
+    expect(line.height).toBeLessThan(30)
   } else if (page.viewportSize()!.width >= 1280 && (await page.locator('.studio-foot #shipped').count())) {
     // Plan item 638: with the studio band it rides in the numbers' row, between the pairs, above the fold (after its rise)
     await page.waitForTimeout(2300)
