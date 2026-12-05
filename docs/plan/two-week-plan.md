@@ -8189,7 +8189,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots hedge-l34-2d and hedge-l27-3d, P and D, before and after.
 - **Size:** 2
 
-## 867. [ ] Critique bug batch (plan1205d) *(lane A, in progress)*
+## 867. [ ] Critique bug batch (plan1205d) *(handed back 2026-12-05 11:33 by lane A after line 3: the Recommended chips sit on the cards' top edge (top 10 -> -11 px), clear of Mara's and Tomas's hair; scripts/cathnivore-867-rec.mjs; e2e setup-*.spec P+D 56 passed. Shot scratchpad s864/setup-after.png. Next: Tomas at the stall's right post, then the Hedgerow lines.)*
 - hedge-l27-3d-D 420-505 x 180-205: 'Bridge up!' pale on the pale field (raised in 855 and 863 as mid-fade). Measure its contrast at each alpha above 0.5; under 3:1, give it item 726's dark outline at full opacity for its first 600 ms.
 - hedge-l34-2d-D 545-595 x 640-670 ('+83'), hedge-l27-3d-P 465-515 x 395-430 and 470-520 x 800-830: gain numbers grey-beige over green mid-life: hold 3:1 until the fade-out starts.
 - cath-setup-D 280-410 x 140-162 and 470-610 x 140-162: the 'Recommended' chips sit on Mara's and Tomas's hair: move to the card's top edge.
