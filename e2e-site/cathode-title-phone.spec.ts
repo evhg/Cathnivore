@@ -83,3 +83,42 @@ test('at 390x844 the title frames her face in the upper middle, clear of the men
   await page.locator('#ledger-tab').click()
   await expect(page.locator('#ledger-tab')).toHaveAttribute('aria-expanded', 'false')
 })
+
+// Plan item 850: the street's first live frame is drawn inside the scene's open, before the page staged her, so on a
+// phone it framed her face low behind The List (and under SwiftShader that frame held for ~30 s); the age gate's lens
+// aimed so low her head was 120 px above the screen. Both first frames are now fitted: the title's face in the upper
+// middle off the menu, the gate's face whole above its copy.
+for (const gate of [false, true]) {
+  test(`at 390x844 the street's first live frame frames her (${gate ? 'age gate' : 'title'})`, async ({ page, hasTouch }) => {
+    test.skip(!hasTouch, 'the upright phone title')
+    test.setTimeout(300_000)
+    await page.setViewportSize({ width: 390, height: 844 })
+    if (!gate) await page.addInitScript(() => localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full', quality: 'phone' })))
+    await page.goto('/nightshift/?quality=phone')
+    await page.waitForFunction(() => ((window as unknown as W).cathodeFront?.scene()?.stats.frames ?? 0) >= 1, null, { timeout: 250_000, polling: 100 })
+    const r = await page.evaluate(() => {
+      const box = (e: Element | null): B | null => { if (!e) return null; const b = e.getBoundingClientRect(); return b.height > 0 ? { left: b.left, top: b.top, right: b.right, bottom: b.bottom } : null }
+      const s = (window as unknown as W).cathodeFront!.scene()!
+      return {
+        frames: s.stats.frames,
+        face: s.faceBox(),
+        menu: box(document.querySelector('#menu')),
+        copy: box(document.querySelector('#screen-gate:not([hidden]) #gate-title')),
+      }
+    })
+    const msg = JSON.stringify(r)
+    expect(r.face.top, msg).toBeGreaterThanOrEqual(0)
+    expect(r.face.left, msg).toBeGreaterThanOrEqual(0)
+    expect(r.face.right, msg).toBeLessThanOrEqual(390)
+    expect(r.face.top / 844, msg).toBeGreaterThanOrEqual(gate ? 0.08 : 0.18)
+    expect(r.face.top / 844, msg).toBeLessThanOrEqual(0.45)
+    if (gate) {
+      expect(r.copy, msg).not.toBeNull()
+      expect(r.face.bottom, msg).toBeLessThanOrEqual(r.copy!.top)
+    } else {
+      expect(r.menu, msg).not.toBeNull()
+      expect(r.face.left, msg).toBeGreaterThanOrEqual(r.menu!.right)
+      expect(r.face.bottom / 844, msg).toBeLessThanOrEqual(0.55)
+    }
+  })
+}

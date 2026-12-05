@@ -48,7 +48,7 @@ for (const [name, vw, vh, widths] of [['front-poster', 1440, 900, [1440, 960, 64
   let side = 1
   const stir = setInterval(() => void p.mouse.move(vw / 2 + (side = -side) * vw * 0.02, vh / 2).catch(() => {}), 1500)
   await p.waitForTimeout(6000)
-  await p.addStyleTag({ content: '.screen, .front-bars, .front-grain, .front-fallback, #loading, .boot { visibility: hidden !important; }' })
+  await p.addStyleTag({ content: '.screen, #menu-hint, .dossier, .front-bars, .front-grain, .front-fallback, #loading, .boot { visibility: hidden !important; }' })
   await p.waitForTimeout(2500)
   clearInterval(stir)
   const push = await p.evaluate(() => document.querySelector('canvas[data-idle-push]')?.dataset.idlePush ?? 'none')

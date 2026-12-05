@@ -42,6 +42,8 @@ const UPRIGHT_CUT = 0.72;
 /** Plan item 776: how much of the upright stage's width her chest-up box may take (606 held her to the right 58%,
  *  clear of the menu's column; now only her head keeps clear of it and her shoulder may pass behind the menu card). */
 const UPRIGHT_SPAN = 0.76;
+/** Plan item 850: the upright age gate's window over its copy (fractions of the screen's height). */
+const GATE_WINDOW = [0.06, 0.5] as const;
 /** Plan item 570: how much the upright title's brick glows in its own texture (0 is unlit). */
 const UPRIGHT_BRICK_GLOW = 0.25;
 
@@ -57,6 +59,11 @@ export interface FrontSceneOptions {
   set: { signDark: boolean; tally: number };
   /** Plan item 203: the key-art shoot (`?keyart`): a poster light on Cath (a warm key on her coat and face, a cool rim). */
   keyart?: boolean;
+  /** Plan item 850: the upright title's stage at open, so the first frame (drawn before the scene resolves, and the
+   *  frame the poster cross-fades into) is already fitted; it framed her face low behind The List until frame 2. */
+  stage?: () => { left: number; top: number; right: number; bottom: number } | null;
+  /** Plan item 850: 1 when the age gate is up at open, so the first frame is already the gate's framing. */
+  lift?: () => number;
   onProgress?: (share: number, label: string) => void;
 }
 
@@ -942,6 +949,17 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
       cam.position.copy(keepPos).lerp(fitPos, fitK);
       cam.quaternion.copy(keepQuat).slerp(fitQuat, fitK);
     }
+    // Plan item 850: the upright age gate fits her (waist up) into the window above its copy, which fills the lower
+    // half; aiming the loop's lens 1.1 m low put her face 120 px above the screen's top, only her coat in view.
+    const gateK = cam.aspect < 1 ? smoother(Math.min(1, lift)) * (1 - smoother(Math.min(1, wd.w))) : 0;
+    if (gateK > 0.001) {
+      const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, m = Math.round(w * 0.04);
+      keepPos.copy(cam.position);
+      keepQuat.copy(cam.quaternion);
+      fitStage(p, { left: m, top: Math.round(h * GATE_WINDOW[0]), right: w - m, bottom: Math.round(h * GATE_WINDOW[1]) });
+      cam.position.copy(keepPos).lerp(fitPos, gateK);
+      cam.quaternion.copy(keepQuat).slerp(fitQuat, gateK);
+    }
     // Plan item 161: a landscape class pick stands her whole between the list and the sheet, key-lit, centred.
     // Plan item 294: and an upright one stands her whole between the heading and her name.
     const pickK = pickStage ? smoother(Math.min(1, wd.w)) : 0;
@@ -1165,6 +1183,8 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
     cath.showAllKits(false);
   }
   // The first frame now, so the canvas never shows black once the scene is ready.
+  if (o.stage) stage = o.stage();
+  if (o.lift) lift = liftWant = THREE.MathUtils.clamp(o.lift(), 0, 1);
   frame(1 / 60);
   // Plan item 175: the blink's shut-eyed face uploads now, with the first frame's textures, not on her first blink.
   world.renderer.initTexture(cath.blinkMap);

@@ -112,6 +112,8 @@ function startScene(): void {
         renderScale: rs,
         set: frontSet(Progress.load()?.jobsDone ?? []),
         keyart: params.has("keyart"),
+        stage: titleStage,
+        lift: () => (document.getElementById("screen-gate")?.hidden === false ? 1 : 0),
       }),
     )
     .then((s) => {
@@ -671,17 +673,17 @@ function listDots(wall: HTMLElement): void {
  * the scene fits her whole figure, umbrella to shoes, into it (right-aligned, beside the menu).
  */
 function stageTitle(): void {
+  scene?.setStage(titleStage());
+}
+function titleStage(): { left: number; top: number; right: number; bottom: number } | null {
   const wall = document.getElementById("the-list-wall")?.getBoundingClientRect();
   const upright = innerWidth < innerHeight && innerWidth < 900;
-  if (!upright || !wall || wall.height <= 0) {
-    scene?.setStage(null);
-    return;
-  }
+  if (!upright || !wall || wall.height <= 0) return null;
   const m = Math.round(Math.min(innerWidth, innerHeight) * 0.02);
   // The top leaves the umbrella room under the screen's edge so her face falls below the logotype's subtitle.
   // Plan item 294: from 11% down, not 3%, so she stands ~10% smaller and her coat clears the menu plate (at 3% the
   // right-aligned figure's left edge ran 13 px under the plate at 390x844).
-  scene?.setStage({ left: m, top: Math.round(innerHeight * 0.11), right: innerWidth - m, bottom: wall.top - Math.max(4, m / 2) });
+  return { left: m, top: Math.round(innerHeight * 0.11), right: innerWidth - m, bottom: wall.top - Math.max(4, m / 2) };
 }
 addEventListener("resize", () => {
   stageTitle();
