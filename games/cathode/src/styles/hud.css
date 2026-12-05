@@ -1686,9 +1686,11 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
   /* C13T: no plate, no rim, no tick. A soft pool of shade under the words, so it holds over a lamp cone. */
   padding: var(--sp-2) var(--sp-4);
   color: rgb(var(--ink-rgb) / .9);
-  /* Plan item 726: denser to the word ends (it was .4 at 60%, so 'DRAG' and 'AIM' sat on a thin edge over lamps) */
-  padding-inline: var(--sp-6);
-  background: radial-gradient(closest-side, rgb(var(--shade-rgb) / .8), rgb(var(--shade-rgb) / .68) 72%, transparent);
+  /* Plan item 726: denser to the word ends (it was .4 at 60%, so 'DRAG' and 'AIM' sat on a thin edge over lamps)
+     Plan item 869: and bounded to the words: the pool ran a word's width past each end and read as a black smudge
+     wider than its words; it now fades out a short step past them, still dense where the letters end. */
+  padding-inline: var(--sp-3);
+  background: radial-gradient(closest-side, rgb(var(--shade-rgb) / .8), rgb(var(--shade-rgb) / .74) 82%, transparent);
   transition: opacity 600ms var(--ease-out);
   pointer-events: none;
 }
