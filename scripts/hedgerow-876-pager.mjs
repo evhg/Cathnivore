@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test'
 const base = process.env.SITE ?? 'http://localhost:4186'
 const lv = process.env.LEVEL ?? '27'
 const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH })
-const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })
+const c = await b.newContext({ viewport: { width: +(process.env.W ?? 390), height: +(process.env.H ?? 844) }, deviceScaleFactor: process.env.W ? 1 : 2, ...(process.env.W ? {} : { hasTouch: true, isMobile: true }) })
 const p = await c.newPage()
 await p.goto(`${base}/hedgerow/?2d`)
 await p.evaluate((lv) => localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [i + 1, 3])), seenBefore: { [lv]: true }, tips: { build: true, hero: true, early: true, pie: true, spec: true, neighbours: true, rally: true, bridge: true } })), lv)
@@ -24,7 +24,9 @@ await p.evaluate(() => {
   hg.arm?.(g); hg.sendWave(g, true)
 })
 for (let i = 0; i < 6; i++) { await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('.intro:not([hidden]) .intro-go')?.click()) }
-await p.waitForTimeout(1500)
+await p.waitForFunction(() => (window.hedgerow.game().enemies?.length ?? 0) >= 8, null, { timeout: 45000 }).catch(() => {})
+await p.waitForTimeout(+(process.env.WAIT ?? 1500))
+console.log('badges', JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('.swarm-badge:not([hidden])')].map((e) => Math.round(e.getBoundingClientRect().width)))))
 const r = await p.evaluate(() => {
   const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)] }
   const tray = document.querySelector('.tray')
