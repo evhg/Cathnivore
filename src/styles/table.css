@@ -3750,6 +3750,30 @@ html.no-animations .table-cath-line { animation: none; }
   /* Plan item 418: the count is the crate's chalked price board: large (26 px+), the income tucked beside it. */
   .player-mat .mat-store .ledger-value { grid-area: value; font-size: var(--fs-h2); line-height: 1; letter-spacing: -0.01em; }
   .player-mat .mat-store .ledger-income { grid-area: income; justify-self: end; }
+  /* Plan item 870: one wooden board, not a plaque over a mat: the board is the producer's whole section, her name
+     lettered on its top rail beside the action tokens, the three stores slots in it (the mat keeps no frame of its own). */
+  .desktop-col-left .producer-sheet .active-producer[data-seat] {
+    padding: var(--sp-2);
+    border-radius: var(--r-sm);
+    background:
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--wood-lo) 18%, transparent) 0 1px, transparent 1px 7px),
+      linear-gradient(color-mix(in srgb, var(--wood) 88%, var(--paper-hi)), var(--wood));
+    box-shadow: inset 0 0 0 2px var(--wood-lo), inset 0 2px 0 color-mix(in srgb, var(--wood-ink) 25%, transparent), var(--e2);
+  }
+  .desktop-col-left .producer-sheet .active-producer[data-seat] .player-mat {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .desktop-col-left .producer-sheet .active-producer[data-seat] .active-producer-header strong {
+    padding: 0 var(--sp-1);
+    background: none;
+    box-shadow: none;
+    color: var(--wood-ink);
+    text-shadow: 0 1px 0 color-mix(in srgb, var(--wood-lo) 80%, transparent);
+  }
+  .desktop-col-left .producer-sheet .active-producer[data-seat] .pips-label { color: var(--wood-ink); }
 }
 
 /* Plan item 155: the producers seated at the table, opposite Cath: a bust on a painted chair-back in their colour,
@@ -7762,6 +7786,8 @@ html.no-animations .actions-sheet .rail-book .round-ledger-roll { animation: non
    there, not a form row; under reduced motion it still tilts, nothing moves) */
 @media (min-width: 1024px) {
   .desktop-col-left .farm-inline .partner-mat { position: relative; rotate: -0.7deg; margin-inline: 4px 2px; }
+  /* (the tilt's corners stand 2 px past the board's box: room for them, or the board scrolls, E2E farm-mat 1280x800) */
+  .desktop-col-left .farm-inline { padding-block: 3px; }
   .desktop-col-left .farm-inline .partner-mat::before {
     content: "";
     position: absolute;
