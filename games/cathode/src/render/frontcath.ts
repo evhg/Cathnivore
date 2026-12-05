@@ -38,7 +38,7 @@ export interface FrontCath {
    */
   stance(kind: string | null, instant?: boolean): void;
   /** Plan item 180: the stance she holds now, its weight (0..1; 1 once the blend is done), how long the last blend took (loop s) and her posing hand. */
-  readonly poseState: { kind: string | null; w: number; blendS: number; hand: [number, number, number]; prop: HeldProp | null; gap: number | null; joints: string; ready: number };
+  readonly poseState: { kind: string | null; w: number; blendS: number; hand: [number, number, number]; prop: HeldProp | null; gap: number | null; strap: number | null; joints: string; ready: number };
   /** Plan item 136: the class idle playing now, how far through it is (0..1) and the gun in her hand, or null. */
   readonly clipState: { kind: string; u: number; prop: HeldProp | null } | null;
   /**
@@ -2896,6 +2896,10 @@ float reliefShade( vec2 uv ) {
   let handMesh: THREE.Mesh | null = null;
   let handRestGeo: THREE.BufferGeometry | null = null;
   let handPoseGeo: THREE.BufferGeometry | null = null;
+  // Plan item 859: a third hand, closed round a strap: the Ghost's hand on her sling read as an open palm in the air.
+  let handGripGeo: THREE.BufferGeometry | null = null;
+  // The middle of that grip's curl (foreL frame): where the strap runs through her fingers.
+  const gripPt = new THREE.Vector3();
   {
     const dir = V(0, -1, 0.15).normalize();
     const buildHand = (fingerSet: Array<[THREE.Vector3[], number]>, padX: number) => {
@@ -2932,10 +2936,10 @@ float reliefShade( vec2 uv ) {
     // 23% of its length) bending 12, 16 and 18 degrees toward the palm (-x), fanned a touch apart at the tips.
     const down = dir.clone();
     const palm = V(-1, 0, 0);
-    const poseFinger = (z: number, len: number, fan: number, y0: number): THREE.Vector3[] => {
+    const poseFinger = (z: number, len: number, fan: number, y0: number, bends: readonly [number, number, number] = [12, 16, 18]): THREE.Vector3[] => {
       const pts = [V(0.163, y0, z)];
       let ang = 0;
-      for (const [frac, bend] of [[0.45, 12], [0.32, 16], [0.23, 18]] as const) {
+      for (const [frac, bend] of [[0.45, bends[0]], [0.32, bends[1]], [0.23, bends[2]]] as const) {
         ang += (bend * Math.PI) / 180;
         const step = down.clone().multiplyScalar(Math.cos(ang)).addScaledVector(palm, Math.sin(ang));
         step.z += fan;
@@ -2951,6 +2955,28 @@ float reliefShade( vec2 uv ) {
       // The thumb from the base of the palm, along the index side, its tip toward the palm.
       [[V(0.152, -0.252, 0.097), V(0.148, -0.274, 0.108), V(0.142, -0.293, 0.106)], 0.0084],
     ], 0.0145);
+    // Plan item 859: the grip: each finger bent 30, 32 and 26 degrees a joint (about 90 in all) round a 1.5 cm strap,
+    // the fingers drawn together (no fan), the thumb's tip across toward the index's middle bone.
+    const curl = [30, 32, 26] as const;
+    const gripFingers: Array<[THREE.Vector3[], number]> = [
+      [poseFinger(0.089, 0.06, 0.01, -0.29, curl), 0.0076],
+      [poseFinger(0.076, 0.066, 0.0, -0.293, curl), 0.0079],
+      [poseFinger(0.063, 0.062, -0.01, -0.291, curl), 0.0074],
+      [poseFinger(0.051, 0.05, -0.02, -0.286, curl), 0.0065],
+    ];
+    handGripGeo = buildHand([
+      ...gripFingers,
+      [[V(0.152, -0.252, 0.097), V(0.143, -0.276, 0.1), V(0.13, -0.296, 0.088)], 0.0086],
+    ], 0.0145);
+    {
+      // The curl's middle: the mean of each finger's knuckle-to-tip span, halfway in toward the palm.
+      let n = 0;
+      for (const [pts] of gripFingers) for (const q of pts.slice(1)) {
+        gripPt.add(q);
+        n++;
+      }
+      gripPt.divideScalar(n).addScaledVector(palm, -0.004);
+    }
     handMesh = add(handRestGeo, gloveMat, foreL);
     handMesh.name = "cath-hand-l";
     statics.push(handMesh); // alone on its bone in glove leather (the cuff strap is coat cloth), so it stays unmerged
@@ -3267,6 +3293,7 @@ float reliefShade( vec2 uv ) {
     // Plan item 422: the Fixer shoulders her launcher now; the case stays on the street.
     const carryNow = false;
     let gunInHand: HeldProp | null = null;
+    let gripping = false;
     let glint = 0;
     let rack = 0;
     let shellU = -1;
@@ -3342,9 +3369,11 @@ float reliefShade( vec2 uv ) {
             const sh = (cu < 0.5 ? THREE.MathUtils.smoothstep(cu, 0, 0.13) - THREE.MathUtils.smoothstep(cu, 0.13, 0.28) : THREE.MathUtils.smoothstep(cu, 0.78, 0.89) - THREE.MathUtils.smoothstep(cu, 0.89, 1));
             tgt.copy(wristL).lerp(slung ? GHOST_SLING : GHOST_HOLD, e).lerp(GHOST_GRAB, slung && !clip ? 0 : sh);
             pole.copy(restPole).lerp(tmpV.set(1, -0.8, -0.3).normalize(), Math.max(e, sh));
-            armIK(tgt, pole, (slung ? -0.9 : -0.4) * e);
+            armIK(tgt, pole, (slung ? GHOST_SLING_ROLL : -0.4) * e);
             armOn = true;
             gunInHand = !slung && cu > 0.13 && cu < 0.89 && e > 0.3 ? "rifle" : null;
+            // Plan item 859: her hand closes round the sling once it's there.
+            gripping = slung && e > 0.5;
             headPivot.rotation.y += 0.1 * e;
             headPivot.rotation.z -= 0.08 * e;
             chest.rotation.y -= 0.06 * e;
@@ -3475,7 +3504,7 @@ float reliefShade( vec2 uv ) {
     cigMesh.visible = !palmed;
     // Plan item 319 slice 87: the posing hand (its fingers side by side) while the cigarette is palmed.
     {
-      const want = palmed ? handPoseGeo : handRestGeo;
+      const want = palmed ? (gripping ? handGripGeo : handPoseGeo) : handRestGeo;
       if (handMesh?.parent && want && handMesh.geometry !== want) {
         handMesh.geometry = want;
         for (const c of handMesh.children) if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).geometry = want;
@@ -4563,8 +4592,13 @@ float reliefShade( vec2 uv ) {
   // Plan item 422: drawn in to her thigh (x 0.4 -> 0.33), so the rifle hangs against the coat in her hand, not
   // beside her in the air.
   const GHOST_HOLD = V(0.33, -0.2, 0.17);
-  // Plan item 449: her left hand on the rifle's sling where it crosses her chest (coatStrap's [0.42, 0.32] point, in the chest frame).
-  const GHOST_SLING = V(0.2, 0.02, 0.2);
+  // Plan item 449: her left hand on the rifle's sling where it crosses her chest (in the chest frame).
+  // Plan item 859: that target stood 14 cm proud of the coat (the sling lies at z 0.12 there), so her hand hung open in
+  // the air over the scarf. Now it closes (`handGripGeo`) on the sling between the scarf's two tails, the wrist turned
+  // further (roll -0.9 -> -1.2) so the fingers hook it from above: the curl's middle within 1 cm of the webbing
+  // (figurePose().strap; scripts/ns-859-try.mjs tries targets).
+  const GHOST_SLING = V(0.12, 0.02, 0.1);
+  const GHOST_SLING_ROLL = -1.2;
   // Plan item 449: out from her hip (x 0.26 -> 0.29, z 0.19 -> 0.21): the shotgun's stock sat 2.4 cm inside the coat.
   const BUTCHER_HOLD = V(0.29, 0.04, 0.21);
   // Plan item 449: the shoulder carry: her hand on the grip before her left breast, the barrel back past her shoulder
@@ -4746,6 +4780,7 @@ float reliefShade( vec2 uv ) {
     for (const { m } of cands.slice(0, INK_MAX)) {
       inkNormals(m.geometry);
       if (m === handMesh && handPoseGeo) inkNormals(handPoseGeo);
+      if (m === handMesh && handGripGeo) inkNormals(handGripGeo);
       const skin = m.material === skinMat || m.material === faceMat;
       const hull = new THREE.Mesh(m.geometry, skin ? inkSkinMat : inkMat);
       hull.name = "ink";
@@ -4876,9 +4911,22 @@ float reliefShade( vec2 uv ) {
         });
         gap = r(best);
       }
+      // Plan item 859: with the Ghost's kit on, the gap (m) from the middle of her hand's curl to the sling's nearest vertex.
+      let strap: number | null = null;
+      const kit = kits.get("ghost");
+      const sling = kit?.visible ? (kit.children[0] as THREE.Mesh | undefined) : undefined;
+      if (sling?.isMesh) {
+        group.updateMatrixWorld(true);
+        const at = foreL.localToWorld(gripPt.clone());
+        const v = new THREE.Vector3();
+        const pos = sling.geometry.attributes.position as THREE.BufferAttribute;
+        let best = Infinity;
+        for (let i = 0; i < pos.count; i++) best = Math.min(best, v.fromBufferAttribute(pos, i).applyMatrix4(sling.matrixWorld).distanceTo(at));
+        strap = r(best);
+      }
       const q = (n: number) => Math.round(n * 100) / 100;
       const joints = [...upperL.matrix.elements, ...foreL.matrix.elements, chest.rotation.x, chest.rotation.y, chest.rotation.z, pelvis.rotation.y, pelvis.rotation.z, headPivot.rotation.x, headPivot.rotation.y, headPivot.rotation.z].map(q).join(",");
-      return { kind: stanceNow, w: stanceW, blendS, hand: [r(handNow.x), r(handNow.y), r(handNow.z)] as [number, number, number], prop: propNow, gap, joints, ready: r(readyK) };
+      return { kind: stanceNow, w: stanceW, blendS, hand: [r(handNow.x), r(handNow.y), r(handNow.z)] as [number, number, number], prop: propNow, gap, strap, joints, ready: r(readyK) };
     },
     ready(yaw = 0) {
       readyWant = true;
@@ -5025,6 +5073,7 @@ float reliefShade( vec2 uv ) {
       });
       handRestGeo?.dispose(); // whichever hand geometry is off the mesh now
       handPoseGeo?.dispose();
+      handGripGeo?.dispose();
       for (const m of mats) m.dispose();
       for (const m of kitMats) m.dispose();
       smokeTex.dispose();

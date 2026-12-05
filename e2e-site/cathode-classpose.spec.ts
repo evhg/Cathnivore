@@ -4,7 +4,7 @@ import { expect, test } from './own-gpu'
 // is done (the stage's data-class drives scene().figurePose()); a change of class blends over 300 ms (item 278) of the loop's
 // time; her face reads (90 px+ tall at D, 45 at P) and her body meets neither the list nor the sheet at D.
 type Box = { left: number; top: number; right: number; bottom: number }
-type Pose = { kind: string | null; w: number; blendS: number; hand: [number, number, number]; prop: string | null; gap: number | null; joints: string; ready: number }
+type Pose = { kind: string | null; w: number; blendS: number; hand: [number, number, number]; prop: string | null; gap: number | null; strap: number | null; joints: string; ready: number }
 type S = { time: number; dressed: string | null; figurePose(): Pose; ready(): void; weaponInCoat(): { depth: number; gun: string | null }; faceBox(): Box; figureBox(body?: boolean): Box }
 type F = { cathodeFront?: { scene: () => S | null } }
 
@@ -51,6 +51,9 @@ test('each class holds its own pose on the pick, blended in 600 ms of loop time'
     // Plan item 422: her class's gun in her hand, its mesh within 3 cm of her palm.
     expect(p.prop, cls).toBe(HELD[cls])
     if (HELD[cls]) expect(p.gap ?? 1, cls).toBeLessThanOrEqual(0.03)
+    // Plan item 859: the Ghost's hand closes on her sling, the middle of its curl within 3 cm of the webbing (it hung
+    // open 16.5 cm off it, over the scarf).
+    if (cls === 'ghost') expect(p.strap ?? 1, 'ghost hand on the sling').toBeLessThanOrEqual(0.03)
     // Plan item 449: no weapon (in her hand, slung or holstered) goes into her coat by more than 5 mm.
     const inCoat = await page.evaluate(() => (window as unknown as F).cathodeFront!.scene()!.weaponInCoat())
     expect(inCoat.depth, `${cls} ${JSON.stringify(inCoat)}`).toBeLessThanOrEqual(0.005)
