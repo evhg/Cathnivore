@@ -55,7 +55,7 @@ import { Crops } from "./crops";
 import { Birds, Debris, Floaters, Motes, Puffs, Sparks, Transients, disposeOwn, sharedGeometry } from "./fx";
 import { PUFF, fireTint } from "../firetint";
 import { RungInstances, liveryOf } from "./rungs";
-import { RUNGS, crackStage } from "../fleet";
+import { RUNGS, wearStage } from "../fleet";
 import { swarms } from "../swarm";
 import { ABREAST, columnNear, GAP_3D, layOutField, SLOT_LEN, noConvoy, placeOnLane, type Convoy, type ConvoyColumn } from "../convoy";
 import { enemyIcon } from "../icons";
@@ -2886,7 +2886,8 @@ export class Renderer3D {
       const maxLean = lift ? 0.32 : 0.16;
       const wantLean = this.reducedMotion ? 0 : Math.max(-maxLean, Math.min(maxLean, -turn * (lift ? 0.08 : 0.04)));
       v.lean += (wantLean - v.lean) * Math.min(1, dt * 6);
-      inner.rotation.x = v.lean;
+      // Plan item 857: under 15% it limps: a slow roll about its length (no change to its speed); still under reduced motion.
+      inner.rotation.x = v.lean + ((v.crack ?? 0) >= 3 && !this.reducedMotion ? Math.sin(t * 7 + e.id) * 0.07 : 0);
       const shield = inner.userData.shield as THREE.Object3D | undefined;
       if (shield) shield.visible = (e.shield ?? 1) > 0;
       const moving = !(e.stun > 0 || e.held);
@@ -2919,9 +2920,12 @@ export class Renderer3D {
       v.hit += dt;
       const max = maxHpOf(e);
       // Crack stages (M5): a Heavy Plant sparks as it passes each stage, and smokes from the last.
-      const crack = crackStage(e.kind, e.hp, max);
+      // Plan item 857: every vehicle wears (a dark burst of dents at each stage, smoke from 2, sparks from 3), not only
+      // the long-shelled rungs' cracks (M5).
+      const crack = wearStage(e.kind, e.hp, max);
       if (crack > (v.crack ?? 0)) this.sparks.emit(p.x, top, p.y, "#2a2a2a", 10 + crack * 4, 2.4, 0.16, 0.7, -2);
       v.crack = crack;
+      if (crack >= 3 && !hidden && Math.random() < dt * 6) this.sparks.emit(p.x, top, p.y, Math.random() < 0.5 ? "#fff0b0" : "#ff9a2a", 2, 2.8, 0.06, 0.35, -6);
       if (crack >= 3 && Math.random() < dt * 7) this.sparks.emit(p.x, top + 0.15, p.y, "#7a7a7a", 1, 0.3, 0.18, 1.1, 1.2);
       else if (crack === 2 && Math.random() < dt * 2) this.sparks.emit(p.x, top, p.y, "#555", 1, 0.3, 0.12, 0.8, 0.6);
       const frac = Math.max(0, Math.min(1, e.hp / max));

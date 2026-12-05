@@ -5,7 +5,7 @@
 // times here are short and only for show.
 
 import { CART_SECONDS, drawCart, drawDoorstep, drawSaleBoard, drawSweep, SWEEP_SECONDS, type DoorstepView } from "./doorstepart";
-import { P, PROPERTIES, RUNGS, crackStage } from "./fleet";
+import { P, PROPERTIES, RUNGS, wearStage } from "./fleet";
 import { PLOT_STITCH, PLOT_STITCH_UNDER } from "./plotlook";
 import { kitFor } from "./fieldkit";
 import { drawKitBarn } from "./fieldkitart";
@@ -1762,7 +1762,8 @@ export class Renderer {
           }
           // Fleet properties (Hedgerow 2 section 2): each lock tints the body in its own material.
           if (e.pm) this.drawMaterial(ctx, e.pm, e.kind, X(p.x), Y(gy), s);
-          const crack = crackStage(e.kind, e.hp, maxHpOf(e));
+          // Plan item 857: every vehicle wears (dents, smoke, sparks), not only the long-shelled rungs' cracks.
+          const crack = wearStage(e.kind, e.hp, maxHpOf(e));
           if (crack) this.drawCracks(ctx, crack, e.kind, X(p.x), Y(gy), s, t);
           if (run || level2) ctx.restore();
         },
@@ -2419,7 +2420,18 @@ export class Renderer {
       [[0.2, -0.35], [0.12, -0.05], [0.28, 0.2]],
       [[-0.35, 0], [-0.2, 0.1], [-0.28, 0.32]],
     ];
-    for (const l of lines.slice(0, stage)) {
+    // Plan item 857: an ordinary vehicle's wear starts as dents (dark scuffs inside its body), not the shelled rungs'
+    // cracks, which ran past a lorry drawn from above.
+    const shell = (RUNGS[kind as keyof typeof RUNGS]?.shell ?? 0) >= 10;
+    if (!shell) {
+      ctx.fillStyle = "rgba(20,16,14,0.55)";
+      for (const [dx, dy, r] of [[-0.18, -0.12, 0.1], [0.12, 0.16, 0.08], [0.28, -0.16, 0.07]] as const) {
+        ctx.beginPath();
+        ctx.ellipse(x + dx * w, cy + dy * h, r * w, r * h * 1.2, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    for (const l of shell ? lines.slice(0, stage) : []) {
       ctx.beginPath();
       l.forEach(([px, py], i) => (i ? ctx.lineTo(x + px * w, cy + py * h) : ctx.moveTo(x + px * w, cy + py * h)));
       ctx.stroke();
@@ -2435,11 +2447,28 @@ export class Renderer {
       const puffs = stage >= 3 ? 4 : 3;
       for (let i = 0; i < puffs; i++) {
         const u = (t * 0.9 + i / puffs) % 1;
-        ctx.globalAlpha = (stage >= 3 ? 0.75 : 0.6) * (1 - u);
-        ctx.fillStyle = "#3e3a38";
+        ctx.globalAlpha = (stage >= 3 ? 0.8 : 0.65) * (1 - u);
+        // (item 857: a taller, wider column in a lighter grey than the scorch, so it reads over a dark livery)
+        ctx.fillStyle = u < 0.35 ? "#3e3a38" : "#6b6560";
         ctx.beginPath();
-        ctx.arc(x + w * 0.12 + Math.sin(u * 6 + i) * w * 0.12, cy - u * h * 1.2, s * (0.07 + u * 0.09), 0, Math.PI * 2);
+        ctx.arc(x + w * 0.12 + Math.sin(u * 6 + i) * w * 0.14, cy - u * h * 2, s * (0.09 + u * 0.15), 0, Math.PI * 2);
         ctx.fill();
+      }
+    }
+    // Plan item 857: under 15% it sparks: three short orange-white streaks flicking off the bonnet.
+    if (stage >= 3) {
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = Math.max(1, s * 0.022);
+      for (let i = 0; i < 3; i++) {
+        const u = (t * 2.3 + i / 3) % 1;
+        const a = -Math.PI / 2 + (i - 1) * 0.7 + Math.sin(t * 5 + i) * 0.3;
+        const r0 = w * (0.1 + u * 0.35);
+        ctx.strokeStyle = u < 0.5 ? "#fff2c0" : "#ff9a2a";
+        ctx.globalAlpha = 1 - u;
+        ctx.beginPath();
+        ctx.moveTo(x - w * 0.3 + Math.cos(a) * r0, cy + Math.sin(a) * r0 * 0.6);
+        ctx.lineTo(x - w * 0.3 + Math.cos(a) * (r0 + w * 0.12), cy + Math.sin(a) * (r0 + w * 0.12) * 0.6);
+        ctx.stroke();
       }
     }
     ctx.restore();

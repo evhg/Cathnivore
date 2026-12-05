@@ -406,3 +406,15 @@ export function crackStage(kind: string, hp: number, maxHp: number): 0 | 1 | 2 |
   const f = hp / maxHp;
   return f < 0.25 ? 3 : f < 0.5 ? 2 : f < 0.75 ? 1 : 0;
 }
+
+/**
+ * Plan item 857: the wear every vehicle shows as it takes damage, in both renderers: 1 dents and scuffs (under 66%),
+ * 2 a scorch and grey smoke (under 33%), 3 sparks and a limp (under 15%). A long-shelled rung keeps its crack stages
+ * (M5), which step on the shell left; everything else steps on its hit points.
+ */
+export function wearStage(kind: string, hp: number, maxHp: number): 0 | 1 | 2 | 3 {
+  if ((RUNGS[kind as keyof typeof RUNGS]?.shell ?? 0) >= 10) return crackStage(kind, hp, maxHp);
+  if (maxHp <= 0) return 0;
+  const f = hp / maxHp;
+  return f < 0.15 ? 3 : f < 0.33 ? 2 : f < 0.66 ? 1 : 0;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crackStage } from "../games/hedgerow/src/fleet";
+import { crackStage, wearStage } from "../games/hedgerow/src/fleet";
 
 describe("crack stages", () => {
   it("step with the shell left on a Heavy Plant", () => {
@@ -12,4 +12,22 @@ describe("crack stages", () => {
     expect(crackStage("lorry", 1, 1)).toBe(0);
     expect(crackStage("van", 0, 1)).toBe(0);
   });
+});
+
+// Plan item 857: every vehicle wears as it takes damage: dents under 66%, smoke under 33%, sparks and a limp under 15%.
+describe("wear stages", () => {
+  it("step on hit points for every vehicle", () => {
+    for (const kind of ["lorry", "van"]) {
+      expect(wearStage(kind, 100, 100)).toBe(0);
+      expect(wearStage(kind, 67, 100)).toBe(0);
+      expect(wearStage(kind, 65, 100)).toBe(1);
+      expect(wearStage(kind, 32, 100)).toBe(2);
+      expect(wearStage(kind, 14, 100)).toBe(3);
+      expect(wearStage(kind, 0, 100)).toBe(3);
+    }
+  });
+  it("keep a long-shelled rung's crack stages", () => {
+    for (const hp of [120, 80, 50, 20]) expect(wearStage("plantdozer", hp, 120)).toBe(crackStage("plantdozer", hp, 120));
+  });
+  it("never wear with no hit points to measure", () => expect(wearStage("lorry", 0, 0)).toBe(0));
 });
