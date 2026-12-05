@@ -3866,7 +3866,9 @@ body[data-mode='practice'] #week-slot {
   width: 44px;
   height: 38px;
   pointer-events: none;
-  animation: bea-run 1500ms cubic-bezier(0.3, 0.7, 0.4, 1) both 500ms;
+  /* (plan item 847: she reaches the bed in 650 ms, before the garden steps up for the solve's vignette; at 1.5 s from
+     0.5 s she was still on the fence path, three times as far off, when it grew) */
+  animation: bea-run 650ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
 }
 .bea-runner svg {
   display: block;
@@ -3875,7 +3877,7 @@ body[data-mode='practice'] #week-slot {
   overflow: visible;
 }
 .bea-runner .ga-water {
-  animation: bea-drip 700ms ease-in infinite 2000ms;
+  animation: bea-drip 700ms ease-in infinite 700ms;
   opacity: 0;
 }
 @keyframes bea-run {
@@ -3890,7 +3892,7 @@ body[data-mode='practice'] #week-slot {
 }
 /* Plan item 567: as she reaches the garden Bea waves her free arm three times (hidden on every other Bea). */
 .ga-bea .ga-wave { display: none; }
-.bea-runner .ga-wave { display: inline; transform-box: fill-box; transform-origin: 100% 100%; animation: bea-wave 300ms ease-in-out 1950ms 4 alternate both; }
+.bea-runner .ga-wave { display: inline; transform-box: fill-box; transform-origin: 100% 100%; animation: bea-wave 300ms ease-in-out 700ms 4 alternate both; }
 @keyframes bea-wave { from { rotate: -14deg; } to { rotate: 22deg; } }
 @keyframes bea-drip {
   0% { opacity: 0; transform: translateY(-2px); }
@@ -6126,7 +6128,6 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 body[data-garden-moment] #board,
 body[data-garden-moment] .valley { opacity: 0.62; transition: opacity 350ms ease; }
 #board, .valley { transition: opacity 450ms ease; }
-body[data-garden-moment] .bea-garden .bea-runner .ga-wave { animation: bea-wave 420ms ease-in-out 3 alternate; }
 body[data-garden-moment] .host-face,
 body[data-garden-moment] .valley-cath:not([hidden]) { animation: cath-cheer 520ms cubic-bezier(.3, 0, .4, 1) 2 alternate; }
 @keyframes cath-cheer { to { translate: 0 -6px; } }
