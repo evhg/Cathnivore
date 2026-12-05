@@ -8019,7 +8019,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** a test hook records each field's light time, rising with graph distance; the settled solved frame's garden box >= 25% of the board's width at P and D; solve to card <= 2500 ms, <= 300 ms after a tap; no transforms under reduced motion; Runnel specs pass; shots P and D.
 - **Size:** 2
 
-## 848. [ ] NIGHT SHIFT: five classes, five silhouettes *(plan1204d)*
+## 848. [ ] NIGHT SHIFT: five classes, five silhouettes *(plan1204d)* *(lane A, in progress)*
 - **Today** (plan1204d ns-play-P 30-750 x 1040-1150, ns-play-D 58-106 x 175-635, hero 600-900 x 80-850): the class pick shows one grey coat for every class; the thumbnails are near-black and about 48 px tall at D; the choice has no visual weight.
 - **Spec:**
   - Each class its own outfit over Cath's face and hair, kept classy (character bible): Ghost a hooded long coat, Butcher a leather apron and cleaver holster, Gunslinger a wide brim and duster, Wirewitch a glowing cable shawl, Fixer a utility harness; shared rig, outfit pieces as swapped meshes.
