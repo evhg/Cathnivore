@@ -1076,6 +1076,7 @@ if (SANDBOX)
       dom(".depot-rep", "rep");
       dom(".gate-plate", "plate");
       dom(".swarm-badge", "badge");
+      dom(".round-rosette.show", "rosette");
       const c = ui.canvas.getBoundingClientRect();
       const r = renderer as { gainRects?: () => Box[]; badgeBoxes?: Box[]; chipBoxes?: Box[] } | null;
       const add = (bs: Box[] | undefined, kind: string) => {
@@ -5303,12 +5304,19 @@ function roundRosette(g: Game, round: number, reward: number, clean: boolean): v
     const r = o.getBoundingClientRect();
     if (!o.hidden && r.width && (o !== ui.banner || o.classList.contains("show"))) avoid.push({ x: r.left - field.left, y: r.top - field.top, w: r.width, h: r.height });
   }
+  // Plan item 845: and off the depots' counters (l34 P: the clean-sweep rosette sat on '105 TO GO', its text 1.2:1
+  // against the ribbon), their reps and the gate plates: weighed as plots are, a counter being as much the game.
+  const counters: Box[] = [];
+  for (const o of ui.stage.querySelectorAll<HTMLElement>(".depot-board, .depot-rep, .gate-plate")) {
+    const r = o.getBoundingClientRect();
+    if (r.width && r.height) counters.push({ x: r.left - field.left - 4, y: r.top - field.top - 4, w: r.width + 8, h: r.height + 8 });
+  }
   const [ec, er] = g.level.path[g.level.path.length - 1]!;
   const end = renderer.cellCenter(ec, er);
   const near = end ? { x: end.x - field.left, y: end.y - field.top } : { x: field.width / 2, y: field.height / 2 };
   // (Plan item 576: Cath weighs like a plot, so the phone's shore strip beside the gate, free of plots, doesn't put
   // the rosette over her as she stands there.)
-  const spot = rosetteSpot(her ? [...plots, her] : plots, size, { w: field.width, h: field.height }, near, 6, avoid);
+  const spot = rosetteSpot([...plots, ...counters, ...(her ? [her] : [])], size, { w: field.width, h: field.height }, near, 6, avoid);
   el.style.setProperty("--at-x", `${Math.round(spot.x)}px`);
   el.style.setProperty("--at-y", `${Math.round(spot.y)}px`);
   el.classList.add("show");
