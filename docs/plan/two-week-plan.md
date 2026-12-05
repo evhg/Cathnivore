@@ -8073,7 +8073,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
-## 855. [ ] Critique bug batch (plan1205b)
+## 855. [ ] Critique bug batch (plan1205b) *(lane A, in progress)*
 - cath-game-D 1255-1405 x 245-395: a white glare washes Hollowell's portrait (glasses and forehead blown out). Tone the sheen down or move it off the face; the portrait reads at the same ink as Mara's.
 - hedge-l34-2d-D 320-690 x 780-890: the bottom row of the field (beehive, market stall, pond and their '+9') is cut by the canvas's foot. Check against item 844's fieldfit (2D, D): either the fit misses the towers' tops-of-sprite or the bottom row's plots; every plot and placed tower whole.
 - hedge-l27-3d-D 420-505 x 180-200: the floating 'Bridge up' label is pale on pale, about 1.5:1. Give it the field labels' plate (item 845).
