@@ -36,6 +36,10 @@ export const L = {
   ],
 } as const;
 
+/** Plan item 868: Crisp's market office front, square to the street at the quay's end beside the checkpoint gate
+ * (the street's south end, at the quay). The vista probe (scripts/ns-868-vista.mjs) projects this box. */
+export const OFFICE_FRONT = { min: { x: 2, y: 0, z: -68 }, max: { x: 9, y: 15.6, z: -67.4 } } as const;
+
 /** A light the district bakes into its light volume; the nearest ones also drive the real-light pool. */
 export interface VLight {
   pos: THREE.Vector3;
@@ -1071,8 +1075,94 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
     for (let x = -9; x < 9; x += 2.8)
       for (let k = 1; k < 6; k++) {
         const lit = rand() < 0.3;
+        // (Plan item 868: the office front covers x 2..9.4; its own windows are drawn below.)
+        if (x > OFFICE_FRONT.min.x - 0.6 && x < OFFICE_FRONT.max.x + 0.6) continue;
         windows.push({ pos: V(x, gf + 0.9 + (k - 1) * st + 0.85, zS + 0.03), normal: V(0, 0, 1), w: 1.25, h: 1.75, tile: winTile(rand, lit), lit: lit ? r(1, 2.2) : 0 });
       }
+    // Plan item 868: Crisp's market office closes the vista. Square to the street at the quay's end, a warm brick front
+    // proud of the block: a lit door on the quay, three storeys over it, the middle one lit warm with Crisp's men behind
+    // half-drawn blinds, a vertical enamel blade facing the spawn, a MARKET OFFICE lightbox on the parapet and a station
+    // clock at 22:40 set into the top floor. It sits east of the flyover's middle pier and under its girders (seen from
+    // the arrival the pier hides x -2..2 down there and the deck everything over about 16 m). Flat faces only (a few
+    // hundred triangles: the phone's street sits at its 260k budget), all in existing materials (no new draw calls).
+    {
+      const F = OFFICE_FRONT;
+      const zf = F.max.z;
+      const cx = (F.min.x + F.max.x) / 2;
+      const only = (keep: string) => ["px", "nx", "top", "bottom", "pz", "nz"].filter((f) => f !== keep);
+      // The front: brick from the quay up east of the gate, and from the first floor up over the gate's east end.
+      b.boxMinMax("brickRed", L.roadE, F.min.y, zS - 0.1, F.max.x, F.max.y, zf, { uv: 2, skip: ["top", "bottom", "nz"] });
+      b.boxMinMax("brickRed", F.min.x, gf, zS - 0.1, L.roadE, F.max.y, zf, { uv: 2, skip: ["top", "bottom", "nz", "px"] });
+      // Floor bands, the cornice and the parapet's coping.
+      for (const y of [gf, gf + st, gf + 2 * st]) b.boxMinMax("concreteB", F.min.x - 0.05, y - 0.1, zf, F.max.x + 0.05, y + 0.1, zf + 0.12, { uv: 1, skip: ["top", "bottom", "nz"] });
+      b.boxMinMax("concreteB", F.min.x - 0.2, F.max.y - 1.75, zf, F.max.x + 0.2, F.max.y - 1.4, zf + 0.3, { uv: 1, skip: ["nz"] });
+      b.boxMinMax("concreteB", F.min.x - 0.1, F.max.y - 0.2, zS - 0.1, F.max.x + 0.1, F.max.y, zf + 0.15, { uv: 1, skip: ["bottom", "nz"] });
+      const front = (mat: string, x: number, y: number, w: number, h: number, dz: number) =>
+        b.boxMinMax(mat, x - w / 2, y - h / 2, zf + dz - 0.01, x + w / 2, y + h / 2, zf + dz, { skip: only("pz") });
+      // The door on the quay: a lit glass office front under a dark fascia.
+      const dx0 = 4.3;
+      const dx1 = F.max.x - 0.5;
+      // (A lit door between two lit panes: the panes are the street's instanced windows and the door a glow panel, since
+      // an `interiors` plane is a draw call of its own.)
+      const dm = (dx0 + dx1) / 2;
+      front("glowWarm", dm, 1.35, 1.1, 2.3, 0.02);
+      for (const x of [dx0 + 0.85, dx1 - 0.85]) windows.push({ pos: V(x, 1.75, zf + 0.02), normal: V(0, 0, 1), w: 1.5, h: 2.9, tile: winTile(rand, true), lit: 1.8 });
+      for (const x of [dx0, dm - 0.6, dm + 0.6, dx1]) front("darkMetal", x, 1.75, 0.1, 3.1, 0.06);
+      front("blackPaint", (dx0 + dx1) / 2, 3.75, dx1 - dx0 + 0.3, 0.7, 0.06);
+      sign({ text: "CRISP & SONS · EST. 1961", style: "box", color: NEON.ice, w: dx1 - dx0 - 0.2, h: 0.5, center: V((dx0 + dx1) / 2, 3.75, zf + 0.1), normal: V(0, 0, 1), flicker: 0, intensity: 3.5, lit: true }, 0.5);
+      light(V((dx0 + dx1) / 2, 1.6, zf + 1.0), "#ffd7a0", 4, 8, V(0, 0, 1));
+      // Three bays a storey.
+      const bays = [F.min.x + 1.45, cx + 0.3, F.max.x - 1.25];
+      const sy = (k: number) => gf + k * st + 1.55;
+      bays.forEach((x, i) => windows.push({ pos: V(x, sy(0), zf + 0.02), normal: V(0, 0, 1), w: 1.4, h: 1.8, tile: winTile(rand, true), lit: i === 1 ? 1.4 : 2.8 }));
+      // The second floor: lit warm, the blinds half down, his men stood at the glass.
+      const y2 = sy(1);
+      const men: Array<[number, number]> = [[0, 0.15], [1, -0.3], [1, 0.32], [2, -0.1]];
+      bays.forEach((x, i) => {
+        front("glowAmber", x, y2, 1.4, 1.8, 0.02);
+        front("blackPaint", x, y2 + 0.72, 1.46, 0.4, 0.04);
+        front("concreteB", x, y2 - 0.95, 1.6, 0.12, 0.06);
+        for (const [bay, ox] of men) {
+          if (bay !== i) continue;
+          front("blackPaint", x + ox, y2 - 0.4, 0.6, 0.95, 0.03);
+          front("blackPaint", x + ox, y2 + 0.2, 0.25, 0.3, 0.03);
+        }
+      });
+      light(V(cx, y2, zf + 1.2), "#ffc890", 6, 16, V(0, 0, 1));
+      // The top floor: the station clock in the middle bay, its face lit, the hands at 22:40; a lit window either side.
+      const y3 = sy(2);
+      windows.push({ pos: V(bays[0]!, y3, zf + 0.02), normal: V(0, 0, 1), w: 1.4, h: 1.8, tile: winTile(rand, true), lit: 1.6 });
+      windows.push({ pos: V(bays[2]!, y3, zf + 0.02), normal: V(0, 0, 1), w: 1.4, h: 1.8, tile: winTile(rand, true), lit: 1.1 });
+      const ck = V(bays[1]!, y3 + 0.1, zf);
+      // (Flat discs: the builder's cylinders are open tubes.)
+      const disc = (mat: string, g: THREE.BufferGeometry, dz: number) => {
+        g.translate(ck.x, ck.y, zf + dz);
+        b.add(mat, g, 0);
+      };
+      disc("darkMetal", new THREE.RingGeometry(0.98, 1.14, 24), 0.1);
+      disc("glowCool", new THREE.CircleGeometry(0.98, 24), 0.1);
+      for (let h = 0; h < 12; h++) {
+        const t = new THREE.PlaneGeometry(0.07, h % 3 ? 0.12 : 0.22);
+        t.translate(0, 0.86, 0);
+        t.rotateZ((h / 12) * Math.PI * 2);
+        disc("blackPaint", t, 0.11);
+      }
+      const hand = (turns: number, len: number, wid: number) => {
+        const g = new THREE.PlaneGeometry(wid, len);
+        g.translate(0, len / 2 - 0.1, 0);
+        g.rotateZ(-turns * Math.PI * 2);
+        g.translate(ck.x, ck.y, zf + 0.12);
+        b.add("blackPaint", g, 0);
+      };
+      hand((10 + 40 / 60) / 12, 0.55, 0.12);
+      hand(40 / 60, 0.85, 0.08);
+      light(V(ck.x, ck.y, zf + 0.8), "#fff4e0", 3, 10, V(0, 0, 1));
+      // The blade: vertical enamel, lit glyphs on a dark face, square to the street on the front's west pier.
+      const bx = F.min.x + 0.0;
+      sign({ text: "CRISP&SONS", style: "blade", color: NEON.ice, w: 1.0, h: 7.6, center: V(bx, 9.6, zf + 0.35), normal: V(0, 0, 1), flicker: 0, intensity: 6 }, 0.8);
+      b.boxMinMax("blackPaint", bx - 0.58, 5.7, zf + 0.1, bx + 0.58, 13.5, zf + 0.3, { skip: ["top", "bottom", "nz"] });
+      sign({ text: "MARKET OFFICE", style: "box", color: NEON.ice, w: 5.6, h: 0.95, center: V(cx + 0.4, F.max.y - 0.75, zf + 0.06), normal: V(0, 0, 1), flicker: 0, intensity: 4.5, lit: true }, 0.8);
+    }
   }
 
   // ------------------------------------------------------------------ cover: cars, a van, Jersey blocks
