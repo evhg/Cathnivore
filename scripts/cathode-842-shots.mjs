@@ -7,10 +7,14 @@ const out = process.argv[2] ?? 'e2e/screenshots'
 const tag = process.argv[3] ?? 'after'
 const sizes = (process.env.SIZES ?? 'D,L').split(',')
 const VP = { D: { width: 1440, height: 900 }, L: { width: 844, height: 390 } }
-const VIEWS = [
+const VIEWS_ALL = [
   { name: 'west', at: [-2, 22], look: [-10, 34, 9] },
   { name: 'east', at: [2, -16], look: [16, -30, 10] },
+  // slice 2: the kit's lit modules up close (a fly-posted shutter, a fire escape's lamp, balcony bulbs, AC LEDs)
+  { name: 'north', at: [-3, 40], look: [-10, 52, 4] },
+  { name: 'south', at: [2, -36], look: [-10, -48, 3] },
 ]
+const VIEWS = process.env.VIEWS ? VIEWS_ALL.filter((v) => process.env.VIEWS.split(',').includes(v.name)) : VIEWS_ALL
 const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH })
 for (const n of sizes) {
   const ctx = await b.newContext({ viewport: VP[n], ...(n === 'L' ? { isMobile: true, hasTouch: true } : {}) })

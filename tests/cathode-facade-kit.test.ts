@@ -18,4 +18,20 @@ describe("NIGHT SHIFT facade kit (plan item 842)", () => {
       expect(ids.size, `z ${z}..${z + 20}: ${[...ids].join(", ")}`).toBeGreaterThanOrEqual(6);
     }
   });
+
+  // Slice 2: the kit reads in the dark: lit modules (balcony bulbs, fire-escape lamps, AC status LEDs) and
+  // fly-posted shutters under their roller boxes, spread along the street (both halves).
+  it("lights the kit: lamps, LEDs and fly-posters on both halves of the street", () => {
+    for (const id of ["balconyLamp", "escapeLamp", "acLed", "flyPosters", "rollerBox"] as const) {
+      const at = mods.filter((m) => m.id === id);
+      expect(at.some((m) => m.z > 0), `${id} north`).toBe(true);
+      expect(at.some((m) => m.z < 0), `${id} south`).toBe(true);
+    }
+  });
+
+  it("keeps the phone's lit relief out (its 260k triangle budget) but its posters in", () => {
+    const phone = new Set((buildLevel("phone").modules ?? []).map((m) => m.id));
+    for (const id of ["balconyLamp", "escapeLamp", "acLed", "balcony"]) expect(phone.has(id as never), id).toBe(false);
+    expect(phone.has("flyPosters")).toBe(true);
+  });
 });

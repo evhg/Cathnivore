@@ -144,7 +144,7 @@ export interface Level {
 
 /** Plan item 842: the market street's facade kit. Every module is built from the street's existing materials, so the
  * builder merges it into draw calls the street already makes (the phone's 260-call budget). */
-export type KitModule = "shopShutter" | "shopGlass" | "shopHalfShutter" | "shopDark" | "fascia" | "awning" | "neonBracket" | "plate" | "window" | "windowSurround" | "pilaster" | "balcony" | "acUnit" | "downpipe" | "fireEscape" | "wires" | "ledStrip" | "waterDoor";
+export type KitModule = "shopShutter" | "shopGlass" | "shopHalfShutter" | "shopDark" | "fascia" | "awning" | "neonBracket" | "plate" | "window" | "windowSurround" | "pilaster" | "balcony" | "acUnit" | "downpipe" | "fireEscape" | "wires" | "ledStrip" | "waterDoor" | "rollerBox" | "flyPosters" | "acLed" | "balconyLamp" | "escapeLamp";
 
 export interface DistrictTheme {
   name: string;
@@ -377,6 +377,14 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
       for (let i = 0; i < 5; i++) b.box("darkMetal", W + d - 0.02, y + 0.38, z - 0.8 + i * 0.4, 0.03, 0.96, 0.03, { skip: ["top", "bottom"] });
       if (kr() < 0.6) b.cylinder("rust", V(W + 0.3, y - 0.05, z + 0.5), V(W + 0.3, y + 0.3, z + 0.5), 0.16, 6);
       mod("balcony", W, z);
+      // Slice 2: most balconies keep a bulb on, a warm point in the dark facade with its own small pool.
+      if (kr() < 0.7) {
+        const lamp = V(W + 0.08, y + 2.0, z - 0.7);
+        b.box("darkMetal", lamp.x - 0.02, lamp.y + 0.1, lamp.z, 0.08, 0.05, 0.12, { skip: ["top", back(1)] });
+        b.box("glowWarm", lamp.x + 0.03, lamp.y, lamp.z, 0.1, 0.12, 0.1, { skip: ["top", back(1)] });
+        light(lamp.clone().add(V(0.3, 0, 0)), "#ffb36b", 1.6, 3.6, V(1, 0, 0), 0, false);
+        mod("balconyLamp", W, z);
+      }
     }
   };
   for (const bd of west) {
@@ -407,6 +415,16 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
       const bottom = bd.shop === "shutter" ? 0 : 1.15;
       b.boxMinMax("shutter", sx, bottom, shopZ0, sx + 0.05, top, shopZ1, { uv: 2.5, cover: "thin", mat: "metalSheet" });
       b.boxMinMax("darkMetal", sx - 0.05, top - 0.35, shopZ0, sx + 0.12, top, shopZ1);
+      mod("rollerBox", W, zc);
+      // Slice 2: a closed shutter is fly-posted, bills pasted over bills (the posters' one instanced draw).
+      if (bd.shop === "shutter") {
+        const n = 1 + Math.floor(kr() * 3);
+        for (let i = 0; i < n; i++) {
+          const pz = shopZ0 + 0.6 + (shopZ1 - shopZ0 - 1.2) * kr();
+          posters.push({ pos: V(sx + 0.06 + i * 0.002, 1.0 + kr() * 0.9, pz), normal: V(1, 0, 0), w: 0.8, h: 1.15, idx: Math.floor(kr() * 8) });
+        }
+        mod("flyPosters", W, zc);
+      }
       if (bd.shop === "halfShutter") {
         interiors.push({ pos: V(sx - 0.4, bottom / 2 + 0.05, (shopZ0 + shopZ1) / 2), normal: V(1, 0, 0), w: shopZ1 - shopZ0, h: bottom, tint: "#7a4a22", seed: seed++ });
         light(V(W + 0.3, 0.4, (shopZ0 + shopZ1) / 2), "#ffb070", 2.2, 5, V(1, 0, 0));
@@ -478,9 +496,15 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
         mod("window", W, z);
         const onWalkway = k === 1 && z > 25 && z < 52;
         if (rand() < 0.22 && !onWalkway) {
-          b.box("acUnit", W + 0.32, y - 0.25, z + r(-0.3, 0.3), 0.62, 0.55, 0.85, { uv: 1 });
+          const az = z + r(-0.3, 0.3);
+          b.box("acUnit", W + 0.32, y - 0.25, az, 0.62, 0.55, 0.85, { uv: 1 });
           drips.push(V(W + 0.55, y - 0.55, z));
           mod("acUnit", W, z);
+          // Slice 2: its status LED, a pin of colour on the unit's face.
+          if (relief) {
+            b.box(kr() < 0.5 ? "glowCyan" : "glowRed", W + 0.635, y - 0.1, az + 0.3, 0.012, 0.035, 0.035, { skip: ["top", "bottom", back(1)] });
+            mod("acLed", W, z);
+          }
         }
         b.box("concreteB", W + 0.06, y - 0.06, z, 0.12, 0.1, 1.45, { uv: 1 });
         westBay(k, y, z, onWalkway, bd);
@@ -517,6 +541,16 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
     if (bd.fire) {
       fireEscape(b, W, bd.z0 + 1.5, bd.z0 + 5.2, bd.storeys, drips);
       mod("fireEscape", W, bd.z0 + 3.3);
+      // Slice 2: a caged lamp over the top landing's door, someone's way out lit for the night.
+      if (relief) {
+        const ly = gf + st * (bd.storeys - 2) + 2.35;
+        const lamp = V(W + 0.1, ly, bd.z0 + 4.6);
+        b.box("glowWarm", lamp.x, lamp.y, lamp.z, 0.14, 0.14, 0.14, { skip: [back(1)] });
+        b.box("darkMetal", lamp.x - 0.02, lamp.y + 0.1, lamp.z, 0.18, 0.04, 0.18, { skip: [back(1)] });
+        bulbs.push(lamp);
+        light(lamp.clone().add(V(0.5, -0.3, 0)), "#ffb36b", 2.2, 4.5, V(1, 0, 0), 0, false);
+        mod("escapeLamp", W, bd.z0 + 4.6);
+      }
     }
   }
 
