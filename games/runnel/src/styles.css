@@ -2009,6 +2009,23 @@ body {
   animation: bea-draw 700ms ease-out both calc(300ms + var(--i, 0) * 160ms);
 }
 
+.bea-row.bea-stream { stroke: var(--water); stroke-width: 3; }
+/* Plan item 873: the crayon hill under the flowers and their stems */
+.bea-hill {
+  fill: color-mix(in srgb, var(--wet-edge) 28%, transparent);
+  stroke: color-mix(in srgb, var(--wet-edge) 70%, transparent);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.bea-stem {
+  fill: none;
+  stroke: color-mix(in srgb, var(--wet-edge) 85%, var(--ink));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: bea-draw 500ms ease-out both calc(300ms + var(--i, 0) * 160ms);
+}
+
 .bea-bloom {
   transform-box: fill-box;
   transform-origin: center;
@@ -2029,6 +2046,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .bea-row,
+  .bea-stem,
   .bea-bloom {
     animation: none;
   }
@@ -6700,4 +6718,48 @@ body[data-garden-moment] .valley-cath:not([hidden]) { animation: cath-cheer 520m
   .pt-par-label { font-weight: 700; letter-spacing: .04em; }
   .pt-par .par-gauge { width: auto; flex: 1 1 auto; min-height: 24px; }
   .progress-tag:has(.pt-par) > .progress { flex: 1 1 0; }
+}
+
+/* Plan item 873: a new player's almanac shows no figures (a page of zeros was the first impression): Bea's pencil
+   sketch of today's garden beside Cath's line at D, her line alone on the phone's strip. After the first solve the
+   figures arrive with a stamp (main.ts renderRail sets .al-stamped once). */
+.al-first { display: flex; align-items: center; gap: 10px; }
+.al-first-line {
+  margin: 0;
+  font-family: var(--font-voice);
+  font-size: var(--fs-small);
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.rail-figures.is-fresh { grid-template-columns: minmax(0, 1fr); }
+/* (as tall as the three figures' block, 69 px, so the first solve's figures don't move the board under it) */
+.rail-figures.is-fresh > .al-first { grid-column: 1 / -1; flex-direction: row; text-align: left; height: 69px; padding: 0; }
+.al-sketch { flex: none; width: 124px; height: 66px; overflow: visible; rotate: -2deg; }
+.al-sketch :is(.sk-spring, .sk-ripple, .sk-run, .sk-bed) {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 78%, transparent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.al-sketch .sk-run { stroke-dasharray: 3 3; }
+.al-sketch .sk-spring { stroke: color-mix(in srgb, var(--water) 75%, var(--ink)); }
+.al-sketch .sk-par { font: italic 600 0.875rem var(--font-voice); fill: color-mix(in srgb, var(--ink) 80%, transparent); }
+.pal-figs.is-fresh > .al-first { max-width: 15em; }
+.pal-figs.is-fresh .al-first-line { font-size: var(--fs-label); line-height: 1.1; }
+.al-stamped > div:not(.al-week) { animation: al-stamp 700ms cubic-bezier(0.3, 1.5, 0.6, 1) both; }
+.al-stamped > div:nth-child(2) { animation-delay: 160ms; }
+.al-stamped > div:nth-child(3) { animation-delay: 320ms; }
+.al-stamped > div:nth-child(4) { animation-delay: 480ms; }
+@keyframes al-stamp {
+  from { opacity: 0; scale: 1.6; rotate: -8deg; }
+  60% { opacity: 1; scale: 0.94; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* (over the global 1 ms cap: the figures still fade in, so their arrival is seen) */
+  .al-stamped > div:not(.al-week) { animation: al-fade 400ms ease-out both; animation-duration: 400ms !important; }
+}
+@keyframes al-fade {
+  from { opacity: 0; }
 }

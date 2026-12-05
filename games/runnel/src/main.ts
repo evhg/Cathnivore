@@ -1578,6 +1578,9 @@ function render(): void {
   ui.hudTaps.textContent = String(game.taps)
   ui.hudPar.textContent = String(puzzle.par)
   renderParGauge(game.taps)
+  // Plan item 873: the first page's sketch pencils in today's par once the daily is open.
+  const skPar = document.querySelector<SVGTextElement>('#rail-figures .sk-par')
+  if (skPar && mode === 'daily' && skPar.textContent !== `par ${puzzle.par}`) skPar.textContent = `par ${puzzle.par}`
   // Plan item 670: Bea's drawing of today's field at the rail's foot (the page was 250 px of bare paper before a solve)
   const doodle = document.getElementById('rail-doodle')
   if (doodle && doodle.dataset.seed !== puzzle.seed) {
@@ -2192,17 +2195,21 @@ function beaDrawing(seed: string, onPar: boolean): string {
   for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0
   const rnd = (): number => ((h = (h * 1664525 + 1013904223) >>> 0) / 4294967296)
   const colours = ['#e0524d', '#f2a33a', '#7bbf4a', '#b25fc4', '#f2d13a']
-  let rows = ''
-  for (let i = 0; i < 4; i++) {
-    const y = 62 + i * 13
-    rows += `<path d="M10 ${y} q 40 ${(rnd() * 6 - 3).toFixed(1)} 80 0 t 80 0 t 60 0" class="bea-row d${i}" pathLength="1"/>`
-    for (let x = 20; x < 210; x += 28 + rnd() * 10) {
+  // Plan item 873: a crayon picture, not rows of dots on lines (it read as a music staff beside Cath): a green hill, the
+  // stream running across it from the spring, and two rows of flowers on stems.
+  let rows = '<path d="M4 112 Q 60 70 120 84 T 236 78 L 236 116 L 4 116 Z" class="bea-hill"/>'
+  rows += '<path d="M8 96 q 30 -12 60 -2 t 60 0 t 60 -6 t 46 4" class="bea-row bea-stream d1" pathLength="1"/>'
+  for (let i = 0; i < 2; i++) {
+    const y = 88 + i * 18
+    for (let x = 18 + i * 14; x < 228; x += 30 + rnd() * 12) {
       const c = colours[Math.floor(rnd() * colours.length)]
-      rows += `<circle cx="${x.toFixed(0)}" cy="${(y - 5).toFixed(0)}" r="${(3 + rnd() * 2).toFixed(1)}" fill="${c}" class="bea-bloom d${i}"/>`
+      const top = y - 10 - rnd() * 4
+      rows += `<path d="M${x.toFixed(0)} ${y} V ${top.toFixed(0)}" class="bea-stem d${i + 2}" pathLength="1"/>`
+      rows += `<circle cx="${x.toFixed(0)}" cy="${top.toFixed(0)}" r="${(3.5 + rnd() * 1.5).toFixed(1)}" fill="${c}" class="bea-bloom d${i + 2}"/>`
     }
   }
   const star = onPar ? '<path d="M200 12 l3 8 9 0 -7 5 3 9 -8 -5 -8 5 3 -9 -7 -5 9 0z" fill="#f2c94c" class="bea-bloom d5"/>' : ''
-  return `<svg viewBox="0 0 240 120" role="img" aria-label="Bea's drawing of the watered field"><circle cx="34" cy="26" r="12" fill="#f6d24a" class="bea-bloom"/><path d="M110 50 l8 -22 8 22" class="bea-row" pathLength="1"/><circle cx="118" cy="22" r="5" class="bea-row" pathLength="1"/>${weatherMarkup(season)}${rows}${star}</svg><figcaption>Drawn by Bea, age 6. ${postcard(season)}</figcaption>`
+  return `<svg viewBox="0 0 240 120" role="img" aria-label="Bea's drawing of the watered field"><circle cx="34" cy="26" r="12" fill="#f6d24a" class="bea-bloom"/><path d="M110 84 l8 -22 8 22 M118 62 v-12 M111 54 h14" class="bea-row" pathLength="1"/><circle cx="118" cy="45" r="5" class="bea-row" pathLength="1"/>${weatherMarkup(season)}${rows}${star}</svg><figcaption>Drawn by Bea, age 6. ${postcard(season)}</figcaption>`
 }
 
 /** Spoiler-free: shows the board's shape (stones, spring, fields) but not a single rotation. */
@@ -2387,6 +2394,25 @@ const CAN_SVG =
 const ROSETTE_SVG =
   '<svg viewBox="0 0 24 24"><path class="ros-tail" d="M9 13l-3 10 4-2 2 3 1-10zM15 13l3 10-4-2-2 3-1-10z"/><circle class="ros-frill" cx="12" cy="10" r="8.5"/><circle class="ros-eye" cx="12" cy="10" r="5"/></svg>'
 
+/** Plan item 873: whether the almanac last drew a page with no history (null before its first draw), so the first
+ *  solve can stamp the figures in. */
+let almanacWasFresh: boolean | null = null
+/** Plan item 873: the first page of a new player's almanac: at D Bea's pencil sketch of today's garden (the spring,
+ *  the beds, par pencilled in) beside Cath's line; on a phone's strip, her line alone. */
+function firstPage(sketch: boolean): HTMLDivElement {
+  const div = document.createElement('div')
+  div.className = 'al-first'
+  const par = puzzle && mode === 'daily' ? puzzle.par : null
+  const art = sketch
+    ? `<svg class="al-sketch" viewBox="0 0 120 64" aria-hidden="true"><circle class="sk-spring" cx="18" cy="34" r="8"/><path class="sk-ripple" d="M11 34q7 -5 14 0"/>` +
+      `<path class="sk-run" d="M26 30q12 -14 30 -14"/><path class="sk-run" d="M27 35q24 -4 46 -2"/><path class="sk-run" d="M25 39q14 12 34 12"/>` +
+      [[58, 9], [76, 27], [62, 44]].map(([x, y]) => `<rect class="sk-bed" x="${x}" y="${y}" width="22" height="13" rx="2"/><path class="sk-bed" d="M${x! + 7} ${y! + 10}q4 -6 4 -6q0 0 4 6M${x! + 11} ${y! + 4}v6"/>`).join('') +
+      `<text class="sk-par" x="4" y="60">${par === null ? '' : `par ${par}`}</text></svg>`
+    : ''
+  div.innerHTML = `${art}<p class="al-first-line">${sketch ? 'A blank page, love. Water today\'s field and Bea starts counting.' : 'Day one: water today\'s field and Bea starts counting.'}</p>`
+  return div
+}
+
 // Plan item 158: the almanac page (desktop rail) shows the weather, so the foot hint needn't say it again.
 function almanacShown(): boolean {
   const head = document.getElementById('almanac-head')
@@ -2427,10 +2453,19 @@ function renderRail(): void {
     $<HTMLParagraphElement>('al-note').textContent = beaNote(arcLabel(today))
   }
   const s = dailyStats(data, today)
+  // Plan item 873: a new player's page has no figures to show, so it shows none: Bea's pencil sketch of today's
+  // garden and Cath's line take their place, and the figures arrive with a stamp after the first solve.
+  const fresh = s.played === 0 && s.maxStreak === 0
+  const stamp = almanacWasFresh === true && !fresh
+  almanacWasFresh = fresh
+  const railFigs = $<HTMLDivElement>('rail-figures')
+  railFigs.classList.toggle('is-fresh', fresh)
+  railFigs.classList.toggle('al-stamped', stamp || (railFigs.classList.contains('al-stamped') && !fresh))
   // Plan item 725: the figures are drawn on the almanac's page, not set in form circles: the streak as a row of Bea's
   // pressed flowers (one pressed for each day kept, up to a week), the dailies watered as a can with its count, the
   // best streak as a ribbon rosette. Each carries its words as its accessible name.
-  $<HTMLDivElement>('rail-figures').replaceChildren(
+  if (fresh) railFigs.replaceChildren(firstPage(true))
+  else railFigs.replaceChildren(
     railFigure('al-streak', `Current streak: ${s.streak} day${s.streak === 1 ? '' : 's'}`, pressedFlowers(s.streak), `${s.streak}`, s.streak === 1 ? 'day kept' : 'days kept'),
     railFigure('al-solved', `Dailies solved: ${s.played}`, CAN_SVG, `${s.played}`, 'watered'),
     railFigure('al-best', `Best streak: ${s.maxStreak} day${s.maxStreak === 1 ? '' : 's'}`, ROSETTE_SVG, `${s.maxStreak}`, 'best run'),
@@ -2446,7 +2481,11 @@ function renderRail(): void {
   week.innerHTML = weekRow
     .map((b) => `<i class="mw mw-${b.state}" aria-hidden="true">${b.plot ? cropSvg(b.plot.crop, b.plot.stage) : BARE_BED_SVG}<b>${b.short.slice(0, 1)}</b></i>`)
     .join('')
-  $<HTMLDivElement>('pal-figs').replaceChildren(
+  const palFigs = $<HTMLDivElement>('pal-figs')
+  palFigs.classList.toggle('is-fresh', fresh)
+  palFigs.classList.toggle('al-stamped', stamp || (palFigs.classList.contains('al-stamped') && !fresh))
+  if (fresh) palFigs.replaceChildren(week, firstPage(false))
+  else palFigs.replaceChildren(
     week,
     railFigure('al-streak', `Current streak: ${s.streak} day${s.streak === 1 ? '' : 's'}`, pressedFlowers(Math.min(1, s.streak), 1), `${s.streak}`, s.streak === 1 ? 'day kept' : 'days kept'),
     railFigure('al-solved', `Dailies solved: ${s.played}`, CAN_SVG, `${s.played}`, 'watered'),

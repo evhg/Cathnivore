@@ -119,7 +119,8 @@ test('the desktop rail ends on Bea\'s garden with no page scroll', async ({ page
   const vp = page.viewportSize()!
   test.skip(vp.width < 1100 || vp.height < 900, 'the desktop rail with room for the garden')
   await page.goto('/runnel/?nohelp')
-  await expect(page.locator('#rail-figures > div')).toHaveCount(3)
+  // (plan item 873: a fresh save's page is Bea's sketch and Cath's line, one block, until the first solve)
+  await expect(page.locator('#rail-figures > .al-first')).toHaveCount(1)
   await expect(page.locator('.rail-garden')).toBeHidden()
   const rest = (await page.locator('#rail').boundingBox())!.height
   await page.locator('#rail-more > summary').focus()

@@ -15,7 +15,8 @@ test.describe('Runnel board and stats sheet (plan item 30)', () => {
     })
     expect(width / 1440).toBeGreaterThanOrEqual(0.55)
     await expect(page.locator('#rail')).toBeVisible()
-    await expect(page.locator('#rail-figures > div')).toHaveCount(3)
+    // (plan item 873: a fresh save's page is Bea's sketch and Cath's line, one block, until the first solve)
+    await expect(page.locator('#rail-figures > .al-first')).toHaveCount(1)
     await expect(page.locator('#rail-cal > i')).toHaveCount(28)
     // Plan item 642: the stats button sits in the rail's fold ('The month'), opened from its tab
     await page.locator('#rail-more > summary').click()
