@@ -8161,3 +8161,40 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - hedge-l27-3d-D 420-505 x 180-200 and hedge-l34-2d-D 475-520 x 505-530: 'Bridge up!' and '+13' floaters, pale on pale. Item 855 closed this as mid-fade; it's raised again: measure the floater's contrast at every alpha above 0.5, and give it the field labels' plate or a dark outline if it's under 3:1.
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
+
+## 864. [ ] Runnel: par as a sluice you watch run down *(plan1205d)*
+- **Today** (plan1205d runnel-D 100-330 x 225-270 '0 taps 66 par'; runnel-P 175-375 x 118-160): par is a static number; nothing on the board answers the tap count, and `parNote()` (main.ts ~1675) speaks only after the solve. Mid-puzzle you can't feel being over par (VISION 3, and the depth a daily needs).
+- **Spec:** a sluice gauge in the board's frame (D beside the 'Fields watered' track, P in the corner tag): a wooden channel with par notches, full of water at 0 taps; each tap drains one notch with a 150 ms ease-out drip. A brass PAR peg at par, passed with a soft click (`sound.ts`). Past par the channel turns amber clay and Cath says one line once ('Over par: the long way round still waters Bea's beds'). Solved under par, the gauge's remaining water pours into the garden as a trickle before the card. Reduced motion: the level changes with no drip. A pure `parGauge(taps, par)` gives the state (under, at, over) and the fill.
+- **Accept:**
+  - A unit test of `parGauge` (under, at, over, the fill fraction).
+  - An e2e-site spec taps par+1 times on a fixed seed and sees `[data-par-state="over"]`; the gauge is at least 24 px tall at P and has an aria-label ('41 of 66 taps').
+  - Shots of runnel P and D, light and dark, before and after.
+- **Size:** 2
+
+## 865. [ ] Cathnivore Quick Game: Start opens the stall onto the table *(plan1205d)*
+- **Today** (plan1205d cath-setup-D 1075-1345 x 790-855, cath-setup-P 16-374 x 785-832): the Setup draws the opening board (item 502) beside the market stall, but Start runs a 520 ms roll-up on the button (`rollUp`, Setup.tsx ~89) and then cuts to the table. Campaign has a staged departure (item 483, `src/ui/departure.ts`); Quick Game doesn't (VISION 4).
+- **Spec:** on Start, a 900-1200 ms sequence (about 700 ms on a phone): the OPEN sign flips; the Setup's opening board lifts and scales into the table board's rect (a FLIP from its measured box to the board's on the next screen); each picked producer's portrait shrinks toward their home region and lands with a small overshoot; Hollowell's first pieces snap in with none. A tap skips it; reduced motion crossfades only. Reuse departure.ts's timing (`departureOn` keeps it off under webdriver unless asked).
+- **Accept:**
+  - An e2e spec (forcing the sequence on) sees `[data-opening]` go from `run` to `done` within 1.5 s, the table playable after, and a skip tap ending it within 200 ms.
+  - Under reduced motion no element animates its transform.
+  - Mid-sequence and final shots at P and D; the final table matches today's cath-game layout.
+- **Size:** 2
+
+## 866. [ ] Hedgerow phone: Cath's live lines dock off the field when the field has no clear spot *(plan1205d)*
+- **Today** (plan1205d hedge-l34-2d-P 178-525 x 368-478, 2x): 'Look at them go!' sits over the top plots and a tower's base. Items 855 and 863 closed it by decision (on an upright phone every lane-free spot meets a tower, board or landmark); it has been raised a third time, so the answer is a place off the field, not a better spot on it. On D the plate at the field's lower-left (hedge-l34-2d-D 25-235 x 820-880) sits over plots and the beehive.
+- **Spec:** when the label layer (item 845) finds no spot clear of towers, the bubble docks: on a phone in the bench strip above the tower tray (it takes the 'NEXT: ROUND' tab's place while it shows, sliding up 180 ms, holding 2.5 s); at D under 'Coming up' in the sidebar. It keeps her face chip so it still reads as her voice. Field spots clear of everything still win.
+- **Accept:**
+  - An e2e-site spec at l34 and l27, P and D, 2D and 3D: whenever the bubble shows, its rect overlaps no placed tower's rect, and a docked bubble overlaps the field canvas by 0.
+  - Its text is 14 px or larger.
+  - Shots hedge-l34-2d and hedge-l27-3d, P and D, before and after.
+- **Size:** 2
+
+## 867. [ ] Critique bug batch (plan1205d)
+- hedge-l27-3d-D 420-505 x 180-205: 'Bridge up!' pale on the pale field (raised in 855 and 863 as mid-fade). Measure its contrast at each alpha above 0.5; under 3:1, give it item 726's dark outline at full opacity for its first 600 ms.
+- hedge-l34-2d-D 545-595 x 640-670 ('+83'), hedge-l27-3d-P 465-515 x 395-430 and 470-520 x 800-830: gain numbers grey-beige over green mid-life: hold 3:1 until the fade-out starts.
+- cath-setup-D 280-410 x 140-162 and 470-610 x 140-162: the 'Recommended' chips sit on Mara's and Tomas's hair: move to the card's top edge.
+- cath-setup-D 1335-1370 x 540-770: Tomas clipped by the stall's right post, half his face cut.
+- hedge-l27-2d-D 520-595 x 780-888: '149 TO GO' and Hollowell's depot cut by the field frame's bottom edge (the depot's base missing).
+- hedge-l27-2d-D 1155-1240 x 85-122: the 'Cath's pick' chip and the '200' cost chip collide on the Scarecrow tile.
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
+- **Size:** 1
