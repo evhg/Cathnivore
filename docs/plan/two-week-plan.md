@@ -8048,7 +8048,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at 1440x900 and 1280x720 no Setup text under 14 px (computed style over the visible screen); each producer card >= 220 px tall; unselected options keep >= 4.5:1 text contrast; nothing scrolls at 1440x900; setup and campaign specs pass. Shots D before and after (and P to show it unchanged).
 - **Size:** 2
 
-## 852. [ ] Site P: the work above the fold *(plan1205a)*
+## 852. [ ] Site P: the work above the fold *(plan1205a)* *(lane A, in progress)*
 - **Today** (plan1205a portfolio-P): the tiles start at y 555 of 844; the NIGHT SHIFT and Hedgerow tiles are cut at the fold without their labels. games-P: Hedgerow and NIGHT SHIFT fall below the fold too.
 - **Spec:** tighten the phone hero (Cath and the wordmark beside, not above, the intro line) so at least one whole tile with its label and the next tile's top show on first paint; on /games/ the cards become a two-up or snap row that shows all four games' names on the first screen.
 - **Accept:** at 390x844, the first portfolio tile and its label lie wholly above 844, and a second tile's top is visible; on /games/ all four game names are on screen without scrolling (e2e-site site spec, P); item 831/23 floors on D still hold; Lighthouse gate 7 not worse. Shots P and D.
