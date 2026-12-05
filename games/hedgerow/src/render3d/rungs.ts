@@ -27,6 +27,16 @@ const WHITE = new THREE.Color(1, 1, 1);
 const FLASH_TINT = new THREE.Color(2.4, 2.3, 2.1);
 /** A stealth vehicle nothing can see: hedge-camo green, drawn see-through (section 2: "hedge-camo, 60% alpha"). */
 const CAMO = new THREE.Color(0.45, 0.85, 0.45);
+/** Plan item 857: an instanced vehicle's wear (`wearStage`) as its per-instance colour, so a battered lorry reads
+ *  without a draw call of its own: dented and scuffed (1), scorched (2), sooty and near-dead (3). */
+export const WEAR_TINT: readonly THREE.Color[] = [
+  new THREE.Color(1, 1, 1),
+  new THREE.Color(0.8, 0.76, 0.72),
+  new THREE.Color(0.56, 0.5, 0.44),
+  new THREE.Color(0.36, 0.32, 0.3),
+];
+/** Plan item 857: the limp under 15%: a slight roll about the vehicle's own length (radians). */
+export const LIMP_ROLL = 0.07;
 const GHOST_ALPHA = 0.5;
 
 /** Liveries (H13): each act's fleet wears its own company colours, with a few off-brand vehicles in the mix. */
@@ -296,7 +306,8 @@ export class RungInstances {
   }
 
   /** `roll` is how far the vehicle has driven along its lane, in cells: it turns the wheels (plan item 815). */
-  add(kind: EnemyKind, x: number, ground: number, z: number, heading: number, bob: number, ghost = false, pm = 0, livery: THREE.Color = WHITE, flash = 0, roll = 0): void {
+  /** `wear` is its `wearStage` (plan item 857), `limp` a roll about its length in radians. */
+  add(kind: EnemyKind, x: number, ground: number, z: number, heading: number, bob: number, ghost = false, pm = 0, livery: THREE.Color = WHITE, flash = 0, roll = 0, wear = 0, limp = 0): void {
     const mesh = (ghost ? this.ghosts : this.meshes).get(kind);
     if (!mesh) return;
     const used = ghost ? this.ghostUsed : this.used;
@@ -305,6 +316,7 @@ export class RungInstances {
     const k = enemyScale(kind) * FLEET_SCALE * (ghost ? 0.92 : 1);
     this.p.set(x, ground + enemyLift(kind) + bob, z);
     this.q.setFromAxisAngle(this.up, heading);
+    if (limp) this.q.multiply(this.tiltQ.setFromAxisAngle(this.xAxis, limp));
     if (this.tilt) this.q.premultiply(this.tiltQ.setFromAxisAngle(this.xAxis, -this.tilt));
     this.s.setScalar(k);
     this.m.compose(this.p, this.q, this.s);
@@ -325,7 +337,8 @@ export class RungInstances {
     this.tint.copy(livery);
     for (const [bit, c] of TINTS) if (pm & bit) this.tint.multiply(c);
     if (ghost) this.tint.multiply(CAMO);
-    else if (flash > 0) this.tint.lerp(FLASH_TINT, flash);
+    else if (wear > 0) this.tint.multiply(WEAR_TINT[wear]!);
+    if (!ghost && flash > 0) this.tint.lerp(FLASH_TINT, flash);
     mesh.setColorAt(i, this.tint);
     used.set(kind, i + 1);
   }

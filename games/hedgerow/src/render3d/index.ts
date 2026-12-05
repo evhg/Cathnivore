@@ -54,7 +54,7 @@ import { buildGround, regionShapes, waterNormalTexture, type Ground, setCloudSha
 import { Crops } from "./crops";
 import { Birds, Debris, Floaters, Motes, Puffs, Sparks, Transients, disposeOwn, sharedGeometry } from "./fx";
 import { PUFF, fireTint } from "../firetint";
-import { RungInstances, liveryOf } from "./rungs";
+import { LIMP_ROLL, RungInstances, WEAR_TINT, liveryOf } from "./rungs";
 import { RUNGS, wearStage } from "../fleet";
 import { swarms } from "../swarm";
 import { ABREAST, columnNear, GAP_3D, layOutField, SLOT_LEN, noConvoy, placeOnLane, type Convoy, type ConvoyColumn } from "../convoy";
@@ -153,6 +153,26 @@ interface EnemyView {
   mats: Array<THREE.Material | THREE.Material[]>;
   flashing: boolean;
   crack?: number;
+  /** Plan item 857: the model's own materials before wear swapped darker copies into `mats`. */
+  base?: Array<THREE.Material | THREE.Material[]>;
+}
+
+/** Plan item 857: a material darkened to a wear stage's tint (WEAR_TINT), cached per material and stage, so a worn
+ *  vehicle swaps to shared copies (shared materials are never mutated) and costs no extra draw call. */
+const wornCache = new Map<string, THREE.Material>();
+function wornMat(m: THREE.Material, stage: number): THREE.Material {
+  if (stage <= 0) return m;
+  const key = `${m.uuid}:${stage}`;
+  let w = wornCache.get(key);
+  if (!w) {
+    w = m.clone();
+    const c = (w as THREE.MeshStandardMaterial).color;
+    if (c) c.multiply(WEAR_TINT[stage]!);
+    // Borrowed by every worn vehicle: a finished tip-over (disposeOwn) must not free it.
+    (w as THREE.Material & { shared?: boolean }).shared = true;
+    wornCache.set(key, w);
+  }
+  return w;
 }
 
 /** Plan item 561: the field's grade (display-referred): warm, a mild S-curve and a soft vignette. */
@@ -306,6 +326,8 @@ export class Renderer3D {
   private levelId = -1;
   private towers = new Map<number, TowerView>();
   private enemies = new Map<number, EnemyView>();
+  /** Plan item 857: each vehicle's wear stage as last drawn, and which path drew it (tests). */
+  private wearDrawn = new Map<number, { stage: number; instanced: boolean }>();
   /** Plan item 730: when each instanced vehicle was last hit (this.clock), for its flash. */
   private rungHit = new Map<number, number>();
   /** Fleet levels: every rung kind is one InstancedMesh (Hedgerow 2 M2); built on the first fleet level. */
@@ -2402,6 +2424,11 @@ export class Renderer3D {
     const v = new THREE.Vector3(col + 0.5, this.height(col + 0.5, row + 0.5), row + 0.5).project(this.camera);
     return { x: (v.x * 0.5 + 0.5) * this.canvas.clientWidth, y: (-v.y * 0.5 + 0.5) * this.canvas.clientHeight };
   }
+  /** Plan item 857, tests: each vehicle's wear stage as last drawn, and whether the instanced fleet drew it. */
+  wearStages(): Array<{ id: number; stage: number; instanced: boolean }> {
+    return [...this.wearDrawn].map(([id, w]) => ({ id, ...w }));
+  }
+
   /** Tests: the camera's position, and whether a directed move is running. */
   camState(): { x: number; y: number; z: number; moving: boolean } {
     const p = this.camera.position;
@@ -2755,6 +2782,7 @@ export class Renderer3D {
   private syncEnemies(game: Game, dt: number, t: number): void {
     const seen = new Set<number>();
     const fleet = isFleet(game.level);
+    this.wearDrawn.clear();
     if (fleet && !this.rungs) {
       this.rungs = new RungInstances();
       this.dynamic.add(this.rungs.group);
@@ -2826,7 +2854,18 @@ export class Renderer3D {
         const ghost = !isRevealed(game, e);
         // Unrevealed stealth is drawn see-through in hedge-camo, never blinked out (its icons stay over it).
         const hitAgo = t - (this.rungHit.get(e.id) ?? -9);
-        this.rungs.add(e.kind, p.x, this.height(p.x, p.y) + tierUp, p.y, heading, bob, ghost, e.pm, liveryOf(Math.ceil(game.level.id / 10), e.id), hitAgo < RUNG_FLASH ? 1 - hitAgo / RUNG_FLASH : 0, dd);
+        // Plan item 857: its wear on the instance (darkened by stage, a limp roll under 15%) and, from stage 2, a
+        // steady smoke trail off the bonnet, sparks from 3; the instanced fleet skipped the per-enemy wear below.
+        const wear = ghost ? 0 : wearStage(e.kind, e.hp, maxHpOf(e));
+        const limp = wear >= 3 && moving && !this.reducedMotion ? Math.sin(t * 7 + e.id) * LIMP_ROLL : 0;
+        const gy = this.height(p.x, p.y);
+        this.wearDrawn.set(e.id, { stage: wear, instanced: true });
+        this.rungs.add(e.kind, p.x, gy + tierUp, p.y, heading, bob, ghost, e.pm, liveryOf(Math.ceil(game.level.id / 10), e.id), hitAgo < RUNG_FLASH ? 1 - hitAgo / RUNG_FLASH : 0, dd, wear, limp);
+        if (wear >= 2) {
+          const top = gy + enemyLift(e.kind) + 0.62 * enemyScale(e.kind);
+          if (Math.random() < dt * (wear >= 3 ? 9 : 5)) this.sparks.emit(p.x, top + 0.1, p.y, wear >= 3 ? "#5a5654" : "#8a8580", 1, 0.3, 0.2, 1.2, 1.2);
+          if (wear >= 3 && Math.random() < dt * 6) this.sparks.emit(p.x, top, p.y, Math.random() < 0.5 ? "#fff0b0" : "#ff9a2a", 2, 2.8, 0.06, 0.35, -6);
+        }
         // Its property icons (section 2): a row of roundels over the vehicle.
         if (e.pm) this.rungs.addIcons(e.pm, p.x, this.height(p.x, p.y) + enemyLift(e.kind) + 0.95 * enemyScale(e.kind), p.y);
         if (e.stun > 0 && Math.random() < dt * 6) this.sparks.emit(p.x, this.height(p.x, p.y) + 0.6, p.y, "#fff6b0", 1, 0.8, 0.1, 0.4, 0);
@@ -2924,7 +2963,14 @@ export class Renderer3D {
       // the long-shelled rungs' cracks (M5).
       const crack = wearStage(e.kind, e.hp, max);
       if (crack > (v.crack ?? 0)) this.sparks.emit(p.x, top, p.y, "#2a2a2a", 10 + crack * 4, 2.4, 0.16, 0.7, -2);
+      if (crack !== (v.crack ?? 0)) {
+        // Its body darkens with each stage (dented and scuffed, scorched, sooty), and stays so: a still frame reads it.
+        const base = (v.base ??= v.mats.slice());
+        v.mats = base.map((m) => (Array.isArray(m) ? m.map((x) => wornMat(x, crack)) : wornMat(m, crack)));
+        if (!v.flashing) for (let i = 0; i < v.meshes.length; i++) v.meshes[i]!.material = v.mats[i]!;
+      }
       v.crack = crack;
+      this.wearDrawn.set(e.id, { stage: crack, instanced: false });
       if (crack >= 3 && !hidden && Math.random() < dt * 6) this.sparks.emit(p.x, top, p.y, Math.random() < 0.5 ? "#fff0b0" : "#ff9a2a", 2, 2.8, 0.06, 0.35, -6);
       if (crack >= 3 && Math.random() < dt * 7) this.sparks.emit(p.x, top + 0.15, p.y, "#7a7a7a", 1, 0.3, 0.18, 1.1, 1.2);
       else if (crack === 2 && Math.random() < dt * 2) this.sparks.emit(p.x, top, p.y, "#555", 1, 0.3, 0.12, 0.8, 0.6);

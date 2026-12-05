@@ -31,3 +31,16 @@ describe("wear stages", () => {
   });
   it("never wear with no hit points to measure", () => expect(wearStage("lorry", 0, 0)).toBe(0));
 });
+
+// Plan item 857: the instanced fleet carries the stage in its per-instance colour: each stage darker than the last.
+describe("3D wear tint", () => {
+  it("darkens step by step and leaves a fresh vehicle untouched", async () => {
+    const { WEAR_TINT, LIMP_ROLL } = await import("../games/hedgerow/src/render3d/rungs");
+    expect(WEAR_TINT).toHaveLength(4);
+    expect(WEAR_TINT[0]!.getHex()).toBe(0xffffff);
+    const lum = WEAR_TINT.map((c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b);
+    for (let i = 1; i < 4; i++) expect(lum[i]!).toBeLessThan(lum[i - 1]! - 0.1);
+    expect(LIMP_ROLL).toBeGreaterThan(0);
+    expect(LIMP_ROLL).toBeLessThan(0.15);
+  });
+});

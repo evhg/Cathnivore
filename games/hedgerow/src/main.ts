@@ -948,6 +948,8 @@ if (SANDBOX)
     materialLook: () => (renderer && is3D(renderer) ? renderer.materialLook() : null),
     // Plan item 539: the lane vehicles' wheels and materials, and the crop shapes on the field (null in 2D).
     lookStats: () => (renderer && is3D(renderer) ? renderer.lookStats() : null),
+    // Plan item 857: each vehicle's wear stage as the 3D renderer last drew it (null in 2D).
+    wearStages: () => (renderer && is3D(renderer) ? renderer.wearStages() : null),
     // Plan item 72: the gate queue the field drew last frame (leads and count plates, CSS px), null when none.
     gateQueue: () => (renderer as { shownQueue?: unknown } | null)?.shownQueue ?? null,
     // Plan item 160: true once the 3D camera has let go of the gate (a boss queue's look) and stands still; true in 2D.
