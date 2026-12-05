@@ -4,23 +4,30 @@ import { test, expect, type Page } from '@playwright/test'
 // under 4x throttling while the other project runs in parallel; the button is still resolved by role and
 // name. But a forced click lands wherever the button's centre is, so one fired while a toast or card
 // animation passes over it is lost (CI's phone project, 2026-12-02: Mara kept her turn). So each graft
-// waits for the action pips to drop and clicks again only if nothing was taken; the last action hands the
-// turn over, so it isn't checked here (the callers wait for the next producer).
+// waits until something was taken (the action pips change, or, for the last action, the turn hands over)
+// and clicks again only if nothing was. CI, 2026-12-05: the last graft was lost too (Mara kept her turn
+// with one action left), and a retry click waited 30 s for a button that had gone with the hand-over,
+// so every action is checked and a retry click gives up after a few seconds.
 async function graftOnce(page: Page) {
   const pips = page.locator('[data-tutorial="actions-left"]').first()
+  const who = page.locator('.active-producer strong')
   const before = await pips.getAttribute('aria-label')
-  const left = Number(/Actions left: (\d+)/.exec(before ?? '')?.[1] ?? 0)
+  const name = (await who.innerText()).trim()
   const button = page.getByRole('button', { name: /^Graft:/ })
-  await button.click({ force: true })
-  if (left <= 1) return
-  const taken = `Actions left: ${left - 1} of`
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const ok = await expect(pips).toHaveAttribute('aria-label', new RegExp(`^${taken}`), { timeout: 2_500 }).then(() => true, () => false)
+  const taken = () =>
+    page.evaluate(
+      ([b, n]) =>
+        document.querySelector('[data-tutorial="actions-left"]')?.getAttribute('aria-label') !== b ||
+        document.querySelector('.active-producer strong')?.textContent?.trim() !== n,
+      [before, name] as const,
+    )
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt === 0) await button.click({ force: true })
+    else await button.click({ force: true, timeout: 5_000 }).catch(() => undefined)
+    const ok = await expect.poll(taken, { timeout: 2_500 }).toBe(true).then(() => true, () => false)
     if (ok) return
-    if ((await pips.getAttribute('aria-label')) !== before) break
-    await button.click({ force: true })
   }
-  await expect(pips).toHaveAttribute('aria-label', new RegExp(`^${taken}`))
+  expect(await taken(), `a Graft was taken (pips were "${before}")`).toBe(true)
 }
 
 // SPEC 9.2: the real Solo AI teammate is MCTSBot running in a Web Worker. `?e2eAutoplay=1` (used by
