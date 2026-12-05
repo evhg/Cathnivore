@@ -8036,7 +8036,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
-## 850. [ ] NIGHT SHIFT P: the phone title frames Cath, not a sign *(plan1205a)*
+## 850. [ ] NIGHT SHIFT P: the phone title frames Cath, not a sign *(plan1205a)* *(lane A, in progress)*
 - **Today** (plan1205a ns-title-P, 780x1688 at 2x): the middle of the screen is a cropped "HOLLOW" sign (280-780 x 530-780) and the black umbrella canopy (180-780 x 750-1000); Cath's face only peeks out at about 570-660 x 1140-1200, behind The List's cards. The desktop title frames her well (item 833); the phone's `front-poster-portrait-*` and its live framing don't.
 - **Spec:** a portrait framing (live camera and re-rendered portrait posters) with her head and shoulders in the screen's upper-middle, right of the menu card, the umbrella cropped above; The List keeps its strip at the foot but never covers her face; the sign stays as background, not the subject.
 - **Accept:** at 390x844 (and 360x780), her projected head box (`window.cathodeFront.scene()`) lies fully on screen, its top between 18% and 45% of the height, and no DOM card or menu intersects it (e2e-site, P); the live frame and the poster agree (same framing measured); keyart-fresh passes after re-rendering; D unchanged. Shots P before and after.
