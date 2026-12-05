@@ -8060,13 +8060,13 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** channel vs tile luminance >= 2.5:1 sampled over 10 tiles at P and D, light and dark schemes; the board's hexes >= 6 px inside the frame at 390 and 360 px; runnel specs pass; key art re-shot. Shots P and D.
 - **Size:** 1
 
-## 854. [ ] Critique bug batch (plan1205a) *(lane A, in progress)*
-- runnel-solved-D 1270-1400 x 790-845: Bea's figure and shadow sit over the "Bea's garden" label.
+## 854. [ ] Critique bug batch (plan1205a) *(handed back 2026-12-05 04:45 by lane A)*
+- runnel-solved-D 1270-1400 x 790-845: Bea's figure and shadow sit over the "Bea's garden" label. *(slice, lane A 04:40: measured with scripts/runnel-854-bea.mjs (?shotwin, P/D/1280x720): D tag 1294-1400 x 819-840 met Bea 1254-1362 x 754-848. Root: Bea lands during the solve's vignette (garden at 3x), so the tag was placed at that size and never again; settle() now re-places it 500 ms after the garden eases back (D: the tag returns on top, 705-726, clear). Where it still meets her under the fence it hangs off the garden's left foot if no tile is there (`data-sign-under='bea'`). Open: at 1280x720 the left foot meets the board's last hex, so the tag keeps its old place over her legs (1135-1240 x 641-661 vs 1094-1202 x 575-669); P was clear before and after. runnel-garden*, runnel-win pass (--retries=0). Shots scratchpad s854.)*
 - hedge-l27-2d-D 30-230 x 95-150: Cath's bubble ghosted at low opacity, text about 2:1 (check: fading by design?).
 - hedge-l27-3d-P 560-765 x 120-215: CLOSER covers the field's top-right and meets Cath's bubble row.
 - hedge-l27-2d-P 575-680 x 1420-1550: the fourth shop card clipped behind the "3/10" arrow with no fade.
 - ns-street-P 70-265 x 420-445: "FLICK UP: JUMP" over a wall sign; "MOVE" (155-230 x 710-735) grey on grey, about 2.5:1.
-- cath-campaign-P 15-35 x 585-600: a stray "3" under chapter 1's thumbnail.
+- cath-campaign-P 15-35 x 585-600: a stray "3" under chapter 1's thumbnail. *(closed by inspection lane A 04:35: no digit there; a 4x crop shows the chapter-1 thumbnail's barn art (red and white) cut by the thumbnail's own rounded edge.)*
 - cath-campaign-D 790-925 x 800-880: the crate stack over Cath's torso without her hands holding it; the dotted path runs into it.
 - ns-play-D 480-650 x 380-800: a grey checkerboard slab behind Cath reads as a texture error.
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.

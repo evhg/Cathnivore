@@ -5248,6 +5248,8 @@ body[data-mode='sunday'] .rail > .cal-title:first-of-type {
 /* Plan item 488 follow-up: a board that reaches under the garden's corner sends its name tag under the fence
    (main.ts placeGardenSign). */
 .bea-garden[data-sign-under] .farm-sign { order: 9; }
+/* Plan item 854: with Bea at the fence over it, the tag hangs off the garden's left foot (main.ts placeGardenSign). */
+.bea-garden[data-sign-under='bea'] > .farm-sign { position: absolute; right: calc(100% + 4px); bottom: 0; margin: 0; white-space: nowrap; }
 .stage[data-tile-e] .bea-crops:not(.bare) { align-self: stretch; justify-content: space-between; }
 .stage[data-tile-e] .bea-crops:not(.bare) i { width: min(28px, calc((var(--gw) - 40px) / 8)); height: min(28px, calc((var(--gw) - 40px) / 8)); }
 /* Plan item 623: at D the garden is a real corner of the valley (208 px+, up to 252), its seven beds a plant each; it

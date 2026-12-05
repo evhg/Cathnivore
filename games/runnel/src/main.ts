@@ -333,6 +333,9 @@ function gardenMoment(fields: Array<{ index: number; depth: number; ms: number }
   const settle = (): void => {
     garden?.removeAttribute('data-vignette')
     document.body.removeAttribute('data-garden-moment')
+    // Plan item 854: Bea lands during the vignette, so her tag was placed at three times the size; place it again
+    // once the garden has settled back (its scale eases over 450 ms).
+    window.setTimeout(() => placeGardenSign(), 500)
   }
   const reveal = (skipped: boolean): void => {
     if (record.cardMs >= 0) return
@@ -974,7 +977,18 @@ function placeGardenSign(): void {
     const bea = garden.querySelector<HTMLElement>('.bea-runner')?.getBoundingClientRect()
     return !!bea?.width && r.left < bea.right && r.right > bea.left && r.top < bea.bottom && r.bottom > bea.top
   }
-  if (meets()) garden.dataset.signUnder = ''
+  if (meets()) {
+    garden.dataset.signUnder = ''
+    // Plan item 854: under the fence it can still cross her legs and shadow (at D she stands mid-fence, 1254-1362 of a
+    // 214 px garden, no tag-wide gap either side): it then hangs off the garden's left foot, if no tile is there.
+    if (meets()) {
+      garden.dataset.signUnder = 'bea'
+      const r = sign.getBoundingClientRect()
+      let tile = false
+      for (let y = r.top + 2; y <= r.bottom - 2 && !tile; y += 4) for (let x = r.left + 2; x <= r.right - 2; x += 4) if (inPolys(polys, x, y)) tile = true
+      if (tile || r.left < 0) garden.dataset.signUnder = ''
+    }
+  }
   // (E2E red on 142941cc: the 23 Nov phone board spans the screen and its last row reaches 47 px down into the garden,
   // with no strip beside it wide enough for item 661. On an upright phone the board then gives up that height, so
   // its last row ends over the garden, not in it; it re-fits next frame and this runs again until clear.)
