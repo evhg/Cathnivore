@@ -254,6 +254,18 @@ const FRINGE: ReadonlyArray<readonly [number, number]> = [[-0.008, 0.062], [-0.0
 /** Plan item 319 slice 96: its shadow on the forehead: how far below its centre line (m: the lock is about 3 cm wide, so
  * its lower edge lies 13-16 mm below), its widest stroke, its depth. */
 const FRINGE_SHADE = { drop: 0.017, width: 0.012, alpha: 0.26 };
+/** Plan item 872: the face's own key (view space: from her right, a little above, half toward the lens), and its split:
+ * the shade side's light, the lit side's, and where along n.l the turn starts and ends. */
+const FACE_KEY = "-0.8, 0.1, 0.5";
+const FACE_SPLIT = ["0.24", "1.1", "-0.05", "0.8"] as const;
+/** Plan item 872: the rain's cool rim on the far cheek's edge (linear RGB, added). */
+const FACE_RAIN_RIM = "vec3( 0.05, 0.09, 0.15 )";
+/** Plan item 872: the painted ink (liner, lashes, pupil: albedo luminance under 0.1) a step deeper, and deeper again in
+ * the shade, so each eye keeps its 3:1 on the cheek beside it once the split darkens the far cheek. */
+const FACE_INK = "0.78";
+/** Plan item 872: how far the split's normal leans to the skull's smooth ellipsoid (vEllN, set on the face material): the
+ * phone's coarser skull turned the split into a hard seam down the chin. */
+const FACE_SMOOTH = "0.6";
 
 /** Merges non-indexed copies of geometries that share position and normal attributes. */
 function mergeGeos(list: THREE.BufferGeometry[]): THREE.BufferGeometry {
@@ -760,7 +772,14 @@ export function buildFrontCath(phone: boolean): FrontCath {
     // Plan item 319 slice 68: after it, the face's very edge (grazing the lens) falls to 0.8, so the cheek turns into
     // the hair and hood instead of ending at them as a pale plate's rim (critique 11-13 03:35, point 1). Narrow, so the
     // far cheek beside the eye keeps its light (the eyes' 3:1); a jaw-underside shade tried with it cost that too.
-    const skinLight =
+        // Plan item 872: a noir lead's face light. The street's key (uKeyDir) sits near the lens, so both cheeks faced it
+    // alike and the face read as one even peach mask (live title D: the cheeks 6 L* apart). The face's planes now turn
+    // from a key low on the shop sign's side (her right, the viewer's left): the cheek toward it warm and a touch over
+    // full, the far cheek down to about 0.4 (FACE_SPLIT: shade, lit, the turn's start and end along n.l), and that far
+    // cheek's edge picks up the rain's cool rim (FACE_RAIN_RIM, linear RGB). The eyes' catch-lights and whites are set
+    // after this, so they keep their light in the shade; the painted ink deepens with the shade (FACE_INK). The neck
+    // and ears turn from the same key, more gently (to 0.5), so the throat doesn't glow beside a shaded jaw.
+const skinLight =
       skinTone > 0
         ? `{
             const vec3 W = vec3( 0.2126, 0.7152, 0.0722 );
@@ -771,8 +790,9 @@ export function buildFrontCath(phone: boolean): FrontCath {
             c = max( vec3( 0.0 ), mix( vec3( lc ), c, 1.7 ) ) * vec3( 1.05, 1.0, 0.93 );
             float l2 = lc / ( 1.0 + lc / 1.4 );
             outgoingLight = c * ( lc > 1e-4 ? l2 / lc : 1.0 ) * ${skinTone.toFixed(2)};
-            ${glint > 0 ? "{ float ks = mix( 0.64, 1.0, smoothstep( -0.05, 0.7, dot( normal, uKeyDir ) ) ); outgoingLight *= ks * vec3( 1.0, 1.0 - 0.12 * ( 1.0 - ks ), 1.0 - 0.24 * ( 1.0 - ks ) ); float fe = saturate( dot( normal, normalize( vViewPosition ) ) ); float sh = mix( 0.8, 1.0, smoothstep( 0.02, 0.22, fe ) ); outgoingLight *= sh * vec3( 1.0, 1.0 - 0.1 * ( 1.0 - sh ), 1.0 - 0.2 * ( 1.0 - sh ) ); float cl = smoothstep( 0.86, 0.9, min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) ) ); outgoingLight = mix( outgoingLight, max( outgoingLight * 1.9, vec3( 1.25, 1.22, 1.18 ) ), cl ); float sc = smoothstep( 0.58, 0.64, min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) ) ) * ( 1.0 - cl ); float sl = dot( outgoingLight, W ); outgoingLight = mix( outgoingLight, mix( vec3( sl ), outgoingLight, 0.6 ) * 1.4, sc ); }" : ""}
+            ${glint > 0 ? `{ float kd = dot( normalize( mix( normal, normalize( vEllN ), ${FACE_SMOOTH} ) ), normalize( vec3( ${FACE_KEY} ) ) ); float ks = mix( ${FACE_SPLIT[0]}, ${FACE_SPLIT[1]}, smoothstep( ${FACE_SPLIT[2]}, ${FACE_SPLIT[3]}, kd ) ); outgoingLight *= ks * ( ks > 1.0 ? vec3( 1.0, 0.97, 0.9 ) : vec3( 1.0, 1.0 - 0.12 * ( 1.0 - ks ), 1.0 - 0.24 * ( 1.0 - ks ) ) ); float fe = saturate( dot( normal, normalize( vViewPosition ) ) ); float sh = mix( 0.8, 1.0, smoothstep( 0.02, 0.22, fe ) ); outgoingLight *= sh * vec3( 1.0, 1.0 - 0.1 * ( 1.0 - sh ), 1.0 - 0.2 * ( 1.0 - sh ) ); outgoingLight += ${FACE_RAIN_RIM} * ( 1.0 - smoothstep( 0.04, 0.3, fe ) ) * ( 1.0 - smoothstep( -0.05, 0.3, kd ) ) * smoothstep( 0.25, 0.6, normal.x ) * smoothstep( -0.3, -0.05, normal.y ); float ink = 1.0 - smoothstep( 0.02, 0.1, la ); outgoingLight *= mix( 1.0, ${FACE_INK} * min( 1.0, ks + 0.25 ), ink ); float cl = smoothstep( 0.86, 0.9, min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) ) ); outgoingLight = mix( outgoingLight, max( outgoingLight * 1.9, vec3( 1.25, 1.22, 1.18 ) ), cl ); float sc = smoothstep( 0.58, 0.64, min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) ) ) * ( 1.0 - cl ); float sl = dot( outgoingLight, W ); outgoingLight = mix( outgoingLight, mix( vec3( sl ), outgoingLight, 0.6 ) * 1.4, sc ); }` : ""}
             ${glint > 0 ? "" : "#ifdef USE_COLOR\n            outgoingLight *= dot( vColor.rgb, W );\n            #endif"}
+            ${glint > 0 ? "" : `{ float ns = mix( 0.5, 1.0, smoothstep( ${FACE_SPLIT[2]}, ${FACE_SPLIT[3]}, dot( normal, normalize( vec3( ${FACE_KEY} ) ) ) ) ); outgoingLight *= ns * vec3( 1.0, 1.0 - 0.1 * ( 1.0 - ns ), 1.0 - 0.2 * ( 1.0 - ns ) ); }`}
           }
           #include <opaque_fragment>`
         : "#include <opaque_fragment>";
@@ -2165,8 +2185,12 @@ float reliefShade( vec2 uv ) {
 }`;
     faceMat.onBeforeCompile = (sh, r) => {
       rim(sh, r);
+      // Plan item 872: the skull's smooth ellipsoid normal (its scale and centre, `skull.scale`/`translate`), for the split.
+      sh.vertexShader = sh.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vEllN;")
+        .replace("#include <project_vertex>", "#include <project_vertex>\nvEllN = normalMatrix * ( ( position - vec3( 0.0, 0.0, 0.01 ) ) / vec3( 0.005184, 0.009604, 0.007744 ) );");
       sh.fragmentShader = sh.fragmentShader
-        .replace("#include <common>", `#include <common>\n${fn}`)
+        .replace("#include <common>", `#include <common>\nvarying vec3 vEllN;\n${fn}`)
         .replace(
           "#include <opaque_fragment>",
           "{ float rs = reliefShade( vMapUv ); outgoingLight *= rs * vec3( 1.0, 1.0 - 0.14 * max( 0.0, 1.0 - rs ), 1.0 - 0.26 * max( 0.0, 1.0 - rs ) ); }\n#include <opaque_fragment>",
