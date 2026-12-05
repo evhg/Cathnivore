@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-05 14:58 UTC
+Planning: lane A, 2026-12-05 14:58 UTC (done 15:40: items 870-876)
 
 
 
@@ -8213,7 +8213,52 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - plan1205d ns-street-D shows the case board, not play: `scripts/plan-shots.mjs` (~142) swallows the 400 s wait and shoots whatever is up. Fail loudly or shoot D at `rs=0.5` like P, so critiques see the D HUD. *(closed 2026-12-05, lane A: a missed wait now says so and reshoots D at rs=0.5; a second miss, or a miss at P, throws (the job loop logs 'failed') instead of shooting the board. Checked by eslint and node --check; the full nightshift job (about 15 min) not run.)*
 - ns-street-P 0-460 x 0-200: a dark gradient behind the vitals dims the street, and a red diamond (20-60 x 25-60) has no label. Bound the vitals' backing to their own plate (item 699's language) and label or drop the diamond.
 - ns-street-P 1370-1640 x 135-185: 'DRAG TO AIM' sits on a black smudge wider than its words: a bounded pill or a text shadow only. *(closed 2026-12-05, lane A: the shade pool now ends a short step past the words (padding sp-6 -> sp-3, .74 to 82%): at P 2x the shade ran about 100 px past each end, now about 40; the word ends keep their density (item 726). Shots scratchpad s869/hint-cmp.)*
-- ns-title-P 620-780 x 420-560: a cropped blue sign fragment ('H') beside Cath's face, the competitor item 850 removed; check the poster and the live phone frame, reframe or hide it, re-render the posters.
-- ns-play-D 960-1415 x 210-220: the Widowmaker photo card cuts the STARTS WITH box's bottom border; a stray red tick at 38-56 x 205-210 sits outside its row. *(2026-12-05 14:33 lane A, confirmed at D 1440x900 on dfc736f5 (scratchpad s869/pick-D): the photo card's top (~y 215) rides over the box's bottom rule (~y 213); the red tick at x 38-56 y 207 is the chosen row's marker, left of the row's 60 px edge. Not fixed.)*
+- ns-title-P 620-780 x 420-560: a cropped blue sign fragment ('H') beside Cath's face, the competitor item 850 removed; check the poster and the live phone frame, reframe or hide it, re-render the posters. *(closed by decision 2026-12-05 15:30, lane A: the cyan panel is the one cool light behind her dark hair (it separates her head from the night in the plan1205e ns-title-P shot); its letters read as a cropped street sign, which is intended. Logged in DECISIONS.)*
+- ns-play-D 960-1415 x 210-220: the Widowmaker photo card cuts the STARTS WITH box's bottom border; a stray red tick at 38-56 x 205-210 sits outside its row. *(2026-12-05 14:33 lane A, confirmed at D 1440x900 on dfc736f5 (scratchpad s869/pick-D): the photo card's top (~y 215) rides over the box's bottom rule (~y 213); the red tick at x 38-56 y 207 is the chosen row's marker, left of the row's 60 px edge. Not fixed.)* *(closed 2026-12-05 15:25, lane A, e59cda07: the print starts 18u lower (margin-top 4u, was -14u); at 1440x900 its top is 233 against the box's foot at 215, the paper border and tilt clear, Walk in unmoved (787-834); cathode-classpick site-desktop 14 passed. The red tick is the chosen row's hanging mark (`--mark-hang`, item 233's rack language): kept, by decision.)*
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
+
+## 870. [ ] Cathnivore D: the left rail as Mara's farm board, not a form *(plan1205e)*
+- **Today** (plan1205e cath-game-D 10-320 x 10-890): five stacked boxed panels (Actions, Partner's Farm, Saving For, Ledger, Undo), each under a small-caps label; on round 1 the Ledger (35-300 x 595-800) is about 200 px of empty ruled paper. The most form-like area in the four games (VISION 1-2).
+- **Build:** one illustrated wooden board: her crates, coins and rosettes as physical stacks with their counts; the partner's farm a smaller board pinned beside it; Saving For a tag on a nail; the Ledger a receipt that slides out only after the first entry (until then its tab only, its height given to the board). Each resource change drops or lifts a token on the board (about 200 ms ease-out; a fade under reduced motion).
+- **Accept:** at 1440x900 on round 1 the left column has at most 2 boxed containers (a probe like item 840's), no empty region taller than 80 px, every count still readable by a screen reader, and a resource change animates on the board (spec). Phone unchanged. Shots P and D, before and after.
+- **Size:** 2
+
+## 871. [ ] Hedgerow: convoys that stay readable in traffic *(plan1205e)*
+- **Today** (plan1205e hedge-l34-2d-D 380-660 x 740-870, -P 260-490 x 1030-1140): about eight vans overlap by the beehive and the stall, hit rings, sparkles and an 'x67' tag on top; in the busiest moment you can't see what is getting through. hedge-l27-3d-P 25-205 x 870-945: the convoy drives across the '86 TO GO' sign; 40-440 x 1150-1215: the wave-count bubble (244 / 130 / 67 / 28) is about 400 px wide over two rows of plots; hedge-l27-2d-D 590-1030 x 770-830: the tally bubble sits off on the meadow with a diagonal leader.
+- **Build:** vehicles keep a minimum gap and queue nose to tail behind a blockage; a queue longer than 4 folds into its lead vehicle plus a '+N' tail chip; hit effects draw under the vehicle sprites; the depot's TO GO sign stands above the depot roof in the label layer; the wave-count bubble is the compact tag (one number and a bar) anchored by its depot.
+- **Accept:** in sandbox l34 round 18 and l27 round 15, P and D, 2D and 3D: no two vehicle sprites overlap by more than 20% of their area, no 'xN' tag or ring covers another vehicle's centre, the TO GO sign meets no vehicle, and the count tag is under 160 px wide (spec). Rerun the level tests if any rule changes.
+- **Size:** 2
+
+## 872. [ ] NIGHT SHIFT: Cath's face lit like a noir lead *(plan1205e; the lighting half of item 319)*
+- **Today** (plan1205e ns-title-P 390-570 x 480-720): her face is evenly lit and flat in a scene otherwise lit with mood: one skin tone, the nose a line, no rim from the street, one catchlight or none.
+- **Build:** a face light on the title and the class pick: a warm key from the shop sign's side, a cool rain rim on the far cheek, a touch of cheek blush; two catchlights an eye; winged liner and a lip gloss sheen (VISION's character bible). A title idle: a blink every 4-6 s and a glance down when The List scrolls.
+- **Accept:** at P and D the face's lit and shadow sides differ by at least 25 L* (probe), two catchlights an eye visible at P 2x, a blink seen within 6 s of a live frame; phone firefight-12 still within 260 calls (no new call on the street). Posters re-rendered. Shots P and D.
+- **Size:** 2
+
+## 873. [ ] Runnel: a first day with no zeros *(plan1205e)*
+- **Today** (plan1205e runnel-D 15-345 x 470-590): a new player's almanac reads '0 days kept, 0 watered, 0 best run' over an empty month strip; runnel-P 15-380 x 750-790 three zeros. A page of zeros is the first impression.
+- **Build:** with no history the almanac shows Bea's pencil sketch of today's garden (the spring, the beds, par in pencil) and one line from Cath; after the first solve the figures arrive with a stamp (400-1200 ms; a fade under reduced motion). Also (plan1205e runnel-D 40-185 x 740-805) 'Bea's drawing' beside Cath reads as a staff of dots: make it a clear crayon picture pinned as a page, or drop it.
+- **Accept:** on a fresh save at P and D no '0' figure shows before the first solve; after it the stamp plays within 400-1200 ms (spec); the returning player's almanac unchanged. Shots P and D, light and dark.
+- **Size:** 1
+
+## 874. [ ] Hedgerow: the act map as a painted journey *(plan1205e)*
+- **Today** (plan1205e hedge-menu-D 290-1060 x 300-800): levels 32-40 are the same grey discs with line icons; on the phone (hedge-menu-P 180-640 x 640-1210) mostly flat green between them. The weakest Hedgerow screen.
+- **Build:** each level a small painted vignette in its act's palette (its landmark: the bridge, the windmill, the silo, the lock); locked ones desaturated but drawn; a cleared one carries its star rosette; winning a level walks Cath's pin along the road to the next node (about 800 ms; a jump under reduced motion).
+- **Accept:** in both menu shots every node is a distinct coloured picture (no two share a silhouette, none plain grey); an e2e wins a level and sees the pin move; the map stays under its current load budget. Shots P and D.
+- **Size:** 2
+
+## 875. [ ] Cathnivore campaign: Cath presents the map *(plan1205e)*
+- **Today** (plan1205e cath-campaign-D 780-950 x 560-880): Cath stands half-hidden behind crates in the gutter between the map and the chapter list, under a 'CHAPTER 1' banner (750-850 x 160-430) that repeats the list; 330-950 x 760-850: region 5's dotted route leaves the map frame and ends at her crates.
+- **Build:** drop the repeated banner; Cath stands full height at the map's edge and points at the chosen chapter's region; her line and face change by chapter state (set for locked, delighted for won); choosing a chapter lifts its regions (250 ms). The route ends at the map's edge or runs on as a deliberate thread to the chapter's pin.
+- **Accept:** at D Cath is at least 520 px tall with no crate over her torso, no chapter banner, her pointing hand within 60 px of the chosen chapter's first region for 3 chapters (spec); no route leaves the frame. Phone checked unchanged or improved. Shots P and D.
+- **Size:** 2
+
+## 876. [ ] Critique bug batch (plan1205e)
+- hedge-l27-2d-P (and -3d-P, l34-2d-P) 575-745 x 1420-1545: the '3/10' pager sits on the next arrow and the fourth tower card shows as a ghosted half card behind them: the pager under the arrow, and three whole cards or a clean clip.
+- cath-game-D 340-1330 x 745-885: the seven-card hand overlaps so tightly each card's info button sits on its neighbour, and 'Buy Harbour Stall Licence' wraps to three lines at about 13 px: less overlap (an arc) or six cards with the rest in the pile; title at 14 px or more.
+- ns-title-P 375-660 x 1455-1520: the second card in The List has a description but no name line (Julian Crisp's has one): give it its name line, or a redacted bar if the name is a secret.
+- e2e-site/hedgerow-bark-dock '3D level 27' on site-phone fails about 1 run in 3, before and after 2026-12-05's dock change: her line at (16, 172, 183x52) meets a tower 400 ms after it was placed clear (the 3D camera still settling?). Find the cause; re-place the line when the towers' boxes move, or let the spec wait for the camera.
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
+- **Size:** 1
+
