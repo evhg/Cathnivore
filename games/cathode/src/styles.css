@@ -3740,6 +3740,9 @@ body:has(.hud-pause:not([hidden])) .look-hint { visibility: hidden; }
     box-shadow:
       0 0 0 calc(var(--u) * 8) var(--print-paper),
       0 calc(var(--u) * 12) calc(var(--u) * 16) calc(var(--u) * 6) rgb(var(--black-rgb) / .4);
+    /* Plan item 869: clear of the stats' box over it: the print's border (drawn outside the box) and its tilt rode
+       4 px over the box's foot rule at -14u. */
+    margin-top: calc(var(--u) * 4);
     margin-bottom: calc(var(--u) * 12);
     transform: rotate(1.2deg);
   }
