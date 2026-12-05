@@ -8257,7 +8257,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 ## 876. [ ] Critique bug batch (plan1205e)
 - hedge-l27-2d-P (and -3d-P, l34-2d-P) 575-745 x 1420-1545: the '3/10' pager sits on the next arrow and the fourth tower card shows as a ghosted half card behind them: the pager under the arrow, and three whole cards or a clean clip.
 - cath-game-D 340-1330 x 745-885: the seven-card hand overlaps so tightly each card's info button sits on its neighbour, and 'Buy Harbour Stall Licence' wraps to three lines at about 13 px: less overlap (an arc) or six cards with the rest in the pile; title at 14 px or more.
-- ns-title-P 375-660 x 1455-1520: the second card in The List has a description but no name line (Julian Crisp's has one): give it its name line, or a redacted bar if the name is a secret.
+- ns-title-P 375-660 x 1455-1520: the second card in The List has a description but no name line (Julian Crisp's has one): give it its name line, or a redacted bar if the name is a secret. *(lane A 15:38: the sealed card's name is hidden on purpose by `games/cathode/src/styles/front.css` ~1283 `.mug.is-sealed .mug-name { display: none; }`, the rumour spanning both rows; draw the name as a redaction bar there instead.)*
 - e2e-site/hedgerow-bark-dock '3D level 27' on site-phone fails about 1 run in 3, before and after 2026-12-05's dock change: her line at (16, 172, 183x52) meets a tower 400 ms after it was placed clear (the 3D camera still settling?). Find the cause; re-place the line when the towers' boxes move, or let the spec wait for the camera.
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
