@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-05 06:52 UTC
+Planning: lane A, 2026-12-05 06:52 UTC (done 07:08: items 855-858)
 
 
 
@@ -8071,4 +8071,44 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - cath-campaign-D 790-925 x 800-880: the crate stack over Cath's torso without her hands holding it; the dotted path runs into it. **Closed by decision** (lane A 06:35): she stands behind the stall's crates by design (item 444: they end her half-length figure on something drawn) and the route passes behind them at her feet (item 775); re-shot at won 0, it reads as a stall front.
 - ns-play-D 480-650 x 380-800: a grey checkerboard slab behind Cath reads as a texture error. *(lane A 06:38: confirmed at the Ghost's pick, 1440x900 high (scratchpad s854p, probe scripts/ns-854-pick.mjs): a tall black woven panel stood left of her, 490-640 x 400-760, its weave a coarse checker that reads as a missing texture. Look in the pick sets' props (games/cathode/src/render/frontsets.ts, frontsetprops.ts) for the Ghost's set; give it a real material (a folded tarp or a gun case lid) or move it out of frame; re-render posters after.)* **Done** 07:10 lane A: it was the rifle case's open lid (item 826), its egg-crate foam alternating two greys cell by cell; the foam is one charcoal with a faint per-cell variance (cathode-setprops: neighbours within 2 levels; red on the old tones) and sits 4 cm inside the olive shell, so lid and bed read as an open case with its rounds. Not on the title, so no posters. Shots scratchpad s854p2.
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
+- **Size:** 1
+
+## 855. [ ] Critique bug batch (plan1205b)
+- cath-game-D 1255-1405 x 245-395: a white glare washes Hollowell's portrait (glasses and forehead blown out). Tone the sheen down or move it off the face; the portrait reads at the same ink as Mara's.
+- hedge-l34-2d-D 320-690 x 780-890: the bottom row of the field (beehive, market stall, pond and their '+9') is cut by the canvas's foot. Check against item 844's fieldfit (2D, D): either the fit misses the towers' tops-of-sprite or the bottom row's plots; every plot and placed tower whole.
+- hedge-l27-3d-D 420-505 x 180-200: the floating 'Bridge up' label is pale on pale, about 1.5:1. Give it the field labels' plate (item 845).
+- ns-street-P (2x) 1370-1610 x 140-180: 'DRAG TO AIM' sits over a neon sign and the lamp glare. Same shade-pool treatment as item 854's stick words.
+- cath-setup-D 105-300 x 390-445: 'Where you trade' wraps to two lines (steps 1 and 3 are one line).
+- ns-title-P (2x) about 480-505 x 580-605: a dark dot on Cath's forehead (a hair lock's tip or a decal?). Find it, remove it, re-render the posters.
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
+- **Size:** 1
+
+## 856. [ ] Cathnivore phone game: the table takes the screen *(plan1205b)*
+- **Today** (plan1205b cath-game-P, 390x844): seven bands stack from top to bottom: stats, Hollowell's plan strip, the Festival line, the board, Cath and Tomas's exchange, resources, the hand and the nav. The board gets y 140-490, about 41% of the height. Item 519 made the table the hero in an earlier layout; since then the Festival line and the dialogue band have grown back in.
+- **Spec:** fold the week's event (Festival) into the plan strip's row as a chip. The partner exchange becomes a timed bubble over the board's lower edge, with Cath and the speaker as portraits in it, and it leaves after its read time. Tap Log to see it again. Resources sit in the hand's header row. The board grows into the space freed.
+- **Accept:** at 390x844 and 360x780 on a fresh quick game, `.map-wrap`'s height is at least 55% of the viewport, every region name is whole and nothing overlaps (the region-status specs pass), the hand cards stand fully on screen, and the partner's line is readable for at least its read time (an e2e spec). Desktop is unchanged (shot). Shots P before and after.
+- **Size:** 2
+
+## 857. [ ] Hedgerow: Hollowell's convoys show the damage they take *(plan1205b)*
+- **Today** (plan1205b hedge-l27-*, hedge-l34-*): a convoy at 10% looks the same as a fresh one except for its bar. Only the Heavy Plant has crack stages (M5). The player can't read which lorry is nearly done, so the field's antagonist doesn't react to the player's towers.
+- **Spec:** every fleet type shows three wear stages, in both renderers:
+  - Under 66%: dents and a scuffed livery.
+  - Under 33%: a trail of grey smoke from the bonnet.
+  - Under 15%: sparks and a limp, which is a slight roll and a wheel wobble with no change to its speed.
+  - The stage is a pure function of HP (`wearStage(hp, max)` in sim-free render code) and is unit-tested. The 3D stages are built into the instanced fleet as per-instance attributes, with no extra draw call per vehicle. The 2D stages are overlays on the sprite. Reduced motion keeps the dents and smoke and drops the wobble.
+- **Accept:**
+  - A unit test checks the stage thresholds.
+  - In `?2d&sandbox=1` and in 3D, the same vehicle type at 100% and at 20% HP renders different pixels in its box (an e2e pixel diff, P and D).
+  - The hedgerow perf budget holds, with the same draw-call count at a 40-vehicle wave.
+  - Shots at l27 and l34, P and D.
+- **Size:** 2
+
+## 858. [ ] Site: NIGHT SHIFT's tile in the portfolio and on /games/ shows Cath, not a light cone *(plan1205b)*
+- **Today** (plan1205b portfolio-D tile about 632-905 x 335-510, portfolio-P, games-D): the tile is a washed-out cone of lamp light with a small, flat Cath in it. It is the weakest of the four tiles beside Cathnivore's stall, Runnel's valley and Hedgerow's field.
+- **Spec:** the NIGHT SHIFT `?keyart` frame becomes a close three-quarter shot of Cath under the umbrella, with neon rim light, the street's bokeh behind and the lamp's cone off her face. Her head and shoulders fill the frame's left-middle third, where the tile's crop keeps them at 960 and 640. Re-shoot with `npm run keyart nightshift`.
+- **Accept:**
+  - `keyart-fresh` passes.
+  - In the 640 webp, under 15% of pixels have L* > 85.
+  - Her projected head box (`window.cathodeFront.scene()` in `?keyart`) is at least 18% of the frame's height and lies inside the crop at both sizes.
+  - Shots of the portfolio and /games/ at P and D, before and after.
 - **Size:** 1
