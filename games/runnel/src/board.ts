@@ -16,6 +16,9 @@ const CW = 1.23
 const WATER_W = 1.75
 /** Plan item 816: the dry bed's width across (SVG units; styles.css .groove-bed, item 747's 13.7). */
 const BED_W = 13.7
+/** Plan item 847: the farthest field lights this long after the solve (board.celebrate), so the bloom is done in 1.2 s (runnel-bloom). */
+export const LIGHT_SPAN_MS = 420
+
 /** Plan item 829: the water ribbon's width (styles.css `.water`'s stroke), carried across a wet seam. */
 const WATER_JOIN = 13.1
 /** Plan item 264: how far a tile's side shows under its face (SVG units). */
@@ -214,8 +217,23 @@ export class Board {
     window.setTimeout(() => root.classList.remove('tip'), 3200)
   }
 
-  celebrate(): void {
+  /** Plan item 847: the solve's water runs out field by field in graph distance from the spring (`flow.depth`), each
+   *  step short enough that the farthest field lights by ~420 ms, whatever the board's size. Returns each field's
+   *  light time (ms after the solve), which main.ts records for the e2e and times the garden's vignette by. */
+  celebrate(): Array<{ index: number; depth: number; ms: number }> {
+    const flow = computeFlow(this.puzzle.cells)
+    const deepest = Math.max(1, ...flow.depth.values())
+    const step = Math.floor(Math.min(110, Math.max(20, LIGHT_SPAN_MS / deepest)))
+    this.svg.style.setProperty('--step', `${step}ms`)
+    const fields: Array<{ index: number; depth: number; ms: number }> = []
+    this.puzzle.cells.forEach((c, i) => {
+      const depth = flow.depth.get(i)
+      if (depth === undefined) return
+      this.views[i]?.root.style.setProperty('--ring', String(depth))
+      if (c.kind === 'field') fields.push({ index: i, depth, ms: depth * step })
+    })
     this.svg.classList.add('won')
+    return fields
   }
 
   focusCell(index: number): void {

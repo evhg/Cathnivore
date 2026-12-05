@@ -965,7 +965,7 @@ button {
 }
 
 .won .wet .blossom {
-  animation: blossom-burst 700ms cubic-bezier(0.34, 1.6, 0.64, 1) both calc(var(--ring) * 110ms + 300ms);
+  animation: blossom-burst 700ms cubic-bezier(0.34, 1.6, 0.64, 1) both calc(var(--ring) * var(--step, 110ms) + 300ms);
 }
 
 @keyframes blossom-burst {
@@ -1262,7 +1262,7 @@ button {
 .won .tile {
   transform-box: fill-box;
   transform-origin: center;
-  animation: bloom 900ms cubic-bezier(0.34, 1.4, 0.64, 1) both calc(var(--ring) * 110ms);
+  animation: bloom 900ms cubic-bezier(0.34, 1.4, 0.64, 1) both calc(var(--ring) * var(--step, 110ms));
 }
 
 .won .cell {
@@ -1814,7 +1814,7 @@ body {
 .won .crop {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: crop-hop 700ms cubic-bezier(0.3, 1.5, 0.5, 1) both calc(var(--ring, 0) * 110ms + 250ms);
+  animation: crop-hop 700ms cubic-bezier(0.3, 1.5, 0.5, 1) both calc(var(--ring, 0) * var(--step, 110ms) + 250ms);
 }
 
 @keyframes crop-hop {
@@ -1827,7 +1827,7 @@ body {
 /* solved: a bright surge of water runs outward ring by ring */
 .won .wet .water,
 .won .wet .hub-water {
-  animation: surge 650ms ease-out both calc(var(--ring, 0) * 110ms);
+  animation: surge 650ms ease-out both calc(var(--ring, 0) * var(--step, 110ms));
 }
 
 @keyframes surge {
@@ -5612,9 +5612,10 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   0% { opacity: 0.9; transform: scale(0.35); }
   100% { opacity: 0; transform: scale(1.35); }
 }
-.won .crop { animation-delay: calc(min(var(--ring, 0) * 80ms, 400ms) + 120ms); animation-duration: 640ms; }
+/* (plan item 847: the delays run in the water's own distance from the spring, `--step` a hop, board.celebrate) */
+.won .crop { animation-delay: calc(var(--ring, 0) * var(--step, 80ms) + 120ms); animation-duration: 640ms; }
 .won .wet .water,
-.won .wet .hub-water { animation-delay: calc(min(var(--ring, 0) * 80ms, 400ms)); }
+.won .wet .hub-water { animation-delay: calc(var(--ring, 0) * var(--step, 80ms)); }
 @media (prefers-reduced-motion: reduce) {
   .crop { transform: scale(var(--grown)); opacity: 0; transition: opacity 300ms ease; }
   .wet .crop { transform: scale(var(--grown)); opacity: 1; transition: opacity 300ms ease; }
@@ -6114,7 +6115,21 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
    garden steps up to twice its size from its corner, over the board's edge, so Bea's run and today's bed read before the
    card covers it; it settles back as the card rises. No beat under reduced motion. */
 .bea-garden { transform-origin: 100% 100%; transition: scale 450ms cubic-bezier(.2, .9, .3, 1.2); }
-.bea-garden[data-beat] { scale: 2.1; }
+/* Plan item 847: the beat is now the solve's vignette on every screen (main.ts gardenMoment): as the water reaches the
+   last field the garden steps up to three times its size from its corner (Bea watering and waving, today's bed popping),
+   the board and the valley fall back behind it and Cath cheers; it settles back as the result rises. Never under reduced
+   motion (main.ts sets no data-vignette there). */
+.bea-garden[data-vignette] { scale: 3; z-index: var(--z-over-board); }
+/* (its sign steps aside: at three times its size it read as a banner over the board) */
+.bea-garden .farm-sign { transition: opacity 250ms ease; }
+.bea-garden[data-vignette] .farm-sign { opacity: 0; }
+body[data-garden-moment] #board,
+body[data-garden-moment] .valley { opacity: 0.62; transition: opacity 350ms ease; }
+#board, .valley { transition: opacity 450ms ease; }
+body[data-garden-moment] .bea-garden .bea-runner .ga-wave { animation: bea-wave 420ms ease-in-out 3 alternate; }
+body[data-garden-moment] .host-face,
+body[data-garden-moment] .valley-cath:not([hidden]) { animation: cath-cheer 520ms cubic-bezier(.3, 0, .4, 1) 2 alternate; }
+@keyframes cath-cheer { to { translate: 0 -6px; } }
 @media (prefers-reduced-motion: reduce) {
   .bea-garden { transition: none; }
 }
@@ -6263,6 +6278,10 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
     0 2px 0 color-mix(in srgb, var(--soil) 12%, transparent),
     0 18px 36px color-mix(in srgb, var(--ink) 26%, transparent);
   animation-name: strip-drop;
+}
+/* (plan item 847: under reduced motion the docked card fades in too: no slide) */
+@media (prefers-reduced-motion: reduce) {
+  .win-strip[data-dock-top] { animation-name: strip-fade; }
 }
 .win-strip[data-dock-top] .strip-plant:not([hidden]) { width: 112px; padding-inline: 4px; }
 .win-strip[data-dock-top] .strip-plant svg { width: 80px; height: 80px; }

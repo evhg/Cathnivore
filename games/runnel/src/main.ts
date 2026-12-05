@@ -307,31 +307,64 @@ function finish(): void {
   }
   save(data)
   for (const slot of ['week-slot', 'pal-week']) mountWeekChip(document.getElementById(slot), 'Runnel', document, saveView()) // plan item 677: the solve counts on the chip at once
-  board.celebrate()
+  const fields = board.celebrate()
   playWin()
   beaRunsOut()
   ui.announce.textContent = 'Solved. Every field is watered.'
   // Plan item 819: while the water plays out the foot says only 'Solved': its 'See result' squeezed the note beside her
   // into one word a line ('Next / in / 10h 42m') a second before the result itself arrived.
   document.body.classList.add('win-pending')
-  // Plan item 68: the strip waits for the bloom to reach the board's last ring (110 ms a ring, then the bloom).
-  const rings = Math.max(0, ...puzzle.cells.map((c) => Math.max(Math.abs(c.q), Math.abs(c.r), Math.abs(c.q + c.r))))
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-  // Plan item 786: on an upright phone the garden is a 70 px corner under where the result rises, so the solve plays
-  // out into it first: the garden steps up (twice its size, the board's corner) as the water reaches it, Bea runs out
-  // and the bed pops, and only then does the result rise, the garden settling back under it.
-  const garden = document.querySelector<HTMLElement>('.bea-garden')
-  const beat = !still && !!garden && matchMedia('(max-width: 600px) and (orientation: portrait)').matches
-  if (beat) window.setTimeout(() => garden!.setAttribute('data-beat', ''), 500)
-  window.setTimeout(
-    () => {
-      garden?.removeAttribute('data-beat')
-      showWin()
-    },
-    // (plan item 801: on the phone the result rises 1.6-2.0 s after the last tap, once the garden has had its beat)
-    still ? 200 : beat ? Math.min(2000, Math.max(1600, rings * 110 + 1100)) : Math.max(1400, rings * 110 + 1100),
-  )
+  gardenMoment(fields)
 }
+
+/** Plan item 847 (after items 786 and 801): the solve pays off at Bea's garden before the result. The water lights the
+ *  fields outward from the spring (board.celebrate, <= 420 ms), and as it reaches the last one the view eases to the
+ *  garden: it steps up to three times its size from its corner, the board falling back behind it, Bea watering and
+ *  waving and Cath cheering; then the result rises and the garden settles back. The whole moment is <= 2.3 s; a tap or a
+ *  key skips to the result at once. Reduced motion: no vignette, the result after 200 ms (the board's crops fade in). */
+function gardenMoment(fields: Array<{ index: number; depth: number; ms: number }>): void {
+  const t0 = performance.now()
+  const record: SolveRecord = { fields, cardMs: -1, skipped: false }
+  ;(window as unknown as { __runnelSolve?: SolveRecord }).__runnelSolve = record
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const garden = document.querySelector<HTMLElement>('.bea-garden')
+  const lastLit = Math.max(0, ...fields.map((f) => f.ms))
+  const timers: number[] = []
+  const settle = (): void => {
+    garden?.removeAttribute('data-vignette')
+    document.body.removeAttribute('data-garden-moment')
+  }
+  const reveal = (skipped: boolean): void => {
+    if (record.cardMs >= 0) return
+    for (const t of timers) window.clearTimeout(t)
+    removeEventListener('pointerdown', onSkip, true)
+    removeEventListener('keydown', onSkip, true)
+    record.cardMs = Math.round(performance.now() - t0)
+    record.skipped = skipped
+    settle()
+    showWin()
+  }
+  const onSkip = (): void => reveal(true)
+  if (!still && garden) {
+    timers.push(
+      window.setTimeout(() => {
+        garden.setAttribute('data-vignette', '')
+        document.body.setAttribute('data-garden-moment', '')
+      }, lastLit + 150),
+    )
+  }
+  // (the skip listens from the next frame, so the solving tap's own pointer events can't take it)
+  requestAnimationFrame(() => {
+    if (record.cardMs >= 0) return
+    addEventListener('pointerdown', onSkip, true)
+    addEventListener('keydown', onSkip, true)
+  })
+  timers.push(window.setTimeout(() => reveal(false), still ? 200 : Math.min(CARD_BY_MS, lastLit + 1450)))
+}
+
+type SolveRecord = { fields: Array<{ index: number; depth: number; ms: number }>; cardMs: number; skipped: boolean }
+/** Plan item 847: the result rises by this long after the solving tap. */
+const CARD_BY_MS = 2300
 
 /** Plan item 77: the valley painted for this board (its fields seeded by it) and lit by its time and weather. */
 function paintValley(daily: string): void {
@@ -1663,7 +1696,8 @@ function showWin(): void {
   }
   ui.toast.textContent = ''
   $<HTMLElement>('win-bea').innerHTML = beaDrawing(puzzle.seed, game.taps <= puzzle.par)
-  renderCard(stats.streak)
+  // (plan item 847: the share card draws after the result is up: drawn inline it held a skipped solve's reveal)
+  window.setTimeout(() => renderCard(stats.streak), 0)
   // Plan item 478: Save clip, when the solve can be replayed (a WebM where the browser can film it, else the card image).
   const clip = $<HTMLButtonElement>('btn-save-clip')
   clip.hidden = !replayOf()
@@ -2060,15 +2094,27 @@ function renderCard(streak: number): void {
   const week = mode === 'daily' ? weekFeatures(today, data.results).map((f) => f.kind) : undefined
   cardResult = { title, time: formatTime(game.elapsedMs), taps: game.taps, par: puzzle.par, streak: mode === 'daily' ? streak : undefined, ...(week?.length ? { week } : {}) }
   drawShareCard(ctx, puzzle, cardResult)
-  const url = canvas.toDataURL('image/png')
-  img.src = url
   img.alt = `${title}: the solved board, ${formatTime(game.elapsedMs)}, ${game.taps} taps, par ${puzzle.par}.`
-  img.hidden = false
-  save.href = url
-  save.hidden = false
   cardBlob = null
-  canvas.toBlob((b) => (cardBlob = b), 'image/png')
+  // Plan item 847: the PNG is encoded off the main thread (toBlob), not inline (toDataURL held the result's reveal
+  // ~300 ms on a loaded phone), and shown once it's ready.
+  const made = ++cardMade
+  canvas.toBlob((b) => {
+    if (!b || made !== cardMade) return
+    cardBlob = b
+    // (a data: URL, which the site's CSP allows for images; blob: it doesn't)
+    const read = new FileReader()
+    read.onload = () => {
+      if (made !== cardMade || typeof read.result !== 'string') return
+      img.src = read.result
+      img.hidden = false
+      save.href = read.result
+      save.hidden = false
+    }
+    read.readAsDataURL(b)
+  }, 'image/png')
 }
+let cardMade = 0
 
 /** Bea's crayon drawing of the field, different every day; a gold star when you were on par. */
 function beaDrawing(seed: string, onPar: boolean): string {
