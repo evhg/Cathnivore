@@ -136,10 +136,18 @@ const jobs = {
     if (s === 'P') await p.setViewportSize({ width: 844, height: 390 })
     // Plan item 673: at D the street is shot at full scale (as a desktop player sees it): a half-scale world drew the
     // rain as dark dashes over the lit windows, which no full-scale frame shows
-    await p.goto(`${base}/nightshift/?play&class=ghost${s === 'D' ? '' : '&rs=0.5'}`)
     // A full-scale street can take over 200 s to draw its first frames under SwiftShader (2026-11-25: the D shot
     // caught the loading board at 91%), so wait up to 400 s.
-    await p.waitForFunction(() => (window.cathode?.stats?.frames ?? 0) >= 3, null, { timeout: 400000 }).catch(() => {})
+    // Plan item 869: and never shoot the case board as 'the street': when the full-scale street hasn't drawn by then,
+    // say so and shoot it at half scale like P (the D HUD is what critiques need); if that fails too, no shot.
+    const drawn = () => p.waitForFunction(() => (window.cathode?.stats?.frames ?? 0) >= 3, null, { timeout: 400000 }).then(() => true, () => false)
+    await p.goto(`${base}/nightshift/?play&class=ghost${s === 'D' ? '' : '&rs=0.5'}`)
+    if (!(await drawn())) {
+      if (s !== 'D') throw new Error(`ns-street-${s}: the street never drew in 400 s`)
+      console.log(`ns-street-D: the full-scale street never drew in 400 s; shooting it at rs=0.5`)
+      await p.goto(`${base}/nightshift/?play&class=ghost&rs=0.5`)
+      if (!(await drawn())) throw new Error('ns-street-D: the street never drew at rs=0.5 either')
+    }
     // Plan item 665: item 639 holds the weapon below the frame until her first input, and a critique read the
     // untouched arrival as 'nothing in hand': shoot the street as it plays, after an input.
     await p.evaluate(() => { if (window.cathode) window.cathode.input.forced = { reload: true } })
