@@ -8042,7 +8042,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at 390x844 (and 360x780), her projected head box (`window.cathodeFront.scene()`) lies fully on screen, its top between 18% and 45% of the height, and no DOM card or menu intersects it (e2e-site, P); the live frame and the poster agree (same framing measured); keyart-fresh passes after re-rendering; D unchanged. Shots P before and after.
 - **Size:** 2
 
-## 851. [ ] Cathnivore D: the Setup's producers as the hero choice *(plan1205a)*
+## 851. [ ] Cathnivore D: the Setup's producers as the hero choice *(plan1205a)* *(lane A, in progress)*
 - **Today** (plan1205a cath-setup-D 100-370 x 70-880): the left column packs three steps, two option tiles, a memo, pins and two ability cards into 270 px with 11-13 px type; "Two at the table" (105-255 x 183-230) reads disabled; the big map on the right repeats the title's board.
 - **Spec:** at D the producers (who you play and your partner) are the screen's subject: full-height portrait cards with name, farm and ability, a clear selected state; the map shrinks to a preview beside the options; option tiles read as choices (raised, not greyed) per the clickability pass. Phone layout unchanged unless the same fix is free.
 - **Accept:** at 1440x900 and 1280x720 no Setup text under 14 px (computed style over the visible screen); each producer card >= 220 px tall; unselected options keep >= 4.5:1 text contrast; nothing scrolls at 1440x900; setup and campaign specs pass. Shots D before and after (and P to show it unchanged).
