@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Plan item 702: a locked stop is drained of colour (its landmark's mean saturation under 0.15 as drawn, where a won
-// stop's is well over it) and Hollowell's tag is a padlock (a shackle drawn over the tag).
+// Plan item 702: Hollowell's tag on a locked stop is a padlock (a shackle drawn over the tag). Plan item 874: the
+// locked landmark is a muted painting in its act's colours, not a grey disc (702 drained it under 0.15): clearly
+// coloured, yet still under the won stop's saturation.
 const saturation = async (page: Page, png: Buffer) =>
   page.evaluate(async (b64) => {
     const img = new Image()
@@ -27,7 +28,7 @@ const saturation = async (page: Page, png: Buffer) =>
     return n ? sum / n : 0
   }, png.toString('base64'))
 
-test('a locked stop is drained of colour and padlocked', async ({ page }) => {
+test('a locked stop is a muted painting and padlocked', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/hedgerow/?2d')
   await page.evaluate(() => {
@@ -48,7 +49,8 @@ test('a locked stop is drained of colour and padlocked', async ({ page }) => {
   const sLocked = await saturation(page, await locked.screenshot())
   await won.scrollIntoViewIfNeeded()
   const sWon = await saturation(page, await won.screenshot())
-  expect(sLocked, `locked ${sLocked.toFixed(3)}, won ${sWon.toFixed(3)}`).toBeLessThan(0.15)
+  expect(sLocked, `locked ${sLocked.toFixed(3)}, won ${sWon.toFixed(3)}: not a grey disc`).toBeGreaterThan(0.2)
+  expect(sLocked, `locked ${sLocked.toFixed(3)}, won ${sWon.toFixed(3)}: muted under the won stop`).toBeLessThan(sWon * 0.9)
   expect(sWon, 'a won stop keeps its colour').toBeGreaterThan(0.25)
   const shackle = await page.locator('#screen-select .node:disabled[data-level="17"] .level-n').evaluate((e) => {
     const a = getComputedStyle(e, '::after')

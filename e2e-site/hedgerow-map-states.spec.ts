@@ -39,8 +39,9 @@ test('each stop names its state, locked and cleared look apart, names stay by th
   expect(r.map((s) => s.state)).toEqual(['cleared', 'cleared', 'cleared', 'next', ...Array(6).fill('locked')])
   const locked = r.find((s) => s.state === 'locked')!.filter
   const cleared = r.find((s) => s.state === 'cleared')!.filter
-  expect(locked).toContain('grayscale')
-  expect(cleared).not.toContain('grayscale')
+  // (plan item 874: the locked landmark is muted, not grey)
+  expect(locked).toContain('saturate')
+  expect(cleared).not.toContain('saturate')
   const vertical = (page.viewportSize()?.width ?? 0) < 600
   for (const s of r) {
     // (the plan's 70 px between centres can't hold with 110 px coins at D: there the name sits centred under its coin

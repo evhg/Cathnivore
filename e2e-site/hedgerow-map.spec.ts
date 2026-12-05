@@ -213,8 +213,8 @@ test('plan item 73: every stop is a landmark vignette, 44 px or larger, in its o
     }),
   )
   for (const w of wrap) {
-    // (plan item 702: drained of colour now, item 596's sepia reversed; hedgerow-map-locked measures it in pixels)
-    expect(w.filter).toContain('grayscale')
+    // (plan item 874: muted, not grey (item 702 drained it); hedgerow-map-locked measures it in pixels)
+    expect(w.filter).toMatch(/saturate\(0\.[3-8]/)
     // (plan item 807: no cellophane sheen; a locked stop is a weathered wooden medallion, sunk, not grey glass)
     expect(w.sheen).toBe('none')
   }
@@ -427,7 +427,8 @@ for (const upTo of [3, 23]) {
     // stop alone stands in full colour. hedgerow-map-locked measures the drawn saturation in pixels.
     expect(locked, `locked ${upTo + 2}`).toBeGreaterThan(0)
     const tone = await page.evaluate((l) => getComputedStyle(document.querySelector(`button.node[data-level="${l}"] .level-landmark`)!).filter, upTo + 2)
-    expect(tone).toMatch(/grayscale\(0\.9/)
+    // (plan item 874: muted in its act's colours, under full saturation, not drained grey)
+    expect(tone).toMatch(/saturate\(0\.[3-8]/)
   })
 }
 

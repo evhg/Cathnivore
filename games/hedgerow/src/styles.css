@@ -7200,7 +7200,7 @@ img.act-scene {
   --rim-wood: radial-gradient(circle at 38% 22%, var(--map-rim-old-hi), var(--map-rim-old) 58%, var(--map-rim-old-lo));
   --rim-line: var(--map-rim-old-line);
   background-image:
-    radial-gradient(ellipse 70% 60% at 50% 35%, var(--map-rim-old-field-hi), var(--map-rim-old-field)),
+    radial-gradient(ellipse 70% 60% at 50% 35%, color-mix(in srgb, var(--map-turf-top) 40%, var(--map-rim-old-field-hi)), color-mix(in srgb, var(--pasture) 55%, var(--map-rim-old-field))),
     var(--woodgrain),
     var(--rim-wood);
   transform: translateY(3px);
@@ -7212,8 +7212,11 @@ img.act-scene {
     0 0 0 4px color-mix(in srgb, var(--pasture-ink) 18%, transparent);
 }
 #screen-select .stop > .node:disabled > .level-num.vignette::after { content: none; background: none; }
+/* Plan item 874: the locked landmark is a muted painting in its act's palette, not a grey disc (item 702 drained it:
+   an unopened act read as a row of identical grey discs); the old oak rim, parchment field and H padlock tag still say
+   locked, and the open and won stops stay the brightest. */
 #screen-select .stop > .node:disabled > .level-num.vignette .level-landmark {
-  filter: grayscale(0.93) sepia(0.2) contrast(0.92);
+  filter: saturate(0.7) sepia(0.1) contrast(0.96);
 }
 @media (prefers-color-scheme: dark) {
   #screen-select .stop > .node:not(:disabled) > .level-num.vignette {
@@ -7228,7 +7231,7 @@ img.act-scene {
       var(--rim-wood);
   }
   #screen-select .stop > .node:disabled > .level-num.vignette .level-landmark {
-    filter: grayscale(0.93) sepia(0.2) brightness(0.82);
+    filter: saturate(0.7) sepia(0.1) brightness(0.82);
   }
 }
 
