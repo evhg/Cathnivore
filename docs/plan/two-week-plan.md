@@ -8242,7 +8242,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** on a fresh save at P and D no '0' figure shows before the first solve; after it the stamp plays within 400-1200 ms (spec); the returning player's almanac unchanged. Shots P and D, light and dark.
 - **Size:** 1
 
-## 874. [ ] Hedgerow: the act map as a painted journey *(plan1205e)* *(lane A, in progress)*
+## 874. [x] Hedgerow: the act map as a painted journey *(plan1205e)* *(done 2026-12-05, lane A, 23bcb440..08dcba08: a locked stop is a muted painting in its act's colours (saturate .7) on a pasture-tinted field, not item 702's grey disc; every coin paints its act's sky over the landmark's ground (`stopSky`), weathered when locked; the pin walk on a win already existed (item 420), now covered by `e2e-site/hedgerow-map-walk.spec.ts`; the map's map-locked/-states/map specs follow. Shots P and D (l30, l13 saves) scratchpad s874. CSS and one custom property only, so the map's load is unchanged.)*
 - **Today** (plan1205e hedge-menu-D 290-1060 x 300-800): levels 32-40 are the same grey discs with line icons; on the phone (hedge-menu-P 180-640 x 640-1210) mostly flat green between them. The weakest Hedgerow screen.
 - **Build:** each level a small painted vignette in its act's palette (its landmark: the bridge, the windmill, the silo, the lock); locked ones desaturated but drawn; a cleared one carries its star rosette; winning a level walks Cath's pin along the road to the next node (about 800 ms; a jump under reduced motion).
 - **Accept:** in both menu shots every node is a distinct coloured picture (no two share a silhouette, none plain grey); an e2e wins a level and sees the pin move; the map stays under its current load budget. Shots P and D.
