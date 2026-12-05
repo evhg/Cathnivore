@@ -67,6 +67,13 @@ export function playTurn(): void {
   tone(420, 0, 0.06, 'triangle', 0.05, 300)
 }
 
+/** Plan item 864: the sluice passing its brass PAR peg: a soft, dry metal tick. */
+export function playPeg(): void {
+  if (!ready()) return
+  tone(1320, 0, 0.05, 'square', 0.025, 990)
+  tone(660, 0.03, 0.08, 'triangle', 0.03)
+}
+
 /** Water reaching new fields: a rising drip, higher the more of the farm is wet (0..1). */
 export function playWater(newFields: number, fraction: number): void {
   if (!ready() || newFields <= 0) return

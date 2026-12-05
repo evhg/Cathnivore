@@ -4427,6 +4427,12 @@ body[data-mode='practice'] #week-slot {
     gap: 12px;
     white-space: nowrap;
   }
+  /* Plan item 864: the par sluice runs the day card's width under the sky and the numbers */
+  .hud:has(.hud-sky svg) .par-gauge {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-top: 4px;
+  }
   .hud-sky svg {
     display: block;
     width: 100%;
@@ -6404,8 +6410,9 @@ body[data-garden-moment] .valley-cath:not([hidden]) { animation: cath-cheer 520m
     display: grid;
     justify-items: end;
     gap: 0;
-    height: 44px;
-    margin: 0 0 -54px;
+    /* (plan item 864: with the par sluice under the numbers, 44 -> 70 px) */
+    height: 70px;
+    margin: 0 0 -80px;
     padding: 3px 10px 4px;
     border-radius: 8px;
     background:
@@ -6418,6 +6425,8 @@ body[data-garden-moment] .valley-cath:not([hidden]) { animation: cath-cheer 520m
   body:not(.in-lesson) .app > .hud .hud-stats { gap: 10px; color: color-mix(in srgb, var(--paper) 82%, transparent); font-size: var(--fs-label); }
   body:not(.in-lesson) .app > .hud .hud-stats b { color: var(--paper); font-size: 1.15rem; }
   body:not(.in-lesson) .app > .hud .hud-sky { display: none; }
+  body:not(.in-lesson) .app > .hud .par-gauge { width: 100%; min-height: 24px; }
+  body:not(.in-lesson) .app > .hud .pg-word { font-size: var(--fs-label); min-width: 3.6em; }
   body:not(.in-lesson) #week-slot { display: none; }
   body:not(.in-lesson) .pal-week { display: flex; justify-content: center; }
   body:not(.in-lesson) .pal-week .week-chip { font-size: var(--fs-label); }
@@ -6576,4 +6585,98 @@ body[data-garden-moment] .valley-cath:not([hidden]) { animation: cath-cheer 520m
     color: var(--ink);
     white-space: normal;
   }
+}
+
+/* Plan item 864: par as a sluice. A wooden channel holding par taps of water drains a notch a tap toward a brass PAR
+   peg at its left end; at par it is empty, and past par its bed dries to amber clay. Notches every 10 taps. */
+.par-gauge {
+  --pg-fill: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(230px, 100%);
+  min-height: 24px;
+  /* (the word takes the HUD's own ink: muted on the rail's paper, light on the phone's wooden tag) */
+  font-size: var(--fs-small);
+}
+.in-lesson .par-gauge { display: none; }
+.pg-trough {
+  position: relative;
+  flex: 1 1 auto;
+  height: 12px;
+  border-radius: 3px;
+  /* the channel's planks: a dark wooden rim round a pale dry bed */
+  background: color-mix(in srgb, var(--ditch-clay) 30%, var(--paper-2));
+  box-shadow:
+    inset 0 2px 2px color-mix(in srgb, var(--ink) 35%, transparent),
+    0 0 0 2px var(--ws-wood-2),
+    0 1px 0 2px color-mix(in srgb, var(--ink) 30%, transparent);
+  overflow: hidden;
+}
+/* notches, one every 10 taps of par, cut in the top plank */
+.pg-trough::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(100% * 10 / var(--pg-par, 66) - 1px), color-mix(in srgb, var(--ink) 40%, transparent) 0 calc(100% * 10 / var(--pg-par, 66)));
+  pointer-events: none;
+}
+.pg-water {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--water-hi), var(--water-edge) 40%, var(--water));
+  transform-origin: left;
+  transform: scaleX(var(--pg-fill));
+  transition: transform 150ms ease-out;
+}
+/* the water's end drips as a notch drains */
+.pg-water::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--water-edge);
+  opacity: 0;
+}
+.dripping .pg-water::after { animation: pg-drip 300ms ease-out; }
+@keyframes pg-drip {
+  0% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; translate: 0 10px; }
+}
+/* the brass PAR peg at the empty end */
+.pg-peg {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  bottom: 1px;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(var(--band-golden-2), var(--gold));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.pg-word {
+  flex: none;
+  min-width: 4.2em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.par-gauge[data-par-state='at'] .pg-word { font-weight: 700; }
+/* past par the bed dries to amber clay and the word reads in the clay's ink */
+.par-gauge[data-par-state='over'] .pg-trough {
+  background: linear-gradient(var(--ditch-clay-lit), var(--ditch-clay) 55%, var(--ditch-clay-shade));
+}
+.par-gauge[data-par-state='over'] .pg-word { font-weight: 700; }
+/* solved under par: what's left in the sluice pours away to the garden, a steady run of drops off its end */
+.par-gauge[data-pouring] .pg-water { transition: transform 900ms ease-in 250ms; }
+.par-gauge[data-pouring] .pg-water::after { animation: pg-drip 300ms ease-out 250ms 3; }
+.par-gauge[data-pouring] .pg-word { font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  .pg-water,
+  .par-gauge[data-pouring] .pg-water { transition: none; }
+  .par-gauge[data-pouring] .pg-water::after { animation: none; }
+  .dripping .pg-water::after { animation: none; }
 }

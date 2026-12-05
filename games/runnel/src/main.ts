@@ -36,7 +36,8 @@ import {
   sundayOf,
   sundayPuzzle,
 } from './engine'
-import { isMuted, playMusic, playTurn, playWater, playWin, setMusicLevel, setMuted } from './sound'
+import { isMuted, playMusic, playPeg, playTurn, playWater, playWin, setMusicLevel, setMuted } from './sound'
+import { OVER_PAR_LINE, parGauge } from './pargauge'
 import { REPLAY_MS, replayEnd, replayFrames, type ReplayFrame } from './replay'
 import { clipType, recordReplayClip } from './replayclip'
 import { boardCode, parseBoardCode } from './code'
@@ -64,6 +65,7 @@ const ui = {
   hudTime: $<HTMLElement>('hud-time'),
   hudTaps: $<HTMLElement>('hud-taps'),
   hudPar: $<HTMLElement>('hud-par'),
+  parGauge: $<HTMLElement>('par-gauge'),
   progress: $<HTMLDivElement>('progress-fill'),
   hint: $<HTMLParagraphElement>('hint'),
   btnNew: $<HTMLButtonElement>('btn-new'),
@@ -112,6 +114,8 @@ let today = utcDateString(new Date())
 document.documentElement.dataset.season = seasonOf(today)
 let playDay = today // the daily being played: today, or a missed day from the last week
 let mode: Mode = 'daily'
+/** Plan item 864: the board Cath last said her over-par line on (once a board). */
+let overParSaid = ''
 let size: Size = 'medium'
 let level = 1 // the Orchard level being played
 let climbAt = 0 // plan item 653: the first-week climb's board being played
@@ -244,6 +248,15 @@ function onTurn(index: number, clockwise: boolean): void {
   }
   game.taps++
   game.rots[index] = puzzle.cells[index]!.rot
+  // Plan item 864: the sluice drains a notch; reaching par passes the brass peg with a click, and the first tap past
+  // it has Cath say her line, once a board.
+  dripParGauge()
+  const lessonOn = document.body.classList.contains('in-lesson')
+  if (!lessonOn && game.taps === puzzle.par) playPeg()
+  if (!lessonOn && game.taps === puzzle.par + 1 && overParSaid !== game.seed) {
+    overParSaid = game.seed
+    host.say('determined', OVER_PAR_LINE)
+  }
   if (!startedAt) resumeClock()
   // Plan item 478: the turn, for the solve's replay.
   ;(game.log ??= []).push([index, clockwise ? 1 : -1, Math.round(elapsed())])
@@ -1564,6 +1577,7 @@ function render(): void {
   ui.hudTime.textContent = formatTime(elapsed())
   ui.hudTaps.textContent = String(game.taps)
   ui.hudPar.textContent = String(puzzle.par)
+  renderParGauge(game.taps)
   // Plan item 670: Bea's drawing of today's field at the rail's foot (the page was 250 px of bare paper before a solve)
   const doodle = document.getElementById('rail-doodle')
   if (doodle && doodle.dataset.seed !== puzzle.seed) {
@@ -1649,6 +1663,30 @@ function render(): void {
 }
 
 let hintTimer = 0
+/** Plan item 864: the HUD's par sluice for this many taps (render() and the replay both draw it). */
+function renderParGauge(taps: number, replay = false): void {
+  const g = parGauge(taps, puzzle.par)
+  const el = ui.parGauge
+  el.dataset.parState = g.state
+  // Solved under par, the water left in the sluice pours away down to Bea's garden: the channel empties (CSS eases it
+  // after the board's own celebration starts) and the word says what was spared.
+  const pour = !replay && game.solved && g.state === 'under'
+  el.toggleAttribute('data-pouring', pour)
+  el.style.setProperty('--pg-fill', String(pour ? 0 : g.fill))
+  el.style.setProperty('--pg-par', String(Math.max(10, puzzle.par)))
+  el.setAttribute('aria-label', g.label)
+  const word = el.querySelector('.pg-word')
+  if (word) word.textContent = pour ? `${g.left} to spare` : g.word
+}
+
+/** The water's end drips as it drains (CSS; the class restarts the animation). */
+function dripParGauge(): void {
+  const el = ui.parGauge
+  el.classList.remove('dripping')
+  void el.offsetWidth
+  el.classList.add('dripping')
+}
+
 function flashHint(text: string): void {
   ui.hint.textContent = text
   ui.hint.classList.add('flash')
@@ -2009,6 +2047,7 @@ async function watchReplay(): Promise<void> {
     }
   })
   ui.hudTaps.textContent = '0'
+  renderParGauge(0, true)
   // The turning point: the frame after which the most fields run wet. Cath names it as it plays.
   const probe = puzzle.cells.map((c) => ({ ...c }))
   let key = -1
@@ -2033,6 +2072,7 @@ async function watchReplay(): Promise<void> {
     body.dataset.replayStep = String(k + 1)
     if (k === key && r.frames.length > 1) host.say('delighted', KEY_LINES[(r.frames.length + key) % KEY_LINES.length]!)
     ui.hudTaps.textContent = String(Math.round((game.taps * (k + 1)) / r.frames.length))
+    renderParGauge(Math.round((game.taps * (k + 1)) / r.frames.length), true)
   }
   await wait(REPLAY_MS - (performance.now() - t0))
   end.forEach((rot, i) => (puzzle.cells[i]!.rot = rot))
