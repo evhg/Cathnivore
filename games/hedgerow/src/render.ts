@@ -964,6 +964,8 @@ export class Renderer {
 
   /** Plan item 806: Cath's field line (CSS px from the canvas corner) while she speaks: no reward number stands on it. */
   sayBox: Rect | null = null;
+  /** Plan item 845: the round's rosette while it shows (canvas CSS px): the badges and '+N's keep off it. */
+  rosetteBox: Rect | null = null;
 
   private gainDrawn: Array<{ x: number; y: number; w: number; h: number; n: number; size: number; fading: boolean }> = [];
 
@@ -1008,7 +1010,7 @@ export class Renderer {
           const b = box(g.x + dx, g.y + dy);
           if (b.x < M || b.y < M || b.x + b.w > this.cssW - M || b.y + b.h > this.cssH - M) return false;
           if ([this.vehicleBoxes, towers, this.badgeBoxes, this.chipBoxes, this.barnBoxes, this.depotBoxes].some((boxes) => boxes.some((v) => overlaps(b, v)))) return false;
-          if (this.sayBox && overlaps(b, this.sayBox)) return false;
+          if ((this.sayBox && overlaps(b, this.sayBox)) || (this.rosetteBox && overlaps(b, this.rosetteBox))) return false;
           return others.every((o) => Math.hypot(X(o.x + o.dx) - X(g.x + dx), Y(o.y + o.dy) - Y(g.y + dy)) >= GAIN_MERGE_PX);
         };
         const steps: Array<[number, number]> = [[0, 0], [0, -0.5], [0, -1], [-0.9, -0.4], [0.9, -0.4], [-1.3, 0], [1.3, 0], [0, -1.6], [0, 0.8], [-1.2, -1.2], [1.2, -1.2],
@@ -1070,7 +1072,7 @@ export class Renderer {
       // Cath's line placed over it, takes it off the field (its coins already went to the purse).
       const at = { x: cx - w / 2, y: cy - h / 2, w, h };
       // (the badges as drawn last frame, 4 px of air for a frame's drive)
-      if ([...this.badgeBoxes, ...this.chipBoxes, ...this.depotBoxes].some((v) => overlaps(at, { x: v.x - 4, y: v.y - 4, w: v.w + 8, h: v.h + 8 })) || (this.sayBox && overlaps(at, this.sayBox))) {
+      if ([...this.badgeBoxes, ...this.chipBoxes, ...this.depotBoxes].some((v) => overlaps(at, { x: v.x - 4, y: v.y - 4, w: v.w + 8, h: v.h + 8 })) || (this.sayBox && overlaps(at, this.sayBox)) || (this.rosetteBox && overlaps(at, this.rosetteBox))) {
         g.quiet = GAIN_LIFE + 1;
         ctx.restore();
         continue;
@@ -3030,7 +3032,7 @@ export class Renderer {
         const o = over({ x: bx, y: by, w: bw, h: bh });
         // (plan item 825: and this frame's column chips, which are laid before the badges and moved off the road onto
         // the verge a badge docks on)
-        return this.towerBoxes.some(o) || this.depotBoxes.some(o) || this.badgeBoxes.some(o) || this.barnBoxes.some(o) || this.chipBoxes.some(o) || (cars && this.vehicleBoxes.some(o));
+        return this.towerBoxes.some(o) || this.depotBoxes.some(o) || this.badgeBoxes.some(o) || this.barnBoxes.some(o) || this.chipBoxes.some(o) || (!!this.rosetteBox && o(this.rosetteBox)) || (cars && this.vehicleBoxes.some(o));
       };
       const road = (bx: number, by: number, bw: number) => {
         let n = 0;

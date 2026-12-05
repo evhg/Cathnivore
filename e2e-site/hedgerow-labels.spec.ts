@@ -60,6 +60,17 @@ for (const level of [27, 34]) {
       const beds = await page.evaluate(() => (window as unknown as { hedgerow: { beds: () => L[] } }).hedgerow.beds())
       for (const b of ls.filter((l) => l.kind === 'badge')) expect(beds.filter((p) => meet(b, p)), `badge on beds ${JSON.stringify(b)}`).toEqual([])
       for (const b of ls.filter((l) => l.kind === 'board')) expect(ls.filter((r) => r.kind === 'rep' && meet(b, { ...r, x: r.x + 3, y: r.y + 3, w: r.w - 6, h: r.h - 6 })), `board on a rep ${JSON.stringify(b)}`).toEqual([])
+      // and no two labels meet but a rep at his own board's corner (the round's rosette sat on a lane badge at l27 D)
+      // (a rosette's box inset 4 px: its ribbon's edge is transparent, and a board grows a few px as the next round goes)
+      const ins = (l: L) => (l.kind === 'rosette' ? { ...l, x: l.x + 4, y: l.y + 4, w: l.w - 8, h: l.h - 8 } : l)
+      const area = (p: L, q: L) => { const a = ins(p), b = ins(q); return Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)) }
+      const clash: string[] = []
+      for (let a = 0; a < ls.length; a++)
+        for (let b = a + 1; b < ls.length; b++) {
+          const pair = [ls[a]!.kind, ls[b]!.kind].sort().join('x')
+          if (pair !== 'boardxrep' && area(ls[a]!, ls[b]!) > 4) clash.push(`${pair} ${JSON.stringify([ls[a], ls[b]])}`)
+        }
+      expect(clash).toEqual([])
       const boards = ls.filter((l) => l.kind === 'board')
       for (let a = 0; a < boards.length; a++) for (let b = a + 1; b < boards.length; b++) expect(meet(boards[a]!, boards[b]!)).toBe(false)
     }

@@ -47,6 +47,16 @@ for (const [vp, tag] of [[{ width: 390, height: 844 }, 'P'], [{ width: 1440, hei
         return { res, pill }
       })
       for (const k of r.res) seen.set(k, (seen.get(k) ?? 0) + 1)
+      // every pair of labels as drawn, and badges on beds
+      const pairs = await page.evaluate(() => {
+        const ls = window.hedgerow.labels(), beds = window.hedgerow.beds()
+        const m = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
+        const out = []
+        for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++) { const a = m(ls[i], ls[j]); if (a > 4) out.push(`${ls[i].kind}x${ls[j].kind}:${Math.round(a)}`) }
+        for (const b of ls.filter((l) => l.kind === 'badge' || l.kind === 'chip')) for (const p of beds) if (m(b, p) > 4) out.push(`${b.kind}xbed`)
+        return out
+      })
+      for (const k of pairs) seen.set(k, (seen.get(k) ?? 0) + 1)
       if (i === 0) console.log(tag, level, 'pills', r.pill, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('.depot')].map((d) => ({ dock: d.dataset.dock ?? 'top', small: d.hasAttribute('data-small'), tiny: d.hasAttribute('data-tiny'), d: d.getBoundingClientRect().toJSON(), b: d.querySelector('.depot-board').getBoundingClientRect().toJSON(), r: d.querySelector('.depot-rep').getBoundingClientRect().toJSON() })))))
       if (out && i === 3) await page.screenshot({ path: `${out}/l${level}-${tag}.png` })
     }

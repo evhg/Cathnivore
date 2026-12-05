@@ -5317,6 +5317,12 @@ function roundRosette(g: Game, round: number, reward: number, clean: boolean): v
     const r = o.getBoundingClientRect();
     if (r.width && r.height) counters.push({ x: r.left - field.left - 4, y: r.top - field.top - 4, w: r.width + 8, h: r.height + 8 });
   }
+  // (and the 2D field's lane badges and '+N' gains, drawn on the canvas: D l27's rosette sat on a lane's count badge)
+  const r2 = renderer as { gainRects?: () => Box[]; badgeBoxes?: Box[] } | null;
+  if (r2 && !is3D(r2)) {
+    const c = ui.canvas.getBoundingClientRect();
+    for (const b of [...(r2.badgeBoxes ?? []), ...(r2.gainRects?.() ?? [])]) counters.push({ x: b.x + c.left - field.left - 4, y: b.y + c.top - field.top - 4, w: b.w + 8, h: b.h + 8 });
+  }
   const [ec, er] = g.level.path[g.level.path.length - 1]!;
   const end = renderer.cellCenter(ec, er);
   const near = end ? { x: end.x - field.left, y: end.y - field.top } : { x: field.width / 2, y: field.height / 2 };
@@ -5327,7 +5333,18 @@ function roundRosette(g: Game, round: number, reward: number, clean: boolean): v
   el.style.setProperty("--at-y", `${Math.round(spot.y)}px`);
   el.classList.add("show");
   if (reward > 0 && !REDUCED) coinFlight(el, Math.min(8, 3 + Math.round(reward / 20)));
-  window.setTimeout(() => el.remove(), 2600);
+  // Plan item 845: the next round's badges and '+N's, drawn on the 2D canvas, keep off it while it shows.
+  const r2d = renderer && !is3D(renderer) ? renderer : null;
+  let box: Box | null = null;
+  if (r2d) {
+    const c = ui.canvas.getBoundingClientRect();
+    box = { x: spot.x + field.left - c.left - 4, y: spot.y + field.top - c.top - 4, w: size.w + 8, h: size.h + 8 };
+    r2d.rosetteBox = box;
+  }
+  window.setTimeout(() => {
+    el.remove();
+    if (r2d && r2d.rosetteBox === box) r2d.rosetteBox = null;
+  }, 2600);
 }
 
 /**
