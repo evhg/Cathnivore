@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ALL_PRODUCER_IDS, PRODUCERS, RECOMMENDED_PAIR } from '../content/producers'
 import { LAYOUTS, type LayoutId } from '../content/layouts'
 import { REGIONS } from '../content/map'
@@ -19,6 +19,8 @@ import { RoleArt } from './icons/ActionArt'
 import { RoleProducerContext } from './icons/artScene'
 import { pairLine, setupCath } from '../content/pairLines'
 import { useMedia } from './useMedia'
+import { departureOn } from './departure'
+import { SIGN_MS, SIGN_PHONE_MS, captureArrival } from './tableArrival'
 
 export type Mode = 'solo' | 'hotseat'
 
@@ -86,11 +88,35 @@ export default function Setup({ onStart }: Props) {
 
   const canStart = producers.length === 2
 
+  // Plan item 865: with the table's arrival on (off under webdriver unless `?depart`), the sign flips quicker and the
+  // table takes over the motion: Start measures the opening board and the picked pair's portraits for it.
+  const arrive = departureOn(location.search, navigator.webdriver)
+  // and the table's code is fetched while the Setup is read, so the arrival starts as the sign finishes flipping
+  useEffect(() => {
+    if (!arrive) return
+    const t = window.setTimeout(() => void import('./Game').catch(() => {}), 800)
+    return () => window.clearTimeout(t)
+  }, [arrive])
+  const phoneSign = useMedia('(max-width: 599px)')
   function rollUp(): void {
     if (opening) return
     setOpening(true)
     const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('no-animations')
-    openTimer.current = window.setTimeout(start, calm ? 180 : 520)
+    openTimer.current = window.setTimeout(start, calm ? 180 : arrive ? (phoneSign ? SIGN_PHONE_MS : SIGN_MS) : 520)
+  }
+  function capture(): void {
+    const seen = (el: Element | null | undefined) => {
+      const r = el?.getBoundingClientRect()
+      return r && r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth ? r : null
+    }
+    const board = seen(document.querySelector('.setup .opening-preview svg.map') ?? document.querySelector('.setup .opening-preview svg'))
+    const figs = producers.flatMap((id) => {
+      const src = document.querySelector(`.setup .producer-card[data-producer="${id}"] .pc-portrait svg`)
+      const r = seen(src)
+      if (!src || !r) return []
+      return [{ producer: id, home: PRODUCERS[id].home, box: { left: r.left, top: r.top, width: r.width, height: r.height }, node: src.cloneNode(true) as Element }]
+    })
+    captureArrival({ board: board ? { left: board.left, top: board.top, width: board.width, height: board.height } : null, figs })
   }
 
   // Plan item 502: the seed is rolled when the Setup opens (a typed one replaces it), so the opening table drawn
@@ -102,6 +128,7 @@ export default function Setup({ onStart }: Props) {
   const picks: SetupPicks = { producers, difficulty, layout, marketEvent: marketEvent.id }
 
   function start(): void {
+    if (arrive) capture()
     onStart(setupConfig(picks, seed), seed, mode)
   }
 
@@ -265,7 +292,13 @@ export default function Setup({ onStart }: Props) {
       </section>
   )
   const startButton = (
-    <button className="primary setup-start" disabled={!canStart} onClick={rollUp} data-opening={opening || undefined}>
+    <button
+      className="primary setup-start"
+      disabled={!canStart}
+      onClick={rollUp}
+      data-opening={opening || undefined}
+      style={arrive ? ({ '--shutter-ms': `${phoneSign ? SIGN_PHONE_MS : SIGN_MS}ms` } as CSSProperties) : undefined}
+    >
       <span className="shutter">
         <span className="open-sign-kicker" aria-hidden="true">
           {canStart ? 'Open' : 'Closed · pick two'}

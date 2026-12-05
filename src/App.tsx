@@ -71,6 +71,7 @@ function lazyScreen<P extends object>(load: () => Promise<{ default: ComponentTy
 }
 const Setup = lazyScreen(() => import('./ui/Setup'))
 const Game = lazyScreen(() => import('./ui/Game'))
+const TableArrival = lazyScreen(() => import('./ui/TableArrival'))
 const Scene = lazyScreen(() => import('./ui/Scene'))
 const RulesReference = lazyScreen(() => import('./ui/RulesReference'))
 const Settings = lazyScreen(() => import('./ui/Settings'))
@@ -529,20 +530,24 @@ function Screens() {
   }
 
   return (
-    <Game
-      key={gameRun}
-      initial={screen.state}
-      seed={screen.seed}
-      mode={screen.mode}
-      initialSavingFor={screen.savingFor}
-      onExit={() => setScreen({ name: 'title' })}
-      onPlayAgain={() => {
-        // Plan item 8: the same seed from the start, with the same producers and difficulty.
-        setGameRun((n) => n + 1)
-        start(screen.state.config, screen.seed, screen.mode)
-      }}
-      onNewGame={() => setScreen({ name: 'setup' })}
-    />
+    <>
+      <Game
+        key={gameRun}
+        initial={screen.state}
+        seed={screen.seed}
+        mode={screen.mode}
+        initialSavingFor={screen.savingFor}
+        onExit={() => setScreen({ name: 'title' })}
+        onPlayAgain={() => {
+          // Plan item 8: the same seed from the start, with the same producers and difficulty.
+          setGameRun((n) => n + 1)
+          start(screen.state.config, screen.seed, screen.mode)
+        }}
+        onNewGame={() => setScreen({ name: 'setup' })}
+      />
+      {/* Plan item 865: Quick Game's Start lands on the table (nothing unless the Setup left a capture). */}
+      <TableArrival key={`arrive-${gameRun}`} />
+    </>
   )
 }
 
