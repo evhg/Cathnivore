@@ -3752,13 +3752,20 @@ html.no-animations .table-cath-line { animation: none; }
   .player-mat .mat-store .ledger-income { grid-area: income; justify-self: end; }
   /* Plan item 870: one wooden board, not a plaque over a mat: the board is the producer's whole section, her name
      lettered on its top rail beside the action tokens, the three stores slots in it (the mat keeps no frame of its own). */
-  .desktop-col-left .producer-sheet .active-producer[data-seat] {
+  .desktop-col-left .producer-sheet .rail-board[data-board] {
     padding: var(--sp-2);
     border-radius: var(--r-sm);
     background:
       repeating-linear-gradient(0deg, color-mix(in srgb, var(--wood-lo) 18%, transparent) 0 1px, transparent 1px 7px),
       linear-gradient(color-mix(in srgb, var(--wood) 88%, var(--paper-hi)), var(--wood));
     box-shadow: inset 0 0 0 2px var(--wood-lo), inset 0 2px 0 color-mix(in srgb, var(--wood-ink) 25%, transparent), var(--e2);
+  }
+  /* (her section and the partner's board sit on the wood itself, no frame of their own) */
+  .desktop-col-left .producer-sheet .rail-board[data-board] .active-producer[data-seat] { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .desktop-col-left .producer-sheet .rail-board[data-board] .farm-inline {
+    margin: var(--sp-2) calc(-1 * var(--sp-1)) 0; /* (the board's width back: its chips were tight at 1280) */
+    padding: 3px 0; /* (room for the tilt's corners, or it scrolls: farm-mat 1280x800) */
+    background: none;
   }
   .desktop-col-left .producer-sheet .active-producer[data-seat] .player-mat {
     padding: 0;

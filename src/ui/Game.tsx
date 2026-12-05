@@ -3802,8 +3802,12 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
             Actions frame below keeps the column's height for the verbs. */}
         {isDesktop && (
           <div className="sheet-panel producer-sheet frame" data-rail-section="you">
-            {producerPanel}
-            {!foldFarm && <FarmSheet state={state} onClose={() => {}} inline />}
+            {/* Plan item 870: at the seated table her wooden board holds the partner's board too, pinned onto it,
+                so the rail is one board and the goal card, not a stack of boxes. */}
+            <div className="rail-board" data-board={handOnTable && !decision ? '' : undefined}>
+              {producerPanel}
+              {!foldFarm && <FarmSheet state={state} onClose={() => {}} inline />}
+            </div>
           </div>
         )}
         {/* ROADMAP 8: the actions tray lives here on desktop, not the right column — Market/Cath's Plan/Log
