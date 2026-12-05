@@ -223,6 +223,26 @@ test('after a solve Bea stands by the new plant, large enough to read', async ({
 })
 const innerWidthOf = (page: import('@playwright/test').Page) => page.viewportSize()!.width
 
+// Plan item 854: with motion, the solve's vignette scales the garden 3x while Bea lands, and her tag was placed at that
+// size and left under the fence over her legs (1440x900): it is placed again when the garden's ease ends.
+for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }]) {
+  test(`at ${vp.width}x${vp.height}, after the vignette, Bea's tag is clear of her`, async ({ page }) => {
+    test.skip(page.viewportSize()!.width < 1100, 'the desktop valley')
+    await page.setViewportSize(vp)
+    await page.goto('/runnel/?shotwin&nohelp')
+    await page.locator('#win-strip').waitFor({ state: 'visible', timeout: 20_000 })
+    await page.waitForFunction(() => !document.querySelector('.bea-garden[data-vignette]'), null, { timeout: 15_000 })
+    await page.waitForTimeout(2000)
+    const m = await page.evaluate(() => {
+      const a = document.querySelector('.bea-garden .farm-sign')?.getBoundingClientRect()
+      const b = document.querySelector('.bea-runner')?.getBoundingClientRect()
+      return a && b && a.width && b.width ? a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top : null
+    })
+    test.skip(m === null, 'no garden tag or Bea at this size')
+    expect(m).toBe(false)
+  })
+}
+
 // Plan item 819 (over item 679): at D a daily's result is a postcard laid over the almanac's page in the rail, and the
 // solved board keeps the box it was solved in (the postcard under it had the board shrink from 854 px wide to 596 at
 // 1440x900). Whole on screen, today's crop 80 px or more, buttons 44 px tall, nothing clipped, clear of the board's

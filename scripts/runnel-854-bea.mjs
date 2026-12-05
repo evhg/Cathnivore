@@ -6,7 +6,7 @@ const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIU
 for (const [n, vp] of [['P', { width: 390, height: 844 }], ['D', { width: 1440, height: 900 }], ['D2', { width: 1280, height: 720 }]]) {
   const p = await b.newPage({ viewport: vp })
   await p.goto(`${base}/runnel/?shotwin&nohelp`)
-  await p.waitForTimeout(6000)
+  await p.waitForTimeout(+(process.env.WAIT ?? 6000))
   const r = await p.evaluate(() => {
     const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)] : null }
     return { under: document.querySelector('.bea-garden')?.dataset.signUnder ?? null, sign: box('.bea-garden .farm-sign'), bea: box('.bea-runner') }

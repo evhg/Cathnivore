@@ -334,8 +334,18 @@ function gardenMoment(fields: Array<{ index: number; depth: number; ms: number }
     garden?.removeAttribute('data-vignette')
     document.body.removeAttribute('data-garden-moment')
     // Plan item 854: Bea lands during the vignette, so her tag was placed at three times the size; place it again
-    // once the garden has settled back (its scale eases over 450 ms).
-    window.setTimeout(() => placeGardenSign(), 500)
+    // once the garden has settled back: when its scale's ease ends (a fixed 500 ms ran while the result's work held
+    // the ease back, the garden still at 3x, and left the tag under the fence over her legs at 1440x900), and again at
+    // 1.5 s in case no transition runs.
+    if (garden) {
+      const done = (e: TransitionEvent): void => {
+        if (e.target !== garden || e.propertyName !== 'scale') return
+        garden.removeEventListener('transitionend', done)
+        placeGardenSign()
+      }
+      garden.addEventListener('transitionend', done)
+    }
+    window.setTimeout(() => placeGardenSign(), 1500)
   }
   const reveal = (skipped: boolean): void => {
     if (record.cardMs >= 0) return
