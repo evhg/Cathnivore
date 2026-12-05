@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSetProps, STOOP_PROP } from "../games/cathode/src/render/frontsetprops";
+import { buildSetProps, foamTone, STOOP_PROP } from "../games/cathode/src/render/frontsetprops";
 import { SET_CLASSES } from "../games/cathode/src/render/frontsets";
 
 // Plan item 498: each class's set is dressed with props of its own: the stoop's one (item 338) and three more, none
@@ -38,6 +38,20 @@ describe("class pick set dressing", () => {
         if (x.max.x - x.min.x > 3) continue;
         const hits = x.min.x < 0.7 && x.max.x > 0.15 && x.min.z < -0.35 && x.max.z > -1.1 && x.min.y < 0.9;
         expect(hits, `${cls} ${n} ${JSON.stringify(x)}`).toBe(false);
+      }
+  });
+});
+
+// Plan item 854: the rifle case's egg-crate foam is one charcoal with a faint variance; neighbouring cells alternating
+// two greys read from the pick's lens as a checkerboard (a missing texture).
+describe("rifle case foam", () => {
+  it("varies by no more than a few levels between neighbouring cells", () => {
+    const ch = (c: number) => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
+    for (let i = 0; i < 8; i++)
+      for (let j = 0; j < 30; j++) {
+        const a = ch(foamTone(i, j));
+        for (const b of [ch(foamTone(i + 1, j)), ch(foamTone(i, j + 1))])
+          for (let k = 0; k < 3; k++) expect(Math.abs(a[k]! - b[k]!)).toBeLessThanOrEqual(2);
       }
   });
 });

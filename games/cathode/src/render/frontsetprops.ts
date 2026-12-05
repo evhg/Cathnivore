@@ -113,7 +113,15 @@ const DARK = 0x1b1c1f;
 
 const OLIVE = 0x56553a;
 const OLIVE_DARK = 0x2c2b1c;
-const FOAM = [0x4a4e53, 0x34373b] as const;
+// Plan item 854: the foam is one charcoal with a faint per-cell variance; the two tones alternated cell by cell
+// (0x4a4e53 / 0x34373b) read from the pick's lens as a grey checkerboard, a missing texture, not foam.
+const FOAM = [0x3e4247, 0x34373b] as const;
+export const foamTone = (i: number, j: number): number => {
+  const h = ((i * 73856093) ^ (j * 19349663)) >>> 0;
+  const t = (h % 997) / 997;
+  const c = (a: number, b: number, sh: number) => Math.round(((a >> sh) & 255) * (1 - t * 0.12) + ((b >> sh) & 255) * t * 0.12);
+  return (c(FOAM[0], FOAM[1], 16) << 16) | (c(FOAM[0], FOAM[1], 8) << 8) | c(FOAM[0], FOAM[1], 0);
+};
 const CUT = 0x0b0c0d;
 
 /** Plan item 826: a box placed in a frame `f` (a local offset and turn, then `f`), for parts built in a prop's own axes. */
@@ -133,7 +141,7 @@ function eggCrate(k: Kit, f: THREE.Matrix4, w: number, h: number, z: number, ski
       const x = -w / 2 + (i + 0.5) * cell;
       const y = -h / 2 + (j + 0.5) * cell;
       if (skip(x, y)) continue;
-      framed(k, f, new THREE.ConeGeometry(cell * 0.68, 0.016, 4, 1), FOAM[(i + j) % 2]!, [x, y, z + 0.008], [Math.PI / 2, Math.PI / 4, 0]);
+      framed(k, f, new THREE.ConeGeometry(cell * 0.68, 0.016, 4, 1), foamTone(i, j), [x, y, z + 0.008], [Math.PI / 2, Math.PI / 4, 0]);
     }
 }
 
@@ -162,8 +170,8 @@ function rifleCase(k: Kit, f: THREE.Matrix4): void {
   // five rounds in a row of slots by the stock
   const rounds = [-0.47, -0.44, -0.41, -0.38, -0.35].map((y) => [-0.095, y] as const);
   const inRound = (x: number, y: number) => Math.abs(x + 0.095) < 0.03 && y > -0.5 && y < -0.32;
-  framed(k, f, new THREE.BoxGeometry(W - 0.04, H - 0.04, 0.01), FOAM[1], [0, 0, 0.046]);
-  eggCrate(k, f, W - 0.04, H - 0.06, 0.051, (x, y) => inCut(x, y) || inRound(x, y));
+  framed(k, f, new THREE.BoxGeometry(W - 0.08, H - 0.08, 0.01), FOAM[1], [0, 0, 0.046]);
+  eggCrate(k, f, W - 0.08, H - 0.1, 0.051, (x, y) => inCut(x, y) || inRound(x, y));
   for (const [cx, cy, cw, ch] of cuts) framed(k, f, new THREE.BoxGeometry(cw, ch, 0.004), CUT, [cx, cy, 0.052]);
   framed(k, f, new THREE.BoxGeometry(0.05, 0.19, 0.004), CUT, [-0.095, -0.41, 0.052]);
   for (const [x, y] of rounds) framed(k, f, new THREE.CylinderGeometry(0.006, 0.006, 0.05, 6), 0xc8a050, [x, y, 0.058], [0, 0, Math.PI / 2]);
@@ -177,8 +185,9 @@ function rifleCase(k: Kit, f: THREE.Matrix4): void {
   // its outside: a stencilled band and a red FRAGILE sticker (seen edge-on from the lens, lit on the hinge side)
   framed(k, lf, new THREE.BoxGeometry(0.2, 0.06, 0.006), 0xd8c890, [0, 0.3, 0.036]);
   framed(k, lf, new THREE.BoxGeometry(0.12, 0.08, 0.006), 0xb83a28, [0, -0.1, 0.036]);
-  framed(k, lf, new THREE.BoxGeometry(W - 0.04, H - 0.04, 0.01), FOAM[1], [0, 0, -0.036]);
-  eggCrate(k, new THREE.Matrix4().multiplyMatrices(lf, new THREE.Matrix4().makeRotationY(Math.PI)), W - 0.04, H - 0.06, 0.041, () => false);
+  // (inset 4 cm, so the olive shell frames the foam and the lid reads as a case's, not a dark panel: item 854)
+  framed(k, lf, new THREE.BoxGeometry(W - 0.08, H - 0.08, 0.01), FOAM[1], [0, 0, -0.036]);
+  eggCrate(k, new THREE.Matrix4().multiplyMatrices(lf, new THREE.Matrix4().makeRotationY(Math.PI)), W - 0.08, H - 0.1, 0.041, () => false);
   // a strip of the city's cyan along the shell's lit edge
   framed(k, f, new THREE.BoxGeometry(0.006, H - 0.06, 0.006), 0x5fd6ee, [W / 2 - 0.004, 0, 0.05], [0, 0, 0], 1.4);
 }
