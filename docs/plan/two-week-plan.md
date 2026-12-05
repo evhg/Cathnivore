@@ -8036,7 +8036,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
-## 850. [ ] NIGHT SHIFT P: the phone title frames Cath, not a sign *(plan1205a)* *(lane A, in progress)*
+## 850. [x] NIGHT SHIFT P: the phone title frames Cath, not a sign *(plan1205a)* *(done 2026-12-05 04:30, lane A, 046f1673: the root was the first live frame, drawn inside openFrontScene before main.ts staged her: at 390x844 it framed her face at 276-346 x 538-640 behind The List (the plan shot; under SwiftShader that frame held ~30 s, and it is the frame the poster cross-fades into). The stage and the gate's lift are now options read before that frame: face 185-296 x 220-386 (390x844), 173-276 x 190-344 (360x780), same at phone and high quality. Found on the way: the upright age gate's lens aimed so low her face was 122 px above the screen (only her coat): it now fits her waist up above the copy (face 140-273; 135-253 at 360x780); the portrait poster baked in the menu hint ('THE JOB...'), which bled through the gate's '18'. Posters and key art re-rendered; the poster's head sits where the live frame's does (x 180-295). cathode-title-phone: first-frame cases for title and gate. Probe scripts/ns-850-probe.mjs. Shots scratchpad s850 (live-*, poster-P before/after, after/ns-*).)*
 - **Today** (plan1205a ns-title-P, 780x1688 at 2x): the middle of the screen is a cropped "HOLLOW" sign (280-780 x 530-780) and the black umbrella canopy (180-780 x 750-1000); Cath's face only peeks out at about 570-660 x 1140-1200, behind The List's cards. The desktop title frames her well (item 833); the phone's `front-poster-portrait-*` and its live framing don't.
 - **Spec:** a portrait framing (live camera and re-rendered portrait posters) with her head and shoulders in the screen's upper-middle, right of the menu card, the umbrella cropped above; The List keeps its strip at the foot but never covers her face; the sign stays as background, not the subject.
 - **Accept:** at 390x844 (and 360x780), her projected head box (`window.cathodeFront.scene()`) lies fully on screen, its top between 18% and 45% of the height, and no DOM card or menu intersects it (e2e-site, P); the live frame and the poster agree (same framing measured); keyart-fresh passes after re-rendering; D unchanged. Shots P before and after.
@@ -8060,7 +8060,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** channel vs tile luminance >= 2.5:1 sampled over 10 tiles at P and D, light and dark schemes; the board's hexes >= 6 px inside the frame at 390 and 360 px; runnel specs pass; key art re-shot. Shots P and D.
 - **Size:** 1
 
-## 854. [ ] Critique bug batch (plan1205a)
+## 854. [ ] Critique bug batch (plan1205a) *(lane A, in progress)*
 - runnel-solved-D 1270-1400 x 790-845: Bea's figure and shadow sit over the "Bea's garden" label.
 - hedge-l27-2d-D 30-230 x 95-150: Cath's bubble ghosted at low opacity, text about 2:1 (check: fading by design?).
 - hedge-l27-3d-P 560-765 x 120-215: CLOSER covers the field's top-right and meets Cath's bubble row.
