@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-04 17:58 UTC (done 18:11: items 844-849; the 3D Cath proposal is item 319)
+Planning: lane A, 2026-12-05 03:55 UTC
 
 
 

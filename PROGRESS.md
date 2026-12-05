@@ -3,6 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
+- Lane A (03:51 12-05): planning plan1205a (fewer than 3 open items). Lock held.
 - Lane A (02:51 12-05): CI red on b0bbbe68 (keyart-fresh: 848 changed the pick lighting without re-rendering posters) fixed in 592f1b62. **842 done** (84c4d51f lit kit modules, 87932d7d phone piers). Open: 319, 543 only (fewer than 3: next session plans). Next release: 19:51 12-05 (lane A). Lock released.
 - Lane A (01:51 12-05): CI green on ab31eca5, E2E on 54721bd3. **848 done** (b0bbbe68: the pick's booking photos 78 px and lit at D, class silhouette IoU measured 0.62-0.79). Open: 842, 319, 543 (fewer than 3 unclaimed new items: next session plans). Next release: 19:51 12-05 (lane A). Lock released.
 - Lane A (00:51 12-05): E2E red on f14b709d was a slow runner (6 game-suite timeouts; ai-teammate:128 flaked like e5750fe3/29957c99); E2E green on 8ef53544, CI green on 54721bd3. **845 done** (86ed68ee: the under/bottom dock specificity fix, badges off the beds; ab31eca5: rosette vs badges, pairwise label check). Open: 842, 848, 319, 543. Next release: 19:51 12-05 (lane A). Lock released.
