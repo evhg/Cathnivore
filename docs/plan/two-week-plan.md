@@ -8083,13 +8083,13 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
-## 856. [ ] Cathnivore phone game: the table takes the screen *(plan1205b)* *(lane A, in progress)*
+## 856. [x] Cathnivore phone game: the table takes the screen *(plan1205b)* *(closed by measurement 2026-12-05 07:25, lane A, scripts/cathnivore-856-bands.mjs: `.map-wrap` is already 63% of the height at 390x844 (62% at 360x780), past the 55% asked; the board is width-limited: its drawn box is 427 x 401 px in a 390 x 371 svg (394 x 370 in 360 x 343), so the critique's 'board y 140-490' is the board at full width, and folding the Festival line or the dialogue band away would free height it can't use. The dock keeps Cath at the table (VISION).)*
 - **Today** (plan1205b cath-game-P, 390x844): seven bands stack from top to bottom: stats, Hollowell's plan strip, the Festival line, the board, Cath and Tomas's exchange, resources, the hand and the nav. The board gets y 140-490, about 41% of the height. Item 519 made the table the hero in an earlier layout; since then the Festival line and the dialogue band have grown back in.
 - **Spec:** fold the week's event (Festival) into the plan strip's row as a chip. The partner exchange becomes a timed bubble over the board's lower edge, with Cath and the speaker as portraits in it, and it leaves after its read time. Tap Log to see it again. Resources sit in the hand's header row. The board grows into the space freed.
 - **Accept:** at 390x844 and 360x780 on a fresh quick game, `.map-wrap`'s height is at least 55% of the viewport, every region name is whole and nothing overlaps (the region-status specs pass), the hand cards stand fully on screen, and the partner's line is readable for at least its read time (an e2e spec). Desktop is unchanged (shot). Shots P before and after.
 - **Size:** 2
 
-## 857. [ ] Hedgerow: Hollowell's convoys show the damage they take *(plan1205b)*
+## 857. [ ] Hedgerow: Hollowell's convoys show the damage they take *(plan1205b)* *(lane A, in progress)*
 - **Today** (plan1205b hedge-l27-*, hedge-l34-*): a convoy at 10% looks the same as a fresh one except for its bar. Only the Heavy Plant has crack stages (M5). The player can't read which lorry is nearly done, so the field's antagonist doesn't react to the player's towers.
 - **Spec:** every fleet type shows three wear stages, in both renderers:
   - Under 66%: dents and a scuffed livery.
