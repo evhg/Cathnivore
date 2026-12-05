@@ -8122,7 +8122,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots of the title, the five classes and the street, P and D, before and after; `keyart-fresh` passes.
 - **Size:** 2
 
-## 860. [ ] Runnel: the solved board's water stays water *(plan1205c)*
+## 860. [ ] Runnel: the solved board's water stays water *(plan1205c)* *(lane A, in progress)*
 - **Today** (plan1205c runnel-solved-D 560-1240 x 90-790, runnel-solved-P): item 829 gave the wet channels depth, but when the board is solved `--water-edge-won` lightens the water to pale blue-white rods with orange cog joints at every hub. The solve, the best moment, reads as a pipe diagram over washed-out ground. The unsolved board's wet spokes from the spring (runnel-D 760-1060 x 380-560) look deeper than the solved board's.
 - **Spec:** solved water keeps 829's deep-to-lit section and its drift, and gains a brighter lit edge and a sky glint instead of a lighter body. The hub joints (orange rings) go: water meets water in a pool with a foam ring. The fields already deepen (829), so the contrast between the channel and its field comes from the water's dark centre, not from a pale body.
 - **Accept:**
@@ -8151,7 +8151,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots of each expression at the table, P and D.
 - **Size:** 1
 
-## 863. [ ] Critique bug batch (plan1205c) *(lane A, in progress)*
+## 863. [x] Critique bug batch (plan1205c) *(done 2026-12-05 09:20, lane A: line 1 fixed (Runnel's empty bar, e2e-site/runnel-valley red before); the rest closed: the Market badge is whole 12 px under the top (4x crop); 'STAGE I' is the card's corner label beside its (i) by design (items 565, 791); the bubble at l34 P: tried the narrow line whenever the best spot meets a tower, no change: on an upright phone every lane-free spot meets a tower, board or landmark, and the lane and counters outrank a tower's top for 2.6 s (items 713, 845); '154 TO GO' is the depot's roof board, drawn on the depot by design (item 845); 3D 'Bridge up!' has item 726's dark stroke and fades only in its last 0.2 s (item 824): the headless 3D frame (about 3 fps) caught that last frame again, as in 855.)*
 - runnel-D 830-1025 x 848-862 (and runnel-P, the same bar): at 0/34 the 'Fields watered' track is solid dark brown across its whole width, so it reads as full. The empty track needs a light groove and the fill a distinct colour.
 - cath-game-D 1403-1427 x 8-30: the Market button's '2' badge is cut by the top of the viewport.
 - cath-game-D 1240-1340 x 100-120: 'STAGE I' sits right-aligned on its own line above the EXPAND row, detached from it. Put it in the row it labels.
