@@ -1280,8 +1280,23 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
   }
   .mug-photo { grid-area: photo; align-self: start; }
   .mug-name { grid-area: name; text-align: left; }
-  .mug.is-sealed .mug-name { display: none; }
-  .the-list-wall .mug.is-sealed .rumour { grid-row: name / line; }
+  /* Plan item 876: a sealed print's name is a redaction bar, a struck black line where Julian Crisp's card has his
+     name, not a card with no name row at all (its words stay 'Withheld' for a screen reader, in the card's label). */
+  .mug.is-sealed .mug-name {
+    display: block;
+    align-self: start;
+    width: 74%;
+    min-height: 0;
+    height: .95em;
+    margin-top: .2em;
+    overflow: hidden;
+    color: transparent;
+    background: var(--card-ink);
+    rotate: -1deg;
+  }
+  /* (its rumour a line shorter under the bar, so the strip keeps its height: at 375x667 a fourth line pushed The
+     List 8 px up under the folded ledger's tab) */
+  .the-list-wall .mug.is-sealed .rumour { -webkit-line-clamp: 3; align-self: start; }
   .the-list-wall .mug { z-index: var(--z-lift-3); }
   .the-list-wall .list-string { z-index: auto; }
   .the-list-wall .mug-stamp { scale: .72; transform-origin: 100% 100%; }

@@ -607,10 +607,12 @@ test('the mugshot captions read at 4.5:1 or more', async ({ page, hasTouch }) =>
   await page.evaluate(() => localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full', quality: 'phone' })))
   await page.goto('/nightshift/?front=title&shot&t=8&quality=phone')
   await page.waitForFunction(() => (window as unknown as Front).cathodeFront?.ready === true, null, { timeout: 150_000 })
-  const sel = hasTouch ? '#the-list-wall .mug-name' : '#the-list-wall .mug-name, #dossier :is(.dossier-kicker, .dossier-target, .dossier-place, .dossier-tag)'
+  // (plan item 876: a sealed print's name is a redaction bar, no words to read)
+  const sel = hasTouch ? '#the-list-wall .mug:not(.is-sealed) .mug-name' : '#the-list-wall .mug:not(.is-sealed) .mug-name, #dossier :is(.dossier-kicker, .dossier-target, .dossier-place, .dossier-tag)'
   const caps = page.locator(sel)
   const n = await caps.count()
-  expect(n).toBeGreaterThanOrEqual(5)
+  // (a fresh save's phone List has one named print, the open case; the others are sealed)
+  expect(n).toBeGreaterThanOrEqual(hasTouch ? 1 : 5)
   for (let i = 0; i < n; i++) {
     const cap = caps.nth(i)
     if (!(await cap.isVisible())) continue
@@ -1027,7 +1029,8 @@ test('upright, the open case is a pinned card and the List names each print', as
         // nothing), so each print's line is its name where shown, else its rumour.
         names: [...document.querySelectorAll('#the-list-wall .mug')].map((m) => {
           const name = m.querySelector<HTMLElement>('.mug-name')!
-          const e = name.offsetHeight ? name : m.querySelector<HTMLElement>('.rumour')!
+          // (plan item 876: a sealed print's name row is a redaction bar, so its line is its rumour)
+          const e = name.offsetHeight && !m.classList.contains('is-sealed') ? name : m.querySelector<HTMLElement>('.rumour')!
           return { t: e.textContent, size: parseFloat(getComputedStyle(e).fontSize), h: e.offsetHeight }
         }),
       }
