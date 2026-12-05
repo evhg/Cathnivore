@@ -8048,7 +8048,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at 1440x900 and 1280x720 no Setup text under 14 px (computed style over the visible screen); each producer card >= 220 px tall; unselected options keep >= 4.5:1 text contrast; nothing scrolls at 1440x900; setup and campaign specs pass. Shots D before and after (and P to show it unchanged).
 - **Size:** 2
 
-## 852. [ ] Site P: the work above the fold *(plan1205a)* *(lane A, in progress)*
+## 852. [x] Site P: the work above the fold *(plan1205a)* *(done 2026-12-05 06:00, lane A, aa58dc40: portfolio P, the live line one line on a phone and the lede/buttons 16 px steps: all four prints and their plates above 844 (second row bottom 880 -> 843); /games/ P, the hero's top sky 3vh (was 7vh) and the buttons 20 px under the counter: all four names on screen (row 2 logos 782-814). Spec site-fold (P). D untouched (rules at <= 720 / < 600 px). Shots scratchpad s852 (b/a1/a2 port/games P/D).)*
 - **Today** (plan1205a portfolio-P): the tiles start at y 555 of 844; the NIGHT SHIFT and Hedgerow tiles are cut at the fold without their labels. games-P: Hedgerow and NIGHT SHIFT fall below the fold too.
 - **Spec:** tighten the phone hero (Cath and the wordmark beside, not above, the intro line) so at least one whole tile with its label and the next tile's top show on first paint; on /games/ the cards become a two-up or snap row that shows all four games' names on the first screen.
 - **Accept:** at 390x844, the first portfolio tile and its label lie wholly above 844, and a second tile's top is visible; on /games/ all four game names are on screen without scrolling (e2e-site site spec, P); item 831/23 floors on D still hold; Lighthouse gate 7 not worse. Shots P and D.
@@ -8060,7 +8060,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** channel vs tile luminance >= 2.5:1 sampled over 10 tiles at P and D, light and dark schemes; the board's hexes >= 6 px inside the frame at 390 and 360 px; runnel specs pass; key art re-shot. Shots P and D.
 - **Size:** 1
 
-## 854. [ ] Critique bug batch (plan1205a) *(handed back 2026-12-05 04:45 by lane A)*
+## 854. [ ] Critique bug batch (plan1205a) *(lane A, in progress)*
 - *(lane A 05:35, from 851: at 1100-1279 px the week's notice now hangs in the stall but over Cath's coat, under her bubble; a look for the narrow desktop's stall.)*
 - runnel-solved-D 1270-1400 x 790-845: Bea's figure and shadow sit over the "Bea's garden" label. *(slice, lane A 04:40: measured with scripts/runnel-854-bea.mjs (?shotwin, P/D/1280x720): D tag 1294-1400 x 819-840 met Bea 1254-1362 x 754-848. Root: Bea lands during the solve's vignette (garden at 3x), so the tag was placed at that size and never again; settle() now re-places it 500 ms after the garden eases back (D: the tag returns on top, 705-726, clear). Where it still meets her under the fence it hangs off the garden's left foot if no tile is there (`data-sign-under='bea'`). Open: at 1280x720 the left foot meets the board's last hex, so the tag keeps its old place over her legs (1135-1240 x 641-661 vs 1094-1202 x 575-669); P was clear before and after. runnel-garden*, runnel-win pass (--retries=0). Shots scratchpad s854.)*
 - hedge-l27-2d-D 30-230 x 95-150: Cath's bubble ghosted at low opacity, text about 2:1 (check: fading by design?).
