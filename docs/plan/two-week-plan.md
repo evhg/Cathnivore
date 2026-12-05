@@ -8162,7 +8162,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
-## 864. [ ] Runnel: par as a sluice you watch run down *(plan1205d)*
+## 864. [ ] Runnel: par as a sluice you watch run down *(plan1205d)* *(lane A, in progress)*
 - **Today** (plan1205d runnel-D 100-330 x 225-270 '0 taps 66 par'; runnel-P 175-375 x 118-160): par is a static number; nothing on the board answers the tap count, and `parNote()` (main.ts ~1675) speaks only after the solve. Mid-puzzle you can't feel being over par (VISION 3, and the depth a daily needs).
 - **Spec:** a sluice gauge in the board's frame (D beside the 'Fields watered' track, P in the corner tag): a wooden channel with par notches, full of water at 0 taps; each tap drains one notch with a 150 ms ease-out drip. A brass PAR peg at par, passed with a soft click (`sound.ts`). Past par the channel turns amber clay and Cath says one line once ('Over par: the long way round still waters Bea's beds'). Solved under par, the gauge's remaining water pours into the garden as a trickle before the card. Reduced motion: the level changes with no drip. A pure `parGauge(taps, par)` gives the state (under, at, over) and the fill.
 - **Accept:**
