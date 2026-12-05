@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-05 10:57 UTC
+Planning: lane A, 2026-12-05 10:57 UTC (done 11:15: items 864-869)
 
 
 
@@ -8196,5 +8196,24 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - cath-setup-D 1335-1370 x 540-770: Tomas clipped by the stall's right post, half his face cut.
 - hedge-l27-2d-D 520-595 x 780-888: '149 TO GO' and Hollowell's depot cut by the field frame's bottom edge (the depot's base missing).
 - hedge-l27-2d-D 1155-1240 x 85-122: the 'Cath's pick' chip and the '200' cost chip collide on the Scarecrow tile.
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
+- **Size:** 1
+
+## 868. [ ] NIGHT SHIFT street: Crisp's market office closes the vista *(plan1205d)*
+- **Today** (plan1205d ns-street-P 730-1000 x 380-470 at 2x): the frame's middle is a low dark barrier under a lamp; the eye goes to the NOODLE BAR neon (500-700 x 245-285). The briefing's target, 'North Quay · the market office', has no presence: its sign (render/level.ts ~806-826) faces sideways (`normal: V(-1,0,0)`) at z -48, so looking down the street it can't be seen. Item 827 tags the objective in the world; the place itself still doesn't read.
+- **Spec:** a lit three-storey office front square to the street's axis at the far end (about z -60) from item 842's facade kit: a warm second floor with two or three of Crisp's men as silhouettes behind blinds, a vertical enamel blade sign 'CRISP & SONS · MARKET OFFICE' facing the player in `NEON.ice`, a station clock at 22:40 (the briefing photo's time) and its streak down the wet lane. The perch sign stays. Phones use the kit's shared parts, inside the cathode-perf budget.
+- **Accept:**
+  - From the arrival pose the office front covers at least 6% of the frame, inside the middle third, P and D (a projected-box probe).
+  - Its mean luminance is above the NOODLE BAR sign's box.
+  - `scripts/cathode-perf.mjs` phone firefight-12 within budget, run alone.
+  - Shots of ns-street P and D, before and after.
+- **Size:** 2
+
+## 869. [ ] Critique bug batch, NIGHT SHIFT (plan1205d)
+- plan1205d ns-street-D shows the case board, not play: `scripts/plan-shots.mjs` (~142) swallows the 400 s wait and shoots whatever is up. Fail loudly or shoot D at `rs=0.5` like P, so critiques see the D HUD.
+- ns-street-P 0-460 x 0-200: a dark gradient behind the vitals dims the street, and a red diamond (20-60 x 25-60) has no label. Bound the vitals' backing to their own plate (item 699's language) and label or drop the diamond.
+- ns-street-P 1370-1640 x 135-185: 'DRAG TO AIM' sits on a black smudge wider than its words: a bounded pill or a text shadow only.
+- ns-title-P 620-780 x 420-560: a cropped blue sign fragment ('H') beside Cath's face, the competitor item 850 removed; check the poster and the live phone frame, reframe or hide it, re-render the posters.
+- ns-play-D 960-1415 x 210-220: the Widowmaker photo card cuts the STARTS WITH box's bottom border; a stray red tick at 38-56 x 205-210 sits outside its row.
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
