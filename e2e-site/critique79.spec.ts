@@ -109,7 +109,9 @@ test("Cathnivore game D: a group heading with none of its rows above the fold hi
   await page.goto('/cathnivore/')
   await page.getByText('Quick Game').click()
   await page.getByRole('button', { name: 'Start' }).click()
-  await expect(page.locator('.actions .action-head').first()).toBeVisible()
+  // (870: with the shelf closed under her goal card its 'Saving for' head is display: none, the card names itself;
+  // so wait on the rail's actions, and the check below skips heads that aren't drawn)
+  await expect(page.locator('.actions')).toBeVisible()
   await page.waitForTimeout(500)
   const heads = await page.evaluate(() => {
     const el = document.querySelector('.actions')!
@@ -119,6 +121,7 @@ test("Cathnivore game D: a group heading with none of its rows above the fold hi
     let el0: Element | null = null
     for (const c of Array.from(el.children)) {
       if (c.matches('.action-head')) {
+        if (c.getClientRects().length === 0) { cur = null; continue }
         el0 = c
         const r = c.getBoundingClientRect()
         cur = { name: c.textContent ?? '', hidden: getComputedStyle(c).visibility === 'hidden', orphan: r.top < fold }

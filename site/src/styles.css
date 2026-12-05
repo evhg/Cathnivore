@@ -1844,7 +1844,7 @@ body {
     content: "FRESH \00B7  FREE";
     position: absolute;
     left: 50%;
-    bottom: -16px;
+    bottom: -10px; /* (hangs 10 px under her box, so the buttons 20 px below stand 10 px clear: at -16 they met it at 4) */
     width: 300px;
     height: 62px;
     translate: -50% 0;
