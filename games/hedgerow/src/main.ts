@@ -1061,7 +1061,8 @@ if (SANDBOX)
     bark: () => {
       if (!barkShown || ui.cathBark.hidden) return null;
       const scenery = sceneryCells(game!.level);
-      return { ...barkShown, lanes: laneBoxes(game!), scenery: cellBoxes(game!, (c, r) => scenery.has(`${c},${r}`)) };
+      // (item 866: and the placed towers' boxes as her line weighs them, and whether it docked off the field)
+      return { ...barkShown, lanes: laneBoxes(game!), scenery: cellBoxes(game!, (c, r) => scenery.has(`${c},${r}`)), towers: builtPlotBoxes(game!), docked: ui.cathBark.dataset.dock !== undefined };
     },
     // Plan item 845: every in-world label as drawn (viewport px): Cath's line, the depots' TO GO boards and their reps,
     // the gate plates, and the 2D field's count badges, chips and '+N' gains (the 3D badges are `.swarm-badge`).
@@ -1097,10 +1098,13 @@ if (SANDBOX)
       const r = renderer as { plotBoxes?: Box[] } | null;
       return r && !is3D(r) ? (r.plotBoxes ?? []).map((b) => ({ x: b.x + c.left, y: b.y + c.top, w: b.w, h: b.h })) : [];
     },
-    testBark: (kind: BarkKind) => {
+    // (item 866: `dock` makes her line dock off the field as if no field spot were clear of the towers)
+    testBark: (kind: BarkKind, dock = false) => {
       if (!game) return false;
       barkGate.reset();
+      forceBarkDock = dock;
       bark(game, kind);
+      forceBarkDock = false;
       return !ui.cathBark.hidden;
     },
     // Plan item 95: Cath's advice bubble on the field (field px), her figure, and the lane cells' boxes.
@@ -5637,6 +5641,8 @@ const barkGate = new BarkGate();
 let barkTimer = 0;
 let barkWatch = 0;
 let barkShown: { text: string; kind: BarkKind; box: Box } | null = null;
+/** Plan item 866: the sandbox's way to see her docked line on a field with a clear spot. */
+let forceBarkDock = false;
 
 function hideBark(): void {
   clearTimeout(barkTimer);
@@ -5646,6 +5652,7 @@ function hideBark(): void {
   barkTimer = window.setTimeout(() => {
     el.hidden = true;
     el.classList.remove("leaving");
+    document.body.removeAttribute("data-bark-dock");
     barkShown = null;
   }, 300);
 }
@@ -5716,7 +5723,8 @@ function shareSayBox(): void {
 
 function recheckBark(g: Game): void {
   const el = ui.cathBark;
-  if (el.hidden || el.classList.contains("leaving") || !barkShown) return;
+  // (item 866: a docked line is off the field: nothing there drives under it)
+  if (el.hidden || el.classList.contains("leaving") || !barkShown || el.dataset.dock !== undefined) return;
   const r = el.getBoundingClientRect();
   if (!r.width) return;
   const meets = barkHard(ui.canvas.getBoundingClientRect()).some((b) => b.x < r.right && b.x + b.w > r.left && b.y < r.bottom && b.y + b.h > r.top);
@@ -5749,6 +5757,7 @@ function placeBark(g: Game): void {
   const area = { x: fx, y: fy, w: fr - fx, h: fb - fy };
   const lanes = laneBoxes(g);
   delete el.dataset.narrow;
+  delete el.dataset.dock;
   let spot = barkCorner(area, { w: el.offsetWidth, h: el.offsetHeight }, lanes, hard, soft);
   // Plan item 845: where no spot clears the lane and every counter (l34 on a phone), her line narrows to more lines.
   if (spot.cost >= 1e3) {
@@ -5757,11 +5766,65 @@ function placeBark(g: Game): void {
     if (thin.cost < spot.cost) spot = thin;
     else delete el.dataset.narrow;
   }
+  // Plan item 866: no spot on the field clear of every tower (and the counters): she says it off the field, in the
+  // phone's bench strip above the tray or under Coming up at D, her face chip kept so it still reads as her voice.
+  const towers = builtPlotBoxes(g);
+  const meets = (b: Box) => b.x < spot.x + spot.w && b.x + b.w > spot.x && b.y < spot.y + spot.h && b.y + b.h > spot.y;
+  if (forceBarkDock || spot.cost >= 1e12 || towers.some(meets)) {
+    delete el.dataset.narrow;
+    el.dataset.dock = "";
+    const at = barkDock(canvas, { w: el.offsetWidth, h: el.offsetHeight });
+    if (at) {
+      el.style.setProperty("--at-x", `${Math.round(at.x)}px`);
+      el.style.setProperty("--at-y", `${Math.round(at.y)}px`);
+      document.body.toggleAttribute("data-bark-dock", true);
+      barkShown = { text: el.querySelector("p")!.textContent ?? "", kind: el.dataset.kind as BarkKind, box: { ...at, w: el.offsetWidth, h: el.offsetHeight } };
+      shareSayBox();
+      return;
+    }
+    delete el.dataset.dock;
+    if (spot.cost >= 1e3) el.dataset.narrow = "";
+  }
+  document.body.removeAttribute("data-bark-dock");
   el.style.setProperty("--at-x", `${Math.round(spot.x - field.left)}px`);
   el.style.setProperty("--at-y", `${Math.round(spot.y - field.top)}px`);
   el.dataset.corner = spot.corner;
   barkShown = { text: el.querySelector("p")!.textContent ?? "", kind: el.dataset.kind as BarkKind, box: { x: spot.x, y: spot.y, w: spot.w, h: spot.h } };
   shareSayBox();
+}
+
+/**
+ * Plan item 866: where her docked line goes (viewport px, the line fixed there), or null when there's no room off the
+ * field. Upright phone: on the tray's top edge in place of the 'Next: Round' grip, right-aligned to it and wholly
+ * below the field. D: under the panel's Coming up / notebook tab bar (or the round group's last part), inside the
+ * panel and clear of the controls.
+ */
+function barkDock(canvas: DOMRect, size: { w: number; h: number }): Box | null {
+  const panel = ui.panel.getBoundingClientRect();
+  if (!panel.width || !panel.height) return null;
+  const free = (b: Box) =>
+    b.y >= canvas.bottom - 0.5 || b.x >= canvas.right - 0.5 || b.x + b.w <= canvas.left + 0.5 || b.y + b.h <= canvas.top + 0.5;
+  let at: Box | null = null;
+  if (DOCK_QUERY.matches) {
+    const grip = ui.panel.querySelector<HTMLElement>(".drawer-handle")?.getBoundingClientRect();
+    const right = grip?.width ? grip.right : panel.right - 8;
+    const top = Math.max(panel.top, canvas.bottom);
+    at = { x: Math.max(panel.left + 4, right - size.w), y: top, w: size.w, h: size.h };
+  } else {
+    // Under Coming up's tabs, or (a round on, Coming up folded away) under the round's ticket: the group's last part.
+    // Right under the tab bar (over its page for the 2.5 s), else under the group's last part.
+    const bar = ui.panel.querySelector<HTMLElement>(":scope > .round-group > .field-tabs > .field-tabbar");
+    const parts = [...ui.panel.querySelectorAll<HTMLElement>(":scope > .round-group > *")].filter((e) => e.getClientRects().length > 0);
+    const anchor = bar?.getClientRects().length ? bar : parts.at(-1);
+    const r = anchor?.getBoundingClientRect();
+    if (!r) return null;
+    const w = Math.min(size.w, panel.width - 16);
+    const controls = document.querySelector<HTMLElement>(".controls")?.getBoundingClientRect();
+    const foot = Math.min(controls?.top ?? panel.bottom, panel.bottom) - 4;
+    at = { x: Math.max(panel.left + 8, r.left), y: r.bottom + 10, w, h: size.h };
+    if (at.y + at.h > foot) return null;
+  }
+  return free(at) ? at : null;
 }
 
 function onEvents(g: Game, evs: GameEvent[]): void {

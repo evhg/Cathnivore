@@ -880,6 +880,27 @@ button {
 }
 /* plan item 845: no spot clear of the lane and every counter: her line narrows (bark.ts) */
 .cath-bark[data-narrow] { max-width: 176px; }
+/* plan item 866: no spot on the field clear of every tower: her line docks off the field (main.ts barkDock), on a
+   phone on the tray's top edge in the 'Next: Round' grip's place, at D under Coming up. It slides up 180 ms. */
+.cath-bark[data-dock] {
+  position: fixed;
+  z-index: var(--z-banner);
+  animation: bark-dock-in 180ms ease-out;
+}
+@keyframes bark-dock-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--at-x, 0), calc(var(--at-y, 0px) + 14px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cath-bark[data-dock] { animation: bark-fade 200ms ease-out; }
+}
+@media (max-width: 599.98px) and (orientation: portrait) {
+  .cath-bark[data-dock] { padding-block: 2px; }
+  .cath-bark[data-dock] .cath-bark-face { width: 32px; height: 32px; }
+}
+body[data-bark-dock] .drawer-handle { visibility: hidden; }
 
 /* ---- plan item 95: Cath's advice for the round, said beside her on the field before Go ----
    Placed by main.ts (cathsay.ts) off the lane's tiles and within reach of her; the tail points at her. */
