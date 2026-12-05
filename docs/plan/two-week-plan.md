@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-05 08:55 UTC (done 09:20: items 859-863)
+Planning: lane A, 2026-12-05 08:55 UTC (done 09:05: items 859-863)
 
 
 
@@ -8151,7 +8151,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots of each expression at the table, P and D.
 - **Size:** 1
 
-## 863. [ ] Critique bug batch (plan1205c)
+## 863. [ ] Critique bug batch (plan1205c) *(lane A, in progress)*
 - runnel-D 830-1025 x 848-862 (and runnel-P, the same bar): at 0/34 the 'Fields watered' track is solid dark brown across its whole width, so it reads as full. The empty track needs a light groove and the fill a distinct colour.
 - cath-game-D 1403-1427 x 8-30: the Market button's '2' badge is cut by the top of the viewport.
 - cath-game-D 1240-1340 x 100-120: 'STAGE I' sits right-aligned on its own line above the EXPAND row, detached from it. Put it in the row it labels.
