@@ -2741,10 +2741,12 @@ body:has(#dlg-pause[open]) .paused-note {
 .play .tray > .tray-peek :is(.build-cost, .tray-name) {
   visibility: hidden;
 }
-/* Plan item 166: the packet under the brass tab fades out beneath it rather than being cut by it. */
+/* Plan item 166: the packet under the brass tab fades out beneath it rather than being cut by it. Plan item 854: over
+   a packet's width (fully gone under the 34 px tab, whole 104 px in), so the peek reads as a fade into 'more'; the
+   26 -> 64 px ramp left the peek crisp up to the tab and read as clipped by it. */
 .play .tray-wrap.more-shown .tray {
-  -webkit-mask: linear-gradient(to left, transparent 0 26px, var(--ink) 64px);
-  mask: linear-gradient(to left, transparent 0 26px, var(--ink) 64px);
+  -webkit-mask: linear-gradient(to left, transparent 0 34px, var(--ink) 104px);
+  mask: linear-gradient(to left, transparent 0 34px, var(--ink) 104px);
 }
 .play .tray-tower {
   scroll-snap-align: start;

@@ -59,6 +59,20 @@ test('plan item 698: the phone rack has no blank strip, every seed swipes into v
     [...document.querySelectorAll('.tray > .tray-peek :is(.build-cost, .tray-name)')].filter((e) => getComputedStyle(e).visibility !== 'hidden').length,
   )
   expect(peekWords).toBe(0)
+  // Plan item 854: the rack fades out over a packet's width before the tab (gone under the tab's 34 px, whole 104 px
+  // in), so the peek dissolves into 'more' rather than reading as clipped by the tab (the 26 -> 64 px ramp left it crisp).
+  const fade = await page.evaluate(() => {
+    const t = document.querySelector<HTMLElement>('.tray-wrap.more-shown .tray')
+    if (!t) return null
+    const peek = t.querySelector('.tray-peek')?.getBoundingClientRect()
+    const m = getComputedStyle(t).maskImage || getComputedStyle(t).webkitMaskImage
+    const stops = [...m.matchAll(/(\d+)px/g)].map((x) => +x[1]!)
+    return { ramp: (stops[stops.length - 1] ?? 0) - (stops[stops.length - 2] ?? 0), solid: stops[stops.length - 1] ?? 0, peekW: peek?.width ?? 0 }
+  })
+  if (fade) {
+    expect(fade.ramp).toBeGreaterThanOrEqual(60)
+    expect(fade.solid).toBeGreaterThanOrEqual(fade.peekW)
+  }
 
   // Every packet in the rack is wholly shown at some point as the rack is swiped along.
   const seen = new Set<string>()

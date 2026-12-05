@@ -5678,10 +5678,11 @@ function bark(g: Game, kind: BarkKind): void {
 /** Plan item 791: margin pieces that are buildings, which her bubble keeps off before any field or flock. */
 const MARGIN_BUILDINGS = new Set(["mill", "hut", "kiln", "cabin", "stall", "tower", "marquee", "hustings", "crane"]);
 
-/** The boxes (viewport px) her line must stay off: the tray, the gate plates, the convoys' count badges... */
+/** The boxes (viewport px) her line must stay off: the tray, the gate plates, the convoys' count badges... and (plan
+ *  item 854) the 3D phone's Closer pill in the field's top corner, which her line's top row ran into. */
 function barkHard(canvas: DOMRect): Box[] {
   const hard: Box[] = [];
-  const sel = ".tray-wrap, .controls, #btn-send, .banner.show, .gate-plate, .depot, .depot-board, .depot-rep, .round-rosette, .cath-dock:not([hidden]), #bubble:not([hidden]), .cath-say:not([hidden]), .replay-bar:not([hidden]), .swarm-badge";
+  const sel = ".tray-wrap, .controls, #btn-send, .banner.show, .gate-plate, .depot, .depot-board, .depot-rep, .round-rosette, .cath-dock:not([hidden]), #bubble:not([hidden]), .cath-say:not([hidden]), .replay-bar:not([hidden]), .swarm-badge, .field-fit:not([hidden])";
   for (const o of document.querySelectorAll<HTMLElement>(sel)) {
     const r = o.getBoundingClientRect();
     if (r.width && r.height) hard.push({ x: r.left, y: r.top, w: r.width, h: r.height });
