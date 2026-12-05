@@ -8180,7 +8180,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Mid-sequence and final shots at P and D; the final table matches today's cath-game layout.
 - **Size:** 2
 
-## 866. [ ] Hedgerow phone: Cath's live lines dock off the field when the field has no clear spot *(plan1205d)*
+## 866. [ ] Hedgerow phone: Cath's live lines dock off the field when the field has no clear spot *(plan1205d)* *(lane A, in progress)*
 - **Today** (plan1205d hedge-l34-2d-P 178-525 x 368-478, 2x): 'Look at them go!' sits over the top plots and a tower's base. Items 855 and 863 closed it by decision (on an upright phone every lane-free spot meets a tower, board or landmark); it has been raised a third time, so the answer is a place off the field, not a better spot on it. On D the plate at the field's lower-left (hedge-l34-2d-D 25-235 x 820-880) sits over plots and the beehive.
 - **Spec:** when the label layer (item 845) finds no spot clear of towers, the bubble docks: on a phone in the bench strip above the tower tray (it takes the 'NEXT: ROUND' tab's place while it shows, sliding up 180 ms, holding 2.5 s); at D under 'Coming up' in the sidebar. It keeps her face chip so it still reads as her voice. Field spots clear of everything still win.
 - **Accept:**
