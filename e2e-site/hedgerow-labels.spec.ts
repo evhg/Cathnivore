@@ -53,6 +53,13 @@ for (const level of [27, 34]) {
       for (const s of say) expect(counters.filter((c) => meet(s, c)), `say ${JSON.stringify(s)}`).toEqual([])
       // Plan item 837 (hedge-l34-2d-D: 'Look at them go!' over the lock): and off the level's landmarks
       for (const s of say) expect(scenery.filter((c) => meet(s, c)), `say on a landmark ${JSON.stringify(s)}`).toEqual([])
+      // Plan item 845: a lane's count badge on the canvas lies on no plot bed (l27 D: '185 | 106 52 9' across the
+      // right-hand beds), and a docked phone board stands clear of its depot's rep (l27 P: the board sat mid-facade,
+      // over HOLLOWELL, the rep drawn over its digits: a CSS rule outranked the 'under' dock). (Inset 3 px: D l34's big LED
+      // strip ends at the rep's box corner, his figure clear of its text.)
+      const beds = await page.evaluate(() => (window as unknown as { hedgerow: { beds: () => L[] } }).hedgerow.beds())
+      for (const b of ls.filter((l) => l.kind === 'badge')) expect(beds.filter((p) => meet(b, p)), `badge on beds ${JSON.stringify(b)}`).toEqual([])
+      for (const b of ls.filter((l) => l.kind === 'board')) expect(ls.filter((r) => r.kind === 'rep' && meet(b, { ...r, x: r.x + 3, y: r.y + 3, w: r.w - 6, h: r.h - 6 })), `board on a rep ${JSON.stringify(b)}`).toEqual([])
       const boards = ls.filter((l) => l.kind === 'board')
       for (let a = 0; a < boards.length; a++) for (let b = a + 1; b < boards.length; b++) expect(meet(boards[a]!, boards[b]!)).toBe(false)
     }

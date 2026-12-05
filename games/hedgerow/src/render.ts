@@ -3060,33 +3060,47 @@ export class Renderer {
       // before one on it.
       const farOff = (bw: number, sx: number, sy: number) => clearOf(bw, sx, sy).filter((c) => road(c[0], c[1], bw) === 0).sort((p, q) => dist(p) - dist(q))[0];
       const leastRoad = (bw: number, sx: number, sy: number) => clearOf(bw, sx, sy).sort((p, q) => road(p[0], p[1], bw) - road(q[0], q[1], bw) || dist(p) - dist(q))[0];
+      // Plan item 845: a badge lies on no plot where a clear, off-road spot on none is to be had: near and full, near and
+      // compact (its total and bar), then out to about two badge widths full or compact (l27 D's '185 | 106 52 9' lay
+      // across the right-hand beds by the depot: every spot within five heights was on beds); the leader runs back to
+      // the queue. Fewer beds nearby is only the fallback.
+      const cw = pad * 2 + tw + h * 0.9;
+      const cx = Math.max(4, Math.min(this.cssW - cw - 4, x - cw / 2));
+      const bare = (bw: number, sx: number, sy: number, far: boolean) =>
+        clearOf(bw, sx, sy)
+          .filter((c) => road(c[0], c[1], bw) === 0 && beds(c[0], c[1], bw) === 0 && dist(c) <= (far ? Math.max(lim(bw), w * 2.2) : lim(bw)))
+          .sort((p, q) => dist(p) - dist(q))[0];
       const blocked = hard(x0, y0, w, true) || road(x0, y0, w) > 0;
       const onBeds = blocked ? 0 : beds(x0, y0, w);
-      if (onBeds > 0) {
+      let small = false;
+      let pick: [number, number] | undefined;
+      if (blocked || onBeds > 0) {
+        pick = bare(w, x0, y0, false);
+        if (!pick && (pick = bare(cw, cx, y0, false))) small = true;
+        pick ??= bare(w, x0, y0, true);
+        if (!pick && (pick = bare(cw, cx, y0, true))) small = true;
+      }
+      if (!pick && onBeds > 0) {
         // Plan item 754: a badge clear of everything but lying on plots moves only to a nearby clear, off-road spot on fewer
-        const pick = ring(w, x0, y0)
+        pick = ring(w, x0, y0)
           .filter((c) => !hard(c[0], c[1], w, true) && road(c[0], c[1], w) === 0 && dist(c) <= Math.max(h * 5, w * 0.9) && beds(c[0], c[1], w) < onBeds)
           .sort((p, q) => beds(p[0], p[1], w) - beds(q[0], q[1], w) || dist(p) - dist(q))[0];
-        if (pick) [x0, y0] = pick;
-      } else if (blocked) {
+      } else if (!pick && blocked) {
         // Mid-wave the lanes can fill the field round the queue: then the badge drops its sprites to the total and the
         // make-up bar (about a third the width) rather than lie over a vehicle (plan item 825: or the road).
-        const cw = pad * 2 + tw + h * 0.9;
-        const cx = Math.max(4, Math.min(this.cssW - cw - 4, x - cw / 2));
-        let pick = nearOff(w, x0, y0);
-        let small = false;
+        pick = nearOff(w, x0, y0);
         if (!pick && (pick = nearOff(cw, cx, y0))) small = true;
         pick ??= farOff(w, x0, y0);
         if (!pick && (pick = farOff(cw, cx, y0))) small = true;
         pick ??= leastRoad(w, x0, y0);
         if (!pick && (pick = leastRoad(cw, cx, y0))) small = true;
-        if (small) {
-          parts = [];
-          w = cw;
-        }
-        pick ??= ring(w, x0, y0).filter((c) => !hard(c[0], c[1], w, false)).sort((p, q) => dist(p) - dist(q))[0];
-        if (pick) [x0, y0] = pick;
+        pick ??= ring(small ? cw : w, x0, y0).filter((c) => !hard(c[0], c[1], small ? cw : w, false)).sort((p, q) => dist(p) - dist(q))[0];
       }
+      if (small) {
+        parts = [];
+        w = cw;
+      }
+      if (pick) [x0, y0] = pick;
       this.badgeBoxes.push({ x: x0, y: y0, w, h: bh });
     }
     x = Math.max(x0 + h * 0.4, Math.min(x0 + w - h * 0.4, x));

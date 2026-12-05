@@ -1089,6 +1089,12 @@ if (SANDBOX)
       }
       return out;
     },
+    // Plan item 845: the 2D field's plot beds as its badges weigh them (viewport px, inset a tenth of a cell).
+    beds: () => {
+      const c = ui.canvas.getBoundingClientRect();
+      const r = renderer as { plotBoxes?: Box[] } | null;
+      return r && !is3D(r) ? (r.plotBoxes ?? []).map((b) => ({ x: b.x + c.left, y: b.y + c.top, w: b.w, h: b.h })) : [];
+    },
     testBark: (kind: BarkKind) => {
       if (!game) return false;
       barkGate.reset();
