@@ -7758,3 +7758,20 @@ html.no-animations .actions-sheet .rail-book .round-ledger-roll { animation: non
   .actions-sheet .rail-book .round-ledger[data-empty][data-sketch="yes"] .ledger-sketch { height: calc(var(--sketch-room, 0px) - 14px); justify-content: center; }
   .actions-sheet .rail-book .round-ledger[data-empty][data-sketch="yes"] .ledger-sketch svg { flex: 0 1 auto; max-height: 180px; }
 }
+/* (870: the partner's board is pinned to the rail beside hers, a touch askew, a brass pin at its top: a board placed
+   there, not a form row; under reduced motion it still tilts, nothing moves) */
+@media (min-width: 1024px) {
+  .desktop-col-left .farm-inline .partner-mat { position: relative; rotate: -0.7deg; margin-inline: 4px 2px; }
+  .desktop-col-left .farm-inline .partner-mat::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--paper-hi), var(--wheat) 45%, var(--wood-ink));
+    box-shadow: 0 1px 2px rgb(var(--shadow-ink) / .35);
+    pointer-events: none;
+  }
+}
