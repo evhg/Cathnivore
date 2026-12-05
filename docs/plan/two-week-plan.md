@@ -8224,7 +8224,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at 1440x900 on round 1 the left column has at most 2 boxed containers (a probe like item 840's), no empty region taller than 80 px, every count still readable by a screen reader, and a resource change animates on the board (spec). Phone unchanged. Shots P and D, before and after.
 - **Size:** 2
 
-## 871. [ ] Hedgerow: convoys that stay readable in traffic *(plan1205e)*
+## 871. [ ] Hedgerow: convoys that stay readable in traffic *(plan1205e)* *(lane A, in progress)*
 - **Today** (plan1205e hedge-l34-2d-D 380-660 x 740-870, -P 260-490 x 1030-1140): about eight vans overlap by the beehive and the stall, hit rings, sparkles and an 'x67' tag on top; in the busiest moment you can't see what is getting through. hedge-l27-3d-P 25-205 x 870-945: the convoy drives across the '86 TO GO' sign; 40-440 x 1150-1215: the wave-count bubble (244 / 130 / 67 / 28) is about 400 px wide over two rows of plots; hedge-l27-2d-D 590-1030 x 770-830: the tally bubble sits off on the meadow with a diagonal leader.
 - **Build:** vehicles keep a minimum gap and queue nose to tail behind a blockage; a queue longer than 4 folds into its lead vehicle plus a '+N' tail chip; hit effects draw under the vehicle sprites; the depot's TO GO sign stands above the depot roof in the label layer; the wave-count bubble is the compact tag (one number and a bar) anchored by its depot.
 - **Accept:** in sandbox l34 round 18 and l27 round 15, P and D, 2D and 3D: no two vehicle sprites overlap by more than 20% of their area, no 'xN' tag or ring covers another vehicle's centre, the TO GO sign meets no vehicle, and the count tag is under 160 px wide (spec). Rerun the level tests if any rule changes.
