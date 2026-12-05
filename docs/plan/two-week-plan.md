@@ -8171,7 +8171,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots of runnel P and D, light and dark, before and after.
 - **Size:** 2
 
-## 865. [ ] Cathnivore Quick Game: Start opens the stall onto the table *(plan1205d)*
+## 865. [ ] Cathnivore Quick Game: Start opens the stall onto the table *(plan1205d)* *(lane A, in progress)*
 - **Today** (plan1205d cath-setup-D 1075-1345 x 790-855, cath-setup-P 16-374 x 785-832): the Setup draws the opening board (item 502) beside the market stall, but Start runs a 520 ms roll-up on the button (`rollUp`, Setup.tsx ~89) and then cuts to the table. Campaign has a staged departure (item 483, `src/ui/departure.ts`); Quick Game doesn't (VISION 4).
 - **Spec:** on Start, a 900-1200 ms sequence (about 700 ms on a phone): the OPEN sign flips; the Setup's opening board lifts and scales into the table board's rect (a FLIP from its measured box to the board's on the next screen); each picked producer's portrait shrinks toward their home region and lands with a small overshoot; Hollowell's first pieces snap in with none. A tap skips it; reduced motion crossfades only. Reuse departure.ts's timing (`departureOn` keeps it off under webdriver unless asked).
 - **Accept:**
