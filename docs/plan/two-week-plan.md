@@ -8132,7 +8132,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots solved and unsolved, P and D, before and after.
 - **Size:** 1
 
-## 861. [ ] Hedgerow 2D: each fleet type has its own silhouette *(plan1205c)*
+## 861. [ ] Hedgerow 2D: each fleet type has its own silhouette *(plan1205c)* *(lane A, in progress)*
 - **Today** (plan1205c hedge-l27-2d-D 280-580 x 300-760, hedge-l27-2d-P, hedge-l34-2d-*): from above, the convoy's types are near-identical lozenges in purple or blue; the only cue is the colour. The player can't tell an armoured lorry from a van at a glance, so they can't plan against what is coming. Item 857 added wear; type still doesn't read.
 - **Spec:** each fleet type's 2D sprite gets a top-down silhouette of its own, drawn in the 2D sprite module: a box lorry (long, cab plus a separate box with a gap), a van (short, rounded bonnet), a plated or sealed lorry (angular, with rivet plates), the airborne drone (a cross with four rotor discs and a ground shadow) and the heavy plant (tracks either side). Hollowell's livery stripe on each. Wheels show as dark tabs that tick as it moves (off under reduced motion). The roster cards in the Next panel use the same art.
 - **Accept:**
@@ -8141,7 +8141,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots at l27 and l34, 2D, P and D, before and after; the hedgerow perf budget holds.
 - **Size:** 2
 
-## 862. [ ] Cathnivore: Cath reacts at the table *(plan1205c)* *(lane A, in progress)*
+## 862. [x] Cathnivore: Cath reacts at the table *(plan1205c)* *(closed by inspection 2026-12-05 09:25, lane A: already built: `cathReactionFor` (Game.tsx) maps a liberation, an Expand, a Squeeze (and with lost Land), an Invest, a Sell and a Rift split to her face and line, ranked per round; the table figure is keyed by her expression (item 555's 200 ms fade) and the specs table-cath-face, cath-beats and cath-pop-reaction hold it. The critique's shot was the first turn, before any event.)*
 - **Today** (plan1205c cath-game-D 350-500 x 400-640, cath-game-P): Cath wears the same face on the table as on the title and the Setup, whatever happens in play. The title already switches her to `delighted` on its beat (`TitleArt.tsx`); the table never does. VISION: Cath is the face of every game, and a face that doesn't react is a sticker.
 - **Spec:** the table's Cath takes an expression from the last game event: a buy or an Open Stall `delighted`, a Squeeze or Injunction against the player `worried`, a liberated region `wink` (or the closest the shared art has; add it to `shared/cath/` if missing), a partner's line `listening`. She holds it about 2.5 s, then eases back to neutral. Reduced motion swaps the face without the ease. The event map is a pure function (`cathMoodFor(event)`), unit-tested.
 - **Accept:**
