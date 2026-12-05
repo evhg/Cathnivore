@@ -4427,11 +4427,15 @@ body[data-mode='practice'] #week-slot {
     gap: 12px;
     white-space: nowrap;
   }
-  /* Plan item 864: the par sluice runs the day card's width under the sky and the numbers */
-  .hud:has(.hud-sky svg) .par-gauge {
-    grid-column: 1 / -1;
-    width: 100%;
-    margin-top: 4px;
+  /* Plan item 864: at D the rail has no height to spare (item 694's Cath needs its foot), so the sluice you see rides
+     the board's watering tag; the HUD's stays for screen readers only. */
+  .hud .par-gauge {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .hud-sky svg {
     display: block;
@@ -6671,12 +6675,29 @@ body[data-garden-moment] .valley-cath:not([hidden]) { animation: cath-cheer 520m
 }
 .par-gauge[data-par-state='over'] .pg-word { font-weight: 700; }
 /* solved under par: what's left in the sluice pours away to the garden, a steady run of drops off its end */
-.par-gauge[data-pouring] .pg-water { transition: transform 900ms ease-in 250ms; }
-.par-gauge[data-pouring] .pg-water::after { animation: pg-drip 300ms ease-out 250ms 3; }
+.par-gauge[data-pouring] .pg-water { transition: transform 650ms ease-in 150ms; }
+.par-gauge[data-pouring] .pg-water::after { animation: pg-drip 220ms ease-out 150ms 3; }
 .par-gauge[data-pouring] .pg-word { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   .pg-water,
   .par-gauge[data-pouring] .pg-water { transition: none; }
   .par-gauge[data-pouring] .pg-water::after { animation: none; }
   .dripping .pg-water::after { animation: none; }
+}
+
+/* Plan item 864: the sluice on the board's watering tag at D, after the count: 'Par' and the channel. */
+.pt-par { display: none; }
+@media (min-width: 1100px) and (min-height: 640px) {
+  .progress-tag:has(.pt-par) { width: min(640px, 90%); }
+  .pt-par {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: 10px;
+    padding-inline-start: 12px;
+    border-inline-start: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  }
+  .pt-par-label { font-weight: 700; letter-spacing: .04em; }
+  .pt-par .par-gauge { width: auto; flex: 1 1 auto; min-height: 24px; }
+  .progress-tag:has(.pt-par) > .progress { flex: 1 1 0; }
 }

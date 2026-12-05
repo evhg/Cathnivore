@@ -1667,24 +1667,29 @@ let hintTimer = 0
 function renderParGauge(taps: number, replay = false): void {
   const g = parGauge(taps, puzzle.par)
   const el = ui.parGauge
-  el.dataset.parState = g.state
   // Solved under par, the water left in the sluice pours away down to Bea's garden: the channel empties (CSS eases it
   // after the board's own celebration starts) and the word says what was spared.
   const pour = !replay && game.solved && g.state === 'under'
-  el.toggleAttribute('data-pouring', pour)
-  el.style.setProperty('--pg-fill', String(pour ? 0 : g.fill))
-  el.style.setProperty('--pg-par', String(Math.max(10, puzzle.par)))
   el.setAttribute('aria-label', g.label)
-  const word = el.querySelector('.pg-word')
-  if (word) word.textContent = pour ? `${g.left} to spare` : g.word
+  // (at D the one you see sits on the board's watering tag, item 773; the HUD's stays for screen readers)
+  for (const gauge of [el, document.querySelector<HTMLElement>('.par-gauge-d')]) {
+    if (!gauge) continue
+    gauge.dataset.parState = g.state
+    gauge.toggleAttribute('data-pouring', pour)
+    gauge.style.setProperty('--pg-fill', String(pour ? 0 : g.fill))
+    gauge.style.setProperty('--pg-par', String(Math.max(10, puzzle.par)))
+    const word = gauge.querySelector('.pg-word')
+    if (word) word.textContent = pour ? `${g.left} to spare` : g.word
+  }
 }
 
 /** The water's end drips as it drains (CSS; the class restarts the animation). */
 function dripParGauge(): void {
-  const el = ui.parGauge
-  el.classList.remove('dripping')
-  void el.offsetWidth
-  el.classList.add('dripping')
+  for (const el of document.querySelectorAll<HTMLElement>('.par-gauge')) {
+    el.classList.remove('dripping')
+    void el.offsetWidth
+    el.classList.add('dripping')
+  }
 }
 
 function flashHint(text: string): void {

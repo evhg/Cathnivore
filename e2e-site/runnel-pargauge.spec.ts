@@ -13,9 +13,11 @@ test('the par sluice runs down, then over par', async ({ page }) => {
   expect(par).toBeGreaterThan(0)
   await expect(gauge).toHaveAttribute('data-par-state', 'under')
   await expect(gauge).toHaveAttribute('aria-label', `0 of ${par} taps`)
-  const box = (await gauge.boundingBox())!
+  // (at D the sluice you see rides the board's watering tag; the HUD's stays for screen readers)
+  const seen = (await page.locator('#par-gauge-d').isVisible()) ? page.locator('.par-gauge-d') : gauge
+  const box = (await seen.boundingBox())!
   expect(box.height).toBeGreaterThanOrEqual(24)
-  const water = async () => page.locator('#par-gauge .pg-water').evaluate((e) => e.getBoundingClientRect().width)
+  const water = async () => seen.locator('.pg-water').evaluate((e) => e.getBoundingClientRect().width)
   const full = await water()
   expect(full).toBeGreaterThan(40)
   // One tile, turned round and round: it never solves the board.
@@ -42,6 +44,7 @@ test('solved under par, the spare water pours away', async ({ page }) => {
   await expect(gauge).toHaveAttribute('data-par-state', 'under')
   await page.locator('[data-last]').click()
   await expect(gauge).toHaveAttribute('data-pouring', '')
-  await expect(gauge.locator('.pg-word')).toHaveText(/\d+ to spare/)
-  await expect.poll(() => page.locator('#par-gauge .pg-water').evaluate((e) => e.getBoundingClientRect().width), { timeout: 5000 }).toBeLessThan(2)
+  const seen = (await page.locator('#par-gauge-d').isVisible()) ? page.locator('.par-gauge-d') : gauge
+  await expect(seen.locator('.pg-word')).toHaveText(/\d+ to spare/)
+  await expect.poll(() => seen.locator('.pg-water').evaluate((e) => e.getBoundingClientRect().width), { timeout: 5000 }).toBeLessThan(2)
 })
