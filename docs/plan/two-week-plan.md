@@ -8218,7 +8218,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
-## 870. [ ] Cathnivore D: the left rail as Mara's farm board, not a form *(plan1205e)*
+## 870. [ ] Cathnivore D: the left rail as Mara's farm board, not a form *(plan1205e)* *(lane A, in progress)*
 - **Today** (plan1205e cath-game-D 10-320 x 10-890): five stacked boxed panels (Actions, Partner's Farm, Saving For, Ledger, Undo), each under a small-caps label; on round 1 the Ledger (35-300 x 595-800) is about 200 px of empty ruled paper. The most form-like area in the four games (VISION 1-2).
 - **Build:** one illustrated wooden board: her crates, coins and rosettes as physical stacks with their counts; the partner's farm a smaller board pinned beside it; Saving For a tag on a nail; the Ledger a receipt that slides out only after the first entry (until then its tab only, its height given to the board). Each resource change drops or lifts a token on the board (about 200 ms ease-out; a fade under reduced motion).
 - **Accept:** at 1440x900 on round 1 the left column has at most 2 boxed containers (a probe like item 840's), no empty region taller than 80 px, every count still readable by a screen reader, and a resource change animates on the board (spec). Phone unchanged. Shots P and D, before and after.
