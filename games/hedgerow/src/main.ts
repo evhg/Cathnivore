@@ -5729,7 +5729,10 @@ function recheckBark(g: Game): void {
   const r = el.getBoundingClientRect();
   if (!r.width) return;
   const meets = barkHard(ui.canvas.getBoundingClientRect()).some((b) => b.x < r.right && b.x + b.w > r.left && b.y < r.bottom && b.y + b.h > r.top);
-  if (meets) placeBark(g);
+  // (876: and the placed towers, against the line's planned box (its entrance scales it): a 3D camera still easing
+  // after she spoke can slide a tower under her line)
+  const p = barkShown.box;
+  if (meets || builtPlotBoxes(g).some((b) => b.x < p.x + p.w && b.x + b.w > p.x && b.y < p.y + p.h && b.y + b.h > p.y)) placeBark(g);
 }
 
 function placeBark(g: Game): void {

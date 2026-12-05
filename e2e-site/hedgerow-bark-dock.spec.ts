@@ -17,6 +17,8 @@ async function field(page: Page, level: number, d3: boolean): Promise<void> {
   await page.goto(`/hedgerow/?sandbox=1${q}&level=${level}`)
   await page.waitForFunction(() => !!(window as unknown as { hedgerow?: { game: () => unknown } }).hedgerow?.game(), null, { timeout: 90_000 })
   await page.addStyleTag({ content: '#intro { display: none !important; }' })
+  // (876: an unsettled 3D camera moved the towers after her line was placed, about 1 run in 3 on a phone)
+  if (d3) await expect.poll(() => page.evaluate(() => (window as unknown as { hedgerow: { camSettled: () => boolean } }).hedgerow.camSettled()), { timeout: 60_000 }).toBe(true)
   await page.evaluate(() => {
     type G = { level: { path: number[][]; path2?: number[][]; rows: number; cols: number; towers: string[]; waves: unknown[] }; wave: number }
     const h = (window as unknown as { hedgerow: { game: () => G; place: (g: G, t: string, c: number, r: number) => { ok: boolean }; sendWave: (g: G, f: boolean) => void } }).hedgerow
@@ -43,6 +45,9 @@ async function speak(page: Page, dock: boolean): Promise<Said | null> {
   }, dock)
   if (!shown) return null
   await page.waitForTimeout(400)
+  // (876: its entrance (scale .92 and a 10 px drop) runs on frames: under headless 3D it was still running at 400 ms,
+  // the eased box 4 px onto a tower its planned box cleared)
+  await page.evaluate(() => Promise.all(document.getElementById('cath-bark')!.getAnimations().map((a) => a.finished.catch(() => undefined))))
   return page.evaluate(() => {
     const el = document.getElementById('cath-bark')!
     const bk = (window as unknown as { hedgerow: { bark: () => { towers: B[]; docked: boolean } | null } }).hedgerow.bark()
