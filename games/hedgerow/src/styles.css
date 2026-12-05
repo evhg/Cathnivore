@@ -900,7 +900,7 @@ button {
   .cath-bark[data-dock] { padding-block: 2px; }
   .cath-bark[data-dock] .cath-bark-face { width: 32px; height: 32px; }
 }
-body[data-bark-dock] .drawer-handle { visibility: hidden; }
+/* (plan1205e: on a phone the docked line stands on the field's foot, above the grip, which stays.) */
 
 /* ---- plan item 95: Cath's advice for the round, said beside her on the field before Go ----
    Placed by main.ts (cathsay.ts) off the lane's tiles and within reach of her; the tail points at her. */

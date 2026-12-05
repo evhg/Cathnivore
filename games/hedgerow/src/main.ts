@@ -5773,7 +5773,7 @@ function placeBark(g: Game): void {
   if (forceBarkDock || spot.cost >= 1e12 || towers.some(meets)) {
     delete el.dataset.narrow;
     el.dataset.dock = "";
-    const at = barkDock(canvas, { w: el.offsetWidth, h: el.offsetHeight });
+    const at = barkDock(canvas, { w: el.offsetWidth, h: el.offsetHeight }, [...towers, ...lanes]);
     if (at) {
       el.style.setProperty("--at-x", `${Math.round(at.x)}px`);
       el.style.setProperty("--at-y", `${Math.round(at.y)}px`);
@@ -5784,6 +5784,15 @@ function placeBark(g: Game): void {
     }
     delete el.dataset.dock;
     if (spot.cost >= 1e3) el.dataset.narrow = "";
+    // (plan1205e: on a phone with no clear spot, on the field's foot or anywhere on it, she keeps the line to
+    // herself: it would sit on a tower, and under the field are the tray's cards.)
+    if (DOCK_QUERY.matches && !forceBarkDock && towers.some(meets)) {
+      clearTimeout(barkTimer);
+      el.hidden = true;
+      document.body.removeAttribute("data-bark-dock");
+      barkShown = null;
+      return;
+    }
   }
   document.body.removeAttribute("data-bark-dock");
   el.style.setProperty("--at-x", `${Math.round(spot.x - field.left)}px`);
@@ -5795,11 +5804,11 @@ function placeBark(g: Game): void {
 
 /**
  * Plan item 866: where her docked line goes (viewport px, the line fixed there), or null when there's no room off the
- * field. Upright phone: on the tray's top edge in place of the 'Next: Round' grip, right-aligned to it and wholly
- * below the field. D: under the panel's Coming up / notebook tab bar (or the round group's last part), inside the
+ * field. Upright phone: on the field's foot, right-aligned to the 'Next: Round' grip, its bottom on the tray's top
+ * edge, where no tower or lane is under it (`keepOff`). D: under the panel's Coming up / notebook tab bar (or the round group's last part), inside the
  * panel and clear of the controls.
  */
-function barkDock(canvas: DOMRect, size: { w: number; h: number }): Box | null {
+function barkDock(canvas: DOMRect, size: { w: number; h: number }, keepOff: Box[] = []): Box | null {
   const panel = ui.panel.getBoundingClientRect();
   if (!panel.width || !panel.height) return null;
   const free = (b: Box) =>
@@ -5808,8 +5817,12 @@ function barkDock(canvas: DOMRect, size: { w: number; h: number }): Box | null {
   if (DOCK_QUERY.matches) {
     const grip = ui.panel.querySelector<HTMLElement>(".drawer-handle")?.getBoundingClientRect();
     const right = grip?.width ? grip.right : panel.right - 8;
-    const top = Math.max(panel.top, canvas.bottom);
-    at = { x: Math.max(panel.left + 4, right - size.w), y: top, w: size.w, h: size.h };
+    // (plan1205e hedge-l34-2d-P: under the field it sat over the tray's tower cards, which you tap: it now stands on
+    // the field's foot, its bottom on the tray's top edge, and only where no tower or lane is under it.)
+    const foot = Math.min(panel.top, canvas.bottom) - 4;
+    const box = { x: Math.max(panel.left + 4, right - size.w), y: foot - size.h, w: size.w, h: size.h };
+    const meets = (b: Box) => b.x < box.x + box.w && b.x + b.w > box.x && b.y < box.y + box.h && b.y + b.h > box.y;
+    return box.y >= canvas.top && !keepOff.some(meets) ? box : null;
   } else {
     // Under Coming up's tabs, or (a round on, Coming up folded away) under the round's ticket: the group's last part.
     // Right under the tab bar (over its page for the 2.5 s), else under the group's last part.
