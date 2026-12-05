@@ -5689,9 +5689,10 @@ const MARGIN_BUILDINGS = new Set(["mill", "hut", "kiln", "cabin", "stall", "towe
 
 /** The boxes (viewport px) her line must stay off: the tray, the gate plates, the convoys' count badges... and (plan
  *  item 854) the 3D phone's Closer pill in the field's top corner, which her line's top row ran into. */
-function barkHard(canvas: DOMRect): Box[] {
+const BARK_COUNTERS = ".gate-plate, .depot, .depot-board, .depot-rep, .round-rosette, .swarm-badge";
+function barkHard(canvas: DOMRect, countersOnly = false): Box[] {
   const hard: Box[] = [];
-  const sel = ".tray-wrap, .controls, #btn-send, .banner.show, .gate-plate, .depot, .depot-board, .depot-rep, .round-rosette, .cath-dock:not([hidden]), #bubble:not([hidden]), .cath-say:not([hidden]), .replay-bar:not([hidden]), .swarm-badge, .field-fit:not([hidden])";
+  const sel = countersOnly ? BARK_COUNTERS : `.tray-wrap, .controls, #btn-send, .banner.show, .cath-dock:not([hidden]), #bubble:not([hidden]), .cath-say:not([hidden]), .replay-bar:not([hidden]), .field-fit:not([hidden]), ${BARK_COUNTERS}`;
   for (const o of document.querySelectorAll<HTMLElement>(sel)) {
     const r = o.getBoundingClientRect();
     if (r.width && r.height) hard.push({ x: r.left, y: r.top, w: r.width, h: r.height });
@@ -5773,7 +5774,8 @@ function placeBark(g: Game): void {
   if (forceBarkDock || spot.cost >= 1e12 || towers.some(meets)) {
     delete el.dataset.narrow;
     el.dataset.dock = "";
-    const at = barkDock(canvas, { w: el.offsetWidth, h: el.offsetHeight }, [...towers, ...lanes]);
+    // (and every counter: plan1205e's dock sat on l34 P's round rosette, E2E 6e460e0e hedgerow-labels)
+    const at = barkDock(canvas, { w: el.offsetWidth, h: el.offsetHeight }, [...towers, ...lanes, ...barkHard(canvas, true)]);
     if (at) {
       el.style.setProperty("--at-x", `${Math.round(at.x)}px`);
       el.style.setProperty("--at-y", `${Math.round(at.y)}px`);
@@ -5786,7 +5788,7 @@ function placeBark(g: Game): void {
     if (spot.cost >= 1e3) el.dataset.narrow = "";
     // (plan1205e: on a phone with no clear spot, on the field's foot or anywhere on it, she keeps the line to
     // herself: it would sit on a tower, and under the field are the tray's cards.)
-    if (DOCK_QUERY.matches && !forceBarkDock && towers.some(meets)) {
+    if (DOCK_QUERY.matches && (forceBarkDock || towers.some(meets))) {
       clearTimeout(barkTimer);
       el.hidden = true;
       document.body.removeAttribute("data-bark-dock");
@@ -5820,9 +5822,16 @@ function barkDock(canvas: DOMRect, size: { w: number; h: number }, keepOff: Box[
     // (plan1205e hedge-l34-2d-P: under the field it sat over the tray's tower cards, which you tap: it now stands on
     // the field's foot, its bottom on the tray's top edge, and only where no tower or lane is under it.)
     const foot = Math.min(panel.top, canvas.bottom) - 4;
-    const box = { x: Math.max(panel.left + 4, right - size.w), y: foot - size.h, w: size.w, h: size.h };
-    const meets = (b: Box) => b.x < box.x + box.w && b.x + b.w > box.x && b.y < box.y + box.h && b.y + b.h > box.y;
-    return box.y >= canvas.top && !keepOff.some(meets) ? box : null;
+    // (E2E 6e460e0e: the round's rosette or a depot board can stand there too: she slides left along the foot to the
+    // first clear place, right-aligned to the grip first.)
+    const y = foot - size.h;
+    if (y < canvas.top) return null;
+    for (let x = Math.max(panel.left + 4, right - size.w); x >= panel.left + 4 - 0.5; x -= 8) {
+      const box = { x, y, w: size.w, h: size.h };
+      const meets = (b: Box) => b.x < box.x + box.w && b.x + b.w > box.x && b.y < box.y + box.h && b.y + b.h > box.y;
+      if (!keepOff.some(meets)) return box;
+    }
+    return null;
   } else {
     // Under Coming up's tabs, or (a round on, Coming up folded away) under the round's ticket: the group's last part.
     // Right under the tab bar (over its page for the 2.5 s), else under the group's last part.

@@ -74,6 +74,7 @@ for (const level of [27, 34]) {
       const boards = ls.filter((l) => l.kind === 'board')
       for (let a = 0; a < boards.length; a++) for (let b = a + 1; b < boards.length; b++) expect(meet(boards[a]!, boards[b]!)).toBe(false)
     }
-    expect(spoke).toBeGreaterThan(0)
+    // (on a phone a full field and foot keep her quiet rather than cover a tower or a counter: plan1205e, 866)
+    if (page.viewportSize()!.width >= 600) expect(spoke).toBeGreaterThan(0)
   })
 }
