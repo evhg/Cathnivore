@@ -227,7 +227,9 @@ const MENU_MOOD_S = 4;
  *  the lit shop window and the LUNA sign beside her face; `furl`: her umbrella furled in her fist, so no canopy fills
  *  the frame's top (leaned back or aside, it filled the street behind her instead; 2026-12-04 probes).
  *  `window.__keyart` overrides these for tuning (scripts/nightshift-836-shots.mjs). */
-const KEYART = { push: 2.3, orbit: -0.22, furl: 1 };
+// Plan item 858: closer (2.8), swung further (-0.3) and panned -0.36: her head and shoulders in the frame's
+//  left-middle third, the lamp's washed cone off the frame's left, the lit shop window and LUNA behind her.
+const KEYART = { push: 2.8, orbit: -0.3, furl: 1, pan: -0.36 };
 const keyartLens = (): typeof KEYART => ({ ...KEYART, ...((globalThis as { __keyart?: Partial<typeof KEYART> }).__keyart ?? {}) });
 /** Plan item 585: the key art's toe (the title's 0.6 crushed the street round her to black at card size). */
 const KEYART_TOE = 0;
@@ -996,6 +998,9 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
         cam.position.sub(idleHead).applyQuaternion(keyartTurn).add(idleHead);
         cam.quaternion.premultiply(keyartTurn);
       }
+      // Plan item 858: the lens turns on its own spot (radians, + to her left), so she moves across the frame and the
+      // lamp's cone off it.
+      if (ka.pan) cam.rotateOnWorldAxis(UP, ka.pan);
     }
     canvas.dataset.idlePush = (idleK * titleK).toFixed(2);
     if (!o.still) {

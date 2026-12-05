@@ -104,7 +104,8 @@ const SHARPEN = Number(process.env.KEYART_SHARPEN ?? 1.2)
 // Plan item 831: NIGHT SHIFT's print is a noir street (mean luminance 56 where the others read about 139); its grade
 // brings it to 70% of theirs: the street lifted out of black, her face as the render lit it.
 // Plan item 836: the face ellipse follows the poster's closer framing, and the print is sharpened (`sharpen`).
-const NIGHT_GRADE = { face: { x: 0.69, y: 0.4, rx: 0.12, ry: 0.3 }, gain: 5, fill: 0.12, sharpen: SHARPEN }
+// Plan item 858: the ellipse follows her to the frame's left-middle (face box 26-50% across, 10-58% down).
+const NIGHT_GRADE = { face: { x: 0.38, y: 0.36, rx: 0.12, ry: 0.26 }, gain: 5, fill: 0.12, sharpen: SHARPEN }
 
 async function write(name, b64, mime = 'image/png') {
   for (const [w, data] of await encode(b64, mime, name === 'nightshift' ? NIGHT_GRADE : null)) {

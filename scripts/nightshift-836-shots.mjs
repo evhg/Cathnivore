@@ -1,5 +1,5 @@
 // Plan item 836: probe the key-art lens. Serves dist-site on SITE_URL (default :4186). Each argument is a variant
-// `name:push,orbit,furl[,dpr]` (push 0 keeps the shipped lens); writes <out>/<name>.png and prints her face box and the canopy's box.
+// `name:push,orbit,furl[,dpr[,pan]]` (push 0 keeps the shipped lens); writes <out>/<name>.png and prints her face box and the canopy's box.
 //   node scripts/nightshift-836-shots.mjs now:0,0,0 a:2.3,-0.22,1
 import { chromium } from '@playwright/test'
 import { writeFileSync, mkdirSync } from 'node:fs'
@@ -9,12 +9,12 @@ mkdirSync(out, { recursive: true })
 const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] })
 await Promise.all(process.argv.slice(2).map(async (arg) => {
   const [name, spec] = arg.split(':')
-  const [push, orbit, furl, dpr] = spec.split(',').map(Number)
+  const [push, orbit, furl, dpr, pan] = spec.split(',').map(Number)
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: dpr || 1 })
   await ctx.addInitScript((ka) => {
     localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full', quality: 'high' }))
     if (ka.push) window.__keyart = ka
-  }, { push, orbit, furl })
+  }, { push, orbit, furl, pan: pan || 0 })
   const p = await ctx.newPage()
   await p.goto(`${base}/nightshift/?shot&keyart&quality=high`, { timeout: 120_000 })
   await p.waitForFunction(() => (window.cathodeFront?.scene?.()?.stats?.frames ?? 0) >= 1, null, { timeout: 600_000, polling: 1000 })

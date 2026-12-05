@@ -1482,7 +1482,8 @@ body {
 /* Plan item 607: centred, so the board stands whole (held right, Brindle Hills' plaque was cut to 'ls' at the card's
    left edge; the art no longer has Tomas at its right edge, only his bubble, which the centre crop leaves out). */
 .hero-game-cathnivore .hero-game-art img { object-position: 50% 50%; }
-.hero-game-nightshift .hero-game-art img { filter: brightness(1.05) saturate(1.1); object-position: 100% 50%; transform: scale(1.3); transform-origin: 100% 30%; }
+/* Plan item 858: the key art now has her head and shoulders in its left-middle third, so the crop holds there. */
+.hero-game-nightshift .hero-game-art img { filter: brightness(1.05) saturate(1.1); object-position: 36% 50%; transform: scale(1.1); transform-origin: 40% 40%; }
 .hero-game-cath {
   position: absolute;
   right: 4px;
@@ -2112,6 +2113,9 @@ body {
 /* on a phone NIGHT SHIFT's 18+ badge holds the art's top-right corner (item 107): the logotype stops short of it */
 @media (max-width: 899.98px), (max-aspect-ratio: 1/1) {
   .hero-game-nightshift .hero-game-logo { right: 50px; letter-spacing: 0.16em; }
+  /* Plan item 858: the card's art is uncropped here (16:10 in 16:10) and the two-line logotype holds its top-left, so
+     the art grows from its left edge and her face stands right of the name. */
+  .hero-game-nightshift .hero-game-art img { transform: scale(1.35); transform-origin: 0% 25%; }
 }
 
 /* Plan item 401: each poster's foot is its game's own stall board, not the same dark web card under all four: Cathnivore
