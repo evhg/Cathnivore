@@ -8199,7 +8199,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
-## 868. [ ] NIGHT SHIFT street: Crisp's market office closes the vista *(plan1205d)*
+## 868. [ ] NIGHT SHIFT street: Crisp's market office closes the vista *(plan1205d)* *(lane A, in progress)*
 - **Today** (plan1205d ns-street-P 730-1000 x 380-470 at 2x): the frame's middle is a low dark barrier under a lamp; the eye goes to the NOODLE BAR neon (500-700 x 245-285). The briefing's target, 'North Quay · the market office', has no presence: its sign (render/level.ts ~806-826) faces sideways (`normal: V(-1,0,0)`) at z -48, so looking down the street it can't be seen. Item 827 tags the objective in the world; the place itself still doesn't read.
 - **Spec:** a lit three-storey office front square to the street's axis at the far end (about z -60) from item 842's facade kit: a warm second floor with two or three of Crisp's men as silhouettes behind blinds, a vertical enamel blade sign 'CRISP & SONS · MARKET OFFICE' facing the player in `NEON.ice`, a station clock at 22:40 (the briefing photo's time) and its streak down the wet lane. The perch sign stays. Phones use the kit's shared parts, inside the cathode-perf budget.
 - **Accept:**
