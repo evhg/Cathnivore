@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// Plan item 799: at D the rail reads as one desk. At round 1 nothing in it is a flat dark block over 120x120 px (the
+// Plan item 799: at D the rail reads as one desk. (Plan item 870: the blank ledger is written on the rail itself, no page.) At round 1 nothing in it is a flat dark block over 120x120 px (the
 // ledger was a dark chalk slate), the ledger is a paper page whose text is >= 4.5:1 on it, the blank page shows Bea's
 // sketch and its caption, the shelf's key is crates with its count, and the rail's headings use at most two styles.
 for (const width of [1440, 1280]) {
@@ -36,8 +36,13 @@ for (const width of [1440, 1280]) {
         if (a > 0.5 && lum([cr!, cg!, cb!]) < 0.2) dark.push(el.className)
       }
       const roll = document.querySelector('.actions-sheet .round-ledger-roll')!
-      // the page is its last background layer (the margin and rules are gradients over it)
-      const page = lum(rgb(getComputedStyle(roll).backgroundColor))
+      // Plan item 870: the blank ledger has no page of its own (no box): its lines are written on the rail's paper, the
+      // nearest opaque background behind them
+      const rollCs = getComputedStyle(roll)
+      const boxed = rollCs.backgroundImage !== 'none' || (rgb(rollCs.backgroundColor)[3] ?? 1) > 0.05 || rollCs.boxShadow !== 'none'
+      let under: Element | null = roll
+      while (under && (rgb(getComputedStyle(under).backgroundColor)[3] ?? 1) < 0.5) under = under.parentElement
+      const page = lum(rgb(getComputedStyle(under ?? document.body).backgroundColor))
       const texts = [...roll.querySelectorAll<HTMLElement>('.receipt-why, .receipt-amount')].map((t) => ratio(lum(rgb(getComputedStyle(t).color)), page))
       const heads = [...rail.querySelectorAll<HTMLElement>('.pips-label, .farm-inline-title, .action-head-later, .goal-feature-eyebrow, .rail-book-tab, .partner-mat-name, .active-producer-header > strong')]
         .filter((h) => h.getBoundingClientRect().width > 0)
@@ -45,10 +50,11 @@ for (const width of [1440, 1280]) {
           const cs = getComputedStyle(h)
           return [cs.fontFamily, cs.fontWeight, cs.letterSpacing === 'normal' ? '0' : (parseFloat(cs.letterSpacing) / parseFloat(cs.fontSize)).toFixed(2), cs.textTransform].join('|')
         })
-      return { dark, page, texts, styles: [...new Set(heads)] }
+      return { dark, page, boxed, texts, styles: [...new Set(heads)] }
     })
     expect(r.dark).toEqual([])
     expect(r.page).toBeGreaterThan(0.6)
+    expect(r.boxed, 'the blank ledger is not a box').toBe(false)
     for (const t of r.texts) expect(t).toBeGreaterThanOrEqual(4.5)
     expect(r.styles.length, r.styles.join('\n')).toBeLessThanOrEqual(2)
   })

@@ -7713,3 +7713,28 @@ html.no-animations .action-tray .actions:not([data-fan]) .action-item[data-hand-
 @media (prefers-reduced-motion: reduce) {
   .plan-arrow-line, .plan-arrow-pin, .plan-arrow-pin-glint { animation: none; }
 }
+
+/* Plan item 870: the rail is Mara's farm board, not a form. Before the first entry the Ledger has no page: its tabs, the
+   opening balance written on the board and Bea's sketch drawn straight onto it (it was an empty ruled sheet, the
+   rail's largest box). The page slides out from under the tab with the first entry (200 ms; a fade under reduced
+   motion). */
+@media (min-width: 1024px) {
+  .actions-sheet .rail-book .round-ledger[data-empty] .round-ledger-roll {
+    padding-left: var(--sp-2);
+    background: none;
+    box-shadow: none;
+  }
+  .actions-sheet .rail-book:has(.round-ledger[data-empty]) .rail-book-tab[aria-selected='true'] {
+    background: transparent;
+    box-shadow: inset 0 -2px 0 var(--ink-a35);
+  }
+  .actions-sheet .rail-book .round-ledger:not([data-empty]) .round-ledger-roll {
+    transform-origin: 50% 0;
+    animation: ledger-page-out 200ms var(--ease-out) both;
+  }
+  @keyframes ledger-page-out { from { opacity: 0; translate: 0 -10px; } }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  @keyframes ledger-page-out { from { opacity: 0; } }
+}
+html.no-animations .actions-sheet .rail-book .round-ledger-roll { animation: none; }
