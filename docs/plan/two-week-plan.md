@@ -8242,7 +8242,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** on a fresh save at P and D no '0' figure shows before the first solve; after it the stamp plays within 400-1200 ms (spec); the returning player's almanac unchanged. Shots P and D, light and dark.
 - **Size:** 1
 
-## 874. [ ] Hedgerow: the act map as a painted journey *(plan1205e)*
+## 874. [ ] Hedgerow: the act map as a painted journey *(plan1205e)* *(lane A, in progress)*
 - **Today** (plan1205e hedge-menu-D 290-1060 x 300-800): levels 32-40 are the same grey discs with line icons; on the phone (hedge-menu-P 180-640 x 640-1210) mostly flat green between them. The weakest Hedgerow screen.
 - **Build:** each level a small painted vignette in its act's palette (its landmark: the bridge, the windmill, the silo, the lock); locked ones desaturated but drawn; a cleared one carries its star rosette; winning a level walks Cath's pin along the road to the next node (about 800 ms; a jump under reduced motion).
 - **Accept:** in both menu shots every node is a distinct coloured picture (no two share a silhouette, none plain grey); an e2e wins a level and sees the pin move; the map stays under its current load budget. Shots P and D.
