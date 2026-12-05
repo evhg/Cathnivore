@@ -20,11 +20,11 @@ for (const [w, h] of [
       const mini = page.locator(`.layout-tile .board-mini[data-layout="${id}"]`)
       expect(Number(await mini.getAttribute('data-regions'))).toBe(Object.keys(LAYOUTS[id].hexes).length)
       await expect(mini.locator('[data-region]')).toHaveCount(Object.keys(LAYOUTS[id].hexes).length)
-      // Plan item 605: three little boards side by side (was a column of 120 px rows with a 48 px icon): each one's
-      // miniature 56 px or more (72 at 1440x900), the tile a 44 px+ target
+      // Plan item 851: a column of rows beside the board preview (item 605's three side by side needed the width the
+      // portraits now take): each miniature 48 px or more (64 at 1440x900), the tile a 44 px+ target
       const tile = (await page.locator(`.layout-tile[data-layout="${id}"]`).boundingBox())!
       expect(tile.height).toBeGreaterThanOrEqual(44)
-      expect((await mini.boundingBox())!.width).toBeGreaterThanOrEqual(w === 1440 ? 70 : 56)
+      expect((await mini.boundingBox())!.width).toBeGreaterThanOrEqual(w === 1440 ? 62 : 46)
     }
     expect((await page.locator('[data-opening-preview]').boundingBox())!.width).toBeGreaterThanOrEqual(w === 1440 ? 360 : 300)
     // The Delta shows its river and its two bridges.

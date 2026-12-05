@@ -5602,3 +5602,146 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
 @media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
   .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .memo-slip > .memo-slip-stamp { transition: none; }
 }
+
+/* Plan item 851: at D the producers are the screen's subject. The table's top row is four full-height portrait cards
+   (the figure in its arched window, then name, trade and farm, the power's stamp and its rule in words, always shown),
+   and the opening board shrinks to a preview between the maps and Hollowell's memo. The mode's two place cards stand
+   raised (the unpicked one no longer laid flat and greyed), and the pair's power cards step aside: each card says it. */
+@media (min-width: 1100px) {
+  .setup[data-steps] .setup-table[data-setup-table] {
+    grid-template-columns: clamp(170px, 14vw, 196px) minmax(0, 1fr) clamp(236px, 20vw, 284px);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "who  who   who"
+      "h2   board how"
+      "maps board how";
+    gap: 10px 20px;
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-step[data-step='3'] { grid-area: how; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-step[data-step='2'] > .step-head { align-self: end; }
+  .setup[data-steps] .setup-table[data-setup-table] .layout-picker { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .setup[data-steps] .setup-table[data-setup-table] .layout-picker .layout-tile,
+  .setup[data-steps] .setup-table[data-setup-table] .layout-picker .layout-tile:hover {
+    display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; column-gap: 10px; min-height: 52px; padding: 4px 10px 4px 6px;
+    text-align: start; transform: none; opacity: 1;
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .layout-picker .layout-tile .board-mini { width: 48px; max-height: 40px; }
+  .setup[data-steps] .setup-table[data-setup-table] .layout-picker .layout-name { color: var(--ink); }
+  .setup[data-steps] .setup-table[data-setup-table] .layout-picker .layout-name { font-size: var(--fs-small); }
+  .setup[data-steps] .setup-table[data-setup-table] .layout-picker .board-mini { filter: none; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-seed .opening-preview { padding: 6px 8px 4px; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-seed .opening-preview .map { height: calc(100vh - 470px); }
+  .setup[data-steps] .setup-table[data-setup-table] .opening-preview-caption { font-size: var(--fs-small); text-align: center; text-wrap: balance; }
+  .setup[data-steps] .setup-step > .pair-cards { display: none; }
+
+  /* Step 1: the mode's place cards stacked beside the portraits, both raised; the pick inked in gold. */
+  .setup[data-steps] .setup-table[data-setup-table] .step-who { grid-template-columns: 150px minmax(0, 1fr); align-items: stretch; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-mode { justify-content: center; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-mode .segmented.mode-picker { flex-direction: column; justify-content: center; gap: 12px; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-mode .segmented.mode-picker label[data-place-card],
+  .setup[data-steps] .setup-table[data-setup-table] .setup-mode .segmented.mode-picker label[data-place-card]:not(:has(input:checked)),
+  .setup[data-steps] .setup-table[data-setup-table] .setup-mode .segmented.mode-picker label[data-place-card]:not(:has(input:checked)):hover {
+    min-height: 64px; transform: none; opacity: 1; filter: none;
+    background: var(--paper-hi); color: var(--ink);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent), 0 3px 0 color-mix(in srgb, var(--ink) 18%, transparent), 0 6px 12px color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-mode .segmented.mode-picker label[data-place-card]:not(:has(input:checked)):hover { translate: 0 -1px; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-mode .segmented.mode-picker label[data-place-card]:has(input:checked) {
+    background: color-mix(in srgb, var(--wheat) 20%, var(--paper-hi));
+    box-shadow: 0 0 0 3px var(--wheat), 0 3px 0 color-mix(in srgb, var(--ink) 18%, transparent), 0 6px 12px color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-mode .segmented.mode-picker label[data-place-card] span.place-word { font-size: var(--fs-small); color: var(--ink); opacity: 1; }
+
+  /* The portrait cards. */
+  .setup[data-steps] .setup-table[data-setup-table] .producer-grid { gap: 12px; align-items: stretch; }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card,
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card[data-seat] {
+    display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-height: 228px; padding: 6px 6px 8px; transform: none; text-align: start;
+    background: var(--paper-hi);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent), 0 3px 0 color-mix(in srgb, var(--pc) 45%, transparent), 0 8px 16px color-mix(in srgb, var(--ink) 12%, transparent);
+    transition: translate var(--dur-quick, 160ms) var(--ease-settle, ease), box-shadow var(--dur-quick, 160ms) var(--ease-settle, ease);
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card:hover { translate: 0 -2px; }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card:has(input:checked) {
+    background: color-mix(in srgb, var(--pc) 10%, var(--paper-hi));
+    box-shadow: 0 0 0 3px var(--pc), 0 3px 0 color-mix(in srgb, var(--pc) 60%, transparent), 0 10px 18px color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card .pc-portrait {
+    position: relative; flex: none; align-self: stretch; height: 100px; margin: 0 0 4px; overflow: hidden;
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card .pc-portrait > svg { top: -8px; width: 120px; }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card .pc-short { display: none; }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card :is(.pc-name, .pc-farm, .pc-ability) { align-self: stretch; text-align: start; }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card .pc-name {
+    position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal;
+    padding: 0 4px; font-family: var(--font-display); font-size: var(--fs-body); font-weight: 650; line-height: 1.15;
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card .pc-farm {
+    display: block; padding: 0 4px; font-size: var(--fs-small); line-height: 1.25; color: var(--soil);
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card .pc-stamp,
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card .pc-stamp[data-long] {
+    align-self: flex-start; margin: 4px 4px 0; font-size: var(--fs-small); letter-spacing: 0; white-space: nowrap;
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card .pc-ability,
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card:is(:hover, :has(input:focus-visible)) .pc-ability {
+    position: static; display: block; padding: 2px 4px 0; border-radius: 0; background: none; box-shadow: none;
+    font-size: var(--fs-small); line-height: 1.3; color: var(--ink); text-wrap: pretty;
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card .recommended-badge {
+    position: absolute; top: 10px; left: 10px; z-index: var(--z-lift); display: flex; align-items: center; gap: 3px; margin: 0;
+    width: auto; height: auto; padding: 2px 8px 2px 4px; border-radius: 999px; background: var(--paper-hi);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card .pc-rec-word {
+    position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; display: inline;
+    font-size: var(--fs-small); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink);
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .layout-picker .layout-name { justify-self: start; text-align: start; }
+  /* the memo, the pins and the week's notice keep the 14 px floor on a short screen too */
+  .setup[data-steps] .setup-table[data-setup-table] .difficulty-sheet dl > div,
+  .setup[data-steps] .setup-table[data-setup-table] .difficulty-sheet :is(dt, dd) { white-space: normal; }
+  /* the unpicked stamps keep 4.5:1 (they were the ink at 55%, about 3:1 on the memo) */
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .price-tag[data-tag] .memo-slip > .memo-slip-stamp { color: color-mix(in srgb, var(--ink) 82%, transparent); border-color: color-mix(in srgb, var(--ink) 50%, transparent); }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .price-tag[data-tag]:has(input:checked) .memo-slip > .memo-slip-stamp { color: var(--short-ink-shelf); border-color: var(--short-ink-shelf); }
+  .setup[data-steps] .setup-table[data-setup-table] .difficulty-sheet :is(dt, dd, .memo-head),
+  .setup[data-steps] .setup-table[data-setup-table] .setup-difficulty .memo-head,
+  .setup[data-steps] .pin-tin :is(.pin-tin-head, .pin-name, .pin-when),
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin :is(.pin-name, .pin-when),
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin li[data-week] .pin-when,
+  .setup[data-steps] .market-event[data-flyer] .market-event-eyebrow { font-size: var(--fs-small); letter-spacing: 0.04em; white-space: nowrap; }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card .pc-leaf-pin { flex: none; }
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin li .pin-when,
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin li[data-week] .pin-when { white-space: normal; text-align: center; line-height: 1.15; }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card[data-seat] .pc-pick { top: -8px; right: -8px; width: 28px; height: 28px; font-size: var(--fs-small); }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-producers-head .setup-recommend { font-size: var(--fs-small); }
+}
+.setup .pc-farm { display: none; }
+@media (min-width: 1100px) and (max-height: 860px) {
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card,
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card[data-seat] { min-height: 224px; }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card .pc-portrait { height: 88px; }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card .pc-portrait > svg { top: -6px; width: 108px; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-seed .opening-preview .map { height: calc(100vh - 442px); }
+}
+@media (min-width: 1100px) and (min-height: 861px) {
+  .setup[data-steps] .setup-table[data-setup-table] .layout-picker { gap: 10px; }
+  .setup[data-steps] .setup-table[data-setup-table] .layout-picker .layout-tile,
+  .setup[data-steps] .setup-table[data-setup-table] .layout-picker .layout-tile:hover { grid-template-columns: 64px minmax(0, 1fr); min-height: 72px; }
+  .setup[data-steps] .setup-table[data-setup-table] .layout-picker .layout-tile .board-mini { width: 64px; max-height: 56px; }
+}
+@media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
+  .setup[data-steps] .setup-table[data-setup-table] .producer-card { transition: none; }
+}
+/* Plan item 851: at 1280x720 the stall has no height for the week's notice, her bubble and a 250 px Cath (her
+   bottom-anchored bubble rose 48-65 px under the notice): she stands a size down there. */
+@media (min-width: 1280px) and (max-height: 760px) {
+  .setup[data-steps] .setup-cath-stand .cath-art { width: 188px; margin-bottom: -78px; }
+}
+/* Plan item 851: a narrow desktop (1100-1279 px) gives the portraits the mode column's width and the preview less height,
+   so the taller cards still leave the page unscrolled. */
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .setup[data-steps] .setup-table[data-setup-table] .step-who { grid-template-columns: 120px minmax(0, 1fr); gap: 10px; }
+  .setup[data-steps] .setup-table[data-setup-table] .producer-grid { gap: 8px; }
+  .setup[data-steps] .setup-table[data-setup-table] .setup-seed .opening-preview .map { height: calc(100vh - 500px); }
+}

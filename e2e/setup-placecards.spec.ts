@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 // Plan item 204: at D the Setup's left column is table objects: the week's market a printed flyer with its rule a
-// stamped line, the mode two tent place cards (radios, 44 px+), the picked one upright and the other laid flat. No
+// stamped line, the mode two tent place cards (radios, 44 px+), both upright since item 851. No
 // box in the column is a tall block of a few words (the old 243 px 'Solo with an AI' tile). Phones keep their chairs.
 const open = async (page: import('@playwright/test').Page) => {
   await page.goto('/')
@@ -26,17 +26,14 @@ for (const [width, height] of [[1440, 900], [1280, 800]] as const) {
     // Plan item 748: the two cards stand 12 px apart, so the picked card's gold ring never meets the flat one.
     const [solo, hot] = [(await cards.nth(0).boundingBox())!, (await cards.nth(1).boundingBox())!]
     expect(hot.y - (solo.y + solo.height)).toBeGreaterThanOrEqual(11)
+    // Plan item 851: both cards stand raised (item 204 laid the unpicked one flat and it read as disabled); the pick
+    // is its gold ring.
     const upright = (sel: string) => page.locator(sel).evaluate((el) => getComputedStyle(el).transform === 'none')
     expect(await upright('[data-place-card="solo"]')).toBe(true)
-    expect(await upright('[data-place-card="hotseat"]')).toBe(false)
-    // Plan item 259: the card laid flat still reads: its words foreshortened to 0.8 of their height or more (at 48 deg
-    // 'Two at the table' read under 12 px).
-    const squash = await page.locator('[data-place-card="hotseat"] .place-word').evaluate((el) => el.getBoundingClientRect().height / (el as HTMLElement).offsetHeight)
-    expect(squash).toBeGreaterThanOrEqual(0.8)
+    expect(await upright('[data-place-card="hotseat"]')).toBe(true)
     await page.locator('[data-place-card="hotseat"]').click()
     await expect(page.locator('[data-place-card="hotseat"] input')).toBeChecked()
-    await expect.poll(() => upright('[data-place-card="hotseat"]')).toBe(true)
-    await expect.poll(() => upright('[data-place-card="solo"]')).toBe(false)
+    expect(await upright('[data-place-card="solo"]')).toBe(true)
     // The card's word is shown; the radio's own text stays for screen readers only.
     await expect(page.locator('[data-place-card="hotseat"] .place-word')).toBeVisible()
     // The flyer's rule is a stamp, and no box in the left column is a tall block of under six words.
