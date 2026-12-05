@@ -2741,6 +2741,11 @@ body:has(#dlg-pause[open]) .paused-note {
 .play .tray > .tray-peek :is(.build-cost, .tray-name) {
   visibility: hidden;
 }
+/* Plan item 876: and its tags too (the 'For' answer tag, the role glyph and word, the pips): crisp over the faded
+   picture they read as a ghost of a half card under the pager. The peek is the picture fading into 'more'. */
+.play .tray-wrap .tray > .tray-peek :is(.tray-answers, .tray-role, .tray-role-word, .tray-pips, .tray-stats) {
+  visibility: hidden;
+}
 /* Plan item 166: the packet under the brass tab fades out beneath it rather than being cut by it. Plan item 854: over
    a packet's width (fully gone under the 34 px tab, whole 104 px in), so the peek reads as a fade into 'more'; the
    26 -> 64 px ramp left the peek crisp up to the tab and read as clipped by it. */
@@ -6207,12 +6212,16 @@ body:has(#dlg-pause[open]) .paused-note {
   place-items: start center;
   padding-top: 13px;
 }
+/* (plan item 876: centred on the tab, inside its width: reaching past its left edge it sat over the peeking packet
+   and read as a pager stuck on the arrow) */
 .tray-count {
   position: absolute;
-  right: 1px;
+  left: 50%;
   bottom: 2px;
+  translate: -50% 0;
   z-index: var(--z-raise);
-  padding: 0 4px;
+  padding: 0 2px;
+  letter-spacing: -0.02em;
   border-radius: var(--r-pill);
   background: var(--paper-hi);
   box-shadow: 0 0 0 1.5px var(--line);

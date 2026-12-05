@@ -84,6 +84,7 @@ test('at D every rack is a shelf: pictures 56 px+, no text under 12 px, affordab
   expect(flips.rich).toBe(flips.all)
 })
 
+// (plan item 876: inside the tab's width too, not reaching over the packet peeking under it)
 test('on a phone the rack counts n/N on the More arrow, in view', async ({ page, hasTouch }) => {
   test.skip(!hasTouch, 'phone rack')
   await open(page, 27)
@@ -97,7 +98,7 @@ test('on a phone the rack counts n/N on the More arrow, in view', async ({ page,
       const hit = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2)
       const hi = more.left + 4
       const clear = [...document.querySelectorAll<HTMLElement>('.tray > .tray-tower')].filter((k) => k.getBoundingClientRect().right <= hi).length
-      return { text: count.textContent, onTop: !!hit && (hit === count || count.contains(hit) || hit.closest('.tray-more') !== null), inArrow: c.bottom <= more.bottom + 1 && c.top >= more.top, clear }
+      return { text: count.textContent, onTop: !!hit && (hit === count || count.contains(hit) || hit.closest('.tray-more') !== null), inArrow: c.bottom <= more.bottom + 1 && c.top >= more.top && c.left >= more.left - 1 && c.right <= more.right + 1, clear }
     })
   const a = await read()
   expect(a.onTop).toBe(true)
