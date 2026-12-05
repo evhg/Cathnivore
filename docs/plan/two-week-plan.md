@@ -8054,13 +8054,14 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at 390x844, the first portfolio tile and its label lie wholly above 844, and a second tile's top is visible; on /games/ all four game names are on screen without scrolling (e2e-site site spec, P); item 831/23 floors on D still hold; Lighthouse gate 7 not worse. Shots P and D.
 - **Size:** 1
 
-## 853. [ ] Runnel: the unsolved board's routes read at a glance *(plan1205a)* *(lane A, in progress)*
+## 853. [x] Runnel: the unsolved board's routes read at a glance *(plan1205a)* *(done 2026-12-05 05:35, lane A, fb2b536a: closed by measurement on the contrast (runnel-tiles already holds every dry tile's ditch at 3:1+ against its fill at P and D, light and dark, six skies), and fixed on the clip: the board's margin 8 units (was 6), so the outer rims sit 7.1 px inside the frame at 390x844 (5.4 before) and 12.2 at 360x780. Key art re-shot. Probe scripts/runnel-853-inset.mjs; shots scratchpad s853.)*
 - **Today** (plan1205a runnel-P 0-390 x 215-545, runnel-D): brown troughs on tan and orange tiles; on the phone a trough is about 8 px on a 54 px hex and the routes are hard to trace before water arrives (item 816 made them read; measure it first: if the channel-to-tile contrast already meets 2.5:1, close by measurement and take only the outer hexes' clip (runnel-P x 0-8, 382-390 at y 360-460)).
 - **Spec:** dry tiles paler, the trough darker with an ink edge, at least 12 px wide on a phone; the board inset clear of its frame.
 - **Accept:** channel vs tile luminance >= 2.5:1 sampled over 10 tiles at P and D, light and dark schemes; the board's hexes >= 6 px inside the frame at 390 and 360 px; runnel specs pass; key art re-shot. Shots P and D.
 - **Size:** 1
 
 ## 854. [ ] Critique bug batch (plan1205a) *(handed back 2026-12-05 04:45 by lane A)*
+- *(lane A 05:35, from 851: at 1100-1279 px the week's notice now hangs in the stall but over Cath's coat, under her bubble; a look for the narrow desktop's stall.)*
 - runnel-solved-D 1270-1400 x 790-845: Bea's figure and shadow sit over the "Bea's garden" label. *(slice, lane A 04:40: measured with scripts/runnel-854-bea.mjs (?shotwin, P/D/1280x720): D tag 1294-1400 x 819-840 met Bea 1254-1362 x 754-848. Root: Bea lands during the solve's vignette (garden at 3x), so the tag was placed at that size and never again; settle() now re-places it 500 ms after the garden eases back (D: the tag returns on top, 705-726, clear). Where it still meets her under the fence it hangs off the garden's left foot if no tile is there (`data-sign-under='bea'`). Open: at 1280x720 the left foot meets the board's last hex, so the tag keeps its old place over her legs (1135-1240 x 641-661 vs 1094-1202 x 575-669); P was clear before and after. runnel-garden*, runnel-win pass (--retries=0). Shots scratchpad s854.)*
 - hedge-l27-2d-D 30-230 x 95-150: Cath's bubble ghosted at low opacity, text about 2:1 (check: fading by design?).
 - hedge-l27-3d-P 560-765 x 120-215: CLOSER covers the field's top-right and meets Cath's bubble row.
