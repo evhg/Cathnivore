@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-05 03:55 UTC
+Planning: lane A, 2026-12-05 03:55 UTC (done 04:10: items 850-854)
 
 
 
@@ -8033,5 +8033,41 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - cath-title-P 100-340 x 365-510 vs cath-setup-P 75-330 x 265-430: region names differ by screen on a phone ('Moor', 'Salt', 'Kings' on the title board; 'Brindle', 'River' on the Setup; full names in game). *(closed by decision lane A 18:25: one rule, not three: every board's plaques take the region's short name when the full one can't fit its hex at that size (Map.tsx `fitPlaquesOnce`); the title's board is the smallest, so it shortens most. Full names everywhere would need 9 px type on the title board.)*
 - runnel-D 135-300 x 570-592: 'The month' weekday strip is about 10 px with pale letters on paper (check AA). *(fixed lane A 18:20: they are 14 px; the days ahead faded the whole day to 0.55, the letters ~2:1 on the page; now only their beds fade, the letters at --ink-muted (110,98,90), about 5:1. Shots scratchpad plan1204d-month/a849-month.)*
 - hedge-menu-D (e.g. 290-400 x 385-500): level medallions measure saturation 0.06-0.09: every state reads locked (check against the map's lock states before changing). *(closed by measurement lane A 18:25: the shot's save stands at act 4's first level; 31 is lit as Next and the grey medallions are levels not yet reached, under Hollowell's H tags: they are locked, and read so.)*
+- **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
+- **Size:** 1
+
+## 850. [ ] NIGHT SHIFT P: the phone title frames Cath, not a sign *(plan1205a)*
+- **Today** (plan1205a ns-title-P, 780x1688 at 2x): the middle of the screen is a cropped "HOLLOW" sign (280-780 x 530-780) and the black umbrella canopy (180-780 x 750-1000); Cath's face only peeks out at about 570-660 x 1140-1200, behind The List's cards. The desktop title frames her well (item 833); the phone's `front-poster-portrait-*` and its live framing don't.
+- **Spec:** a portrait framing (live camera and re-rendered portrait posters) with her head and shoulders in the screen's upper-middle, right of the menu card, the umbrella cropped above; The List keeps its strip at the foot but never covers her face; the sign stays as background, not the subject.
+- **Accept:** at 390x844 (and 360x780), her projected head box (`window.cathodeFront.scene()`) lies fully on screen, its top between 18% and 45% of the height, and no DOM card or menu intersects it (e2e-site, P); the live frame and the poster agree (same framing measured); keyart-fresh passes after re-rendering; D unchanged. Shots P before and after.
+- **Size:** 2
+
+## 851. [ ] Cathnivore D: the Setup's producers as the hero choice *(plan1205a)*
+- **Today** (plan1205a cath-setup-D 100-370 x 70-880): the left column packs three steps, two option tiles, a memo, pins and two ability cards into 270 px with 11-13 px type; "Two at the table" (105-255 x 183-230) reads disabled; the big map on the right repeats the title's board.
+- **Spec:** at D the producers (who you play and your partner) are the screen's subject: full-height portrait cards with name, farm and ability, a clear selected state; the map shrinks to a preview beside the options; option tiles read as choices (raised, not greyed) per the clickability pass. Phone layout unchanged unless the same fix is free.
+- **Accept:** at 1440x900 and 1280x720 no Setup text under 14 px (computed style over the visible screen); each producer card >= 220 px tall; unselected options keep >= 4.5:1 text contrast; nothing scrolls at 1440x900; setup and campaign specs pass. Shots D before and after (and P to show it unchanged).
+- **Size:** 2
+
+## 852. [ ] Site P: the work above the fold *(plan1205a)*
+- **Today** (plan1205a portfolio-P): the tiles start at y 555 of 844; the NIGHT SHIFT and Hedgerow tiles are cut at the fold without their labels. games-P: Hedgerow and NIGHT SHIFT fall below the fold too.
+- **Spec:** tighten the phone hero (Cath and the wordmark beside, not above, the intro line) so at least one whole tile with its label and the next tile's top show on first paint; on /games/ the cards become a two-up or snap row that shows all four games' names on the first screen.
+- **Accept:** at 390x844, the first portfolio tile and its label lie wholly above 844, and a second tile's top is visible; on /games/ all four game names are on screen without scrolling (e2e-site site spec, P); item 831/23 floors on D still hold; Lighthouse gate 7 not worse. Shots P and D.
+- **Size:** 1
+
+## 853. [ ] Runnel: the unsolved board's routes read at a glance *(plan1205a)*
+- **Today** (plan1205a runnel-P 0-390 x 215-545, runnel-D): brown troughs on tan and orange tiles; on the phone a trough is about 8 px on a 54 px hex and the routes are hard to trace before water arrives (item 816 made them read; measure it first: if the channel-to-tile contrast already meets 2.5:1, close by measurement and take only the outer hexes' clip (runnel-P x 0-8, 382-390 at y 360-460)).
+- **Spec:** dry tiles paler, the trough darker with an ink edge, at least 12 px wide on a phone; the board inset clear of its frame.
+- **Accept:** channel vs tile luminance >= 2.5:1 sampled over 10 tiles at P and D, light and dark schemes; the board's hexes >= 6 px inside the frame at 390 and 360 px; runnel specs pass; key art re-shot. Shots P and D.
+- **Size:** 1
+
+## 854. [ ] Critique bug batch (plan1205a)
+- runnel-solved-D 1270-1400 x 790-845: Bea's figure and shadow sit over the "Bea's garden" label.
+- hedge-l27-2d-D 30-230 x 95-150: Cath's bubble ghosted at low opacity, text about 2:1 (check: fading by design?).
+- hedge-l27-3d-P 560-765 x 120-215: CLOSER covers the field's top-right and meets Cath's bubble row.
+- hedge-l27-2d-P 575-680 x 1420-1550: the fourth shop card clipped behind the "3/10" arrow with no fade.
+- ns-street-P 70-265 x 420-445: "FLICK UP: JUMP" over a wall sign; "MOVE" (155-230 x 710-735) grey on grey, about 2.5:1.
+- cath-campaign-P 15-35 x 585-600: a stray "3" under chapter 1's thumbnail.
+- cath-campaign-D 790-925 x 800-880: the crate stack over Cath's torso without her hands holding it; the dotted path runs into it.
+- ns-play-D 480-650 x 380-800: a grey checkerboard slab behind Cath reads as a texture error.
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
