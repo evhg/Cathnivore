@@ -8369,7 +8369,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** preview 340 px+ wide at 390x844, labels 11 px+, no setup text under 12 px (spec at 390x844 and 360x780); setup-phone and setup-* specs green. Shots P before/after.
 - **Size:** 1
 
-## 894. [ ] Critique bug batch (plan1206c)
+## 894. [ ] Critique bug batch (plan1206c) *(lane A, in progress)*
 - hedge-l27-2d-D 525-590 x 780-820 (and P 335-540 x 1325-1365): the '156 TO GO' plate covers the HOLLOWELL depot sign.
 - cath-game-D 345-515 x 655-725: the Harvest Festival card covers Cath's hands and half the 'Cath's' stamp (535-580 x 680-725).
 - hedge-l27-2d-P 0-780 x 105-1390: the field under a translucent green wash, muddy next to D; check it isn't a stuck overlay (could be a fade).
