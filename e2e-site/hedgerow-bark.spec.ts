@@ -63,10 +63,11 @@ for (const level of [27, 34]) {
     // A second moment inside 8 s stays quiet (the line already up keeps its words); it goes after its 2.6 s.
     const text = await el.locator('p').textContent()
     await page.evaluate(() => (window as unknown as { hedgerow: { game(): { events: unknown[] } } }).hedgerow.game().events.push({ type: 'rally' }))
+    // Her Rally is a cast: arms up. (Polled at once: the cast lasts 0.8 s of game time, and on a slow CI runner the
+    // 300 ms wait below plus the read used it up before the poll began, E2E red on 7a2593ab and its solo rerun.)
+    await expect.poll(() => page.evaluate(() => (window as unknown as { hedgerow: HG }).hedgerow.heroMood()), { timeout: 2_000, intervals: [20] }).toBe('cheer')
     await page.waitForTimeout(300)
     expect(await el.locator('p').textContent()).toBe(text)
-    // Her Rally is a cast: arms up.
-    await expect.poll(() => page.evaluate(() => (window as unknown as { hedgerow: HG }).hedgerow.heroMood()), { timeout: 2_000, intervals: [50] }).toBe('cheer')
     // Plan item 806: the convoys move on under her line; a count badge that meets it moves it within about half a
     // second (a 250 ms check, a 220 ms glide), so no badge stays under it longer.
     const worst = await page.evaluate(async () => {
