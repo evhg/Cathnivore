@@ -59,6 +59,15 @@ test('plan item 698: the phone rack has no blank strip, every seed swipes into v
     [...document.querySelectorAll('.tray > .tray-peek :is(.build-cost, .tray-name)')].filter((e) => getComputedStyle(e).visibility !== 'hidden').length,
   )
   expect(peekWords).toBe(0)
+  // Plan item 888: nor its paper: no card, band or shadow (a blank faded card read as a ghost under the tab).
+  const peekPaper = await page.evaluate(() => {
+    const k = document.querySelector('.tray > .tray-peek')
+    if (!k) return null
+    return [k, ...k.querySelectorAll(':scope > :not(img)')].concat()
+      .flatMap((e) => [getComputedStyle(e), getComputedStyle(e, '::before'), getComputedStyle(e, '::after')])
+      .filter((cs) => cs.visibility !== 'hidden' && cs.display !== 'none' && (cs.backgroundImage !== 'none' || !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor))).length
+  })
+  if (peekPaper !== null) expect(peekPaper, 'paper on the peeking packet').toBe(0)
   // Plan item 854: the rack fades out over a packet's width before the tab (gone under the tab's 34 px, whole 104 px
   // in), so the peek dissolves into 'more' rather than reading as clipped by the tab (the 26 -> 64 px ramp left it crisp).
   const fade = await page.evaluate(() => {

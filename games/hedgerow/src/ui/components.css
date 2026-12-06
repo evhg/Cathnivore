@@ -6330,3 +6330,14 @@ body:has(#dlg-pause[open]) .paused-note {
   #panel .tray-wrap .tray:not(.tray-long) > .tray-tower img.tray-icon { width: 64px; height: 64px; margin: -12px 0 -18px; }
   #panel .tray-wrap .tray:not(.tray-long) > .tray-tower .tray-name { margin-top: 2px; font-size: 0.875rem; line-height: 1.1; }
 }
+
+/* Plan item 888: the peeking packet's paper goes too: its card and band, fading under the More tab with nothing on them,
+   read as a blank ghost card (plan1206b hedge tray P). The peek is the seed's picture alone, dissolving into 'more'.
+   (Last in the file, specific enough to out-rank the phone tray's card rules.) */
+.play .tray-wrap.more-shown .tray > .tray-tower.tray-peek[data-kind],
+.play .tray-wrap.more-shown .tray > .tray-tower.tray-peek[data-kind]::before,
+.play .tray-wrap.more-shown .tray > .tray-tower.tray-peek[data-kind]::after {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
