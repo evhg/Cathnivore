@@ -11,6 +11,7 @@ import { kitFor } from "./fieldkit";
 import { drawKitBarn } from "./fieldkitart";
 import {
   ENEMIES,
+  HERO,
   MEGAS,
   bridgeOpen,
   setPiece,
@@ -260,6 +261,8 @@ function runOf(level: Level, e: { dist: number; lane?: number | null }): "up" | 
 const HERO_MIN_PX = 72;
 /** Plan item 713: her cast's staged moment, in seconds. */
 const CAST_S = 0.8;
+/** Plan item 897: how long her reach ring stands after a tap, in seconds. */
+const REACH_S = 2.2;
 
 export class Renderer {
   private ctx: CanvasRenderingContext2D;
@@ -304,6 +307,14 @@ export class Renderer {
   /** Plan item 713: seconds since her Rally or the neighbours' call (her cast: arms up, a gold burst behind her). */
   private heroCast = 9;
   private castPie = false;
+  /** Plan item 897: seconds since the player tapped her (her reach ring shows for `REACH_S`). */
+  private reachT = 9;
+  /** Plan item 897: her reach ring drawn last frame (cells and px), for tests; null when none. */
+  shownReach: { range: number; px: number } | null = null;
+  /** Plan item 897: a tap on her shows how far she reaches (the ring her lane holds are made in). */
+  showReach(): void {
+    this.reachT = 0;
+  }
   private shake = 0;
   private flash = 0;
   private flashColor = "255,60,40";
@@ -615,7 +626,12 @@ export class Renderer {
   onHero(clientX: number, clientY: number, game: Game): boolean {
     const p = this.worldAt(clientX, clientY);
     const h = game.hero;
-    return Math.abs(p.x - h.x) < 0.35 && p.y > h.y - 0.75 && p.y < h.y + 0.25;
+    // Plan item 897: her hit box is her drawn figure (she grows on a small field), never less than a cell's 0.7 x 1.
+    const px = this.heroPx();
+    const cell = this.view.cellSize || 1;
+    const half = Math.max(0.35, px.w / cell / 2);
+    const up = Math.max(0.75, px.h / cell);
+    return Math.abs(p.x - h.x) < half && p.y > h.y - up && p.y < h.y + 0.25;
   }
 
   feed(events: GameEvent[], game: Game): void {
@@ -1788,6 +1804,7 @@ export class Renderer {
     this.heroSwung += dt;
     this.heroThrew += dt;
     this.heroCast += dt;
+    this.reachT += dt;
     this.moodCheer += dt;
     this.moodWorry += dt;
     this.moodPlant += dt;
@@ -1795,7 +1812,8 @@ export class Renderer {
     this.towersSeen = game.towers.length;
     const mood = (this.heroCast < CAST_S && !this.castPie) || this.moodCheer < 1.4 ? "cheer" : this.moodWorry < 1.4 ? "worried" : this.moodPlant < 1.2 ? "plant" : "rest";
     this.levelBeat += dt;
-    this.heroMood = this.heroSwung < 0.3 && h.down === 0 ? "swing" : mood;
+    // Plan item 897: a leak's start (its first 0.6 s) shows over a swing, so she reacts to it at once.
+    this.heroMood = this.heroSwung < 0.3 && h.down === 0 && !(this.moodWorry < 0.6 && mood === "worried") ? "swing" : mood;
     const walking = Math.hypot(h.tx - h.x, h.ty - h.y) > 0.03 && h.down === 0;
     if (walking && !this.reducedMotion) {
       if (!this.printFrom || Math.hypot(h.x - this.printFrom.x, h.y - this.printFrom.y) > 0.16) {
@@ -1842,6 +1860,37 @@ export class Renderer {
         ctx.restore();
       },
     });
+    // Plan item 897: a tap on her rings out her reach (where she engages), gold, on the ground under her, fading over
+    // REACH_S; under reduced motion it stands still and fades.
+    this.shownReach = null;
+    if (this.reachT < REACH_S && h.down === 0) {
+      const k = this.reachT / REACH_S;
+      const r = (HERO.reach + 0.25) * s;
+      this.shownReach = { range: HERO.reach + 0.25, px: r };
+      items.push({
+        y: h.y + 0.2,
+        draw: () => {
+          const cx = X(h.x);
+          const cy = Y(h.y + 0.22);
+          const grow = this.reducedMotion ? 1 : 0.86 + 0.14 * Math.min(1, this.reachT / 0.18);
+          ctx.save();
+          ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+          ctx.fillStyle = "rgba(242,201,76,0.16)";
+          ctx.strokeStyle = "rgba(60,40,10,0.55)";
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * grow, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(255,226,122,0.95)";
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([8, 5]);
+          ctx.lineDashOffset = this.reducedMotion ? 0 : -t * 14;
+          ctx.stroke();
+          ctx.restore();
+        },
+      });
+    }
     // Plan item 713: her cast, staged over 0.8 s: a gold burst opens behind her and fades (under reduced motion a glow
     // that only fades), drawn just before her figure.
     if (this.heroCast < CAST_S && h.down === 0) {

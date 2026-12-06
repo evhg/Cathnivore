@@ -934,6 +934,8 @@ if (SANDBOX)
     // Plan item 114: Cath's drawn size in 2D (null in 3D).
     heroPx: () => (renderer as { heroPx?: () => { h: number; w: number } } | null)?.heroPx?.() ?? null,
     heroMood: () => (renderer as { heroMood?: string } | null)?.heroMood ?? null,
+    /** Plan item 897: her reach ring as drawn last frame (cells, px), null when none. */
+    heroReach: () => (renderer as { shownReach?: { range: number; px: number } | null } | null)?.shownReach ?? null,
     // Plan item 162: her face's and hair's brightness in 3D (null in 2D).
     faceTone: () => (renderer && is3D(renderer) ? renderer.faceTone() : null),
     // Plan item 98: the 3D gate signs' letter height on screen (null in 2D).
@@ -4349,6 +4351,8 @@ function select(col: number, row: number): void {
 function heroStatus(): void {
   if (!game || !renderer) return;
   const h = game.hero;
+  // Plan item 897: a tap on her always rings out her reach.
+  (renderer as { showReach?: () => void }).showReach?.();
   if (!player && h.down <= 0 && betweenRounds(game) && game.phase !== "won" && game.phase !== "lost") {
     posting = !posting;
     renderer.heroSelected = posting;
