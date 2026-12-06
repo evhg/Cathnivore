@@ -293,3 +293,6 @@ Newest at the bottom. At most 5 lines per entry, under 250 lines in all (SPEC 16
 
 - 2026-12-06 08:10 lane A (planning): plan1206b gave items 883-888. Dropped from the critique: the campaign pointer 'ending at the atlas edge' (item 882's deliberate fix) and the street D shot showing the case board (a shot-timing issue, not a game fault).
 - 2026-12-06 08:42 lane A (881): the plan's 'mauve slab' was the Ghost's crimson scarf (item 739), kept; the fix is order: the sling rides over the scarf (3.6 cm raise on her front) with her hand on it. The rifle case moves left behind the list's dark column rather than shrinking, so item 826's open case keeps its size.
+- 2026-12-06 09:10 lane A (884): the field's '+N' numbers stand only under reduced motion (where no coin flies) and for a boss's payout; the four number-layout specs now run under reduced motion rather than being dropped, and the new hedgerow-purse spec holds the coin path (at most 2 numbers, counter within 600 ms).
+- 2026-12-06 09:12 lane A (888): the tray's peeking packet keeps its picture but no paper, rather than dropping the peek (items 698/854 wanted the hint of more; the paper was what read as a ghost card).
+- 2026-12-06 09:45 lane A (888): a column chip with no clear verge spot now prefers the road beside the queue to a vehicle's cab.
