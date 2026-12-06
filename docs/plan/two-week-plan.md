@@ -8301,7 +8301,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or a logged decision. Shots P and D.
 - **Size:** 1
 
-## 883. [ ] Runnel: the water runs like a stream, not a metro map *(plan1206b)*
+## 883. [ ] Runnel: the water runs like a stream, not a metro map *(plan1206b)* *(lane A, in progress)*
 - **Today** (runnel-solved-D 530-1265 x 110-745, runnel-solved-P): the solved water is straight pale-blue strips with round joints laid over the tile art, reading as a transit diagram; the unsolved channels are flat brown bars (VISION 2 the board is the hero, 4 staged moments).
 - **Build:** each channel cut into its tile (banks, a darker wet edge); water drawn as a ribbon that bends with the channel, a ripple texture scrolling along it; on solve a flow front runs tile by tile from the spring (400-1200 ms), a small splash and the field greening as it arrives. Reduced motion: fades only.
 - **Accept:** channel-to-tile luminance contrast >= 3:1 (runnel-tiles style probe); no water segment straighter than 40 px across a tile edge without a bend; the flow front reads two different frames 600 ms apart (e2e canvas sample); reduced motion has no transform animation. Key art re-shot. Shots P and D, unsolved and solved, before and after.
