@@ -63,6 +63,7 @@ for (const mode of modes) for (const size of sizes) for (const [level, round] of
       const A = f.veh[a], C = f.veh[c]
       const r = meet(A, C) / Math.min(A.w * A.h, C.w * C.h)
       if (r > worst.ov) worst.ov = r
+      if (r > 0.2 && process.env.SHOTALL && !f.shot) { f.shot = true; await p.screenshot({ path: `${out}/${mode}-l${level}-r${round}-${size}-t${i}.png` }) }
       if (r > 0.2) { worst.ovN++; if (process.env.DETAIL) console.log(`  t${i} w${f.wave} ${(r * 100).toFixed(0)}% ${A.kind ?? ''} ${[A.x, A.y, A.w, A.h].map(Math.round)} / ${C.kind ?? ''} ${[C.x, C.y, C.w, C.h].map(Math.round)}`) }
     }
     for (const t of f.tags) for (const v of f.veh) {
