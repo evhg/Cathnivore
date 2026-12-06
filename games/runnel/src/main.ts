@@ -1991,6 +1991,10 @@ function placeStrip(): void {
   strip.root.style.setProperty('--strip-max', r.width ? `${Math.round(right - left)}px` : '')
   // Plan item 638: at D the stage keeps the strip's own height clear, so the solved board draws whole above it
   // (the postcard stands 16 px higher, inside the field's frame, and keeps a hand's gap under the tiles)
+  // Bug 2026-12-06: a long day's card (a two-line title, the week's tally, Watch's fourth key) stood up to 36 px taller
+  // than the rail's room and ran under Cath's line at the rail's foot: such a card sets tighter (its type and gaps),
+  // and stays so while it is open, so a re-measure can't flip it back and forth.
+  if (railTop && railBox && strip.root.offsetHeight > Math.round(railBox.bottom - pageTop) + 1) strip.root.setAttribute('data-tight', '')
   document.body.style.setProperty('--strip-h', `${Math.round(strip.root.offsetHeight) + (fits ? 34 : 0)}px`)
 }
 window.addEventListener('resize', placeStrip)
@@ -2003,6 +2007,7 @@ function hideStrip(): void {
   strip.root.removeAttribute('data-postcard')
   strip.root.removeAttribute('data-no-postcard')
   strip.root.removeAttribute('data-dock-top')
+  strip.root.removeAttribute('data-tight')
   document.body.classList.remove('has-win-strip', 'has-postcard', 'has-dock-top')
   placeValleySay()
   scheduleValleyPlace()

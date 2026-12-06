@@ -6333,6 +6333,12 @@ body[data-garden-moment] .valley-cath:not([hidden]) { animation: cath-cheer 520m
 .win-pending #btn-new { display: none; }
 /* (with Watch, item 478's fourth key, the keys keep the card's whole width, two by two) */
 .win-strip[data-dock-top]:has(#strip-watch:not([hidden])) .strip-actions { grid-column: 1 / -1; }
+/* (a card taller than the rail's room sets tighter, so it ends above Cath's line at the rail's foot: bug 2026-12-06) */
+.win-strip[data-dock-top][data-tight] { padding-block: 10px 10px; row-gap: 0; }
+.win-strip[data-dock-top][data-tight] .strip-text h2 { font-size: calc(var(--fs-hud-num) * 0.84); line-height: 1.05; }
+.win-strip[data-dock-top][data-tight] .strip-nums { row-gap: 2px; margin-top: 2px; }
+.win-strip[data-dock-top][data-tight] .strip-actions { margin-top: 4px; gap: 6px; }
+.win-strip[data-dock-top][data-tight] .strip-plant svg { width: 80px; height: 80px; }
 
 /* Plan item 820: a dry ditch the water already spills against is damp: its bed takes the water's tint (a seep, not
    yet a stream) and its cracks close, so the network's reach reads ahead of the water. 1.5:1+ off a dead bed. */
