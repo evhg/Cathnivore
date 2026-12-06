@@ -24,15 +24,13 @@ export interface BeaPageModel {
   stamps: BeaStamp[]
   /** Highest value either line can reach (the chart's top). */
   top: number
-  /** How many rounds the chart spans: the rounds played plus one, at least six, at most the game's length. */
+  /** How many rounds the board spans: the game's length (plan item 903: a column per round, chalked or to come). */
   rounds: number
   goods: number
   caption: string
 }
 
 const GOODS_MAX = 6
-/** The chart spans the rounds played plus one, at least six, so the first rounds aren't crammed into a corner. */
-const SPAN_MIN = 6
 
 export function beaPage(state: GameState, seed: number): BeaPageModel {
   const { rounds, events, pool, trustStart } = replayRounds(state, seed)
@@ -49,7 +47,7 @@ export function beaPage(state: GameState, seed: number): BeaPageModel {
     points,
     stamps,
     top,
-    rounds: Math.min(Math.max(SPAN_MIN, points.length), Math.max(state.round + state.pressureDeck.length, points.length - 1)),
+    rounds: Math.max(points.length - 1, state.round + state.pressureDeck.length),
     goods,
     caption: beaCaption(points, stamps, !!state.result?.won),
   }
@@ -67,7 +65,7 @@ export function beaGoods(state: GameState): number {
 export function beaCaption(points: BeaPoint[], stamps: BeaStamp[], won = false): string {
   const last = points.at(-1)
   const prev = points.at(-2)
-  if (!last || !prev) return "Round 1. I'm drawing how we do, Mum!"
+  if (!last || !prev) return "Round 1, chalk ready. I'll tally how we do, Mum!"
   const r = last.round
   if (won) return `We won! I drew the whole town smiling.`
   const freed = stamps.filter((s) => s.round === r)

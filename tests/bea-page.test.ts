@@ -27,7 +27,7 @@ describe("Bea's page (plan item 889)", () => {
     const m = beaPage(createGame(CONFIG, 5), 5)
     expect(m.points).toHaveLength(1)
     expect(m.stamps).toEqual([])
-    expect(m.caption).toMatch(/^Round 1\./)
+    expect(m.caption).toMatch(/^Round 1, chalk ready\./)
     expect(m.caption).not.toMatch(/to come/i)
   })
 

@@ -1,76 +1,176 @@
-import { useMemo, useRef } from 'react'
-import type { GameState, RegionId } from '../engine/types'
-import { REGIONS } from '../content/map'
-import { beaGoods, beaPage } from './beaPage'
+import { useMemo, useRef } from "react";
+import type { GameState, RegionId } from "../engine/types";
+import { REGIONS } from "../content/map";
+import { beaGoods, beaPage } from "./beaPage";
 
-// Plan item 889: Bea's crayon page at the foot of the ledger (it replaces item 287's wireframe stall). A Trust line and
-// a Land line with a point per round's end, a star stamp on the round a region was liberated, her stall gaining goods
-// as the producers' Stalls fill the map, and her caption for the newest round. Each segment, point and stamp is its own
-// element keyed by round, so only a round's new strokes draw on (600 ms; a fade under reduced motion).
+// Plan item 889: Bea's crayon page at the foot of the ledger (it replaces item 287's wireframe stall). Plan item 903:
+// her chart is a chalk tally board, a column per round (a Trust bar and a Land bar per round played), a star stamp on the round a region was liberated, her stall gaining goods
+// as the producers' Stalls fill the map, and her caption for the newest round. Each column and stamp is its own element
+// keyed by round, so only a round's new bars chalk in (360 ms; a fade under reduced motion).
 
-const W = 200
-const H = 80
-const X0 = 8
-const X1 = 192
-const Y0 = 16
-const Y1 = 70
+const W = 200;
+const H = 80;
+const X0 = 8;
+const X1 = 192;
+const Y0 = 16;
+const Y1 = 70;
+/** each bar's width (two a column; 10 columns fit the 184-unit board) */
+const BAR = 6;
 
 const LAND_TOKEN: Partial<Record<RegionId, string>> = {
-  shingleBay: 'shingle',
-  brindleHills: 'brindle',
-}
+  shingleBay: "shingle",
+  brindleHills: "brindle",
+};
 const landColour = (r: RegionId) =>
-  r in REGIONS && ['kingsmarket', 'highmoor', 'saltmarsh', 'rivermead', 'shingleBay', 'oakvale', 'brindleHills'].includes(r) ? `var(--land-${LAND_TOKEN[r] ?? r})` : 'var(--wheat)'
-const STAR = 'M0 -5l1.5 3.3 3.6.4-2.7 2.4.8 3.6L0 2.9l-3.2 1.8.8-3.6-2.7-2.4 3.6-.4z'
+  r in REGIONS &&
+  [
+    "kingsmarket",
+    "highmoor",
+    "saltmarsh",
+    "rivermead",
+    "shingleBay",
+    "oakvale",
+    "brindleHills",
+  ].includes(r)
+    ? `var(--land-${LAND_TOKEN[r] ?? r})`
+    : "var(--wheat)";
+const STAR =
+  "M0 -5l1.5 3.3 3.6.4-2.7 2.4.8 3.6L0 2.9l-3.2 1.8.8-3.6-2.7-2.4 3.6-.4z";
 
-export default function BeaPage({ state, seed }: { state: GameState; seed: number }) {
-  const latest = useRef(state)
-  latest.current = state
+export default function BeaPage({
+  state,
+  seed,
+}: {
+  state: GameState;
+  seed: number;
+}) {
+  const latest = useRef(state);
+  latest.current = state;
   // Replayed once a round (and when the game ends or a new one starts), never once a move.
   const model = useMemo(
     () => beaPage(latest.current, seed),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the replay keys on the round, not on every move's state
     [seed, state.config, state.round, state.result],
-  )
-  const x = (round: number) => X0 + (round / Math.max(1, model.rounds)) * (X1 - X0)
-  // the axis starts a little under the lowest reading, so a round's slip shows as a slope, not a flat line at the top
-  const floor = Math.max(0, Math.min(...model.points.map((p) => Math.min(p.trust, p.land))) - 4)
-  const y = (v: number) => Y1 - ((Math.max(0, v) - floor) / Math.max(1, model.top - floor)) * (Y1 - Y0)
+  );
+  // a column per round of the game, centred in its slot
+  const col = (round: number) =>
+    X0 + ((round - 0.5) / Math.max(1, model.rounds)) * (X1 - X0);
+  // bars stand on the board's rule from 0, so a slipped count is a shorter bar beside last round's
+  const y = (v: number) =>
+    Y1 - (Math.max(0, v) / Math.max(1, model.top)) * (Y1 - Y0);
+  const played = model.points.length - 1;
   const lines = [
     {
-      key: 'trust',
-      label: 'Trust',
+      key: "trust",
+      label: "Trust",
       value: (p: (typeof model.points)[number]) => p.trust,
     },
     {
-      key: 'land',
-      label: 'Land',
+      key: "land",
+      label: "Land",
       value: (p: (typeof model.points)[number]) => p.land,
     },
-  ] as const
-  const last = model.points.at(-1)!
-  const goods = beaGoods(state)
+  ] as const;
+  const last = model.points.at(-1)!;
+  const goods = beaGoods(state);
   return (
-    <figure className="bea-page" data-bea-page="" data-rounds={model.points.length - 1}>
+    <figure className="bea-page" data-bea-page="" data-rounds={played}>
       <div className="bea-page-art">
-        <svg className="bea-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Bea's chart: Trust ${last.trust}, Land ${last.land}, after ${model.points.length - 1} rounds`}>
-          {/* the crayon axis and a tick per round still to play */}
-          <path className="bea-axis" d={`M${X0 - 2} ${Y1 + 2}H${X1 + 2}M${X0 - 2} ${Y1 + 2}V${Y0 - 6}`} />
-          {Array.from({ length: model.rounds }, (_, i) => (
-            <path key={i} className="bea-tick" d={`M${x(i + 1)} ${Y1}v4`} />
-          ))}
-          {lines.map((l) => (
-            <g key={l.key} className="bea-line" data-line={l.key}>
-              {model.points.slice(1).map((p, i) => (
-                <path key={p.round} className="bea-seg" pathLength={1} d={`M${x(model.points[i]!.round)} ${y(l.value(model.points[i]!))}L${x(p.round)} ${y(l.value(p))}`} />
-              ))}
-              {model.points.map((p) => (
-                <circle key={p.round} className="bea-dot" data-round={p.round} cx={x(p.round)} cy={y(l.value(p))} r={2.4} />
-              ))}
-            </g>
-          ))}
+        <svg
+          className="bea-chart"
+          data-board=""
+          viewBox={`0 0 ${W} ${H}`}
+          role="img"
+          aria-label={`Bea's tally board: Trust ${last.trust}, Land ${last.land}, after ${played} rounds`}
+        >
+          {/* Plan item 903: a slate in its wooden frame, a chalk column per round of the game: the rounds played carry a
+              Trust bar and a Land bar (their height the count), the round in play is a dashed box with a chalk arrow,
+              the rounds to come a chalk dot each, so round 1 is a board ready to fill, not bare axes. */}
+          <rect
+            className="bea-slate"
+            x={1.5}
+            y={1.5}
+            width={W - 3}
+            height={H - 3}
+            rx={3}
+          />
+          <path className="bea-rule" d={`M${X0} ${Y1 + 0.5}H${X1}`} />
+          {/* the opening balance, chalked faintly across the board: where each bar started */}
+          <path
+            className="bea-start"
+            d={`M${X0} ${y(model.points[0]!.trust)}H${X1}`}
+          />
+          {Array.from({ length: model.rounds }, (_, i) => {
+            const round = i + 1;
+            const p = model.points.find((q) => q.round === round);
+            const cx = col(round);
+            if (p)
+              return (
+                <g
+                  key={round}
+                  className="bea-col"
+                  data-round={round}
+                  data-state="played"
+                >
+                  {lines.map((l, k) => {
+                    const v = Math.max(0, l.value(p));
+                    const top = y(v);
+                    return (
+                      <rect
+                        key={l.key}
+                        className="bea-bar"
+                        data-line={l.key}
+                        x={cx - BAR - 0.5 + k * (BAR + 1)}
+                        y={top}
+                        width={BAR}
+                        height={Math.max(1, Y1 - top)}
+                        rx={0.8}
+                      />
+                    );
+                  })}
+                </g>
+              );
+            if (round === played + 1 && !state.result)
+              return (
+                <g
+                  key={round}
+                  className="bea-col"
+                  data-round={round}
+                  data-state="now"
+                >
+                  <rect
+                    className="bea-now"
+                    x={cx - BAR - 1.5}
+                    y={Y0}
+                    width={BAR * 2 + 3}
+                    height={Y1 - Y0 - 1.5}
+                    rx={1.5}
+                  />
+                  <path
+                    className="bea-arrow"
+                    d={`M${cx} ${Y0 - 9}v6M${cx - 2.5} ${Y0 - 5.5}l2.5 2.5 2.5-2.5`}
+                  />
+                </g>
+              );
+            return (
+              <circle
+                key={round}
+                className="bea-col bea-todo"
+                data-round={round}
+                data-state="todo"
+                cx={cx}
+                cy={Y1 - 3}
+                r={1.1}
+              />
+            );
+          })}
           {model.stamps.map((s) => (
-            <g key={s.region} className="bea-stamp" data-region={s.region} transform={`translate(${x(s.round)} 7) rotate(${((s.round * 37) % 24) - 12}) scale(1.3)`}>
+            <g
+              key={s.region}
+              className="bea-stamp"
+              data-region={s.region}
+              transform={`translate(${col(s.round)} 8) rotate(${((s.round * 37) % 24) - 12}) scale(1.2)`}
+            >
               <title>{`${REGIONS[s.region]?.name ?? s.region} liberated, round ${s.round}`}</title>
               <path d={STAR} style={{ fill: landColour(s.region) }} />
             </g>
@@ -78,11 +178,27 @@ export default function BeaPage({ state, seed }: { state: GameState; seed: numbe
         </svg>
       </div>
       <div className="bea-foot">
-        <svg className="bea-stall" viewBox="0 0 64 60" aria-label={`Bea's stall: ${goods} goods`} role="img" data-goods={goods}>
-          <path className="bea-awning" d="M6 14h52l-4-9H10zM6 14q3.25 4 6.5 0q3.25 4 6.5 0q3.25 4 6.5 0q3.25 4 6.5 0q3.25 4 6.5 0q3.25 4 6.5 0q3.25 4 6.5 0q3.25 4 6.5 0" />
+        <svg
+          className="bea-stall"
+          viewBox="0 0 64 60"
+          aria-label={`Bea's stall: ${goods} goods`}
+          role="img"
+          data-goods={goods}
+        >
+          <path
+            className="bea-awning"
+            d="M6 14h52l-4-9H10zM6 14q3.25 4 6.5 0q3.25 4 6.5 0q3.25 4 6.5 0q3.25 4 6.5 0q3.25 4 6.5 0q3.25 4 6.5 0q3.25 4 6.5 0q3.25 4 6.5 0"
+          />
           <path d="M10 15v40M54 15v40M3 55h58M12 40h40v15" />
           {Array.from({ length: goods }, (_, i) => (
-            <circle key={i} className="bea-good" data-good={i} cx={17 + (i % 3) * 15} cy={i < 3 ? 34 : 25} r={5} />
+            <circle
+              key={i}
+              className="bea-good"
+              data-good={i}
+              cx={17 + (i % 3) * 15}
+              cy={i < 3 ? 34 : 25}
+              r={5}
+            />
           ))}
         </svg>
         <div className="bea-words">
@@ -100,5 +216,5 @@ export default function BeaPage({ state, seed }: { state: GameState; seed: numbe
         </div>
       </div>
     </figure>
-  )
+  );
 }

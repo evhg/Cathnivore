@@ -7946,31 +7946,41 @@ html.no-animations .actions-sheet .rail-book .round-ledger-roll { animation: non
 .bea-stall .bea-awning { fill: color-mix(in srgb, var(--clay) 30%, transparent); }
 .bea-good { fill: var(--wheat); stroke: var(--soil); stroke-width: 1.4; animation: bea-pop 500ms var(--ease-pop) both; }
 .bea-good:nth-child(even) { fill: var(--clay); }
-.bea-axis, .bea-tick { fill: none; stroke: var(--ink-a35); stroke-width: 1.4; stroke-linecap: round; }
-.bea-seg { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; animation: bea-draw 600ms var(--ease-settle) both; }
-.bea-dot { stroke: var(--paper-hi); stroke-width: 1; animation: bea-pop 600ms var(--ease-settle) both; }
-.bea-line[data-line="trust"] .bea-seg { stroke: var(--pasture); }
-.bea-line[data-line="trust"] .bea-dot { fill: var(--pasture); }
-.bea-line[data-line="land"] .bea-seg { stroke: var(--clay); }
-.bea-line[data-line="land"] .bea-dot { fill: var(--clay); }
+/* Plan item 903: the chart is a chalk tally on a slate in a wooden frame (the campaign tally's recipe, item 309): a
+   Trust bar and a Land bar per round played, the round in play a dashed chalk box under a chalk arrow, the rounds to
+   come a chalk dot each. A round's bars chalk in from the rule in 360 ms (a fade under reduced motion). */
+.bea-chart[data-board] { --chalk: var(--wood-ink); }
+.bea-slate {
+  fill: color-mix(in srgb, var(--wood-lo) 45%, var(--ink-on-fixed-fill));
+  stroke: var(--wood);
+  stroke-width: 3;
+}
+.bea-rule { fill: none; stroke: color-mix(in srgb, var(--chalk) 55%, transparent); stroke-width: 1; stroke-linecap: round; }
+.bea-start { fill: none; stroke: color-mix(in srgb, var(--chalk) 30%, transparent); stroke-width: 0.8; stroke-dasharray: 2 3; }
+.bea-bar { stroke: color-mix(in srgb, var(--chalk) 70%, transparent); stroke-width: 0.6; transform-box: fill-box; transform-origin: bottom; animation: bea-chalk 360ms var(--ease-settle) both; }
+.bea-bar[data-line="trust"] { fill: color-mix(in srgb, var(--pasture) 62%, var(--chalk)); }
+.bea-bar[data-line="land"] { fill: color-mix(in srgb, var(--clay) 62%, var(--chalk)); }
+.bea-now { fill: color-mix(in srgb, var(--chalk) 8%, transparent); stroke: color-mix(in srgb, var(--chalk) 80%, transparent); stroke-width: 0.9; stroke-dasharray: 2.4 1.8; }
+.bea-arrow { fill: none; stroke: var(--chalk); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.bea-todo { fill: color-mix(in srgb, var(--chalk) 55%, transparent); }
 .bea-words { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .bea-key { display: flex; gap: var(--sp-3); margin: 0; font: 700 var(--fs-label)/1.2 var(--font-text); }
 .bea-end::before { content: ''; display: inline-block; width: 12px; height: 3px; margin-right: 4px; border-radius: 2px; vertical-align: middle; background: currentColor; }
 .bea-end[data-line="trust"] { color: var(--gain-ink); }
 .bea-end[data-line="land"] { color: var(--short-ink-shelf); }
-.bea-stamp path { stroke: var(--ink); stroke-width: 0.9; stroke-linejoin: round; animation: bea-pop 600ms var(--ease-pop) both; }
-.bea-dot, .bea-stamp path, .bea-good { transform-box: fill-box; transform-origin: center; }
+.bea-stamp path { stroke: var(--chalk, var(--ink)); stroke-width: 0.9; stroke-linejoin: round; animation: bea-pop 600ms var(--ease-pop) both; }
+.bea-stamp path, .bea-good { transform-box: fill-box; transform-origin: center; }
 .bea-caption {
   margin: 0;
   font: italic 500 var(--fs-small)/1.3 var(--font-voice);
   color: var(--ink);
   animation: bea-fade 600ms linear both;
 }
-@keyframes bea-draw { from { stroke-dashoffset: 1; } }
+@keyframes bea-chalk { from { scale: 1 0; } }
 @keyframes bea-pop { from { opacity: 0; scale: 0.4; } }
 @keyframes bea-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .bea-seg, .bea-dot, .bea-stamp path, .bea-good { animation-name: bea-fade; }
+  .bea-bar, .bea-stamp path, .bea-good { animation-name: bea-fade; }
 }
 html.no-animations .bea-page * { animation: none; }
 /* (889: on a blank ledger, round 1 or a reload, the page takes the rail's room, its art up to 150 px tall) */

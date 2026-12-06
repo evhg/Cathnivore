@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { fillSeed } from './setupSeed'
 
-// Plan item 889: Bea's crayon page fills in as the game runs (it replaced the ledger's wireframe stall and its
+// Plan item 889: Bea's crayon page fills in as the game runs (plan item 903: its chart a chalk tally board) (it replaced the ledger's wireframe stall and its
 // 'Takings to come' note). After round 3 each line has a point per round's end (4+ with the opening), the caption is
-// 14 px+ and AA on the page, no placeholder text is left, and a round's strokes draw on in 400-900 ms (a fade under
+// 14 px+ and AA on the page, no placeholder text is left, and a round's bars chalk in within 400 ms (a fade under
 // reduced motion). D shows it at the ledger's foot; the phone opens its Log sheet on it.
 
 async function playTo(page: Page, round: number) {
@@ -75,7 +75,10 @@ test('Bea fills in her page as the rounds go', async ({ page }, testInfo) => {
   // (the round strip trails the engine while a turn plays out, so the game may be a round further on)
   await expect(bea).toHaveAttribute('data-rounds', /^[3-9]$/)
   const played = Number(await bea.getAttribute('data-rounds'))
-  for (const line of ['trust', 'land']) expect(await bea.locator(`.bea-line[data-line="${line}"] .bea-dot`).count(), `${line} points`).toBe(played + 1)
+  // (plan item 903: a chalk column per round played, a Trust bar and a Land bar each, and a column per round of the game)
+  expect(await bea.locator('.bea-col[data-state="played"]').count(), 'played columns').toBe(played)
+  for (const line of ['trust', 'land']) expect(await bea.locator(`.bea-col[data-state="played"] .bea-bar[data-line="${line}"]`).count(), `${line} bars`).toBe(played)
+  expect(await bea.locator('.bea-col').count()).toBeGreaterThanOrEqual(10)
   const cap = await readCaption(page, `${root} .bea-caption`)
   expect(cap.text).toMatch(new RegExp(`^(Round ${played}: |We won!)`))
   expect(cap.font).toBeGreaterThanOrEqual(14)
@@ -83,17 +86,17 @@ test('Bea fills in her page as the rounds go', async ({ page }, testInfo) => {
   expect(await page.locator('body').innerText()).not.toMatch(/to come/i)
   // the lines' key is type, 12 px+, not SVG text that shrinks with the chart
   for (const size of await bea.locator('.bea-end').evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)))) expect(size).toBeGreaterThanOrEqual(12)
-  // A round's strokes draw on in 400-900 ms.
-  const ms = await bea.locator('.bea-line[data-line="trust"] .bea-seg').last().evaluate((e) => {
+  // A round's bars chalk in within 400 ms (plan item 903).
+  const ms = await bea.locator('.bea-col[data-state="played"] .bea-bar').last().evaluate((e) => {
     const s = getComputedStyle(e)
     return { name: s.animationName, dur: parseFloat(s.animationDuration) * (s.animationDuration.endsWith('ms') ? 1 : 1000) }
   })
-  expect(ms.name).toBe('bea-draw')
-  expect(ms.dur).toBeGreaterThanOrEqual(400)
-  expect(ms.dur).toBeLessThanOrEqual(900)
-  // Under reduced motion the strokes fade in instead.
+  expect(ms.name).toBe('bea-chalk')
+  expect(ms.dur).toBeGreaterThanOrEqual(200)
+  expect(ms.dur).toBeLessThanOrEqual(400)
+  // Under reduced motion the bars fade in instead.
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  expect(await bea.locator('.bea-seg').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('bea-fade')
+  expect(await bea.locator('.bea-bar').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('bea-fade')
 })
 
 test('round 1 opens on a blank page in Bea’s voice, not a placeholder (1440x900)', async ({ page }, testInfo) => {
@@ -106,7 +109,7 @@ test('round 1 opens on a blank page in Bea’s voice, not a placeholder (1440x90
   await expect(bea).toBeVisible()
   await expect(bea).toHaveAttribute('data-rounds', '0')
   const cap = await readCaption(page, '.actions-sheet .bea-page .bea-caption')
-  expect(cap.text).toMatch(/^Round 1\./)
+  expect(cap.text).toMatch(/^Round 1, chalk ready\./)
   expect(cap.font).toBeGreaterThanOrEqual(14)
   expect(cap.ratio).toBeGreaterThanOrEqual(4.5)
   // the page sits under the opening line, clear of it
@@ -115,4 +118,12 @@ test('round 1 opens on a blank page in Bea’s voice, not a placeholder (1440x90
     page: document.querySelector('.actions-sheet .bea-page')!.getBoundingClientRect().top,
   }))
   expect(r.page).toBeGreaterThanOrEqual(r.line)
+  // Plan item 903: round 1 is a chalk board ready to fill, not bare axes: a column per round of the game (10 in 260 px
+  // or less), round 1 boxed under a chalk arrow, the rest a chalk dot each.
+  await expect(bea.locator('.bea-col[data-state="now"][data-round="1"] .bea-now')).toHaveCount(1)
+  expect(await bea.locator('.bea-col[data-state="todo"]').count()).toBe(9)
+  expect(await bea.locator('.bea-slate').count()).toBe(1)
+  const board = await bea.locator('.bea-chart').boundingBox()
+  expect(board!.width).toBeLessThanOrEqual(268)
+  expect(board!.width).toBeGreaterThanOrEqual(200)
 })
