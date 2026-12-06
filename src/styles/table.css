@@ -7129,6 +7129,53 @@ html.no-animations .table-cath-figure { animation: none; }
   .game.game[data-table-cath] .seal-card { top: 152px; rotate: -1deg; }
 }
 
+/* Plan item 879: on a big desktop the ledger is a wooden scoreboard of the table's objects (VISION 1, 3), not a ruled
+   list: four 45 px rows, each the reading's object at 44 px (the slate, the jar, the deeds, the plate, BoardObjects.tsx,
+   whose preview ghost and tick already read as the jar filling or the deeds tearing) beside its 26 px figure, the word
+   set small under the figure. The menu key keeps its column at the right. 176 x 193 px at y 16: clear of the map key
+   (x 524 at 1440) and Cath's bubble (y 220). */
+@media (min-width: 1400px) and (min-height: 860px) {
+  .game.game[data-table-cath] .market-board {
+    grid-template-columns: minmax(0, 1fr) 40px;
+    grid-template-rows: repeat(4, 45px);
+    padding: 3px 0 4px 0;
+    border: 3px solid var(--wood);
+    border-radius: 10px;
+    background:
+      var(--grain-paper),
+      linear-gradient(180deg, var(--paper-on-fixed-fill), color-mix(in srgb, var(--paper-on-fixed-fill) 88%, var(--wheat)));
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--wood-lo) 55%, transparent),
+      0 0 0 1px var(--wood-lo),
+      0 3px 4px rgb(var(--shadow-ink) / .22),
+      var(--e2);
+  }
+  .game.game[data-table-cath] .market-board .board-cell,
+  .game.game[data-table-cath] .market-board .board-cell:first-child { padding: 0 4px 0 8px; }
+  .game.game[data-table-cath] .market-board .board-head {
+    grid-template-columns: 60px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas: "obj num" "obj label";
+    align-items: center;
+    align-content: center;
+    column-gap: 8px;
+    row-gap: 1px;
+  }
+  .game.game[data-table-cath] .market-board .board-head > svg.board-object {
+    display: block; grid-area: obj; justify-self: center; width: auto; height: 44px; max-width: 60px;
+  }
+  .game.game[data-table-cath] .market-board .board-num { grid-area: num; font-size: 1.625rem; line-height: .95; justify-self: start; }
+  .game.game[data-table-cath] .market-board .board-label { grid-area: label; font-size: var(--fs-label); line-height: 1; justify-self: start; }
+  .game.game[data-table-cath] .market-board .board-label-more { display: none; }
+  .game.game[data-table-cath] .market-board .board-menu { margin-top: 2px; }
+  .game.game[data-table-cath] .event-ticket { top: 222px; }
+  .game.game[data-table-cath] .seal-card { top: 222px; }
+  /* Her column stands on the table's foot, so a hand dealt in two rows (seed 4) lifted her line 45 px into the
+     scoreboard. Her column now starts under the board; when her line and figure don't fit, safe alignment lets her
+     sink behind the counter instead of rising. */
+  .game.game[data-table-cath] .table-cath { top: 205px; justify-content: safe flex-end; overflow: visible clip; }
+}
+
 /* Plan item 717: the market's shoppers (RegionFolk.tsx). Each strolls to the far end of its walk, browses, turns and
    strolls back; three paces so a board's people never move in step. Freed land's are in the players' warm colours;
    held land's few go grey under the wrap. Paused while the tab is hidden, still under reduced motion. */

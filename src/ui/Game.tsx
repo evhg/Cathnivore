@@ -338,6 +338,10 @@ const TABLE_CATH_QUERY = '(min-width: 1240px) and (min-height: 760px)'
 /** Plan item 535: how long her line holds the bubble on a shorter desktop table before her tip takes its place. */
 const CATH_TIP_DELAY_MS = 4000
 const TABLE_CATH_TALL_QUERY = '(min-width: 1240px) and (min-height: 880px)'
+/** Plan item 879: under the scoreboard (DESK_WING_QUERY) her column runs from the board's foot to the table's; below
+ *  this height (a hand dealt in two rows at 1440x900) her two-part bubble would sink her behind the counter, so it
+ *  queues her tip as item 535 does on a shorter table. The column's height is fixed by its edges, not its content. */
+const CATH_COLUMN_MIN = 500
 /** Plan item 780: where Hollowell's desk has a wing for Pell's 150 px portrait down the cloth's right edge (table.css). */
 const DESK_WING_QUERY = '(min-width: 1400px) and (min-height: 860px)'
 const PHONE_TABLE_CATH_QUERY = '(max-width: 599.98px) and (min-height: 640px) and (orientation: portrait)'
@@ -985,7 +989,16 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
   const bubbleSuggest = useMedia(TABLE_CATH_TALL_QUERY)
   // Plan item 535: a shorter desktop table queues her tip after her line in the one bubble (see the bubble below).
   const [tipTurnRaw, setTipTurn] = useState(false)
-  const tipQueue = deskTableCath && !bubbleSuggest
+  const tableCathRef = useRef<HTMLElement>(null)
+  const [cathCramped, setCathCramped] = useState(false)
+  useEffect(() => {
+    const el = tableCathRef.current
+    if (!deskTableCath || !deskWing || !el || typeof ResizeObserver === 'undefined') { setCathCramped(false); return }
+    const ro = new ResizeObserver(() => setCathCramped(el.clientHeight > 0 && el.clientHeight < CATH_COLUMN_MIN))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [deskTableCath, deskWing])
+  const tipQueue = deskTableCath && (!bubbleSuggest || cathCramped)
   useEffect(() => {
     setTipTurn(false)
     if (!tipQueue) return
@@ -4107,8 +4120,10 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
         {/* Plan item 171: on an upright phone she speaks from the dock above the hand instead (CathDock), off the board. */}
         {deskTableCath && (
           <section
+            ref={tableCathRef}
             className="table-cath"
             data-cath-stage="counter"
+            data-cramped={cathCramped || undefined}
             data-expression={cathReaction.expression}
             data-pose={cathPose ?? SCREEN_POSE['cathnivore:game']}
             data-beat={cathBeat.kind}
@@ -4120,7 +4135,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
                 queue: her line, then after a beat her tip in its place, so she never speaks from the rail as well. */}
             <p className="table-cath-line voice" aria-live="polite" key={cathReaction.line + (tipTurn ? '|tip' : '')} data-hushed={producerLine ? '' : undefined} data-tip-turn={tipTurn || undefined}>
               {tipTurn && suggestBody ? null : cathReaction.line}
-              {(bubbleSuggest || tipTurn) && suggestBody && (
+              {((bubbleSuggest && !cathCramped) || tipTurn) && suggestBody && (
                 <span className="suggest-line table-cath-suggest" data-testid="suggest-line">
                   {suggestBody}
                 </span>

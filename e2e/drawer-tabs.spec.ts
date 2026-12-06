@@ -46,11 +46,12 @@ test('the readings beside the papers are labelled at 1440x900', async ({ page },
     const m = await l.evaluate((el) => {
       const r = el.getBoundingClientRect()
       const num = el.parentElement!.querySelector('.board-num')!.getBoundingClientRect()
-      return { size: parseFloat(getComputedStyle(el).fontSize), w: r.width, before: r.right <= num.left + 1 && r.bottom > num.top && r.top < num.bottom }
+      // Plan item 879: on the scoreboard the word is set under its figure, from the figure's left edge.
+      return { size: parseFloat(getComputedStyle(el).fontSize), w: r.width, under: r.top >= num.bottom - 2 && r.top <= num.bottom + 8 && Math.abs(r.left - num.left) <= 2 }
     })
     expect(m.size).toBeGreaterThanOrEqual(12)
     expect(m.w).toBeGreaterThan(20)
-    expect(m.before).toBe(true)
+    expect(m.under).toBe(true)
   }
   expect(await page.evaluate(() => document.scrollingElement!.scrollHeight <= innerHeight + 1)).toBe(true)
 })

@@ -1,12 +1,13 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-// Plan item 708: at 1440x900 the readings are a ruled paper ledger (labels 12 px+, figures 22 px+) and Pell's
-// medallion is 120 px+; the ledger, Pell, the plan slab and the hexes don't overlap, and the ledger passes AA.
-for (const scheme of ['light', 'dark'] as const) {
-  test(`the ledger and Pell at 1440x900 ${scheme}`, async ({ page }, info) => {
+// Plan item 708: at 1440x900 the readings are a ledger (labels 12 px+) and Pell's medallion is 120 px+; the ledger,
+// Pell, the plan slab and the hexes don't overlap, and the ledger passes AA. Plan item 879: the ledger is a scoreboard
+// of the table's objects, each 44 px+ beside a 26 px+ figure, ending above Cath's bubble and left of the map key.
+for (const [scheme, w, h] of [['light', 1440, 900], ['dark', 1440, 900], ['light', 1920, 1080]] as const) {
+  test(`the ledger and Pell at ${w}x${h} ${scheme}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-chromium', 'the big desktop table')
-    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.setViewportSize({ width: w, height: h })
     await page.emulateMedia({ colorScheme: scheme })
     await page.goto('/')
     await page.getByText('Quick Game').click()
@@ -20,13 +21,20 @@ for (const scheme of ['light', 'dark'] as const) {
       const labels = [...document.querySelectorAll('.market-board .board-label')].filter((e) => e.getBoundingClientRect().width > 2).map(fs)
       const nums = [...document.querySelectorAll('.market-board .board-num')].map(fs)
       const hexes = [...document.querySelectorAll('.region-hex polygon')].map(box).filter((b) => b.r > b.l)
-      return { labels, nums, ledger: box(document.querySelector('.market-board')!), pell: box(document.querySelector('.rival-frame')!), slab: box(document.querySelector('.plan-strip')!), hexes }
+      const objects = [...document.querySelectorAll('.market-board svg.board-object')].map((e) => e.getBoundingClientRect()).map((b) => Math.max(b.width, b.height))
+      const bubble = document.querySelector('.table-cath-line')
+      const key = document.querySelector('.map-key')
+      return { labels, nums, objects, bubble: bubble ? box(bubble) : null, key: key ? box(key) : null, ledger: box(document.querySelector('.market-board')!), pell: box(document.querySelector('.rival-frame')!), slab: box(document.querySelector('.plan-strip')!), hexes }
     })
     const meet = (a: { l: number; t: number; r: number; b: number }, b: typeof a) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b
     expect(m.labels).toHaveLength(4)
     for (const s of m.labels) expect(s, 'ledger label').toBeGreaterThanOrEqual(12)
     expect(m.nums).toHaveLength(4)
-    for (const s of m.nums) expect(s, 'ledger figure').toBeGreaterThanOrEqual(22)
+    for (const s of m.nums) expect(s, 'ledger figure').toBeGreaterThanOrEqual(26)
+    expect(m.objects).toHaveLength(4)
+    for (const s of m.objects) expect(s, 'ledger object').toBeGreaterThanOrEqual(44)
+    if (m.bubble) expect(m.ledger.b, 'ledger above her bubble').toBeLessThanOrEqual(m.bubble.t)
+    if (m.key) expect(meet(m.ledger, m.key), 'ledger and the map key').toBe(false)
     expect(m.pell.r - m.pell.l, 'Pell medallion').toBeGreaterThanOrEqual(120)
     expect(meet(m.ledger, m.pell), 'ledger and Pell').toBe(false)
     expect(meet(m.ledger, m.slab), 'ledger and slab').toBe(false)
