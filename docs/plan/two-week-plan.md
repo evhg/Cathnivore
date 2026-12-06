@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-06 17:10 UTC
+Planning: lane A, 2026-12-06 17:10 UTC (done 17:30: items 895-901)
 
 
 
@@ -8375,3 +8375,46 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - hedge-l27-2d-P 0-780 x 105-1390: the field under a translucent green wash, muddy next to D; check it isn't a stuck overlay (could be a fade). *(measured 11:38, lane A, scripts/hedgerow-894-wash.mjs: not a fade and not DOM: 150 ms, 1 s and 3 s after the field guide closes no element over 300x600 px has a background but `main.stage` (opaque, under the canvas), and the wash holds in every frame (scratchpad wash-late3.png), so it is drawn in the 2D canvas at P. Next: find the canvas pass (a phone-only field tint or a dim kept up by a tip) and compare P and D pixel saturation on the same plot. *(closed by measurement 15:31, lane A, scripts/hedgerow-894-grade.mjs (sandbox `hedgerow2d.grade(on)`): the field's middle 60% at P reads saturation 0.306 / lightness 0.460, at D 0.311 / 0.478, so P is not muddier than D; the sun grade moves it under 1% (P 0.313 / 0.457 with it off). The pale green over the whole P canvas is the field's own meadow bed, which at D shows as the lighter rectangle under the plots (262-790 px) inside the darker margin; at P the field fills the canvas so the bed does too. Kept. Shots scratchpad s894 g-P/D-on/off.)*
 - **Accept:** each closed by a fix with a spec or measurement, or a logged decision. Shots P and D.
 - **Size:** 1
+
+## 895. [ ] Cathnivore P: the whole hand within reach *(plan1206d)*
+- **Today** (cath-game-P 0-390 x 650-770): the phone shows 3 action cards in a row; D shows 7 plus the 'NOT YET' deck (cath-game-D 340-1410 x 745-885). Nothing on the phone says there are more cards, or how to reach them (VISION 2 the table is the hero, 3 no mystery). (Checked: the third card is whole, not clipped as the critique said.)
+- **Build:** a fanned hand docked above the nav: the cards overlap in an arc, a swipe or drag runs through them, and a tap lifts a card to full size with its cost and a Play key. A '3 of 7' count and the deck's stub sit at the fan's end. Measure first: if the rail already scrolls, the fan and the count are the work.
+- **Accept:** every action card can be reached at 390x844 and 360x780 (spec: tap each in turn); a lifted card is 160 CSS px wide or more; no card is cut by the screen at rest; the lift takes 120-250 ms, a fade under reduced motion. Shots P and D.
+- **Size:** 2
+
+## 896. [ ] Runnel: Bea's garden grows with every solved day *(plan1206d)*
+- **Today** (runnel-solved-D 30-140 x 340-465): the day's reward ('Bea's garden: a pumpkin') is only a stamp in the side panel; the garden in the scene (runnel-solved-D 1190-1400 x 700-840; runnel-P 300-390 x 560-600) never changes (VISION 4 staged payoff, 5 Bea).
+- **Build:** each solved daily plants its reward in the scene's garden, and it stays planted across days (from the saved history). On a solve, the water runs to the beds, the view eases to the garden, the new plant pops up and Bea cheers.
+- **Accept:** the garden's plant count equals the days solved and survives a reload (spec); the moment lasts 600-1200 ms, a fade under reduced motion; the new plant is 32 CSS px tall or more at P and D. Shots P and D, day 1 and day 5.
+- **Size:** 1
+
+## 897. [ ] Hedgerow: Cath as a hero on the field, not a sprite among the towers *(plan1206d)*
+- **Today** (hedge-l27-2d-P 590-650 x 605-720, 2x): Cath stands about 30x58 CSS px, smaller than the towers around her; her level shows only as a small badge (VISION 5, Cath is the face).
+- **Build:** a larger 2D Cath on the field (shared/cath art) with idle, ability and cheer poses; a tap shows her range ring and a bark; she reacts when a vehicle leaks through. The 3D field gets the matching pose states if they're cheap.
+- **Accept:** she stands 72 CSS px tall or more at P; at least 3 pose states (spec reads data-pose); the ring shows within 150 ms of a tap; she reacts within 500 ms of a leak. Shots P and D.
+- **Size:** 1
+
+## 898. [ ] Hedgerow D: the shop and 'Coming up' at reading size *(plan1206d)*
+- **Today** (hedge-l27-2d-D 1065-1415 x 85-340): the critique read the role words ('Slows', 'Shoots', 'Splash') at about 10 px with the cost tags on the art, and the 'Coming up' convoys (1080-1400 x 620-690) as 20 px lorries. Measure first: item 119 set packet prices at 13 px+.
+- **Build:** what the measurement shows short: role words and costs at the type scale, clear of the art; 'Coming up' as a strip of convoy cards with vehicles 36 px wide or more and their trait chips; a stat card on hover or focus.
+- **Accept:** every shop label 12 CSS px or more; no tower art over its cost tag; convoy icons 36 px wide or more; every packet keyboard-focusable. Shots P and D.
+- **Size:** 1
+
+## 899. [ ] NIGHT SHIFT: the opening street's shopfronts *(plan1206d)*
+- **Today** (ns-street-P 0-450 x 100-480, 2x): the left wall is a flat block with a skewed 'TOMAS EGGS' sign; the far buildings (1000-1688 x 0-300) are dark boxes with lit squares; only the noodle bar's neon reads as a place (VISION 1).
+- **Build:** a kit of modular shopfronts (awnings, shutters, lit interiors, hanging signs, drainpipes, wet sills) along the first 60 m of the street, with a few neon signs throwing colour into the puddles.
+- **Accept:** 8 or more distinct shopfront variants within 30 m of the spawn; phone firefight-12 within the cathode-perf budget (260 calls / 260k tris); no single flat colour over 200x200 CSS px in the spawn view at P. Shots P and D.
+- **Size:** 2
+
+## 900. [ ] Cathnivore: Hollowell's pieces as glossy plastic minis *(plan1206d)*
+- **Today** (cath-game-D Kingsmarket 820-960 x 330-380, Saltmarsh 960-1060 x 130-170): Hollowell's outlets are about 30 px orange icons close to the players' stalls in shape, missing VISION's glossy, plastic, over-lit corporate contrast.
+- **Build:** Hollowell's outlets as shiny plastic minis with one silhouette of their own, about 1.5x today's size; placing one lands with a sterile snap and no overshoot, unlike the players' pieces.
+- **Accept:** corporate pieces 40 px or more at D and 26 px at P; their silhouette differs from a stall's (mask diff); the landing takes 200-400 ms with no overshoot. Shots P and D.
+- **Size:** 2
+
+## 901. [ ] Critique bug batch (plan1206d)
+1. games-D (283-400 x 707-722): item 892's bigger Cathnivore Cath now covers the art's 'Shingle Bay' label; move the art's crop or her, so no region name is hidden.
+2. hedge-l27-2d-D (525-590 x 780-850): the '156 TO GO' sign sits on the depot's own sign.
+3. hedge-l27-2d-D, hedge-l34-2d-D (1155-1240 x 85-120): the 'Cath's pick' tag overlaps the Scarecrow's cost tag.
+4. hedge-menu-D (60-245 x 290-405): Cath's map pin covers part of the level 31 stop and its badge.
+5. hedge-l34-2d-P (0-100 x 380-435 and 910-965, 2x): the '52' and '33' count bubbles are cut by the left edge.
