@@ -8376,7 +8376,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or a logged decision. Shots P and D.
 - **Size:** 1
 
-## 895. [ ] Cathnivore P: the whole hand within reach *(plan1206d)*
+## 895. [ ] Cathnivore P: the whole hand within reach *(plan1206d)* *(lane A, in progress)*
 - **Today** (cath-game-P 0-390 x 650-770): the phone shows 3 action cards in a row; D shows 7 plus the 'NOT YET' deck (cath-game-D 340-1410 x 745-885). Nothing on the phone says there are more cards, or how to reach them (VISION 2 the table is the hero, 3 no mystery). (Checked: the third card is whole, not clipped as the critique said.)
 - **Build:** a fanned hand docked above the nav: the cards overlap in an arc, a swipe or drag runs through them, and a tap lifts a card to full size with its cost and a Play key. A '3 of 7' count and the deck's stub sit at the fan's end. Measure first: if the rail already scrolls, the fan and the count are the work.
 - **Accept:** every action card can be reached at 390x844 and 360x780 (spec: tap each in turn); a lifted card is 160 CSS px wide or more; no card is cut by the screen at rest; the lift takes 120-250 ms, a fade under reduced motion. Shots P and D.
