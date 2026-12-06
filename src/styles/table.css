@@ -5438,6 +5438,10 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear; 
     font-size: .9375rem;
     line-height: 1.08;
   }
+  /* Plan item 902: a long name that didn't fit (three lines: 'Buy Harbour Stall Licence' cut by the card's foot at 390,
+     'Buy Roadside Stand' by 10 px at 360) drops its 'Buy' (the price tag on the window says it; the button's spoken
+     name keeps it) and stays 15 px (item 722). Its window height is item 800's rule below. */
+  .action-tray .actions:not([data-fan]) .action-item > button[data-tight]:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-label > .action-verb { display: none; }
   .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost {
     position: absolute;
     left: 5px;
@@ -7751,6 +7755,9 @@ html.no-animations .action-tray .actions:not([data-fan]) .action-item[data-hand-
 /* (plan item 800: a card with a pick line keeps a 60 px picture too; it was 59.6 at 390x844, 100cqh - 62) */
 @media (max-width: 599.98px) and (min-height: 640px) and (orientation: portrait) {
   .action-tray .actions.actions:not([data-fan]) .action-item.action-item:has(.action-pick, button[data-tight]) { --art-h: clamp(60px, calc(100cqh - 60px), 66px); }
+  /* Plan item 902: a tight name (three lines, or two over a pick line: 'Supply 1 Outlet · Brindle Hills') ran 3-17 px
+     past a 100 px card's foot at 360x780 under a 60 px window: its window takes the card's height less its band */
+  .action-tray .actions.actions:not([data-fan]) .action-item.action-item:has(button[data-tight]) { --art-h: clamp(44px, calc(100cqh - 58px), 66px); }
 }
 
 /* Plan item 814: Hollowell's move, looked at, pencils its line from the plan to each target: a slate dash on an
