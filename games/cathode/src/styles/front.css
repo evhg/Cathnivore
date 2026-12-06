@@ -2070,3 +2070,48 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
   .title-col:has(.dossier.is-unfolded.is-open) #menu-hint { visibility: hidden; }
 }
 
+
+/* Plan item 887: on a tall upright phone she is framed in the top half, face and shoulders clear: the menu is a
+   compact two-by-two sheet under her chest (it stood beside her, over her hair and coat), the case line one row under
+   it, the Ledger tab under that, and The List is item 765's strip of prints at the foot (the polaroids' band left her
+   no room). The column runs from under the back link to just above The List (main.ts titleStage frames her above
+   the sheet). Short phones (375x667) keep the column beside her. */
+@media (max-width: 600px) and (orientation: portrait) and (min-height: 720.02px) {
+  .screen.title::before {
+    background:
+      radial-gradient(56% 8% at 80% 12%, rgb(var(--shade-rgb) / .82) 0%, rgb(var(--shade-rgb) / .58) 55%, transparent 100%),
+      linear-gradient(180deg, rgb(var(--shade-rgb) / .7) 0%, rgb(var(--shade-rgb) / .3) 18%, transparent 26%),
+      linear-gradient(0deg, rgb(var(--shade-rgb) / .9) 0%, rgb(var(--shade-rgb) / .8) 38%, rgb(var(--shade-rgb) / .3) 48%, transparent 54%);
+  }
+  .title-col { bottom: var(--list-band, 168px); } /* px-ok: main.ts sets the List's band */
+  .title-col > .menu {
+    order: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    grid-auto-rows: 44px; /* px-ok: tap target */
+    column-gap: 14px; /* px-ok */
+    width: auto;
+    margin: auto 0 0;
+    padding: 6px 14px 4px; /* px-ok */
+    rotate: -.6deg;
+  }
+  .title-col > .menu > .menu-mast, .title-col > .menu > #btn-continue { grid-column: 1 / -1; }
+  .title-col > .menu > .menu-mast { margin: 0; padding-bottom: 4px; } /* px-ok */
+  .title-col > .menu-hint { max-width: none; margin-top: 8px; } /* px-ok */
+  .title-col > .menu-hint .mh-part { display: inline; }
+  .title-col > .menu-hint .mh-sep { display: inline; }
+  .title-col > .menu-hint[data-kicker]:not([data-kicker=""])::before { display: inline; margin: 0 .5em 0 0; }
+  .title-col > .ledger-tab:not([hidden]) { margin-top: 10px; } /* px-ok */
+  /* the strip of prints (item 765's), not the polaroids */
+  .the-list-wall { gap: 10px; padding: 10px 2px 8px; scroll-snap-type: x proximity; } /* px-ok */
+  .mug {
+    grid-template: "photo name" auto "photo line" 1fr / 56px minmax(0, 1fr); /* px-ok: plan item 99's 56 px frame */
+    column-gap: 7px; /* px-ok */
+    row-gap: 2px; /* px-ok */
+    width: calc((100vw - 2 * var(--safe-x) - 58px) / 2); /* px-ok: two prints whole and a 30 px peek of the third */
+    padding: 5px 7px 5px 5px; /* px-ok */
+  }
+  .mug-photo { aspect-ratio: 200 / 240; align-self: start; }
+  .the-list-wall .rumour { -webkit-line-clamp: 4; min-height: 0; }
+}

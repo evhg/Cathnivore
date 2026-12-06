@@ -989,12 +989,17 @@ test('upright, the menu plate stays off her through the loop, and the case line 
       const m = await page.evaluate(() => {
         const box = (s: string) => { const r = document.querySelector(s)!.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom } }
         const scene = (window as unknown as { cathodeFront: { scene(): { figureBox(body?: boolean): B } | null } }).cathodeFront.scene()
-        return { menu: box('#menu'), hint: box('#menu-hint'), list: box('.the-list'), body: scene!.figureBox(true) }
+        return { menu: box('#menu'), hint: box('#menu-hint'), list: box('.the-list'), body: scene!.figureBox(true), bust: (scene as unknown as { shoulderBox(): B }).shoulderBox() }
       })
       const s = JSON.stringify({ vp, t, m })
-      const w = Math.max(0, Math.min(m.menu.right, m.body.right) - Math.max(m.menu.left, m.body.left))
-      const h = Math.max(0, Math.min(m.menu.bottom, m.body.bottom) - Math.max(m.menu.top, m.body.top))
-      expect((w * h) / ((m.body.right - m.body.left) * (m.body.bottom - m.body.top)), s).toBeLessThan(0.05)
+      if (vp.height > 720) {
+        // Plan item 887: a tall phone's menu is a sheet under her bust: it stays off her face and shoulders
+        expect(m.bust.bottom, s).toBeLessThanOrEqual(m.menu.top)
+      } else {
+        const w = Math.max(0, Math.min(m.menu.right, m.body.right) - Math.max(m.menu.left, m.body.left))
+        const h = Math.max(0, Math.min(m.menu.bottom, m.body.bottom) - Math.max(m.menu.top, m.body.top))
+        expect((w * h) / ((m.body.right - m.body.left) * (m.body.bottom - m.body.top)), s).toBeLessThan(0.05)
+      }
       expect(m.hint.bottom, s).toBeLessThanOrEqual(m.list.top)
     }
   }

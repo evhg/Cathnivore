@@ -679,11 +679,22 @@ function listDots(wall: HTMLElement): void {
 function stageTitle(): void {
   scene?.setStage(titleStage());
 }
-function titleStage(): { left: number; top: number; right: number; bottom: number } | null {
+function titleStage(): { left: number; top: number; right: number; bottom: number; bust?: boolean } | null {
   const wall = document.getElementById("the-list-wall")?.getBoundingClientRect();
   const upright = innerWidth < innerHeight && innerWidth < 900;
   if (!upright || !wall || wall.height <= 0) return null;
   const m = Math.round(Math.min(innerWidth, innerHeight) * 0.02);
+  // Plan item 887: a tall upright phone (styles/front.css) runs the column down to just above The List, the menu a
+  // sheet at its foot; she is framed face and shoulders, centred, in the band between the subtitle and the sheet.
+  const col = document.querySelector<HTMLElement>(".title-col");
+  if (col && innerWidth <= 600 && innerHeight > 720) {
+    const list = document.querySelector(".the-list")?.getBoundingClientRect();
+    if (list && list.height > 0) col.style.setProperty("--list-band", `${Math.round(innerHeight - list.top + 10)}px`);
+    const menu = document.getElementById("menu")?.getBoundingClientRect();
+    const sub = document.getElementById("title-sub")?.getBoundingClientRect();
+    if (menu && sub && menu.height > 0) return { left: m, top: Math.round(sub.bottom - innerHeight * 0.02), right: innerWidth - m, bottom: Math.round(menu.top - 6), bust: true };
+  }
+  col?.style.removeProperty("--list-band");
   // The top leaves the umbrella room under the screen's edge so her face falls below the logotype's subtitle.
   // Plan item 294: from 11% down, not 3%, so she stands ~10% smaller and her coat clears the menu plate (at 3% the
   // right-aligned figure's left edge ran 13 px under the plate at 390x844).

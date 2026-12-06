@@ -42,6 +42,12 @@ const UPRIGHT_CUT = 0.72;
 /** Plan item 776: how much of the upright stage's width her chest-up box may take (606 held her to the right 58%,
  *  clear of the menu's column; now only her head keeps clear of it and her shoulder may pass behind the menu card). */
 const UPRIGHT_SPAN = 0.76;
+/** Plan item 887: a tall phone's title frames her bust: from this far over her head's origin (the canopy crops)... */
+const BUST_ROOM = 0.2;
+/** ...down to this fraction of her head's height (her shoulders and the top of her chest, under her hair's ends). */
+const BUST_CUT = 0.76;
+/** ...seen from this height over her feet (m), level with her collarbone. */
+const BUST_EYE = 1.42;
 /** Plan item 850: the upright age gate's window over its copy (fractions of the screen's height). */
 const GATE_WINDOW = [0.06, 0.5] as const;
 /** Plan item 570: how much the upright title's brick glows in its own texture (0 is unlit). */
@@ -61,7 +67,7 @@ export interface FrontSceneOptions {
   keyart?: boolean;
   /** Plan item 850: the upright title's stage at open, so the first frame (drawn before the scene resolves, and the
    *  frame the poster cross-fades into) is already fitted; it framed her face low behind The List until frame 2. */
-  stage?: () => { left: number; top: number; right: number; bottom: number } | null;
+  stage?: () => { left: number; top: number; right: number; bottom: number; bust?: boolean } | null;
   /** Plan item 850: 1 when the age gate is up at open, so the first frame is already the gate's framing. */
   lift?: () => number;
   onProgress?: (share: number, label: string) => void;
@@ -86,7 +92,8 @@ export interface FrontScene {
    * Plan item 148: on an upright phone's title, the free rectangle (CSS px in the canvas) her whole figure stands in,
    * from umbrella to shoes: above The List, at the right. null keeps the loop's own framing.
    */
-  setStage(r: { left: number; top: number; right: number; bottom: number } | null): void;
+  /** Plan item 887: `bust` frames her face and shoulders, centred across the stage (a tall phone's menu sheet is under her). */
+  setStage(r: { left: number; top: number; right: number; bottom: number; bust?: boolean } | null): void;
   /**
    * Plan item 161: on a landscape class pick, the free rectangle (CSS px) between the class list and the stat sheet;
    * the wardrobe fits her whole figure, umbrella to shoes, centred in it. null keeps the wardrobe's own framing.
@@ -140,6 +147,8 @@ export interface FrontScene {
   neonBox(): { left: number; top: number; right: number; bottom: number };
   /** Plan item 117: her face's projected box (chin to crown, ear to ear), in CSS px. */
   faceBox(): { left: number; top: number; right: number; bottom: number };
+  /** Plan item 887: her face and shoulders' projected box (the face box grown out to the shoulder points), in CSS px. */
+  shoulderBox(): { left: number; top: number; right: number; bottom: number };
   /** Plan item 247: the projected box of what she holds in her hands now (the rifle, the shotgun, the carried case),
    *  or null when her hands are empty, and how many of its projected vertices fall inside her face box (0: the prop
    *  stays off her face; a rifle held upright beside her cheek may share the face box's bounds but not its pixels). */
@@ -675,7 +684,7 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
   }
 
   // ---- plan item 148: the upright phone's title frames her whole, inside the stage the menus leave ----
-  let stage: { left: number; top: number; right: number; bottom: number } | null = null;
+  let stage: { left: number; top: number; right: number; bottom: number; bust?: boolean } | null = null;
   let pickStage: { left: number; top: number; right: number; bottom: number } | null = null;
   // A sparse cloud of her posed figure in her own frame (every 7th vertex), so the fit costs a few hundred
   // projections; re-sampled every 20 fits as her idle moves.
@@ -718,12 +727,12 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
     // (plan item 606: the upright title keeps 45 cm, 36 since item 776 framed her chest up, so the Ledger's open paper
     // clears her chin; her face sits in the stage's middle third, under the wordmark's
     // subtitle, not against it)
-    if (cloudBody || cam.aspect < 1) cloud.push(new THREE.Vector3(0, cam.aspect < 1 ? (cloudBody ? 0.2 : 0.36) : 0.4, 0).applyMatrix4(cath.head.matrixWorld).applyMatrix4(inv));
+    if (cloudBody || cam.aspect < 1) cloud.push(new THREE.Vector3(0, cam.aspect < 1 ? (cloudBody ? 0.2 : stage?.bust ? BUST_ROOM : 0.36) : 0.4, 0).applyMatrix4(cath.head.matrixWorld).applyMatrix4(inv));
     // Plan item 526: the upright title frames her waist up, a portrait beside the menu rather than a small whole
     // figure: the fit measures only what lies above her waist (58% of her head's height), and the rest runs off the
     // stage's foot behind The List.
     if (!cloudBody && cam.aspect < 1) {
-      const waist = new THREE.Vector3().applyMatrix4(cath.head.matrixWorld).applyMatrix4(inv).y * UPRIGHT_CUT;
+      const waist = new THREE.Vector3().applyMatrix4(cath.head.matrixWorld).applyMatrix4(inv).y * (stage?.bust ? BUST_CUT : UPRIGHT_CUT);
       const upper = cloud.filter((v) => v.y >= waist);
       if (upper.length > 8) cloud.splice(0, cloud.length, ...upper);
     }
@@ -767,14 +776,16 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
     const hh = hv * cam.aspect;
     // The lens keeps the loop's bearing round her, a little below her waist, looking level at her middle.
     fitDir.subVectors(from, feet).setY(0).normalize();
-    fitAim.set(feet.x, feet.y + 1.05, feet.z);
+    // Plan item 887: a bust framing looks level at her chest from her own height (at 0.95 m a lens that close looked
+    // up her chin)
+    fitAim.set(feet.x, feet.y + (s.bust ? BUST_EYE - 0.05 : 1.05), feet.z);
     // Converge: place, turn by the angles so far, measure, then correct the distance and the angles.
     let d = 4;
     let yaw = 0;
     let pitch = 0;
     for (let pass = 0; pass < 4; pass++) {
       cam.position.copy(fitAim).addScaledVector(fitDir, d);
-      cam.position.y = feet.y + 0.95;
+      cam.position.y = feet.y + (s.bust ? BUST_EYE : 0.95);
       m4.lookAt(cam.position, fitAim, up);
       cam.quaternion.setFromRotationMatrix(m4);
       cam.rotateY(yaw);
@@ -783,10 +794,11 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
       if (pass === 3) break;
       // Plan item 606: an upright title fits her width too, into the stage's right 58% (the menu's column holds
       // its left third), so the closer framing never runs her under the menu
-      d *= centred ? Math.max((bx.t - bx.b) / (nt - nb), (bx.r - bx.l) / (nr - nl)) : cam.aspect < 1 ? Math.max((bx.t - bx.b) / (nt - nb), (bx.r - bx.l) / ((nr - nl) * UPRIGHT_SPAN)) : (bx.t - bx.b) / (nt - nb);
+      const both = centred || !!s.bust;
+      d *= both ? Math.max((bx.t - bx.b) / (nt - nb), (bx.r - bx.l) / (nr - nl)) : cam.aspect < 1 ? Math.max((bx.t - bx.b) / (nt - nb), (bx.r - bx.l) / ((nr - nl) * UPRIGHT_SPAN)) : (bx.t - bx.b) / (nt - nb);
       // Turn and tilt so the box's middle lands on the stage's (its right edge on the stage's right).
       const half = (bx.r - bx.l) / 2;
-      const tx = centred ? (nl + nr) / 2 : Math.max(nl + half, nr - half);
+      const tx = both ? (nl + nr) / 2 : Math.max(nl + half, nr - half);
       const ty = (nt + nb) / 2;
       yaw += Math.atan(hh * tx) - Math.atan(hh * ((bx.l + bx.r) / 2));
       pitch -= Math.atan(hv * ty) - Math.atan(hv * ((bx.t + bx.b) / 2));
@@ -848,7 +860,9 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
     // The band for this screen, then the clear space beside her in it.
     // Plan item 617: on the pick it hangs high on the wall, above her shoulder (at her shoulder, beside her name-sized
     // figure, LUNA read as her name tag), so it is the bar across the street, not a label.
-    const [y0, y1] = !upright ? (pick ? [0.06 * h, 0.22 * h] : [0.13 * h, 0.5 * h]) : pick ? [0.05 * h, 0.2 * h] : [0.555 * h, 0.715 * h];
+    // Plan item 887: a tall phone's menu sheet takes the band under her, so the sign hangs beside her head instead
+    const bust = upright && !pick && !!stage?.bust;
+    const [y0, y1] = bust ? [stage!.top + 0.12 * (stage!.bottom - stage!.top), stage!.top + 0.42 * (stage!.bottom - stage!.top)] : !upright ? (pick ? [0.06 * h, 0.22 * h] : [0.13 * h, 0.5 * h]) : pick ? [0.05 * h, 0.2 * h] : [0.555 * h, 0.715 * h];
     const her = herSpan(y0, y1);
     const lo = !upright && pick && pickStage ? pickStage.left + gap : 0.04 * w;
     const hi = !upright && pick && pickStage ? pickStage.right - gap : 0.97 * w;
@@ -856,7 +870,7 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
     const left: [number, number] = [lo, Math.min(hi, her.l - gap)];
     // The title's menu is left of her: on the desktop the sign takes her right; upright, the space under the menu,
     // left of her. The pick takes the wider side.
-    const [x0, x1] = !pick ? (upright ? left : right) : right[1] - right[0] >= left[1] - left[0] ? right : left;
+    const [x0, x1] = !pick && !bust ? (upright ? left : right) : right[1] - right[0] >= left[1] - left[0] ? right : left;
     const aspect = NEON_W / NEON_H;
     const sw = Math.max(48, Math.min(x1 - x0, (y1 - y0) * aspect, 0.2 * Math.max(w, h)));
     const tx = (x0 + x1) / 2, ty = (y0 + y1) / 2;
@@ -1407,6 +1421,22 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
       // The skull is 0.072 x 0.098 x 0.088 m round the head's origin; the hair adds a little at the crown.
       for (const x of [-0.08, 0.08]) for (const y of [-0.1, 0.12]) for (const z of [-0.02, 0.1]) {
         corner.set(x, y, z).applyMatrix4(cath.head.matrixWorld).project(cam);
+        const sx = r.left + ((corner.x + 1) / 2) * r.width;
+        const sy = r.top + ((1 - corner.y) / 2) * r.height;
+        left = Math.min(left, sx);
+        right = Math.max(right, sx);
+        top = Math.min(top, sy);
+        bottom = Math.max(bottom, sy);
+      }
+      return { left, top, right, bottom };
+    },
+    shoulderBox() {
+      const f = this.faceBox();
+      const r = world.renderer.domElement.getBoundingClientRect();
+      let { left, top, right, bottom } = f;
+      // Her shoulder points in the head's frame: 19 cm out, 20 cm under the head's origin (the coat's shoulder seam).
+      for (const x of [-0.19, 0.19]) {
+        corner.set(x, -0.2, 0).applyMatrix4(cath.head.matrixWorld).project(cam);
         const sx = r.left + ((corner.x + 1) / 2) * r.width;
         const sy = r.top + ((1 - corner.y) / 2) * r.height;
         left = Math.min(left, sx);

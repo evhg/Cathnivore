@@ -117,8 +117,56 @@ for (const gate of [false, true]) {
       expect(r.face.bottom, msg).toBeLessThanOrEqual(r.copy!.top)
     } else {
       expect(r.menu, msg).not.toBeNull()
-      expect(r.face.left, msg).toBeGreaterThanOrEqual(r.menu!.right)
+      // (plan item 887: on a tall phone the menu is a sheet under her, not a column beside her)
+      expect(r.face.bottom, msg).toBeLessThanOrEqual(r.menu!.top)
       expect(r.face.bottom / 844, msg).toBeLessThanOrEqual(0.55)
     }
   })
 }
+
+// Plan item 887: on a tall upright phone she is framed face and shoulders in the top half, the menu a sheet under her:
+// no menu entry, case line or Ledger tab meets her face-and-shoulders box, and the sheet's words read at 4.5:1.
+test('upright on a tall phone, the menu, the case line and the Ledger keep off her face and shoulders', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'the upright phone title')
+  test.setTimeout(300_000)
+  type Box = { left: number; top: number; right: number; bottom: number }
+  for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 780 }]) {
+    await page.setViewportSize(vp)
+    await page.goto('/nightshift/?shot')
+    await page.evaluate(() => localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full', quality: 'phone' })))
+    await page.goto('/nightshift/?front=title&shot&t=8&quality=phone')
+    await page.waitForFunction(() => (window as unknown as W).cathodeFront?.ready === true, null, { timeout: 150_000 })
+    await page.waitForTimeout(600) // the rows' colour transitions settle
+    const m = await page.evaluate(() => {
+      const box = (e: Element | null): Box | null => { if (!e) return null; const b = e.getBoundingClientRect(); return b.height > 0 ? { left: b.left, top: b.top, right: b.right, bottom: b.bottom } : null }
+      const s = (window as unknown as { cathodeFront: { scene(): { shoulderBox(): Box } } }).cathodeFront.scene()
+      // rgb() reads 0-255, color(srgb ...) 0-1
+      const lum = (c: string) => {
+        const n = (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number)
+        const v = n.map((x) => (c.startsWith('color(') ? x : x / 255)).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+        return 0.2126 * (v[0] ?? 0) + 0.7152 * (v[1] ?? 0) + 0.0722 * (v[2] ?? 0)
+      }
+      const menu = document.getElementById('menu')!
+      const paper = getComputedStyle(menu).backgroundColor
+      const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+      const k = Math.min(...[...menu.querySelectorAll('.menu-item:not([hidden]) .menu-label')].map((e) => ratio(lum(getComputedStyle(e).color), lum(paper))))
+      return {
+        bust: s.shoulderBox(),
+        boxes: [box(menu), box(document.getElementById('menu-hint')), box(document.getElementById('ledger-tab'))],
+        contrast: k,
+        paper,
+      }
+    })
+    const msg = JSON.stringify({ vp, m })
+    const meets = (a: Box, b: Box) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+    expect(m.bust.top, msg).toBeGreaterThanOrEqual(0)
+    for (const b of m.boxes) {
+      expect(b, msg).not.toBeNull()
+      expect(meets(b!, m.bust), msg).toBe(false)
+    }
+    // the face and shoulders in the top ~55% of the screen
+    expect(m.bust.bottom / vp.height, msg).toBeLessThanOrEqual(0.56)
+    expect(/rgba|transparent/.test(m.paper), msg).toBe(false)
+    expect(m.contrast, msg).toBeGreaterThanOrEqual(4.5)
+  }
+})
