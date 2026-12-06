@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-06 07:55 UTC
+Planning: lane A, 2026-12-06 07:55 UTC (done 08:10: items 883-888)
 
 
 
@@ -8298,5 +8298,43 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - cath-game-D: two Cath lines at once that disagree: the rail goal card 'Satellite Forecast: I'd save for this one' and her bubble 'I'd play the leaf'. When a play-now tip shows, the goal card drops her quote (goal and cost stay); a spec checks at most one Cath-voiced line on the table. *(closed 2026-12-06 04:35, lane A: while Cath tips a move (`suggested`), the goal card carries `data-tip` and its voice line stands down (table.css, matched to item 616's shelf rule); goal, meter and Keep stay. table-one-voice counts `.goal-feature-line` (red before at 1440x900: 2 lines; green after), saving-goal and rail-board green P+D. Shot scratchpad s882-game-1440.)*
 - cath-setup-D 725-1010 x 690-860: an empty gingham block under Cath's pins in step 3's column. Centre or fill the column; tallest empty band under 60 px at 1440x900. *(tried 2026-12-06 05:30, lane A, reverted: scripts/cathnivore-882-setup.mjs (PORT, OUT) measures step 3's column at 725-1009 x 390-867 with its content ending at 679: a 188 px band. Centring the memo and pins under the head (margin auto) with the pins at 1.2x left bands of 80 and 74 px, floated the memo off its head and wrapped 'This week'. Respacing can't get under 60: the column needs ~130 px more content. Next: fill it with something of Hollowell's push, e.g. his figure leaning on the memo (the rival portrait art) or each pin's one-line rule under it, then re-measure. Shots scratchpad s879 setup-before / setup-a1.)*
 - portfolio-D 120-1340 x 790-810: lane B's studio row has one notch at 'now' against lane A's 24, reading as broken (item 766's failure for a near-empty row). Draw a lane's row only with 3+ sessions in the window, else its notch inline on row A marked 'B'; unit fixture with a 1-session lane. *(closed 2026-12-06 05:27, lane A: `studioRows()` (portfolio/src/studio.ts) gives a lane its own row from 3 sessions (`STUDIO_ROW_MIN`); a quieter lane rides the first row, its notches lettered with the lane (18 px at least, kept inside the track by the 'now' line), the key 'Lane A, B: lane B'; with no lane at 3 the busiest takes the row. tests/portfolio 'studio rows' (24+1, 24+2, 24+3, 1+12, 1+2, 1+0); e2e-site/portfolio-studio updated plus a two-row case (15 passed P+D). Probe scripts/portfolio-882-studio.mjs; shots scratchpad s879 studio-P/D, studio2-P.)*
+- **Accept:** each closed by a fix with a spec or measurement, or a logged decision. Shots P and D.
+- **Size:** 1
+
+## 883. [ ] Runnel: the water runs like a stream, not a metro map *(plan1206b)*
+- **Today** (runnel-solved-D 530-1265 x 110-745, runnel-solved-P): the solved water is straight pale-blue strips with round joints laid over the tile art, reading as a transit diagram; the unsolved channels are flat brown bars (VISION 2 the board is the hero, 4 staged moments).
+- **Build:** each channel cut into its tile (banks, a darker wet edge); water drawn as a ribbon that bends with the channel, a ripple texture scrolling along it; on solve a flow front runs tile by tile from the spring (400-1200 ms), a small splash and the field greening as it arrives. Reduced motion: fades only.
+- **Accept:** channel-to-tile luminance contrast >= 3:1 (runnel-tiles style probe); no water segment straighter than 40 px across a tile edge without a bend; the flow front reads two different frames 600 ms apart (e2e canvas sample); reduced motion has no transform animation. Key art re-shot. Shots P and D, unsolved and solved, before and after.
+- **Size:** 2
+
+## 884. [ ] Hedgerow: rewards fly to the purse instead of piling up on the field *(plan1206b)*
+- **Today** (hedge-l27-3d-P: +76, +12, +9, +19, +24 over the field at once; l27-2d-P 400-470 x 820-850 a half-faded '+87'): gold numbers cover towers and vans and never reach the coin counter (VISION 3 readable, 4 staged).
+- **Build:** a kill's reward is a small coin burst that arcs into the coin pill; the pill ticks up with a pulse; gains landing within 300 ms merge into one; only a big payout (a boss, a round bonus) gets one staged '+N'. 2D and 3D.
+- **Accept:** at most 2 numeric floaters on screen at once during l27 round 15 (spec counts them, P and D, 2D and 3D); every gain moves the counter within 600 ms; no floater sits between 5% and 95% opacity for over 1 s. Shots P and D.
+- **Size:** 1-2
+
+## 885. [ ] Cathnivore campaign: each region its own country under Hollowell's glass, and a liberated look to win *(plan1206b)*
+- **Today** (cath-campaign-D 95-700 x 185-750, P 50-370 x 235-520): all seven regions sit under one cyan glass wash, told apart only by line icons; there is no liberated state on the map to play toward (VISION 2, 4; art direction warm against clinical).
+- **Build:** each region keeps its own palette (heath, salt, orchard...) under a thinner glass with Hollowell's logo and glare; a liberated region is warm paper, bunting and full colour; winning a chapter stages the glass cracking away (800-1200 ms; reduced motion a fade).
+- **Accept:** neighbouring occupied regions' mean colours differ by dE >= 12; a won-chapter fixture shows liberated regions (spec on a seeded save); the staged moment runs on the chapter-won return. Shots P and D, fresh and after chapter 1.
+- **Size:** 2
+
+## 886. [ ] Cath full-figure: a graceful stance, not a mannequin *(plan1206b)*
+- **Today** (cath-campaign-D 770-930 x 355-890; portfolio-D 1190-1330 x 195-670; portfolio-P 285-375 x 160-405): the full figure stands square with straight parallel legs and stiff arms, flat trousers; next to her lively busts she has no presence (Cath bible: graceful posture; VISION 5).
+- **Build:** in `shared/cath/`, a contrapposto stance (weight on one leg, hip and shoulder tilt, the free knee bent), softer arms (one on the hip or holding the pointer with a bent elbow), trouser folds; poses: present (pointer), hand on hip, wave. Campaign and portfolio use them.
+- **Accept:** shoulder line tilted >= 3 deg against the hip line, the legs' axes differ >= 4 deg (unit test on the pose geometry); head 0.13-0.16 of her height; campaign-cath and portfolio specs green; the pointer acceptance of item 882 kept. Shots P and D.
+- **Size:** 2
+
+## 887. [ ] NIGHT SHIFT phone title: Cath framed, the menu beside her, not over her *(plan1206b)*
+- **Today** (ns-title-P): the menu card (15-245 x 410-820 at 2x) and THE JOB lines sit over her hair and coat, the Ledger strip (30-635 x 975-1115) cuts across her chest; hero and UI fight (VISION 1). Desktop separates them.
+- **Build:** at P she is framed in the top ~55% with face and shoulders clear; the menu a compact sheet below her; the Ledger and The List below it (scrolling as now).
+- **Accept:** at 390x844 and 360x780 no menu, job or Ledger box overlaps her face-and-shoulders box (`scene().faceBox()` grown to the shoulders), menu text AA; posters re-rendered; cathode-front specs green. Shots P before/after.
+- **Size:** 1
+
+## 888. [ ] Critique bug batch (plan1206b)
+- cath-setup-P step 2: the board preview's top is cut by the 'Harvest Festival' banner (y 245-258; Highmoor and Saltmarsh labels clipped).
+- hedge-l27-2d-P 30-400 x 140-240: the 'Look at them go!' bubble and her avatar draw half-transparent; check it's not a fade caught mid-way, else fix.
+- hedge tray P (all level shots, 575-680 x 1420-1550 at 2x): the 4th tower card is a blank faded ghost under the pager arrow.
+- hedge-l34-2d-P: the 'x72' tag (255-310 x 1165-1195) on a lorry and the beehive.
 - **Accept:** each closed by a fix with a spec or measurement, or a logged decision. Shots P and D.
 - **Size:** 1
