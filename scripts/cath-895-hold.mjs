@@ -1,0 +1,40 @@
+// Plan item 895 probe: holds the phone hand's Open Stall card (CDP touch) at 390x844 and 360x780, measures the lift and
+// shoots it, then plays it from the Play key. Needs a preview on :4173. node scripts/cath-895-hold.mjs <outdir>
+import { chromium } from '@playwright/test'
+const S = process.argv[2]
+const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH })
+for (const [w, h] of [[390, 844], [360, 780]]) {
+const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })
+const p = await ctx.newPage()
+await p.goto('http://localhost:4173/')
+await p.getByText('Quick Game').click()
+await p.locator('input[inputmode="numeric"]').waitFor({ state: 'attached' })
+const adv = p.getByRole('button', { name: 'Advanced' }); if (await adv.isVisible()) await adv.click()
+await p.locator('input[inputmode="numeric"]').fill('7')
+await p.getByRole('button', { name: 'Start' }).click()
+await p.waitForTimeout(3000)
+const before = await p.locator('.round-hud, .hud').first().textContent().catch(() => '')
+const card = p.locator('.action-tray .actions > .action-item[data-hand-card]').filter({ hasText: 'Open Stall' }).first()
+const bb = await card.boundingBox()
+const cdp = await ctx.newCDPSession(p)
+const pt = [{ x: bb.x + bb.width / 2, y: bb.y + bb.height * 0.75 }]
+await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt })
+const t0 = Date.now()
+await p.waitForSelector('[data-testid=hand-lift][data-ready]', { timeout: 3000 }).catch(() => null)
+console.log(w, 'lift after', Date.now() - t0)
+console.log('during', await p.evaluate(() => !!document.querySelector('[data-testid=hand-lift]')))
+await p.screenshot({ path: `${S}/holding-${w}.png` })
+await p.evaluate(() => document.addEventListener('click', (e) => console.log('CLICK', e.target.className, e.isTrusted), true))
+p.on('console', (m) => console.log('>', m.text()))
+await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+await p.waitForTimeout(300)
+const m = await p.evaluate(() => { const l = document.querySelector('.hand-lift-card'); const r = l?.getBoundingClientRect(); const c = l?.firstElementChild?.getBoundingClientRect(); return { lift: r && [r.left, r.top, r.width, r.height].map(Math.round), copy: c && [c.left, c.top, c.width, c.height].map(Math.round), open: !!document.querySelector('[data-testid=hand-lift]'), selected: document.querySelector('.action-raised-hint')?.textContent ?? null } })
+console.log(JSON.stringify(m))
+await p.screenshot({ path: `${S}/hold-${w}.png` })
+await p.getByTestId('hand-lift').getByRole('button', { name: 'Play', exact: true }).click()
+await p.waitForTimeout(600)
+console.log('after play', await p.evaluate(() => document.querySelector('.action-raised-hint')?.textContent ?? document.querySelector('.actions')?.textContent?.slice(0, 80)))
+await p.screenshot({ path: `${S}/hold-${w}-played.png` })
+await ctx.close()
+}
+await b.close()

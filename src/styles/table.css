@@ -7982,3 +7982,42 @@ html.no-animations .bea-page * { animation: none; }
   .hand-count-step { position: relative; }
   .hand-count-step::after { content: ""; position: absolute; inset: -10px -4px; }
 }
+
+/* Plan item 895: a hand card held still rises out of the phone's hand to read (HandLift.tsx): a 176 px copy over the
+   board with Close and Play under it, over a light veil; it rises in 180 ms, a fade under reduced motion. */
+.hand-lift-host { display: contents; }
+.hand-lift-veil {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  animation: hand-lift-veil 180ms var(--ease-out) both;
+}
+.hand-lift {
+  position: fixed;
+  left: var(--lift-x);
+  bottom: var(--lift-bottom);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: calc(var(--lift-w) * var(--lift-k));
+  visibility: hidden;
+}
+.hand-lift[data-ready] { visibility: visible; animation: hand-lift-rise 180ms var(--ease-out) both; }
+.hand-lift-card {
+  width: calc(var(--lift-w) * var(--lift-k));
+  height: calc(var(--lift-h) * var(--lift-k));
+  filter: drop-shadow(0 10px 14px rgb(var(--shadow-ink) / .35));
+}
+.hand-lift-card > * { transform-origin: 0 0; scale: var(--lift-k); }
+.hand-lift-keys { display: flex; gap: 8px; }
+.hand-lift-keys > button { flex: 1 1 0; min-height: 44px; }
+@keyframes hand-lift-rise {
+  from { opacity: 0; translate: 0 40px; scale: .7; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes hand-lift-veil { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .hand-lift[data-ready] { animation: hand-lift-veil 160ms linear both; }
+}
+html.no-animations .hand-lift[data-ready], html.no-animations .hand-lift-veil { animation: none; }
