@@ -96,6 +96,7 @@ import EndChart from './EndChart'
 import type { TutorialStep } from '../content/chapters'
 import { matchesExpect, resumeIndex, stepMode, tutorialTargetId, upcomingExpect } from '../content/tutorial'
 import TutorialCoach from './TutorialCoach'
+import HandCount from './HandCount'
 import type { Scene as SceneData } from '../content/story/types'
 import { plural } from '../content/plural'
 
@@ -3665,6 +3666,8 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
         </>
       )}
     </section>
+    {/* Plan item 895: the phone hand's count plate ('3-5 of 6 · 9 saving'), on the hand's top edge. */}
+    {!isDesktop && !handOnTable && <HandCount />}
     </div>
   )
 

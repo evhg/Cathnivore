@@ -7934,3 +7934,51 @@ html.no-animations .bea-page * { animation: none; }
   .actions-sheet .rail-book .round-ledger[data-empty] .bea-page { flex: 1 1 auto; min-height: 0; justify-content: center; }
   .actions-sheet .rail-book .round-ledger[data-empty] .bea-page-art { flex: 0 1 auto; height: clamp(52px, 16vh, 144px); }
 }
+
+/* Plan item 895: the phone hand's count plate, '‹ 3–5 of 6 · 9 saving ›' (HandCount.tsx): a paper tab on the hand's
+   top edge, so the row's swipe is never the only sign there are more cards, and its arrows page the hand for a
+   thumb that doesn't swipe. Only the upright phone's hand (item 800's fan); elsewhere the item 266 tabs speak. */
+.hand-count { display: none; }
+@media (max-width: 599.98px) and (min-height: 640px) and (orientation: portrait) {
+  .action-tray .hand-count:not([hidden]) {
+    position: absolute;
+    top: -21px;
+    left: 50%;
+    translate: -50% 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 24px;
+    padding: 0 2px;
+    border-radius: var(--r-pill);
+    background: var(--paper-hi);
+    box-shadow: 0 1px 3px var(--ink-a35), inset 0 0 0 1px var(--ink-a15);
+    color: var(--ink);
+    font: 700 var(--fs-label)/1 var(--font-ui);
+    white-space: nowrap;
+  }
+  .hand-count-words { display: flex; align-items: center; gap: 6px; padding: 0 2px; }
+  .hand-count-deck { color: var(--ink-muted); font-weight: 600; }
+  .hand-count-deck::before { content: "\00B7"; margin-inline-end: 6px; color: var(--ink-muted); }
+  .hand-count[data-in-deck] .hand-count-hand { color: var(--ink-muted); font-weight: 600; }
+  .hand-count[data-in-deck] .hand-count-deck { color: var(--ink); font-weight: 700; }
+  .hand-count-step {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 24px;
+    min-height: 0;
+    padding: 0 0 2px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: none;
+    box-shadow: none;
+    color: var(--ink);
+    font: 700 var(--fs-h3)/1 var(--font-ui);
+  }
+  .hand-count-step:disabled { opacity: .3; }
+  /* a 44 px touch target around the 24 px plate */
+  .hand-count-step { position: relative; }
+  .hand-count-step::after { content: ""; position: absolute; inset: -10px -4px; }
+}
