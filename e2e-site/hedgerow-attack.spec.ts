@@ -78,6 +78,14 @@ for (const reduced of [false, true])
                     done(-1)
                     return
                   }
+                  // The flight's own timing (delay + duration) is the 600 ms promise; the wall clock below only
+                  // checks it lands at all, since a loaded CI runner stalled one 460 ms flight to 731 ms (2026-12-06).
+                  const tm = n.getAnimations()[0]!.effect!.getComputedTiming()
+                  if (Number(tm.delay ?? 0) + Number(tm.duration ?? 0) > 600) {
+                    obs.disconnect()
+                    done(-2)
+                    return
+                  }
                   const t0 = performance.now()
                   new MutationObserver((_l, o2) => {
                     if (!n.isConnected) {
@@ -92,6 +100,6 @@ for (const reduced of [false, true])
         }),
     )
     expect(ms).toBeGreaterThanOrEqual(0)
-    expect(ms).toBeLessThanOrEqual(600)
+    expect(ms).toBeLessThanOrEqual(1500)
     await expect.poll(() => stage.getAttribute('data-coins'), { timeout: 10_000 }).not.toBeNull()
   })
