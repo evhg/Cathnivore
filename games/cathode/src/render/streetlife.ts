@@ -11,9 +11,11 @@ import { LAYER_NO_REFLECT } from "./reflection";
 import { RIM_DRIPS, addStreetWet, type WetPerson } from "./streetwet";
 import { dressStreet, hearShot, initialState, stepStreet, streetLife, streetLook, visible, type AgentState, type StreetPlan, type StreetTier } from "../sim/streetlife";
 
-/** Wet wool in colours that read under neon: camel, olive, oxblood, cobalt, mustard, teal, charcoal, plum, rust,
- * navy. Plan item 745: deeper and more saturated than before (the sodium light warms them all toward beige). */
-const STREET_COATS = ["#8a6238", "#4e5a26", "#6e1c22", "#2a4c8a", "#a87a1a", "#1e6058", "#34343c", "#6a2e5e", "#9a4426", "#1c2c58"];
+/** Wet wool in colours that read under neon: camel, olive, oxblood, cobalt, mustard, teal, charcoal, violet, bottle
+ * green, navy. Plan item 745: deeper and more saturated than before (the sodium light warms them all toward beige).
+ * Plan item 891: plum and rust became violet and bottle green: under the sodium lamps (about 1, 0.78, 0.5) plum, rust
+ * and oxblood all lit to within 15 degrees of red, so a stall's group read as one pink-red coat repeated. */
+export const STREET_COATS = ["#8a6238", "#4e5a26", "#6e1c22", "#2a4c8a", "#a87a1a", "#1e6058", "#34343c", "#4a3a96", "#2f7a3e", "#1c2c58"];
 
 /** Plan item 768: the spread of a coat's value about its swatch (low, high multipliers). */
 export const COAT_VALUE: [number, number] = [0.72, 1.18];

@@ -198,7 +198,11 @@ function buildPin(phone = false): GunRig {
   // blued collar marks each telescoping joint, and the brass cap is polished by her palm.
   const tag = <T extends THREE.Mesh>(m: T, surf: Finish): T => ((m.userData.surf = surf), m);
   const wrap: Finish = { color: 0x1c1714, metal: 0, rough: 0.62, sheen: 0.3, coat: 0.1, band: "leather", scale: 2.4, wear: 0.6 };
-  const steel: Finish = { color: 0x7e848c, metal: 1, rough: 0.34, coat: 0.35, band: "brushed", scale: 1.5, wear: 1 };
+  // Plan item 891: the shaft read as an evenly lit blue-grey tube at D (one value from fist to tip). Darker steel with
+  // a tighter highlight, so the lamp lays a bright streak down it against dark reflections, and worn bright rings
+  // and hairline scratches where the sections slide and her hand has been.
+  const steel: Finish = { color: 0x5a6068, metal: 1, rough: 0.24, coat: 0.45, band: "brushed", scale: 1.5, wear: 1 };
+  const worn: Finish = { color: 0xc4cad2, metal: 1, rough: 0.12, coat: 0.2, band: "brushed", scale: 2, wear: 0 };
   const collar: Finish = { color: 0x24272c, metal: 1, rough: 0.3, coat: 0.6, band: "brushed", wear: 1 };
   b.add(at(tag(cyl(0.017, 0.16, M.rubber, 18), wrap), 0, 0, 0.0));
   const helix: THREE.Vector3[] = [];
@@ -225,6 +229,12 @@ function buildPin(phone = false): GunRig {
   b.add(at(tag(cyl(0.01, 0.2, M.steel, 16), steel), 0, 0, -0.37));
   b.add(at(tag(cyl(0.0118, 0.01, M.steel, 16), collar), 0, 0, -0.465));
   b.add(at(tag(new THREE.Mesh(new THREE.SphereGeometry(0.014, 14, 10), M.steel), steel), 0, 0, -0.475));
+  // Plan item 891: bright wear where each section slides out of the next (a polished ring above each collar) and
+  // a few hairline scratches along the top of the shaft, catching the lamp.
+  b.add(at(tag(cyl(0.01315, 0.006, M.steel, 16), worn), 0, 0, -0.262));
+  b.add(at(tag(cyl(0.01015, 0.005, M.steel, 16), worn), 0, 0, -0.456));
+  for (const [x, z, len, r] of [[0.004, -0.16, 0.07, 0.013], [-0.003, -0.22, 0.045, 0.013], [0.002, -0.33, 0.06, 0.01], [-0.0025, -0.41, 0.035, 0.01]] as const)
+    b.add(at(tag(box(0.0009, 0.0006, len, M.steel), worn), x, Math.sqrt(r * r - x * x) + 0.0001, z));
   b.add(rainBeads());
   // Plan item 712: held forward and leaning out to the right, ready to swing (it stood upright over her shoulder, the
   // tip at the top of the frame): the whole Pin now sits in the right third and the lower half of the view.

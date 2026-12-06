@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildDistrict } from "../games/cathode/src/render/levels/index";
 import * as THREE from "three";
 import { COAT_CUTS, SKINS, crowdStanders, farCoat, farHead, limbParts, NEAR_LIMB, nearParts, standingParts } from "../games/cathode/src/render/crowd";
-import { BEANIES, HATS, SMOKE_ARM, beanieParts, carried, coatCut, cookCap, headWear, limbAngles, nearRig, NEAR_RIG, smokeLift, vendorKind } from "../games/cathode/src/render/streetlife";
+import { BEANIES, HATS, SMOKE_ARM, beanieParts, carried, coatCut, cookCap, headWear, limbAngles, nearRig, NEAR_RIG, smokeLift, STREET_COATS, vendorKind } from "../games/cathode/src/render/streetlife";
 import { RIM_DRIPS, wetLayout, type WetPerson } from "../games/cathode/src/render/streetwet";
 import {
   DUCK_S,
@@ -478,5 +478,30 @@ describe("NIGHT SHIFT near figures move their limbs (plan item 809)", () => {
     expect(drag[3]).toBeCloseTo(NEAR_RIG.smoke.arm);
     expect(drag[5]).toBeCloseTo(NEAR_RIG.smoke.elbow);
     expect(nearRig(still, false, 0)[5]).toBeLessThan(0.3);
+  });
+
+  it("plan item 891: under the sodium lamps the coats keep their hues, and no look and coat is worn by over 30%", () => {
+    // A coat as the sodium lamp lights it (about 1, 0.78, 0.5): its hue in degrees and saturation.
+    const lit = (h: string) => {
+      const [r, g, b] = [1, 3, 5].map((i, k) => (parseInt(h.slice(i, i + 2), 16) / 255) * [1, 0.78, 0.5][k]!) as [number, number, number];
+      const c = new THREE.Color(r, g, b);
+      const hsl = { h: 0, s: 0, l: 0 };
+      c.getHSL(hsl, THREE.LinearSRGBColorSpace);
+      return { hue: hsl.h * 360, sat: hsl.s };
+    };
+    // At most one saturated coat lights to within 20 degrees of red (oxblood); plum and rust joined it before.
+    const reds = STREET_COATS.map(lit).filter((c) => c.sat > 0.4 && (c.hue < 20 || c.hue > 340));
+    expect(reds.length).toBeLessThanOrEqual(1);
+    // Some coats light cool (blue to violet) and some green, not all warm.
+    expect(STREET_COATS.map(lit).filter((c) => c.hue > 180 && c.hue < 320).length).toBeGreaterThanOrEqual(3);
+    expect(STREET_COATS.map(lit).filter((c) => c.hue > 80 && c.hue < 170).length).toBeGreaterThanOrEqual(2);
+    for (const tier of ["phone", "high"] as const) {
+      const plan = streetLife("market", tier);
+      const dress = dressStreet(plan, STREET_COATS.length, 9);
+      const count = new Map<string, number>();
+      for (const d of dress) count.set(`${d.look}/${d.coat}`, (count.get(`${d.look}/${d.coat}`) ?? 0) + 1);
+      expect(Math.max(...count.values()) / dress.length).toBeLessThanOrEqual(0.3);
+      expect(new Set(dress.map((d) => d.look)).size).toBeGreaterThanOrEqual(5);
+    }
   });
 });
