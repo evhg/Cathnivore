@@ -55,7 +55,10 @@ for (const mode of modes) for (const size of sizes) for (const [level, round] of
       }
       const labels = h.labels()
       for (const l of labels) if (l.kind === 'badge' && mode === '3d') tags.push({ ...l, k: 'badge' })
-      return { veh, tags, boards: labels.filter((l) => l.kind === 'board' || l.kind === 'rep'), badges: labels.filter((l) => l.kind === 'badge'), wave: h.game().wave }
+      // (LAYOUT=1: each vehicle's lane, true dist and drawn slot, for telling a layout bug from the box measure)
+      const lay = h.renderer?.()?.lay
+      const units = mode === '3d' && lay ? h.game().enemies.map((e) => ({ id: e.id, kind: e.kind, lane: e.lane ?? 0, dist: +e.dist.toFixed(2), slot: lay.slots.get(e.id)?.dist?.toFixed(2), col: lay.inColumn.get(e.id), hp: e.hp })) : []
+      return { units, veh, tags, boards: labels.filter((l) => l.kind === 'board' || l.kind === 'rep'), badges: labels.filter((l) => l.kind === 'badge'), wave: h.game().wave }
     }, mode)
     const meet = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
     worst.n = Math.max(worst.n, f.veh.length)
@@ -64,6 +67,7 @@ for (const mode of modes) for (const size of sizes) for (const [level, round] of
       const r = meet(A, C) / Math.min(A.w * A.h, C.w * C.h)
       if (r > worst.ov) worst.ov = r
       if (r > 0.2 && process.env.SHOTALL && !f.shot) { f.shot = true; await p.screenshot({ path: `${out}/${mode}-l${level}-r${round}-${size}-t${i}.png` }) }
+      if (r > 0.2 && process.env.LAYOUT && !f.logged) { f.logged = true; console.log(JSON.stringify(f.units.filter((u) => u.col === undefined).sort((x, y) => x.lane - y.lane || y.dist - x.dist))) }
       if (r > 0.2) { worst.ovN++; if (process.env.DETAIL) console.log(`  t${i} w${f.wave} ${(r * 100).toFixed(0)}% ${A.kind ?? ''} ${[A.x, A.y, A.w, A.h].map(Math.round)} / ${C.kind ?? ''} ${[C.x, C.y, C.w, C.h].map(Math.round)}`) }
     }
     for (const t of f.tags) for (const v of f.veh) {
