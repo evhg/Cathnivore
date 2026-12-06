@@ -9,8 +9,9 @@ const cathLines = (page: Page) =>
       const cs = getComputedStyle(el)
       return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && Number(cs.opacity) > 0.05
     }
-    // Cath-written lines: her table bubble, the rail's suggestion when it isn't inside the bubble, her companion line.
-    return [...document.querySelectorAll('.table-cath-line, .suggest-line, .cath-companion-line')].filter(
+    // Cath-written lines: her table bubble, the rail's suggestion when it isn't inside the bubble, her companion line,
+    // the goal card's line (plan item 882).
+    return [...document.querySelectorAll('.table-cath-line, .suggest-line, .cath-companion-line, .goal-feature-line')].filter(
       (el) => shown(el) && !el.parentElement?.closest('.table-cath-line'),
     ).length
   })

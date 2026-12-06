@@ -3305,6 +3305,9 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
               data-goal-feature={featured.key}
               data-pinned={pinned ? '' : undefined}
               data-suggested={pinned ? undefined : ''}
+              // Plan item 882: while Cath tips a move ('I'd play the leaf'), the card keeps its goal and Keep but not her
+              // second line, so one Cath voice speaks at the table.
+              data-tip={suggested ? '' : undefined}
               data-coin={featuredCard.coin === 'Marks' ? 'marks' : 'goodwill'}
               style={{ ['--goal-fill' as string]: String(share) }}
             >
