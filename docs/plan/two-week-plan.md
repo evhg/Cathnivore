@@ -8319,7 +8319,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** neighbouring occupied regions' mean colours differ by dE >= 12; a won-chapter fixture shows liberated regions (spec on a seeded save); the staged moment runs on the chapter-won return. Shots P and D, fresh and after chapter 1.
 - **Size:** 2
 
-## 886. [ ] Cath full-figure: a graceful stance, not a mannequin *(plan1206b)*
+## 886. [ ] Cath full-figure: a graceful stance, not a mannequin *(plan1206b)* *(lane A, in progress)*
 - **Today** (cath-campaign-D 770-930 x 355-890; portfolio-D 1190-1330 x 195-670; portfolio-P 285-375 x 160-405): the full figure stands square with straight parallel legs and stiff arms, flat trousers; next to her lively busts she has no presence (Cath bible: graceful posture; VISION 5).
 - **Build:** in `shared/cath/`, a contrapposto stance (weight on one leg, hip and shoulder tilt, the free knee bent), softer arms (one on the hip or holding the pointer with a bent elbow), trouser folds; poses: present (pointer), hand on hip, wave. Campaign and portfolio use them.
 - **Accept:** shoulder line tilted >= 3 deg against the hip line, the legs' axes differ >= 4 deg (unit test on the pose geometry); head 0.13-0.16 of her height; campaign-cath and portfolio specs green; the pointer acceptance of item 882 kept. Shots P and D.
