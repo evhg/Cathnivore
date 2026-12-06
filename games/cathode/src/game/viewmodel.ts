@@ -233,8 +233,10 @@ function buildPin(phone = false): GunRig {
   // a few hairline scratches along the top of the shaft, catching the lamp.
   b.add(at(tag(cyl(0.01315, 0.006, M.steel, 16), worn), 0, 0, -0.262));
   b.add(at(tag(cyl(0.01015, 0.005, M.steel, 16), worn), 0, 0, -0.456));
-  for (const [x, z, len, r] of [[0.004, -0.16, 0.07, 0.013], [-0.003, -0.22, 0.045, 0.013], [0.002, -0.33, 0.06, 0.01], [-0.0025, -0.41, 0.035, 0.01]] as const)
-    b.add(at(tag(box(0.0009, 0.0006, len, M.steel), worn), x, Math.sqrt(r * r - x * x) + 0.0001, z));
+  // (Desktop only: on a phone they are under a pixel, and phone firefight-12 sits at its triangle budget.)
+  if (!phone)
+    for (const [x, z, len, r] of [[0.004, -0.16, 0.07, 0.013], [-0.003, -0.22, 0.045, 0.013], [0.002, -0.33, 0.06, 0.01], [-0.0025, -0.41, 0.035, 0.01]] as const)
+      b.add(at(tag(box(0.0009, 0.0006, len, M.steel), worn), x, Math.sqrt(r * r - x * x) + 0.0001, z));
   b.add(rainBeads());
   // Plan item 712: held forward and leaning out to the right, ready to swing (it stood upright over her shoulder, the
   // tip at the top of the frame): the whole Pin now sits in the right third and the lower half of the view.
