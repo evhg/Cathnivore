@@ -34,7 +34,7 @@ for (const [width, height] of [
     const ledgerShown = await ledger.locator('.receipt[data-kind="opening"]').isVisible()
     if (width === 1440) expect(ledgerShown).toBe(true)
     const longest = async () =>
-      Math.max(...(await ledger.locator('.receipt-why, .ledger-sketch-note').allTextContents()).map((t) => t.trim().split(/\s+/).filter(Boolean).length))
+      Math.max(...(await ledger.locator('.receipt-why').allTextContents()).map((t) => t.trim().split(/\s+/).filter(Boolean).length))
     expect(await longest()).toBeLessThanOrEqual(6)
     const lines = ledger.locator('.receipt[data-kind="action"]')
     await page.getByRole('button', { name: /^Sell 1 Produce/ }).first().click()

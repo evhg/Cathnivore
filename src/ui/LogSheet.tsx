@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { logCaption } from './gameLog'
 import { useSheetDismiss } from './useSheetDismiss'
 import type { GameEvent } from '../engine/types'
@@ -10,8 +11,11 @@ export default function LogSheet({
   aiReasons,
   onClose,
   inline,
+  page,
 }: {
   log: GameEvent[]
+  /** Plan item 889: Bea's page, shown above the history in the phone's Log sheet. */
+  page?: ReactNode
   aiReasons?: Record<number, string>
   onClose(): void
   inline?: boolean
@@ -74,6 +78,7 @@ export default function LogSheet({
           <h2>Log</h2>
           <button onClick={onClose}>Close</button>
         </header>
+        {page}
         {entries}
       </div>
     </div>

@@ -4605,7 +4605,6 @@ html.no-animations .table-cath-line { animation: none; }
   .actions-sheet .round-ledger[data-empty] .receipt[data-kind="opening"] { height: auto; min-height: 22px; }
   .actions-sheet .round-ledger[data-empty] .receipt[data-kind="opening"] .receipt-why { line-height: 1.25; padding-block: 2px; white-space: normal; text-overflow: clip; }
   .actions-sheet .round-ledger[data-empty] .round-ledger-roll { flex: 0 0 auto; }
-  .actions-sheet .round-ledger[data-empty][data-empty] .ledger-sketch { display: none; }
   .round-ledger-title { margin: 0 0 6px; color: var(--ink-muted); }
   .actions-sheet .round-ledger[data-room="no"] { visibility: hidden; }
   .round-ledger [hidden] { display: revert; visibility: hidden; }
@@ -5291,50 +5290,6 @@ html.no-animations .cath-pop { animation: none; }
 }
 html.no-animations .game-layout .table-hand .action-item { animation: none; }
 
-/* Plan item 287: an empty slate isn't a blank block. While the page is mostly blank, Bea's chalk sketch of the stall
-   sits in the room under the newest line, with a chalked note on what the slate is for; RoundLedger measures the
-   room (data-sketch, --sketch-room) so the sketch never meets a line, and it goes once the lines need the space. */
-.ledger-sketch { display: none; }
-@media (min-width: 1024px) {
-  .actions-sheet .round-ledger { position: relative; }
-  .actions-sheet .round-ledger[data-sketch="yes"] .ledger-sketch {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    height: min(calc(var(--sketch-room, 0px) - 14px), 120px);
-    pointer-events: none;
-    color: color-mix(in srgb, var(--wood-ink) 42%, transparent);
-    animation: receipt-fade 400ms linear both;
-  }
-  .ledger-sketch svg {
-    flex: 1 1 auto;
-    min-height: 0;
-    width: 100%;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  /* Plan item 535: a chalked column label under the sketch (Cath's tip moved to her bubble: the ledger is figures). */
-  .ledger-sketch-note {
-    flex: none;
-    max-width: 92%;
-    font: 700 var(--fs-caption)/1.25 var(--font-text);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    text-align: center;
-    color: color-mix(in srgb, var(--wood-ink) 80%, transparent);
-  }
-}
-@media (min-width: 1024px) {
-  .actions-sheet .round-ledger-roll .receipt[data-kind="opening"] .receipt-why { color: color-mix(in srgb, var(--wood-ink) 70%, transparent); }
-}
 
 /* Plan item 287: a stall good hops when its count rises and sinks when it falls; it starts at once and peaks by
    150 ms (only a fade under reduced motion). */
@@ -7739,15 +7694,6 @@ html.no-animations .game.game[data-table-cath] .table-head[data-hollowell-stage=
     box-shadow: inset 0 1px 0 var(--ink-a15), inset 1px 0 0 var(--ink-a15), inset -1px 0 0 var(--ink-a15);
   }
 
-  /* a blank page shows Bea's sketch in ink, with its caption, in the room under the opening line */
-  .actions-sheet .rail-book .round-ledger[data-empty][data-sketch="yes"] .ledger-sketch { display: flex; }
-  .actions-sheet .round-ledger[data-sketch="yes"] .ledger-sketch { color: color-mix(in srgb, var(--ink) 55%, transparent); }
-  .actions-sheet .round-ledger .ledger-sketch-note {
-    font: italic 500 var(--fs-caption)/1.25 var(--font-voice);
-    letter-spacing: normal;
-    text-transform: none;
-    color: var(--ink-muted);
-  }
 
   /* the shelf's key: crates on a plank, the count beside them */
   .actions-sheet .actions[data-shelf]:not([data-shelf-open]) .shelf-fold {
@@ -7894,11 +7840,6 @@ html.no-animations .actions-sheet .rail-book .round-ledger-roll { animation: non
   }
   .actions-sheet .actions[data-shelf]:not([data-shelf-open]):has(> .goal-feature) > .action-head-later { display: none; }
 }
-/* (870: with the headings gone the blank page's room grew; Bea's sketch takes it, up to 180 px, centred in the room) */
-@media (min-width: 1024px) {
-  .actions-sheet .rail-book .round-ledger[data-empty][data-sketch="yes"] .ledger-sketch { height: calc(var(--sketch-room, 0px) - 14px); justify-content: center; }
-  .actions-sheet .rail-book .round-ledger[data-empty][data-sketch="yes"] .ledger-sketch svg { flex: 0 1 auto; max-height: 180px; }
-}
 /* (870: the partner's board is pinned to the rail beside hers, a touch askew, a brass pin at its top: a board placed
    there, not a form row; under reduced motion it still tilts, nothing moves) */
 @media (min-width: 1024px) {
@@ -7923,3 +7864,69 @@ html.no-animations .actions-sheet .rail-book .round-ledger-roll { animation: non
    first selector matches the shelf's line-clamp rule above, item 616, so it wins by order). */
 .actions-sheet .actions .goal-feature[data-tip] .goal-feature-line,
 .goal-feature[data-tip] .goal-feature-line { display: none; }
+
+/* Plan item 889: Bea's crayon page at the ledger's foot (it replaced item 287's wireframe stall and its 'Takings to
+   come' note). The receipts roll above it; the page holds a Trust and a Land line with a point per round's end, a star
+   stamp on the round a region was liberated, her stall with a good per Stall on the map, and her caption. A round's
+   new strokes draw on in 600 ms (a fade under reduced motion; nothing under no-animations). */
+.bea-page { display: none; }
+/* (the phone's Log sheet opens on the same page, above the turn history) */
+.sheet.log-sheet .bea-page {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-3) 0 var(--sp-2);
+  border-bottom: 1px solid var(--ink-a15);
+}
+.sheet.log-sheet .bea-page-art { height: 132px; }
+@media (min-width: 1024px) {
+  .actions-sheet .bea-page {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: var(--sp-2) 0 0;
+    padding: 4px 6px 2px;
+    border-top: 1px solid var(--ink-a15);
+  }
+  .actions-sheet .bea-page-art { height: clamp(52px, 9vh, 84px); }
+}
+.bea-page-art { display: flex; justify-content: center; }
+.bea-chart { flex: 1 1 auto; min-width: 0; height: 100%; overflow: visible; }
+.bea-foot { display: flex; align-items: center; gap: var(--sp-2); }
+.bea-stall { flex: none; width: 48px; aspect-ratio: 64 / 60; fill: none; stroke: var(--ink-muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bea-stall .bea-awning { fill: color-mix(in srgb, var(--clay) 30%, transparent); }
+.bea-good { fill: var(--wheat); stroke: var(--soil); stroke-width: 1.4; animation: bea-pop 500ms var(--ease-pop) both; }
+.bea-good:nth-child(even) { fill: var(--clay); }
+.bea-axis, .bea-tick { fill: none; stroke: var(--ink-a35); stroke-width: 1.4; stroke-linecap: round; }
+.bea-seg { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; animation: bea-draw 600ms var(--ease-settle) both; }
+.bea-dot { stroke: var(--paper-hi); stroke-width: 1; animation: bea-pop 600ms var(--ease-settle) both; }
+.bea-line[data-line="trust"] .bea-seg { stroke: var(--pasture); }
+.bea-line[data-line="trust"] .bea-dot { fill: var(--pasture); }
+.bea-line[data-line="land"] .bea-seg { stroke: var(--clay); }
+.bea-line[data-line="land"] .bea-dot { fill: var(--clay); }
+.bea-end { font: 700 var(--fs-label) var(--font-text); }
+.bea-line[data-line="trust"] .bea-end { fill: var(--gain-ink); }
+.bea-line[data-line="land"] .bea-end { fill: var(--short-ink-shelf); }
+.bea-stamp path { stroke: var(--ink); stroke-width: 0.9; stroke-linejoin: round; animation: bea-pop 600ms var(--ease-pop) both; }
+.bea-dot, .bea-stamp path, .bea-good { transform-box: fill-box; transform-origin: center; }
+.bea-caption {
+  margin: 0;
+  font: italic 500 var(--fs-small)/1.3 var(--font-voice);
+  color: var(--ink);
+  animation: bea-fade 600ms linear both;
+}
+@keyframes bea-draw { from { stroke-dashoffset: 1; } }
+@keyframes bea-pop { from { opacity: 0; scale: 0.4; } }
+@keyframes bea-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .bea-seg, .bea-dot, .bea-stamp path, .bea-good { animation-name: bea-fade; }
+}
+html.no-animations .bea-page * { animation: none; }
+/* (889: on a blank ledger, round 1 or a reload, the page takes the rail's room, its art up to 150 px tall) */
+@media (min-width: 1024px) {
+  .actions-sheet .rail-book .round-ledger[data-empty] .round-ledger-roll { flex: 0 0 auto; }
+  .actions-sheet .rail-book .round-ledger[data-empty] .bea-page { flex: 1 1 auto; min-height: 0; justify-content: center; }
+  .actions-sheet .rail-book .round-ledger[data-empty] .bea-page-art { flex: 0 1 auto; height: clamp(52px, 16vh, 144px); }
+}

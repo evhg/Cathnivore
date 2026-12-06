@@ -12,7 +12,7 @@ for (const width of [1440, 1280]) {
     await page.getByRole('button', { name: 'Start' }).click()
     await page.mouse.move(2, 2)
     await expect(page.locator('.actions-sheet .round-ledger .receipt[data-kind="opening"]')).toBeVisible()
-    await expect(page.locator('.actions-sheet .ledger-sketch')).toBeVisible()
+    await expect(page.locator('.actions-sheet .bea-page')).toBeVisible()
     await expect(page.locator('.actions-sheet .shelf-fold .fold-crates')).toBeVisible()
     const r = await page.evaluate(() => {
       // rgb(r g b / a), or color(srgb r g b / a) in 0-1 (what a color-mix computes to)

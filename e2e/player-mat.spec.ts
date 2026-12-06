@@ -114,14 +114,14 @@ test('the stall goods animate on change and the blank ledger sketch clears its l
   await expect(ledger).toHaveAttribute('data-empty', 'true')
   const clear = () =>
     page.evaluate(() => {
-      const sketch = document.querySelector('.actions-sheet .ledger-sketch')!.getBoundingClientRect()
+      const sketch = document.querySelector('.actions-sheet .bea-page')!.getBoundingClientRect()
       const lines = [...document.querySelectorAll('.actions-sheet .receipt:not([data-gone])')].map((e) => e.getBoundingClientRect())
       return { h: sketch.height, clear: lines.every((l) => l.bottom <= sketch.top + 0.5) }
     })
 
   // Plan item 799 (item 540's 80 px cap retired: item 794 gave the blank page the rail's room): the blank page shows
-  // Bea's sketch, clear of the opening line.
-  await expect(ledger.locator('.ledger-sketch')).toBeVisible()
+  // Bea's page (item 889), clear of the opening line.
+  await expect(ledger.locator('.bea-page')).toBeVisible()
   expect((await clear()).clear, 'the blank page sketch clears the opening line').toBe(true)
 
   const mat = page.locator('.desktop-col-left [data-player-mat]')

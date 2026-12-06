@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { GameState } from '../engine/types'
 import { receiptsFor, type Receipt } from './roundLedger'
+import BeaPage from './BeaPage'
 
 // Plan item 190: the round's ledger at the foot of the desktop rail. Plan item 244: a ledger page that writes itself
 // in ink as the game goes: a line per move (its Marks change and the running Marks), a line per Trust or land change
@@ -16,7 +17,7 @@ const DOODLES = [
   'M9 2l2 5h5l-4 3 1.6 5L9 12l-4.6 3L6 10 2 7h5z',
 ]
 
-export default function RoundLedger({ state }: { state: GameState }) {
+export default function RoundLedger({ state, seed }: { state: GameState; seed: number }) {
   const [receipts, setReceipts] = useState<Receipt[]>([])
   // The page's first line: the balance it starts from (a fresh game's opening, or what a reload carried in).
   const openingOf = (g: GameState) => ({ trust: g.publicTrust, land: g.lostLandPool, round: g.round, fresh: g.round === 1 && !g.log.some((e) => e.type === 'action') })
@@ -61,7 +62,8 @@ export default function RoundLedger({ state }: { state: GameState }) {
         for (const item of items) delete item.dataset.gone
         measure(items, 0)
       } else measure(items, h)
-      const bottom = el.getBoundingClientRect().bottom
+      // (plan item 889: the lines roll above Bea's page, so they end where the roll does)
+      const bottom = (el.querySelector('.round-ledger-roll') ?? el).getBoundingClientRect().bottom
       const newest = items.at(-1)
       // where the newest line's foot would be with every line shown
       let newestBottom = newest ? newest.getBoundingClientRect().bottom : 0
@@ -80,13 +82,6 @@ export default function RoundLedger({ state }: { state: GameState }) {
       })
       const room = newest && newestBottom <= bottom + 0.5 ? 'yes' : 'no'
       if (el.dataset.room !== room) el.dataset.room = room
-      // Plan item 287: while the page is mostly blank its free room holds Bea's chalk sketch of the stall, sized to
-      // the room left under the newest line (it goes once the lines need the space).
-      const free = newest ? bottom - newestBottom : 0
-      const sketch = free >= 96 ? 'yes' : 'no'
-      if (el.dataset.sketch !== sketch) el.dataset.sketch = sketch
-      const freePx = `${Math.max(0, Math.round(free))}px`
-      if (el.style.getPropertyValue('--sketch-room') !== freePx) el.style.setProperty('--sketch-room', freePx)
     }
     // each shown line's step to the next shown line, read in one layout
     const measure = (items: HTMLElement[], from: number) => {
@@ -141,19 +136,8 @@ export default function RoundLedger({ state }: { state: GameState }) {
           ),
         )}
       </ol>
-      <div className="ledger-sketch" aria-hidden="true">
-        <svg viewBox="0 0 120 80">
-          {/* the stall: a scalloped awning on two posts, a counter, three crates and a price tag */}
-          <path d="M14 22h92l-6-12H20zM14 22q5 6 10 0q5 6 10 0q5 6 10 0q5 6 10 0q5 6 10 0q5 6 10 0q5 6 10 0q5 6 10 0q5 6 10 0" />
-          <path d="M20 23v47M100 23v47M10 70h100M24 52h72v18M24 52l4-6h64l4 6" />
-          <path d="M30 46v-9h16v9M30 42h16M50 46v-11h18v11M50 41h18M72 46v-8h16v8M72 42h16" />
-          <path d="M35 37a3 3 0 106 0 3 3 0 10-6 0M55 35a3 3 0 106 0 3 3 0 10-6 0M77 38a3 3 0 106 0 3 3 0 10-6 0" />
-          <path d="M96 30l8 4-3 7-8-4zM96 30l-2-4" />
-        </svg>
-        {/* Plan item 535: the ledger carries figures and line items only; Cath's tips are said in her bubble (one voice).
-            Plan item 799: an inked caption under Bea's sketch, shown on the blank page too. */}
-        <span className="ledger-sketch-note">Takings to come, sketched by Bea</span>
-      </div>
+      {/* Plan item 889: Bea's crayon page, filled in as the game runs (it replaced item 287's wireframe stall). */}
+      <BeaPage state={state} seed={seed} />
     </section>
   )
 }

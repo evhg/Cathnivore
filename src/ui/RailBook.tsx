@@ -17,7 +17,7 @@ function readTab(): Tab {
   }
 }
 
-export default function RailBook({ state, aiReasons }: { state: GameState; aiReasons?: Record<number, string> }) {
+export default function RailBook({ state, seed, aiReasons }: { state: GameState; seed: number; aiReasons?: Record<number, string> }) {
   const [tab, setTab] = useState<Tab>(readTab)
   const pick = (t: Tab) => {
     setTab(t)
@@ -37,7 +37,7 @@ export default function RailBook({ state, aiReasons }: { state: GameState; aiRea
         ))}
       </div>
       <div className="rail-book-panel" id="rail-panel-ledger" role="tabpanel" aria-labelledby="rail-tab-ledger" hidden={tab !== 'ledger'}>
-        <RoundLedger state={state} />
+        <RoundLedger state={state} seed={seed} />
       </div>
       <div className="rail-book-panel" id="rail-panel-log" role="tabpanel" aria-labelledby="rail-tab-log" hidden={tab !== 'log'}>
         {tab === 'log' && <LogSheet log={state.log} aiReasons={aiReasons} onClose={() => pick('ledger')} inline />}

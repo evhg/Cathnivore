@@ -51,6 +51,7 @@ import { EXECS, execFor, flightsFor, stagedRegions, stripDock } from './boardroo
 import Figure from './portraits/Figure'
 import LogSheet from './LogSheet'
 import RailBook from './RailBook'
+import BeaPage from './BeaPage'
 import FarmSheet, { Stall } from './FarmSheet'
 import { vignetteFor } from './vignetteKind'
 import Vignette from './Vignette'
@@ -3842,7 +3843,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
             {!handOnTable && <h2 className="frame-title">Actions</h2>}
             {actionsPanel}
             {/* Plan item 190: the rail's foot holds the game's ledger, Trust and land changes as till receipts. */}
-            <RailBook state={state} aiReasons={aiReasons} />
+            <RailBook state={state} seed={seed} aiReasons={aiReasons} />
             {controls}
           </div>
         )}
@@ -4392,7 +4393,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       {rules.schemes && showPlan && (
         <CathsPlanSheet state={state} canPlay={canPlayScheme} missingGoodwill={missingGoodwill} onPlay={playScheme} onClose={() => setShowPlan(false)} />
       )}
-      {showLog && <LogSheet log={state.log} aiReasons={aiReasons} onClose={() => setShowLog(false)} />}
+      {showLog && <LogSheet log={state.log} aiReasons={aiReasons} onClose={() => setShowLog(false)} page={<BeaPage state={state} seed={seed} />} />}
       {buyFlight && <BuyFlight key={buyFlight.key} card={buyFlight.card} cost={buyFlight.cost} path={buyFlight.path} onDone={() => setBuyFlight(null)} />}
       </main>
 
