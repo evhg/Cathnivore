@@ -8412,7 +8412,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** corporate pieces 40 px or more at D and 26 px at P; their silhouette differs from a stall's (mask diff); the landing takes 200-400 ms with no overshoot. Shots P and D.
 - **Size:** 2
 
-## 901. [ ] Critique bug batch (plan1206d)
+## 901. [ ] Critique bug batch (plan1206d) *(lane A, in progress)*
 1. games-D (283-400 x 707-722): item 892's bigger Cathnivore Cath now covers the art's 'Shingle Bay' label; move the art's crop or her, so no region name is hidden.
 2. hedge-l27-2d-D (525-590 x 780-850): the '156 TO GO' sign sits on the depot's own sign.
 3. hedge-l27-2d-D, hedge-l34-2d-D (1155-1240 x 85-120): the 'Cath's pick' tag overlaps the Scarecrow's cost tag.
