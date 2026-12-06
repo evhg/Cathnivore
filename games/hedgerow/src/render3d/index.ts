@@ -4041,6 +4041,10 @@ export class Renderer3D {
         const ew = el.offsetWidth;
         const eh = el.offsetHeight;
         const box = (x: number, y: number): Rect => ({ x: x - ew / 2, y: y - eh, w: ew, h: eh });
+        // Plan item 890: a column at a depot past an upright phone's side stands at the frame's edge; its chip comes
+        // inside the frame (CI's l34 chip stood 1 px past the left edge on the van leaving the depot).
+        cx = Math.max(ew / 2 + 4, Math.min(w - ew / 2 - 4, cx));
+        cy = Math.max(eh + 4, Math.min(h - 4, cy));
         if (onTower(box(cx, cy))) {
           const spots = [
             { x: cx, y: cy - eh - 4 },
@@ -4852,11 +4856,27 @@ export class Renderer3D {
         this.leavePlates[lane] = el;
       }
       const dock = left ? this.depotDock(lane, w, h) : null;
-      el.hidden = !dock;
-      if (!dock) continue;
+      // Plan item 890: a depot past an upright phone's side keeps its count on the edge chip pointing out to it.
+      const off = left && !dock ? this.depotOff(lane, w, h) : null;
+      el.hidden = !dock && !off;
+      if (!dock && !off) continue;
       const text = `${left} to go`;
       if (el.textContent !== text) el.textContent = text;
       el.dataset.left = String(left);
+      if (off) {
+        const pw = el.offsetWidth;
+        const ph = el.offsetHeight;
+        const x = off.side === "left" ? PLATE_EDGE + 4 : w - pw - PLATE_EDGE - 4;
+        const y = Math.max(PLATE_EDGE, Math.min(h - ph - PLATE_EDGE, off.y - ph / 2));
+        el.dataset.off = off.side;
+        el.toggleAttribute("data-on-depot", false);
+        el.toggleAttribute("data-under", false);
+        el.style.opacity = "1";
+        el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+        continue;
+      }
+      if (!dock) continue;
+      el.removeAttribute("data-off");
       el.toggleAttribute("data-on-depot", true);
       el.toggleAttribute("data-under", dock.under !== undefined);
       const pw = el.offsetWidth;
