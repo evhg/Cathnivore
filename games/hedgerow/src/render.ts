@@ -1542,6 +1542,9 @@ export class Renderer {
         },
       });
     }
+    // Plan item 871: the hit effects (rings, sparks, chips) under the vehicles, so a busy lane still shows what is
+    // getting through; the smoke and the floating numbers draw over them later.
+    this.drawParticles(dt, X, Y, s, "under");
     this.fallen = this.fallen.filter((f) => (f.age += dt) < 0.7);
     for (const f of this.fallen) {
       const k = Math.min(1, f.age / 0.28);
@@ -2249,7 +2252,7 @@ export class Renderer {
 
     this.drawShots(dt, X, Y, s);
     this.drawPies(dt, X, Y, s);
-    this.drawParticles(dt, X, Y, s);
+    this.drawParticles(0, X, Y, s, "over");
 
     // Pie aim preview.
     if (this.aim) {
@@ -3641,15 +3644,20 @@ export class Renderer {
     this.pies = this.pies.filter((p) => !p.landed);
   }
 
-  private drawParticles(dt: number, X: (v: number) => number, Y: (v: number) => number, s: number): void {
+  /** Plan item 871: in two passes: "under" (before the vehicles) moves every particle and draws the hit effects;
+   *  "over" (after them) draws the smoke and the floating numbers and lets the spent ones go. */
+  private drawParticles(dt: number, X: (v: number) => number, Y: (v: number) => number, s: number, pass: "under" | "over"): void {
     const { ctx } = this;
-    this.floatDrawn = [];
+    if (pass === "over") this.floatDrawn = [];
     for (const p of this.parts) {
-      p.age += dt;
-      p.vy += p.g * dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.rot += p.vr * dt;
+      if (pass === "under") {
+        p.age += dt;
+        p.vy += p.g * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+      }
+      if ((p.shape === "text" || p.shape === "puff" || p.shape === "bee") !== (pass === "over")) continue;
       const k = Math.min(1, p.age / p.life);
       ctx.globalAlpha = p.shape === "text" ? Math.min(1, 2.2 * (1 - k)) : 1 - k;
       ctx.fillStyle = p.color;
@@ -3717,7 +3725,7 @@ export class Renderer {
       }
     }
     ctx.globalAlpha = 1;
-    this.parts = this.parts.filter((p) => p.age < p.life);
+    if (pass === "over") this.parts = this.parts.filter((p) => p.age < p.life);
   }
 
   /**
