@@ -8307,7 +8307,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** channel-to-tile luminance contrast >= 3:1 (runnel-tiles style probe); no water segment straighter than 40 px across a tile edge without a bend; the flow front reads two different frames 600 ms apart (e2e canvas sample); reduced motion has no transform animation. Key art re-shot. Shots P and D, unsolved and solved, before and after.
 - **Size:** 2
 
-## 884. [ ] Hedgerow: rewards fly to the purse instead of piling up on the field *(plan1206b)*
+## 884. [ ] Hedgerow: rewards fly to the purse instead of piling up on the field *(plan1206b)* *(lane A, in progress)*
 - **Today** (hedge-l27-3d-P: +76, +12, +9, +19, +24 over the field at once; l27-2d-P 400-470 x 820-850 a half-faded '+87'): gold numbers cover towers and vans and never reach the coin counter (VISION 3 readable, 4 staged).
 - **Build:** a kill's reward is a small coin burst that arcs into the coin pill; the pill ticks up with a pulse; gains landing within 300 ms merge into one; only a big payout (a boss, a round bonus) gets one staged '+N'. 2D and 3D.
 - **Accept:** at most 2 numeric floaters on screen at once during l27 round 15 (spec counts them, P and D, 2D and 3D); every gain moves the counter within 600 ms; no floater sits between 5% and 95% opacity for over 1 s. Shots P and D.
