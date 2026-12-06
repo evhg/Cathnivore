@@ -3,12 +3,13 @@ import { expect, test } from '@playwright/test'
 // Plan item 45: a late round on level 38 (its last round, 19, sandbox, 2D) reads as a convoy of separate vehicles, not a
 // pile: 22 or more drawn one by one (40 before item 684 drew it in single file, each vehicle its whole length; 30
 // before item 822, when a dozen of those were drawn over another), none over another by more than a fifth, and a
-// tower's pooled Marks counter rises as it knocks layers off.
+// tower's knocked-off layers pay out (coins to the purse; a pooled Marks counter under reduced motion, item 884).
 type HG = {
   game(): { wave: number; enemies: unknown[]; towers: unknown[] }
   sendWave(g: unknown, force?: boolean): void
   place(g: unknown, kind: string, c: number, r: number): { ok: boolean }
   convoy(): { drawn: number; column: number; marks: number; shards: number } | null
+  fx(): { coinsLanded: number }
   field2d(): { vehicles: Array<{ x: number; y: number; w: number; h: number }> } | null
 }
 for (const reduced of [false, true])
@@ -32,7 +33,9 @@ for (const reduced of [false, true])
       hg.sendWave(g, true)
     })
     await page.waitForFunction(() => ((window as unknown as { hedgerow: HG }).hedgerow.convoy()?.drawn ?? 0) >= 22, null, { timeout: 120_000 })
-    await page.waitForFunction(() => ((window as unknown as { hedgerow: HG }).hedgerow.convoy()?.marks ?? 0) > 0, null, { timeout: 60_000 })
+    // Plan item 884: the Marks fly to the purse as coins; a tower's pooled '+N' stands only under reduced motion.
+    if (reduced) await page.waitForFunction(() => ((window as unknown as { hedgerow: HG }).hedgerow.convoy()?.marks ?? 0) > 0, null, { timeout: 60_000 })
+    else await page.waitForFunction(() => (window as unknown as { hedgerow: HG }).hedgerow.fx().coinsLanded > 0, null, { timeout: 60_000 })
     const st = await page.evaluate(() => (window as unknown as { hedgerow: HG }).hedgerow.convoy())
     // (a frame or two on, a few have joined a column or been knocked out)
     expect(st!.drawn).toBeGreaterThanOrEqual(18)

@@ -92,6 +92,8 @@ async function contrastOf(page: Page, png: Buffer, fill: [number, number, number
 for (const level of [27, 34]) {
   test(`3D level ${level}: a patchwork of crops and callouts that read`, async ({ page }) => {
     test.setTimeout(300_000)
+    // Plan item 884: the callouts it measures ('+N' over towers and wrecks) stand on the field only under reduced motion.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await open(page, level)
     // The patchwork at the start, before any tower: 2+ crops, none over 70% of the empty plots.
     const kinds = page.locator('canvas[data-crop-kinds]').first()
