@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-06 11:16 UTC
+Planning: lane A, 2026-12-06 11:16 UTC (done 11:25: items 889-894)
 
 
 
@@ -8336,5 +8336,42 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - hedge-l27-2d-P 30-400 x 140-240: the 'Look at them go!' bubble and her avatar draw half-transparent; check it's not a fade caught mid-way, else fix. *(closed by measurement 09:30, lane A: sampled every frame of a combo line at P l27 2D: fully opaque from 70 ms to 2.68 s of its 2.9 s, the 260 ms entrance and 300 ms leave are the only part between 5% and 95% (18 of 174 frames), and her face holds opacity 1 throughout: the shot caught the leave.)*
 - hedge tray P (all level shots, 575-680 x 1420-1550 at 2x): the 4th tower card is a blank faded ghost under the pager arrow. *(closed 09:12, lane A, 7e975810: the peeking packet keeps no paper (its card, band and shadow), only its picture dissolving into the tab; e2e-site/hedgerow-rack-phone checks no background on the peek. Shots scratchpad peek-before/after3.)*
 - hedge-l34-2d-P: the 'x72' tag (255-310 x 1165-1195) on a lorry and the beehive. *(closed 09:45, lane A: a column's chip dodged a vehicle only when its centre was under it, and with no clear verge spot it stayed put; now any vehicle meeting it by 2 px+ moves it, and failing a verge spot it takes the nearest ring spot off every vehicle, tower, badge and depot (on the road if it must). Probe 40 frames x l27/l34 P: 2 frames with a chip 26% over a vehicle -> 0. e2e-site/hedgerow-label-layer counts chip-on-vehicle frames (<= 1). Key art re-shot.)*
+- **Accept:** each closed by a fix with a spec or measurement, or a logged decision. Shots P and D.
+- **Size:** 1
+
+## 889. [ ] Cathnivore: Bea's ledger page fills in live, not a wireframe stall *(plan1206c)*
+- **Today** (cath-game-D 35-305 x 560-800): the Ledger tab's largest area is a grey wireframe stall with 'Takings to come, sketched by Bea': about 270x240 px of dead space in the panel you read second (VISION 1 every screen designed; 5 Bea as a wholesome detail).
+- **Build:** draw it as Bea's crayon ledger page, filled in as the game runs: a Trust and Land line per round, a doodle stamp per liberated region, the stall gaining goods as Outlets fill, one caption a round in Bea's voice. Each round's new strokes draw on in 400-800 ms (reduced motion: a fade). Phone shows the same page under LOG.
+- **Accept:** after round 3 a spec counts 3+ plotted points per line and no placeholder ('to come') text; captions 14 px+ and AA; the draw-on lasts 400-900 ms. Shots P and D, round 1 and round 4.
+- **Size:** 2
+
+## 890. [ ] Hedgerow phone 3D: the field fills the frame, not the sky *(plan1206c)*
+- **Today** (hedge-l27-3d-P 0-780 x 105-360): about 250 px (2x) of coast, river and sky above the field, which spans about 140-760 of 780 px; the depot board sits at the field's left edge (25-205 x 865-945) (VISION 2 the board is the hero).
+- **Build:** fit the phone camera to the lane's bounding box plus the depots per aspect, pitch a little steeper on tall screens; if a depot falls off screen its 'TO GO' counter becomes a HUD chip pointing to it.
+- **Accept:** at 390x844 the lane's projected box covers 85%+ of the canvas width and starts within 12% of the field top under the HUD; every depot and its counter on screen or its chip shown (spec, levels 27 and 34, projected coordinates). Desktop framing unchanged (hedgerow-3dframe green). Shots P and D.
+- **Size:** 1
+
+## 891. [ ] NIGHT SHIFT: the Drowned Market's crowd and the Pin in first person *(plan1206c)*
+- **Today** (ns-street-P 480-700 x 360-550, 1180-1260 x 360-520 at 2x): the crowd is repeated pink-red capsule figures, faceless, one coat colour; the first-person Pin (1120-1290 x 320-780) is a plain grey cylinder with a flat black grip. Below the bar the title sets (VISION 5, 6).
+- **Build:** 5+ crowd silhouettes (umbrella, hood, apron, hat, a child holding a hand), coats from the street's neon and lamp palette, idle loops phase-jittered up to 0.4 s; the Pin in brushed steel with wear, a wrapped leather grip, a lamp specular and a 2-3% walk sway.
+- **Accept:** no silhouette-and-colour pair over 30% of visible NPCs (spec); phone firefight-12 at 256 draw calls or fewer and within the triangle budget (cathode-perf alone); the viewmodel uses 2+ materials. Posters and key art if the title changes. Shots P and D.
+- **Size:** 2
+
+## 892. [ ] Site /games/: Cath dressed and posed for each game *(plan1206c)*
+- **Today** (games-D 335-395 x 725-805, 440-470 x 690-790, 955-1010 x 705-805): the same small green-jacket Cath is pasted on three cards; she reads as a sticker, not a host who reacts (Cath bible; VISION 5).
+- **Build:** from shared/cath, one pose and prop per card (Cathnivore a veg crate, Runnel a watering can, Hedgerow a spade with gingham ribbon; NIGHT SHIFT keeps its 3D render), 40-50% of the card's height, overlapping the frame on purpose; a 200 ms reaction on hover or focus.
+- **Accept:** each card's figure has a different data-pose (spec); her height 40-50% of the card; hover reaction 150-250 ms, none under reduced motion; card text unobscured (spec on the PLAY button and caption boxes). Key art if touched. Shots P and D.
+- **Size:** 1
+
+## 893. [ ] Cathnivore phone setup: the board preview reads *(plan1206c)*
+- **Today** (cath-setup-P 130-270 x 255-375): step 2's board preview is about 140 px wide with region names about 6 px; the 'Harvest Festival' week strip (40-365 x 232-248) about 9 px type (VISION 3 readable).
+- **Build:** at P the preview takes the card's full width (340 px+) with the region names 11 px+, or a tap opens it full screen; the week strip at 12 px+. Keep item 877/888's Start band and pennant clearances.
+- **Accept:** preview 340 px+ wide at 390x844, labels 11 px+, no setup text under 12 px (spec at 390x844 and 360x780); setup-phone and setup-* specs green. Shots P before/after.
+- **Size:** 1
+
+## 894. [ ] Critique bug batch (plan1206c)
+- hedge-l27-2d-D 525-590 x 780-820 (and P 335-540 x 1325-1365): the '156 TO GO' plate covers the HOLLOWELL depot sign.
+- cath-game-D 345-515 x 655-725: the Harvest Festival card covers Cath's hands and half the 'Cath's' stamp (535-580 x 680-725).
+- hedge-l27-2d-P 0-780 x 105-1390: the field under a translucent green wash, muddy next to D; check it isn't a stuck overlay (could be a fade).
 - **Accept:** each closed by a fix with a spec or measurement, or a logged decision. Shots P and D.
 - **Size:** 1
