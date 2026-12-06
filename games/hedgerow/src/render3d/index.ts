@@ -2801,13 +2801,31 @@ export class Renderer3D {
     // Plan item 45: the queue laid out as a convoy (convoy.ts); the overflow stacks up as a column at its tail.
     // Plan item 657: spaced by each model's own length plus a sliver of road, so every vehicle keeps its silhouette.
     const rungs = fleet ? this.rungs : null;
-    const lay = (this.lay = layOutField(
-      game.enemies,
-      (k) => {
-        const l = rungs?.drawnLength(k as Enemy["kind"]);
-        return l === undefined ? SLOT_LEN * enemyScale(k as Enemy["kind"]) : l * GAP_3D;
-      },
-    ));
+    // Plan item 871: on a lane running toward the lens, the van in front (nearer, lower on screen) lifts its roof over
+    // the one behind by its height over the view's slope: at D l27 a lorry's roof covered 29% of the van behind on
+    // the road down to the farmhouse. Such a slot also holds that overhang, so the road shows between them.
+    const look = this.camera.getWorldDirection(new THREE.Vector3());
+    const slope = Math.max(0.2, -look.y / (Math.hypot(look.x, look.z) || 1e-6));
+    const gl = Math.hypot(look.x, look.z) || 1;
+    // (the tallest on the field: two slots share their gap half and half, so a tall pickup behind a low hatchback
+    // took half its own overhang and its roof still covered 29% of the hatchback)
+    let hgt = 0;
+    if (rungs) for (const e of game.enemies) hgt = Math.max(hgt, rungs.drawnHeight(e.kind) ?? 0);
+    const lens = (k: Enemy["kind"], e: Enemy): number => {
+      const l = rungs?.drawnLength(k);
+      if (l === undefined) return SLOT_LEN * enemyScale(k);
+      // (its own heading and the road a length ahead, where the one in front stands: one still turning out of a bend
+      // behind a van already heading down took half the room)
+      const toward = (d: number): number => {
+        const a = enemyPoint(game.level, { ...e, dist: d });
+        const b = enemyPoint(game.level, { ...e, dist: d + 0.05 });
+        const dl = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        return Math.abs(((b.x - a.x) * look.x + (b.y - a.y) * look.z) / (dl * gl));
+      };
+      const along = Math.max(toward(e.dist), toward(e.dist + l));
+      return Math.max(l * GAP_3D, l + (hgt * along) / slope + 0.04);
+    };
+    const lay = (this.lay = layOutField(game.enemies, (k, e) => lens(k as Enemy["kind"], e)));
     // Plan item 439: on a steep view (an upright phone) the vehicles lean back from the lens like item 98's Cath,
     // so their near side, cab and wheels turn up to it instead of reading as roofs (stacked boxes).
     const tilt = this.steepTilt();
@@ -3808,8 +3826,12 @@ export class Renderer3D {
     const meets = (b: Rect, t: Rect) => b.x < t.x + t.w + 2 && b.x + b.w > t.x - 2 && b.y < t.y + t.h + 2 && b.y + b.h > t.y - 2;
     // (and off the depots with their count signs: the phone's l34 pill stepped off the lighthouse onto '167 TO GO')
     let depots: Rect[] | null = null;
+    // Plan item 871: and off every drawn vehicle's middle (P l34's pill stepped off a tower onto the van it counted).
+    let cars: Array<{ x: number; y: number }> | null = null;
+    const onCar = (b: Rect) =>
+      (cars ??= (this.rungs?.drawnBoxes(this.camera, w, h) ?? []).map((v) => ({ x: v.x + v.w / 2, y: v.y + v.h / 2 }))).some((v) => v.x > b.x - 2 && v.x < b.x + b.w + 2 && v.y > b.y - 2 && v.y < b.y + b.h + 2);
     const onTower = (b: Rect, depot = true) =>
-      towers.some((t) => meets(b, t)) || this.threatBoxes.some((t) => meets(b, t)) || (depot && ((depots ??= this.depotRects()).some((t) => meets(b, t)) || onBoard(b)));
+      towers.some((t) => meets(b, t)) || this.threatBoxes.some((t) => meets(b, t)) || onCar(b) || (depot && ((depots ??= this.depotRects()).some((t) => meets(b, t)) || onBoard(b)));
     // The depots' count plates ('166 TO GO', the overlay's gate plates, in the canvas's frame): a badge may cross a depot's roof, never its sign.
     let boards: Rect[] | null = null;
     const onBoard = (b: Rect) => {

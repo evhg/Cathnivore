@@ -162,6 +162,6 @@ export function placeOnLane(level: Pick<Level, "path" | "path2">, e: { id: numbe
  * The layout for a field this frame. Plan item 684: always single file (two abreast put a packed lane's vehicles over
  * the plots either side, 3-5 deep); what can't be shown waits in a column, counted on its chip.
  */
-export function layOutField(enemies: readonly { id: number; dist: number; lane?: 1; kind: string }[], len: (kind: string) => number, start?: (lane: 1 | undefined) => number): Convoy {
-  return convoy(enemies.map((e) => ({ id: e.id, dist: e.dist, ...(e.lane ? { lane: e.lane } : {}), len: len(e.kind) })), undefined, start);
+export function layOutField<E extends { id: number; dist: number; lane?: 1; kind: string }>(enemies: readonly E[], len: (kind: string, e: E) => number, start?: (lane: 1 | undefined) => number): Convoy {
+  return convoy(enemies.map((e) => ({ id: e.id, dist: e.dist, ...(e.lane ? { lane: e.lane } : {}), len: len(e.kind, e) })), undefined, start);
 }

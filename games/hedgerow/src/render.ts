@@ -2887,7 +2887,10 @@ export class Renderer {
           const iy = Math.min(box.y + box.h, b.y + b.h) - Math.max(box.y, b.y);
           return ix > 1 && iy > 1 && ix * iy > 0.2 * Math.min(box.w * box.h, b.w * b.h);
         };
-        if (ahead.slice(-2).some(on) || other.some(on)) {
+        // Plan item 871: one eased back to the lane's drawn start and still touching the one ahead (a start just short
+        // of a bend, D l27 once its TO GO board was measured where it stands) waits at the depot too.
+        const atStart = sl.dist <= Math.max(0, this.laneStart(lane)) + 1e-6 && ahead.slice(-2).some((b) => hit(box, b));
+        if (atStart || ahead.slice(-2).some(on) || other.some(on)) {
           // Eased back to the depot's mouth and still on the one ahead: it waits at the depot, counted on the
           // chip, rather than being drawn over that one (or the plate). Plan item 822: and wherever easing a cell
           // didn't clear it (a lane with no depot eased to 0; a swarmer catching a lorry where l34's lanes share a
@@ -2980,7 +2983,9 @@ export class Renderer {
       // P l27): the lane's verge above or below the head, or either side of a lane running up or down, too.
       const onRoad = (x: number, y: number) => this.roadCover({ x, y, w, h: ch }) > 0.1;
       // Plan item 838: and off a depot and its board (P l27's '×12' lay half under the mouth depot's wall).
-      if (hits(cx, cy, this.towerBoxes, 0) || hits(cx, cy, this.depotBoxes, 2) || onRoad(cx, cy)) {
+      // Plan item 871: and off every drawn vehicle's middle (last frame's boxes: D l34's '×N' sat on a van by the ford).
+      const onCar = (x: number, y: number) => this.vehicleBoxes.some((v) => { const vx = v.x + v.w / 2, vy = v.y + v.h / 2; return vx > x - 2 && vx < x + w + 2 && vy > y - 2 && vy < y + ch + 2; });
+      if (hits(cx, cy, this.towerBoxes, 0) || hits(cx, cy, this.depotBoxes, 2) || onRoad(cx, cy) || onCar(cx, cy)) {
         const hx = X(p.x), hy = Y(p.y + 0.2), ry = Y(p.y), e = this.laneR + 3;
         const spots = [
           [hx - s * 0.42 - w, cy],
@@ -2997,7 +3002,7 @@ export class Renderer {
           [hx + e, ry + e],
           [hx - e - w, ry + e],
         ].map(([x, y]) => [Math.max(FIELD_MARGIN, Math.min(this.cssW - w - FIELD_MARGIN, x!)), Math.max(FIELD_MARGIN, Math.min(this.cssH - ch - FIELD_MARGIN, y!))] as const);
-        const ok = ([x, y]: readonly [number, number]) => !onRoad(x, y) && !hits(x, y, this.towerBoxes, 0) && !hits(x, y, this.badgeBoxes, 2) && !hits(x, y, this.depotBoxes, 2);
+        const ok = ([x, y]: readonly [number, number]) => !onRoad(x, y) && !onCar(x, y) && !hits(x, y, this.towerBoxes, 0) && !hits(x, y, this.badgeBoxes, 2) && !hits(x, y, this.depotBoxes, 2);
         let free = spots.find(ok);
         // (a head mid-bend between towers, l34 at P, has none of those clear: then the nearest clear spot within a cell
         // and a half)
@@ -3008,7 +3013,7 @@ export class Renderer {
           free = ring.filter(ok).sort((a, b) => Math.hypot(a[0] + w / 2 - hx, a[1] + ch / 2 - ry) - Math.hypot(b[0] + w / 2 - hx, b[1] + ch / 2 - ry))[0];
         }
         // (none clear of the road too: off the towers comes first, as item 822 had it)
-        if (!free && (hits(cx, cy, this.towerBoxes, 0) || hits(cx, cy, this.depotBoxes, 2))) free = spots.find(([x, y]) => !hits(x, y, this.towerBoxes, 0) && !hits(x, y, this.badgeBoxes, 2) && !hits(x, y, this.depotBoxes, 2));
+        if (!free && (hits(cx, cy, this.towerBoxes, 0) || hits(cx, cy, this.depotBoxes, 2) || onCar(cx, cy))) free = spots.find(([x, y]) => !onCar(x, y) && !hits(x, y, this.towerBoxes, 0) && !hits(x, y, this.badgeBoxes, 2) && !hits(x, y, this.depotBoxes, 2)) ?? spots.find(([x, y]) => !hits(x, y, this.towerBoxes, 0) && !hits(x, y, this.badgeBoxes, 2) && !hits(x, y, this.depotBoxes, 2));
         if (free) [cx, cy] = free;
       }
       ctx.fillStyle = "rgba(255,250,238,0.95)";

@@ -6350,7 +6350,9 @@ function syncDepots(g: Game): void {
     if (mouth && dock.side !== "under") {
       el.dataset.dock = "over";
       const lot = lotOf(sp);
-      dockedBoards.push({ x: lot.x + lot.w / 2 - size.w / 2, y: lot.y + lot.h * 0.38 - size.h, w: size.w, h: size.h });
+      // (its bottom where the CSS stands a going board: 78% up a small depot, 62% up a tiny one; item 871: a flat 0.38
+      // put the reserved box 11 px under the drawn board at D l27, so the first van out drove onto '371 TO GO')
+      dockedBoards.push({ x: lot.x + lot.w / 2 - size.w / 2, y: lot.y + lot.h * (sp.size < 72 ? 0.38 : 0.22) - size.h, w: size.w, h: size.h });
       continue;
     }
     if (dock.side !== "top") el.dataset.dock = dock.side;

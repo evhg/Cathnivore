@@ -181,6 +181,8 @@ export class RungInstances {
   private lengths = new Map<EnemyKind, number>();
   /** Each kind's model width (its z extent at scale 1). */
   private widths = new Map<EnemyKind, number>();
+  /** Plan item 871: each kind's model height (its y extent at scale 1). */
+  private heights = new Map<EnemyKind, number>();
   /** Plan item 815: each kind's per-instance wheel turn (cosine, sine), which rolls its wheels. */
   private rolls = new Map<EnemyKind, THREE.InstancedBufferAttribute>();
   /** Plan item 815: the driven distance (model units) of each kind's first instance this frame, for the e2e check. */
@@ -208,6 +210,7 @@ export class RungInstances {
       const geo = bakeModel(model);
       geo.computeBoundingBox();
       this.lengths.set(kind, geo.boundingBox ? geo.boundingBox.max.x - geo.boundingBox.min.x : 0.55);
+      this.heights.set(kind, geo.boundingBox ? geo.boundingBox.max.y - geo.boundingBox.min.y : 0.4);
       this.widths.set(kind, geo.boundingBox ? geo.boundingBox.max.z - geo.boundingBox.min.z : 0.3);
       // Plan item 815: each vehicle's wheel turn, shared by its body and its ink hull (same instance index);
       // the ghosts don't read it, so their wheels hold still.
@@ -303,6 +306,12 @@ export class RungInstances {
   drawnLength(kind: EnemyKind): number | undefined {
     const l = this.lengths.get(kind);
     return l === undefined ? undefined : l * enemyScale(kind) * FLEET_SCALE;
+  }
+
+  /** Plan item 871: its drawn height (cells), for the lens's foreshortening of a queue running toward it. */
+  drawnHeight(kind: EnemyKind): number | undefined {
+    const h = this.heights.get(kind);
+    return h === undefined ? undefined : h * enemyScale(kind) * FLEET_SCALE;
   }
 
   /** `roll` is how far the vehicle has driven along its lane, in cells: it turns the wheels (plan item 815). */
