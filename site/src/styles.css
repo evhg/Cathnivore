@@ -1482,6 +1482,10 @@ body {
 /* Plan item 607: centred, so the board stands whole (held right, Brindle Hills' plaque was cut to 'ls' at the card's
    left edge; the art no longer has Tomas at its right edge, only his bubble, which the centre crop leaves out). */
 .hero-game-cathnivore .hero-game-art img { object-position: 50% 50%; }
+/* Plan item 901 line 1: item 892's taller Cath covered the art's 'Shingle Bay' plaque; the crop is held a little right (the
+   board's Brindle Hills plaque keeps 20 px+ at the left now) and she stands on the card's right edge. */
+.hero-game-cathnivore .hero-game-art img { object-position: 60% 50%; }
+.hero-game-cathnivore .hero-game-art .hero-game-cath { right: 0; }
 /* Plan item 858: the key art now has her head and shoulders in its left-middle third, so the crop holds there. */
 .hero-game-nightshift .hero-game-art img { filter: brightness(1.05) saturate(1.1); object-position: 36% 50%; transform: scale(1.1); transform-origin: 40% 40%; }
 .hero-game-cath {
