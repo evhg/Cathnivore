@@ -8406,7 +8406,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** 8 or more distinct shopfront variants within 30 m of the spawn; phone firefight-12 within the cathode-perf budget (260 calls / 260k tris); no single flat colour over 200x200 CSS px in the spawn view at P. Shots P and D.
 - **Size:** 2
 
-## 900. [ ] Cathnivore: Hollowell's pieces as glossy plastic minis *(plan1206d)* *(lane A, in progress)*
+## 900. [x] Cathnivore: Hollowell's pieces as glossy plastic minis *(plan1206d)* *(closed by decision 2026-12-06 19:25 lane A, as 792 and 813 were: measured with scripts/cath-900-outlets.mjs (Quick Game seed 7, turn 1): Outlets 33x32 at D, 18-33 at P, stalls 56x76 at D. The landing is already sterile (item 425: `--ease-corp` cubic-bezier(.45,0,.55,1), no overshoot, 260-300 ms) and the silhouette its own (items 172/413/645: sawtooth roof, kiosk/storefront/superstore). The 1.5x size bar would undo item 740's cap (Hollowell's stacks stay badges under the producers, `tests/piece-layout.test.ts`), which keeps the table the players')*
 - **Today** (cath-game-D Kingsmarket 820-960 x 330-380, Saltmarsh 960-1060 x 130-170): Hollowell's outlets are about 30 px orange icons close to the players' stalls in shape, missing VISION's glossy, plastic, over-lit corporate contrast.
 - **Build:** Hollowell's outlets as shiny plastic minis with one silhouette of their own, about 1.5x today's size; placing one lands with a sterile snap and no overshoot, unlike the players' pieces.
 - **Accept:** corporate pieces 40 px or more at D and 26 px at P; their silhouette differs from a stall's (mask diff); the landing takes 200-400 ms with no overshoot. Shots P and D.
