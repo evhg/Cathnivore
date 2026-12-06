@@ -8406,7 +8406,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** 8 or more distinct shopfront variants within 30 m of the spawn; phone firefight-12 within the cathode-perf budget (260 calls / 260k tris); no single flat colour over 200x200 CSS px in the spawn view at P. Shots P and D.
 - **Size:** 2
 
-## 900. [ ] Cathnivore: Hollowell's pieces as glossy plastic minis *(plan1206d)*
+## 900. [ ] Cathnivore: Hollowell's pieces as glossy plastic minis *(plan1206d)* *(lane A, in progress)*
 - **Today** (cath-game-D Kingsmarket 820-960 x 330-380, Saltmarsh 960-1060 x 130-170): Hollowell's outlets are about 30 px orange icons close to the players' stalls in shape, missing VISION's glossy, plastic, over-lit corporate contrast.
 - **Build:** Hollowell's outlets as shiny plastic minis with one silhouette of their own, about 1.5x today's size; placing one lands with a sterile snap and no overshoot, unlike the players' pieces.
 - **Accept:** corporate pieces 40 px or more at D and 26 px at P; their silhouette differs from a stall's (mask diff); the landing takes 200-400 ms with no overshoot. Shots P and D.
