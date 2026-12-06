@@ -5785,9 +5785,14 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
    raised in their colour; the opening board above gives up its height to them (a thumbnail, at most 18% of the
    screen) and comes back full size on steps 2 and 3. The pair's rules are on the cards, so the pair panel stands down. */
 @media (max-width: 599.98px) {
-  .setup[data-phone-steps][data-step='1'] > .setup-board-stage { flex: 1 1 0; max-height: min(18dvh, 150px); min-height: 96px; }
-  .setup[data-phone-steps][data-step='1'] .setup-table.setup-track { flex: 0 1 auto; min-height: 0; }
-  .setup[data-phone-steps][data-step='1'] > button.setup-start { margin-top: auto; }
+  .setup[data-phone-steps][data-step='1'] > .setup-board-stage { flex: 0 1 min(18dvh, 150px); max-height: min(18dvh, 150px); min-height: 96px; }
+  /* The screen's spare height goes to the producers, not a band above Start (critique79): the track, panel, section
+     and card row stretch, and the portraits grow with the screen (86 px at 780 high, 119 at 844, 144 at most). */
+  .setup[data-phone-steps][data-step='1'] .setup-table.setup-track { flex: 1 1 auto; min-height: 0; }
+  .setup[data-phone-steps][data-step='1'] .setup-panel[data-panel='1'] { display: flex; flex-direction: column; }
+  .setup[data-phone-steps][data-step='1'] .setup-panel > .setup-producers.settings-card { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .setup[data-phone-steps][data-step='1'] .setup-producers .producer-grid { flex: 1 1 auto; }
+  .setup[data-phone-steps][data-step='1'] > button.setup-start { margin-top: 8px; }
   /* The track holds its tallest step: off step 1 the producers' taller panel doesn't count (it shows its top while swiped). */
   .setup[data-phone-steps]:not([data-step='1']) .setup-panel[data-panel='1'] { height: 0; overflow: visible; }
   .setup[data-phone-steps] .setup-producers-head h2 { font-size: var(--fs-caption); }
@@ -5805,7 +5810,7 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
   }
   .setup[data-phone-steps] .setup-producers .producer-grid .producer-card:has(input:checked) { transform: translateY(-6px); }
   .setup[data-phone-steps] .setup-producers .producer-card .pc-portrait { border-width: 2px; }
-  .setup[data-phone-steps] .setup-producers .producer-card .pc-portrait svg { width: 72px; height: 86.4px; }
+  .setup[data-phone-steps] .setup-producers .producer-card .pc-portrait svg { width: auto; height: clamp(86.4px, calc(100dvh - 725px), 144px); aspect-ratio: 5 / 6; }
   .setup[data-phone-steps] .setup-producers .producer-card .pc-short { margin-top: 2px; font-family: var(--font-display); font-size: var(--fs-h3); line-height: 1.05; }
   .setup[data-phone-steps] .setup-producers .producer-card .pc-farm { display: block; font-size: var(--fs-caption); line-height: 1.2; color: var(--ink-muted); }
   .setup[data-phone-steps] .setup-producers .producer-card .pc-stamp {
