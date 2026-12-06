@@ -3755,7 +3755,9 @@ float reliefShade( vec2 uv ) {
   // Plan item 319 slice 53: a flat strap laid on the coat's lathe surface. `path` is (angle from the front, toward
   // her left; height in the pelvis frame) points, smoothed; the strap stands just proud of what lies under it (the
   // lapels on her chest, the belt at the waist) and is `w` wide and 4 mm thick, its faces along the coat's normal.
-  const coatStrap = (path: Array<[number, number]>, w: number, samples = 64): THREE.BufferGeometry => {
+  // Plan item 881: `raise` (m) lifts it further over her front (full where it faces the lens, none round her sides):
+  // the Ghost's sling rides over the scarf's tails, which stand 2 cm proud of the coat.
+  const coatStrap = (path: Array<[number, number]>, w: number, samples = 64, raise = 0): THREE.BufferGeometry => {
     const curve = new THREE.CatmullRomCurve3(path.map(([a, y]) => V(a, y, 0)), false, "centripetal");
     const onSurf = (a: number, y: number, lift: number) => {
       const r = rAtCoat(y);
@@ -3769,7 +3771,7 @@ float reliefShade( vec2 uv ) {
       // The belt (1.5 cm tube) and the lapels' roll over the chest stand off the coat; the strap rides over them.
       const belt = 0.018 * Math.exp(-((y - 0.12) ** 2) / 0.03 ** 2);
       const lapel = 0.015 * front * Math.max(0, Math.min(1, (y - 0.16) / 0.06));
-      return 0.004 + Math.max(belt, lapel);
+      return 0.004 + Math.max(belt, lapel) + raise * THREE.MathUtils.smoothstep(Math.cos(a), 0.3, 0.75);
     };
     const pos: number[] = [];
     const nrm: number[] = [];
@@ -3849,6 +3851,8 @@ float reliefShade( vec2 uv ) {
               [-2.4, 0.03], // round to the rifle's butt at her back
             ],
             0.034,
+            64,
+            0.036,
           ),
         ],
         kitMat(new THREE.MeshStandardMaterial({ color: 0x5f4632, roughness: 0.68, metalness: 0.02 })),
@@ -3859,7 +3863,7 @@ float reliefShade( vec2 uv ) {
       [
         [
           // Laid on the coat's lathe they sank under the lapels' roll and the bust (only the fringes showed), so
-          // each tail stands 2 cm proud of the lathe, as a scarf hangs off the chest.
+          // each tail stands 3 cm proud of the lathe, as a scarf hangs off the chest (item 881: 2 cm stepped through the lapels' roll).
           ...[
             coatStrap([[-0.24, 0.47], [-0.34, 0.36], [-0.4, 0.2], [-0.42, 0.06], [-0.43, 0.0]], 0.066),
             coatStrap([[0.26, 0.47], [0.36, 0.36], [0.42, 0.24], [0.44, 0.14]], 0.06),
@@ -3867,14 +3871,14 @@ float reliefShade( vec2 uv ) {
             const p = g.attributes.position as THREE.BufferAttribute;
             for (let i = 0; i < p.count; i++) {
               const n = V(p.getX(i) * 0.7, 0, p.getZ(i) / 0.7).normalize();
-              p.setXYZ(i, p.getX(i) + n.x * 0.02, p.getY(i), p.getZ(i) + n.z * 0.02);
+              p.setXYZ(i, p.getX(i) + n.x * 0.03, p.getY(i), p.getZ(i) + n.z * 0.03);
             }
             return g;
           }),
           ...([[-0.43, 0.0, 0.066], [0.44, 0.14, 0.06]] as const).flatMap(([a, y, w]) =>
             Array.from({ length: 6 }, (_, k) => {
               const f = new THREE.BoxGeometry(0.006, 0.03, 0.006);
-              const r = rAtCoat(y - 0.02) + 0.03;
+              const r = rAtCoat(y - 0.02) + 0.04;
               const x = (k / 5 - 0.5) * (w - 0.01);
               f.translate(x, -0.012, 0);
               f.rotateY(Math.atan2(Math.sin(a) * 0.7, Math.cos(a)));
@@ -4641,7 +4645,7 @@ float reliefShade( vec2 uv ) {
   // the air over the scarf. Now it closes (`handGripGeo`) on the sling between the scarf's two tails, the wrist turned
   // further (roll -0.9 -> -1.2) so the fingers hook it from above: the curl's middle within 1 cm of the webbing
   // (figurePose().strap; scripts/ns-859-try.mjs tries targets).
-  const GHOST_SLING = V(0.12, 0.02, 0.1);
+  const GHOST_SLING = V(0.12, 0.02, 0.134);
   const GHOST_SLING_ROLL = -1.2;
   // Plan item 449: out from her hip (x 0.26 -> 0.29, z 0.19 -> 0.21): the shotgun's stock sat 2.4 cm inside the coat.
   const BUTCHER_HOLD = V(0.29, 0.04, 0.21);

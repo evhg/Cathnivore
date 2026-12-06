@@ -20,9 +20,10 @@ const info = await p.evaluate((tag) => {
     const cols = [0xff0000, 0x00ff00, 0x0000ff, 0xffff00]
     k?.children.forEach((c, i) => c.traverse((m) => { if (m.material) { m.material = m.material.clone(); m.material.emissive?.setHex(cols[i % 4]); m.material.emissiveIntensity = 2 } }))
   }
-  return { kit, pose: s.figurePose(), box: s.figureBox() }
+  const props = s.setPropBoxes().filter((b) => b.name === 'rifle-case'); const fb = s.figureBox(true)
+  return { pose: { strap: s.figurePose().strap }, box: fb, props, gapRack: props.length ? Math.round(fb.left - props[0].right) : null }
 }, !!process.env.TAG)
-console.log(JSON.stringify(info))
+console.log(JSON.stringify(info.gapRack), JSON.stringify(info))
 await p.waitForTimeout(2500)
 await p.screenshot({ path: `${out}/${name}${process.env.TAG ? '-tag' : ''}.png` })
 await b.close()
