@@ -4,14 +4,14 @@ import { REGIONS } from '../content/map'
 import type { RegionId } from '../engine/types'
 import Portrait from './portraits/Portrait'
 import CathArt from './CathArt'
-import { ProduceCrates } from './TableProps'
 import CampaignMap from './CampaignMap'
 import CampaignTicket from './CampaignTicket'
 import { CHAPTER_HOMES, CHAPTER_SEALS, MAP_AXIAL, hasHardSeal, liberatedRegions } from '../content/campaignMap'
 import { LANDMARKS } from '../content/campaignMapLayout'
 import { Landmark } from './Landmark'
 import { SCREEN_POSE } from '../../shared/cath/screenposes'
-import type { CathPoseId } from '../../shared/cath/cath'
+import { cathSvg, type CathExpression, type CathPoseId } from '../../shared/cath/cath'
+import { fitWand } from '../../shared/cath/aim'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DEPART_MS, DEPART_STILL_MS, departFrame, departureOn } from './departure'
 import { playCues } from '../platform/sound'
@@ -138,72 +138,86 @@ const CHAPTER_POSE: Record<string, CathPoseId> = {
 }
 const VIG_H = 88
 
-/** Plan item 775: at a desktop Cath carries the chosen chapter's standard: a banner in the chapter's colour hung from
- *  a crossbar at the top of her column, its pole down to her crates, so the column reads as her place on the route
- *  from its top (it was 300 px of blank paper over her bubble). It follows the route's chapter. */
-const STANDARD_INK = ['var(--clay)', 'var(--sea)', 'var(--pasture)', 'var(--wheat-ink)', 'var(--p-sol)', 'var(--p-mara)']
-function ChapterStandard({ id, n }: { id: string; n: number }) {
-  const ink = { stroke: 'var(--ink)', strokeWidth: 1.4, strokeLinejoin: 'round' as const }
-  return (
-    <div className="cmp-standard" data-standard={id} aria-hidden="true" style={{ '--standard': STANDARD_INK[(n - 1) % STANDARD_INK.length] } as React.CSSProperties}>
-      <svg className="cmp-standard-banner" viewBox="0 0 96 206" focusable="false">
-        {/* the pole's head: a brass finial over the crossbar, cords to the banner's corners */}
-        <rect x={45.5} y={8} width={5} height={198} rx={2} fill="var(--wood)" {...ink} strokeWidth={1.2} />
-        <circle cx={48} cy={8} r={6} fill="var(--wheat)" {...ink} strokeWidth={1.2} />
-        <path d="M10 20 H86" stroke="var(--wood-lo)" strokeWidth={4.5} strokeLinecap="round" />
-        <circle cx={10} cy={20} r={3.2} fill="var(--wheat)" {...ink} strokeWidth={1} />
-        <circle cx={86} cy={20} r={3.2} fill="var(--wheat)" {...ink} strokeWidth={1} />
-        {/* the banner: cloth with a swallowtail foot and a soft fold, a fringe band over the tail */}
-        <path className="cmp-standard-cloth" d="M14 22 H82 V172 L65 198 L48 180 L31 198 L14 172 Z" fill="var(--standard)" {...ink} />
-        <path d="M14 22 H82 V34 H14 Z" fill="color-mix(in srgb, var(--standard) 70%, var(--ink))" />
-        <path d="M30 34 V172 M66 34 V172" stroke="color-mix(in srgb, var(--standard) 78%, var(--ink))" strokeWidth={6} opacity={0.35} />
-        <path d="M14 160 H82 M14 166 H82" stroke="var(--wheat)" strokeWidth={3} strokeDasharray="4 3" />
-        <text x={48} y={60} textAnchor="middle" className="cmp-standard-label">CHAPTER</text>
-        <circle cx={48} cy={100} r={23} fill="var(--paper-hi)" {...ink} />
-        <circle cx={48} cy={100} r={18.5} fill="none" stroke="var(--standard)" strokeWidth={1.5} />
-        <path d="M48 128 V150 M48 134 q-7 -2 -9 -8 M48 134 q7 -2 9 -8 M48 142 q-7 -2 -9 -8 M48 142 q7 -2 9 -8" stroke="var(--wheat)" strokeWidth={2} fill="none" strokeLinecap="round" />
-        <text x={48} y={110} textAnchor="middle" className="cmp-standard-n">
-          {n}
-        </text>
-      </svg>
-      <span className="cmp-standard-pole" />
-    </div>
-  )
+/** Plan item 875: at a desktop Cath stands full height at the atlas's edge, turned to it, and presents the chapter with
+ *  her gallery pointer (item 778's): its brass tip rests inside the chapter's first home region, on its near side. The
+ *  pointer is fitted by measuring the drawn fist and tip; refitted on resize and when the chapter changes. */
+function PresentingCath({ chapter, expression }: { chapter: string | undefined; expression: CathExpression }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    // a re-aim with the same boxes keeps the drawing (a redraw swaps her SVG under anything reading it)
+    let drawn = ''
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const paint = (pointAt: number | undefined, wand: number | undefined, measured: boolean) => {
+      el.innerHTML = cathSvg({ framing: 'full', expression, pose: 'point', pointAt, wand, animate: !still, title: 'Cath' })
+      if (measured) el.querySelector('svg.cath')?.classList.add('is-measured')
+    }
+    const aim = () => {
+      const region = chapter && CHAPTER_HOMES[chapter]?.[0]
+      const face = region ? el.closest('main')?.querySelector(`.cmp-map-svg [data-region="${region}"] .cmp-map-ground`) : null
+      if (!face) return paint(undefined, undefined, false)
+      const t = face.getBoundingClientRect()
+      const c = el.getBoundingClientRect()
+      if (t.width < 4 || c.height < 4) return paint(undefined, undefined, false)
+      const key = [t.left, t.top, t.width, c.left, c.top, c.height].map((n) => Math.round(n)).join()
+      if (key === drawn) return
+      drawn = key
+      const centre = (sel: string) => {
+        const r = el.querySelector(sel)!.getBoundingClientRect()
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+      }
+      const fit = fitWand(
+        (a, w, trial) => paint(a, w, trial),
+        () => ({ hand: centre('[data-cath-hand]'), tip: centre('[data-cath-tip]') }),
+        (h) => ({ x: t.right - t.width * 0.24, y: Math.min(Math.max(h.y, t.top + t.height * 0.3), t.bottom - t.height * 0.3) }),
+        { x: c.left + c.width / 2, y: c.top + c.height * 0.25 },
+      )
+      el.dataset.home = region
+      el.dataset.aim = `${fit.pointAt.toFixed(1)} ${fit.wand.toFixed(0)}`
+    }
+    aim()
+    // the atlas settles a beat after mount (fonts, the map's fit)
+    const t = window.setTimeout(aim, 400)
+    window.addEventListener('resize', aim)
+    return () => {
+      window.clearTimeout(t)
+      window.removeEventListener('resize', aim)
+    }
+  }, [chapter, expression])
+  return <span ref={ref} className="cath-art cmp-header-cath cmp-presenter" data-chapter={chapter} />
 }
 
-/** Plan item 775: at a desktop a dotted route runs from the chosen chapter's stop on the atlas, past Cath's feet in her
- *  column (she stands on it, behind her crates), to its card in the rail, so the stop and the card read as one place.
- *  Drawn in the screen's own coordinates from the parts' boxes; redrawn on resize and when the rail scrolls. */
+/** Plan item 775: at a desktop a dotted route runs from Cath's feet in her column to the chosen chapter's card in the
+ *  rail; plan item 875: her pointer joins her to the chapter on the atlas, so the route no longer leaves the map's
+ *  frame (it ran from the stop across the sea and out over the frame's edge). Drawn in the screen's own coordinates
+ *  from the parts' boxes; redrawn on resize and when the rail scrolls. */
 function RouteLink({ chapter }: { chapter: string }) {
   const ref = useRef<SVGSVGElement>(null)
-  const [geo, setGeo] = useState<{ d: string; a: [number, number]; b: [number, number] } | null>(null)
+  const [geo, setGeo] = useState<{ d: string; b: [number, number] } | null>(null)
   useLayoutEffect(() => {
     const draw = () => {
       const svg = ref.current
       const main = svg?.parentElement
       if (!svg || !main) return
       const m = main.getBoundingClientRect()
-      const stop = main.querySelector(`.cmp-map-svg .cmp-pin[data-chapter="${chapter}"] .cmp-pin-disc`)
       const card = main.querySelector(`li.cmp-stop[data-chapter="${chapter}"] .cmp-medallion`)
       const stand = main.querySelector('.cmp-map-host .cmp-host-stand')
-      if (!stop || !card || !stand) return setGeo(null)
-      const s = stop.getBoundingClientRect()
+      if (!card || !stand) return setGeo(null)
       const c = card.getBoundingClientRect()
       const h = stand.getBoundingClientRect()
-      // from the stop it drops to the sea under the island, runs along it to her feet, then up the rail's side to the
-      // chapter's medallion
-      const a: [number, number] = [s.left + s.width / 2 - m.left, s.bottom - m.top]
+      // from her feet, up the rail's side to the chapter's medallion
       const b: [number, number] = [c.left - m.left, c.top + c.height / 2 - m.top]
       const f: [number, number] = [h.left + h.width / 2 - m.left, h.bottom - 34 - m.top]
       const vx = b[0] - 8
       const r = (n: number) => n.toFixed(1)
-      const drop = `M${r(a[0])} ${r(a[1])} C${r(a[0])} ${r(a[1] + (f[1] - a[1]) * 0.75)} ${r(Math.max(a[0], f[0] - 180))} ${r(f[1])} ${r(f[0])} ${r(f[1])}`
+      const drop = `M${r(f[0])} ${r(f[1])}`
       const rise =
         b[1] > f[1] - 40
           ? ` C${r(f[0] + 60)} ${r(f[1])} ${r(b[0] - 40)} ${r(b[1])} ${r(b[0])} ${r(b[1])}`
           : ` L${r(vx - 16)} ${r(f[1])} Q${r(vx)} ${r(f[1])} ${r(vx)} ${r(f[1] - 16)} L${r(vx)} ${r(b[1] + 14)} Q${r(vx)} ${r(b[1])} ${r(vx + 8)} ${r(b[1])} L${r(b[0])} ${r(b[1])}`
       const d = drop + rise
-      setGeo((g) => (g && g.d === d ? g : { d, a, b }))
+      setGeo((g) => (g && g.d === d ? g : { d, b }))
     }
     draw()
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(draw)
@@ -767,26 +781,26 @@ export default function CampaignScreen({
   // narrates at half length in the map's sea beside the island (item 325); on a phone she stands beside her line in the header.
   // One copy in the DOM (mounted by viewport), so `.cmp-cath` and its line stay single for tests and screen readers.
   const host = (
-    <figure className="cmp-cath" data-chapter={pointed ?? (phone ? open : next?.id) ?? 'done'} data-host={wide ? 'map' : 'header'} data-pose={CHAPTER_POSE[pointed ?? (phone ? open : next?.id) ?? ''] ?? SCREEN_POSE['cathnivore:campaign']} data-expression={say.expression} data-state={sayState}>
+    <figure className="cmp-cath" data-chapter={pointed ?? (phone ? open : next?.id) ?? 'done'} data-host={wide ? 'map' : 'header'} data-pose={wide ? 'point' : (CHAPTER_POSE[pointed ?? (phone ? open : next?.id) ?? ''] ?? SCREEN_POSE['cathnivore:campaign'])} data-expression={say.expression} data-state={sayState}>
       <p className="cmp-cath-line" aria-live="polite">
         {say.line}
       </p>
       <span className="cmp-host-stand">
-        {/* Plan item 325: she narrates the campaign at half length (her face the size of a narrator's), her pose
-            per chapter; the full figure stays for Hedgerow's map and the site. */}
-        <CathArt
-          className="cmp-header-cath"
-          // Plan item 669: at D she is a half-length bust at the atlas's corner, her face a narrator's size (item 556's
-          // full figure was a 70 px-wide doll); the phone's header keeps her half-length bust too.
-          framing="half"
-          pose={CHAPTER_POSE[pointed ?? (phone ? open : next?.id) ?? ''] ?? SCREEN_POSE['cathnivore:campaign']}
-          expression={say.expression}
-          animate
-          title="Cath"
-        />
-        {/* Plan item 444: at D she stands behind the stall's produce crates on the table's edge, so her half-length
-            figure ends behind something drawn, not in mid-air; on a phone the crates stand on the board's lip */}
-        {wide && <ProduceCrates />}
+        {/* Plan item 875: at D she stands full height and presents the chapter with her pointer; on a phone she
+            narrates at half length (item 325), her pose per chapter. */}
+        {wide ? (
+          <PresentingCath chapter={pointed ?? next?.id} expression={say.expression} />
+        ) : (
+          <CathArt
+            className="cmp-header-cath"
+            // Plan item 669: the phone's header keeps her half-length bust, her face a narrator's size.
+            framing="half"
+            pose={CHAPTER_POSE[pointed ?? (phone ? open : next?.id) ?? ''] ?? SCREEN_POSE['cathnivore:campaign']}
+            expression={say.expression}
+            animate
+            title="Cath"
+          />
+        )}
       </span>
     </figure>
   )
@@ -883,7 +897,6 @@ export default function CampaignScreen({
         // Plan item 607: at rest a desktop lights the next chapter's regions too, as the phone lights its open one.
         lit={pointed ?? (phone ? open : next?.id)}
         host={wide ? host : undefined}
-        standard={wide && !departing ? <ChapterStandard id={ticketId} n={ticketAt + 1} /> : undefined}
         onPick={phone ? (c) => pick(c.id) : undefined}
         picked={phone ? open : undefined}
         onPoint={phone ? undefined : point}

@@ -5,6 +5,7 @@ import './styles.css'
 import '../../shared/cath/cath.css'
 import { watchCathLines } from '../../shared/cath/lines'
 import { cathSvg, type CathExpression } from '../../shared/cath/cath'
+import { fitWand } from '../../shared/cath/aim'
 import { SCREEN_POSE } from '../../shared/cath/screenposes'
 import { startField } from './hero'
 import { cards, counters, kinetic, pulse, shippedLine, viewTransitionNames, words } from './fx'
@@ -173,22 +174,12 @@ function aimAt(cath: HTMLElement, card: HTMLElement, expression: CathExpression)
     if (still) svg?.classList.add('is-measured')
   }
   const c = cath.getBoundingClientRect()
-  const sx = c.left + c.width / 2, sy = c.top + c.height * 0.22
-  const target = (y: number) => ({ x: t.right - t.width * 0.25, y: Math.min(Math.max(y, t.top + t.height * 0.3), t.bottom - t.height * 0.3) })
-  let goal = target(sy)
-  let a = (Math.atan2(goal.y - sy, Math.max(1, sx - goal.x)) * 180) / Math.PI
-  const TRIAL = 100
-  for (let i = 0; i < 4; i++) {
-    draw(a, TRIAL)
-    const h = centre('[data-cath-hand]'), p = centre('[data-cath-tip]')
-    goal = target(h.y)
-    const want = Math.atan2(goal.y - h.y, h.x - goal.x), now = Math.atan2(p.y - h.y, h.x - p.x)
-    a = Math.min(60, Math.max(-85, a + ((want - now) * 180) / Math.PI))
-  }
-  draw(a, TRIAL)
-  const h = centre('[data-cath-hand]'), p = centre('[data-cath-tip]')
-  const per = Math.hypot(p.x - h.x, p.y - h.y) / TRIAL
-  draw(a, Math.max(12, Math.hypot(goal.x - h.x, goal.y - h.y) / Math.max(0.01, per)), false)
+  fitWand(
+    draw,
+    () => ({ hand: centre('[data-cath-hand]'), tip: centre('[data-cath-tip]') }),
+    (h) => ({ x: t.right - t.width * 0.25, y: Math.min(Math.max(h.y, t.top + t.height * 0.3), t.bottom - t.height * 0.3) }),
+    { x: c.left + c.width / 2, y: c.top + c.height * 0.22 },
+  )
 }
 
 /** Plan item 718: on a phone the prints play in turn and her bubble names the one playing, in a short line; back to

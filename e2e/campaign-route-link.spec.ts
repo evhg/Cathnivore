@@ -1,67 +1,63 @@
 import { expect, test } from '@playwright/test'
 
-// Plan item 775: at a desktop a dotted route joins the chosen chapter's stop on the atlas to its medallion in the
-// rail, crossing Cath's column at her feet; she stands there at 328 px+ (the
-// most the gap between the atlas and the rail holds: the item asked 340, which shrank the atlas and left chapter 2's
-// ticket no place by its stop).
+// Plan item 775: at a desktop a dotted route joins Cath (at her feet) to the chosen chapter's medallion in the rail.
+// Plan item 875: she stands full height at the atlas's edge and presents the chapter with her pointer, its tip on the
+// chapter's first home region; the route never enters the atlas, and the chapter's banner over her column is gone (its
+// pennant stays planted at the stop).
 for (const [width, height] of [[1440, 900], [1280, 800], [1920, 1080]] as const) {
-  test(`the route links the stop and its chapter, Cath on it, at ${width}x${height}`, async ({ page }, testInfo) => {
+  test(`Cath points at the chapter and the route links her to its card at ${width}x${height}`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'desktop only')
     await page.setViewportSize({ width, height })
     await page.goto('/')
     await page.getByRole('button', { name: 'Campaign' }).click()
-    const link = page.locator('[data-route-link] path')
-    await expect(link).toHaveCount(1)
+    await page.mouse.move(2, 2)
+    await expect(page.locator('[data-route-link] path')).toHaveCount(1)
+    await expect(page.locator('[data-standard]')).toHaveCount(0)
     await page.waitForTimeout(700)
-    const check = async (id: string) => {
+    for (const id of ['fresh-meat', 'the-plan', 'kingsmarket']) {
+      if (id !== 'fresh-meat') await page.locator(`li.cmp-stop[data-chapter="${id}"]`).hover()
       await expect(page.locator('[data-route-link]')).toHaveAttribute('data-route-link', id)
-      await page.waitForTimeout(300)
-      return page.evaluate((id) => {
+      await expect(page.locator('.cmp-presenter')).toHaveAttribute('data-chapter', id)
+      await page.waitForTimeout(500)
+      const r = await page.evaluate((id) => {
+        const gap = (p: { x: number; y: number }, r: DOMRect) =>
+          Math.hypot(Math.max(r.left - p.x, 0, p.x - r.right), Math.max(r.top - p.y, 0, p.y - r.bottom))
         const path = document.querySelector<SVGPathElement>('[data-route-link] path')!
         const ctm = path.getScreenCTM()!
+        const len = path.getTotalLength()
         const at = (l: number) => new DOMPoint(path.getPointAtLength(l).x, path.getPointAtLength(l).y).matrixTransform(ctm)
-        const p0 = at(0)
-        const p1 = at(path.getTotalLength())
-        const gap = (p: DOMPoint, e: Element) => {
-          const r = e.getBoundingClientRect()
-          return Math.hypot(Math.max(r.left - p.x, 0, p.x - r.right), Math.max(r.top - p.y, 0, p.y - r.bottom))
+        const atlas = document.querySelector('.cmp-map-svg')!.getBoundingClientRect()
+        let inside = 0
+        for (let l = 0; l <= len; l += 4) {
+          const p = at(l)
+          if (p.x > atlas.left && p.x < atlas.right && p.y > atlas.top && p.y < atlas.bottom) inside++
         }
-        const stop = document.querySelector(`.cmp-map-svg .cmp-pin[data-chapter="${id}"] .cmp-pin-disc`)!
-        const medal = document.querySelector(`li.cmp-stop[data-chapter="${id}"] .cmp-medallion`)!
-        const fig = document.querySelector('.cmp-map-host .cmp-header-cath')!.getBoundingClientRect()
-        return { a: gap(p0, stop), b: gap(p1, medal), cath: fig.height }
+        const presenter = document.querySelector<HTMLElement>('.cmp-presenter')!
+        const fig = presenter.getBoundingClientRect()
+        const t = presenter.querySelector('[data-cath-tip]')!.getBoundingClientRect()
+        const h = presenter.querySelector('[data-cath-hand]')!.getBoundingClientRect()
+        const face = document.querySelector(`.cmp-map-svg [data-region="${presenter.dataset.home}"] .cmp-map-ground`)!.getBoundingClientRect()
+        const medal = document.querySelector(`li.cmp-stop[data-chapter="${id}"] .cmp-medallion`)!.getBoundingClientRect()
+        return {
+          inside,
+          end: gap(at(len), medal),
+          start: gap(at(0), fig),
+          cath: fig.height,
+          tip: gap({ x: t.left + t.width / 2, y: t.top + t.height / 2 }, face),
+          // her fist on the pointer stays on her side of the atlas's edge (she stands beside the map, not on it)
+          hand: h.left + h.width / 2 - atlas.right,
+          home: presenter.dataset.home,
+        }
       }, id)
+      expect(r.inside, `${id}: the route stays off the atlas`).toBe(0)
+      expect(r.end).toBeLessThanOrEqual(12)
+      expect(r.start).toBeLessThanOrEqual(12)
+      expect(r.tip, `${id}: the pointer's tip on ${r.home}`).toBe(0)
+      expect(r.hand).toBeGreaterThan(-40)
+      if (width === 1440) expect(r.cath).toBeGreaterThanOrEqual(520)
     }
-    const first = await check('fresh-meat')
-    expect(first.a).toBeLessThanOrEqual(12)
-    expect(first.b).toBeLessThanOrEqual(12)
-    expect(first.cath).toBeGreaterThanOrEqual(328)
-    // Plan item 830: on a wider, taller window the spread widens to 1520 and she grows with it (340 px there before)
-    if (width >= 1920) expect(first.cath).toBeGreaterThanOrEqual(420)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
-    // pointing at another chapter in the rail moves the route to it
-    await page.locator('li.cmp-stop[data-chapter="the-plan"]').hover()
-    const other = await check('the-plan')
-    expect(other.a).toBeLessThanOrEqual(12)
-    expect(other.b).toBeLessThanOrEqual(12)
-    // her chapter's standard follows the route; its banner tops her column and ends above her bubble
-    await expect(page.locator('[data-standard]')).toHaveAttribute('data-standard', 'the-plan')
-    // Plan item 830: and its pennant is planted at the route's stop on the map, above the disc
-    await expect(page.locator('.cmp-map-svg [data-pennant]')).toHaveAttribute('data-pennant', 'the-plan')
-    const flag = await page.evaluate(() => {
-      const f = document.querySelector('.cmp-map-pennant')!.getBoundingClientRect()
-      const d = document.querySelector('.cmp-pin[data-chapter="the-plan"] .cmp-pin-disc')!.getBoundingClientRect()
-      return { dx: Math.abs(f.left - d.left), w: d.width, bottom: f.bottom, mid: d.top + d.height / 2 }
-    })
-    expect(flag.dx).toBeLessThanOrEqual(flag.w)
-    expect(flag.bottom).toBeLessThanOrEqual(flag.mid)
-    const box = await page.evaluate(() => {
-      const r = (s: string) => document.querySelector(s)!.getBoundingClientRect()
-      return { banner: r('.cmp-standard-banner'), line: r('.cmp-map-host .cmp-cath-line'), map: r('.cmp-map'), pole: r('.cmp-standard-pole') }
-    })
-    expect(box.banner.top - box.map.top).toBeLessThanOrEqual(40)
-    expect(box.banner.bottom).toBeLessThanOrEqual(box.line.top)
-    expect(box.banner.height).toBeGreaterThanOrEqual(150)
-    expect(box.pole.bottom).toBeGreaterThan(box.line.bottom + 150)
+    // Plan item 830: the chapter's pennant is planted at its stop on the map
+    await expect(page.locator('.cmp-map-svg [data-pennant]')).toHaveAttribute('data-pennant', 'kingsmarket')
   })
 }

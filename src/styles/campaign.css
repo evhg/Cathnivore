@@ -2348,51 +2348,6 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
   }
   .cmp-route-link-end { fill: var(--seal); stroke: var(--paper-hi); stroke-width: 1.5; }
 }
-/* Plan item 775: the chapter's standard stands the full height of her column, its banner at the top, its pole down
-   behind her to the crates */
-@media (min-width: 1100px) and (min-height: 640px) {
-  .campaign-screen > .cmp-map > .cmp-standard {
-    /* the banner ends above her bubble at every height: the bubble rises and falls with the window's height */
-    --standard-w: clamp(72px, calc((100vh - 610px) * .46), 148px);
-    grid-column: 2;
-    grid-row: 1;
-    align-self: stretch;
-    justify-self: start;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: var(--standard-w);
-    margin: 6px 0 60px calc(46px - var(--standard-w) / 2);
-    pointer-events: none;
-  }
-  .cmp-standard-banner {
-    width: var(--standard-w);
-    height: auto;
-    flex: none;
-    overflow: visible;
-    filter: drop-shadow(0 3px 2px color-mix(in srgb, var(--ink) 22%, transparent));
-    transform-origin: 50% 0;
-    animation: cmp-standard-sway 5.2s ease-in-out infinite alternate;
-  }
-  .cmp-standard-pole {
-    flex: 1;
-    width: 5px;
-    margin-top: -2px;
-    border-radius: 0 0 2px 2px;
-    background: linear-gradient(90deg, var(--wood-lo), var(--wood) 45%, var(--wood-lo));
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 60%, transparent);
-  }
-  .cmp-standard-label { font: 700 .5625rem/1 var(--font-text); letter-spacing: .14em; fill: var(--wood-ink); }
-  .cmp-standard-n { font: 700 1.75rem/1 var(--font-display); fill: var(--ink); }
-  .cmp-standard-cloth { transition: fill .3s var(--ease-settle); }
-  @keyframes cmp-standard-sway {
-    from { rotate: -.6deg; }
-    to { rotate: .6deg; }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cmp-standard-banner { animation: none; }
-}
 /* Plan item 830: the chapter's pennant planted at its stop on the map, in the chapter's colour (the banner that stood
    in the column beside the atlas); it sways a little from the pole. */
 .cmp-map-pennant { --pennant: var(--clay); pointer-events: none; }
@@ -2414,5 +2369,27 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
 :root.reduce-motion .cmp-pennant-fly { animation: none; }
 @media (max-width: 1099.98px), (max-height: 639.98px) {
   .cmp-route-link { display: none; }
-  .cmp-standard { display: none; }
 }
+
+/* Plan item 875: at a desktop Cath stands full height at the atlas's edge, turned to it, and presents the chosen
+   chapter with her gallery pointer reaching onto the map (the chapter's banner over her column is gone; the rail and
+   the pennant at its stop name it). Her column is her slim figure's width; the figure's empty margins overhang it. */
+@media (min-width: 1100px) and (min-height: 640px) {
+  .campaign-screen > .cmp-map {
+    --cmp-cath-h: clamp(380px, calc(100vh - 330px), 640px);
+    grid-template-columns: minmax(0, 1fr) calc(var(--cmp-cath-h) * .401 - 38px);
+  }
+  .campaign-screen > .cmp-map > .cmp-map-host .cmp-header-cath {
+    display: block;
+    height: var(--cmp-cath-h);
+    aspect-ratio: 360 / 898;
+    margin: 0;
+  }
+  .cmp-presenter > svg { display: block; width: 100%; height: 100%; overflow: visible; transform: scaleX(-1); }
+  .campaign-screen > .cmp-map > .cmp-map-host { margin-bottom: 16px; }
+}
+/* Plan item 875: the chapter she points at lifts its regions off the table (250 ms; still under reduced motion) */
+.cmp-map-hex { transition: translate 250ms var(--ease-settle); }
+.cmp-map-hex[data-lit='true'] { translate: 0 -4px; }
+@media (prefers-reduced-motion: reduce) { .cmp-map-hex { transition: none; } }
+:root.reduce-motion .cmp-map-hex { transition: none; }

@@ -18,8 +18,8 @@ for (const [w, h] of [
     await page.getByRole('button', { name: 'Campaign' }).click()
     await page.mouse.move(4, h - 4)
     const cath = (await page.locator('.cmp-map-host .cmp-header-cath').boundingBox())!
-    // plan item 696: a half-length bust 300 px or more in her own column (item 669's 360 px stood on the sheet)
-    expect(cath.height).toBeGreaterThanOrEqual(300)
+    // plan item 696: 300 px or more in her own column (item 669's 360 px stood on the sheet); item 875: full height
+    expect(cath.height).toBeGreaterThanOrEqual(w >= 1440 ? 520 : 300)
     // plan item 696: she hosts beside the atlas, never on it, and ends inside the window
     const map = (await page.locator('.campaign-screen > .cmp-map > .cmp-map-svg').boundingBox())!
     expect(cath.x).toBeGreaterThanOrEqual(map.x + map.width)

@@ -328,7 +328,6 @@ export default function CampaignMap({
   onPoint,
   overlay,
   departing,
-  standard,
 }: {
   chapters: Chapter[]
   completed: string[]
@@ -338,8 +337,6 @@ export default function CampaignMap({
   lit?: string
   /** Plan item 248: on a desktop, Cath's full-length host figure stands in the map's sea beside the island. */
   host?: ReactNode
-  /** Plan item 775: at a desktop the chosen chapter's standard on its pole, the full height of Cath's column. */
-  standard?: ReactNode
   /** Plan item 386: on a phone a stop opens its chapter in the sheet under the map instead of starting it. */
   onPick?(chapter: Chapter): void
   /** Plan item 386: the chapter open in the phone's sheet; its stop wears a ring. */
@@ -681,7 +678,6 @@ export default function CampaignMap({
           dangerouslySetInnerHTML={{ __html: cath }}
         />
       </svg>
-      {host && standard}
       {host && <div className="cmp-map-host">{host}</div>}
       {overlay}
       {celebrate && (phase === 'walk' || phase === 'done') && !allDone && (

@@ -16,8 +16,9 @@ test('Cath speaks about the chapter under the pointer or focus', async ({ page }
   // Plan item 325: she narrates at half length (was full height, item 248), whole on the first screen: 240 px or more at
   // D, beside the island in the map's own panel; 120 px or more on a phone, beside her line in the header.
   expect(art.height).toBeGreaterThanOrEqual(phone ? 120 : 240)
-  // Plan item 669: a half-length bust at D (item 556's full figure was a 70 px-wide doll) as on a phone.
-  await expect(page.locator('.cmp-header-cath svg')).toHaveAttribute('viewBox', '40 20 320 480')
+  // Plan item 669: a half-length bust on a phone; plan item 875: at D she stands full height (520 px+ at 1440x900, not
+  // item 556's 70 px-wide doll) and presents the chapter with her pointer.
+  await expect(page.locator('.cmp-header-cath svg')).toHaveAttribute('data-framing', phone ? 'half' : 'full')
   // Each chapter has its own pose (CHAPTER_POSE): the figure names one of them.
   await expect(fig).toHaveAttribute('data-pose', /^(point|wave|can|thinking|crossed|flag)$/)
   const vp = page.viewportSize()!
@@ -114,9 +115,9 @@ for (const [w, h] of [[1280, 800], [375, 667]] as const) {
   })
 }
 
-// Plan item 556 (669: a half-length bust now): at D Cath stands clear of the crates (at most 10% of her box covered), locked chapters
+// Plan item 556 (875: full height again, no crates): at D Cath stands whole, locked chapters
 // are sealed letters with a 14 px teaser at 4.5:1, and the bunting dyes one flag per chapter won.
-test('desktop campaign: Cath in front, chapters as sealed letters, bunting follows progress', async ({ page }) => {
+test('desktop campaign: Cath full height, chapters as sealed letters, bunting follows progress', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 1100, 'desktop layout')
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.addInitScript(() =>
@@ -125,21 +126,13 @@ test('desktop campaign: Cath in front, chapters as sealed letters, bunting follo
   await page.goto('/')
   await page.getByRole('button', { name: 'Campaign' }).click()
   await page.mouse.move(2, 2)
-  await expect(page.locator('.cmp-map-host .cmp-header-cath svg')).toHaveAttribute('data-framing', 'half')
+  // Plan item 875: she stands full height, head to boots, inside the window, with no crates over her (item 705's
+  // crates hid the foot of her half-length bust)
+  await expect(page.locator('.cmp-map-host .cmp-header-cath svg')).toHaveAttribute('data-framing', 'full')
   const cath = (await page.locator('.cmp-map-host .cmp-header-cath').boundingBox())!
-  const crates = (await page.locator('.cmp-map-host .produce-crates').boundingBox())!
-  const ox = Math.max(0, Math.min(cath.x + cath.width, crates.x + crates.width) - Math.max(cath.x, crates.x))
-  const oy = Math.max(0, Math.min(cath.y + cath.height, crates.y + crates.height) - Math.max(cath.y, crates.y))
-  // The crates stand behind her (lower z), so only what they would hide in front counts; behind or beside, they hide nothing.
-  const inFront = await page.evaluate(() => {
-    const z = (sel: string) => Number(getComputedStyle(document.querySelector(sel)!).zIndex) || 0
-    return z('.cmp-map-host .produce-crates') > z('.cmp-map-host .cmp-header-cath')
-  })
-  // Plan item 705: in front, the crates stand across the foot of her bust only (her face, hands and chest above them:
-  // their top in her box's lowest 30%), covering at most a quarter of it, and stand whole inside the window.
-  if (inFront) expect(crates.y - cath.y).toBeGreaterThanOrEqual(cath.height * 0.7)
-  expect(inFront ? (ox * oy) / (cath.width * cath.height) : 0).toBeLessThanOrEqual(0.25)
-  expect(crates.y + crates.height).toBeLessThanOrEqual(900)
+  expect(cath.height).toBeGreaterThanOrEqual(520)
+  await expect(page.locator('.cmp-map-host .produce-crates')).toHaveCount(0)
+  expect(cath.y).toBeGreaterThanOrEqual(0)
   expect(cath.y + cath.height).toBeLessThanOrEqual(900)
   // The locked letters' teasers.
   const goals = page.locator('.cmp-stop-locked:not(.cmp-stop-next) .chapter-goal')
