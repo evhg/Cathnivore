@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test'
 // Plan item 775: at a desktop a dotted route joins Cath (at her feet) to the chosen chapter's medallion in the rail.
 // Plan item 875: she stands full height at the atlas's edge and presents the chapter with her pointer, its tip on the
 // chapter's first home region; the route never enters the atlas, and the chapter's banner over her column is gone (its
-// pennant stays planted at the stop).
+// pennant stays planted at the stop). Plan item 882: where the straight pole would cross another region's name or
+// landmark, it stops at the atlas's edge instead.
 for (const [width, height] of [[1440, 900], [1280, 800], [1920, 1080]] as const) {
   test(`Cath points at the chapter and the route links her to its card at ${width}x${height}`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'desktop only')
@@ -47,12 +48,29 @@ for (const [width, height] of [[1440, 900], [1280, 800], [1920, 1080]] as const)
           // her fist on the pointer stays on her side of the atlas's edge (she stands beside the map, not on it)
           hand: h.left + h.width / 2 - atlas.right,
           home: presenter.dataset.home,
+          reach: presenter.dataset.reach,
+          tipIn: atlas.right - (t.left + t.width / 2),
+          // Plan item 882: the pole (fist to tip) meets no other region's name or landmark
+          hits: (() => {
+            const a = { x: h.left + h.width / 2, y: h.top + h.height / 2 }, b = { x: t.left + t.width / 2, y: t.top + t.height / 2 }
+            const boxes = [...document.querySelectorAll('.cmp-map-svg :is(.cmp-map-name, .cmp-landmark)')].map((e) => e.getBoundingClientRect())
+              .filter((r) => r.width > 0 && !(r.left + r.width / 2 > face.left && r.left + r.width / 2 < face.right && r.top + r.height / 2 > face.top && r.top + r.height / 2 < face.bottom))
+            let n = 0
+            for (let i = 0; i <= 100; i++) {
+              const x = a.x + ((b.x - a.x) * i) / 100, y = a.y + ((b.y - a.y) * i) / 100
+              if (boxes.some((r) => x > r.left && x < r.right && y > r.top && y < r.bottom)) n++
+            }
+            return n
+          })(),
         }
       }, id)
       expect(r.inside, `${id}: the route stays off the atlas`).toBe(0)
       expect(r.end).toBeLessThanOrEqual(12)
       expect(r.start).toBeLessThanOrEqual(12)
-      expect(r.tip, `${id}: the pointer's tip on ${r.home}`).toBe(0)
+      expect(r.hits, `${id}: the pointer meets no other region's name or landmark`).toBe(0)
+      // a region she can reach clear she touches; a far one she points toward from the atlas's edge (it's ringed)
+      if (r.reach === 'home') expect(r.tip, `${id}: the pointer's tip on ${r.home}`).toBe(0)
+      else expect(r.tipIn, `${id}: the pointer rests at the atlas's edge`).toBeLessThanOrEqual(40)
       expect(r.hand).toBeGreaterThan(-40)
       if (width === 1440) expect(r.cath).toBeGreaterThanOrEqual(520)
     }

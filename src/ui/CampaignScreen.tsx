@@ -141,6 +141,8 @@ const VIG_H = 88
 /** Plan item 875: at a desktop Cath stands full height at the atlas's edge, turned to it, and presents the chapter with
  *  her gallery pointer (item 778's): its brass tip rests inside the chapter's first home region, on its near side. The
  *  pointer is fitted by measuring the drawn fist and tip; refitted on resize and when the chapter changes. */
+/** Plan item 882: how far past the atlas's right edge a pointer that can't reach its region clear rests (the sea). */
+const POINTER_REACH = 24
 function PresentingCath({ chapter, expression }: { chapter: string | undefined; expression: CathExpression }) {
   const ref = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
@@ -167,12 +169,35 @@ function PresentingCath({ chapter, expression }: { chapter: string | undefined; 
         const r = el.querySelector(sel)!.getBoundingClientRect()
         return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
       }
+      // Plan item 882: a pole to a far home region ran 540 px across the atlas, through Kingsmarket's tower and under
+      // two names. Where the straight pole would cross another region's name or landmark, it stops on the sea just
+      // inside the atlas's edge, aimed at the home region (which the map already rings in light).
+      const atlas = el.closest('main')?.querySelector('.cmp-map-svg')?.getBoundingClientRect()
+      const blockers = [...(el.closest('main')?.querySelectorAll('.cmp-map-svg :is(.cmp-map-name, .cmp-landmark)') ?? [])]
+        .map((e) => e.getBoundingClientRect())
+        .filter((b) => b.width > 0 && !(b.left + b.width / 2 > t.left && b.left + b.width / 2 < t.right && b.top + b.height / 2 > t.top && b.top + b.height / 2 < t.bottom))
+      const crosses = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+        const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 4)
+        for (let i = 0; i <= n; i++) {
+          const x = a.x + ((b.x - a.x) * i) / n, y = a.y + ((b.y - a.y) * i) / n
+          if (blockers.some((r) => x > r.left - 2 && x < r.right + 2 && y > r.top - 2 && y < r.bottom + 2)) return true
+        }
+        return false
+      }
+      let short = false
       const fit = fitWand(
         (a, w, trial) => paint(a, w, trial),
         () => ({ hand: centre('[data-cath-hand]'), tip: centre('[data-cath-tip]') }),
-        (h) => ({ x: t.right - t.width * 0.24, y: Math.min(Math.max(h.y, t.top + t.height * 0.3), t.bottom - t.height * 0.3) }),
+        (h) => {
+          const g = { x: t.right - t.width * 0.24, y: Math.min(Math.max(h.y, t.top + t.height * 0.3), t.bottom - t.height * 0.3) }
+          short = !!atlas && crosses(h, g) && h.x - g.x > 1
+          if (!short || !atlas) return g
+          const x = Math.max(g.x, atlas.right - POINTER_REACH)
+          return { x, y: h.y + ((g.y - h.y) * (h.x - x)) / (h.x - g.x) }
+        },
         { x: c.left + c.width / 2, y: c.top + c.height * 0.25 },
       )
+      el.dataset.reach = short ? 'edge' : 'home'
       el.dataset.home = region
       el.dataset.aim = `${fit.pointAt.toFixed(1)} ${fit.wand.toFixed(0)}`
     }
