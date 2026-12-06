@@ -1854,6 +1854,8 @@ export class Renderer3D {
           const y = this.height(e.x, e.y);
           const under = (e.to ? RUNGS[e.to]?.colour : RUNGS[e.from]?.colour) ?? "#f4f6f8";
           if (!this.reducedMotion) this.sparks.emit(e.x, y + 0.3, e.y, under, e.from === "lorry" && e.to ? 12 : 4, 2.2, 0.1, 0.45, -5);
+          // Plan item 884: the Marks fly to the purse as coins (main.ts); the numbers stay for reduced motion only.
+          if (!this.reducedMotion) break;
           // Plan item 45: a tower's Marks pool into one +N over it (syncTowerMarks).
           if (e.tower !== undefined) {
             const m = this.towerMarks.get(e.tower) ?? { n: 0, quiet: 0, el: null };
@@ -1909,7 +1911,7 @@ export class Renderer3D {
           this.sparks.emit(e.x, y + 0.25, e.y, "#ffb04a", big ? 80 : 18, big ? 4 : 2.4, big ? 0.3 : 0.16, 0.5, -1);
           this.sparks.emit(e.x, y + 0.25, e.y, "#ffe9a8", big ? 40 : 8, 1.2, 0.2, 0.3, 0);
           this.fx.decal(e.x, y, e.y, "#2b2016", big ? 0.6 : 0.25);
-          this.floaters.add(`+${e.bounty}`, new THREE.Vector3(e.x, y + 0.6, e.y), "#ffe27a", big ? 1.6 : 1);
+          if (big || this.reducedMotion) this.floaters.add(`+${e.bounty}`, new THREE.Vector3(e.x, y + 0.6, e.y), "#ffe27a", big ? 1.6 : 1);
           if (big) {
             this.kick(0.6);
             this.fx.ring(e.x, y + 0.05, e.y, "#ffb04a", 3.5, 0.7);

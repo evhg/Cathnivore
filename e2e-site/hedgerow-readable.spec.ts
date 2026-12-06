@@ -3,6 +3,10 @@ import { expect, test } from '@playwright/test'
 // Plan item 706: a battle you can read at a glance (2D). On levels 27 and 34, with eight towers beside the lane and a
 // round under way, no swarm badge covers a vehicle or a tower (they dock off the lane, a leader line back to the
 // queue), the gain numbers ("+N") stand 120 CSS px or more apart (gains near a live number join it) and are 14 px+.
+// Plan item 884: the field's '+N' numbers stand only under reduced motion (otherwise gains fly to the purse as coins),
+// so this layout check runs there.
+test.use({ reducedMotion: 'reduce' })
+
 type Rect = { x: number; y: number; w: number; h: number }
 type Field = { gains: Array<Rect & { n: number; size: number }>; badges: Rect[]; vehicles: Rect[]; towers: Rect[] }
 type HG = {

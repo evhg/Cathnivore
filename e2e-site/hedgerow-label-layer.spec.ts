@@ -4,6 +4,10 @@ import { expect, test } from '@playwright/test'
 // the gate's plates) > Cath's line > reward ('+N'). Mid-round on l27 and l34 (2D, twelve towers, four rounds sent), a
 // reward number or text float never meets a threat label, Cath's line or another reward; at most three '+N' stand at
 // once; and the column chips count vehicles as '×N' (a '+N' read as a reward).
+// Plan item 884: the field's '+N' numbers stand only under reduced motion (otherwise gains fly to the purse as coins),
+// so this layout check runs there.
+test.use({ reducedMotion: 'reduce' })
+
 type R = { x: number; y: number; w: number; h: number }
 type HG = {
   game(): { level: { path: number[][]; path2?: number[][]; rows: number; cols: number; towers: string[] } }

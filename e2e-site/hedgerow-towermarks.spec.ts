@@ -3,6 +3,10 @@ import { expect, test } from '@playwright/test'
 // Plan item 748: each 3D tower's pooled '+N' stands on the tower's drawn top, not 1.25 units up its body (the gold
 // '+33' sat on the gold beehive and '+8' on the scarecrow's chest at l27, D and P). Checked against its own tower's
 // screen box; a tall tower behind (the windmill's sails) may still stand under it.
+// Plan item 884: the field's '+N' numbers stand only under reduced motion (otherwise gains fly to the purse as coins),
+// so this layout check runs there.
+test.use({ reducedMotion: 'reduce' })
+
 type Box = { x: number; y: number; w: number; h: number }
 type HG = {
   game(): { level: { rows: number; cols: number; towers: string[]; path?: number[][]; path2?: number[][] } }

@@ -3,6 +3,10 @@ import { expect, test } from '@playwright/test'
 // Plan item 736: on level 34's late field (2D, the sandbox, twelve towers along the lanes and eight rounds sent),
 // every "+N" gain and text float stands 12 px inside the field, no two of them meet, at most 6 are live, and no
 // vehicle on the road is left under a tower's sprite (l34's lorries passed under the hedge and the duck pond).
+// Plan item 884: the field's '+N' numbers stand only under reduced motion (otherwise gains fly to the purse as coins),
+// so this layout check runs there.
+test.use({ reducedMotion: 'reduce' })
+
 type R = { x: number; y: number; w: number; h: number }
 type HG = {
   game(): { level: { path: number[][]; path2?: number[][]; rows: number; cols: number; towers: string[] }; wave: number }

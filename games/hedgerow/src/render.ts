@@ -666,6 +666,8 @@ export class Renderer {
             this.pushRing(ring);
           }
           const tw = e.tower !== undefined ? game.towers.find((x) => x.id === e.tower) : undefined;
+          // Plan item 884: the Marks fly to the purse as coins (main.ts); the field's own number stays for reduced motion.
+          if (!this.reducedMotion) break;
           if (tw) this.gain(tw.col + 0.5, tw.row + 0.5 - 0.95, e.n, tw.id);
           else {
             this.gold.n += e.n;
@@ -694,7 +696,8 @@ export class Renderer {
           if (this.fallen.length < 24)
             this.fallen.push({ kind: e.kind, x: e.x, y: e.y, facing: this.lastFacing(e.x), age: 0 });
           this.burst(e.x, e.y, isBig(e.kind) ? 2.5 : 1);
-          this.gain(e.x, e.y - 0.3, e.bounty, undefined, isBig(e.kind) ? 1.4 : 1);
+          // Plan item 884: only a big payout (a boss) stages its '+N'; the rest fly to the purse as coins.
+          if (isBig(e.kind) || this.reducedMotion) this.gain(e.x, e.y - 0.3, e.bounty, undefined, isBig(e.kind) ? 1.4 : 1);
           if (isBig(e.kind)) {
             this.kick(0.5);
             this.flashOnce("255,240,200", 0.5);

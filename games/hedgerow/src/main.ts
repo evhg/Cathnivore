@@ -5590,6 +5590,30 @@ function flyCoin(x: number, y: number, n: number): void {
   }
 }
 
+// Plan item 884: gains landing within COIN_MERGE_MS of a flight join one (from the latest spot), so a burst of knocks
+// sends one short stream of coins, not one per knock; the first goes at once.
+const COIN_MERGE_MS = 300;
+const coinQueue = { n: 0, x: 0, y: 0, last: -Infinity, timer: 0 };
+function queueCoins(x: number, y: number, n: number): void {
+  const now = performance.now();
+  if (now - coinQueue.last >= COIN_MERGE_MS && coinQueue.n === 0) {
+    coinQueue.last = now;
+    flyCoin(x, y, n);
+    return;
+  }
+  coinQueue.n += n;
+  coinQueue.x = x;
+  coinQueue.y = y;
+  if (coinQueue.timer) return;
+  coinQueue.timer = window.setTimeout(() => {
+    coinQueue.timer = 0;
+    coinQueue.last = performance.now();
+    const m = coinQueue.n;
+    coinQueue.n = 0;
+    if (m > 0) flyCoin(coinQueue.x, coinQueue.y, m);
+  }, Math.max(0, COIN_MERGE_MS - (now - coinQueue.last)));
+}
+
 // Plan item 468: which towers attacked in the last second, for the field's `data-attack` (e2e) and its count.
 const lastAttack = new Map<number, number>();
 let attacks = 0;
@@ -5864,8 +5888,8 @@ function onEvents(g: Game, evs: GameEvent[]): void {
         knocks.push(RUNG_STEP[ev.from] ?? 3);
         if (!ev.to && barkGate.knock(performance.now() / 1000)) bark(g, "combo");
         if (ev.to) peeled = true;
-        // Fleet pays a Mark a layer: the knockout's last layer sends its coin to the purse.
-        else flyCoin(ev.x, ev.y, ev.n);
+        // Fleet pays a Mark a layer. Plan item 884: every layer's Marks fly to the purse (the field shows no '+N').
+        if (ev.n > 0) queueCoins(ev.x, ev.y, ev.n);
         break;
       case "crown": {
         // A Crown is a moment: a gold banner and a stinger (the camera beat is the banner's 1 s).
@@ -5899,7 +5923,7 @@ function onEvents(g: Game, evs: GameEvent[]): void {
         if (barkGate.knock(performance.now() / 1000)) bark(g, "combo");
         // Fleet: the last layer's pop already sounded (its Mark came with the knock); bosses still crash.
         if (ev.bounty > 0 || isBig(ev.kind)) sfx.playKill(isBig(ev.kind));
-        if (ev.bounty > 0) flyCoin(ev.x, ev.y, ev.bounty);
+        if (ev.bounty > 0) queueCoins(ev.x, ev.y, ev.bounty);
         // Defeat vignette: a beat of slow motion, a gold banner and a word from Cath.
         if (isBig(ev.kind) && !player) {
           banner(`${ENEMIES[ev.kind].name} is beaten`, "The lane is quiet again", true, "hero");
