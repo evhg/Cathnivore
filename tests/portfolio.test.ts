@@ -181,6 +181,23 @@ describe('studio log', async () => {
   })
 })
 
+// Plan1206a (portfolio-D): a lane with a session or two rides lane A's row, lettered, rather than draw a near-empty row.
+describe('studio rows', async () => {
+  const { studioRows } = await import('../portfolio/src/studio')
+  const of = (a: number, b: number) => [...Array.from({ length: a }, () => ({ lane: 'A' as const })), ...Array.from({ length: b }, () => ({ lane: 'B' as const }))]
+  it('gives a lane a row only with 3 sessions or more', () => {
+    expect(studioRows(of(24, 1))).toEqual({ rows: ['A'], guests: ['B'] })
+    expect(studioRows(of(24, 2))).toEqual({ rows: ['A'], guests: ['B'] })
+    expect(studioRows(of(24, 3))).toEqual({ rows: ['A', 'B'], guests: [] })
+    expect(studioRows(of(1, 12))).toEqual({ rows: ['B'], guests: ['A'] })
+    expect(studioRows(of(24, 0))).toEqual({ rows: ['A'], guests: [] })
+  })
+  it('keeps one row when no lane has 3', () => {
+    expect(studioRows(of(1, 2))).toEqual({ rows: ['B'], guests: ['A'] })
+    expect(studioRows(of(1, 0))).toEqual({ rows: ['A'], guests: [] })
+  })
+})
+
 // Plan item 626: the studio track's notches wear their game's colour, 3:1 or more on the track, and say what changed.
 describe('studio track colours and names', async () => {
   const { GAME_COLORS, notchLabel } = await import('../portfolio/src/studio')

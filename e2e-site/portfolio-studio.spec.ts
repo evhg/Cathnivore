@@ -26,7 +26,11 @@ test('the track has a notch per session, spans the page at D and never scrolls t
   await open(page)
   const track = page.locator('[data-studio-track]')
   await expect(track.locator('.notch')).toHaveCount(3)
-  await expect(track.locator('.studio-row[data-lane="A"] .notch')).toHaveCount(2)
+  // (plan1206a: lane B's one session rides lane A's row, its notch lettered 'B', rather than draw a near-empty row)
+  await expect(track.locator('.studio-row')).toHaveCount(1)
+  await expect(track.locator('.studio-row[data-lane="A"] .notch')).toHaveCount(3)
+  await expect(track.locator('.notch[data-guest] .notch-lane')).toHaveText(['B'])
+  await expect(page.locator('.studio-key-lanes')).toHaveText('Lane A, B: lane B')
   // the numbers are captions under it
   await expect(page.locator('.studio .stats [data-count]')).toHaveCount(4)
   const box = (await track.boundingBox())!
@@ -119,4 +123,13 @@ test('a day only one lane built draws one row, not an empty second one (item 766
   await expect(track.locator('.studio-row')).toHaveCount(1)
   await expect(track.locator('.studio-row[data-lane="A"] .notch')).toHaveCount(2)
   await expect(page.locator('.studio-key-lanes')).toHaveText('Lane A')
+})
+
+test('a lane gets its own row from three sessions (plan1206a)', async ({ page }) => {
+  const b = (h: number) => ({ lane: 'B', start: NOW - h * 3600, end: NOW - (h - 0.4) * 3600, game: 'runnel', subjects: ['Runnel: a change'] })
+  await open(page, { ...FIXTURE, sessions: [...FIXTURE.sessions, b(15), b(5), { ...b(12), lane: 'A', game: 'hedgerow' }] })
+  const track = page.locator('[data-studio-track]')
+  await expect(track.locator('.studio-row')).toHaveCount(2)
+  await expect(track.locator('.studio-row[data-lane="B"] .notch')).toHaveCount(3)
+  await expect(track.locator('.notch[data-guest]')).toHaveCount(0)
 })

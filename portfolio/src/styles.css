@@ -2537,3 +2537,16 @@ h1 {
   .show-strip .show-card[data-frame='packet'] { background: var(--frame-kraft); box-shadow: 0 0 0 4px var(--frame-kraft-lo), 0 18px 26px -14px var(--show-shadow); }
   .show-strip .show-card[data-frame='noir'] { background: var(--frame-noir); box-shadow: 0 0 0 3px var(--frame-noir), 0 0 0 4px color-mix(in srgb, var(--frame-neon) 65%, transparent), 0 0 16px 2px color-mix(in srgb, var(--frame-neon) 22%, transparent), 0 18px 26px -14px var(--show-shadow); }
 }
+/* Plan1206a: a lane too quiet for its own row rides the first one, its notch lettered with the lane. */
+.notch-lane {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-eyebrow);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  pointer-events: none;
+}
+.notch[data-guest] { left: min(var(--at), calc(100% - 18px)); width: max(var(--w), 18px); }

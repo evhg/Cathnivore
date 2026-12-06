@@ -87,6 +87,22 @@ function card(s: StudioSession, i: number): HTMLElement {
   return c
 }
 
+/** Sessions a lane needs in the window to get its own row on the track. */
+export const STUDIO_ROW_MIN = 3
+
+/**
+ * Plan1206a (portfolio-D): lane B's row with one notch at 'now' beside lane A's 24 read as broken (item 766's fault,
+ * for a near-empty row). A lane gets a row with STUDIO_ROW_MIN sessions or more; a lane with fewer rides the first
+ * row, its notches lettered (`guests`). With no lane that full, the busiest lane takes the row.
+ */
+export function studioRows(sessions: ReadonlyArray<{ lane: 'A' | 'B' }>): { rows: Array<'A' | 'B'>; guests: Array<'A' | 'B'> } {
+  const count = (l: 'A' | 'B') => sessions.filter((s) => s.lane === l).length
+  const built = (['A', 'B'] as const).filter((l) => count(l) > 0)
+  let rows = built.filter((l) => count(l) >= STUDIO_ROW_MIN)
+  if (!rows.length && built.length) rows = [built.reduce((a, b) => (count(b) > count(a) ? b : a))]
+  return { rows, guests: built.filter((l) => !rows.includes(l)) }
+}
+
 export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced: boolean; stats?: HTMLElement | null; shipped?: HTMLElement | null; desk: MediaQueryList }): boolean {
   const sessions = log.sessions.filter((s) => s.subjects.length > 0)
   if (sessions.length === 0) return false
@@ -107,8 +123,8 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
   }
   // Item 766: a day one lane sat out drew an empty second row that read as broken (plan1129a portfolio-D): only the
   // lanes that built get a row, and the key names them.
-  const lanes = (['A', 'B'] as const).filter((l) => sessions.some((s) => s.lane === l))
-  legend.append(el('span', 'studio-key-lanes', lanes.length > 1 ? 'Rows: lane A, lane B' : `Lane ${lanes[0]}`))
+  const { rows: lanes, guests } = studioRows(sessions)
+  legend.append(el('span', 'studio-key-lanes', lanes.length > 1 ? 'Rows: lane A, lane B' : `Lane ${lanes[0]}${guests.length ? `, ${guests.map((g) => `${g}: lane ${g}`).join(', ')}` : ''}`))
   head.append(title, legend)
 
   const track = el('div', 'studio-track')
@@ -160,7 +176,13 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
     b.style.setProperty('--w', `${width}%`)
     b.setAttribute('aria-controls', `studio-card-${i}`)
     b.setAttribute('aria-label', notchLabel(s, clock(s.start)))
-    track.querySelector<HTMLElement>(`.studio-row[data-lane="${s.lane}"]`)!.append(b)
+    // (plan1206a: a lane with too few sessions for a row rides the first row, its notch lettered)
+    const own = track.querySelector<HTMLElement>(`.studio-row[data-lane="${s.lane}"]`)
+    if (!own) {
+      b.dataset.guest = ''
+      b.append(el('span', 'notch-lane', s.lane))
+    }
+    ;(own ?? track.querySelector<HTMLElement>('.studio-row')!).append(b)
     notches.push(b)
     cards.append(card(s, i))
   })
