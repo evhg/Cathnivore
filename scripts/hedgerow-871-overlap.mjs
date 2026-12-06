@@ -12,6 +12,25 @@ const sizes = (process.env.SIZES ?? 'P,D').split(',')
 const cases = (process.env.CASES ?? '34:18,27:15').split(',').map((s) => s.split(':').map(Number))
 const samples = +(process.env.SAMPLES ?? 12)
 const SZ = { P: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }, D: { viewport: { width: 1440, height: 900 } } }
+const polyArea = (q) => { let s = 0; for (let i = 0; i < q.length; i++) { const [x0, y0] = q[i], [x1, y1] = q[(i + 1) % q.length]; s += x0 * y1 - x1 * y0 } return Math.abs(s) / 2 }
+const signed = (q) => { let s = 0; for (let i = 0; i < q.length; i++) { const [x0, y0] = q[i], [x1, y1] = q[(i + 1) % q.length]; s += x0 * y1 - x1 * y0 } return s }
+// Sutherland-Hodgman: the part of convex polygon a inside convex polygon b.
+const clip = (a, b) => {
+  if (a.length < 3 || b.length < 3) return []
+  const k = Math.sign(signed(b))
+  let outp = a
+  for (let i = 0; i < b.length && outp.length; i++) {
+    const [ex, ey] = b[i], [fx, fy] = b[(i + 1) % b.length]
+    const side = ([x, y]) => k * ((fx - ex) * (y - ey) - (fy - ey) * (x - ex))
+    const inp = outp; outp = []
+    for (let j = 0; j < inp.length; j++) {
+      const P = inp[j], Q = inp[(j + 1) % inp.length], sp = side(P), sq = side(Q)
+      if (sp >= 0) outp.push(P)
+      if ((sp >= 0) !== (sq >= 0)) { const t = sp / (sp - sq); outp.push([P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])]) }
+    }
+  }
+  return outp
+}
 const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH })
 for (const mode of modes) for (const size of sizes) for (const [level, round] of cases) {
   const p = await (await b.newContext(SZ[size])).newPage()
@@ -37,7 +56,7 @@ for (const mode of modes) for (const size of sizes) for (const [level, round] of
     h.sendWave(g, true)
     return g.wave
   }, round)
-  const worst = { ov: 0, ovN: 0, tagOn: [], board: [], tagW: 0, n: 0 }
+  const worst = { hov: 0, hovN: 0, ov: 0, ovN: 0, tagOn: [], board: [], tagW: 0, n: 0 }
   for (let i = 0; i < samples; i++) {
     await p.waitForTimeout(mode === '2d' ? 700 : 2500)
     await p.evaluate(() => document.querySelector('.intro:not([hidden]) .intro-go')?.click())
@@ -45,23 +64,30 @@ for (const mode of modes) for (const size of sizes) for (const [level, round] of
       const h = window.hedgerow
       const c = document.getElementById('canvas').getBoundingClientRect()
       const sh = (bs) => (bs ?? []).map((v) => ({ kind: v.kind, x: v.x + c.left, y: v.y + c.top, w: v.w, h: v.h }))
-      let veh, tags = []
+      let veh, hulls = [], tags = []
       if (mode === '2d') {
         const f = h.field2d()
         veh = sh(f?.vehicles)
         tags = [...sh(f?.badges).map((v) => ({ ...v, k: 'badge' })), ...sh(f?.chips).map((v) => ({ ...v, k: 'chip' })), ...sh(f?.gains).map((v) => ({ ...v, k: 'gain' }))]
       } else {
         veh = sh(h.renderer().rungBoxes())
+        hulls = h.renderer().rungHulls().map((u) => ({ ...u, pts: u.pts.map(([x, y]) => [x + c.left, y + c.top]) }))
       }
       const labels = h.labels()
       for (const l of labels) if (l.kind === 'badge' && mode === '3d') tags.push({ ...l, k: 'badge' })
       // (LAYOUT=1: each vehicle's lane, true dist and drawn slot, for telling a layout bug from the box measure)
       const lay = h.renderer?.()?.lay
-      const units = mode === '3d' && lay ? h.game().enemies.map((e) => ({ id: e.id, kind: e.kind, lane: e.lane ?? 0, dist: +e.dist.toFixed(2), slot: lay.slots.get(e.id)?.dist?.toFixed(2), col: lay.inColumn.get(e.id), hp: e.hp })) : []
-      return { units, veh, tags, boards: labels.filter((l) => l.kind === 'board' || l.kind === 'rep'), badges: labels.filter((l) => l.kind === 'badge'), wave: h.game().wave }
+      const units = mode === '3d' && lay ? h.game().enemies.map((e) => ({ colAt: lay.columnOf.get(e.id)?.at?.toFixed(2), id: e.id, kind: e.kind, lane: e.lane ?? 0, dist: +e.dist.toFixed(2), slot: lay.slots.get(e.id)?.dist?.toFixed(2), col: lay.inColumn.get(e.id), hp: e.hp })) : []
+      return { units, veh, hulls, tags, boards: labels.filter((l) => l.kind === 'board' || l.kind === 'rep'), badges: labels.filter((l) => l.kind === 'badge'), wave: h.game().wave }
     }, mode)
     const meet = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
     worst.n = Math.max(worst.n, f.veh.length)
+    for (let a = 0; a < f.hulls.length; a++) for (let c = a + 1; c < f.hulls.length; c++) {
+      const A = f.hulls[a], C = f.hulls[c]
+      const r = polyArea(clip(A.pts, C.pts)) / Math.min(polyArea(A.pts), polyArea(C.pts))
+      if (r > worst.hov) worst.hov = r
+      if (r > 0.2) { worst.hovN++; if (process.env.DETAIL) console.log(`  hull t${i} ${(r * 100).toFixed(0)}% ${A.kind}#${A.id} d${A.depth.toFixed(1)} / ${C.kind}#${C.id} d${C.depth.toFixed(1)}`, JSON.stringify(f.units.filter((u) => u.id === A.id || u.id === C.id))) }
+    }
     for (let a = 0; a < f.veh.length; a++) for (let c = a + 1; c < f.veh.length; c++) {
       const A = f.veh[a], C = f.veh[c]
       const r = meet(A, C) / Math.min(A.w * A.h, C.w * C.h)
@@ -78,7 +104,7 @@ for (const mode of modes) for (const size of sizes) for (const [level, round] of
     for (const bd of f.badges) worst.tagW = Math.max(worst.tagW, bd.w)
     if (i === Math.floor(samples / 2)) await p.screenshot({ path: `${out}/${mode}-l${level}-r${round}-${size}.png` })
   }
-  console.log(`${mode} ${size} l${level} r${round} (wave ${w}): vehicles max ${worst.n}, worst overlap ${(worst.ov * 100).toFixed(0)}%, pairs>20% ${worst.ovN}, tags on centres ${worst.tagOn.length} [${[...new Set(worst.tagOn)].slice(0, 4).join('; ')}], boards meeting ${worst.board.length} [${[...new Set(worst.board)].slice(0, 3).join('; ')}], widest badge ${Math.round(worst.tagW)}`)
+  console.log(`${mode} ${size} l${level} r${round} (wave ${w}): vehicles max ${worst.n}, silhouettes worst ${(worst.hov * 100).toFixed(0)}% pairs>20% ${worst.hovN}, worst overlap ${(worst.ov * 100).toFixed(0)}%, pairs>20% ${worst.ovN}, tags on centres ${worst.tagOn.length} [${[...new Set(worst.tagOn)].slice(0, 4).join('; ')}], boards meeting ${worst.board.length} [${[...new Set(worst.board)].slice(0, 3).join('; ')}], widest badge ${Math.round(worst.tagW)}`)
   await p.context().close()
 }
 await b.close()

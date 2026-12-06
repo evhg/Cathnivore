@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test'
 // Plan item 871: convoys that stay readable in traffic. In the 2D field's busy rounds (l34 round 18, l27 round 15,
 // eight towers by the lane), sampled through the round: no two vehicles overlap by more than 20% of the smaller body,
 // no count badge or column chip covers a vehicle's middle, no depot's TO GO board meets a vehicle, and the count tag
-// stays under 160 px wide. (The 3D measure is the probe scripts/hedgerow-871-overlap.mjs; its projected boxes still
-// read 20-36% at D l27 where the lane runs toward the lens.)
+// stays under 160 px wide. In 3D the vehicles' overlap is measured by silhouette (the convex hull of each instance's
+// projected vertices): a projected box on a lane running toward the lens is mostly empty corners.
 type Box = { x: number; y: number; w: number; h: number }
 type HG = {
   game(): { level: { rows: number; cols: number; towers: string[]; path: number[][]; path2?: number[][] }; wave: number }
@@ -13,18 +13,42 @@ type HG = {
   arm?(g: unknown): void
   field2d(): { vehicles: Box[]; badges: Box[]; chips: Box[] } | null
   labels(): Array<Box & { kind: string }>
+  renderer(): { rungHulls(): Array<{ pts: Array<[number, number]> }> }
+}
+type Pt = [number, number]
+const signed = (q: Pt[]) => q.reduce((s, [x0, y0], i) => s + x0 * q[(i + 1) % q.length]![1] - q[(i + 1) % q.length]![0] * y0, 0)
+const area = (q: Pt[]) => Math.abs(signed(q)) / 2
+/** Sutherland-Hodgman: the part of convex polygon a inside convex polygon b. */
+const clip = (a: Pt[], b: Pt[]): Pt[] => {
+  if (a.length < 3 || b.length < 3) return []
+  const k = Math.sign(signed(b))
+  let out = a
+  for (let i = 0; i < b.length && out.length; i++) {
+    const [ex, ey] = b[i]!, [fx, fy] = b[(i + 1) % b.length]!
+    const side = ([x, y]: Pt) => k * ((fx - ex) * (y - ey) - (fy - ey) * (x - ex))
+    const inp = out
+    out = []
+    for (let j = 0; j < inp.length; j++) {
+      const P = inp[j]!, Q = inp[(j + 1) % inp.length]!, sp = side(P), sq = side(Q)
+      if (sp >= 0) out.push(P)
+      if (sp >= 0 !== sq >= 0) out.push([P[0] + (sp / (sp - sq)) * (Q[0] - P[0]), P[1] + (sp / (sp - sq)) * (Q[1] - P[1])])
+    }
+  }
+  return out
 }
 const meet = (a: Box, b: Box) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
 
+for (const mode of ['2d', '3d'] as const)
 for (const [level, round] of [[34, 18], [27, 15]] as const)
-  test(`level ${level} round ${round}: the convoy reads in traffic`, async ({ page }) => {
-    test.setTimeout(180_000)
+  test(`${mode} level ${level} round ${round}: the convoy reads in traffic`, async ({ page }) => {
+    test.setTimeout(mode === '3d' ? 300_000 : 180_000)
+    const q = mode === '2d' ? '&2d' : ''
     const stars = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [String(i + 1), 3]))
     const tips = { build: true, hero: true, early: true, pie: true, spec: true, neighbours: true, rally: true, bridge: true }
-    await page.goto('/hedgerow/?sandbox=1&2d')
+    await page.goto(`/hedgerow/?sandbox=1${q}`)
     await page.evaluate(([s, t, lv]) => localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars: s, seenBefore: { [lv as number]: true }, tips: t })), [stars, tips, level] as const)
-    await page.goto(`/hedgerow/?sandbox=1&2d&level=${level}`)
-    await page.waitForFunction(() => !!(window as unknown as { hedgerow?: HG }).hedgerow?.game(), null, { timeout: 60_000 })
+    await page.goto(`/hedgerow/?sandbox=1${q}&level=${level}`)
+    await page.waitForFunction(() => !!(window as unknown as { hedgerow?: HG }).hedgerow?.game(), null, { timeout: 90_000 })
     await page.addStyleTag({ content: '#intro { display: none !important; }' })
     await page.evaluate((r) => {
       const h = (window as unknown as { hedgerow: HG }).hedgerow
@@ -51,22 +75,33 @@ for (const [level, round] of [[34, 18], [27, 15]] as const)
     const bad: string[] = []
     let seen = 0
     let widest = 0
-    for (let i = 0; i < 14; i++) {
-      await page.waitForTimeout(600)
+    for (let i = 0; i < (mode === '3d' ? 10 : 14); i++) {
+      await page.waitForTimeout(mode === '3d' ? 2000 : 600)
       await page.evaluate(() => document.querySelector<HTMLElement>('.intro:not([hidden]) .intro-go')?.click())
-      const f = await page.evaluate(() => {
+      const f = await page.evaluate((mode) => {
         const h = (window as unknown as { hedgerow: HG }).hedgerow
         const c = document.getElementById('canvas')!.getBoundingClientRect()
         const sh = (bs: Box[] | undefined) => (bs ?? []).map((v) => ({ x: v.x + c.left, y: v.y + c.top, w: v.w, h: v.h }))
-        const f = h.field2d()
         const labels = h.labels()
-        return { veh: sh(f?.vehicles), tags: [...sh(f?.badges), ...sh(f?.chips)], boards: labels.filter((l) => l.kind === 'board'), badges: labels.filter((l) => l.kind === 'badge') }
-      })
+        const boards = labels.filter((l) => l.kind === 'board')
+        const badges = labels.filter((l) => l.kind === 'badge')
+        if (mode === '3d') {
+          const hulls = h.renderer().rungHulls().map((u) => u.pts.map(([x, y]) => [x + c.left, y + c.top] as [number, number]))
+          const veh = hulls.map((p) => {
+            const xs = p.map((q) => q[0]), ys = p.map((q) => q[1])
+            return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }
+          })
+          return { veh, hulls, tags: badges as Box[], boards, badges }
+        }
+        const f = h.field2d()
+        return { veh: sh(f?.vehicles), hulls: null, tags: [...sh(f?.badges), ...sh(f?.chips)], boards, badges }
+      }, mode)
       seen = Math.max(seen, f.veh.length)
       for (let a = 0; a < f.veh.length; a++)
         for (let b = a + 1; b < f.veh.length; b++) {
           const A = f.veh[a]!, B = f.veh[b]!
-          if (meet(A, B) > 0.2 * Math.min(A.w * A.h, B.w * B.h)) bad.push(`t${i} vehicles ${JSON.stringify(A)} and ${JSON.stringify(B)}`)
+          const over = f.hulls ? area(clip(f.hulls[a]!, f.hulls[b]!)) / Math.min(area(f.hulls[a]!), area(f.hulls[b]!)) : meet(A, B) / Math.min(A.w * A.h, B.w * B.h)
+          if (over > 0.2) bad.push(`t${i} vehicles ${JSON.stringify(A)} and ${JSON.stringify(B)} (${Math.round(over * 100)}%)`)
         }
       for (const t of f.tags)
         for (const v of f.veh) {
@@ -76,7 +111,8 @@ for (const [level, round] of [[34, 18], [27, 15]] as const)
       for (const bd of f.boards) for (const v of f.veh) if (meet(bd, v) > 2) bad.push(`t${i} board ${JSON.stringify(bd)} on ${JSON.stringify(v)}`)
       for (const bd of f.badges) widest = Math.max(widest, bd.w)
     }
-    expect(seen, 'a convoy on the lane').toBeGreaterThanOrEqual(8)
+    // (3D draws fewer: a vehicle whose slot can't hold its roof's overhang waits in its column, counted on its plate)
+    expect(seen, 'a convoy on the lane').toBeGreaterThanOrEqual(mode === '3d' ? 6 : 8)
     expect(widest, 'the count tag').toBeLessThan(160)
     expect(bad.slice(0, 8)).toEqual([])
   })

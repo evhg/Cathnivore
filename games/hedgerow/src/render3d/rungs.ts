@@ -258,6 +258,7 @@ export class RungInstances {
   /** Starts a frame; `camera` turns the property icons to face it. */
   begin(camera?: THREE.Camera): void {
     for (const k of this.meshes.keys()) this.used.set(k, 0);
+    this.drawnIds.clear();
     for (const k of this.ghosts.keys()) this.ghostUsed.set(k, 0);
     for (const k of this.icons.keys()) this.iconUsed.set(k, 0);
     if (camera) {
@@ -314,9 +315,12 @@ export class RungInstances {
     return h === undefined ? undefined : h * enemyScale(kind) * FLEET_SCALE;
   }
 
+  /** Plan item 871: the enemy id of each drawn (not ghost) instance this frame, by kind, in instance order. */
+  readonly drawnIds = new Map<EnemyKind, number[]>();
+
   /** `roll` is how far the vehicle has driven along its lane, in cells: it turns the wheels (plan item 815). */
   /** `wear` is its `wearStage` (plan item 857), `limp` a roll about its length in radians. */
-  add(kind: EnemyKind, x: number, ground: number, z: number, heading: number, bob: number, ghost = false, pm = 0, livery: THREE.Color = WHITE, flash = 0, roll = 0, wear = 0, limp = 0): void {
+  add(kind: EnemyKind, x: number, ground: number, z: number, heading: number, bob: number, ghost = false, pm = 0, livery: THREE.Color = WHITE, flash = 0, roll = 0, wear = 0, limp = 0, id = -1): void {
     const mesh = (ghost ? this.ghosts : this.meshes).get(kind);
     if (!mesh) return;
     const used = ghost ? this.ghostUsed : this.used;
@@ -331,6 +335,9 @@ export class RungInstances {
     this.m.compose(this.p, this.q, this.s);
     mesh.setMatrixAt(i, this.m);
     if (!ghost) {
+      const ids = this.drawnIds.get(kind) ?? [];
+      ids[i] = id;
+      this.drawnIds.set(kind, ids);
       // The outline hull: grown about the body's middle, not its wheels, so it rings the whole silhouette.
       const ink = this.outlines.get(kind)!;
       const grow = 1 + OUTLINE / k;
@@ -400,6 +407,34 @@ export class RungInstances {
   }
 
   /**
+   * Plan item 871, for the e2e acceptance: each drawn vehicle's silhouette on screen (CSS px, the canvas's frame), the
+   * convex hull of its projected vertices, with its depth (camera distance of its centre). A projected bounding box on
+   * a lane running toward the lens is mostly empty corners, so two vehicles a road's width apart read as stacked.
+   */
+  drawnHulls(camera: THREE.Camera, w: number, h: number): Array<{ kind: EnemyKind; id: number; pts: Array<[number, number]>; depth: number }> {
+    const out: Array<{ kind: EnemyKind; id: number; pts: Array<[number, number]>; depth: number }> = [];
+    const v = new THREE.Vector3();
+    const m = new THREE.Matrix4();
+    const eye = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
+    for (const [kind, mesh] of this.meshes) {
+      const pos = mesh.geometry.attributes.position as THREE.BufferAttribute;
+      const bb = mesh.geometry.boundingBox;
+      if (!bb) continue;
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, m);
+        const pts: Array<[number, number]> = [];
+        for (let k = 0; k < pos.count; k++) {
+          v.fromBufferAttribute(pos, k).applyMatrix4(m).project(camera);
+          pts.push([((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h]);
+        }
+        bb.getCenter(v).applyMatrix4(m);
+        out.push({ kind, id: this.drawnIds.get(kind)?.[i] ?? -1, pts: convexHull(pts), depth: v.distanceTo(eye) });
+      }
+    }
+    return out;
+  }
+
+  /**
    * Plan item 815, for the e2e acceptance: each instanced class's drawn box (cells, at `add`'s scale), its vertex
    * count, how many of its vertices are wheels, and the driven distance (model units) its first drawn instance holds.
    */
@@ -427,4 +462,23 @@ export class RungInstances {
     for (const mesh of this.icons.values()) if (mesh.count > 0) n++;
     return n;
   }
+}
+
+/** Andrew's monotone chain: the convex hull of screen points, counter-clockwise in screen axes. */
+export function convexHull(points: Array<[number, number]>): Array<[number, number]> {
+  const p = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (p.length < 3) return p;
+  const cross = (o: [number, number], a: [number, number], b: [number, number]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower: Array<[number, number]> = [];
+  for (const q of p) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2]!, lower[lower.length - 1]!, q) <= 0) lower.pop();
+    lower.push(q);
+  }
+  const upper: Array<[number, number]> = [];
+  for (let i = p.length - 1; i >= 0; i--) {
+    const q = p[i]!;
+    while (upper.length >= 2 && cross(upper[upper.length - 2]!, upper[upper.length - 1]!, q) <= 0) upper.pop();
+    upper.push(q);
+  }
+  return [...lower.slice(0, -1), ...upper.slice(0, -1)];
 }

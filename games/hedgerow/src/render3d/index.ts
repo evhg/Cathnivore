@@ -57,7 +57,7 @@ import { PUFF, fireTint } from "../firetint";
 import { LIMP_ROLL, RungInstances, WEAR_TINT, liveryOf } from "./rungs";
 import { RUNGS, wearStage } from "../fleet";
 import { swarms } from "../swarm";
-import { ABREAST, columnNear, GAP_3D, layOutField, SLOT_LEN, noConvoy, placeOnLane, type Convoy, type ConvoyColumn } from "../convoy";
+import { ABREAST, columnNear, GAP_3D, layOutField, MAX_LAG, SLOT_LEN, noConvoy, placeOnLane, type Convoy, type ConvoyColumn } from "../convoy";
 import { gateQueue, type GateQueue } from "../gatequeue";
 import { FarmFolk, type Folk } from "../farmfolk";
 import { FolkMeshes, inkFigure } from "./folk";
@@ -1377,6 +1377,12 @@ export class Renderer3D {
   rungBoxes(): Array<{ kind: EnemyKind; x: number; y: number; w: number; h: number }> {
     const r = this.canvas.getBoundingClientRect();
     return this.rungs?.drawnBoxes(this.camera, r.width, r.height) ?? [];
+  }
+
+  /** Plan item 871: the instanced vehicles' silhouettes (convex hulls, CSS px, the canvas's frame) and depths. */
+  rungHulls(): ReturnType<RungInstances["drawnHulls"]> {
+    const r = this.canvas.getBoundingClientRect();
+    return this.rungs?.drawnHulls(this.camera, r.width, r.height) ?? [];
   }
 
   /** Plan item 215: each vehicle's box on screen (CSS px, the canvas's own frame), for the size checks: its
@@ -2826,14 +2832,18 @@ export class Renderer3D {
         const dl = Math.hypot(b.x - a.x, b.y - a.y) || 1;
         return Math.abs(((b.x - a.x) * look.x + (b.y - a.y) * look.z) / (dl * gl));
       };
-      const along = Math.max(toward(e.dist), toward(e.dist + l));
+      // (Plan item 871: and where it may be drawn, up to MAX_LAG behind: at D l27 a courier held back round the bend
+      // onto the road toward the lens was spaced for the cross road it really stood on, its box 31-36% under the next.)
+      const along = Math.max(toward(Math.max(0, e.dist - MAX_LAG)), toward(Math.max(0, e.dist - MAX_LAG / 2)), toward(e.dist), toward(e.dist + l));
       return Math.max(l * GAP_3D, l + (hgt * along) / slope + 0.04);
     };
     const lay = (this.lay = layOutField(game.enemies, (k, e) => lens(k as Enemy["kind"], e)));
     // Plan item 871: where two lanes share a road (l34), a second-lane vehicle drawn on a first-lane one (P l34: a
     // courier inside a van's body) waits in its lane's queue instead, as the 2D field's clearBends has it.
     if (rungs && game.level.path2) {
-      const firsts = game.enemies.filter((e) => !e.lane && lay.slots.has(e.id)).map((e) => ({ at: placeOnLane(game.level, e, lay), l: rungs.drawnLength(e.kind) ?? 0.5 }));
+      // (Plan item 871: and a first-lane column's drawn head, which stands at its column's place on the shared road.)
+      const drawnHead = (e: { id: number }) => (lay.inColumn.get(e.id) ?? JAM_3D) < JAM_3D && lay.columnOf.get(e.id)?.at !== undefined;
+      const firsts = game.enemies.filter((e) => !e.lane && (lay.slots.has(e.id) || drawnHead(e))).map((e) => ({ at: placeOnLane(game.level, e, lay), l: rungs.drawnLength(e.kind) ?? 0.5 }));
       for (const e of game.enemies) {
         if (e.lane !== 1 || !lay.slots.has(e.id)) continue;
         const at = placeOnLane(game.level, e, lay);
@@ -2902,7 +2912,7 @@ export class Renderer3D {
         const limp = wear >= 3 && moving && !this.reducedMotion ? Math.sin(t * 7 + e.id) * LIMP_ROLL : 0;
         const gy = this.height(p.x, p.y);
         this.wearDrawn.set(e.id, { stage: wear, instanced: true });
-        this.rungs.add(e.kind, p.x, gy + tierUp, p.y, heading, bob, ghost, e.pm, liveryOf(Math.ceil(game.level.id / 10), e.id), hitAgo < RUNG_FLASH ? 1 - hitAgo / RUNG_FLASH : 0, dd, wear, limp);
+        this.rungs.add(e.kind, p.x, gy + tierUp, p.y, heading, bob, ghost, e.pm, liveryOf(Math.ceil(game.level.id / 10), e.id), hitAgo < RUNG_FLASH ? 1 - hitAgo / RUNG_FLASH : 0, dd, wear, limp, e.id);
         if (wear >= 2) {
           const top = gy + enemyLift(e.kind) + 0.62 * enemyScale(e.kind);
           if (Math.random() < dt * (wear >= 3 ? 9 : 5)) this.sparks.emit(p.x, top + 0.1, p.y, wear >= 3 ? "#5a5654" : "#8a8580", 1, 0.3, 0.2, 1.2, 1.2);
@@ -3877,7 +3887,10 @@ export class Renderer3D {
     const pick = <T extends { x: number; y: number }>(spots: T[], box: (x: number, y: number) => Rect): T | undefined =>
       spots.find((q) => inView(box(q.x, q.y)) && !onTower(box(q.x, q.y))) ??
       spots.find((q) => inView(box(q.x, q.y)) && !onTower(box(q.x, q.y), false) && !onBoard(box(q.x, q.y))) ??
-      spots.find((q) => inView(box(q.x, q.y)) && !onTower(box(q.x, q.y), false));
+      spots.find((q) => inView(box(q.x, q.y)) && !onTower(box(q.x, q.y), false)) ??
+      // (Plan item 871: and in a corner packed with towers, at least off every vehicle's middle and the depot signs:
+      // the phone's l34 pill stood on two queued vans where the field's corner had no spot clear of the towers.)
+      spots.find((q) => inView(box(q.x, q.y)) && !onCar(box(q.x, q.y)) && !onBoard(box(q.x, q.y)));
     const inView = (b: Rect) => b.x >= 4 && b.y >= 4 && b.x + b.w <= w - 4 && b.y + b.h <= h - 4;
     list.forEach((sw, i) => {
       let slot = this.swarmEls[i];
@@ -3960,7 +3973,7 @@ export class Renderer3D {
         if (onTower(box(c.x, c.y))) {
           const step = Math.max(slot.bh, 18);
           const o = { x: 2 * r.x - c.x, y: 2 * r.y - c.y };
-          const spots = [1, 2, 3].map((k) => ({ x: c.x + dx * step * k, y: c.y + dy * step * k }));
+          const spots = [1, 2, 3, 4, 5].map((k) => ({ x: c.x + dx * step * k, y: c.y + dy * step * k }));
           spots.push(o, ...[1, 2].map((k) => ({ x: o.x - dx * step * k, y: o.y - dy * step * k })));
           // then slid along the road either way by half its width or a whole one, on either side
           for (const base of [c, { x: c.x + dx * step, y: c.y + dy * step }, o])
