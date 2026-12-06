@@ -8419,7 +8419,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 4. *(done 5dd5b256: the pin leans 30 deg, its medallion 29-34 px off the coin)* hedge-menu-D (60-245 x 290-405): Cath's map pin covers part of the level 31 stop and its badge.
 5. *(closed by measurement, scripts/hedgerow-901-edge.mjs: the badges are whole at x 4-50 inside the canvas; at 8 or 12 px in they no longer fit the 50 px verge left of the lane and jump onto the depot's forecourt or off screen)* hedge-l34-2d-P (0-100 x 380-435 and 910-965, 2x): the '52' and '33' count bubbles are cut by the left edge.
 
-## 902. [ ] Cathnivore P: the hand cards drawn like the desktop's *(plan1206e)* *(lane A, in progress)*
+## 902. [ ] Cathnivore P: the hand cards drawn like the desktop's *(plan1206e)* *(handed back 2026-12-06 21:30 by lane A after slice 1, 098fac61: a tight card (a name that ran past the foot) drops its 'Buy' (spoken name keeps it) and its window is clamp(44px, 100cqh - 58px, 66px), so every name stays 15 px (card-art's floor, DECISIONS 2026-11-27) and clears the foot by 6 px+ at 390 and 360 over two deals (scripts/cath-902-cards.mjs; shots scratchpad s902 before/a4). The art is already the desktop's scene, full-bleed 104x65 at 390. **Next:** the price chip (60x26) and 'i' (26x26) sit over the window's lower middle where each scene's subject stands (the basket, the press): move the 'i' to the window's top right (as Graft, item 398) and frame the scene's subject above the chip (a phone viewBox per art), then a spec that every card's subject box is 50%+ uncovered)*
 - **Today** (cath-game-P 0-390 x 645-775): the phone cards' art is a pale wash ('Sell' a small icon) and the third card's title 'Buy Harbour Stall Licence' runs off its foot; at D (cath-game-D 345-1330 x 745-885) the same cards carry full scenes (VISION 2, 3).
 - **Build:** the desktop card art on the phone, cropped per card at full strength; a fixed two-line title area whose type fits the longest title.
 - **Accept:** art covers 45%+ of each phone card face; no title clipped at 390 and 360 px wide over every card in the deck (spec); title 13 CSS px+; one art source for both layouts. Shots P and D.
@@ -8455,9 +8455,9 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** nothing covers Cath from head to waist at 390x844 and 360x780; 2 menu rows at most at rest; the drawer opens in 250 ms or less; desktop unchanged. Shots P and D.
 - **Size:** 1
 
-## 908. [ ] Critique bug batch (plan1206e) *(lane A, in progress)*
-1. hedge-l27-2d-P (0-390 x 100-695) and hedge-l27-2d-D: the whole field sits under a green veil (l34 is clear): find whether it's a twist's overlay meant to read so or a leftover layer.
-2. hedge-l34-2d-P (345-390 x 240-320): Cath and her level badge cut by the field's right edge.
-3. runnel-D (190-340 x 640-900): Cath's figure runs off the viewport's foot.
-4. hedge-l27-2d-P (167-270 x 662-683): the '149 TO GO' plate sits over the depot it labels (after 901 line 2 at D; check P).
-5. `scripts/plan-shots.mjs` nightshift D times out on `page.screenshot` (twice, 2026-12-06 21:10): make the planning shot reliable.
+## 908. [x] Critique bug batch (plan1206e) *(done 2026-12-06 21:30 lane A: line 5 in code (098fac61), lines 1-4 closed by measurement)*
+1. *(closed by measurement, scripts/hedgerow-908-veil.mjs + -trace.mjs: no DOM layer over the canvas, the frame's big fills are the same at l27 and l34, and with the sun grade off the look stays: it is Saltmarsh's palette, the dark marsh beds (item 688) and the pale sand lane (lane 210,193,147 vs l34's 199,167,108), on a field that fills the frame, with item 497's cream veil only outside it)* hedge-l27-2d-P (0-390 x 100-695) and hedge-l27-2d-D: the whole field sits under a green veil (l34 is clear): find whether it's a twist's overlay meant to read so or a leftover layer.
+2. *(closed by inspection: in the shot her figure ends at x 383 and the '1' badge at 387 of 390, both whole)* hedge-l34-2d-P (345-390 x 240-320): Cath and her level badge cut by the field's right edge.
+3. *(closed: the rail figure's half-length framing at the panel's foot (runnel-rail-cath); her place in the valley is item 906)* runnel-D (190-340 x 640-900): Cath's figure runs off the viewport's foot.
+4. *(closed by inspection: at P the plate stands under the depot (depot y 618-658, plate 662-683), not on it)* hedge-l27-2d-P (167-270 x 662-683): the '149 TO GO' plate sits over the depot it labels (after 901 line 2 at D; check P).
+5. *(done 098fac61: each NIGHT SHIFT shot gets 150 s and fails alone; SIZE=D shoots one size; the D title, pick and street shot at 21:15)* `scripts/plan-shots.mjs` nightshift D times out on `page.screenshot` (twice, 2026-12-06 21:10): make the planning shot reliable.
