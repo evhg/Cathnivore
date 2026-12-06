@@ -8388,7 +8388,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** the garden's plant count equals the days solved and survives a reload (spec); the moment lasts 600-1200 ms, a fade under reduced motion; the new plant is 32 CSS px tall or more at P and D. Shots P and D, day 1 and day 5.
 - **Size:** 1
 
-## 897. [ ] Hedgerow: Cath as a hero on the field, not a sprite among the towers *(plan1206d)* *(lane A, in progress)*
+## 897. [ ] Hedgerow: Cath as a hero on the field, not a sprite among the towers *(plan1206d)* *(handed back 2026-12-06 19:35 by lane A after slice 1: fb7a86ac, the 2D Cath 72 px at P (l27/l34 were 56/50; D 78/86 unchanged; probe scripts/hedgerow-897-hero.mjs). Already in the game: poses walk/swing/throw/down and moods cheer/worried/plant (render.ts heroMood, item 114), a selected state. **Next:** check the 3 pose states via a spec, the range ring within 150 ms of a tap, the leak reaction within 500 ms, then shots P and D)*
 - **Today** (hedge-l27-2d-P 590-650 x 605-720, 2x): Cath stands about 30x58 CSS px, smaller than the towers around her; her level shows only as a small badge (VISION 5, Cath is the face).
 - **Build:** a larger 2D Cath on the field (shared/cath art) with idle, ability and cheer poses; a tap shows her range ring and a bark; she reacts when a vehicle leaks through. The 3D field gets the matching pose states if they're cheap.
 - **Accept:** she stands 72 CSS px tall or more at P; at least 3 pose states (spec reads data-pose); the ring shows within 150 ms of a tap; she reacts within 500 ms of a leak. Shots P and D.
