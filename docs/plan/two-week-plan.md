@@ -8287,7 +8287,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at 390x844 and 360x780 the bubble's rect doesn't meet the board or the garden sign; the hex board's drawn height grows at least 8%; runnel-valley, runnel-rail-cath and runnel-firstday green. Shots P fresh and half-solved, D unchanged.
 - **Size:** 1
 
-## 881. [ ] NIGHT SHIFT: the Ghost's kit reads on the class pick *(plan1206a)*
+## 881. [ ] NIGHT SHIFT: the Ghost's kit reads on the class pick *(plan1206a)* *(lane A, in progress)*
 - **Today** (ns-play-D 640-730 x 300-480, ns-play-P): the rifle sling draws as a flat translucent mauve slab through her coat with stair-step edges; her free hand floats open at her chest holding nothing; at D the leaning rack (490-640 x 400-700) merges with her coat's left edge, losing item 848's silhouette there.
 - **Build:** the sling as an opaque leather strap following the coat (ribbon or tube mesh); the free hand posed (on the strap or the Pin); the rack moved so lit background separates it from her outline.
 - **Accept:** no mauve run wider than 6 px inside her torso box (pixel probe); both hands posed for all 5 classes (item 859's test extended); at least 40 px of background between rack and silhouette at D. Posters and key art re-rendered. Shots P and D, Ghost plus one other class.
