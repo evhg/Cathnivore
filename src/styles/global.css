@@ -5837,3 +5837,11 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
   .setup[data-steps] .pin-weeks p[data-week] b { color: var(--short-ink-shelf); }
   .setup[data-steps] .pin-weeks .pin-weeks-foot { font-style: italic; }
 }
+
+/* Plan item 893: on a short phone (360x780) the Setup's board preview is height-limited (the three swiped steps share
+   one stage, sized by the tallest), and its names read 10 px at the board's 19.5 units. Here they are set at 21.5
+   units (11 px+ on screen); Map's fitPlaques gives a tight row's names their short forms, as on the phone game. */
+@media (max-width: 599px) and (orientation: portrait) and (max-height: 800px) {
+  .setup[data-phone-steps] .setup-board-stage svg.map .region-name,
+  .setup[data-phone-steps] .setup-board-stage svg.map[data-compact] .region-name { font-size: 21.5px; }
+}

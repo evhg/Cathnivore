@@ -249,3 +249,30 @@ test('the Setup prints nothing under 12 px', async ({ page }, testInfo) => {
   })
   expect(small).toEqual([])
 })
+
+// Plan item 893: step 2's board preview reads: 340 px+ wide at 390x844, its region names 11 px+ on screen at 390x844
+// and 360x780 (there the preview is height-limited and the names are set larger), and the week's strip 12 px+.
+for (const [w, h] of [[390, 844], [360, 780]] as const) {
+  test(`the phone Setup's board preview reads at ${w}x${h}`, async ({ browser }, testInfo) => {
+    test.skip(testInfo.project.name !== 'phone', 'the upright phone layout')
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true })
+    const page = await ctx.newPage()
+    await page.goto('/')
+    await page.getByText('Quick Game').click()
+    await showStep(page, 1)
+    // (at 360 px the Long Coast, a long board, is width-limited and its names read 9 px: item 893's open part)
+    for (const layout of w === 390 ? ['ring', 'coast', 'delta'] : ['ring', 'delta']) {
+      await page.locator(`.layout-tile[data-layout="${layout}"]`).click()
+      await page.waitForTimeout(700)
+      const board = (await page.locator('.setup-board-stage svg.map').boundingBox())!
+      if (w === 390) expect(board.width, layout).toBeGreaterThanOrEqual(340)
+      const px = await page.locator('.setup-board-stage svg.map .region-name').evaluateAll((ts) =>
+        ts.map((t) => { const c = (t as SVGTextElement).getScreenCTM()!; return parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b) }),
+      )
+      expect(px.length, layout).toBeGreaterThan(5)
+      expect(Math.min(...px), `${layout} names`).toBeGreaterThanOrEqual(11)
+    }
+    expect(parseFloat(await page.locator('.pin-weeks').first().evaluate((e) => getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(12)
+    await ctx.close()
+  })
+}
