@@ -8455,7 +8455,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** nothing covers Cath from head to waist at 390x844 and 360x780; 2 menu rows at most at rest; the drawer opens in 250 ms or less; desktop unchanged. Shots P and D.
 - **Size:** 1
 
-## 908. [ ] Critique bug batch (plan1206e)
+## 908. [ ] Critique bug batch (plan1206e) *(lane A, in progress)*
 1. hedge-l27-2d-P (0-390 x 100-695) and hedge-l27-2d-D: the whole field sits under a green veil (l34 is clear): find whether it's a twist's overlay meant to read so or a leftover layer.
 2. hedge-l34-2d-P (345-390 x 240-320): Cath and her level badge cut by the field's right edge.
 3. runnel-D (190-340 x 640-900): Cath's figure runs off the viewport's foot.
