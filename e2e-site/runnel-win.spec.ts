@@ -200,6 +200,24 @@ test("the solve's result docks clear of Bea's garden and its new plant", async (
   expect(m.plant).toBeGreaterThanOrEqual(40)
 })
 
+// Plan item 896: today's plant in the scene is the day's reward drawn ripe (its fruit showing), not the week clock's
+// 'growing' vine, and as drawn it stands 32 px or more (the 'growing' art drew 22 at P and 27 at D at hero size).
+test("today's plant in Bea's garden is drawn ripe and 32 px+ tall", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/runnel/?shotwin&nohelp')
+  await page.locator('#win-strip').waitFor({ state: 'visible', timeout: 20_000 })
+  await page.waitForTimeout(400)
+  const m = await page.evaluate(() => {
+    const svg = document.querySelector('.bea-crops .is-today svg')
+    const parts = [...(svg?.querySelectorAll('*') ?? [])].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0)
+    const drawn = parts.length ? Math.max(...parts.map((r) => r.bottom)) - Math.min(...parts.map((r) => r.top)) : 0
+    return { garden: document.querySelector('.bea-garden')?.getBoundingClientRect().width ?? 0, ripe: !!svg?.classList.contains('ga-ripe'), drawn }
+  })
+  test.skip(m.garden === 0, 'no valley garden at this size')
+  expect(m.ripe).toBe(true)
+  expect(m.drawn).toBeGreaterThanOrEqual(32)
+})
+
 // Plan item 660: the solve is Bea's moment: she stands beside today's new plant at a readable size (48 px tall at D,
 // 28 on a phone; at the valley's grain she was 19 and 11), never over her garden's sign.
 test('after a solve Bea stands by the new plant, large enough to read', async ({ page }) => {
