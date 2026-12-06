@@ -8345,7 +8345,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** after round 3 a spec counts 3+ plotted points per line and no placeholder ('to come') text; captions 14 px+ and AA; the draw-on lasts 400-900 ms. Shots P and D, round 1 and round 4.
 - **Size:** 2
 
-## 890. [ ] Hedgerow phone 3D: the field fills the frame, not the sky *(plan1206c)*
+## 890. [ ] Hedgerow phone 3D: the field fills the frame, not the sky *(plan1206c)* *(lane A, in progress)*
 - **Today** (hedge-l27-3d-P 0-780 x 105-360): about 250 px (2x) of coast, river and sky above the field, which spans about 140-760 of 780 px; the depot board sits at the field's left edge (25-205 x 865-945) (VISION 2 the board is the hero).
 - **Build:** fit the phone camera to the lane's bounding box plus the depots per aspect, pitch a little steeper on tall screens; if a depot falls off screen its 'TO GO' counter becomes a HUD chip pointing to it.
 - **Accept:** at 390x844 the lane's projected box covers 85%+ of the canvas width and starts within 12% of the field top under the HUD; every depot and its counter on screen or its chip shown (spec, levels 27 and 34, projected coordinates). Desktop framing unchanged (hedgerow-3dframe green). Shots P and D.
