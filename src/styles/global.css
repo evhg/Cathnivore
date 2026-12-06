@@ -4629,7 +4629,9 @@ html.no-animations .setup .opening-preview :is(.piece-tray, .ev-heap, .ev-lanter
   .setup[data-phone-steps] .setup-dots::before { top: 13.5px; }
   /* Slice 4: the week's event is a pennant pinned to the board stage's top edge (as the game's on its frame), one
      line, so the flyer card's height goes to the board. */
-  .setup[data-phone-steps] > .setup-board-stage { position: relative; padding-top: 14px; }
+  /* Plan item 888: clear of the pennant (about 20 px tall) by 6 px; at 14 px the top regions' signs ran 5-8 px under it
+     (Highmoor and Saltmarsh cut at 375x667, 414x896, 430x932). */
+  .setup[data-phone-steps] > .setup-board-stage { position: relative; padding-top: 28px; }
   .setup-event-pennant {
     position: absolute; top: 0; left: 50%; translate: -50% 0; z-index: var(--z-raised);
     display: flex; gap: 6px; align-items: baseline; max-width: calc(100% - 24px); margin: 0;

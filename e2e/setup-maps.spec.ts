@@ -46,8 +46,9 @@ test('the phone map is one large board, the names under it', async ({ page }) =>
   const board = page.locator('.setup-board-stage [data-opening-preview] .map')
   await expect(board).toHaveCount(1)
   await expect.poll(async () => (await board.boundingBox())!.width).toBeGreaterThanOrEqual(200) // item 877: it grows back from step 1's thumbnail
+  // (and its height: read once, mid-growth, it was 122 with the width already past 200)
+  await expect.poll(async () => (await board.boundingBox())!.height).toBeGreaterThanOrEqual(160)
   const b = (await board.boundingBox())!
-  expect(b.height).toBeGreaterThanOrEqual(160)
   for (const tile of await page.locator('.layout-tile').all()) {
     const name = (await tile.locator('.layout-name').boundingBox())!
     const lh = await tile.locator('.layout-name').evaluate((e) => parseFloat(getComputedStyle(e).lineHeight))

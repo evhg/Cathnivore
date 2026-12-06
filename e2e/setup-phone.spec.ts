@@ -90,8 +90,18 @@ test('the phone Setup is three steps on one screen: every control whole and clea
   // names pick the map; Cath names it.
   await page.locator('.setup-dot').nth(1).click() // item 513: the rail moves the steps (no Next pill on a phone)
   await expect(page.locator('.setup-dot').nth(1)).toHaveAttribute('aria-current', 'step')
-  const board = (await page.locator('.setup-board-stage [data-opening-preview] .map').boundingBox())!
-  expect(board.width).toBeGreaterThanOrEqual(200)
+  // (polled: it grows back from step 1's thumbnail, item 877)
+  await expect.poll(async () => (await page.locator('.setup-board-stage [data-opening-preview] .map').boundingBox())!.width).toBeGreaterThanOrEqual(200)
+  // Plan item 888: the week's pennant stands clear of the board's top regions and their signs (they ran 5-8 px under it).
+  await page.waitForTimeout(400) // the deal-in settles
+  const under = await page.evaluate(() => {
+    const ban = document.querySelector('.setup-event-pennant')?.getBoundingClientRect()
+    const map = document.querySelector('.setup-board-stage [data-opening-preview] .map')
+    if (!ban || !map) return null
+    const tops = [...map.querySelectorAll('*')].filter((e) => getComputedStyle(e).visibility !== 'hidden').map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0 && r.left < ban.right && r.right > ban.left).map((r) => r.top)
+    return ban.bottom - Math.min(...tops)
+  })
+  if (under !== null) expect(under, 'board under the pennant (px)').toBeLessThanOrEqual(0)
   await expect(page.locator('.setup-cath-line')).toContainText('The Ring')
   await page.getByRole('button', { name: 'Next map' }).click()
   await expect(page.getByRole('radio', { name: /The Long Coast/ })).toBeChecked()
