@@ -8325,7 +8325,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** shoulder line tilted >= 3 deg against the hip line, the legs' axes differ >= 4 deg (unit test on the pose geometry); head 0.13-0.16 of her height; campaign-cath and portfolio specs green; the pointer acceptance of item 882 kept. Shots P and D.
 - **Size:** 2
 
-## 887. [ ] NIGHT SHIFT phone title: Cath framed, the menu beside her, not over her *(plan1206b)*
+## 887. [ ] NIGHT SHIFT phone title: Cath framed, the menu beside her, not over her *(plan1206b)* *(lane A, in progress)*
 - **Today** (ns-title-P): the menu card (15-245 x 410-820 at 2x) and THE JOB lines sit over her hair and coat, the Ledger strip (30-635 x 975-1115) cuts across her chest; hero and UI fight (VISION 1). Desktop separates them.
 - **Build:** at P she is framed in the top ~55% with face and shoulders clear; the menu a compact sheet below her; the Ledger and The List below it (scrolling as now).
 - **Accept:** at 390x844 and 360x780 no menu, job or Ledger box overlaps her face-and-shoulders box (`scene().faceBox()` grown to the shoulders), menu text AA; posters re-rendered; cathode-front specs green. Shots P before/after.
