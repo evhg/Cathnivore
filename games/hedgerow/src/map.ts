@@ -2646,6 +2646,75 @@ function depart(plate: HTMLElement, go: () => void): void {
   }, 500);
 }
 
+/** Until when a strip tap holds the card on its stop (the map scrolls under a resting pointer meanwhile). */
+let stripHold = 0;
+
+/** Plan item 878: an act's stops as a strip of pips (shown on an upright phone; CSS hides it from 601 px). A tap brings
+ * the stop whole into view above the briefing sheet and, on her act, shows it on the card. */
+function actStrip(list: HTMLElement, n: number, lvs: Level[], data: SaveData, nextId: number | null, card: () => LevelCard | null): HTMLElement {
+  const nav = document.createElement("nav");
+  nav.className = "act-strip";
+  nav.setAttribute("aria-label", `Act ${n} at a glance`);
+  const lane = document.createElement("i");
+  lane.className = "strip-lane";
+  lane.setAttribute("aria-hidden", "true");
+  nav.append(lane);
+  lvs.forEach((lv, i) => {
+    const stars = data.stars[String(lv.id)] ?? 0;
+    const state = lv.id === nextId ? "next" : stars ? "won" : isUnlocked(data, lv.id) ? "open" : "locked";
+    const pip = document.createElement("button");
+    pip.type = "button";
+    pip.className = "strip-pip";
+    pip.dataset.stop = String(lv.id);
+    pip.dataset.state = state;
+    if (i === lvs.length - 1) pip.dataset.finale = "";
+    if (stars >= 3) pip.dataset.gold = "";
+    const what = state === "won" ? `${stars} of 3 stars` : state === "next" ? "next, Cath is here" : state === "locked" ? "locked" : "open";
+    pip.setAttribute("aria-label", `Level ${lv.id}, ${lv.name}${i === lvs.length - 1 ? ", the finale" : ""}: ${what}`);
+    const disc = document.createElement("span");
+    disc.className = "pip-disc";
+    disc.setAttribute("aria-hidden", "true");
+    if (state === "next") disc.innerHTML = cathSvg({ framing: "face", expression: "smirk" });
+    else disc.textContent = String(lv.id);
+    pip.append(disc);
+    if (state === "won") {
+      const row = document.createElement("span");
+      row.className = "pip-stars";
+      row.setAttribute("aria-hidden", "true");
+      for (let k = 0; k < 3; k++) {
+        const st = document.createElement("i");
+        if (k < stars) st.className = "got";
+        row.append(st);
+      }
+      pip.append(row);
+    }
+    pip.addEventListener("click", () => {
+      const node = list.querySelector<HTMLElement>(`button.node[data-level="${lv.id}"]`);
+      const stop = node?.closest<HTMLElement>("li") ?? node;
+      if (!stop) return;
+      const c = card();
+      stripHold = performance.now() + 1200;
+      if (c && isUnlocked(data, lv.id) && lvs.some((l) => l.id === nextId)) c.show(lv);
+      bringStopIntoView(list, stop);
+    });
+    nav.append(pip);
+  });
+  return nav;
+}
+
+/** Plan item 878: scroll the map (only the map) so a stop stands whole between the header and the briefing sheet. */
+function bringStopIntoView(list: HTMLElement, stop: HTMLElement): void {
+  const lr = list.getBoundingClientRect();
+  const sr = stop.getBoundingClientRect();
+  const headBottom = Math.max(lr.top, document.querySelector("#screen-select > header")?.getBoundingClientRect().bottom ?? lr.top);
+  const sheet = list.querySelector<HTMLElement>(".level-card")?.getBoundingClientRect();
+  const foot = sheet && sheet.height > 0 && sheet.top > lr.top + lr.height / 2 && sheet.top < lr.bottom ? sheet.top - 8 : lr.top + list.clientHeight - 8;
+  const room = foot - headBottom;
+  const delta = sr.top - (headBottom + Math.max(8, (room - sr.height) / 2));
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  list.scrollTo({ top: list.scrollTop + delta, behavior: still ? "auto" : "smooth" });
+}
+
 export function renderMap(list: HTMLElement, levels: Level[], data: SaveData, open: (lv: Level) => void, openEndless?: (act: number) => void, showAll = false): void {
   list.replaceChildren();
   const acts = new Map<number, Level[]>();
@@ -2727,6 +2796,12 @@ export function renderMap(list: HTMLElement, levels: Level[], data: SaveData, op
       title.append(eb);
     }
     head.append(title);
+    // Plan item 878: on an upright phone only a few stops fit under the briefing sheet, so the banner carries the act
+    // at a glance: ten pips on a little lane ending in the finale, each its state, Cath's face on her stop.
+    if (!pencil && firstUnlocked) {
+      head.append(actStrip(list, n, lvs, data, nextId, () => card));
+      li.dataset.strip = "";
+    }
     let pencilNote: HTMLElement | null = null;
     if (pencil) {
       // The act after the last open one names the boss that opens it; the ones beyond just wait.
@@ -3026,7 +3101,8 @@ export function renderMap(list: HTMLElement, levels: Level[], data: SaveData, op
       // Plan item 720: a tap on a locked stop says what opens it (the button is disabled, so the tap lands on the stop).
       if (!unlocked) item.addEventListener("click", () => sayLocked(item, levels.find((p) => p.id === lv.id - 1)?.name));
       // Plan item 88: pointing at or focusing an open stop shows it on the level card.
-      if (unlocked) for (const ev of ["pointerenter", "focus"] as const) b.addEventListener(ev, () => card?.show(lv));
+      // (item 878: not while a strip tap scrolls the map under a resting mouse pointer)
+      if (unlocked) for (const ev of ["pointerenter", "focus"] as const) b.addEventListener(ev, () => performance.now() > stripHold && card?.show(lv));
       item.append(b);
       trail.append(item);
     });

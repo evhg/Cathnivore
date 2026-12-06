@@ -7333,3 +7333,102 @@ img.act-scene {
 .depot[data-small][data-dock][data-dock][data-dock="under"] .depot-board { top: calc(100% + 2px); left: 50%; right: auto; translate: -50% 0; }
 .depot[data-small][data-dock][data-dock="under"] .depot-board[data-going] { flex-direction: row; gap: 0.25em; align-items: baseline; padding: 1px 6px; }
 .depot[data-small][data-dock][data-dock="over"] .depot-board { left: 50%; right: auto; translate: -50% 0; }
+
+/* Plan item 878: on an upright phone the act's banner carries the whole act at a glance: ten pips on a little lane
+   ending in the finale (won filled with their stars, Cath's face on her stop, locked muted). The banner grows 36 px
+   to hold it. Wider screens show every stop already, so the strip is a phone's alone. */
+.act-strip { display: none; }
+@media (max-width: 600px) {
+  #screen-select .act[data-strip] > .act-head { height: 156px; }
+  #screen-select .act[data-strip] .act-title { bottom: 48px; }
+  #screen-select .act[data-strip] .act-track { display: none; }
+  .act-strip {
+    position: absolute;
+    z-index: var(--z-raise);
+    left: 10px;
+    right: 10px;
+    bottom: 6px;
+    height: 38px;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    align-items: start;
+    padding: 3px 4px 0;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--paper-hi) 88%, transparent);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brass) 60%, transparent), 0 2px 6px var(--ink-a14);
+  }
+  /* the lane the pips sit on, dashed like the map's own footpath */
+  .strip-lane {
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    top: 16px;
+    border-top: 2px dashed color-mix(in srgb, var(--oak) 55%, transparent);
+    pointer-events: none;
+  }
+  .strip-pip {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    row-gap: 2px;
+    min-width: 0;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pip-disc {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    overflow: hidden;
+    font-size: var(--fs-label);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    background: var(--card);
+    color: var(--ink-2);
+    box-shadow: inset 0 0 0 1.5px var(--oak-lo);
+  }
+  .strip-pip[data-state="won"] .pip-disc { background: var(--pasture); color: var(--pasture-ink); box-shadow: inset 0 0 0 1.5px var(--pasture-ink); }
+  .strip-pip[data-gold] .pip-disc { box-shadow: inset 0 0 0 2px var(--brass-mid), 0 0 0 1px var(--brass); }
+  .strip-pip[data-state="locked"] .pip-disc { background: var(--paper-shade); color: var(--ink-3); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--oak-lo) 40%, transparent); }
+  .strip-pip[data-state="next"] .pip-disc {
+    width: 30px;
+    height: 30px;
+    margin-top: -2px;
+    background: var(--paper-hi);
+    box-shadow: inset 0 0 0 2px var(--cath), 0 0 0 2px var(--paper-hi), 0 2px 5px var(--ink-a14);
+  }
+  .strip-pip[data-state="next"] .pip-disc svg { width: 120%; height: 120%; margin-top: 4px; }
+  /* the finale: a pennant over the act's last stop */
+  .strip-pip[data-finale] .pip-disc { box-shadow: inset 0 0 0 2px var(--brass-lo); }
+  .strip-pip[data-finale]::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    right: calc(50% - 17px);
+    width: 9px;
+    height: 7px;
+    background: var(--goodwill);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  .pip-stars { display: flex; gap: 1px; height: 5px; }
+  .pip-stars i { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--oak-lo) 30%, transparent); }
+  .pip-stars i.got { background: var(--brass-mid); }
+  /* the top bar as the in-level bar's oak plank, the wordmark lettered on it (it was plain paper) */
+  #screen-select > .top[data-masthead="gate"] {
+    background: var(--mat-oak);
+    background-size: 220px 100%, auto;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-fill) 22%, transparent), inset 0 -2px 0 var(--oak-ink), 0 4px 10px -4px var(--soil-a50);
+  }
+  #screen-select > .top[data-masthead="gate"] .wordmark { color: var(--on-fill); text-shadow: 0 1px 0 var(--oak-ink), 0 -1px 0 color-mix(in srgb, var(--oak-ink) 40%, transparent); }
+  #screen-select > .top[data-masthead="gate"] .back { color: var(--on-oak-dim); }
+  .strip-pip:focus-visible { outline: none; }
+  .strip-pip:focus-visible .pip-disc { outline: 2px solid var(--focus-ink); outline-offset: 2px; }
+}
