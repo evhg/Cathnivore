@@ -24,7 +24,9 @@ permissions:
 
 jobs:
   game:
-    runs-on: ubuntu-latest
+    # Pinned (2026-12-06): ubuntu-latest began rolling to 26.04, where this Playwright's
+    # --with-deps font list has no candidates (fonts-freefont-ttf, xfonts-*), failing a shard at install.
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -68,7 +70,9 @@ jobs:
           retention-days: 7
 
   site:
-    runs-on: ubuntu-latest
+    # Pinned (2026-12-06): ubuntu-latest began rolling to 26.04, where this Playwright's
+    # --with-deps font list has no candidates (fonts-freefont-ttf, xfonts-*), failing a shard at install.
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
