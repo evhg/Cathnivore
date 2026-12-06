@@ -19,6 +19,12 @@ const SEA = 'var(--sea, #4F7F8C)'
 const APPLE = 'var(--art-apple, #C8432F)'
 const LEAF = 'var(--art-leaf, #6E9A44)'
 
+// Plan item 902: a phone window framed for one art (its subject sits wider or lower than the tile's middle)
+const PHONE_VIEW: Record<string, string> = {
+  // Graft's '+1 +1' chip runs most of the window's foot: the seedling and trowel stand smaller, above it
+  graft: '-12 7 70 44',
+}
+
 const LINE = { stroke: INK, strokeWidth: 1.2, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
 
 function Tile({ size = 32, kind, ground = PASTURE, sky = SEA, children }: { size?: number; kind: string; ground?: string; sky?: string; children: ReactNode }) {
@@ -28,12 +34,14 @@ function Tile({ size = 32, kind, ground = PASTURE, sky = SEA, children }: { size
   // frame clips it), and the card's top-left corner carries the family's seal, so families tell apart in greyscale.
   const scene = useContext(ArtSceneContext)
   if (scene) {
-    // 'wide': the phone card's 3:1 window shows the whole subject with its land either side; the desktop's taller
-    // window crops in on the subject.
+    // 'wide': the phone card's window; the desktop's taller window crops in on the subject.
+    // Plan item 902: on the phone the price chip rides the window's lower left and the 'i' its top right, so the
+    // subject stands right of centre with its land under it (anchored top right: a shorter window loses ground, not
+    // the subject); it was centred, and at 360 px a chip hid all of an Improvement's scene.
     const wide = scene === 'wide'
     return (
       <>
-      <svg viewBox={wide ? '-25 1 90 36' : '-2 1 44 40'} preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="action-art" data-art={kind} data-scene="">
+      <svg viewBox={wide ? (PHONE_VIEW[kind] ?? '-20 5 64 40') : '-2 1 44 40'} preserveAspectRatio={wide ? 'xMaxYMin slice' : 'xMidYMid slice'} aria-hidden="true" className="action-art" data-art={kind} data-scene="">
         <rect x="-40" y="-10" width="120" height="60" fill={CREAM} />
         <rect x="-40" y="-10" width="120" height="20" fill={sky} opacity={0.2} />
         <rect x="-40" y="-10" width="120" height="31.5" fill={sky} opacity={0.1} />
