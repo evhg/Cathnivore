@@ -8443,7 +8443,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** 4+ kinds tell apart at 24 px (mask diff between each pair over 25%); hit flash 120 ms or less; the turn-back 600-900 ms, a fade under reduced motion; phone 3D within the perf budget. Shots P and D.
 - **Size:** 2
 
-## 906. [ ] Runnel: Cath walks the valley *(plan1206e)*
+## 906. [ ] Runnel: Cath walks the valley *(plan1206e)* *(lane A, in progress)*
 - **Today** (runnel-D 190-340 x 640-900): Cath is a static bust cut off at the side panel's foot; at P (runnel-P 35-110 x 590-735) she's about 75 px in the corner; the valley around the board never has her in it (VISION 5).
 - **Build:** a small full-length Cath on the valley path: at the spring house at the start, following the water's front as fields fill (poses at 25%, 50%, 100% watered), at Bea's garden on the solve.
 - **Accept:** 64 CSS px tall or more at P; she moves 3+ times per solve (spec); transform-only animation; the D panel figure not cut at 900 px tall. Shots P and D.
