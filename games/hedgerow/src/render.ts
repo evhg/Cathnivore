@@ -256,8 +256,8 @@ function runOf(level: Level, e: { dist: number; lane?: number | null }): "up" | 
   return h.dy > 0 ? "down" : "up";
 }
 
-/** Plan item 713: Cath's least drawn height on the 2D field, in CSS px. */
-const HERO_MIN_PX = 50;
+/** Plan item 713: Cath's least drawn height on the 2D field, in CSS px (item 897: 72, the hero of the field, not a sprite among the towers). */
+const HERO_MIN_PX = 72;
 /** Plan item 713: her cast's staged moment, in seconds. */
 const CAST_S = 0.8;
 
@@ -316,7 +316,7 @@ export class Renderer {
       // Plan item 713: on a small field (a phone's level 34) she keeps 50 CSS px of figure: her scale grows, up to
       // a third more, until she does.
       const base = heroSize(this.view.cellSize * HERO_SCALE, this.face);
-      const k = base.h > 0 ? Math.min(1.34, Math.max(1, HERO_MIN_PX / base.h)) : 1;
+      const k = base.h > 0 ? Math.min(2, Math.max(1, HERO_MIN_PX / base.h)) : 1;
       this.heroK = k;
       this.heroPxAt = k > 1 ? heroSize(this.view.cellSize * HERO_SCALE * k, this.face) : base;
       this.heroPxKey = key;
