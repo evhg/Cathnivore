@@ -291,3 +291,5 @@ Newest at the bottom. At most 5 lines per entry, under 250 lines in all (SPEC 16
 - 2026-12-06 07:21 lane A (882): her campaign pointer touches a home region only when the straight pole crosses no other region's name or landmark; otherwise it rests on the atlas's frame aimed at it (the map rings the home region already). Routing a bent pole was rejected: a pointer is straight.
 - 2026-12-06 07:30 lane A (882): step 3's empty band is filled with information, not decoration: the market's three weeks and what each makes cheaper (only on 1280 px+ by 861 px+, where the band exists).
 
+- 2026-12-06 08:10 lane A (planning): plan1206b gave items 883-888. Dropped from the critique: the campaign pointer 'ending at the atlas edge' (item 882's deliberate fix) and the street D shot showing the case board (a shot-timing issue, not a game fault).
+- 2026-12-06 08:42 lane A (881): the plan's 'mauve slab' was the Ghost's crimson scarf (item 739), kept; the fix is order: the sling rides over the scarf (3.6 cm raise on her front) with her hand on it. The rifle case moves left behind the list's dark column rather than shrinking, so item 826's open case keeps its size.
