@@ -8351,7 +8351,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at 390x844 the lane's projected box covers 85%+ of the canvas width and starts within 12% of the field top under the HUD; every depot and its counter on screen or its chip shown (spec, levels 27 and 34, projected coordinates). Desktop framing unchanged (hedgerow-3dframe green). Shots P and D.
 - **Size:** 1
 
-## 891. [ ] NIGHT SHIFT: the Drowned Market's crowd and the Pin in first person *(plan1206c)*
+## 891. [ ] NIGHT SHIFT: the Drowned Market's crowd and the Pin in first person *(plan1206c)* *(lane A, in progress)*
 - **Today** (ns-street-P 480-700 x 360-550, 1180-1260 x 360-520 at 2x): the crowd is repeated pink-red capsule figures, faceless, one coat colour; the first-person Pin (1120-1290 x 320-780) is a plain grey cylinder with a flat black grip. Below the bar the title sets (VISION 5, 6).
 - **Build:** 5+ crowd silhouettes (umbrella, hood, apron, hat, a child holding a hand), coats from the street's neon and lamp palette, idle loops phase-jittered up to 0.4 s; the Pin in brushed steel with wear, a wrapped leather grip, a lamp specular and a 2-3% walk sway.
 - **Accept:** no silhouette-and-colour pair over 30% of visible NPCs (spec); phone firefight-12 at 256 draw calls or fewer and within the triangle budget (cathode-perf alone); the viewmodel uses 2+ materials. Posters and key art if the title changes. Shots P and D.
