@@ -5455,14 +5455,14 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear; 
   /* Plan item 902: the 'i' rides the window's top right corner (the sky), Cath's leaf beside it, and the window's chip
      is a compact tag (20 px), so the scene's subject, standing right of centre (ActionArt), shows: at 360 px a 26 px
      chip and a mid-height 'i' hid all of an Improvement's picture. */
-  .action-tray .actions .action-item:has(svg.action-art[data-scene]) > .tooltip-trigger { top: 6px; right: 6px; bottom: auto; }
+  .action-tray .actions .action-item:has(svg.action-art[data-scene]) > .tooltip-trigger { top: 12px; right: 6px; bottom: auto; }
+  /* (item 398 put Graft's alone there; every card's is now: a 24 px dot, 12 px down so its 44 px target starts below the count plate) */
+  .action-tray .actions .action-item:has(svg.action-art[data-scene]) > .tooltip-trigger > .tooltip-trigger-button.tooltip-info { width: 24px; height: 24px; }
+  .action-tray .actions .action-item:has(svg.action-art[data-scene]) > .tooltip-trigger > .tooltip-trigger-button.tooltip-info::after { inset: -10px; }
   .action-tray .actions .action-item:has(svg.action-art[data-scene]) > .suggest-leaf { top: 5px; left: 26px; right: auto; padding: 2px; }
   .action-tray .actions .action-item:has(svg.action-art[data-scene]) > .suggest-leaf svg { width: 12px; height: 12px; }
   .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost { height: 20px; gap: 2px; padding: 0 6px 0 4px; font-size: .8125rem; }
   .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost svg { width: 13px; height: 13px; }
-  /* Plan item 398: Graft's '+1 +1' chip is the widest on the window's foot; its 'i' rides the window's top corner
-     instead of meeting the chip. */
-  .action-tray .actions .action-item:has(svg.action-art[data-scene]):has(.action-gain-graft) > .tooltip-trigger { top: 6px; }
   /* Plan item 455: Graft's two-value chip stands taller than a price chip, so it rides 6 px higher on the window's
      foot (its foot met the card's name by 5 px). */
   .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost.action-gain-graft { top: calc(var(--art-h) - 4px); }
@@ -7761,10 +7761,17 @@ html.no-animations .game.game[data-table-cath] .table-head[data-hollowell-stage=
 html.no-animations .action-tray .actions:not([data-fan]) .action-item[data-hand-card]:is(:focus-within, :active) { scale: none; }
 /* (plan item 800: a card with a pick line keeps a 60 px picture too; it was 59.6 at 390x844, 100cqh - 62) */
 @media (max-width: 599.98px) and (min-height: 640px) and (orientation: portrait) {
-  .action-tray .actions.actions:not([data-fan]) .action-item.action-item:has(.action-pick, button[data-tight]) { --art-h: clamp(60px, calc(100cqh - 60px), 66px); }
   /* Plan item 902: a tight name (three lines, or two over a pick line: 'Supply 1 Outlet · Brindle Hills') ran 3-17 px
-     past a 100 px card's foot at 360x780 under a 60 px window: its window takes the card's height less its band */
-  .action-tray .actions.actions:not([data-fan]) .action-item.action-item:has(button[data-tight]) { --art-h: clamp(44px, calc(100cqh - 58px), 66px); }
+     past a 100 px card's foot at 360x780 under a 60 px window: its window takes the card's height less its band.
+     Both rules measure the hand's strip (a size container only beside Cath's dock): with no container (a 375x667
+     phone, 100 px cards) 100cqh read the screen's height, so the window stayed 66 px and 'Brindle Hills' hung 13 px
+     past the card's foot; there a tight card's window is 48 px (45% of its face, 'Brindle Hills' 7 px clear) and a pick
+     card keeps its 53 px. */
+  .action-tray .actions.actions:not([data-fan]) .action-item.action-item:has(button[data-tight]) { --art-h: 48px; }
+  @container (min-height: 1px) {
+    .action-tray .actions.actions:not([data-fan]) .action-item.action-item:has(.action-pick, button[data-tight]) { --art-h: clamp(60px, calc(100cqh - 60px), 66px); }
+    .action-tray .actions.actions:not([data-fan]) .action-item.action-item:has(button[data-tight]) { --art-h: clamp(44px, calc(100cqh - 58px), 66px); }
+  }
 }
 
 /* Plan item 814: Hollowell's move, looked at, pencils its line from the plan to each target: a slate dash on an
@@ -7992,9 +7999,11 @@ html.no-animations .bea-page * { animation: none; }
     font: 700 var(--fs-h3)/1 var(--font-ui);
   }
   .hand-count-step:disabled { opacity: .3; }
-  /* a 44 px touch target around the 24 px plate */
+  /* a 44 px touch target from the 24 px plate's foot upward (plan item 902: it reached 10 px down over the cards'
+     tops, where a card's 'i' now sits); a disabled arrow takes no taps */
   .hand-count-step { position: relative; }
-  .hand-count-step::after { content: ""; position: absolute; inset: -10px -4px; }
+  .hand-count-step::after { content: ""; position: absolute; inset: -20px -4px 0; }
+  .hand-count-step:disabled { pointer-events: none; }
 }
 
 /* Plan item 895: a hand card held still rises out of the phone's hand to read (HandLift.tsx): a 176 px copy over the
