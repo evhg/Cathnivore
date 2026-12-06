@@ -416,8 +416,12 @@ export class Renderer {
     this.ctx = canvas.getContext("2d")!;
     // Sandbox only: shot scripts stage a moment (plan item 285: a van tipping with its parcels) through this hook.
     if (new URLSearchParams(location.search).has("sandbox"))
-      (window as unknown as { hedgerow2d: { tip(kind: EnemyKind, x: number, y: number): void } }).hedgerow2d = {
+      (window as unknown as { hedgerow2d: { tip(kind: EnemyKind, x: number, y: number): void; grade(on: boolean): void } }).hedgerow2d = {
         tip: (kind, x, y) => this.fallen.push({ kind, x, y, facing: 1, age: 0 }),
+        // Plan item 894: the sun grade off or on, to measure what it does to the field at P and D.
+        grade: (on) => {
+          this.gradeOff = !on;
+        },
       };
     // A shrinking ring or a pulse a frame past its end can ask for a hair under zero radius, which throws
     // (IndexSizeError) and drops the frame: clamp every arc and ellipse on this canvas (sprites.ts draws on it too).
@@ -3744,7 +3748,9 @@ export class Renderer {
    * Plan item 440: the field lit by one sun. A warm wash on the act's sun side fading to a cool one on the shadow
    * side (the same direction the cast shadows fall), and a light vignette, so the flat tints read as one lit farm.
    */
+  private gradeOff = false;
   private sunGrade(W: number, H: number, away: { x: number; y: number }, sun: string): void {
+    if (this.gradeOff) return;
     const { ctx } = this;
     const cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2;
     const g = ctx.createLinearGradient(cx - away.x * R, cy - away.y * R, cx + away.x * R, cy + away.y * R);
