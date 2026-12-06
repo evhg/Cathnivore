@@ -8263,7 +8263,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Size:** 1
 
 
-## 877. [ ] Cathnivore P: the Setup's producers as the hero choice on the phone *(plan1206a)*
+## 877. [ ] Cathnivore P: the Setup's producers as the hero choice on the phone *(plan1206a)* *(lane A, in progress)*
 - **Today** (plan1206a cath-setup-P): the step-2 hex map (45-385 x 255-530) takes a third of the screen though it only previews where you trade; the producers, the real choice (VISION 5), are ~70 px busts with 11 px names (25-345 x 625-700), and each ability is a one-line chip with its rule behind '?'. Item 851 fixed this at D only.
 - **Build:** at P the producers are a swipeable row of portrait cards (figure, name, farm, the ability stamp with its rule written out); the picked pair sits raised, Cath's line about the pair under it. The map shrinks to a thumbnail (~120 px) beside step 2's label.
 - **Accept:** at 390x844 and 360x780 each producer card is at least 200 px tall, no setup text under 13 px, the map at most 18% of the viewport height, Start on screen without scrolling (setup-focal or a new spec covers P). D unchanged. Shots P and D, before and after.
