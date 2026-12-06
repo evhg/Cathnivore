@@ -67,5 +67,8 @@ test("desktop Setup: Cath's pin tin shows the pins earned and this week's", asyn
   await expect(tin.locator('li[data-week]')).toHaveCount(1)
   await expect(tin).toContainText('1 of 3')
   const b = (await tin.boundingBox())!
-  expect(b.height).toBeLessThanOrEqual(200)
+  // (plan item 882: on a tall desktop the market's weeks hang under the pins, filling the column; the pins stay compact)
+  const weeks = page.locator('.pin-weeks')
+  const extra = (await weeks.isVisible()) ? (await weeks.boundingBox())!.height + 12 : 0
+  expect(b.height - extra).toBeLessThanOrEqual(200)
 })

@@ -559,6 +559,20 @@ function PinTin({ week }: { week: MarketEventId }) {
           )
         })}
       </ul>
+      {/* Plan item 882: the market's three weeks under the pins, what each makes cheaper (a tall desktop only: step
+          3's column had a 188 px empty band under the tin at 1440x900) */}
+      <div className="pin-weeks">
+        {pins.map((pin) => {
+          const ev = MARKET_EVENTS[PINS[pin].event as MarketEventId]
+          return (
+            <p key={pin} data-week={ev.id === week || undefined}>
+              <b>{ev.name}{ev.id === week ? ', this week' : ''}</b>
+              <span>{ev.cheap.map((t) => t[0]!.toUpperCase() + t.slice(1)).join(' and ')} 1 Mark off</span>
+            </p>
+          )
+        })}
+        <p className="pin-weeks-foot">Win in a week to earn its pin.</p>
+      </div>
     </div>
   )
 }
