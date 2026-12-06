@@ -133,6 +133,13 @@ export default function Setup({ onStart }: Props) {
   }
 
   const rail = useMedia('(min-width: 1100px)')
+  const [boardZoom, setBoardZoom] = useState(false)
+  useEffect(() => {
+    if (!boardZoom) return
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setBoardZoom(false)
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [boardZoom])
   // Plan item 513, slice 4: an upright phone hangs the week's event on the opening board as the game's own pennant
   // (Game's .event-ticket), so its 62 px flyer card's height goes to the board.
   const pennant = useMedia('(max-width: 599px) and (orientation: portrait)')
@@ -435,7 +442,32 @@ export default function Setup({ onStart }: Props) {
           </p>
         )}
         <OpeningPreview picks={picks} seed={seed} showcase={preview} />
+        {/* Plan item 893: on a short phone a tall board (the Long Coast at 360x780) sets its names at 9 px in this
+            stage; a tap opens it full screen, where they read at 12 px or more. */}
+        {!rail && (
+          <button type="button" className="setup-board-zoom" aria-label="See the board full size" onClick={() => setBoardZoom(true)}>
+            <span className="setup-board-zoom-chip" aria-hidden="true">Enlarge</span>
+          </button>
+        )}
       </div>
+      {boardZoom && !rail && (
+        <div
+          ref={(el) => {
+            const pv = el?.querySelector<HTMLElement>('.opening-preview')
+            if (pv) pv.scrollLeft = (pv.scrollWidth - pv.clientWidth) / 2
+          }}
+          className="board-zoom"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${LAYOUTS[picks.layout].name}, full size`}
+          onClick={() => setBoardZoom(false)}
+        >
+          <OpeningPreview picks={picks} seed={seed} />
+          <button type="button" className="board-zoom-close" autoFocus onClick={() => setBoardZoom(false)}>
+            Close
+          </button>
+        </div>
+      )}
 
       {/* Plan item 195: the producers, the maps and Hollowell's price tags laid on one gingham table, Cath at its head. */}
       <div className="setup-table setup-track" data-setup-table ref={trackRef} onScroll={onTrackScroll}>
