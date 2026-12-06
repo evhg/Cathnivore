@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-06 03:51 UTC
+Planning: lane A, 2026-12-06 03:51 UTC (done 04:07: items 877-882)
 
 
 
@@ -8262,3 +8262,41 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or by a logged decision. Shots P and D.
 - **Size:** 1
 
+
+## 877. [ ] Cathnivore P: the Setup's producers as the hero choice on the phone *(plan1206a)*
+- **Today** (plan1206a cath-setup-P): the step-2 hex map (45-385 x 255-530) takes a third of the screen though it only previews where you trade; the producers, the real choice (VISION 5), are ~70 px busts with 11 px names (25-345 x 625-700), and each ability is a one-line chip with its rule behind '?'. Item 851 fixed this at D only.
+- **Build:** at P the producers are a swipeable row of portrait cards (figure, name, farm, the ability stamp with its rule written out); the picked pair sits raised, Cath's line about the pair under it. The map shrinks to a thumbnail (~120 px) beside step 2's label.
+- **Accept:** at 390x844 and 360x780 each producer card is at least 200 px tall, no setup text under 13 px, the map at most 18% of the viewport height, Start on screen without scrolling (setup-focal or a new spec covers P). D unchanged. Shots P and D, before and after.
+- **Size:** 2
+
+## 878. [ ] Hedgerow P: the whole act at a glance on the act map *(plan1206a)*
+- **Today** (hedge-menu-P): only stops 31-34 fit; 35 is cut under the Briefing sheet; the painted header (0-390 x 45-170 CSS) gives no sense of the route or where the Finale is, where D shows all 10 stops (VISION 1).
+- **Build:** a route strip in the act header: 10 pips on a mini lane ending in the Finale, each showing its state (won with stars, next, locked) with Cath's token on the current stop. Tapping a pip scrolls the map to that stop and opens its briefing. Also give the phone's top bar (plain white, 0-390 x 0-44) the wooden plank and wordmark of the in-level bar.
+- **Accept:** at 390x844 all 10 pips visible, each at least 24 CSS px; a tap brings the stop fully into view above the sheet (new spec hedgerow-act-strip, P); the header grows by at most 40 px; the top bar isn't #fff. D unchanged. Shots P and D.
+- **Size:** 1-2
+
+## 879. [ ] Cathnivore D: Trust and Land as objects on the table *(plan1206a)*
+- **Today** (cath-game-D 335-510 x 20-135): the lose conditions are a 4-line ruled list (item 708) in small caps, the most form-like thing on the table (VISION 1, 3). The phone already draws them as objects (`BoardObject`: jar, deeds, slate), shrunk to 27 px at D by the seated-table rule.
+- **Build:** at D the Market Board becomes a wooden scoreboard: Trust the jar, Land the deed stack, the round the slate, each 44-52 px with 26 px+ figures; the ghost preview and tick read as the jar filling or draining. Rift stays legible.
+- **Accept:** at 1440x900, 1280x800 and 1920x1080 each object at least 44 px and each figure at least 26 px; nothing overlaps Highmoor's label, the map key or the Hollowell slab (hud-ledger extended); a screen reader still reads each count. Shots D light and dark, P unchanged.
+- **Size:** 1
+
+## 880. [ ] Runnel P: Cath's coaching docks off the board *(plan1206a)*
+- **Today** (runnel-P 125-375 x 615-700): her bubble sits on the board panel's lower band, over the approach to Bea's garden and the fields bar; the strip under the panel (month dots) has room.
+- **Build:** at P her line and bust dock into the strip under the board, beside the month dots (as Hedgerow's item 866 did); the board panel takes the freed height and the hexes grow.
+- **Accept:** at 390x844 and 360x780 the bubble's rect doesn't meet the board or the garden sign; the hex board's drawn height grows at least 8%; runnel-valley, runnel-rail-cath and runnel-firstday green. Shots P fresh and half-solved, D unchanged.
+- **Size:** 1
+
+## 881. [ ] NIGHT SHIFT: the Ghost's kit reads on the class pick *(plan1206a)*
+- **Today** (ns-play-D 640-730 x 300-480, ns-play-P): the rifle sling draws as a flat translucent mauve slab through her coat with stair-step edges; her free hand floats open at her chest holding nothing; at D the leaning rack (490-640 x 400-700) merges with her coat's left edge, losing item 848's silhouette there.
+- **Build:** the sling as an opaque leather strap following the coat (ribbon or tube mesh); the free hand posed (on the strap or the Pin); the rack moved so lit background separates it from her outline.
+- **Accept:** no mauve run wider than 6 px inside her torso box (pixel probe); both hands posed for all 5 classes (item 859's test extended); at least 40 px of background between rack and silhouette at D. Posters and key art re-rendered. Shots P and D, Ghost plus one other class.
+- **Size:** 1-2
+
+## 882. [ ] Critique bug batch (plan1206a)
+- cath-campaign-D 230-770 x 460-472: Cath's pointer is one straight 540 px pole across the atlas, through Kingsmarket's tower and under the Kingsmarket and Rivermead labels (VISION 2). Shorten it to the atlas edge and mark the home region (ring/spotlight), or route it clear of labels; campaign-route-link checks the pole meets no label or landmark box at 3 sizes.
+- cath-game-D: two Cath lines at once that disagree: the rail goal card 'Satellite Forecast: I'd save for this one' and her bubble 'I'd play the leaf'. When a play-now tip shows, the goal card drops her quote (goal and cost stay); a spec checks at most one Cath-voiced line on the table.
+- cath-setup-D 725-1010 x 690-860: an empty gingham block under Cath's pins in step 3's column. Centre or fill the column; tallest empty band under 60 px at 1440x900.
+- portfolio-D 120-1340 x 790-810: lane B's studio row has one notch at 'now' against lane A's 24, reading as broken (item 766's failure for a near-empty row). Draw a lane's row only with 3+ sessions in the window, else its notch inline on row A marked 'B'; unit fixture with a 1-session lane.
+- **Accept:** each closed by a fix with a spec or measurement, or a logged decision. Shots P and D.
+- **Size:** 1
