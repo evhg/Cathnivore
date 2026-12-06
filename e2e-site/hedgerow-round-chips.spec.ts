@@ -29,10 +29,14 @@ test('the rounds ahead are chips with their mix, the flood round bannered', asyn
     await expect(c.locator('.round-no')).toHaveText(/^\d+$/)
     await expect(c.locator('.round-chip-btn')).toHaveAttribute('aria-label', /^Round \d+/)
     await expect(c.locator('.round-count')).toHaveText(/^\d+ vehicles?$/)
-    // Plan item 599: each round a convoy of 3+ vehicles, each 20 px or more; its count no smaller than 14 px
-    const cars = await c.locator('.round-convoy img').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))
-    expect(cars.length).toBeGreaterThanOrEqual(3)
-    for (const h of cars) expect(h).toBeGreaterThanOrEqual(20)
+    // Plan item 599: each round a convoy of 3+ vehicles, each 20 px or more; its count no smaller than 14 px.
+    // Plan item 898: at D the lead and the next kind, each 36 px wide or more (three don't fit the card at that size).
+    const cars = await c.locator('.round-convoy img').evaluateAll((els) =>
+      els.filter((e) => e.checkVisibility()).map((e) => ({ h: e.getBoundingClientRect().height, w: e.getBoundingClientRect().width })),
+    )
+    expect(cars.length).toBeGreaterThanOrEqual(phone ? 3 : 2)
+    for (const car of cars) expect(car.h).toBeGreaterThanOrEqual(20)
+    if (!phone) for (const car of cars) expect(car.w).toBeGreaterThanOrEqual(36)
     expect(parseFloat(await c.locator('.round-count').evaluate((e) => getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(14)
     const m = await c.evaluate((e) => ({
       // the vehicle inside its round plate's padding

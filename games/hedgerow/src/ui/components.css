@@ -5529,6 +5529,34 @@ body:has(#dlg-pause[open]) .paused-note {
   }
 }
 
+/* Plan item 898: at D each car reads at a glance: the lead (52 px) and the round's next kind behind it at 40 px wide
+   (it was the lead and two kinds at 29-39 px x 20 in the 104 px card, 89 in 3D). Three cars at 36 px+ don't fit the
+   card's width, and a two-row convoy made the card 29 px taller, which pushed Cath's half-length bench into its
+   compact row at 1440x900; the round's whole mix stays on the road under it and in its tapped list. */
+@media (min-width: 900px) and (min-height: 520.02px) {
+  .round-chip-btn .round-convoy .convoy-car,
+  .round-chip-btn .round-convoy .convoy-car:nth-child(2) {
+    width: 40px;
+    height: auto;
+    max-height: 26px;
+    object-fit: contain;
+    margin-right: -3px;
+  }
+  .round-chip-btn .round-convoy .convoy-car:nth-child(3) {
+    display: none;
+  }
+  /* the lead stays the larger, in front */
+  .round-chip-btn .round-convoy .chip-icon,
+  .play .panel .intel-timeline .round-convoy .chip-icon {
+    width: auto;
+    max-width: 56px;
+    height: 30px;
+    max-height: none;
+    object-fit: contain;
+    margin-right: 0;
+  }
+}
+
 /* At D Cath stands on the bench at half length, in a column of her own beside the round's ticket and her line, which
    is a tailed bubble pointing at her: her portrait was a 72 px head on a text plate. The ticket's stub turns into a
    line across the ticket's top so the column has her width. A round whose ticket is tall (a stamp) would push Coming
