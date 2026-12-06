@@ -952,7 +952,11 @@ function placeGardenSign(): void {
   delete garden.dataset.signUnder
   delete garden.dataset.tight
   garden.style.removeProperty('--gw')
-  for (const b of garden.querySelectorAll<HTMLElement>('[data-tuck]')) delete b.dataset.tuck
+  for (const b of garden.querySelectorAll<HTMLElement>('[data-tuck], [data-back]')) {
+    delete b.dataset.tuck
+    delete b.dataset.back
+    b.style.removeProperty('--k')
+  }
   const polys = screenPolys(document.querySelectorAll<SVGPolygonElement>('#board polygon.tile'))
   // Plan item 661: a wide daily's board can reach into the garden's corner (the 22 Nov phone board ran its last
   // hexes over the older beds and the fence). The garden then keeps to the clear strip right of the tiles: today's
@@ -982,12 +986,19 @@ function placeGardenSign(): void {
       const row = garden.querySelector<HTMLElement>('.bea-crops')
       const beds = [...(row?.querySelectorAll<HTMLElement>(':scope > i') ?? [])]
       const order = [...beds.filter((b) => b.classList.contains('bed-ahead')).reverse(), ...beds.filter((b) => !b.classList.contains('bed-ahead') && !b.classList.contains('is-today'))]
+      // Plan item 896: a solved day's bed that doesn't fit the row stands in a back row of smaller beds behind it
+      // (up to four, newest on the right), so the garden still shows a plant per day solved; a bare one tucks away.
+      let back = 0
       for (const b of order) {
         // (laid out from the right, a row too full spills off its left edge, which scrollWidth doesn't count)
-        const first = beds.find((x) => x.dataset.tuck === undefined)
+        const first = beds.find((x) => x.dataset.tuck === undefined && x.dataset.back === undefined)
         if (!row || !first || first.getBoundingClientRect().left >= row.getBoundingClientRect().left - 1) break
-        b.dataset.tuck = ''
+        if (b.classList.contains('bed-solved') && back < 4) b.dataset.back = String(back++)
+        else b.dataset.tuck = ''
       }
+      // (numbered from the right: the newest back bed stands behind the front row's right end)
+      const backs = beds.filter((x) => x.dataset.back !== undefined).reverse()
+      backs.forEach((x, k) => x.style.setProperty('--k', String(k)))
     }
   }
   const meets = (): boolean => {
