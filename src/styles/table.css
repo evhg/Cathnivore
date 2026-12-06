@@ -5466,6 +5466,25 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear; 
   /* Plan item 455: Graft's two-value chip stands taller than a price chip, so it rides 6 px higher on the window's
      foot (its foot met the card's name by 5 px). */
   .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost.action-gain-graft { top: calc(var(--art-h) - 4px); }
+  /* Plan item 902: the week's sale tag (item 616) on a phone window is a 20 px tag like the plain chip: a smaller hole,
+     a 2 deg tilt and the old price in small figures (it stood 24 px tall and 47 wide, tilted 4 deg, and with the 'i'
+     covered half of a tight Improvement's scene at 360 px). */
+  .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost[data-event-tag] {
+    padding-left: 9px;
+    gap: 1px;
+    rotate: -2deg;
+    background:
+      radial-gradient(circle at 4px 50%, var(--ink) 0 1.2px, transparent 1.6px),
+      linear-gradient(180deg, var(--paper-hi), color-mix(in srgb, var(--wheat) 30%, var(--paper-hi)));
+    clip-path: polygon(6px 0, 100% 0, 100% 100%, 6px 100%, 0 50%);
+  }
+  .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost[data-event-tag] svg { width: 12px; height: 12px; }
+  .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost[data-event-tag] .action-cost-was { font-size: .75em; }
+  /* a tight card's window is 44-48 px: its 'i' is a 20 px dot tucked 2 px nearer the corner (its target stays 44 px
+     and still starts below the count plate) */
+  .action-tray .actions .action-item:has(button[data-tight] svg.action-art[data-scene]) > .tooltip-trigger { top: 12px; right: 4px; }
+  .action-tray .actions .action-item:has(button[data-tight] svg.action-art[data-scene]) > .tooltip-trigger > .tooltip-trigger-button.tooltip-info { width: 20px; height: 20px; }
+  .action-tray .actions .action-item:has(button[data-tight] svg.action-art[data-scene]) > .tooltip-trigger > .tooltip-trigger-button.tooltip-info::after { inset: -12px; }
 }
 @media (max-width: 1023.98px) {
   /* Plan item 320: the 'i' now rides a card's window edge at mid-height, and its touch target reaches past the card's
@@ -7772,6 +7791,11 @@ html.no-animations .action-tray .actions:not([data-fan]) .action-item[data-hand-
     .action-tray .actions.actions:not([data-fan]) .action-item.action-item:has(.action-pick, button[data-tight]) { --art-h: clamp(60px, calc(100cqh - 60px), 66px); }
     .action-tray .actions.actions:not([data-fan]) .action-item.action-item:has(button[data-tight]) { --art-h: clamp(44px, calc(100cqh - 58px), 66px); }
   }
+}
+/* Plan item 902: on a 360-375 px phone Sell's 98 px card can't seat its name beside the 1-2-3 coins, and under a 59 px
+   window the coins' row cut 7 px into 'Sell': its window is 51 px there, so the name sits clear above the coins. */
+@media (max-width: 379.98px) and (min-height: 640px) and (orientation: portrait) {
+  .action-tray .actions.actions:not([data-fan]) .action-item.action-item.action-sell { --art-h: 51px; }
 }
 
 /* Plan item 814: Hollowell's move, looked at, pencils its line from the plan to each target: a slate dash on an

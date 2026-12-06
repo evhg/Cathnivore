@@ -4,7 +4,8 @@ import { fillSeed } from './setupSeed'
 // Plan item 902: on a phone hand card the scene's subject (the drawing after its land wash) stands clear of the
 // window's price chip, 'i', family seal and Cath's leaf. Before, the 'i' sat at the window's mid-height and the
 // subject was centred under the chip: at 360 px an Improvement's picture was 0-5% visible. Each card's subject box
-// is now 45%+ uncovered (most 60-80%; a tight 360 px Improvement with a struck-out event price is the floor).
+// is now 55%+ uncovered (most 60-80%; a tight 360 px Improvement with a struck-out event price is the floor: its sale
+// tag and 'i' were compacted for it).
 for (const [w, h] of [[390, 844], [360, 780]] as const)
   for (const seed of ['4', '13'])
     test(`the phone hand's pictures show past their chips at ${w}x${h} (seed ${seed})`, async ({ page }, testInfo) => {
@@ -45,5 +46,20 @@ for (const [w, h] of [[390, 844], [360, 780]] as const)
         }),
       )
       expect(cards.length).toBeGreaterThan(4)
-      expect(cards.filter((c) => c.free < 45)).toEqual([])
+      expect(cards.filter((c) => c.free < 55)).toEqual([])
     })
+
+// Plan item 902: on a 360-375 px phone Sell's 1-2-3 coins cut 7 px into its name; its window is shorter there.
+for (const [w, h] of [[360, 780], [375, 667], [390, 844]] as const)
+  test(`Sell's name stands clear of its 1-2-3 coins at ${w}x${h}`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'phone', 'the phone counter')
+    await page.setViewportSize({ width: w, height: h })
+    await page.goto('/')
+    await page.getByText('Quick Game').click()
+    await page.getByRole('button', { name: 'Start' }).click()
+    const sell = page.locator('.action-tray .actions > .action-item.action-sell')
+    await sell.locator('.sell-count').waitFor()
+    await page.waitForTimeout(1200)
+    const gap = await sell.evaluate((c) => c.querySelector('.sell-count')!.getBoundingClientRect().top - c.querySelector('.action-label')!.getBoundingClientRect().bottom)
+    expect(gap).toBeGreaterThanOrEqual(0)
+  })
