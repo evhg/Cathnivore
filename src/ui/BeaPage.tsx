@@ -9,11 +9,11 @@ import { beaGoods, beaPage } from './beaPage'
 // element keyed by round, so only a round's new strokes draw on (600 ms; a fade under reduced motion).
 
 const W = 200
-const H = 104
+const H = 80
 const X0 = 8
-const X1 = 164
+const X1 = 192
 const Y0 = 16
-const Y1 = 92
+const Y1 = 70
 
 const LAND_TOKEN: Partial<Record<RegionId, string>> = {
   shingleBay: 'shingle',
@@ -33,7 +33,9 @@ export default function BeaPage({ state, seed }: { state: GameState; seed: numbe
     [seed, state.config, state.round, state.result],
   )
   const x = (round: number) => X0 + (round / Math.max(1, model.rounds)) * (X1 - X0)
-  const y = (v: number) => Y1 - (Math.max(0, v) / Math.max(1, model.top)) * (Y1 - Y0)
+  // the axis starts a little under the lowest reading, so a round's slip shows as a slope, not a flat line at the top
+  const floor = Math.max(0, Math.min(...model.points.map((p) => Math.min(p.trust, p.land))) - 4)
+  const y = (v: number) => Y1 - ((Math.max(0, v) - floor) / Math.max(1, model.top - floor)) * (Y1 - Y0)
   const lines = [
     {
       key: 'trust',
@@ -65,9 +67,6 @@ export default function BeaPage({ state, seed }: { state: GameState; seed: numbe
               {model.points.map((p) => (
                 <circle key={p.round} className="bea-dot" data-round={p.round} cx={x(p.round)} cy={y(l.value(p))} r={2.4} />
               ))}
-              <text className="bea-end" x={x(last.round) + 5} y={y(l.value(last)) + (l.key === 'land' && Math.abs(last.land - last.trust) < model.top * 0.12 ? 10 : 0)} dy="0.35em">
-                {l.value(last)} {l.label}
-              </text>
             </g>
           ))}
           {model.stamps.map((s) => (
@@ -86,9 +85,19 @@ export default function BeaPage({ state, seed }: { state: GameState; seed: numbe
             <circle key={i} className="bea-good" data-good={i} cx={17 + (i % 3) * 15} cy={i < 3 ? 34 : 25} r={5} />
           ))}
         </svg>
-        <figcaption className="bea-caption" key={model.caption}>
-          {model.caption}
-        </figcaption>
+        <div className="bea-words">
+          {/* the lines' key, in type (the chart's own text would shrink with it in a short rail) */}
+          <p className="bea-key">
+            {lines.map((l) => (
+              <span key={l.key} className="bea-end" data-line={l.key}>
+                {l.value(last)} {l.label}
+              </span>
+            ))}
+          </p>
+          <figcaption className="bea-caption" key={model.caption}>
+            {model.caption}
+          </figcaption>
+        </div>
       </div>
     </figure>
   )

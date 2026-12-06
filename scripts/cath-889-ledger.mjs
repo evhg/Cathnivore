@@ -7,6 +7,7 @@ import path from 'node:path'
 
 const out = process.argv[2] ?? 'scratch889'
 const upTo = Number(process.argv[3] ?? 4)
+const scheme = process.argv[4] ?? 'light'
 fs.mkdirSync(out, { recursive: true })
 const KEY = 'cathnivore:save:v1'
 const saveFile = path.join(out, `save-r${upTo}.json`)
@@ -15,18 +16,20 @@ const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_PATH ? { e
 async function play(page, round) {
   await page.goto('http://localhost:4173/')
   await page.getByText('Quick Game').click()
-  const seed = page.locator('input[inputmode="numeric"], input[name="seed"]').first()
-  if (await seed.count()) await seed.fill('7').catch(() => {})
+  await page.locator('input[inputmode="numeric"]').waitFor({ state: 'attached' })
+  const adv = page.getByRole('button', { name: 'Advanced' })
+  if (await adv.isVisible()) await adv.click()
+  await page.locator('input[inputmode="numeric"]').fill('7')
   await page.getByRole('button', { name: 'Start' }).click()
-  for (let guard = 0; guard < 200; guard++) {
+  for (let guard = 0; guard < 240; guard++) {
     const r = Number(await page.locator('.plan-strip').getAttribute('data-round'))
     const choose = page.getByRole('button', { name: /^Choose / }).first()
     if (await choose.isVisible().catch(() => false)) await choose.click({ timeout: 2000 }).catch(() => {})
     const g = page.getByRole('button', { name: /^Graft:/ }).first()
     if (r >= round && (await g.isEnabled({ timeout: 300 }).catch(() => false))) break
     if (await g.isEnabled({ timeout: 500 }).catch(() => false)) await g.click({ timeout: 2000 }).catch(() => {})
-    else await page.mouse.click(5, 5)
-    await page.waitForTimeout(400)
+    else await page.mouse.click(4, 4)
+    await page.waitForTimeout(250)
   }
   await page.waitForTimeout(2500)
   console.log(await page.evaluate(() => {
@@ -40,14 +43,14 @@ async function play(page, round) {
 }
 
 if (!fs.existsSync(saveFile)) {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: scheme })
   const save = await play(page, upTo)
   fs.writeFileSync(saveFile, save)
   await page.close()
 }
 const save = fs.readFileSync(saveFile, 'utf8')
 for (const [name, vp] of [['D', { width: 1440, height: 900 }], ['P', { width: 390, height: 844 }]]) {
-  const page = await browser.newPage({ viewport: vp, deviceScaleFactor: 1 })
+  const page = await browser.newPage({ viewport: vp, deviceScaleFactor: 1, colorScheme: scheme })
   await page.addInitScript(([k, v]) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem(k, v); sessionStorage.setItem('seeded', '1') } }, [KEY, save])
   await page.goto('http://localhost:4173/')
   await page.getByRole('button', { name: /Continue|Resume/ }).first().click()

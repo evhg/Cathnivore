@@ -7893,8 +7893,10 @@ html.no-animations .actions-sheet .rail-book .round-ledger-roll { animation: non
   .actions-sheet .bea-page-art { height: clamp(52px, 9vh, 84px); }
 }
 .bea-page-art { display: flex; justify-content: center; }
+.bea-page-art .bea-chart { max-width: 100%; }
 .bea-chart { flex: 1 1 auto; min-width: 0; height: 100%; overflow: visible; }
 .bea-foot { display: flex; align-items: center; gap: var(--sp-2); }
+.bea-foot .bea-stall { align-self: flex-end; }
 .bea-stall { flex: none; width: 48px; aspect-ratio: 64 / 60; fill: none; stroke: var(--ink-muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .bea-stall .bea-awning { fill: color-mix(in srgb, var(--clay) 30%, transparent); }
 .bea-good { fill: var(--wheat); stroke: var(--soil); stroke-width: 1.4; animation: bea-pop 500ms var(--ease-pop) both; }
@@ -7906,9 +7908,11 @@ html.no-animations .actions-sheet .rail-book .round-ledger-roll { animation: non
 .bea-line[data-line="trust"] .bea-dot { fill: var(--pasture); }
 .bea-line[data-line="land"] .bea-seg { stroke: var(--clay); }
 .bea-line[data-line="land"] .bea-dot { fill: var(--clay); }
-.bea-end { font: 700 var(--fs-label) var(--font-text); }
-.bea-line[data-line="trust"] .bea-end { fill: var(--gain-ink); }
-.bea-line[data-line="land"] .bea-end { fill: var(--short-ink-shelf); }
+.bea-words { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.bea-key { display: flex; gap: var(--sp-3); margin: 0; font: 700 var(--fs-label)/1.2 var(--font-text); }
+.bea-end::before { content: ''; display: inline-block; width: 12px; height: 3px; margin-right: 4px; border-radius: 2px; vertical-align: middle; background: currentColor; }
+.bea-end[data-line="trust"] { color: var(--gain-ink); }
+.bea-end[data-line="land"] { color: var(--short-ink-shelf); }
 .bea-stamp path { stroke: var(--ink); stroke-width: 0.9; stroke-linejoin: round; animation: bea-pop 600ms var(--ease-pop) both; }
 .bea-dot, .bea-stamp path, .bea-good { transform-box: fill-box; transform-origin: center; }
 .bea-caption {
