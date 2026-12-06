@@ -5443,9 +5443,11 @@ img.act-scene {
 }
 /* Plan item 805 (plan1202b hedge-menu-D): on a desktop the pin's head stood over the right third of her stop's
    picture; it leans off the coin about its own point (the token's box, its foot and its shadow stay where they were) */
+/* Plan item 901 (plan1206d hedge-menu-D): at 18 deg the medallion still covered the top right of level 31's picture;
+   30 deg clears the coin's rim, the point still on the coin's edge. */
 @media (min-width: 1100px) and (min-height: 700px) {
-  #screen-select .node.next .you svg.you-pin { rotate: 18deg; }
-  #screen-select .node.next .you[data-side="left"] svg.you-pin { rotate: -18deg; }
+  #screen-select .node.next .you svg.you-pin { rotate: 30deg; }
+  #screen-select .node.next .you[data-side="left"] svg.you-pin { rotate: -30deg; }
 }
 /* (the 1280x800 band's 72 px coin sits closer under her head: a steeper lean) */
 @media (min-width: 1100px) and (min-height: 700px) and (max-height: 859.98px) {
@@ -7333,6 +7335,39 @@ img.act-scene {
 .depot[data-small][data-dock][data-dock][data-dock="under"] .depot-board { top: calc(100% + 2px); left: 50%; right: auto; translate: -50% 0; }
 .depot[data-small][data-dock][data-dock="under"] .depot-board[data-going] { flex-direction: row; gap: 0.25em; align-items: baseline; padding: 1px 6px; }
 .depot[data-small][data-dock][data-dock="over"] .depot-board { left: 50%; right: auto; translate: -50% 0; }
+/* Plan item 901: a roof-docked board mid-round stands on two chrome posts clear of the cornice (bottom 86%, the cornice's
+   top at 82%), so the building's own lit front, cornice and LED strip read whole under it (D l27: '312 TO GO' sat on
+   the cornice, the empty strip under it like a second sign). main.ts reserves its box at the same height. */
+.depot[data-small]:not([data-tiny])[data-dock="over"] .depot-board[data-going] { bottom: 86%; }
+.depot[data-small]:not([data-tiny])[data-dock="over"] .depot-board[data-going]::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 22%;
+  right: 22%;
+  height: calc(var(--size) * 0.045);
+  border-inline: 2px solid var(--plastic);
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--corp-kerb) 60%, transparent);
+  pointer-events: none;
+}
+/* ...and the LED strip it left lights up as a departures ticker, amber dashes marching toward the door while vehicles
+   still leave (still under reduced motion; gone once the round's last has pulled out). */
+.depot[data-small]:not([data-tiny])[data-dock="over"][data-going]:not([data-spent])::after {
+  content: "";
+  position: absolute;
+  left: 13%;
+  width: 74%;
+  top: 30%;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--led-amber) 0 4px, transparent 4px 8px);
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--led-amber) 70%, transparent));
+  animation: depot-ticker 700ms linear infinite;
+  pointer-events: none;
+}
+@keyframes depot-ticker { to { background-position: 8px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .depot[data-going]::after { animation: none; }
+}
 
 /* Plan item 878: on an upright phone the act's banner carries the whole act at a glance: ten pips on a little lane
    ending in the finale (won filled with their stars, Cath's face on her stop, locked muted). The banner grows 36 px

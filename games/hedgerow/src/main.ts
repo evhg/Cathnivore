@@ -6299,6 +6299,7 @@ function syncDepots(g: Game): void {
       if (w.textContent !== word) w.textContent = word;
       board.toggleAttribute("data-going", going);
       el.toggleAttribute("data-spent", going && sp.count === 0);
+      el.toggleAttribute("data-going", going);
     }
   };
   if (key === depotKey) {
@@ -6383,7 +6384,8 @@ function syncDepots(g: Game): void {
       const lot = lotOf(sp);
       // (its bottom where the CSS stands a going board: 78% up a small depot, 62% up a tiny one; item 871: a flat 0.38
       // put the reserved box 11 px under the drawn board at D l27, so the first van out drove onto '371 TO GO')
-      dockedBoards.push({ x: lot.x + lot.w / 2 - size.w / 2, y: lot.y + lot.h * (sp.size < 72 ? 0.38 : 0.22) - size.h, w: size.w, h: size.h });
+      // (item 901: a small one's stands on posts at 86%, clear of the cornice; the posts are in its box)
+      dockedBoards.push({ x: lot.x + lot.w / 2 - size.w / 2, y: lot.y + lot.h * (sp.size < 72 ? 0.38 : 0.14) - size.h, w: size.w, h: size.h + (sp.size < 72 ? 0 : lot.h * 0.045) });
       continue;
     }
     if (dock.side !== "top") el.dataset.dock = dock.side;

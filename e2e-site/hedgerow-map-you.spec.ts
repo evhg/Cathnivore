@@ -86,7 +86,8 @@ for (const vp of [
         const d = Math.hypot(f.x + f.width / 2 - (c.x + c.width / 2), f.y + f.height / 2 - (c.y + c.height / 2))
         return { d: Math.round(d), coinR: Math.round(Math.min(c.width, c.height) / 2) }
       })
-      expect(r.d - r.coinR, JSON.stringify(r)).toBeGreaterThanOrEqual(15)
+      // (plan item 901, plan1206d hedge-menu-D: at 15 px her medallion still met level 31's picture; it leans 30 deg now, 29-34 px)
+      expect(r.d - r.coinR, JSON.stringify(r)).toBeGreaterThanOrEqual(28)
     })
   }
 }
