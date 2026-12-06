@@ -8394,7 +8394,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** she stands 72 CSS px tall or more at P; at least 3 pose states (spec reads data-pose); the ring shows within 150 ms of a tap; she reacts within 500 ms of a leak. Shots P and D.
 - **Size:** 1
 
-## 898. [ ] Hedgerow D: the shop and 'Coming up' at reading size *(plan1206d)*
+## 898. [ ] Hedgerow D: the shop and 'Coming up' at reading size *(plan1206d)* *(lane A, in progress)*
 - **Today** (hedge-l27-2d-D 1065-1415 x 85-340): the critique read the role words ('Slows', 'Shoots', 'Splash') at about 10 px with the cost tags on the art, and the 'Coming up' convoys (1080-1400 x 620-690) as 20 px lorries. Measure first: item 119 set packet prices at 13 px+.
 - **Build:** what the measurement shows short: role words and costs at the type scale, clear of the art; 'Coming up' as a strip of convoy cards with vehicles 36 px wide or more and their trait chips; a stat card on hover or focus.
 - **Accept:** every shop label 12 CSS px or more; no tower art over its cost tag; convoy icons 36 px wide or more; every packet keyboard-focusable. Shots P and D.
@@ -8412,9 +8412,9 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** corporate pieces 40 px or more at D and 26 px at P; their silhouette differs from a stall's (mask diff); the landing takes 200-400 ms with no overshoot. Shots P and D.
 - **Size:** 2
 
-## 901. [ ] Critique bug batch (plan1206d) *(lane A, in progress)* *(2026-12-06 18:35 lane A: line 1 done ae7441f5; line 3 closed by measurement; lines 2, 4, 5 open)*
+## 901. [x] Critique bug batch (plan1206d) *(done 2026-12-06 19:10 lane A: lines 1, 2, 4 in code (ae7441f5, 5dd5b256), lines 3 and 5 closed by measurement)*
 1. *(done ae7441f5: the art's crop at 60% and Cath on the card's right edge; Shingle Bay and Brindle Hills whole)* games-D (283-400 x 707-722): item 892's bigger Cathnivore Cath now covers the art's 'Shingle Bay' label; move the art's crop or her, so no region name is hidden.
-2. hedge-l27-2d-D (525-590 x 780-850): the '156 TO GO' sign sits on the depot's own sign.
+2. *(done 5dd5b256: the board stands on posts over the cornice, the strip under it a lit ticker)* hedge-l27-2d-D (525-590 x 780-850): the '156 TO GO' sign sits on the depot's own sign.
 3. *(closed by measurement 2026-12-06, scripts/hedgerow-901-shop.mjs: the sash spans y 84-102 and the Scarecrow's tag 107-121 at l27 and l34 D, item 832's 4 px gap holds)* hedge-l27-2d-D, hedge-l34-2d-D (1155-1240 x 85-120): the 'Cath's pick' tag overlaps the Scarecrow's cost tag.
-4. hedge-menu-D (60-245 x 290-405): Cath's map pin covers part of the level 31 stop and its badge.
-5. hedge-l34-2d-P (0-100 x 380-435 and 910-965, 2x): the '52' and '33' count bubbles are cut by the left edge.
+4. *(done 5dd5b256: the pin leans 30 deg, its medallion 29-34 px off the coin)* hedge-menu-D (60-245 x 290-405): Cath's map pin covers part of the level 31 stop and its badge.
+5. *(closed by measurement, scripts/hedgerow-901-edge.mjs: the badges are whole at x 4-50 inside the canvas; at 8 or 12 px in they no longer fit the 50 px verge left of the lane and jump onto the depot's forecourt or off screen)* hedge-l34-2d-P (0-100 x 380-435 and 910-965, 2x): the '52' and '33' count bubbles are cut by the left edge.
