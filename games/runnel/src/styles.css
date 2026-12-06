@@ -6769,3 +6769,9 @@ body[data-garden-moment] .valley-cath:not([hidden]) { animation: cath-cheer 520m
 @keyframes al-fade {
   from { opacity: 0; }
 }
+
+/* Plan item 883: a bend's curve (board.ts bendPath) is a stroked path, never filled, and its water runs between the
+   inflow spoke's and the outflow spoke's (the hub's beat, where a hub would fill). */
+#board .piece path.bend { fill: none; }
+.wet .water.bend { transition-delay: calc(var(--delay, 0ms) + 40ms); }
+.wet .water.bend.in { transition-delay: calc(var(--delay, 0ms) + 40ms); }

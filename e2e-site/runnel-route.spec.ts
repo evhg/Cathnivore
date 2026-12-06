@@ -59,7 +59,7 @@ for (const [name, size] of [['P', { width: 390, height: 844 }], ['D', { width: 1
         const corners = [...Array(t.points.numberOfItems).keys()].map((i) => t.points.getItem(i).matrixTransform(t.getScreenCTM()!))
         const face = med(corners.map((q) => L(P, cx + (q.x - cx) * 0.6, cy + (q.y - cy) * 0.6)))
         let best = 0
-        for (const bed of g.querySelectorAll<SVGLineElement>('.groove-bed')) {
+        for (const bed of g.querySelectorAll<SVGLineElement>('line.groove-bed')) {
           const b2 = bed.getBoundingClientRect()
           // (plan item 747: a field's ditch starts at its plot's rim, so the box centre is (s + e) / 2 out)
           const rho = Math.hypot(bed.x1.baseVal.value, bed.y1.baseVal.value) / Math.hypot(bed.x2.baseVal.value, bed.y2.baseVal.value)
@@ -88,7 +88,7 @@ for (const [name, size] of [['P', { width: 390, height: 844 }], ['D', { width: 1
       })
       // Plan item 793: the ditch's inked edge across, as a share of the tile across its flats (SVG units)
       const tile = document.querySelector<SVGPolygonElement>('#board .tiles > g.cell .tile')!.getBBox()
-      const cut = document.querySelector<SVGLineElement>('#board .tiles > g.cell:not(.wet) .groove-cut')!
+      const cut = document.querySelector<SVGLineElement>('#board .tiles > g.cell:not(.wet) line.groove-cut')!
       const share = parseFloat(getComputedStyle(cut).strokeWidth) / Math.min(tile.width, tile.height)
       return { n: tiles.length, worst: Math.min(...tiles), median: med(tiles), width: Math.min(...widths), fields: fields.length, wilted: wilted.length, floor: floor.reduce((a, b) => a + b, 0) / floor.length, share }
     }, [full, plain] as const)

@@ -54,7 +54,7 @@ interface CellView {
   water: SVGLineElement[] // indexed by solved direction; only real openings are present
   spokeDirs: number[]
   /** Plan item 61: each ditch's two banks, lit or shaded by the sky's light as the tile turns. */
-  banks: Array<{ line: SVGLineElement; dir: number; side: 1 | -1 }>
+  banks: Array<{ line: SVGGeometryElement; dir: number; side: 1 | -1 }>
   /** The pending timer that marks `data-wet` when the water actually arrives. */
   wetTimer?: number
   angle: number // accumulated rotation in degrees, so animations always turn the short way
@@ -82,6 +82,33 @@ function hexPoints(radius: number): string {
     pts.push(`${(radius * Math.cos(a)).toFixed(2)},${(radius * Math.sin(a)).toFixed(2)}`)
   }
   return pts.join(' ')
+}
+
+/** Plan item 883: where a bend's straight spokes end and its curve begins, from the tile's centre. */
+const BEND_R = APOTHEM * 0.5
+
+/**
+ * Plan item 883: the curve joining a bend's two spokes `a` and `b` at BEND_R, `o` units to the side (+ is spoke a's
+ * +normal, which carries on as spoke b's -normal): a quadratic whose control point is where the two offset spokes'
+ * lines cross, so it leaves and meets each spoke along it.
+ */
+function bendPath(a: number, b: number, o: number): string {
+  const ua = edgePoint(a, 1)
+  const ub = edgePoint(b, 1)
+  const pa = { x: ua.x * BEND_R - ua.y * o, y: ua.y * BEND_R + ua.x * o }
+  const pb = { x: ub.x * BEND_R + ub.y * o, y: ub.y * BEND_R - ub.x * o }
+  const det = ub.x * ua.y - ua.x * ub.y
+  const t = (ub.x * (pb.y - pa.y) - ub.y * (pb.x - pa.x)) / det
+  const c = { x: pa.x + t * ua.x, y: pa.y + t * ua.y }
+  const f = (n: number) => n.toFixed(2)
+  return `M${f(pa.x)},${f(pa.y)} Q${f(c.x)},${f(c.y)} ${f(pb.x)},${f(pb.y)}`
+}
+
+/** Plan item 883: the middle of a bend's curve (its foam rides there). */
+function bendMid(a: number, b: number): { x: number; y: number } {
+  const ua = edgePoint(a, BEND_R)
+  const ub = edgePoint(b, BEND_R)
+  return { x: (ua.x + ub.x) / 4, y: (ua.y + ub.y) / 4 }
 }
 
 function edgePoint(dir: number, distance = APOTHEM): { x: number; y: number } {
@@ -398,7 +425,13 @@ export class Board {
     // Plan item 747: a field's ditch stops at its plot's rim, so the crop never stands on the channel (a crop over the
     // trench broke the route where it mattered most, at its ends).
     const plot = cell.kind === 'field' && !cell.reservoir
-    const r0 = plot ? S * 0.58 : 0
+    // Plan item 883: a channel that turns bends round in one curve, like a stream, instead of two straight spokes
+    // meeting at a round joint (the 'metro map'). Its spokes run straight from the edge to half way in, where a curved
+    // fillet joins them (the fillet's ends are tangent to both spokes, so the seams don't show).
+    const open = [0, 1, 2, 3, 4, 5].filter((d) => cell.solved & (1 << d))
+    const bend = !plot && open.length === 2 && Math.abs(open[0]! - open[1]!) !== 3 ? ([open[0]!, open[1]!] as const) : null
+    const r0 = plot ? S * 0.58 : bend ? BEND_R : 0
+    const straightRun = open.length === 2 && Math.abs(open[0]! - open[1]!) === 3
     for (let d = 0; d < 6; d++) {
       if (!(cell.solved & (1 << d))) continue
       const end = edgePoint(d, APOTHEM + 1.5)
@@ -493,6 +526,20 @@ export class Board {
         sh.dataset.dir = String(d)
       }
     }
+    if (bend) {
+      const [a, b] = bend
+      const path = (o: number, cls: string, parent: SVGGElement, extra: Record<string, string | number> = {}) =>
+        el('path', { d: bendPath(a, b, o), class: `${cls} bend`, ...extra }, parent) as SVGPathElement
+      path(0, 'groove-lip', lips)
+      path(0, 'groove', grooves)
+      for (const side of [1, -1] as const) view.banks.push({ line: path(4.6 * CW * side, 'bank', grooves), dir: a, side })
+      path(0, 'groove-bed', grooves)
+      // (data-dir is the far spoke's: when the water comes in by it, setInflow's 'in' runs the fill backwards)
+      path(0, 'water', waters, { pathLength: 1, 'data-dir': b })
+      path(0, 'water water-deep', waters, { pathLength: 1, 'data-dir': b })
+      path(2.3, 'shimmer', shimmer, { pathLength: 1, 'data-dir': b })
+      path(-2.6, 'shimmer shimmer-b', shimmer, { pathLength: 1, 'data-dir': b })
+    }
     // Plan item 829: white foam where the water turns or meets (a bend, a hub), never on a straight run or a plot.
     {
       const dirs = view.spokeDirs
@@ -503,7 +550,7 @@ export class Board {
         for (const d of dirs) {
           const a = (Math.PI / 180) * 60 * d
           const [px, py] = [-Math.sin(a), Math.cos(a)]
-          const c = r ? edgePoint(d, r + 3.2) : { x: 0, y: 0 }
+          const c = r ? edgePoint(d, r + 3.2) : bend ? bendMid(bend[0], bend[1]) : { x: 0, y: 0 }
           const h = (seed >>> (d * 3 + 5)) & 7
           const fx = c.x + px * (h - 3.5) * 0.5
           const fy = c.y + py * (h - 3.5) * 0.5
@@ -511,8 +558,10 @@ export class Board {
           if (!r) break
         }
         if (!r) {
-          el('ellipse', { cx: 2.2, cy: -1.4, rx: 1.1, ry: 0.7, class: 'foam-fleck' }, foam)
-          el('ellipse', { cx: -1.8, cy: 1.9, rx: 0.8, ry: 0.55, class: 'foam-fleck' }, foam)
+          // (plan item 883: on the bend's curve, which passes inside the tile's centre)
+          const m = bend ? bendMid(bend[0], bend[1]) : { x: 0, y: 0 }
+          el('ellipse', { cx: (m.x + 2.2).toFixed(2), cy: (m.y - 1.4).toFixed(2), rx: 1.1, ry: 0.7, class: 'foam-fleck' }, foam)
+          el('ellipse', { cx: (m.x - 1.8).toFixed(2), cy: (m.y + 1.9).toFixed(2), rx: 0.8, ry: 0.55, class: 'foam-fleck' }, foam)
         }
       }
     }
@@ -526,10 +575,12 @@ export class Board {
       el('circle', { r: S * 0.17 * CW, class: 'hub-groove' }, grooves)
       el('circle', { r: S * 0.155 * CW, class: 'hub-basin' }, grooves)
     }
-    if (!plot) {
+    if (!plot && !bend) {
+      // (plan item 883: a bend's curve needs no joint at the centre)
       // (plan item 816: the dry bed's own width, so a bend's joint is the trench, not a dark knob over it)
       el('circle', { r: BED_W / 2, class: 'hub-bed' }, grooves)
-      el('circle', { r: S * 0.1 * WATER_W, class: 'hub-water' }, waters)
+      // (plan item 883: not on a straight run, where it showed as a dark station dot on the solved board's pale water)
+      if (!straightRun) el('circle', { r: S * 0.1 * WATER_W, class: 'hub-water' }, waters)
     }
     // Plan item 323: the hub is wooden, not a grey washer: a plank rim (CSS). Plan item 675: in it a small mill wheel
     // (six spokes, a paddle on each, a cap), stopped a little askew while the tile is dry and turning once the water

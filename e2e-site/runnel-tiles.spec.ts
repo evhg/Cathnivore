@@ -82,7 +82,7 @@ for (const [name, size, edgeMin] of [['P', { width: 390, height: 844 }, 2.5], ['
             // A bridge's lower channel runs under its plank by design: a tile is judged by its best-reading channel.
             let tileBest = 0
             let litBest = 0
-            for (const bed of g.querySelectorAll<SVGLineElement>('.groove-bed')) {
+            for (const bed of g.querySelectorAll<SVGLineElement>('line.groove-bed')) {
               // The bed's box centre is the ditch's midpoint whatever the piece's CSS rotation (getScreenCTM leaves
               // that rotation out), so the ditch runs from the tile's centre through it to the edge.
               const bb2 = bed.getBoundingClientRect()
