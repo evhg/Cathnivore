@@ -8376,13 +8376,13 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or a logged decision. Shots P and D.
 - **Size:** 1
 
-## 895. [ ] Cathnivore P: the whole hand within reach *(plan1206d)* *(lane A, in progress)*
+## 895. [x] Cathnivore P: the whole hand within reach *(plan1206d)* *(done 2026-12-06 lane A: a5350ef4 count plate '3–5 of 6 · 8 saving' with paging arrows; 6fd70bff a held card rises at 176 px with Close/Play in 180 ms. Item 800's overlapping fan and face-down edges already kept cards uncut. A tap still plays at once; the lift is press-and-hold (DECISIONS))*
 - **Today** (cath-game-P 0-390 x 650-770): the phone shows 3 action cards in a row; D shows 7 plus the 'NOT YET' deck (cath-game-D 340-1410 x 745-885). Nothing on the phone says there are more cards, or how to reach them (VISION 2 the table is the hero, 3 no mystery). (Checked: the third card is whole, not clipped as the critique said.)
 - **Build:** a fanned hand docked above the nav: the cards overlap in an arc, a swipe or drag runs through them, and a tap lifts a card to full size with its cost and a Play key. A '3 of 7' count and the deck's stub sit at the fan's end. Measure first: if the rail already scrolls, the fan and the count are the work.
 - **Accept:** every action card can be reached at 390x844 and 360x780 (spec: tap each in turn); a lifted card is 160 CSS px wide or more; no card is cut by the screen at rest; the lift takes 120-250 ms, a fade under reduced motion. Shots P and D.
 - **Size:** 2
 
-## 896. [ ] Runnel: Bea's garden grows with every solved day *(plan1206d)*
+## 896. [ ] Runnel: Bea's garden grows with every solved day *(plan1206d)* *(lane A, in progress)*
 - **Today** (runnel-solved-D 30-140 x 340-465): the day's reward ('Bea's garden: a pumpkin') is only a stamp in the side panel; the garden in the scene (runnel-solved-D 1190-1400 x 700-840; runnel-P 300-390 x 560-600) never changes (VISION 4 staged payoff, 5 Bea).
 - **Build:** each solved daily plants its reward in the scene's garden, and it stays planted across days (from the saved history). On a solve, the water runs to the beds, the view eases to the garden, the new plant pops up and Bea cheers.
 - **Accept:** the garden's plant count equals the days solved and survives a reload (spec); the moment lasts 600-1200 ms, a fade under reduced motion; the new plant is 32 CSS px tall or more at P and D. Shots P and D, day 1 and day 5.
