@@ -8275,7 +8275,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at 390x844 all 10 pips visible, each at least 24 CSS px; a tap brings the stop fully into view above the sheet (new spec hedgerow-act-strip, P); the header grows by at most 40 px; the top bar isn't #fff. D unchanged. Shots P and D.
 - **Size:** 1-2
 
-## 879. [ ] Cathnivore D: Trust and Land as objects on the table *(plan1206a)*
+## 879. [ ] Cathnivore D: Trust and Land as objects on the table *(plan1206a)* *(lane A, in progress)*
 - **Today** (cath-game-D 335-510 x 20-135): the lose conditions are a 4-line ruled list (item 708) in small caps, the most form-like thing on the table (VISION 1, 3). The phone already draws them as objects (`BoardObject`: jar, deeds, slate), shrunk to 27 px at D by the seated-table rule.
 - **Build:** at D the Market Board becomes a wooden scoreboard: Trust the jar, Land the deed stack, the round the slate, each 44-52 px with 26 px+ figures; the ghost preview and tick read as the jar filling or draining. Rift stays legible.
 - **Accept:** at 1440x900, 1280x800 and 1920x1080 each object at least 44 px and each figure at least 26 px; nothing overlaps Highmoor's label, the map key or the Hollowell slab (hud-ledger extended); a screen reader still reads each count. Shots D light and dark, P unchanged.
