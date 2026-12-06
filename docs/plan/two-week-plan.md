@@ -8269,7 +8269,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at 390x844 and 360x780 each producer card is at least 200 px tall, no setup text under 13 px, the map at most 18% of the viewport height, Start on screen without scrolling (setup-focal or a new spec covers P). D unchanged. Shots P and D, before and after.
 - **Size:** 2
 
-## 878. [ ] Hedgerow P: the whole act at a glance on the act map *(plan1206a)*
+## 878. [ ] Hedgerow P: the whole act at a glance on the act map *(plan1206a)* *(lane A, in progress)*
 - **Today** (hedge-menu-P): only stops 31-34 fit; 35 is cut under the Briefing sheet; the painted header (0-390 x 45-170 CSS) gives no sense of the route or where the Finale is, where D shows all 10 stops (VISION 1).
 - **Build:** a route strip in the act header: 10 pips on a mini lane ending in the Finale, each showing its state (won with stars, next, locked) with Cath's token on the current stop. Tapping a pip scrolls the map to that stop and opens its briefing. Also give the phone's top bar (plain white, 0-390 x 0-44) the wooden plank and wordmark of the in-level bar.
 - **Accept:** at 390x844 all 10 pips visible, each at least 24 CSS px; a tap brings the stop fully into view above the sheet (new spec hedgerow-act-strip, P); the header grows by at most 40 px; the top bar isn't #fff. D unchanged. Shots P and D.
