@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Chapter } from '../content/chapters'
 import { REGIONS } from '../content/map'
 import { CHAPTER_HOMES, MAP_AXIAL, currentChapterIndex, liberatedRegions } from '../content/campaignMap'
-import { BUNTING, CATH_SIZE, PENNANT, LANDMARK_SCALE, LANDMARKS, cathBox, MAP_FACE_R, MAP_R, landmarkAt, nameBaseline, nameLines, pinCentre, postAt, regionCentre, riverPath } from '../content/campaignMapLayout'
+import { BUNTING, CATH_SIZE, PENNANT, LANDMARK_SCALE, LANDMARKS, cathBox, glassShards, MAP_FACE_R, MAP_R, landmarkAt, nameBaseline, nameLines, pinCentre, postAt, regionCentre, riverPath } from '../content/campaignMapLayout'
 import { BOARD_FACE_R, GroundArt } from './Map'
 import type { RegionId, RegionType } from '../engine/types'
 import { Landmark } from './Landmark'
@@ -274,6 +274,26 @@ function FloodLayer({ id, type, open }: { id: RegionId; type: RegionType; open: 
       <g transform={`scale(${GROUND_SCALE.toFixed(4)})`} className="cmp-map-paint">
         <GroundArt type={type} id={id} clip={`cmp-ground-flood-${id}`} />
       </g>
+    </g>
+  )
+}
+
+/** Plan item 885: winning the chapter cracks Hollowell's glass from a point of impact and it falls away in shards
+ *  (about 1.1 s: the cracks run out in 240 ms, then each shard drops, turning, 20 ms after the last). With reduced
+ *  motion the shards only fade. */
+const GLASS_GEO = glassShards()
+function GlassCrack() {
+  return (
+    <g className="cmp-glass" data-glass="" aria-hidden="true">
+      {GLASS_GEO.shards.map((s, i) => (
+        <polygon
+          key={i}
+          className="cmp-glass-shard"
+          points={s.points.map((p) => p.join(',')).join(' ')}
+          style={{ '--dx': `${s.dx}px`, '--dy': `${s.dy}px`, '--rot': `${s.rot}deg`, animationDelay: `${s.delay}ms` } as CSSProperties}
+        />
+      ))}
+      <path className="cmp-glass-cracks" d={GLASS_GEO.cracks} pathLength={1} />
     </g>
   )
 }
@@ -585,6 +605,12 @@ export default function CampaignMap({
           const showPost = !isFree && id !== herHome
           return (
             <g key={id} className={`cmp-map-dress ${isFree ? 'is-free' : 'is-held'}${flooding.has(id) ? ' is-flooding' : ''}`} aria-hidden="true">
+              {/* item 885: the glass's shards fall over the neighbouring land, under the landmarks and names */}
+              {flooding.has(id) && phase !== 'before' && (
+                <g transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})`}>
+                  <GlassCrack />
+                </g>
+              )}
               <g transform={`translate(${lm.x.toFixed(1)} ${lm.y.toFixed(1)}) scale(${LANDMARK_SCALE})`} className="cmp-landmark" data-landmark={LANDMARKS[id]!.kind}>
                 <Landmark kind={LANDMARKS[id]!.kind} />
               </g>

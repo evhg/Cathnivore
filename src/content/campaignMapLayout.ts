@@ -181,3 +181,52 @@ export function riverPath(): string {
   }
   return d
 }
+
+/** Plan item 885: Hollowell's glass over a freed region cracks from a point of impact and falls away in shards.
+ *  The shards tile the face hex exactly (each a wedge from the impact out to the rim, its radial edges kinked);
+ *  each flies out along its own direction and drops, turning, a little later than the one before. */
+export interface GlassShard { points: [number, number][]; dx: number; dy: number; rot: number; delay: number }
+export const GLASS = { impact: [-0.18, -0.22] as const, crackMs: 240, stagger: 20, fallMs: 700 }
+export function glassShards(r: number = MAP_FACE_R): { shards: GlassShard[]; cracks: string } {
+  const I: [number, number] = [GLASS.impact[0] * r, GLASS.impact[1] * r]
+  const corner = (k: number): [number, number] => {
+    const a = ((60 * k + 30) * Math.PI) / 180
+    return [r * Math.cos(a), r * Math.sin(a)]
+  }
+  // 12 rim points: the six corners and a point on each edge (off centre, so the shards aren't regular)
+  const fr = [0.42, 0.6, 0.36, 0.55, 0.64, 0.4]
+  const rim: [number, number][] = []
+  for (let k = 0; k < 6; k++) {
+    const a = corner(k)
+    const b = corner((k + 1) % 6)
+    rim.push(a, [a[0] + (b[0] - a[0]) * fr[k]!, a[1] + (b[1] - a[1]) * fr[k]!])
+  }
+  // each crack from the impact kinks once, a little off its straight line
+  const kink = rim.map(([x, y], i): [number, number] => {
+    const t = 0.5 + (i % 3) * 0.06
+    const mx = I[0] + (x - I[0]) * t
+    const my = I[1] + (y - I[1]) * t
+    const len = Math.hypot(x - I[0], y - I[1])
+    const off = (i % 2 ? 1 : -1) * r * 0.05
+    return [mx + (-(y - I[1]) / len) * off, my + ((x - I[0]) / len) * off]
+  })
+  const round = (p: [number, number]): [number, number] => [+p[0].toFixed(2), +p[1].toFixed(2)]
+  const shards = rim.map((_, i): GlassShard => {
+    const j = (i + 1) % rim.length
+    const points = [I, kink[i]!, rim[i]!, rim[j]!, kink[j]!].map(round)
+    const cx = points.reduce((s, p) => s + p[0], 0) / points.length
+    const cy = points.reduce((s, p) => s + p[1], 0) / points.length
+    const len = Math.hypot(cx - I[0], cy - I[1]) || 1
+    const push = 9 + (i % 4) * 2.5
+    return {
+      points,
+      dx: +(((cx - I[0]) / len) * push).toFixed(2),
+      // (gravity wins: a shard thrown upward rises only a little before it drops)
+      dy: +(((cy - I[1]) / len) * push * (cy < I[1] ? 0.4 : 1) + 18 + (i % 3) * 4).toFixed(2),
+      rot: (i % 2 ? 1 : -1) * (10 + ((i * 7) % 12)),
+      delay: GLASS.crackMs + i * GLASS.stagger,
+    }
+  })
+  const cracks = rim.map((p, i) => `M${I[0].toFixed(2)} ${I[1].toFixed(2)} L${kink[i]![0].toFixed(2)} ${kink[i]![1].toFixed(2)} L${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' ')
+  return { shards, cracks }
+}

@@ -156,6 +156,10 @@ test('a first win plays the chapter-complete moment: the region floods, Cath wal
   await expect.poll(async () => Number(await disc.getAttribute('r')), { timeout: 3000 }).toBeGreaterThan(Math.max(r1, 52))
   await expect(page.locator('[data-flood-seal]')).toHaveCount(2)
   expect(await page.locator('[data-flood-seal]').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-seal-press')
+  // Plan item 885: Hollowell's glass cracks and falls away in shards on each freed region.
+  await expect(page.locator('[data-glass]')).toHaveCount(2)
+  expect(await page.locator('[data-glass] .cmp-glass-shard').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-shard-fall')
+  expect(await page.locator('[data-glass] .cmp-glass-cracks').first().evaluate((el) => getComputedStyle(el).animationName)).toContain('cmp-crack-run')
   await expect(map).toHaveAttribute('data-phase', 'walk', { timeout: 6000 })
   // Plan item 248: the freed regions bloom their colour back once, in 600-1000 ms.
   const paint = page.locator('.cmp-map [data-region="brindleHills"] .cmp-map-flood > .cmp-map-paint')
@@ -200,6 +204,8 @@ test('under reduced motion the moment fades instead of walking', async ({ page }
   expect(await page.locator('.cmp-map [data-region="brindleHills"] .cmp-map-flood').evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-fade')
   expect(Number(await page.locator('.cmp-map [data-region="brindleHills"] .cmp-flood-disc').getAttribute('r'))).toBeGreaterThan(52)
   expect(await page.locator('[data-flood-seal]').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-seal-fade')
+  // Plan item 885: the glass only fades.
+  expect(await page.locator('[data-glass] .cmp-glass-shard').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-fade')
   // Plan item 415: the ribbon only fades.
   expect(await page.locator('.cmp-ribbon-end.is-r').evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-ribbon-fade')
   // Plan item 556: no seal crack, only the fade.
