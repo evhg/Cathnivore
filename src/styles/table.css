@@ -7176,6 +7176,69 @@ html.no-animations .table-cath-figure { animation: none; }
   .game.game[data-table-cath] .table-cath { top: 205px; justify-content: safe flex-end; overflow: visible clip; }
 }
 
+/* Plan item 879 at 1240-1399 px (1280x800): the same scoreboard hangs from the papers' row over the cloth's empty
+   top-left corner (Highmoor starts ~600 px in), so the row keeps its 78 px and the hexes their size; her column and a
+   chapter's seal start under it. Only while the hand lies in one row: a two-row hand lifts her counter ~85 px, and
+   under the scoreboard 124 px of her would stand above it (item 774 keeps 200), so that deal keeps the seated 2x2;
+   so does a shorter laptop (1366x768: 176 px of her). */
+@media (min-width: 1240px) and (max-width: 1399.98px) and (min-height: 790px) {
+  .game.game[data-table-cath]:not([data-hand-rows]) .market-board {
+    width: 176px;
+    align-self: start;
+    margin: 4px 0 -120px;
+    z-index: var(--z-raised);
+    grid-template-columns: minmax(0, 1fr) 40px;
+    grid-template-rows: repeat(4, 45px);
+    grid-auto-flow: row;
+    padding: 3px 0 4px 0;
+    border: 3px solid var(--wood);
+    border-radius: 10px;
+    --chalk: var(--ink-on-fixed-fill);
+    --chalk-dim: color-mix(in srgb, var(--ink-on-fixed-fill) 80%, var(--paper-on-fixed-fill));
+    --chalk-line: color-mix(in srgb, var(--corp-slate) 22%, transparent);
+    background:
+      var(--grain-paper),
+      linear-gradient(180deg, var(--paper-on-fixed-fill), color-mix(in srgb, var(--paper-on-fixed-fill) 88%, var(--wheat)));
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--wood-lo) 55%, transparent),
+      0 0 0 1px var(--wood-lo),
+      0 3px 4px rgb(var(--shadow-ink) / .22),
+      var(--e2);
+  }
+  .game.game[data-table-cath]:not([data-hand-rows]) .market-board .board-cell,
+  .game.game[data-table-cath]:not([data-hand-rows]) .market-board .board-cell:first-child {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    padding: 0 4px 0 8px;
+    box-shadow: inset 0 -1px 0 var(--chalk-line);
+  }
+  .game.game[data-table-cath]:not([data-hand-rows]) .market-board .board-cell:nth-child(3),
+  .game.game[data-table-cath]:not([data-hand-rows]) .market-board .board-cell + .board-cell { box-shadow: inset 0 -1px 0 var(--chalk-line); }
+  .game.game[data-table-cath]:not([data-hand-rows]) .market-board .board-cell:nth-child(4) { box-shadow: none; }
+  .game.game[data-table-cath]:not([data-hand-rows]) .market-board .board-cell > .tooltip-trigger,
+  .game.game[data-table-cath]:not([data-hand-rows]) .market-board .board-cell .tooltip-trigger-button { display: flex; flex: 1 1 auto; width: 100%; max-width: none; min-width: 0; justify-content: stretch; text-align: left; }
+  .game.game[data-table-cath]:not([data-hand-rows]) .market-board .board-head {
+    width: 100%;
+    grid-template-columns: 60px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas: "obj num" "obj label";
+    align-items: center;
+    align-content: center;
+    column-gap: 8px;
+    row-gap: 1px;
+  }
+  .game.game[data-table-cath]:not([data-hand-rows]) .market-board .board-head > svg.board-object {
+    display: block; grid-area: obj; justify-self: center; width: auto; height: 44px; max-width: 60px;
+  }
+  .game.game[data-table-cath]:not([data-hand-rows]) .market-board .board-num { grid-area: num; font: 700 1.625rem/.95 var(--font-num); font-variant-numeric: tabular-nums lining-nums; justify-self: start; }
+  .game.game[data-table-cath]:not([data-hand-rows]) .market-board .board-of { font-size: .8125rem; }
+  .game.game[data-table-cath]:not([data-hand-rows]) .market-board .board-label { grid-area: label; font: 700 var(--fs-label)/1 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; justify-self: start; }
+  .game.game[data-table-cath]:not([data-hand-rows]) .market-board .board-menu { grid-column: 2; grid-row: 1; align-self: start; margin-top: 2px; color: var(--ink-on-fixed-fill); }
+  .game.game[data-table-cath]:not([data-hand-rows]) .seal-card { top: 128px; rotate: -1deg; }
+  .game.game[data-table-cath]:not([data-hand-rows]) .table-cath { top: 124px; justify-content: safe flex-end; overflow: visible clip; }
+}
+
 /* Plan item 717: the market's shoppers (RegionFolk.tsx). Each strolls to the far end of its walk, browses, turns and
    strolls back; three paces so a board's people never move in step. Freed land's are in the players' warm colours;
    held land's few go grey under the wrap. Paused while the tab is hidden, still under reduced motion. */

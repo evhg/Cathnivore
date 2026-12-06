@@ -338,7 +338,7 @@ const TABLE_CATH_QUERY = '(min-width: 1240px) and (min-height: 760px)'
 /** Plan item 535: how long her line holds the bubble on a shorter desktop table before her tip takes its place. */
 const CATH_TIP_DELAY_MS = 4000
 const TABLE_CATH_TALL_QUERY = '(min-width: 1240px) and (min-height: 880px)'
-/** Plan item 879: under the scoreboard (DESK_WING_QUERY) her column runs from the board's foot to the table's; below
+/** Plan item 879: under the scoreboard (from 1240 px, table.css) her column runs from the board's foot to the table's; below
  *  this height (a hand dealt in two rows at 1440x900) her two-part bubble would sink her behind the counter, so it
  *  queues her tip as item 535 does on a shorter table. The column's height is fixed by its edges, not its content. */
 const CATH_COLUMN_MIN = 500
@@ -993,11 +993,11 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
   const [cathCramped, setCathCramped] = useState(false)
   useEffect(() => {
     const el = tableCathRef.current
-    if (!deskTableCath || !deskWing || !el || typeof ResizeObserver === 'undefined') { setCathCramped(false); return }
+    if (!deskTableCath || !el || typeof ResizeObserver === 'undefined') { setCathCramped(false); return }
     const ro = new ResizeObserver(() => setCathCramped(el.clientHeight > 0 && el.clientHeight < CATH_COLUMN_MIN))
     ro.observe(el)
     return () => ro.disconnect()
-  }, [deskTableCath, deskWing])
+  }, [deskTableCath])
   const tipQueue = deskTableCath && (!bubbleSuggest || cathCramped)
   useEffect(() => {
     setTipTurn(false)
@@ -1339,6 +1339,9 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
     // a big deal takes three or four rows, each on its own plank
     if (hand.dataset.rows !== undefined) hand.dataset.rowCount = String(rows.length)
     else delete hand.dataset.rowCount
+    // Plan item 879: at 1240-1399 px the scoreboard hangs over Cath's column only while the hand lies in one row (a
+    // two-row hand lifts her counter, table.css); an attribute on the table, not a :has() rule over it (item 760).
+    hand.closest('.game')?.toggleAttribute('data-hand-rows', hand.dataset.rows !== undefined)
     rows.forEach((row, r) => {
       const n = row.to - row.from
       const mid = (n - 1) / 2

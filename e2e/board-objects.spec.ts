@@ -33,7 +33,9 @@ for (const reduced of [false, true]) {
       const corp = [...document.querySelectorAll('.plan-strip-item, [data-intent-placard]')].map(r).filter((b) => b.width > 0)
       return { h: strip.height, cellsMenu: cells.some((c) => meet(c, menu)), stripCorp: corp.some((c) => meet(strip, c)), corp: corp.length }
     })
-    expect(m.h).toBeLessThanOrEqual(isMobile ? 52 : 72)
+    // (plan item 879: at 1280x800 a one-row hand's table hangs them as a 193 px scoreboard over the cloth's corner,
+    // hud-ledger.spec.ts; a two-row hand keeps the 72 px strip)
+    expect(m.h).toBeLessThanOrEqual(isMobile ? 52 : (await page.locator('.game[data-hand-rows]').count()) ? 72 : 200)
     expect(m.cellsMenu).toBe(false)
     expect(m.corp).toBeGreaterThan(0)
     expect(m.stripCorp).toBe(false)

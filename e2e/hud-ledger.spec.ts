@@ -3,17 +3,26 @@ import { expect, test } from '@playwright/test'
 
 // Plan item 708: at 1440x900 the readings are a ledger (labels 12 px+) and Pell's medallion is 120 px+; the ledger,
 // Pell, the plan slab and the hexes don't overlap, and the ledger passes AA. Plan item 879: the ledger is a scoreboard
-// of the table's objects, each 44 px+ beside a 26 px+ figure, ending above Cath's bubble and left of the map key.
-for (const [scheme, w, h] of [['light', 1440, 900], ['dark', 1440, 900], ['light', 1920, 1080]] as const) {
+// of the table's objects, each 44 px+ beside a 26 px+ figure, ending above Cath's bubble and left of the map key; at
+// 1280x800 it hangs from the papers' row over the cloth's corner.
+for (const [scheme, w, h] of [['light', 1440, 900], ['dark', 1440, 900], ['light', 1920, 1080], ['light', 1280, 800], ['dark', 1280, 800]] as const) {
   test(`the ledger and Pell at ${w}x${h} ${scheme}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-chromium', 'the big desktop table')
     await page.setViewportSize({ width: w, height: h })
     await page.emulateMedia({ colorScheme: scheme })
     await page.goto('/')
     await page.getByText('Quick Game').click()
+    if (w < 1400) {
+      // (at 1240-1399 px the scoreboard hangs only while the hand lies in one row: seed 1 deals one row)
+      await page.locator('input[inputmode="numeric"]').waitFor({ state: 'attached' })
+      const adv = page.getByRole('button', { name: 'Advanced' })
+      if ((await adv.isVisible()) && (await adv.getAttribute('aria-expanded')) !== 'true') await adv.click()
+      await page.locator('input[inputmode="numeric"]').fill('1')
+    }
     await page.getByRole('button', { name: 'Start' }).click()
     await page.locator('.table-cath').waitFor()
     await page.locator('.rival-frame').waitFor()
+    if (w < 1400) await expect(page.locator('.game[data-hand-rows]')).toHaveCount(0)
     const m = await page.evaluate(() => {
       type R = { l: number; t: number; r: number; b: number }
       const box = (e: Element): R => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom } }
