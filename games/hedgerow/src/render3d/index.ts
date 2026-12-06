@@ -1021,7 +1021,8 @@ export class Renderer3D {
     // Plan item 735: lean for every depot, not the first gate's alone (level 34's second depot stood a third off the
     // phone's left edge: item 710's step-back made room for it, but the lean never spent it).
     const all = ((this.ground?.group.userData.depots as THREE.Object3D[] | undefined) ?? []).map((o) => new THREE.Box3().setFromObject(o)).filter((b) => !b.isEmpty());
-    this.homePanX = this.leanToDepot(all.reduce((u, b) => u.union(b), box.clone()));
+    // (Plan item 890: not on an upright phone, whose field fills the width: a depot past its side gets an edge chip.)
+    this.homePanX = this.w < 600 && this.h > this.w ? 0 : this.leanToDepot(all.reduce((u, b) => u.union(b), box.clone()));
     // The search moved the camera: put it back on the view the player has (item 439: the whole field by default).
     if (close) this.frameClose();
     else this.resetView();
@@ -1085,7 +1086,13 @@ export class Renderer3D {
    *  x -36, P 72 px wide at x -37) where the lean (item 486) had no field margin to spend. The fitted view steps
    *  back by the least that lets the lean bring every depot whole inside the canvas, 6 px clear of its sides. */
   private widenToDepots(): void {
-    const depots = (this.ground?.group.userData.depots as THREE.Object3D[] | undefined) ?? [];
+    // Plan item 890: an upright phone keeps the field filling its width; a depot past the side stays there and its
+    // lane's count plate, at the frame's edge, points to it (`depotOff`), as stepping back for it cost the field a
+    // fifth of the frame (level 27: field 80% of the width under a 30% band of sky and coast). Only Cath's farmhouse
+    // (item 771) still earns a step back there: her home stands whole.
+    const tall = this.w < 600 && this.h > this.w;
+    const house = this.ground?.farmhouse.userData.body as THREE.Object3D | undefined;
+    const depots = tall ? (house ? [house] : []) : ((this.ground?.group.userData.depots as THREE.Object3D[] | undefined) ?? []);
     const boxes = depots.map((o) => new THREE.Box3().setFromObject(o)).filter((b) => !b.isEmpty());
     if (!boxes.length) return;
     const w = this.w;
@@ -1104,6 +1111,8 @@ export class Renderer3D {
           const x = sx(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z);
           d0 = Math.min(d0, x); d1 = Math.max(d1, x);
         }
+        // (Item 890: an upright phone doesn't lean; its farmhouse must stand inside as it is.)
+        if (tall && (d0 < 6 || d1 > w - 6)) return false;
         // A lean one way spends the other side's margin; two depots off opposite sides can't both lean.
         if (d0 < 6) { const need = 6 - d0; if (need > spareR) return false; spareR -= need; spareL += need; }
         if (d1 > w - 6) { const need = d1 - (w - 6); if (need > spareL) return false; spareL -= need; spareR += need; }
@@ -1522,6 +1531,22 @@ export class Renderer3D {
     }
     const clamp = (v: number) => Math.max(-1, Math.min(1, v));
     return ((clamp(x1) - clamp(x0)) / 2) * ((clamp(y1) - clamp(y0)) / 2);
+  }
+
+  /** Plan item 890: the lane's projected box (its cells' corners, on the live camera) and each depot's frame, in the
+   *  canvas's CSS px, for the phone-framing spec. */
+  laneFrame(lane: Set<string>): { w: number; h: number; lane: [number, number, number, number]; depots: Array<{ box: [number, number, number, number]; inside: number }> } {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const k of lane) {
+      const [c = 0, r = 0] = k.split(",").map(Number);
+      for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
+        const p = this.v1.set(c + dx, this.height(c + 0.5, r + 0.5), r + dz).project(this.camera);
+        const x = ((p.x + 1) / 2) * this.w, y = ((1 - p.y) / 2) * this.h;
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+    }
+    const depots = ((this.ground?.group.userData.depots as THREE.Object3D[] | undefined) ?? []).map((o) => this.frameOf(new THREE.Box3().setFromObject(o)));
+    return { w: this.w, h: this.h, lane: [x0, y0, x1, y1].map((v) => Math.round(v)) as [number, number, number, number], depots };
   }
 
   /** Plan item 66: the share of the frame's height above the backdrop's painted hills (its sky), at the view's centre. */
@@ -4222,8 +4247,25 @@ export class Renderer3D {
         el.style.opacity = String(k);
         el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
         shown.plates.push({ x, y, w: pw, h: ph });
+        el.removeAttribute("data-off");
         return;
       }
+      // Plan item 890: a depot past the frame's side (an upright phone's field fills its width) keeps its count on a
+      // chip at that edge, level with the depot and pointing out to it.
+      const off = this.depotOff(Number(el.dataset.lane ?? 0), w, h);
+      if (off) {
+        const pw = el.offsetWidth;
+        const ph = el.offsetHeight;
+        const x = off.side === "left" ? PLATE_EDGE + 4 : w - pw - PLATE_EDGE - 4;
+        let y = Math.max(PLATE_EDGE, Math.min(h - ph - PLATE_EDGE, off.y - ph / 2));
+        for (const p of shown.plates) if (x < p.x + p.w && x + pw > p.x && y < p.y + p.h && y + ph > p.y) y = Math.min(h - ph - PLATE_EDGE, p.y + p.h + 6);
+        el.dataset.off = off.side;
+        el.style.opacity = String(k);
+        el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+        shown.plates.push({ x, y, w: pw, h: ph });
+        return;
+      }
+      el.removeAttribute("data-off");
       const v = this.v1.set(at.x, this.height(at.x, at.z) + at.up, at.z).project(this.camera);
       const pw = el.offsetWidth;
       const ph = el.offsetHeight;
@@ -4590,6 +4632,19 @@ export class Renderer3D {
       return { x: r.x + r.w / 2, y, under };
     }
     return { x, y };
+  }
+
+  /** Plan item 890: where a lane's depot lies when it stands mostly past the frame's left or right edge (under half of
+   *  its box inside): the side and its middle's height on the canvas. */
+  private depotOff(lane: number, w: number, h: number): { side: "left" | "right"; y: number } | null {
+    const d = ((this.ground?.group.userData.depots as THREE.Object3D[] | undefined) ?? [])[lane];
+    if (!d) return null;
+    const f = this.frameOf(new THREE.Box3().setFromObject(d));
+    if (f.inside >= 0.5) return null;
+    const [x0, y0, x1, y1] = f.box;
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    if (cx >= 0 && cx <= w) return null;
+    return { side: cx < 0 ? "left" : "right", y: Math.max(0, Math.min(h, cy)) };
   }
 
   /** Plan item 157: the depots by the gates as boxes on the canvas (CSS px), and their world footprint (x, z). */

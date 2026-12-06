@@ -4149,6 +4149,30 @@ body:has(#dlg-pause[open]) .paused-note {
   z-index: calc(var(--z-fx) + var(--z-raise));
 }
 
+/* Plan item 890: a depot past an upright phone's side keeps its count on its own board at that edge, an arrowhead
+   pointing out to it (the depot's dark glass and amber, so it reads as Hollowell's sign, not a field label). */
+.gate-plate[data-off] {
+  border-color: var(--plastic-shade);
+  border-radius: 3px;
+  background: linear-gradient(color-mix(in srgb, var(--corp-ink) 80%, var(--stage-night)), var(--corp-ink));
+  color: var(--led-amber);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: 0 2px 3px var(--black-a35);
+}
+.gate-plate[data-off]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border-block: 10px solid transparent;
+  translate: 0 -50%;
+}
+.gate-plate[data-off="left"]::before { right: calc(100% + 2px); border-right: 12px solid var(--led-amber); }
+.gate-plate[data-off="right"]::before { left: calc(100% + 2px); border-left: 12px solid var(--led-amber); }
+.gate-plate[data-off] .gate-plate-town { background: var(--corp); color: var(--plastic); }
+
 /* Plan item 87: at D the shop is a grid of seed packets, three to a row: each tower drawn, its name, its role tag
    and its price on a tag. Too dear reads by shape, not colour alone: a dashed packet and a struck-through price.
    (Plan items 69 and 84 had squeezed long rosters into 38 px chips with no names.) */

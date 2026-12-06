@@ -16,7 +16,7 @@ const FOV = 32;
 
 export function fitCamera3d(cols: number, rows: number, aspect: number): CameraFit {
   // The elevation (2 degree steps, a low country view to a steep one) whose fit fills the most of the frame.
-  const steepest = aspect < 0.8 ? 74 : 62;
+  const steepest = aspect < 0.8 ? 78 : 62;
   let best: CameraFit | null = null;
   let share = -1;
   for (let deg = 30; deg <= steepest; deg += 2) {
@@ -33,7 +33,7 @@ export function fitCamera3d(cols: number, rows: number, aspect: number): CameraF
 function fitAt(cols: number, rows: number, aspect: number, el: number): CameraFit {
   const camera = new THREE.PerspectiveCamera(FOV, aspect, 0.1, 120);
   const dir = new THREE.Vector3(0, Math.sin(el), Math.cos(el));
-  const NEAR = -0.95; // the near edge sits at the frame's foot...
+  const NEAR = aspect < 0.8 ? -0.97 : -0.95; // the near edge sits at the frame's foot...
   const FAR = 0.8; // ...and the far edge leaves a band of about 10% for the hills and the sky card.
   const ys = (t: THREE.Vector3, d: number) => {
     place(camera, t, dir, d);
@@ -54,11 +54,17 @@ function fitAt(cols: number, rows: number, aspect: number, el: number): CameraFi
     }
     return t;
   };
+  // Plan item 890: an upright frame is width-limited (its field is wider for its depth than the frame), so every
+  // spare column there grows the field down the frame too: its fit spends no verge on the sides (the hedge's own
+  // border shows past the plots) and comes to 1.5% of each edge; the band above the field shrinks by as much.
+  const tall = aspect < 0.8;
+  const m = tall ? 0 : 0.25;
+  const lim = tall ? 0.985 : 0.97;
   const sides = [
-    [-0.25, 0, rows + 0.25],
-    [cols + 0.25, 0, rows + 0.25],
-    [-0.25, 0.9, -0.25],
-    [cols + 0.25, 0.9, -0.25],
+    [-m, 0, rows + 0.25],
+    [cols + m, 0, rows + 0.25],
+    [-m, 0.9, -0.25],
+    [cols + m, 0.9, -0.25],
   ].map(([x, y, z]) => new THREE.Vector3(x, y, z));
   let lo = 3;
   let hi = 90;
@@ -69,7 +75,7 @@ function fitAt(cols: number, rows: number, aspect: number, el: number): CameraFi
     const { far } = ys(t, mid);
     // (Item 66's sky card: requiring even a sliver of sky on a wide frame cost the field a fifth of its share, so
     // the band above the field shows the hills and far houses; an upright screen still has sky above them.)
-    const fits = far <= FAR && sides.every((c) => Math.abs(c.clone().project(camera).x) <= 0.97);
+    const fits = far <= FAR && sides.every((c) => Math.abs(c.clone().project(camera).x) <= lim);
     if (fits) {
       hi = mid;
       best = t;

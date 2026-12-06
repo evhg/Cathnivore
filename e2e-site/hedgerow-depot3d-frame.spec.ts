@@ -22,7 +22,16 @@ for (const level of [27, 21]) {
       return { depots: (window as unknown as { hedgerow: HG }).hedgerow.depots3d(), w: c.clientWidth }
     })
     await page.screenshot({ path: `e2e/screenshots/r710/l${level}-3d-${page.viewportSize()!.width < 600 ? 'P' : 'D'}.png` })
+    // Plan item 890: on an upright phone the field fills the width; a depot past the side stands wholly out there,
+    // its count on an edge chip (hedgerow-phone-frame), never cut in two.
+    const vp = page.viewportSize()!
+    const tall = vp.width < 600 && vp.height > vp.width
     for (const d of r.depots) {
+      if (tall && d.x + d.w / 2 < 0) {
+        expect(d.x + d.w * 0.5, `depot ${JSON.stringify(d)} mostly out`).toBeLessThanOrEqual(1)
+        continue
+      }
+      if (tall && d.x + d.w / 2 > r.w) continue
       expect(d.x, `depot ${JSON.stringify(d)} left edge`).toBeGreaterThanOrEqual(-1)
       expect(d.x + d.w, `depot ${JSON.stringify(d)} right edge`).toBeLessThanOrEqual(r.w + 1)
     }

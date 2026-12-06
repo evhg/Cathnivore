@@ -908,6 +908,13 @@ if (SANDBOX)
     // Plan item 66: the share of the 3D frame's height that is painted sky (null in 2D).
     skyBand: () => (renderer && is3D(renderer) ? renderer.skyBand() : null),
     fieldShare: () => (renderer && is3D(renderer) ? renderer.fieldShare() : null),
+    // Plan item 890: the lane's projected box and the depots' frames (canvas px), the canvas's page rect and the HUD's foot.
+    frame3d: () => {
+      if (!renderer || !is3D(renderer) || !game) return null;
+      const c = (renderer as unknown as { canvas?: HTMLCanvasElement }).canvas?.getBoundingClientRect();
+      const hud = document.querySelector(".hud")?.getBoundingClientRect();
+      return { ...renderer.laneFrame(laneCellsOf(game.level)), top: c ? Math.round(c.top) : null, hudFoot: hud ? Math.round(hud.bottom) : null };
+    },
     depotFrames: () => (renderer && is3D(renderer) ? renderer.depotFrames() : null),
     farmhouseFrame: () => (renderer && is3D(renderer) ? renderer.farmhouseFrame() : null),
     fogFrame: () => (renderer && is3D(renderer) ? renderer.fogFrame() : null),

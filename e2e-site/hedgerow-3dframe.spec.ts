@@ -212,7 +212,7 @@ test('a 3D win settles the camera on the farmhouse (level 12, D)', async ({ page
   expect((await cam()).moving).toBe(true)
 })
 
-// Plan item 735: on a phone every depot stands whole in the opening 3D view (level 34's second depot stood a third
+// Plan item 735: on a phone every depot stands whole in the opening 3D view (item 890: or wholly past the side) (level 34's second depot stood a third
 // off the left edge: the lean served the first gate's depot alone).
 type HGF = HG & { depotFrames(): Array<{ box: [number, number, number, number]; inside: number }> | null; camSettled(): boolean }
 for (const level of [1, 12, 27, 34]) {
@@ -229,7 +229,9 @@ for (const level of [1, 12, 27, 34]) {
     await page.waitForFunction(() => !!(window as unknown as { hedgerow?: HGF }).hedgerow?.depotFrames()?.length, null, { timeout: 90_000 })
     await expect.poll(() => page.evaluate(() => (window as unknown as { hedgerow: HGF }).hedgerow.camSettled()), { timeout: 60_000 }).toBe(true)
     const depots = (await page.evaluate(() => (window as unknown as { hedgerow: HGF }).hedgerow.depotFrames()))!
-    for (const d of depots) expect(d.inside, JSON.stringify(d.box)).toBeGreaterThanOrEqual(0.98)
+    // Plan item 890: or it stands past the side, its count on an edge chip (hedgerow-phone-frame), the field filling
+    // the width rather than stepping back for it; never cut in two.
+    for (const d of depots) expect(d.inside >= 0.98 || d.inside < 0.5, JSON.stringify(d)).toBe(true)
   })
 }
 
