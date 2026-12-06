@@ -8419,7 +8419,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 4. *(done 5dd5b256: the pin leans 30 deg, its medallion 29-34 px off the coin)* hedge-menu-D (60-245 x 290-405): Cath's map pin covers part of the level 31 stop and its badge.
 5. *(closed by measurement, scripts/hedgerow-901-edge.mjs: the badges are whole at x 4-50 inside the canvas; at 8 or 12 px in they no longer fit the 50 px verge left of the lane and jump onto the depot's forecourt or off screen)* hedge-l34-2d-P (0-100 x 380-435 and 910-965, 2x): the '52' and '33' count bubbles are cut by the left edge.
 
-## 902. [ ] Cathnivore P: the hand cards drawn like the desktop's *(plan1206e)*
+## 902. [ ] Cathnivore P: the hand cards drawn like the desktop's *(plan1206e)* *(lane A, in progress)*
 - **Today** (cath-game-P 0-390 x 645-775): the phone cards' art is a pale wash ('Sell' a small icon) and the third card's title 'Buy Harbour Stall Licence' runs off its foot; at D (cath-game-D 345-1330 x 745-885) the same cards carry full scenes (VISION 2, 3).
 - **Build:** the desktop card art on the phone, cropped per card at full strength; a fixed two-line title area whose type fits the longest title.
 - **Accept:** art covers 45%+ of each phone card face; no title clipped at 390 and 360 px wide over every card in the deck (spec); title 13 CSS px+; one art source for both layouts. Shots P and D.

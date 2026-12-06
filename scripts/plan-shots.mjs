@@ -1,6 +1,6 @@
 // Planning shots (CLAUDE.md step 4): every game's main screens at P (390x844) and D (1440x900), for a fresh-eyes
 // critique against VISION.md. Usage: npm run build:site && npx vite preview --outDir dist-site --port 4180 &
-//        OUT=e2e/screenshots/plan1103f node scripts/plan-shots.mjs   (ONLY=hedgerow,runnel)
+//        OUT=e2e/screenshots/plan1103f node scripts/plan-shots.mjs   (ONLY=hedgerow,runnel; SIZE=D for one size)
 import { chromium } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 
@@ -116,12 +116,15 @@ const jobs = {
     await p.waitForTimeout(1000); await battle(); await p.screenshot({ path: `${out}/hedge-l34-2d-${s}.png` })
   },
   async nightshift(p, s) {
+    // Plan item 908: at D on 'high' the title street holds the main thread and a 30 s screenshot timed out (twice,
+    // 2026-12-06), which also dropped the pick and the street shots: give each shot 150 s, and let one fail alone.
+    const shot = (name) => p.screenshot({ path: `${out}/${name}-${s}.png`, timeout: 150000 }).catch((e) => console.log(`${name}-${s} failed:`, String(e).split('\n')[0]))
     // Plan item 658: shoot at the quality a player gets ('auto': high on a desktop, the phone preset on a phone); the
     // desktop shots forced 'phone' (a low-res frame, FXAA, upscaled) and read 4.3x softer than a player's frame.
     await p.addInitScript((q) => localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full', quality: q })), s === 'D' ? 'high' : 'phone')
     // Plan item 132: at 9 s under SwiftShader the loading poster (her back, the loading line at the foot) was still up and
     // read as a regression; the live street is drawn by about 30 s.
-    await p.goto(`${base}/nightshift/`); await p.waitForTimeout(30000); await p.screenshot({ path: `${out}/ns-title-${s}.png` })
+    await p.goto(`${base}/nightshift/`); await p.waitForTimeout(30000); await shot('ns-title')
     // Plan item 223: at 15 s the pick's camera was still mid walk-down, Cath out of frame, and two critiques flagged
     // her as missing. Wait for the pick to set its class on the canvas, then for the walk-down to settle.
     await p.goto(`${base}/nightshift/?play`)
@@ -130,7 +133,7 @@ const jobs = {
     // the'), read as a cut quote: wait for the line to finish (the pick drops data-speaking when it has been said).
     await p.waitForTimeout(15000)
     await p.waitForFunction(() => !document.querySelector('[data-speaking]'), null, { timeout: 30000 }).catch(() => {})
-    await p.screenshot({ path: `${out}/ns-play-${s}.png` })
+    await shot('ns-play')
     // Plan item 627: and the street in play, the HUD up (the pick is not play; critiques never saw the game itself). A
     // phone plays held sideways, so it turns first.
     if (s === 'P') await p.setViewportSize({ width: 844, height: 390 })
@@ -151,12 +154,13 @@ const jobs = {
     // Plan item 665: item 639 holds the weapon below the frame until her first input, and a critique read the
     // untouched arrival as 'nothing in hand': shoot the street as it plays, after an input.
     await p.evaluate(() => { if (window.cathode) window.cathode.input.forced = { reload: true } })
-    await p.waitForTimeout(4000); await p.screenshot({ path: `${out}/ns-street-${s}.png` })
+    await p.waitForTimeout(4000); await shot('ns-street')
   },
 }
 for (const [name, job] of Object.entries(jobs)) {
   if (only && !only.includes(name)) continue
   for (const [s, o] of Object.entries(SIZES)) {
+    if (process.env.SIZE && process.env.SIZE !== s) continue
     // Plan item 364: NIGHT SHIFT's 3D renders at the screen's DPR (capped at 2 on phones), so a DPR-1 phone shot drew
     // Cath's 40 px face as a smear that a real phone never shows; its phone frames are shot at 2x (780 x 1688 images).
     // Plan item 691: Hedgerow's 3D does the same (DPR up to 2), so its phone frames are shot at 2x too (HG_DSF overrides).
