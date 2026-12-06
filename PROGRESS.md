@@ -3,6 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
+- Lane A (00:51 12-06): CI+E2E green on efd3e0ed/5883a6ef. Working on **871** (vehicle overlap spec, queue fold, TO GO sign).
 - Lane A (23:51 12-05): CI+E2E green on 5883a6ef/a6370c73. **875 done** (81d758d9, 82512f3c: full-height Cath presents the campaign with her pointer at the chapter's first region; banner and crates gone; route off the atlas). **871** slice 2 (efd3e0ed: 2D hit effects under the vehicles), handed back. Open: 871, 319, 543 (planning due when under 3 unclaimed). Next release: 19:51 12-06 (lane A). Lock released.
 - Lane A (22:51 12-05): CI+E2E green on 08dcba08 (a6370c73 pending). **319**: the brow-dot line closed by inspection (no dot in the posters before or after). **872 done** (2dbc828e, 5883a6ef: her face split-lit by a side key, cool rain rim, ink deepened in shade; cheeks ~31 L* apart P and D; glance down when The List scrolls; blink 4-6 s; firefight-12 260/260). Open: 871, 875, 319, 543. Next release: 19:51 12-06 (lane A). Lock released.
 - Lane A (21:51 12-05): CI+E2E green on 23bcb440, CI on 08dcba08. **871** slice 1 (a6370c73): the lane count tag always compact (48-56 px, was ~195 at D), 2D/3D; handed back (vehicle spacing/fold, effects under vehicles, TO GO sign left). Open: 871, 872, 875, 319, 543. Next release: 19:51 12-06 (lane A). Lock released.
