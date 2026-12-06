@@ -1997,10 +1997,13 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
 
 /* Plan item 846: Hollowell's held land is its own world, not a greyed-out one: the painted ground drained, then
    re-lit cool and sterile (a pale acrylic blue under the shrink-wrap), so it reads glossy and corporate against the
-   freed regions' warm painted greens and golds. Landmarks keep their ink, cooled to match. */
+   freed regions' warm painted greens and golds. Landmarks keep their ink, cooled to match.
+   Plan item 885: ...but each held region stays its own country under the glass (heath, salt, orchard...): the
+   paint keeps its hues, drained and paled behind the film, the sheet's cool tint and the Hollowell tape; one cyan
+   wash over all five told them apart only by their icons. */
 .cmp-map {
-  --held-land: grayscale(1) sepia(1) hue-rotate(168deg) saturate(4.4) brightness(0.98);
-  --held-ink: grayscale(1) sepia(0.45) hue-rotate(168deg) saturate(1.5);
+  --held-land: saturate(0.5) contrast(0.88) brightness(1.06);
+  --held-ink: saturate(0.45) brightness(1.04);
 }
 
 /* Plan item 580: the map's regions are the board's tiles: an inked face with the table's light and bevel on a
@@ -2355,3 +2358,18 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
 .cmp-map-hex[data-lit='true'] { translate: 0 -4px; }
 @media (prefers-reduced-motion: reduce) { .cmp-map-hex { transition: none; } }
 :root.reduce-motion .cmp-map-hex { transition: none; }
+
+/* Plan item 885: each held region keeps its own country's colour under the glass (tokens --land-*): the drained paint
+   takes it as a wash, then the film and streak lie over it; a freed region drops it for its full painted colour. */
+.cmp-map-hex[data-region='highmoor'] { --land: var(--land-highmoor); }
+.cmp-map-hex[data-region='saltmarsh'] { --land: var(--land-saltmarsh); }
+.cmp-map-hex[data-region='brindleHills'] { --land: var(--land-brindle); }
+.cmp-map-hex[data-region='kingsmarket'] { --land: var(--land-kingsmarket); }
+.cmp-map-hex[data-region='rivermead'] { --land: var(--land-rivermead); }
+.cmp-map-hex[data-region='oakvale'] { --land: var(--land-oakvale); }
+.cmp-map-hex[data-region='shingleBay'] { --land: var(--land-shingle); }
+.cmp-map .cmp-map-hex.is-held .cmp-map-tint { fill: color-mix(in oklab, var(--land) 92%, transparent); }
+/* (a thinner glass: the film's highlight and haze about half item 580's, its one streak kept) */
+.cmp-film-hi { stop-opacity: 0.16; }
+.cmp-film-clear { stop-opacity: 0.04; }
+.cmp-streak-1 { stop-opacity: 0.34; }

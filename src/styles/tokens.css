@@ -23,6 +23,14 @@
   --region-crop: #E8CC84; /* was #EBD9A6 */
   --region-coast: #A6CBD4; /* was #BFD6DA */
   --region-capital: #DDB987; /* was #E2C9A0 */
+  /* Plan item 885: each region's own country, kept under Hollowell's glass (campaign.css .is-held .cmp-map-tint) */
+  --land-highmoor: #7E66BC; /* heather */
+  --land-saltmarsh: #5FC296; /* salt-marsh sea green */
+  --land-brindle: #E2B955; /* gold stubble hills */
+  --land-kingsmarket: #D6735E; /* brick and tile */
+  --land-rivermead: #6E8CDA; /* river meadow */
+  --land-oakvale: #67A64C; /* orchard */
+  --land-shingle: #E8CC8C; /* shingle and sand */
 
   --p-mara: #8C2F39;
   --p-tomas: #C9962B;
@@ -275,6 +283,13 @@
     --region-crop: #574A2A;
     --region-coast: #2F474C;
     --region-capital: #52432F;
+    --land-highmoor: #5E4A86;
+    --land-saltmarsh: #2E7058;
+    --land-brindle: #8C6A1C;
+    --land-kingsmarket: #7E3E30;
+    --land-rivermead: #34528E;
+    --land-oakvale: #2C7A38;
+    --land-shingle: #8E7E58;
     --paper-3: #3A322C;
     --paper-hi: #24201C;
     --card-lo: #2D2722;
@@ -373,6 +388,13 @@
   --region-crop: #574A2A;
   --region-coast: #2F474C;
   --region-capital: #52432F;
+  --land-highmoor: #5E4A86;
+  --land-saltmarsh: #2E7058;
+  --land-brindle: #8C6A1C;
+  --land-kingsmarket: #7E3E30;
+  --land-rivermead: #34528E;
+  --land-oakvale: #2C7A38;
+  --land-shingle: #8E7E58;
   --paper-3: #3A322C;
   --paper-hi: #24201C;
   --card-lo: #2D2722;

@@ -352,8 +352,9 @@ test('plan item 830: a fresh campaign is all Hollowell, a finished one all colou
     await page.getByRole('button', { name: 'Campaign' }).click()
     await expect(page.locator('.cmp-map [data-liberated="true"]')).toHaveCount(won ? 7 : 0)
     const f = await page.locator('.cmp-map [data-region="oakvale"] > .cmp-map-paint').evaluate((el) => getComputedStyle(el).filter)
-    // plan item 846: held land is Hollowell's cool acrylic (re-lit, not greyed out)
-    expect(f).toContain(won ? 'saturate(1.8)' : 'hue-rotate(')
+    // plan item 846: held land is under Hollowell's glass; plan item 885: its own country's paint, drained (not re-lit
+    // one cyan), under its --land wash
+    expect(f).toContain(won ? 'saturate(1.8)' : 'saturate(0.5)')
   }
   expect(await page.locator('.cmp-map-trail [data-leg]').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('cmp-trail-in')
 })
