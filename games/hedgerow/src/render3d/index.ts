@@ -2826,6 +2826,27 @@ export class Renderer3D {
       return Math.max(l * GAP_3D, l + (hgt * along) / slope + 0.04);
     };
     const lay = (this.lay = layOutField(game.enemies, (k, e) => lens(k as Enemy["kind"], e)));
+    // Plan item 871: where two lanes share a road (l34), a second-lane vehicle drawn on a first-lane one (P l34: a
+    // courier inside a van's body) waits in its lane's queue instead, as the 2D field's clearBends has it.
+    if (rungs && game.level.path2) {
+      const firsts = game.enemies.filter((e) => !e.lane && lay.slots.has(e.id)).map((e) => ({ at: placeOnLane(game.level, e, lay), l: rungs.drawnLength(e.kind) ?? 0.5 }));
+      for (const e of game.enemies) {
+        if (e.lane !== 1 || !lay.slots.has(e.id)) continue;
+        const at = placeOnLane(game.level, e, lay);
+        const l = rungs.drawnLength(e.kind) ?? 0.5;
+        if (!firsts.some((f) => Math.hypot(f.at.x - at.x, f.at.y - at.y) < (f.l + l) / 2 + 0.04)) continue;
+        const d = lay.slots.get(e.id)!.dist;
+        lay.slots.delete(e.id);
+        let col: ConvoyColumn | undefined;
+        for (const c of lay.columns) if (c.lane === 1 && c.at !== undefined && c.at <= d && (!col || c.at > col.at!)) col = c;
+        col ??= lay.columns.find((c) => c.lane === 1 && c.at === undefined);
+        if (!col) lay.columns.push((col = { lane: 1, dist: e.dist, count: 0 }));
+        lay.inColumn.set(e.id, col.count);
+        lay.columnOf.set(e.id, col);
+        col.count++;
+        col.dist = Math.min(col.dist, e.dist);
+      }
+    }
     // Plan item 439: on a steep view (an upright phone) the vehicles lean back from the lens like item 98's Cath,
     // so their near side, cab and wheels turn up to it instead of reading as roofs (stacked boxes).
     const tilt = this.steepTilt();
