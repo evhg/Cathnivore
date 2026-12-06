@@ -2987,7 +2987,9 @@ export class Renderer {
       const onRoad = (x: number, y: number) => this.roadCover({ x, y, w, h: ch }) > 0.1;
       // Plan item 838: and off a depot and its board (P l27's '×12' lay half under the mouth depot's wall).
       // Plan item 871: and off every drawn vehicle's middle (last frame's boxes: D l34's '×N' sat on a van by the ford).
-      const onCar = (x: number, y: number) => this.vehicleBoxes.some((v) => { const vx = v.x + v.w / 2, vy = v.y + v.h / 2; return vx > x - 2 && vx < x + w + 2 && vy > y - 2 && vy < y + ch + 2; });
+      // Plan item 888: any vehicle the chip meets by more than 2 px, not only one whose centre is under it (plan1206b
+      // hedge-l34-2d-P: 'x72' half over a lorry's cab, the lorry's centre outside it).
+      const onCar = (x: number, y: number) => this.vehicleBoxes.some((v) => v.x < x + w - 2 && v.x + v.w > x + 2 && v.y < y + ch - 2 && v.y + v.h > y + 2);
       if (hits(cx, cy, this.towerBoxes, 0) || hits(cx, cy, this.depotBoxes, 2) || onRoad(cx, cy) || onCar(cx, cy)) {
         const hx = X(p.x), hy = Y(p.y + 0.2), ry = Y(p.y), e = this.laneR + 3;
         const spots = [
@@ -3008,12 +3010,14 @@ export class Renderer {
         const ok = ([x, y]: readonly [number, number]) => !onRoad(x, y) && !onCar(x, y) && !hits(x, y, this.towerBoxes, 0) && !hits(x, y, this.badgeBoxes, 2) && !hits(x, y, this.depotBoxes, 2);
         let free = spots.find(ok);
         // (a head mid-bend between towers, l34 at P, has none of those clear: then the nearest clear spot within a cell
-        // and a half)
+        // and a half; plan item 888: failing that, the nearest there off every vehicle, tower, badge and depot, on the
+        // road if it must be: a chip on the tarmac beside the queue reads, one over a lorry's cab doesn't)
         if (!free) {
           const ring: Array<readonly [number, number]> = [];
           for (let ky = -6; ky <= 6; ky++)
             for (let kx = -6; kx <= 6; kx++) ring.push([Math.max(FIELD_MARGIN, Math.min(this.cssW - w - FIELD_MARGIN, hx - w / 2 + kx * s * 0.25)), Math.max(FIELD_MARGIN, Math.min(this.cssH - ch - FIELD_MARGIN, ry - ch / 2 + ky * s * 0.25))] as const);
-          free = ring.filter(ok).sort((a, b) => Math.hypot(a[0] + w / 2 - hx, a[1] + ch / 2 - ry) - Math.hypot(b[0] + w / 2 - hx, b[1] + ch / 2 - ry))[0];
+          const near = (a: readonly [number, number], b: readonly [number, number]) => Math.hypot(a[0] + w / 2 - hx, a[1] + ch / 2 - ry) - Math.hypot(b[0] + w / 2 - hx, b[1] + ch / 2 - ry);
+          free = ring.filter(ok).sort(near)[0] ?? ring.filter(([x, y]) => !onCar(x, y) && !hits(x, y, this.towerBoxes, 0) && !hits(x, y, this.badgeBoxes, 2) && !hits(x, y, this.depotBoxes, 2)).sort(near)[0];
         }
         // (none clear of the road too: off the towers comes first, as item 822 had it)
         if (!free && (hits(cx, cy, this.towerBoxes, 0) || hits(cx, cy, this.depotBoxes, 2) || onCar(cx, cy))) free = spots.find(([x, y]) => !onCar(x, y) && !hits(x, y, this.towerBoxes, 0) && !hits(x, y, this.badgeBoxes, 2) && !hits(x, y, this.depotBoxes, 2)) ?? spots.find(([x, y]) => !hits(x, y, this.towerBoxes, 0) && !hits(x, y, this.badgeBoxes, 2) && !hits(x, y, this.depotBoxes, 2));

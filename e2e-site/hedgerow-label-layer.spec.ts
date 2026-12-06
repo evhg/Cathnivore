@@ -15,7 +15,7 @@ type HG = {
   arm?(g: unknown): void
   sendWave(g: unknown, forced?: boolean): void
   renderer(): { gainRects(): Array<R & { fading: boolean }>; floatRects(): R[]; shownQueue?: { plates: R[] } | null }
-  field2d(): { badges: R[]; chips: R[]; depots: R[]; towers: R[]; rings: Array<{ x: number; y: number }> } | null
+  field2d(): { badges: R[]; chips: R[]; vehicles: R[]; depots: R[]; towers: R[]; rings: Array<{ x: number; y: number }> } | null
 }
 
 for (const level of [27, 34]) {
@@ -48,6 +48,7 @@ for (const level of [27, 34]) {
     let rewards = 0
     let chips = 0
     let chipOnTower = 0
+    let chipOnCar = 0
     for (let i = 0; i < 24; i++) {
       await page.waitForTimeout(400)
       const f = await page.evaluate(() => {
@@ -62,6 +63,7 @@ for (const level of [27, 34]) {
           threats: [...d.badges, ...d.chips, ...d.depots, ...(r.shownQueue?.plates ?? [])],
           chips: d.chips.length,
           chipBoxes: d.chips,
+          vehicles: d.vehicles,
           towers: d.towers,
           ringCells: d.rings.map((q) => `${Math.floor(q.x)},${Math.floor(q.y)}`),
           say: bark && bark.width ? [{ x: bark.left - c.left, y: bark.top - c.top, w: bark.width, h: bark.height }] : [],
@@ -76,6 +78,8 @@ for (const level of [27, 34]) {
       for (const k of f.ringCells) perCell.set(k, (perCell.get(k) ?? 0) + 1)
       expect(Math.max(0, ...perCell.values()), 'rings in one cell').toBeLessThanOrEqual(3)
       if (f.chipBoxes.some((q) => f.towers.some((t) => meet(q, t)))) chipOnTower++
+      // Plan item 888: nor on a vehicle by more than 2 px (plan1206b P l34's 'x72' over a lorry's cab)
+      if (f.chipBoxes.some((q) => f.vehicles.some((v) => meet({ x: q.x + 2, y: q.y + 2, w: q.w - 4, h: q.h - 4 }, v)))) chipOnCar++
       chips += f.chips
       expect(f.gains.filter((g) => !g.fading).length, 'at most three numbers standing').toBeLessThanOrEqual(3)
       for (const [k, a] of reward.entries()) {
@@ -88,6 +92,7 @@ for (const level of [27, 34]) {
     expect(chips, 'a column waits').toBeGreaterThan(0)
     // (a frame with every spot round the column's head taken by towers keeps the chip where it was)
     expect(chipOnTower, "frames with a column's '×N' on a tower").toBeLessThanOrEqual(1)
+    expect(chipOnCar, "frames with a column's '×N' on a vehicle").toBeLessThanOrEqual(1)
   })
 }
 

@@ -8331,10 +8331,10 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at 390x844 and 360x780 no menu, job or Ledger box overlaps her face-and-shoulders box (`scene().faceBox()` grown to the shoulders), menu text AA; posters re-rendered; cathode-front specs green. Shots P before/after.
 - **Size:** 1
 
-## 888. [ ] Critique bug batch (plan1206b) *(lane A, in progress)*
-- cath-setup-P step 2: the board preview's top is cut by the 'Harvest Festival' banner (y 245-258; Highmoor and Saltmarsh labels clipped).
-- hedge-l27-2d-P 30-400 x 140-240: the 'Look at them go!' bubble and her avatar draw half-transparent; check it's not a fade caught mid-way, else fix.
-- hedge tray P (all level shots, 575-680 x 1420-1550 at 2x): the 4th tower card is a blank faded ghost under the pager arrow.
-- hedge-l34-2d-P: the 'x72' tag (255-310 x 1165-1195) on a lorry and the beehive.
+## 888. [x] Critique bug batch (plan1206b) *(done 2026-12-06 09:45, lane A: all four lines closed below.)*
+- cath-setup-P step 2: the board preview's top is cut by the 'Harvest Festival' banner (y 245-258; Highmoor and Saltmarsh labels clipped). *(closed 09:16, lane A, 460cb99b: measured the pennant's foot against the board's drawn parts while it deals in: the top signs ran 5-8 px under it at 375x667, 414x896, 430x932 (the stage's 14 px top pad against a ~20 px pennant); pad 28 px, 6 px clear at all five phone sizes. e2e/setup-phone checks it; setup-maps/-phone poll the board's growth (a single read caught it mid-growth). Shots scratchpad s888 before/after-390/360.)*
+- hedge-l27-2d-P 30-400 x 140-240: the 'Look at them go!' bubble and her avatar draw half-transparent; check it's not a fade caught mid-way, else fix. *(closed by measurement 09:30, lane A: sampled every frame of a combo line at P l27 2D: fully opaque from 70 ms to 2.68 s of its 2.9 s, the 260 ms entrance and 300 ms leave are the only part between 5% and 95% (18 of 174 frames), and her face holds opacity 1 throughout: the shot caught the leave.)*
+- hedge tray P (all level shots, 575-680 x 1420-1550 at 2x): the 4th tower card is a blank faded ghost under the pager arrow. *(closed 09:12, lane A, 7e975810: the peeking packet keeps no paper (its card, band and shadow), only its picture dissolving into the tab; e2e-site/hedgerow-rack-phone checks no background on the peek. Shots scratchpad peek-before/after3.)*
+- hedge-l34-2d-P: the 'x72' tag (255-310 x 1165-1195) on a lorry and the beehive. *(closed 09:45, lane A: a column's chip dodged a vehicle only when its centre was under it, and with no clear verge spot it stayed put; now any vehicle meeting it by 2 px+ moves it, and failing a verge spot it takes the nearest ring spot off every vehicle, tower, badge and depot (on the road if it must). Probe 40 frames x l27/l34 P: 2 frames with a chip 26% over a vehicle -> 0. e2e-site/hedgerow-label-layer counts chip-on-vehicle frames (<= 1). Key art re-shot.)*
 - **Accept:** each closed by a fix with a spec or measurement, or a logged decision. Shots P and D.
 - **Size:** 1
