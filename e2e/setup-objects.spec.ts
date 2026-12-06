@@ -94,8 +94,9 @@ test('phone Setup at 390x844: each choice an illustrated object, inside the gutt
         const input = c.locator('input')
         expect(await input.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(0)
         const b = (await c.boundingBox())!
-        expect(b.x, `${kind} left`).toBeGreaterThanOrEqual(15.5)
-        expect(b.x + b.width, `${kind} right`).toBeLessThanOrEqual(374.5)
+        if (kind !== 'producer') expect(b.x, `${kind} left`).toBeGreaterThanOrEqual(15.5)
+        // Plan item 877: the producers are a swiped row, so a card may wait past the right gutter.
+        if (kind !== 'producer') expect(b.x + b.width, `${kind} right`).toBeLessThanOrEqual(374.5)
       }
     }
   }

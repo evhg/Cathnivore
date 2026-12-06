@@ -63,10 +63,14 @@ test('the phone Setup is a laid table too, nothing overlapping, the table ending
   await page.getByText('Quick Game').click()
   const table = page.locator('[data-setup-table]')
   await expect(table).toBeVisible()
+  // Plan item 877: step 1 gives the screen to the producers; from step 2 on the board stage is the largest thing.
+  await page.locator('.setup-dot').nth(1).click()
+  await page.waitForTimeout(600)
   const largest = await page.evaluate(() => {
     const area = (e: Element) => { const r = e.getBoundingClientRect(); return r.width * r.height }
     // Plan item 513: the opening board's stage is the screen's largest thing (it was the table, item 195).
-    return [...document.querySelectorAll('main.setup *')].sort((a, b) => area(b) - area(a))[0]?.hasAttribute('data-board-stage')
+    // (HTML boxes only: at step 2's full size a group inside the map's svg reports a bounding box past the stage.)
+    return [...document.querySelectorAll('main.setup *')].filter((e) => e instanceof HTMLElement).sort((a, b) => area(b) - area(a))[0]?.hasAttribute('data-board-stage')
   })
   expect(largest).toBe(true)
   await expect(table.locator('[data-seat]')).toHaveCount(2)

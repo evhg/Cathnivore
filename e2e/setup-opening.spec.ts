@@ -70,8 +70,11 @@ test('phone Setup keeps the opening table above every step', async ({ page }, te
   for (const i of [0, 1, 2]) {
     await page.locator('.setup-dot').nth(i).click()
     await expect(page.locator('.setup-dot').nth(i)).toHaveAttribute('aria-current', 'step')
+    // Plan item 877: step 1 gives its height to the producers (the board a thumbnail, at most 18% of the screen);
+    // steps 2 and 3 bring it back full size.
+    if (i === 0) await expect.poll(async () => (await page.locator('.setup-board-stage').boundingBox())!.height).toBeLessThanOrEqual(page.viewportSize()!.height * 0.18 + 0.5)
+    else await expect.poll(async () => (await board.boundingBox())!.width).toBeGreaterThanOrEqual(250)
     const b = (await board.boundingBox())!
-    expect(b.width).toBeGreaterThanOrEqual(250)
     const start = (await page.locator('.setup-start').boundingBox())!
     expect(b.y + b.height).toBeLessThanOrEqual(start.y)
     expect(start.y + start.height).toBeLessThanOrEqual(page.viewportSize()!.height + 0.5)

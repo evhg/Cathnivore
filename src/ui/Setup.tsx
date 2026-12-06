@@ -225,12 +225,10 @@ export default function Setup({ onStart }: Props) {
               {/* Plan item 80: on a phone the four are small toggles by first name; the picked pair are drawn big below. */}
               <span className="pc-short" aria-hidden="true">{shortName(PRODUCERS[id].name)}</span>
               <span className="pc-role">{PRODUCERS[id].roleName}</span>
-              {/* Plan item 851: at D the card names their trade and farm under the name. */}
-              {rail && (
-                <span className="pc-farm">
-                  {PRODUCERS[id].roleName.split(', ')[0]} · {REGIONS[PRODUCERS[id].home].name}
-                </span>
-              )}
+              {/* Plan item 851: the card names their trade and farm under the name (at D; on a phone's step 1 too, item 877). */}
+              <span className="pc-farm">
+                {PRODUCERS[id].roleName.split(', ')[0]} · {REGIONS[PRODUCERS[id].home].name}
+              </span>
               {/* Plan item 328: at D the power is an ink stamp with its own picture (the hand's role card art). */}
               {/* Plan item 593: a two-word power ('Second Opinion') set a size down so it keeps one line like the others. */}
               <span className="pc-stamp" aria-hidden="true" data-long={powerName(PRODUCERS[id].roleName).length > 12 || undefined}>
