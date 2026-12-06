@@ -32,7 +32,8 @@ test('the keepsakes are whole: one page at a time with dots on a phone, side by 
   await openResult(page)
   await page.locator('#strip-card').click({ timeout: 10_000 })
   await expect(page.locator('#dlg-win')).toBeVisible({ timeout: 10_000 })
-  await expect(page.locator('#win-card')).toBeVisible()
+  // (the card is encoded off the main thread, item 847: 2.4 s idle, over 5 s on a loaded runner)
+  await expect(page.locator('#win-card')).toBeVisible({ timeout: 20_000 })
   await page.waitForTimeout(700)
   const m = await page.evaluate(() => {
     const row = document.querySelector('#win-keepsakes')!.getBoundingClientRect()

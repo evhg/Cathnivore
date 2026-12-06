@@ -2187,6 +2187,8 @@ function renderCard(streak: number): void {
       img.hidden = false
       save.href = read.result
       save.hidden = false
+      // (the card can land after the result opened, 2-5 s on a loaded phone: the keepsakes then page, so the dots follow)
+      if (ui.dlgWin.open) syncWinPager()
     }
     read.readAsDataURL(b)
   }, 'image/png')
