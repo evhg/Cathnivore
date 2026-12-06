@@ -38,7 +38,12 @@ async function field(page: Page, level: number, d3: boolean): Promise<void> {
   })
 }
 
+const settled = (page: Page) => page.evaluate(() => (window as unknown as { hedgerow: { camSettled: () => boolean } }).hedgerow.camSettled())
+
 async function speak(page: Page, dock: boolean): Promise<Said | null> {
+  // (E2E 28c6bc08, D l34 3D: a boss in the round pushes the 3D camera in, sliding the towers under a line placed a
+  // moment before; she re-places it within 250 ms. Speak on a settled camera, and drop a sample it moved during.)
+  await expect.poll(() => settled(page), { timeout: 30_000 }).toBe(true)
   const shown = await page.evaluate((d) => {
     document.getElementById('bubble')!.hidden = true
     return (window as unknown as { hedgerow: { testBark: (k: string, d: boolean) => boolean } }).hedgerow.testBark('combo', d)
@@ -48,7 +53,9 @@ async function speak(page: Page, dock: boolean): Promise<Said | null> {
   // (876: its entrance (scale .92 and a 10 px drop) runs on frames: under headless 3D it was still running at 400 ms,
   // the eased box 4 px onto a tower its planned box cleared)
   await page.evaluate(() => Promise.all(document.getElementById('cath-bark')!.getAnimations().map((a) => a.finished.catch(() => undefined))))
+  if (!(await settled(page))) return null
   return page.evaluate(() => {
+    if (!(window as unknown as { hedgerow: { camSettled: () => boolean } }).hedgerow.camSettled()) return null
     const el = document.getElementById('cath-bark')!
     const bk = (window as unknown as { hedgerow: { bark: () => { towers: B[]; docked: boolean } | null } }).hedgerow.bark()
     if (!bk || el.hidden) return null

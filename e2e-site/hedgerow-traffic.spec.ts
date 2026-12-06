@@ -45,6 +45,7 @@ for (const [level, round] of [[34, 18], [27, 15]] as const)
     const q = mode === '2d' ? '&2d' : ''
     const stars = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [String(i + 1), 3]))
     const tips = { build: true, hero: true, early: true, pie: true, spec: true, neighbours: true, rally: true, bridge: true }
+    if (process.env.THROTTLE) { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.THROTTLE) }) }
     await page.goto(`/hedgerow/?sandbox=1${q}`)
     await page.evaluate(([s, t, lv]) => localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars: s, seenBefore: { [lv as number]: true }, tips: t })), [stars, tips, level] as const)
     await page.goto(`/hedgerow/?sandbox=1${q}&level=${level}`)
@@ -75,7 +76,10 @@ for (const [level, round] of [[34, 18], [27, 15]] as const)
     const bad: string[] = []
     let seen = 0
     let widest = 0
-    for (let i = 0; i < (mode === '3d' ? 10 : 14); i++) {
+    // At least the set samples, then on until the convoy has formed: a slow runner draws fewer frames a second, so
+    // the round's vehicles are still leaving the depot when the set samples end (CI read 4 at l27 in 20 s).
+    const need = mode === '3d' ? 6 : 8
+    for (let i = 0; i < (mode === '3d' ? 24 : 30) && (i < (mode === '3d' ? 10 : 14) || seen < need); i++) {
       await page.waitForTimeout(mode === '3d' ? 2000 : 600)
       await page.evaluate(() => document.querySelector<HTMLElement>('.intro:not([hidden]) .intro-go')?.click())
       const f = await page.evaluate((mode) => {
@@ -112,7 +116,7 @@ for (const [level, round] of [[34, 18], [27, 15]] as const)
       for (const bd of f.badges) widest = Math.max(widest, bd.w)
     }
     // (3D draws fewer: a vehicle whose slot can't hold its roof's overhang waits in its column, counted on its plate)
-    expect(seen, 'a convoy on the lane').toBeGreaterThanOrEqual(mode === '3d' ? 6 : 8)
+    expect(seen, 'a convoy on the lane').toBeGreaterThanOrEqual(need)
     expect(widest, 'the count tag').toBeLessThan(160)
     expect(bad.slice(0, 8)).toEqual([])
   })
