@@ -81,6 +81,8 @@ test('Bea fills in her page as the rounds go', async ({ page }, testInfo) => {
   expect(cap.font).toBeGreaterThanOrEqual(14)
   expect(cap.ratio).toBeGreaterThanOrEqual(4.5)
   expect(await page.locator('body').innerText()).not.toMatch(/to come/i)
+  // the lines' key is type, 12 px+, not SVG text that shrinks with the chart
+  for (const size of await bea.locator('.bea-end').evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)))) expect(size).toBeGreaterThanOrEqual(12)
   // A round's strokes draw on in 400-900 ms.
   const ms = await bea.locator('.bea-line[data-line="trust"] .bea-seg').last().evaluate((e) => {
     const s = getComputedStyle(e)
