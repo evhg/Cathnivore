@@ -8331,7 +8331,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at 390x844 and 360x780 no menu, job or Ledger box overlaps her face-and-shoulders box (`scene().faceBox()` grown to the shoulders), menu text AA; posters re-rendered; cathode-front specs green. Shots P before/after.
 - **Size:** 1
 
-## 888. [ ] Critique bug batch (plan1206b)
+## 888. [ ] Critique bug batch (plan1206b) *(lane A, in progress)*
 - cath-setup-P step 2: the board preview's top is cut by the 'Harvest Festival' banner (y 245-258; Highmoor and Saltmarsh labels clipped).
 - hedge-l27-2d-P 30-400 x 140-240: the 'Look at them go!' bubble and her avatar draw half-transparent; check it's not a fade caught mid-way, else fix.
 - hedge tray P (all level shots, 575-680 x 1420-1550 at 2x): the 4th tower card is a blank faded ghost under the pager arrow.
