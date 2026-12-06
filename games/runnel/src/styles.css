@@ -6363,7 +6363,7 @@ body[data-garden-moment] .valley-cath:not([hidden]) { animation: cath-cheer 520m
    water takes the bank's colour. Solved, the water lightens toward the sky and the fields it waters deepen, 3:1+. */
 .water { stroke: var(--water-edge); }
 .water.water-deep { stroke: color-mix(in oklab, var(--water-deep) 72%, var(--water-edge)); stroke-width: 7; }
-.won .water.water-deep { stroke: color-mix(in oklab, var(--water-deep) 38%, var(--water-edge-won)); }
+.won .water.water-deep { stroke: color-mix(in oklab, var(--water-deep) 78%, var(--water-edge-won)); }
 .shimmer {
   stroke: color-mix(in oklab, var(--water-hi) 85%, var(--foam));
   stroke-width: 1.1;
@@ -6381,7 +6381,7 @@ body[data-garden-moment] .valley-cath:not([hidden]) { animation: cath-cheer 520m
 .join-deep { opacity: 0; }
 .join.wet .join-water { opacity: 1; fill: var(--water-edge); }
 .join.wet .join-deep { opacity: 1; fill: color-mix(in oklab, var(--water-deep) 72%, var(--water-edge)); }
-.won .join.wet .join-deep { fill: color-mix(in oklab, var(--water-deep) 38%, var(--water-edge-won)); }
+.won .join.wet .join-deep { fill: color-mix(in oklab, var(--water-deep) 78%, var(--water-edge-won)); }
 .join.wet .join-lip,
 .join.wet .join-bed,
 .wet .ditch-mouth { fill: var(--groove-wet); }
