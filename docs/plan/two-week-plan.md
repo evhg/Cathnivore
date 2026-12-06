@@ -8339,7 +8339,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each closed by a fix with a spec or measurement, or a logged decision. Shots P and D.
 - **Size:** 1
 
-## 889. [ ] Cathnivore: Bea's ledger page fills in live, not a wireframe stall *(plan1206c)*
+## 889. [ ] Cathnivore: Bea's ledger page fills in live, not a wireframe stall *(plan1206c)* *(lane A, in progress)*
 - **Today** (cath-game-D 35-305 x 560-800): the Ledger tab's largest area is a grey wireframe stall with 'Takings to come, sketched by Bea': about 270x240 px of dead space in the panel you read second (VISION 1 every screen designed; 5 Bea as a wholesome detail).
 - **Build:** draw it as Bea's crayon ledger page, filled in as the game runs: a Trust and Land line per round, a doodle stamp per liberated region, the stall gaining goods as Outlets fill, one caption a round in Bea's voice. Each round's new strokes draw on in 400-800 ms (reduced motion: a fade). Phone shows the same page under LOG.
 - **Accept:** after round 3 a spec counts 3+ plotted points per line and no placeholder ('to come') text; captions 14 px+ and AA; the draw-on lasts 400-900 ms. Shots P and D, round 1 and round 4.
