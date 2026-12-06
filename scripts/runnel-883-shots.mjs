@@ -6,7 +6,7 @@ const [base, tag] = [process.argv[2], process.argv[3]]
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' })
 for (const [n, w, h, touch] of [['P', 390, 844, true], ['D', 1440, 900, false]]) {
   if (process.env.ONLY && process.env.ONLY !== n) continue
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, deviceScaleFactor: 2, reducedMotion: process.env.RM ? 'reduce' : 'no-preference' })
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, deviceScaleFactor: 2, colorScheme: process.env.DARK ? 'dark' : 'light', reducedMotion: process.env.RM ? 'reduce' : 'no-preference' })
   const p = await ctx.newPage()
   await p.goto(`${base}/runnel/?nohelp`)
   await p.evaluate(() => localStorage.setItem('runnel:v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('runnel:v1') ?? '{}'), version: 1, climbDone: true, seenHelp: true })))

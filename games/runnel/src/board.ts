@@ -104,6 +104,21 @@ function bendPath(a: number, b: number, o: number): string {
   return `M${f(pa.x)},${f(pa.y)} Q${f(c.x)},${f(c.y)} ${f(pb.x)},${f(pb.y)}`
 }
 
+/** Plan item 883: how far a straight run's water swings aside in the middle of its tile. */
+const MEANDER = 6
+
+/**
+ * Plan item 883: a straight run's middle, from spoke `a` at BEND_R across to the opposite spoke, `o` units to the side
+ * (as bendPath), swinging `sway` units aside at the centre in two S-curves that leave and meet the spokes along them.
+ */
+function meanderPath(a: number, o: number, sway: number): string {
+  const u = edgePoint(a, 1)
+  const at = (x: number, v: number) => `${(u.x * x - u.y * v).toFixed(2)},${(u.y * x + u.x * v).toFixed(2)}`
+  const R = BEND_R
+  const h = o + sway
+  return `M${at(R, o)} C${at(R / 2, o)} ${at(R / 2, h)} ${at(0, h)} C${at(-R / 2, h)} ${at(-R / 2, o)} ${at(-R, o)}`
+}
+
 /** Plan item 883: the middle of a bend's curve (its foam rides there). */
 function bendMid(a: number, b: number): { x: number; y: number } {
   const ua = edgePoint(a, BEND_R)
@@ -429,9 +444,11 @@ export class Board {
     // meeting at a round joint (the 'metro map'). Its spokes run straight from the edge to half way in, where a curved
     // fillet joins them (the fillet's ends are tangent to both spokes, so the seams don't show).
     const open = [0, 1, 2, 3, 4, 5].filter((d) => cell.solved & (1 << d))
-    const bend = !plot && open.length === 2 && Math.abs(open[0]! - open[1]!) !== 3 ? ([open[0]!, open[1]!] as const) : null
-    const r0 = plot ? S * 0.58 : bend ? BEND_R : 0
     const straightRun = open.length === 2 && Math.abs(open[0]! - open[1]!) === 3
+    // (a straight run through the tile meanders a little in its middle, to one side or the other by the tile's seed)
+    const bend = !plot && open.length === 2 ? ([open[0]!, open[1]!] as const) : null
+    const sway = (seed & 1 ? 1 : -1) * MEANDER
+    const r0 = plot ? S * 0.58 : bend ? BEND_R : 0
     for (let d = 0; d < 6; d++) {
       if (!(cell.solved & (1 << d))) continue
       const end = edgePoint(d, APOTHEM + 1.5)
@@ -529,7 +546,7 @@ export class Board {
     if (bend) {
       const [a, b] = bend
       const path = (o: number, cls: string, parent: SVGGElement, extra: Record<string, string | number> = {}) =>
-        el('path', { d: bendPath(a, b, o), class: `${cls} bend`, ...extra }, parent) as SVGPathElement
+        el('path', { d: straightRun ? meanderPath(a, o, sway) : bendPath(a, b, o), class: `${cls} bend`, ...extra }, parent) as SVGPathElement
       path(0, 'groove-lip', lips)
       path(0, 'groove', grooves)
       for (const side of [1, -1] as const) view.banks.push({ line: path(4.6 * CW * side, 'bank', grooves), dir: a, side })
@@ -550,7 +567,7 @@ export class Board {
         for (const d of dirs) {
           const a = (Math.PI / 180) * 60 * d
           const [px, py] = [-Math.sin(a), Math.cos(a)]
-          const c = r ? edgePoint(d, r + 3.2) : bend ? bendMid(bend[0], bend[1]) : { x: 0, y: 0 }
+          const c = r ? edgePoint(d, r + 3.2) : bend && !straightRun ? bendMid(bend[0], bend[1]) : { x: 0, y: 0 }
           const h = (seed >>> (d * 3 + 5)) & 7
           const fx = c.x + px * (h - 3.5) * 0.5
           const fy = c.y + py * (h - 3.5) * 0.5
@@ -559,7 +576,7 @@ export class Board {
         }
         if (!r) {
           // (plan item 883: on the bend's curve, which passes inside the tile's centre)
-          const m = bend ? bendMid(bend[0], bend[1]) : { x: 0, y: 0 }
+          const m = bend && !straightRun ? bendMid(bend[0], bend[1]) : { x: 0, y: 0 }
           el('ellipse', { cx: (m.x + 2.2).toFixed(2), cy: (m.y - 1.4).toFixed(2), rx: 1.1, ry: 0.7, class: 'foam-fleck' }, foam)
           el('ellipse', { cx: (m.x - 1.8).toFixed(2), cy: (m.y + 1.9).toFixed(2), rx: 0.8, ry: 0.55, class: 'foam-fleck' }, foam)
         }
