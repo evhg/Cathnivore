@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-06 20:56 UTC
+Planning: lane A, 2026-12-06 20:56 UTC (done 21:30: items 902-908)
 
 
 
@@ -8418,3 +8418,46 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 3. *(closed by measurement 2026-12-06, scripts/hedgerow-901-shop.mjs: the sash spans y 84-102 and the Scarecrow's tag 107-121 at l27 and l34 D, item 832's 4 px gap holds)* hedge-l27-2d-D, hedge-l34-2d-D (1155-1240 x 85-120): the 'Cath's pick' tag overlaps the Scarecrow's cost tag.
 4. *(done 5dd5b256: the pin leans 30 deg, its medallion 29-34 px off the coin)* hedge-menu-D (60-245 x 290-405): Cath's map pin covers part of the level 31 stop and its badge.
 5. *(closed by measurement, scripts/hedgerow-901-edge.mjs: the badges are whole at x 4-50 inside the canvas; at 8 or 12 px in they no longer fit the 50 px verge left of the lane and jump onto the depot's forecourt or off screen)* hedge-l34-2d-P (0-100 x 380-435 and 910-965, 2x): the '52' and '33' count bubbles are cut by the left edge.
+
+## 902. [ ] Cathnivore P: the hand cards drawn like the desktop's *(plan1206e)*
+- **Today** (cath-game-P 0-390 x 645-775): the phone cards' art is a pale wash ('Sell' a small icon) and the third card's title 'Buy Harbour Stall Licence' runs off its foot; at D (cath-game-D 345-1330 x 745-885) the same cards carry full scenes (VISION 2, 3).
+- **Build:** the desktop card art on the phone, cropped per card at full strength; a fixed two-line title area whose type fits the longest title.
+- **Accept:** art covers 45%+ of each phone card face; no title clipped at 390 and 360 px wide over every card in the deck (spec); title 13 CSS px+; one art source for both layouts. Shots P and D.
+- **Size:** 1
+
+## 903. [ ] Cathnivore D: the round ledger as a market chalkboard *(plan1206e)*
+- **Today** (cath-game-D 35-300 x 560-700): in round 1 the ledger is bare chart axes with one dot, the main screen's largest dead area. Measure first: items 879 and 889 (bea-page, ledger ink) built the later-round ledger.
+- **Build:** a drawn tally board: a column per round (Trust jars, Land plots, the round's event stamp, Cath's chalk line); before round 2 Bea's drawing and 'Round 1, chalk ready'.
+- **Accept:** no empty axes in any round (spec rounds 1, 2, 6); 10 columns fit 260 px; a new column draws in within 400 ms of the round's end, a fade under reduced motion; AA contrast. Shots P and D.
+- **Size:** 1
+
+## 904. [ ] Hedgerow 3D: Cath up to the character bible *(plan1206e)*
+- **Today** (hedge-l27-3d-P 295-330 x 285-365, hedge-l27-3d-D 745-800 x 245-400): the 3D Cath is a flat low-poly doll, her face unreadable and her hair a solid block; the 2D Cath (item 897) reads far better.
+- **Build:** a Hedgerow-scale model: face from `shared/cath`'s palette (a face decal or sprite billboard is fine), long waved hair with a shine band, the olive jacket's collar; poses idle sway, swing on a hit, cheer at a cleared round, worried at a leak.
+- **Accept:** her face reads at 48 px tall at P (eyes, brows, mouth distinct in a 4x crop); 4 poses (spec reads data-pose or the 3D state); 3k tris or fewer and 1 extra draw call at most; the cheer within 300 ms of the round's end. Shots P and D.
+- **Size:** 2
+
+## 905. [ ] Hedgerow: Hollowell's convoy told apart at a glance *(plan1206e)*
+- **Today** (hedge-l34-2d-P 55-75 x 200-370; hedge-l27-3d-D 240-660 x 260-800): most vehicles read as the same purple capsule; box lorry, same-day van, quadcopter and plated lorry differ mainly on the menu cards. Measure first: each kind's drawn outline at P.
+- **Build:** each kind its own outline and livery detail (box, cab-and-van, rotors, armour plates) in 2D and 3D; a hit flashes and jolts it; a turned-back vehicle brakes, puffs and reverses off.
+- **Accept:** 4+ kinds tell apart at 24 px (mask diff between each pair over 25%); hit flash 120 ms or less; the turn-back 600-900 ms, a fade under reduced motion; phone 3D within the perf budget. Shots P and D.
+- **Size:** 2
+
+## 906. [ ] Runnel: Cath walks the valley *(plan1206e)*
+- **Today** (runnel-D 190-340 x 640-900): Cath is a static bust cut off at the side panel's foot; at P (runnel-P 35-110 x 590-735) she's about 75 px in the corner; the valley around the board never has her in it (VISION 5).
+- **Build:** a small full-length Cath on the valley path: at the spring house at the start, following the water's front as fields fill (poses at 25%, 50%, 100% watered), at Bea's garden on the solve.
+- **Accept:** 64 CSS px tall or more at P; she moves 3+ times per solve (spec); transform-only animation; the D panel figure not cut at 900 px tall. Shots P and D.
+- **Size:** 2
+
+## 907. [ ] NIGHT SHIFT P: the title as a poster *(plan1206e)*
+- **Today** (ns-title-P 15-375 x 450-570): the grey menu card crosses Cath's torso and gloved hands, the focal point, and 'The Job', 'The Ledger', 'The List' stack under it as more panels, so the screen reads as a form. (D shot timed out in plan-shots: see 908.)
+- **Build:** Cath full length under the umbrella as the poster, the title over her, the menu a thin strip at the foot; the Ledger and the List in a pull-up drawer.
+- **Accept:** nothing covers Cath from head to waist at 390x844 and 360x780; 2 menu rows at most at rest; the drawer opens in 250 ms or less; desktop unchanged. Shots P and D.
+- **Size:** 1
+
+## 908. [ ] Critique bug batch (plan1206e)
+1. hedge-l27-2d-P (0-390 x 100-695) and hedge-l27-2d-D: the whole field sits under a green veil (l34 is clear): find whether it's a twist's overlay meant to read so or a leftover layer.
+2. hedge-l34-2d-P (345-390 x 240-320): Cath and her level badge cut by the field's right edge.
+3. runnel-D (190-340 x 640-900): Cath's figure runs off the viewport's foot.
+4. hedge-l27-2d-P (167-270 x 662-683): the '149 TO GO' plate sits over the depot it labels (after 901 line 2 at D; check P).
+5. `scripts/plan-shots.mjs` nightshift D times out on `page.screenshot` (twice, 2026-12-06 21:10): make the planning shot reliable.
