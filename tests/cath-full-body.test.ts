@@ -59,7 +59,8 @@ describe('Cath full-body figure (plan item 292)', () => {
   // units), and every full figure names its legwear.
   it('her trousers are straight-leg: 1.4x the old leg at the knee', () => {
     const s = cathSvg({ framing: 'full' })
-    const legs = [...s.matchAll(/<path fill="#AE8A5C" stroke="#5E4428" stroke-width="2" stroke-linejoin="round" d="([^"]+)"/g)].map((m) => m[1]!)
+    // (plan item 886: the free leg is drawn twice, its shin and its thigh each clipped at the knee)
+    const legs = [...new Set([...s.matchAll(/<path fill="#AE8A5C" stroke="#5E4428" stroke-width="2" stroke-linejoin="round" d="([^"]+)"/g)].map((m) => m[1]!))]
     expect(legs.length).toBe(2)
     // the x extent of each leg's outline points between y 640 and 760 (the knee band)
     const width = (d: string) => {
@@ -127,4 +128,37 @@ describe('tailored sleeves (plan item 808)', () => {
       expect(s).not.toMatch(/stroke="#6E8B4E" stroke-width="24" d="M266 300/)
     })
   it('the bust keeps stroked sleeves', () => expect(cathSvg({ framing: 'bust', pose: 'wave' })).not.toContain('cath-sleeve-fold'))
+})
+
+// Plan item 886 (critique: 'a mannequin: square, straight parallel legs'): standing at full length she holds a
+// contrapposto: the shoulder line tilts 3 degrees or more against the hip line, and the legs' axes (hip to ankle)
+// differ by 4 degrees or more; the walking pose keeps its own stride.
+describe('contrapposto (plan item 886)', () => {
+  const turn = ([x, y]: readonly number[], deg: number, [cx, cy]: readonly number[]) => {
+    const a = (deg * Math.PI) / 180
+    return [cx! + (x! - cx!) * Math.cos(a) - (y! - cy!) * Math.sin(a), cy! + (x! - cx!) * Math.sin(a) + (y! - cy!) * Math.cos(a)] as const
+  }
+  // degrees off plumb of the line from a hip to its ankle (positive: the ankle sits right of the hip)
+  const axis = (hip: readonly number[], ankle: readonly number[]) => (Math.atan2(ankle[0]! - hip[0]!, ankle[1]! - hip[1]!) * 180) / Math.PI
+  it('shoulders and hips tilt against each other, and the legs part', async () => {
+    const { STANCE, FREE_KNEE, FULL_SOLES } = await import('../shared/cath/cath')
+    expect(Math.abs(STANCE.shoulderTilt - STANCE.hipTilt)).toBeGreaterThanOrEqual(3)
+    expect(Math.sign(STANCE.shoulderTilt)).toBe(-Math.sign(STANCE.hipTilt))
+    const ankleY = FULL_SOLES - 40
+    const weightHip = [172, 490] as const
+    const weight = axis(weightHip, turn([172, ankleY], STANCE.weightLeg, weightHip))
+    const freeHip = [228, 490] as const
+    const knee = turn(FREE_KNEE, STANCE.freeThigh, freeHip)
+    const ankle = turn(turn([FREE_KNEE[0], ankleY], STANCE.freeShin - STANCE.freeThigh, FREE_KNEE), STANCE.freeThigh, freeHip)
+    expect(Math.abs(weight - axis(freeHip, ankle))).toBeGreaterThanOrEqual(4)
+    // the weight foot steps in under her; the free knee bends in toward it
+    expect(weight).toBeGreaterThan(0)
+    expect(knee[0]).toBeLessThan(FREE_KNEE[0])
+  })
+  it('is drawn at full length standing, not walking or at the bust', () => {
+    expect(cathSvg({ framing: 'full', pose: 'point' })).toContain('class="cath-shoulders"')
+    expect(cathSvg({ framing: 'full', pose: 'hip' })).toContain('class="cath-leg-free"')
+    expect(cathSvg({ framing: 'full', pose: 'walk' as never })).not.toContain('class="cath-shoulders"')
+    expect(cathSvg({ framing: 'bust' })).not.toContain('class="cath-shoulders"')
+  })
 })

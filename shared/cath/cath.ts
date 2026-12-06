@@ -161,14 +161,21 @@ function legShade(id: string, legs: readonly string[], fill: string): string {
  * Plan item 442: the standing boots made, not two flat blocks: a stacked heel under each, a sole edge a shade darker
  * than the leather along the foot, a turned cuff at the top of the shaft and a polish highlight on each toe.
  */
-function bootFinish(leather: string): string {
+function bootFinish(leather: string, side: 'weight' | 'free'): string {
   // Plan item 808: a pointed toe and a separate block heel under each boot, the arch lifted off the ground between them.
-  return `<path fill="${C.ink}" opacity="0.85" d="M185 870 L196 870 L196 880 L185 880 Z M213 874 L225 874 L225 883 L213 883 Z"/>
-<path fill="none" stroke="${C.ink}" stroke-width="2.6" stroke-linecap="round" opacity="0.7" d="M127 876 Q140 878 160 875 M243 879 Q258 880 273 879"/>
-<path fill="none" stroke="${C.ink}" stroke-width="1.3" opacity="0.55" d="M159 826 L192 826 M213 832 L246 832"/>
-<path fill="none" stroke="${leather}" stroke-width="2" opacity="0.6" d="M159 823 L192 823 M213 829 L246 829"/>
-<path fill="none" stroke="${C.ink}" stroke-width="1" opacity="0.35" d="M150 858 Q156 866 168 868 M252 862 Q248 870 236 872"/>
-<ellipse cx="136" cy="870" rx="7" ry="2.3" transform="rotate(-14 136 870)" fill="#ffffff" opacity="0.4"/>
+  // Plan item 886: each boot's finish drawn with its own leg, which turns about its own hip.
+  if (side === 'weight')
+    return `<path fill="${C.ink}" opacity="0.85" d="M185 870 L196 870 L196 880 L185 880 Z"/>
+<path fill="none" stroke="${C.ink}" stroke-width="2.6" stroke-linecap="round" opacity="0.7" d="M127 876 Q140 878 160 875"/>
+<path fill="none" stroke="${C.ink}" stroke-width="1.3" opacity="0.55" d="M159 826 L192 826"/>
+<path fill="none" stroke="${leather}" stroke-width="2" opacity="0.6" d="M159 823 L192 823"/>
+<path fill="none" stroke="${C.ink}" stroke-width="1" opacity="0.35" d="M150 858 Q156 866 168 868"/>
+<ellipse cx="136" cy="870" rx="7" ry="2.3" transform="rotate(-14 136 870)" fill="#ffffff" opacity="0.4"/>`
+  return `<path fill="${C.ink}" opacity="0.85" d="M213 874 L225 874 L225 883 L213 883 Z"/>
+<path fill="none" stroke="${C.ink}" stroke-width="2.6" stroke-linecap="round" opacity="0.7" d="M243 879 Q258 880 273 879"/>
+<path fill="none" stroke="${C.ink}" stroke-width="1.3" opacity="0.55" d="M213 832 L246 832"/>
+<path fill="none" stroke="${leather}" stroke-width="2" opacity="0.6" d="M213 829 L246 829"/>
+<path fill="none" stroke="${C.ink}" stroke-width="1" opacity="0.35" d="M252 862 Q248 870 236 872"/>
 <ellipse cx="266" cy="872" rx="7" ry="2.3" transform="rotate(14 266 872)" fill="#ffffff" opacity="0.4"/>`
 }
 
@@ -186,6 +193,15 @@ export const LEG_K = LEG_K_VB
 const LEG_DY = (812 - 490) * (LEG_K - 1)
 /** Where her soles meet the ground at full length (the ground shadow's centre line). */
 export const FULL_SOLES = 878 + LEG_DY
+/** Plan item 886: her standing contrapposto at full length, in SVG degrees (positive turns clockwise). The hips tilt up
+ *  on the weight leg's side (the viewer's left) and the shoulders down on it, about the waist at y `waist`; the weight
+ *  leg slants in under her; the free leg bends, its thigh turned in (`freeThigh`) and its shin out (`freeShin`, both
+ *  against the plumb), about the knee at FREE_KNEE. Not used by the walking pose, which has its own stride. */
+export const STANCE = { hipTilt: 2, shoulderTilt: -2.5, weightLeg: -4.5, freeThigh: 3, freeShin: -3, waist: 470 } as const
+
+/** Plan item 886: the free leg's knee (the viewer's right), at full length on screen. */
+export const FREE_KNEE = [231, Math.round(490 + (688 - 490) * LEG_K_VB)] as const
+
 const LEG_STRETCH = `matrix(1 0 0 ${LEG_K} 0 ${+(490 * (1 - LEG_K)).toFixed(2)})`
 const LEG_SHIFT = `translate(0 ${+LEG_DY.toFixed(2)})`
 
@@ -220,15 +236,32 @@ ${walkBootFinish()}</g><g transform="${LEG_STRETCH}">${leg(back)}${legShade(id +
   // bend, and each boot has a pointed toe and a block heel with the arch lifted between them.
   const right = 'M143 490 L200 490 L200 512 C197 560 194 610 190 688 C188 740 190 790 192 826 Q183 833 174 830 Q163 834 155 828 C153 790 149 740 149 688 C147 610 143 560 143 490 Z'
   const left = 'M200 490 L257 490 C257 560 254 610 251 688 C250 740 249 790 248 832 Q239 839 230 836 Q219 840 210 834 C211 790 212 740 210 688 C208 610 205 560 200 512 Z'
+  // Plan item 886 (critique: 'a mannequin, straight parallel legs'): a contrapposto. The weight leg (the viewer's left)
+  // slants in from its raised hip so the foot stands under her head; the free leg relaxes, its knee bent in toward the
+  // other and its foot out (STANCE). The free leg is drawn twice, thigh and shin, each clipped a little past the knee.
+  const weight = `rotate(${STANCE.weightLeg} 172 490)`
+  const [kx, ky] = FREE_KNEE
+  const thigh = `rotate(${STANCE.freeThigh} 228 490)`
+  const shin = `${thigh} rotate(${STANCE.freeShin - STANCE.freeThigh} ${kx} ${ky})`
+  const freeLeg = (clips: string, art: string) =>
+    `${clips}<g class="cath-leg-free"><g transform="${shin}"><g clip-path="url(#${id}-shin)">${art}</g></g><g transform="${thigh}"><g clip-path="url(#${id}-thigh)">${art.replace(/ id="[^"]*"/g, '')}</g></g></g>`
   return `<g transform="${LEG_SHIFT}">${groundShadow(203, 80)}</g>
-<g transform="${LEG_SHIFT}">${boot('M158 812 L192 812 C192 834 193 850 195 862 L196 880 L185 880 L184 870 Q172 869 160 875 L132 878 Q121 878 126 870 Q138 862 152 856 C156 842 158 828 158 812 Z')}${boot('M212 818 L246 818 C246 836 247 850 252 860 Q266 866 277 871 Q284 880 271 880 L242 880 Q232 876 225 874 L225 883 L213 883 L212 862 C211 848 212 834 212 818 Z')}
-<path fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round" d="M165 830 L164 852 M219 836 L219 858"/>
-${bootFinish(o.boots)}</g>
-<g transform="${LEG_STRETCH}">${leg(right)}${leg(left)}${legShade(id, [right, left], o.line)}
-<path class="cath-crease" fill="none" stroke="${o.line}" stroke-width="1.1" opacity="0.55" d="M171 506 C170 600 170 720 173 828 M229 508 C231 600 230 720 229 834"/>
-<path fill="none" stroke="#ffffff" stroke-width="1" opacity="0.22" d="M174 510 C173 600 173 720 176 824 M232 512 C234 600 233 720 232 830"/>
-<path class="cath-folds" fill="none" stroke="${o.line}" stroke-width="1.2" stroke-linecap="round" opacity="0.45" d="M212 676 Q222 684 232 682 M213 694 Q221 699 229 698 M153 688 Q160 692 166 690 M188 664 Q184 672 186 680"/>
-<path fill="none" stroke="${o.line}" stroke-width="1.3" stroke-linecap="round" opacity="0.45" d="M154 812 Q164 819 175 815 M209 818 Q219 825 230 821 M184 817 Q190 822 194 819 M238 823 Q244 828 249 825"/></g>
+<g class="cath-leg-weight" transform="${weight}"><g transform="${LEG_SHIFT}">${boot('M158 812 L192 812 C192 834 193 850 195 862 L196 880 L185 880 L184 870 Q172 869 160 875 L132 878 Q121 878 126 870 Q138 862 152 856 C156 842 158 828 158 812 Z')}
+<path fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round" d="M165 830 L164 852"/>
+${bootFinish(o.boots, 'weight')}</g>
+<g transform="${LEG_STRETCH}">${leg(right)}${legShade(id, [right], o.line)}
+<path class="cath-crease" fill="none" stroke="${o.line}" stroke-width="1.1" opacity="0.55" d="M171 506 C170 600 170 720 173 828"/>
+<path fill="none" stroke="#ffffff" stroke-width="1" opacity="0.22" d="M174 510 C173 600 173 720 176 824"/>
+<path class="cath-folds" fill="none" stroke="${o.line}" stroke-width="1.2" stroke-linecap="round" opacity="0.45" d="M153 688 Q160 692 166 690 M188 664 Q184 672 186 680"/>
+<path fill="none" stroke="${o.line}" stroke-width="1.3" stroke-linecap="round" opacity="0.45" d="M154 812 Q164 819 175 815 M184 817 Q190 822 194 819"/></g></g>
+${freeLeg(`<clipPath id="${id}-thigh" clipPathUnits="userSpaceOnUse"><rect x="-200" y="0" width="800" height="${ky + 3}"/></clipPath><clipPath id="${id}-shin" clipPathUnits="userSpaceOnUse"><rect x="-200" y="${ky - 3}" width="800" height="900"/></clipPath>`, `<g transform="${LEG_SHIFT}">${boot('M212 818 L246 818 C246 836 247 850 252 860 Q266 866 277 871 Q284 880 271 880 L242 880 Q232 876 225 874 L225 883 L213 883 L212 862 C211 848 212 834 212 818 Z')}
+<path fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round" d="M219 836 L219 858"/>
+${bootFinish(o.boots, 'free')}</g>
+<g transform="${LEG_STRETCH}">${leg(left)}${legShade(id + 'f', [left], o.line)}
+<path class="cath-crease" fill="none" stroke="${o.line}" stroke-width="1.1" opacity="0.55" d="M229 508 C231 600 230 720 229 834"/>
+<path fill="none" stroke="#ffffff" stroke-width="1" opacity="0.22" d="M232 512 C234 600 233 720 232 830"/>
+<path class="cath-folds" fill="none" stroke="${o.line}" stroke-width="1.2" stroke-linecap="round" opacity="0.45" d="M212 676 Q222 684 232 682 M213 694 Q221 699 229 698"/>
+<path fill="none" stroke="${o.line}" stroke-width="1.3" stroke-linecap="round" opacity="0.45" d="M209 818 Q219 825 230 821 M238 823 Q244 828 249 825"/></g>`)}
 <g transform="${LEG_STRETCH}">${skirt}</g>`
 }
 
@@ -262,13 +295,28 @@ export function cathSvg(options: CathOptions = {}): string {
   const slimOpen = framing === 'full' ? `<g transform="matrix(${FULL_SLIM} 0 0 1 ${+(200 * (1 - FULL_SLIM)).toFixed(2)} 0)">` : ''
   const slimClose = framing === 'full' ? '</g>' : ''
   tailoredSleeves = framing === 'full' || framing === 'half'
+  // Plan item 886: standing at full length she holds a contrapposto: her shoulders, head and arms turn STANCE.shoulderTilt
+  // about the waist, the coat below it STANCE.hipTilt the other way (the coat is cut in two at the waist, each half
+  // clipped a few units past it so no gap opens at its sides).
+  const stance = framing === 'full' && pose !== 'walk'
+  const W = STANCE.waist
+  const stanceOpen = stance ? `<g class="cath-shoulders" transform="rotate(${STANCE.shoulderTilt} 200 ${W})">` : ''
+  const stanceClose = stance ? '</g>' : ''
+  const body = `${slimOpen}<g class="cath-body">${framing === 'full' && outfit in LONG_OUTFITS ? LONG_OUTFITS[outfit as keyof typeof LONG_OUTFITS](id) : OUTFITS[outfit](id)}${poseLayer(pose, outfit, 'back', options.pointAt, options.wand)}</g>${slimClose}`
+  // (both halves inside one 'cath-body' group, so her breathing moves the coat as one)
+  const half = body.replace('<g class="cath-body">', '<g class="cath-coat">')
+  const bodyLayer = stance
+    ? `<g class="cath-body"><clipPath id="${id}-hips" clipPathUnits="userSpaceOnUse"><rect x="-200" y="${W - 4}" width="800" height="900"/></clipPath><clipPath id="${id}-chest" clipPathUnits="userSpaceOnUse"><rect x="-200" y="-200" width="800" height="${W + 204}"/></clipPath>
+<g class="cath-hips" transform="rotate(${STANCE.hipTilt} 200 ${W})"><g clip-path="url(#${id}-hips)">${half}</g></g>
+<g transform="rotate(${STANCE.shoulderTilt} 200 ${W})"><g clip-path="url(#${id}-chest)">${half.replace(/ id="[^"]*"/g, '')}</g></g></g>`
+    : body
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEWBOX[framing]}"${size} class="${cls}" data-pose="${pose}" data-framing="${framing}"${framing === 'full' ? ` data-cath-legwear="${LOWER[outfit].skirt ? 'skirt' : 'trousers'}"` : ''} ${a11y}>
 ${defs(id)}
 ${framing === 'full' ? `<g class="cath-figure"><g class="cath-lower">${lowerBody(id, outfit, pose)}</g>` : ''}
-${headOpen}<g class="cath-hair-back">${hairBack(id)}</g>${headClose}
-${slimOpen}<g class="cath-body">${framing === 'full' && outfit in LONG_OUTFITS ? LONG_OUTFITS[outfit as keyof typeof LONG_OUTFITS](id) : OUTFITS[outfit](id)}${poseLayer(pose, outfit, 'back', options.pointAt, options.wand)}</g>${slimClose}
-${headOpen}<g class="cath-head">
+${stanceOpen}${headOpen}<g class="cath-hair-back">${hairBack(id)}</g>${headClose}${stanceClose}
+${bodyLayer}
+${stanceOpen}${headOpen}<g class="cath-head">
 ${neck(id)}
 ${NECKWEAR[outfit](id)}
 ${face(id)}
@@ -277,7 +325,7 @@ ${hairFront(id)}
 ${accessories(id, outfit)}
 ${options.pin ? `<g class="cath-pin" transform="translate(164 74) scale(1.5)">${pinSvg(options.pin)}</g>` : ''}
 </g>${headClose}
-${slimOpen}<g class="cath-arms">${poseLayer(pose, outfit, 'front')}</g>${slimClose}${framing === 'full' ? '</g>' : ''}
+${slimOpen}<g class="cath-arms">${poseLayer(pose, outfit, 'front')}</g>${slimClose}${stanceClose}${framing === 'full' ? '</g>' : ''}
 </svg>`
 }
 

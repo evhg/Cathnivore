@@ -28,7 +28,8 @@ describe('Cath is illustrated (plan item 442)', () => {
     const lower = section(cathSvg({ framing: 'full' }), 'cath-lower', 'cath-hair-back')
     expect(lower).toMatch(/M185 870 L196 870 L196 880 L185 880 Z/)
     expect(lower).toMatch(/L184 870 Q172 869 160 875 L132 878/)
-    expect(lower.match(/<ellipse[^>]+fill="#ffffff" opacity="0\.4"/g)?.length).toBe(2)
+    // (plan item 886: the free boot is drawn twice, in the free leg's shin and thigh copies, each clipped at the knee)
+    expect(new Set(lower.match(/<ellipse[^>]+fill="#ffffff" opacity="0\.4"\/>/g)).size).toBe(2)
   })
 })
 
