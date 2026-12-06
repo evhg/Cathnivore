@@ -2293,7 +2293,7 @@ export class Renderer3D {
   }
 
   /** A thorny tangle round a slowed vehicle's wheels at (x, y, z), swaying a touch (still under reduced motion). */
-  private addBramble(x: number, y: number, z: number, heading: number, scale: number, id: number, t: number): void {
+  private addBramble(x: number, y: number, z: number, heading: number, scale: number, id: number, t: number, fit?: { len: number; wid: number }): void {
     const b = this.brambles;
     if (b.count + 2 > b.instanceMatrix.count) return;
     const sway = this.reducedMotion ? 0 : Math.sin(t * 2.2 + id) * 0.08;
@@ -2302,7 +2302,11 @@ export class Renderer3D {
       // on the lane the vehicle is stuck in, the same at any vehicle size or camera.
       this.brambleE.set(-Math.PI / 2 + 0.35 + sway, heading + (side > 0 ? 0 : Math.PI), 0, "YXZ");
       this.brambleQ.setFromEuler(this.brambleE);
-      this.brambleS.set(scale * 1.2, scale * 0.85, scale * 2);
+      // (plan item 871: round an instanced vehicle the tangle spans its drawn length, bumper to bumper, and arches
+      // 0.12 cells out past each side, a hoop's reach being about 0.38 of a unit: at 0.82 cells long it ran past a
+      // 0.45-cell van into the next one's, and a slowed queue read as one thorny column with no vehicles in it)
+      if (fit) this.brambleS.set((fit.len * 0.5) / 0.38, (fit.wid * 0.5 + 0.12) / 0.38, scale * 1.4);
+      else this.brambleS.set(scale * 1.2, scale * 0.85, scale * 2);
       this.brambleP.set(x, y + 0.04, z);
       this.brambleM.compose(this.brambleP, this.brambleQ, this.brambleS);
       b.setMatrixAt(b.count++, this.brambleM);
@@ -2908,7 +2912,10 @@ export class Renderer3D {
         if (e.pm) this.rungs.addIcons(e.pm, p.x, this.height(p.x, p.y) + enemyLift(e.kind) + 0.95 * enemyScale(e.kind), p.y);
         if (e.stun > 0 && Math.random() < dt * 6) this.sparks.emit(p.x, this.height(p.x, p.y) + 0.6, p.y, "#fff6b0", 1, 0.8, 0.1, 0.4, 0);
         if (e.slowed && Math.random() < dt * 2) this.sparks.emit(p.x, this.height(p.x, p.y) + 0.05, p.y, "#7fd06a", 1, 0.5, 0.09, 0.5, 0.5);
-        if (e.slowed && e.stun <= 0) this.addBramble(p.x, this.height(p.x, p.y) + tierUp, p.y, heading, enemyScale(e.kind), e.id, t);
+        if (e.slowed && e.stun <= 0) {
+          const len = this.rungs.drawnLength(e.kind), wid = this.rungs.drawnWidth(e.kind);
+          this.addBramble(p.x, this.height(p.x, p.y) + tierUp, p.y, heading, enemyScale(e.kind), e.id, t, len !== undefined && wid !== undefined ? { len, wid } : undefined);
+        }
         continue;
       }
       seen.add(e.id);
