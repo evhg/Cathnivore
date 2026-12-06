@@ -8357,7 +8357,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** no silhouette-and-colour pair over 30% of visible NPCs (spec); phone firefight-12 at 256 draw calls or fewer and within the triangle budget (cathode-perf alone); the viewmodel uses 2+ materials. Posters and key art if the title changes. Shots P and D.
 - **Size:** 2
 
-## 892. [ ] Site /games/: Cath dressed and posed for each game *(plan1206c)*
+## 892. [ ] Site /games/: Cath dressed and posed for each game *(plan1206c)* *(lane A, in progress)*
 - **Today** (games-D 335-395 x 725-805, 440-470 x 690-790, 955-1010 x 705-805): the same small green-jacket Cath is pasted on three cards; she reads as a sticker, not a host who reacts (Cath bible; VISION 5).
 - **Build:** from shared/cath, one pose and prop per card (Cathnivore a veg crate, Runnel a watering can, Hedgerow a spade with gingham ribbon; NIGHT SHIFT keeps its 3D render), 40-50% of the card's height, overlapping the frame on purpose; a 200 ms reaction on hover or focus.
 - **Accept:** each card's figure has a different data-pose (spec); her height 40-50% of the card; hover reaction 150-250 ms, none under reduced motion; card text unobscured (spec on the PLAY button and caption boxes). Key art if touched. Shots P and D.
