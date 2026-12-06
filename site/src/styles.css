@@ -1495,8 +1495,12 @@ body {
 }
 /* Plan item 563: three Caths that read apart at a glance: Cathnivore's a winking bust in the corner, Runnel's a small
    full figure with her can at the meadow's left edge, Hedgerow's half length turned to point across the field. */
-.hero-game-cathnivore .hero-game-cath { width: 24%; }
-.hero-game-runnel .hero-game-cath { right: auto; left: 3%; width: 16%; }
+/* Plan item 892: she hosts each card, not a sticker in its corner: 40-50% of the card's height (two thirds of the
+   art's half at D), half length with her prop (Cathnivore's basket of veg, Hedgerow pointing the way), Runnel's full figure
+   with her can; sized by height so the three stand alike. */
+.hero-game-art .hero-game-cath { width: auto; height: 54%; }
+.hero-game-art .hero-game-cath svg { width: auto; height: 100%; }
+.hero-game-runnel .hero-game-cath { right: auto; left: 3%; }
 .hero-game-hedgerow .hero-game-cath svg { scale: -1 1; }
 /* Plan item 108: NIGHT SHIFT's Cath is noir: no colour but a red rim, dimmed into the street. */
 .hero-game-nightshift .hero-game-cath {
@@ -2088,8 +2092,9 @@ body {
   color: var(--cream);
   text-shadow: 0 0 2px var(--cd-blood), 0 0 10px color-mix(in srgb, var(--cd-blood) 80%, transparent), 0 2px 0 var(--night);
 }
-.hero-game-art img,
-.hero-game-cath { transition: translate 260ms var(--ease-out), scale 260ms var(--ease-out); }
+.hero-game-art img { transition: translate 260ms var(--ease-out), scale 260ms var(--ease-out); }
+/* Plan item 892: she reacts to the card under the pointer or focus in 200 ms: up on her toes, a lean in. */
+.hero-game-cath { transform-origin: 50% 100%; transition: translate 200ms var(--ease-out), scale 200ms var(--ease-out), rotate 200ms var(--ease-out); }
 .hero-game-art canvas.poster-loop { transition: opacity 400ms ease, translate 260ms var(--ease-out), scale 260ms var(--ease-out); }
 /* she stands in front of the scrim (it would dim her head on a short poster) */
 .hero-game-art .hero-game-cath { z-index: var(--z-poster-scrim); }
@@ -2098,7 +2103,9 @@ body {
 .hero-game:focus-visible .hero-game-art img,
 .hero-game:focus-visible .hero-game-art canvas.poster-loop { translate: -1.5% 0; scale: 1.05; }
 .hero-game:hover .hero-game-cath,
-.hero-game:focus-visible .hero-game-cath { translate: 4px -3px; scale: 1.04; }
+.hero-game:focus-visible .hero-game-cath { translate: 0 -6px; scale: 1.06; rotate: -3deg; }
+.hero-game-runnel:hover .hero-game-cath,
+.hero-game-runnel:focus-visible .hero-game-cath { rotate: 3deg; }
 @media (prefers-reduced-motion: reduce) {
   .hero-game-art img,
   .hero-game-cath { transition: none; }
@@ -2108,7 +2115,9 @@ body {
   .hero-game:focus-visible .hero-game-art img,
   .hero-game:focus-visible .hero-game-art canvas.poster-loop,
   .hero-game:hover .hero-game-cath,
-  .hero-game:focus-visible .hero-game-cath { translate: none; scale: none; }
+  .hero-game:focus-visible .hero-game-cath,
+  .hero-game-runnel:hover .hero-game-cath,
+  .hero-game-runnel:focus-visible .hero-game-cath { translate: none; scale: none; rotate: none; }
 }
 /* on a phone NIGHT SHIFT's 18+ badge holds the art's top-right corner (item 107): the logotype stops short of it */
 @media (max-width: 899.98px), (max-aspect-ratio: 1/1) {
@@ -2328,9 +2337,10 @@ body {
   .hero-game-art { grid-column: 1 / -1; aspect-ratio: 16 / 8.2; }
   /* plan item 705: the counter (the stall's ::after) hangs 16px below its box, so the buttons stand 14px clear of its foot */
   .stall-hero .hero-text > .cta-row { margin-top: 30px; }
-  .hero-game-cath { width: 22%; }
-  /* plan item 677: half length on a phone's card (data-framing-phone), as large as the others' figures */
-  .hero-game-runnel .hero-game-cath { width: 24%; }
+  /* plan item 892: the phone's art is 16:8.2: two thirds of its height (35% of the card's), her head under the
+     wordmark; Runnel's moves right, clear of its wordmark at the art's left */
+  .hero-game-art .hero-game-cath { height: 66%; }
+  .hero-game-runnel .hero-game-cath { right: 4px; left: auto; }
   .hero-game-text { padding: 8px 4px 8px 12px; }
   .hero-game-hook {
     display: -webkit-box;
