@@ -26,7 +26,9 @@ test('a tap that cuts the river drains it', async ({ page }) => {
   let drained = false
   for (const i of candidates.slice(0, 6)) {
     const before = await wet.count()
-    await page.locator('#board .tiles > g.cell').nth(i).click()
+    // (red E2E 2026-12-07: a watered field's crop sways past its tile's top, so the cell's box, which Playwright
+    // checks for any part of a role=button cell, is never 'stable'; the hex itself stands still, so click its middle)
+    await page.locator('#board .tiles > g.cell').nth(i).locator('polygon.tile').click({ force: true })
     await page.waitForTimeout(450)
     if ((await wet.count()) < before) {
       drained = true
