@@ -799,10 +799,13 @@ export function paintInterior(g: CanvasRenderingContext2D, x: number, y: number,
   } else if (kind === "hotel") {
     // A lobby: a panelled wall, a long reception desk with a brass lamp, a palm, a chandelier's glow.
     for (let i = 0; i < 9; i++) {
-      g.fillStyle = i % 2 ? "rgba(60,30,10,0.35)" : "rgba(255,210,150,0.12)";
+      g.fillStyle = i % 2 ? "rgba(40,18,6,0.55)" : "rgba(120,70,30,0.25)";
       g.fillRect(i * 30, 0, 28, 84);
     }
-    lamp(128, 14, "rgba(255,230,170,0.95)", 46);
+    // (dim: the room is drawn at 2.2x, and a bright chandelier blew the lobby out to a white block)
+    g.fillStyle = "rgba(0,0,0,0.35)";
+    g.fillRect(0, 0, 256, 128);
+    lamp(128, 12, "rgba(255,210,140,0.45)", 26);
     g.fillStyle = "#3a200c";
     g.fillRect(60, 78, 150, 50);
     g.fillStyle = "#c89a50";
