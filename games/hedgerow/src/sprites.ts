@@ -2461,8 +2461,8 @@ export function drawEnemy(ctx: C, look: EnemyLook, x: number, y: number, s0: num
         ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(-s * 0.42, -s * 0.5);
-        ctx.lineTo(-s * 0.32, -s * 0.7);
-        ctx.lineTo(s * 0.12, -s * 0.7);
+        ctx.lineTo(-s * 0.32, -s * 0.76);
+        ctx.lineTo(s * 0.12, -s * 0.76);
         ctx.lineTo(s * 0.22, -s * 0.5);
         ctx.closePath();
         ctx.fill();

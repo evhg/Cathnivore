@@ -71,6 +71,37 @@ test('the Fleet classes differ in outline: pairwise mask IoU 0.8 or less (plan i
   expect(r.pairs.filter(([, iou]) => iou > 0.8)).toEqual([])
 })
 
+// Plan item 905: Hollowell's convoy at level 34 told apart at a glance: every pair of its kinds' 2D outlines at a
+// 24 px cell, from above (as a Fleet level draws them) and side-on, overlaps by 0.75 IoU or less.
+test('level 34 convoy kinds differ in outline at a 24 px cell: pairwise IoU 0.75 or less (plan item 905)', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto('/hedgerow/?sandbox=1&2d&level=34')
+  await page.waitForFunction(() => !!(window as unknown as { hedgerow?: HG }).hedgerow?.game(), null, { timeout: 60_000 })
+  const over = await page.evaluate(() => {
+    const hg = (window as unknown as { hedgerow: HG }).hedgerow
+    const kinds = [...new Set(hg.game()!.level.waves.flat().map((g) => g.enemy))]
+    const out: string[] = []
+    for (const above of [true, false]) {
+      const sils = kinds.map((k) => [k, hg.enemySilhouette(k, 24, above).mask] as const)
+      for (let i = 0; i < sils.length; i++)
+        for (let j = i + 1; j < sils.length; j++) {
+          const a = sils[i]![1]
+          const b = sils[j]![1]
+          let and = 0
+          let or = 0
+          for (let p = 0; p < a.length; p++) {
+            and += a[p]! & b[p]!
+            or += a[p]! | b[p]!
+          }
+          const v = and / Math.max(1, or)
+          if (v > 0.75) out.push(`${above ? 'above' : 'side'} ${sils[i]![0]}~${sils[j]![0]} ${v.toFixed(2)}`)
+        }
+    }
+    return out
+  })
+  expect(over).toEqual([])
+})
+
 // Plan item 802: every Fleet property's roof stamp (seal, rotor, frost...) told apart in greyscale at the size a
 // lorry carries it at 1440: any two differ in the roundel's tone (mean luma 20+ apart) or in the pictogram's ink
 // (ink masks overlapping 0.6 or less, intersection over union).

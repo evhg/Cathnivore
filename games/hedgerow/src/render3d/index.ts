@@ -240,8 +240,9 @@ const GOLD_WINDOW = 0.15;
 
 /** How long a hit flash lasts, in seconds. */
 const FLASH = 0.07;
-/** Plan item 730: an instanced vehicle's hit flash, a little longer (it fades rather than swaps). */
-const RUNG_FLASH = 0.14;
+/** Plan item 730: an instanced vehicle's hit flash, a little longer (it fades rather than swaps); plan item 905 holds
+ * it to 120 ms so a stream of hits still reads as separate flashes. */
+const RUNG_FLASH = 0.12;
 
 const SHOT_COLOURS: Record<string, string> = {
   scarecrow: "#ffe08a",
