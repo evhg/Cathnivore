@@ -1632,6 +1632,11 @@ export function buildRung(kind: EnemyKind): THREE.Group | null {
       // (they sampled 38 apart at l27, and a sealed round read as one fleet of purple boxes).
       const g = vehicle({ len: 0.66, h: 0.34, body: "#a040d0", stripe: "#ffd23f", logo: "#ffd23f" });
       for (const side of [-1, 1]) g.add(box(0.22, 0.05, 0.005, glow("#ffffff", 0.9), -0.14, 0.24, side * 0.153));
+      // Plan item 905: the rush van's rear spoiler, as in 2D: a wing across the tail on two struts, its tips past
+      // both flanks, so from above its outline parts from the pickup's.
+      for (const side of [-1, 1]) g.add(box(0.025, 0.05, 0.02, metal("#3a3d42", 0.5), -0.3, 0.41, side * 0.1));
+      g.add(box(0.12, 0.022, 0.48, gloss("#6d3aa8"), -0.32, 0.46, 0), box(0.03, 0.006, 0.46, glow("#ffd23f", 0.9), -0.28, 0.482, 0));
+      for (const side of [-1, 1]) g.add(box(0.13, 0.07, 0.008, gloss("#6d3aa8"), -0.32, 0.42, side * 0.24));
       return g;
     }
     case "lorry": {
@@ -1640,6 +1645,8 @@ export function buildRung(kind: EnemyKind): THREE.Group | null {
       // purple beside the Same-Day vans under the warm grade.
       g.add(rbox(0.62, 0.36, 0.34, 0.03, plastic("#1f4a92"), -0.1, 0.1, 0), ...tailLights(-0.41, 0.16, 0.34));
       g.add(truckCab(0.43, 0.2, 0.28, 0.32, gloss("#e9ecef")));
+      // Plan item 905: the box runs out over the cab roof (a Luton peak), so side-on it parts from the plated lorry.
+      g.add(rbox(0.16, 0.1, 0.34, 0.03, plastic("#1f4a92"), 0.29, 0.36, 0));
       for (const side of [-1, 1]) g.add(box(0.5, 0.05, 0.005, glow("#5ab0ff", 0.7), -0.1, 0.36, side * 0.172));
       // Plan item 647: Hollowell's mark on the box, as on the vans: a pale panel with the lit ring through both flanks
       // (one mesh each, through the box), and the mark on the back doors the gate's queue shows.
@@ -1659,6 +1666,14 @@ export function buildRung(kind: EnemyKind): THREE.Group | null {
       for (const x of [-0.38, -0.24, -0.1, 0.04, 0.18]) for (const side of [-1, 1]) g.add(ball(0.014, chrome(), x, 0.42, side * 0.182, 0));
       for (const side of [-1, 1]) g.add(box(0.62, 0.03, 0.006, metal("#5a636d", 0.4), -0.1, 0.26, side * 0.182));
       g.add(truckCab(0.45, 0.2, 0.28, 0.32, metal("#5a636d", 0.4)));
+      // Plan item 905: its armour stands out of its outline, as in 2D (the artic's box and its overlapped 0.91 at a
+      // 24 px cell): three raked skirt plates jut past each flank, a plough wedge ahead of the cab, a stepped plate
+      // on the box's roof.
+      const plate = metal("#5f6973", 0.35);
+      for (const side of [-1, 1])
+        for (const x of [-0.33, -0.1, 0.13]) g.add(rot(box(0.19, 0.17, 0.02, plate, x, 0.1, side * 0.225), side * 0.38));
+      for (const side of [-1, 1]) g.add(rot(box(0.02, 0.24, 0.24, plate, 0.53, 0.04, side * 0.085), 0, -side * 0.62, 0));
+      g.add(box(0.5, 0.05, 0.3, plate, -0.14, 0.49, 0), box(0.3, 0.06, 0.22, metal("#7d8894", 0.3), -0.18, 0.54, 0));
       for (const x of [-0.32, -0.12, 0.35]) for (const side of [-1, 1]) g.add(wheel(0.075, x, side * 0.17));
       g.add(box(0.74, 0.04, 0.3, matte("#26282d", 0.6, false), 0.02, 0.04, 0));
       return g;
@@ -1666,12 +1681,15 @@ export function buildRung(kind: EnemyKind): THREE.Group | null {
     case "artic": {
       // The Artic: a bubble-wrapped cab pulling a frost-box trailer.
       const g = new THREE.Group();
-      g.add(rbox(0.62, 0.36, 0.34, 0.03, gloss("#dfe9f2", 0.2), -0.18, 0.12, 0), ...tailLights(-0.49, 0.18, 0.34));
-      for (const side of [-1, 1]) g.add(box(0.56, 0.05, 0.006, glow("#6fd0f0", 0.9), -0.18, 0.4, side * 0.172));
-      g.add(box(0.16, 0.06, 0.3, matte("#9fb6c8", 0.6), -0.18, 0.5, 0));
-      g.add(truckCab(0.41, 0.22, 0.3, 0.32, gloss("#9fd3ff", 0.1)));
-      for (const x of [-0.42, -0.28, 0.0, 0.3]) for (const side of [-1, 1]) g.add(wheel(0.07, x, side * 0.16));
-      g.add(box(0.86, 0.04, 0.3, matte("#26282d", 0.6, false), -0.06, 0.04, 0));
+      // Plan item 905: a longer trailer and a narrower tractor cab with the coupling showing between them (its
+      // outline overlapped the box lorry's by 0.87 from above): an artic reads as two parts.
+      g.add(rbox(0.8, 0.36, 0.34, 0.03, gloss("#dfe9f2", 0.2), -0.3, 0.12, 0), ...tailLights(-0.7, 0.18, 0.34));
+      for (const side of [-1, 1]) g.add(box(0.74, 0.05, 0.006, glow("#6fd0f0", 0.9), -0.3, 0.4, side * 0.172));
+      g.add(box(0.16, 0.06, 0.3, matte("#9fb6c8", 0.6), -0.3, 0.5, 0));
+      g.add(truckCab(0.43, 0.22, 0.3, 0.24, gloss("#9fd3ff", 0.1)));
+      for (const x of [-0.62, -0.46, 0.0, 0.32]) for (const side of [-1, 1]) g.add(wheel(0.07, x, side * (x < -0.3 ? 0.16 : 0.12)));
+      g.add(box(0.26, 0.04, 0.3, matte("#26282d", 0.6, false), -0.56, 0.04, 0), box(0.58, 0.04, 0.12, matte("#26282d", 0.6, false), 0.12, 0.04, 0));
+      g.add(cyl(0.05, 0.05, 0.03, metal("#3b3f44", 0.5), 0.12, 0.08, 0, 10));
       return g;
     }
     case "skip": {
@@ -1723,7 +1741,12 @@ export function buildRung(kind: EnemyKind): THREE.Group | null {
       // The Car Transporter: a red cab and two open decks with cars on board.
       const g = new THREE.Group();
       g.add(truckCab(0.51, 0.22, 0.3, 0.32, gloss("#b23a3a")));
-      g.add(box(0.8, 0.03, 0.32, metal("#3b3f44", 0.5), -0.14, 0.14, 0), box(0.8, 0.03, 0.32, metal("#3b3f44", 0.5), -0.14, 0.36, 0));
+      // Plan item 905: each deck two side rails and a few cross bars, not a solid plate, so from above the cars on
+      // board stand apart with the road between them and its outline parts from the box lorries'.
+      for (const y of [0.14, 0.36]) {
+        for (const side of [-1, 1]) g.add(box(0.8, 0.03, 0.03, metal("#3b3f44", 0.5), -0.14, y, side * 0.15));
+        for (const x of [-0.52, -0.14, 0.24]) g.add(box(0.03, 0.03, 0.3, metal("#3b3f44", 0.5), x, y, 0));
+      }
       for (const x of [-0.5, -0.14, 0.22]) for (const side of [-1, 1]) g.add(box(0.02, 0.24, 0.02, metal("#3b3f44", 0.5), x, 0.26, side * 0.15));
       for (const [x, y, c] of [[-0.36, 0.2, "#e8b23a"], [0.06, 0.2, "#4f9a3c"], [-0.36, 0.42, "#f4f6f8"], [0.06, 0.42, "#e8b23a"]] as const) g.add(rbox(0.3, 0.09, 0.22, 0.03, gloss(c), x, y, 0), box(0.12, 0.05, 0.2, glass("#3d5c78"), x - 0.02, y + 0.07, 0));
       for (const x of [-0.46, -0.3, 0.4]) for (const side of [-1, 1]) g.add(wheel(0.07, x, side * 0.16));
