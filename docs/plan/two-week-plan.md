@@ -8437,7 +8437,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** her face reads at 48 px tall at P (eyes, brows, mouth distinct in a 4x crop); 4 poses (spec reads data-pose or the 3D state); 3k tris or fewer and 1 extra draw call at most; the cheer within 300 ms of the round's end. Shots P and D.
 - **Size:** 2
 
-## 905. [ ] Hedgerow: Hollowell's convoy told apart at a glance *(plan1206e)*
+## 905. [ ] Hedgerow: Hollowell's convoy told apart at a glance *(plan1206e)* *(lane A, in progress)*
 - **Today** (hedge-l34-2d-P 55-75 x 200-370; hedge-l27-3d-D 240-660 x 260-800): most vehicles read as the same purple capsule; box lorry, same-day van, quadcopter and plated lorry differ mainly on the menu cards. Measure first: each kind's drawn outline at P.
 - **Build:** each kind its own outline and livery detail (box, cab-and-van, rotors, armour plates) in 2D and 3D; a hit flashes and jolts it; a turned-back vehicle brakes, puffs and reverses off.
 - **Accept:** 4+ kinds tell apart at 24 px (mask diff between each pair over 25%); hit flash 120 ms or less; the turn-back 600-900 ms, a fade under reduced motion; phone 3D within the perf budget. Shots P and D.
