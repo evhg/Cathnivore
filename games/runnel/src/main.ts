@@ -374,6 +374,11 @@ function gardenMoment(fields: Array<{ index: number; depth: number; ms: number }
   if (!still && garden) {
     timers.push(
       window.setTimeout(() => {
+        // (at most 3x, and no more than fits on screen from its bottom-right corner: a wide garden on 12-07's phone
+        // board grew 64 px past the screen's left edge)
+        const g = garden.getBoundingClientRect()
+        const fit = Math.min(3, (g.right - 8) / Math.max(1, g.width), (g.bottom - 8) / Math.max(1, g.height))
+        garden.style.setProperty('--vignette', String(Math.max(1, Math.round(fit * 100) / 100)))
         garden.setAttribute('data-vignette', '')
         document.body.setAttribute('data-garden-moment', '')
       }, lastLit + 150),
@@ -883,7 +888,8 @@ function placeWalker(layer: HTMLElement, st: DOMRect, blocks: DOMRect[]): DOMRec
   const gs = gEl ? parseFloat(getComputedStyle(gEl).scale) || 1 : 1
   const garden = gRaw && gs !== 1 ? new DOMRect(gRaw.right - gRaw.width / gs, gRaw.bottom - gRaw.height / gs, gRaw.width / gs, gRaw.height / gs) : gRaw
   // Her line and the phone's dock (her portrait and line at the valley's foot) as well as the valley's things.
-  const more = [...document.querySelectorAll<Element>('.host, #host-face, .win-strip:not([hidden]), dialog[open]')]
+  // (and the HUD card over the stage's top right, which her phone route passes under)
+  const more = [...document.querySelectorAll<Element>('.host, #host-face, .win-strip:not([hidden]), dialog[open], .hud, .progress-tag')]
     // (seen ones: after a solve the phone's dock stays laid out, faded away under the result)
     .filter((e) => e.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true)
     .map((e) => e.getBoundingClientRect())
@@ -905,10 +911,19 @@ function placeWalker(layer: HTMLElement, st: DOMRect, blocks: DOMRect[]): DOMRec
     run += len
   })
   pts.push({ ...end, t: 1 })
+  // (on a phone the board fills the valley's width and the dock its foot, which left her three places: so her route
+  // also runs down the right margin under the HUD card to the garden's top, between the left side and the garden)
+  if (st.width < 600 && garden?.width) {
+    const tSide = (lens[0]! + lens[1]!) / total
+    const rx = st.right - EDGE - W / 2
+    const y0 = st.top + H, y1 = garden.top - 1
+    for (let y = y0; y <= y1; y += 6) pts.push({ x: rx, y, t: tSide + ((1 - tSide) * (y - y0)) / Math.max(1, y1 - y0) })
+  }
   // (and along the garden's top, over its fence: on a phone the dock takes the valley's foot beside it)
   if (garden?.width) for (let x = garden.left + W / 2; x <= garden.right - W / 2; x += 6) pts.push({ x, y: garden.top - 1, t: 1.04 })
   // (at the last stop she may step into the garden itself, in front of its beds, left of Bea and her sign)
-  const inGarden = stop === 4 && !!garden?.width
+  // (not on a phone: its garden is a raised bed she'd stand behind, so she waits at its fence)
+  const inGarden = stop === 4 && !!garden?.width && st.width >= 600
   if (inGarden) for (let x = garden!.left + W / 2 + 2; x <= garden!.left + garden!.width * 0.3; x += 6) pts.push({ x, y: garden!.bottom - 2, t: 1.08 })
   const boxOf = (q: { x: number; y: number }) => new DOMRect(q.x - W / 2, q.y - H, W, H)
   // Tiles by their own hexagons (a board's corners leave room its boxes don't), everything else by its box.

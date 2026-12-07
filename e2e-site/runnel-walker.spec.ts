@@ -46,10 +46,12 @@ test('Cath walks the valley stop by stop and reaches the garden on the solve', a
     expect(w.transition).toBe('transform')
     seen.push(w)
   }
-  // 3 moves or more over the solve (2 on a phone for now: its valley has three clear places on this board; item 906's
-  // next slice gives the phone's route more room)
+  // 3 moves or more over the solve (on a phone her route also runs down the right margin under the HUD card)
   const moves = seen.slice(1).filter((p, i) => Math.hypot(p.x - seen[i]!.x, p.y - seen[i]!.y) > 8).length
-  expect(moves).toBeGreaterThanOrEqual(phone ? 2 : 3)
+  expect(moves).toBeGreaterThanOrEqual(3)
+  // never under the HUD card
+  const hud = await page.locator('.hud').boundingBox()
+  for (const w of seen) expect(w.x + 22 <= hud!.x || w.x + 5 >= hud!.x + hud!.width || w.y >= hud!.y + hud!.height - 2, JSON.stringify({ w, hud })).toBe(true)
   // the first stop by the spring house, the last by Bea's garden
   const near = (sel: string, p: { x: number; y: number }) =>
     page.locator(sel).evaluate((e, q) => {

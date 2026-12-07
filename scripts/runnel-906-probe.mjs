@@ -3,7 +3,7 @@ import { chromium } from '@playwright/test'
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' })
 const ctx = await b.newContext({ viewport: { width: +(process.env.W ?? 390), height: +(process.env.H ?? 844) }, hasTouch: !process.env.W })
 const p = await ctx.newPage()
-await p.goto('http://localhost:4194/runnel/?nohelp&shotsolve&sky=noon,clear')
+await p.goto('http://localhost:4175/runnel/?nohelp&shotsolve&sky=noon,clear')
 await p.waitForSelector('[data-last]'); await p.waitForTimeout(1200)
 await p.locator('[data-last]').click(); await p.waitForTimeout(4500)
 console.log(await p.evaluate(() => {
