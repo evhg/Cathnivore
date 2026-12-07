@@ -420,7 +420,7 @@ export class Renderer3D {
   private heroReach = 0;
   private towersSeen = -1;
   /** What her body says right now (read by the sandbox e2e). */
-  heroMood: "rest" | "cheer" | "worried" | "plant" | "point" | "wave" = "rest";
+  heroMood: "rest" | "cheer" | "worried" | "swing" | "plant" | "point" | "wave" = "rest";
 
   /** Plan item 208: she has just given a hint: she points out over the field with her free hand. */
   cathPoints(): void {
@@ -3369,7 +3369,9 @@ export class Renderer3D {
     }
     const idle = gesture > 0.5 ? (waving ? "wave" : "point") : null;
     this.heroReach = this.heroPie < 0.5 ? 0 : HERO_REACH_X * Math.max(point, gesture);
-    this.heroMood = cheer > 0.5 ? "cheer" : worry > 0.5 ? "worried" : plant > 0.5 ? "plant" : point > 0.5 ? "point" : (idle ?? "rest");
+    // Plan item 904: her swing at a vehicle is a pose of its own on the stage (as the 2D renderer reports it).
+    const swing = s < 0.2 && cheer + worry === 0;
+    this.heroMood = cheer > 0.5 ? "cheer" : worry > 0.5 ? "worried" : swing ? "swing" : plant > 0.5 ? "plant" : point > 0.5 ? "point" : (idle ?? "rest");
     // The free hand throws a pie overarm: back, over and through. She twists into it, which brings her
     // throwing arm (on her far side) round where it can be seen.
     const p = this.heroPie;

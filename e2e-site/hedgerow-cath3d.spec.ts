@@ -170,3 +170,23 @@ test('on level 27 she stands as the hero and her face holds 3:1 against her hair
   }, { png, probe })
   expect(m.ratio, JSON.stringify({ probe, m })).toBeGreaterThanOrEqual(3)
 })
+
+// Plan item 904: her four field poses read on the stage: she swings at a vehicle, cheers a cleared round and worries
+// at a leak, then settles back to her idle (rest, plant, point or wave).
+test('she swings, cheers and worries in 3D, then settles', async ({ page }) => {
+  test.setTimeout(150_000)
+  await page.goto('/hedgerow/?sandbox=1&level=21')
+  type X = { hedgerow?: { game: () => { events: Array<Record<string, unknown>> } | null; figureBox?: () => unknown; heroMood: () => string | null } }
+  await page.waitForFunction(() => !!(window as unknown as X).hedgerow?.game() && !!(window as unknown as X).hedgerow!.figureBox?.(), null, { timeout: 90_000 })
+  const stage = page.locator('#stage')
+  await expect(stage).toHaveAttribute('data-cath-pose', /^(rest|plant|point|wave)$/, { timeout: 30_000 })
+  const push = (e: Record<string, unknown>) => page.evaluate((e) => (window as unknown as X).hedgerow!.game()!.events.push(e), e)
+  // The swing lasts a fifth of a second on the render clock: read the renderer's mood straight after the event.
+  await push({ type: 'swing', x: 8, y: 8 })
+  await expect.poll(() => page.evaluate(() => (window as unknown as X).hedgerow!.heroMood()), { timeout: 10_000, intervals: [20] }).toBe('swing')
+  await push({ type: 'cleared' })
+  await expect(stage).toHaveAttribute('data-cath-pose', 'cheer', { timeout: 30_000 })
+  await expect(stage).toHaveAttribute('data-cath-pose', /^(rest|plant|point|wave)$/, { timeout: 30_000 })
+  await push({ type: 'leak', x: 1, y: 1, lost: 1 })
+  await expect(stage).toHaveAttribute('data-cath-pose', 'worried', { timeout: 30_000 })
+})

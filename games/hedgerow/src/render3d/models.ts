@@ -2005,46 +2005,59 @@ const CATH_HEAD_SCALE = 0.84;
 const FACE_R = 0.13;
 
 // Her hair, from OWNER.md and the shared Cath art (shared/cath/cath.ts): deep brown-black with a warm shine band.
-const HAIR = { deep: "#1A110E", base: "#2E211C", mid: "#4A362D", shine: "#7E5D4D" };
+const HAIR = { deep: "#1A110E", base: "#2E211C", mid: "#4A362D", shine: "#7E5D4D", glint: "#B48C76" };
 const SKIN = "#F7DCCB";
 
 /**
  * A lock of long hair hanging down from y = 0: a tapered, flattened tube (x is its thickness, z its width) with
  * soft waves along its length and a gentle outward curl at the tips. Vertex colours shade it from the crown
  * down to darker ends, with a light shine band near the top, so the layers read without extra materials.
+ * Plan item 904: the waves are her bible's long waves, not a ripple: the lock snakes sideways (z) as well as in and
+ * out, so its outline scallops against the field, and every wave's crest catches a warm glint (the 2D art's
+ * glint strokes), so the hair reads as waved strands, not one dark block. `waves` is how many along its length.
  */
-function hairLock(len: number, width: number, thick: number, wave: number, curl: number, shine = 0.22): THREE.BufferGeometry {
-  return geo(`hairlock${len},${width},${thick},${wave},${curl},${shine}`, () => {
+function hairLock(len: number, width: number, thick: number, wave: number, curl: number, shine = 0.22, waves = 2.3, sway = 0): THREE.BufferGeometry {
+  return geo(`hairlock904${len},${width},${thick},${wave},${curl},${shine},${waves},${sway}`, () => {
     // A lathe profile: rounded over the crown, full through the length, tapering to a soft tip.
     const prof: THREE.Vector2[] = [];
-    // Plan item 310: 6 rows of 5 sides (was 11 of 10; smooth-shaded and flattened, it still reads as a lock), inside
-    // her 2,000-triangle budget.
-    for (let i = 0; i <= 6; i++) {
-      const k = i / 6;
-      const r = k < 0.12 ? Math.sqrt(Math.max(0.0001, k / 0.12)) : k > 0.94 ? 0.45 * Math.sqrt(Math.max(0, (1 - k) / 0.06)) : 1 - 0.55 * ((k - 0.12) / 0.82);
+    // Plan item 904: 11 rows of 6 sides (item 310's 6 rows of 5 could not carry a wave and its crest band).
+    const ROWS = 11;
+    for (let i = 0; i <= ROWS; i++) {
+      const k = i / ROWS;
+      const r = k < 0.1 ? Math.sqrt(Math.max(0.0001, k / 0.1)) : k > 0.93 ? 0.45 * Math.sqrt(Math.max(0, (1 - k) / 0.07)) : 1 - 0.5 * ((k - 0.1) / 0.83);
       prof.push(new THREE.Vector2(Math.max(0.001, r), -k * len));
     }
-    const g = new THREE.LatheGeometry(prof.reverse(), 5);
+    const g = new THREE.LatheGeometry(prof.reverse(), 6);
     const pos = g.attributes.position as THREE.BufferAttribute;
     const col = new Float32Array(pos.count * 3);
     const base = new THREE.Color(HAIR.base);
     const deep = new THREE.Color(HAIR.deep);
     const mid = new THREE.Color(HAIR.mid);
     const sh = new THREE.Color(HAIR.shine);
+    const glint = new THREE.Color(HAIR.glint);
     const c = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
       const k = -pos.getY(i) / len; // 0 at the crown, 1 at the tips
       const sx = pos.getX(i);
       const sz = pos.getZ(i);
+      const ph = k * Math.PI * 2 * waves;
       // Flatten into a curtain, slightly thicker in the middle of its width.
       let x = sx * thick * (0.75 + 0.25 * Math.cos(sz * 1.4));
-      const z = sz * width;
-      x += Math.sin(k * Math.PI * 2.3 + sz * 1.7) * wave * k + -curl * k * k;
+      // The waves grow from the crown (straight at the root, full by a third of the way down).
+      const grow = Math.min(1, k * 3);
+      let z = sz * width * (1 + 0.12 * Math.sin(ph + 1.2) * grow);
+      x += Math.sin(ph + sz * 1.7) * wave * grow + -curl * k * k;
+      z += Math.sin(ph) * (sway || wave * 0.9) * grow;
       pos.setXYZ(i, x, pos.getY(i), z);
       c.copy(mid).lerp(base, Math.min(1, k * 1.6)).lerp(deep, Math.max(0, k - 0.45) * 1.4);
       // The shine band runs across the outer face (the back, -x) a little below the crown.
       const band = Math.max(0, 1 - Math.abs(k - shine) / 0.07) * Math.max(0, -sx);
       c.lerp(sh, band * 0.85);
+      // Each wave's crest (where the lock bulges out toward the light) a warm glint, its trough a shade deeper.
+      const crest = Math.cos(ph - 0.5);
+      const face = 0.55 + 0.45 * Math.abs(sx);
+      if (crest > 0) c.lerp(k < 0.75 ? glint : sh, Math.pow(crest, 3) * 0.62 * face * grow);
+      else c.lerp(deep, -crest * 0.45 * grow);
       col.set([c.r, c.g, c.b], i * 3);
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
@@ -2193,9 +2206,9 @@ export function buildCath(faceTexture: THREE.Texture | null): THREE.Group {
     return p;
   };
   const nape = CATH_HEAD_Y - 0.1;
-  layer(-0.09, nape, hairLock(0.44, 0.095, 0.055, 0.012, 0.02, 0.18), -0.04);
-  layer(-0.1, nape + 0.01, hairLock(0.4, 0.084, 0.046, 0.016, 0.035, 0.2), -0.058);
-  const top = layer(-0.11, nape + 0.02, hairLock(0.33, 0.072, 0.038, 0.014, 0.045, 0.24), -0.076);
+  layer(-0.09, nape, hairLock(0.44, 0.095, 0.055, 0.02, 0.02, 0.18, 2.4, 0.022), -0.04);
+  layer(-0.1, nape + 0.01, hairLock(0.4, 0.084, 0.046, 0.022, 0.035, 0.2, 2.2, 0.02), -0.058);
+  const top = layer(-0.11, nape + 0.02, hairLock(0.33, 0.072, 0.038, 0.018, 0.045, 0.24, 2, 0.016), -0.076);
   const clip = leafClip();
   // The clip gathers the top layer low on her back, on the side the camera sees.
   clip.position.set(-0.08, -0.2, 0.06);
@@ -2212,7 +2225,7 @@ export function buildCath(faceTexture: THREE.Texture | null): THREE.Group {
     p.position.set(0.085, CATH_HEAD_Y - 0.11, z * 0.088);
     // Plan item 310: one wider lock a side (the inner one cost 60 triangles and hid under the outer at the field camera).
     const both = geo(`cathFrontLocks310${z}`, () => {
-      const outer = hairLock(0.23, 0.058, 0.02, 0.012, -0.03, 0.26).clone();
+      const outer = hairLock(0.23, 0.058, 0.02, 0.014, -0.03, 0.26, 1.7, z * 0.014).clone();
       outer.applyMatrix4(new THREE.Matrix4().makeRotationX(z * 0.1).setPosition(0, 0, z * 0.004));
       return outer;
     });
@@ -2373,7 +2386,7 @@ export function cathFaceTexture(): THREE.CanvasTexture {
   // A soft warm shade under the jaw line and toward the sides, so the face isn't one flat colour.
   const jaw = ctx.createRadialGradient(cx, cy - 0.01 * sy, 0.05 * sz, cx, cy, 0.16 * sz);
   jaw.addColorStop(0, "rgba(247,220,203,0)");
-  jaw.addColorStop(1, "rgba(214,160,138,0.55)");
+  jaw.addColorStop(1, "rgba(214,150,126,0.7)");
   ctx.fillStyle = jaw;
   ctx.fillRect(0, 0, W, H);
   const ell = (z: number, y: number, rz: number, ry: number, fill: string | CanvasGradient, rot = 0) => {
@@ -2386,8 +2399,9 @@ export function cathFaceTexture(): THREE.CanvasTexture {
   for (const s of [-1, 1]) {
     // Cheeks: a soft blush.
     const [bx, by] = P(s * 0.068, -0.034);
-    const blush = ctx.createRadialGradient(bx, by, 0, bx, by, 0.026 * sz);
-    blush.addColorStop(0, "rgba(236,138,134,0.75)");
+    // Plan item 904: a fuller, warmer blush (her face read paper-white on the field).
+    const blush = ctx.createRadialGradient(bx, by, 0, bx, by, 0.03 * sz);
+    blush.addColorStop(0, "rgba(236,128,124,0.85)");
     blush.addColorStop(1, "rgba(236,138,134,0)");
     ctx.fillStyle = blush;
     ctx.fillRect(bx - 0.03 * sz, by - 0.03 * sy, 0.06 * sz, 0.06 * sy);
@@ -2402,7 +2416,9 @@ export function cathFaceTexture(): THREE.CanvasTexture {
     const outer = ex - s * rw; // z grows toward smaller canvas x
     const inner = ex + s * rw;
     ctx.moveTo(inner, ey + rh * 0.15);
-    ctx.quadraticCurveTo(ex, ey - rh * 1.55, outer, ey - rh * 0.3);
+    // Plan item 904: a rounder, more open upper arc (1.55 -> 1.8): at the field camera the old lid read half-closed,
+    // a bored look the bible's warm, bright-eyed Cath never has.
+    ctx.quadraticCurveTo(ex, ey - rh * 1.8, outer, ey - rh * 0.3);
     ctx.quadraticCurveTo(ex, ey + rh * 1.25, inner, ey + rh * 0.15);
     ctx.closePath();
     ctx.fillStyle = "#fbf6f1";
@@ -2415,23 +2431,23 @@ export function cathFaceTexture(): THREE.CanvasTexture {
     iris.addColorStop(0.7, "#4a2c1c");
     iris.addColorStop(1, "#24140e");
     ctx.beginPath();
-    ctx.ellipse(ex, ey, rh * 1.05, rh * 1.15, 0, 0, Math.PI * 2);
+    ctx.ellipse(ex, ey - rh * 0.12, rh * 1.05, rh * 1.15, 0, 0, Math.PI * 2);
     ctx.fillStyle = iris;
     ctx.fill();
     ctx.beginPath();
-    ctx.ellipse(ex, ey, rh * 0.5, rh * 0.55, 0, 0, Math.PI * 2);
+    ctx.ellipse(ex, ey - rh * 0.12, rh * 0.5, rh * 0.55, 0, 0, Math.PI * 2);
     ctx.fillStyle = "#160d0a";
     ctx.fill();
     // The upper lid's shadow on the eye.
-    ctx.fillStyle = "rgba(60,30,20,0.25)";
-    ctx.fillRect(ex - rw * 1.2, ey - rh * 1.6, rw * 2.4, rh * 0.7);
+    ctx.fillStyle = "rgba(60,30,20,0.14)";
+    ctx.fillRect(ex - rw * 1.2, ey - rh * 1.8, rw * 2.4, rh * 0.55);
     ctx.restore();
-    ell(s * 0.05 + s * 0.007, 0.012, 0.0065, 0.0065, "#ffffff");
+    ell(s * 0.05 + s * 0.007, 0.012, 0.0085, 0.0085, "#ffffff");
     ell(s * 0.05 - s * 0.007, -0.008, 0.0035, 0.0035, "rgba(255,255,255,0.85)");
     // The liner: a crisp stroke along the upper lid, flicked up and out into a wing.
     ctx.beginPath();
     ctx.moveTo(inner, ey + rh * 0.1);
-    ctx.quadraticCurveTo(ex, ey - rh * 1.6, outer, ey - rh * 0.35);
+    ctx.quadraticCurveTo(ex, ey - rh * 1.85, outer, ey - rh * 0.35);
     const [wx, wy] = P(s * 0.092, 0.03);
     ctx.lineTo(wx, wy);
     ctx.lineCap = "round";
@@ -2486,6 +2502,17 @@ export function cathFaceTexture(): THREE.CanvasTexture {
   ctx.lineWidth = 0.0018 * sy;
   ctx.stroke();
   ell(0.006, -0.06, 0.006, 0.0022, "rgba(255,225,230,0.8)");
+  // Plan item 904: her smile carried past the lips' corners, a short upturned crease each side, so it reads at the
+  // field camera (the closed lips alone read as a straight, flat mouth).
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(lx + s * lw * 0.9, ly - lh * 0.3);
+    ctx.quadraticCurveTo(lx + s * lw * 1.15, ly - lh * 0.5, lx + s * lw * 1.28, ly - lh * 1.5);
+    ctx.strokeStyle = "rgba(122,36,54,0.8)";
+    ctx.lineWidth = 0.0026 * sy;
+    ctx.lineCap = "round";
+    ctx.stroke();
+  }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
@@ -2542,7 +2569,9 @@ function cathHead(skinM: M, faceMap: THREE.Texture | null): THREE.Group {
     const sweep = scaled(ball(0.05, hairM, 0.03, 0.125, z * 0.075, 0), 0.5, 0.32, 0.9);
     sweep.rotation.x = z * 0.5;
     turn.add(sweep);
-    turn.add(scaled(mesh(geo("cathCurtain310", () => new THREE.SphereGeometry(0.055, 7, 5)), hairM, 0.0, -0.05, z * 0.125), 0.75, 1.9, 0.5));
+    // Plan item 904: the curtain past each cheek is a waved lock with glinting crests (it was a dark flattened ball,
+    // the "solid block" either side of her face), swinging out toward the shoulder.
+    turn.add(mesh(hairLock(0.25, 0.03, 0.04, 0.006, -0.012, 0.12, 1.6, z * 0.012), capM, 0.0, 0.065, z * 0.124));
   }
   // A small nose: a soft ridge and tip, a shade warmer than the face so the light finds it; pearl studs at her ears.
   const pearlM = matte("#fbf3e4", 0.2, false);
