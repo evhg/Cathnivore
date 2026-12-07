@@ -54,8 +54,9 @@ import { buildGround, regionShapes, waterNormalTexture, type Ground, setCloudSha
 import { Crops } from "./crops";
 import { Birds, Debris, Floaters, Motes, Puffs, Sparks, Transients, disposeOwn, sharedGeometry } from "./fx";
 import { PUFF, fireTint } from "../firetint";
-import { LIMP_ROLL, RungInstances, WEAR_TINT, liveryOf } from "./rungs";
+import { LEAVING_ID, LIMP_ROLL, RungInstances, WEAR_TINT, liveryOf } from "./rungs";
 import { RUNGS, wearStage } from "../fleet";
+import { TURN_BACK_S, turnBack } from "../turnback";
 import { swarms } from "../swarm";
 import { ABREAST, columnNear, GAP_3D, layOutField, MAX_LAG, SLOT_LEN, noConvoy, placeOnLane, type Convoy, type ConvoyColumn } from "../convoy";
 import { gateQueue, type GateQueue } from "../gatequeue";
@@ -327,6 +328,9 @@ export class Renderer3D {
   private enemies = new Map<number, EnemyView>();
   /** Plan item 857: each vehicle's wear stage as last drawn, and which path drew it (tests). */
   private wearDrawn = new Map<number, { stage: number; instanced: boolean }>();
+  /** Plan item 905: each instanced Fleet vehicle's pose as last drawn, so a turned-back one reverses from there. */
+  private lastPose = new Map<number, { kind: EnemyKind; x: number; z: number; heading: number; livery: THREE.Color }>();
+  private turnedBack: Array<{ kind: EnemyKind; x: number; z: number; heading: number; livery: THREE.Color; age: number }> = [];
   /** Plan item 730: when each instanced vehicle was last hit (this.clock), for its flash. */
   private rungHit = new Map<number, number>();
   /** Fleet levels: every rung kind is one InstancedMesh (Hedgerow 2 M2); built on the first fleet level. */
@@ -1925,6 +1929,12 @@ export class Renderer3D {
             // Fleet: the last layer's pop already paid, so no decal or floater. Plan item 815: its parcels burst out
             // (cardboard and tape), a few scraps when motion is reduced.
             this.debris.emit(e.x, y + 0.25, e.y, ["#c79a62", "#b0844e", "#e8d2a6", "#ffe27a"], this.reducedMotion ? 3 : 9, 0.07, 1.8);
+            // Plan item 905: and the vehicle is turned back: it brakes, puffs and reverses off the way it came.
+            const pose = e.id !== undefined ? this.lastPose.get(e.id) : undefined;
+            if (pose && this.turnedBack.length < 24) {
+              this.turnedBack.push({ ...pose, age: 0 });
+              if (!this.reducedMotion) this.sparks.emit(pose.x + Math.cos(pose.heading) * 0.3, y + 0.12, pose.z - Math.sin(pose.heading) * 0.3, "#e8e2d4", 6, 0.6, 0.12, 0.5, 0.4);
+            }
             break;
           }
           // A lawyer's briefcase bursts: papers everywhere, drifting down slowly.
@@ -2939,7 +2949,9 @@ export class Renderer3D {
         const limp = wear >= 3 && moving && !this.reducedMotion ? Math.sin(t * 7 + e.id) * LIMP_ROLL : 0;
         const gy = this.height(p.x, p.y);
         this.wearDrawn.set(e.id, { stage: wear, instanced: true });
-        this.rungs.add(e.kind, p.x, gy + tierUp, p.y, heading, bob, ghost, e.pm, liveryOf(Math.ceil(game.level.id / 10), e.id), hitAgo < RUNG_FLASH ? 1 - hitAgo / RUNG_FLASH : 0, dd, wear, limp, e.id);
+        const livery = liveryOf(Math.ceil(game.level.id / 10), e.id);
+        this.rungs.add(e.kind, p.x, gy + tierUp, p.y, heading, bob, ghost, e.pm, livery, hitAgo < RUNG_FLASH ? 1 - hitAgo / RUNG_FLASH : 0, dd, wear, limp, e.id);
+        if (!ghost) this.lastPose.set(e.id, { kind: e.kind, x: p.x, z: p.y, heading, livery });
         if (wear >= 2) {
           const top = gy + enemyLift(e.kind) + 0.62 * enemyScale(e.kind);
           if (Math.random() < dt * (wear >= 3 ? 9 : 5)) this.sparks.emit(p.x, top + 0.1, p.y, wear >= 3 ? "#5a5654" : "#8a8580", 1, 0.3, 0.2, 1.2, 1.2);
@@ -3073,6 +3085,22 @@ export class Renderer3D {
       // Hit flash: swap in one shared bright material for a moment (shared materials are never mutated).
       const flash = v.hit < FLASH && v.obj.visible;
       if (flash !== v.flashing) this.setFlash(v, flash);
+    }
+    // Plan item 905: turned-back vehicles brake (a 120 ms nose dip), reverse off along their heading and shrink away
+    // (780 ms); under reduced motion they stay where they stopped, see-through, until gone.
+    this.turnedBack = this.turnedBack.filter((v) => (v.age += dt) < TURN_BACK_S);
+    if (this.rungs) {
+      for (const v of this.turnedBack) {
+        const tb = turnBack(v.age, this.reducedMotion);
+        // Backing out of the traffic toward the verge on its right (it faces (cos h, -sin h); its right is (sin h, cos h)).
+        const x = v.x - Math.cos(v.heading) * tb.back + Math.sin(v.heading) * tb.side;
+        const z = v.z + Math.sin(v.heading) * tb.back + Math.cos(v.heading) * tb.side;
+        this.rungs.add(v.kind, x, this.height(x, z), z, v.heading + tb.yaw, 0, this.reducedMotion, 0, v.livery, 0, 0, 0, 0, LEAVING_ID, tb.dip * 0.1, this.reducedMotion ? 1 : Math.max(0.05, tb.alpha));
+      }
+      if (this.lastPose.size > game.enemies.length) {
+        const alive = new Set(game.enemies.map((e) => e.id));
+        for (const id of [...this.lastPose.keys()]) if (!alive.has(id)) this.lastPose.delete(id);
+      }
     }
     this.rungs?.end();
     this.brambles.instanceMatrix.needsUpdate = true;

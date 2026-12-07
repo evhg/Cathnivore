@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TURN_BACK_S, turnBack } from "../games/hedgerow/src/render";
+import { TURN_BACK_S, turnBack } from "../games/hedgerow/src/turnback";
 
 // Plan item 905: a turned-back Fleet vehicle brakes (a nose dip of 120 ms or less), reverses off the way it came and
 // is gone in 600-900 ms; under reduced motion it only fades where it stopped.

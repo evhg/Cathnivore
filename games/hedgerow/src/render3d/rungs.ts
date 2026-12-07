@@ -37,6 +37,8 @@ export const WEAR_TINT: readonly THREE.Color[] = [
 ];
 /** Plan item 857: the limp under 15%: a slight roll about the vehicle's own length (radians). */
 export const LIMP_ROLL = 0.07;
+/** Plan item 905: the id a turned-back (leaving) vehicle's instance carries; it is not part of the convoy's traffic. */
+export const LEAVING_ID = -2;
 const GHOST_ALPHA = 0.5;
 
 /** Liveries (H13): each act's fleet wears its own company colours, with a few off-brand vehicles in the mix. */
@@ -292,6 +294,7 @@ export class RungInstances {
   tilt = 0;
   private readonly tiltQ = new THREE.Quaternion();
   private readonly xAxis = new THREE.Vector3(1, 0, 0);
+  private readonly zAxis = new THREE.Vector3(0, 0, 1);
 
   /**
    * Plan item 657: a kind's drawn length along the lane in cells (at `add`'s scale), or undefined when it isn't
@@ -320,16 +323,18 @@ export class RungInstances {
 
   /** `roll` is how far the vehicle has driven along its lane, in cells: it turns the wheels (plan item 815). */
   /** `wear` is its `wearStage` (plan item 857), `limp` a roll about its length in radians. */
-  add(kind: EnemyKind, x: number, ground: number, z: number, heading: number, bob: number, ghost = false, pm = 0, livery: THREE.Color = WHITE, flash = 0, roll = 0, wear = 0, limp = 0, id = -1): void {
+  add(kind: EnemyKind, x: number, ground: number, z: number, heading: number, bob: number, ghost = false, pm = 0, livery: THREE.Color = WHITE, flash = 0, roll = 0, wear = 0, limp = 0, id = -1, pitch = 0, size = 1): void {
     const mesh = (ghost ? this.ghosts : this.meshes).get(kind);
     if (!mesh) return;
     const used = ghost ? this.ghostUsed : this.used;
     const i = used.get(kind) ?? 0;
     if (i >= CAPACITY) return;
-    const k = enemyScale(kind) * FLEET_SCALE * (ghost ? 0.92 : 1);
+    const k = enemyScale(kind) * FLEET_SCALE * (ghost ? 0.92 : 1) * size;
     this.p.set(x, ground + enemyLift(kind) + bob, z);
     this.q.setFromAxisAngle(this.up, heading);
     if (limp) this.q.multiply(this.tiltQ.setFromAxisAngle(this.xAxis, limp));
+    // Plan item 905: a braking vehicle's nose dips (it faces +x, so nose down is a turn about -z).
+    if (pitch) this.q.multiply(this.tiltQ.setFromAxisAngle(this.zAxis, -pitch));
     if (this.tilt) this.q.premultiply(this.tiltQ.setFromAxisAngle(this.xAxis, -this.tilt));
     this.s.setScalar(k);
     this.m.compose(this.p, this.q, this.s);
@@ -421,6 +426,8 @@ export class RungInstances {
       const bb = mesh.geometry.boundingBox;
       if (!bb) continue;
       for (let i = 0; i < mesh.count; i++) {
+        const id = this.drawnIds.get(kind)?.[i] ?? -1;
+        if (id === LEAVING_ID) continue;
         mesh.getMatrixAt(i, m);
         const pts: Array<[number, number]> = [];
         for (let k = 0; k < pos.count; k++) {
@@ -428,7 +435,7 @@ export class RungInstances {
           pts.push([((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h]);
         }
         bb.getCenter(v).applyMatrix4(m);
-        out.push({ kind, id: this.drawnIds.get(kind)?.[i] ?? -1, pts: convexHull(pts), depth: v.distanceTo(eye) });
+        out.push({ kind, id, pts: convexHull(pts), depth: v.distanceTo(eye) });
       }
     }
     return out;

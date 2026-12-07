@@ -54,6 +54,7 @@ import { swarms, type Swarm } from "./swarm";
 import { layOutField, noConvoy, placeOnLane, type Convoy, type ConvoyColumn } from "./convoy";
 import { gateQueue, type GateQueue } from "./gatequeue";
 import { FarmFolk, type Folk } from "./farmfolk";
+import { TURN_BACK_S, turnBack } from "./turnback";
 import { drawFolk } from "./folkart";
 import {
 
@@ -250,22 +251,6 @@ function popScale(k: number): number {
 
 /** Plan item 285: which way the lane runs where this enemy is: "up" or "down" on a vertical run (drawn from
  *  above), else undefined (the side view). */
-/** Plan item 905: how long a turned-back Fleet vehicle stays on screen (the spec's 600-900 ms). */
-export const TURN_BACK_S = 0.78;
-
-/**
- * Plan item 905: a turned-back vehicle at `age` seconds: its nose dip (0-1, the first 120 ms), how far it has
- * reversed (tiles, easing in after the brake) and its opacity (fading over the last half). Under reduced motion it
- * neither dips nor moves, only fades.
- */
-export function turnBack(age: number, reduced: boolean): { dip: number; back: number; alpha: number } {
-  const alpha = Math.max(0, Math.min(1, (TURN_BACK_S - age) / (TURN_BACK_S * 0.55)));
-  if (reduced) return { dip: 0, back: 0, alpha };
-  const dip = age < 0.12 ? Math.sin((age / 0.12) * Math.PI) : 0;
-  const u = Math.max(0, Math.min(1, (age - 0.12) / (TURN_BACK_S - 0.12)));
-  return { dip, back: 0.9 * u * u, alpha };
-}
-
 function runOf(level: Level, e: { dist: number; lane?: number | null }): "up" | "down" | undefined {
   const path = e.lane && level.path2 ? level.path2 : level.path;
   const h = headingAt(path, e.dist);
@@ -1603,10 +1588,11 @@ export class Renderer {
     // easing in and fading over 780 ms in all; under reduced motion it only fades where it stopped.
     this.turned = this.turned.filter((v) => (v.age += dt) < TURN_BACK_S);
     for (const v of this.turned) {
-      const { dip, back, alpha } = turnBack(v.age, this.reducedMotion);
+      const { dip, back, side, alpha } = turnBack(v.age, this.reducedMotion);
       const [dx, dy] = v.heading === "down" ? [0, 1] : v.heading === "up" ? [0, -1] : [v.facing, 0];
-      const vx = v.x - dx * back;
-      const vy = v.y - dy * back;
+      // Backing out of the traffic toward the verge on its right, so it doesn't reverse through the vehicle behind.
+      const vx = v.x - dx * back - dy * side;
+      const vy = v.y - dy * back + dx * side;
       items.push({
         y: vy + 0.2,
         draw: () => {
