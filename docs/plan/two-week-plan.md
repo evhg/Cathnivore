@@ -8449,7 +8449,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** 64 CSS px tall or more at P; she moves 3+ times per solve (spec); transform-only animation; the D panel figure not cut at 900 px tall. Shots P and D.
 - **Size:** 2
 
-## 907. [ ] NIGHT SHIFT P: the title as a poster *(plan1206e)*
+## 907. [ ] NIGHT SHIFT P: the title as a poster *(plan1206e)* *(lane A, in progress)*
 - **Today** (ns-title-P 15-375 x 450-570): the grey menu card crosses Cath's torso and gloved hands, the focal point, and 'The Job', 'The Ledger', 'The List' stack under it as more panels, so the screen reads as a form. (D shot timed out in plan-shots: see 908.)
 - **Build:** Cath full length under the umbrella as the poster, the title over her, the menu a thin strip at the foot; the Ledger and the List in a pull-up drawer.
 - **Accept:** nothing covers Cath from head to waist at 390x844 and 360x780; 2 menu rows at most at rest; the drawer opens in 250 ms or less; desktop unchanged. Shots P and D.
