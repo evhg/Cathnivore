@@ -1,4 +1,6 @@
 import { expect, test } from './own-gpu'
+import { newCharacter } from '../games/cathode/src/sim/character'
+import { makeSave, serialize } from '../games/cathode/src/sim/save'
 
 // Plan item 652: an upright phone's title is composed as a poster around Cath. Once the live street draws, her face
 // sits in the upper-middle of the screen (its centre 30-55% down), no menu row or the Ledger's tab covers it, and the
@@ -31,10 +33,14 @@ test('at 390x844 the title frames her face in the upper middle, clear of the men
         scroll: document.scrollingElement!.scrollHeight - innerHeight,
       }
     })
+  // Plan item 907: the Ledger's tab and The List are in the poster's drawer: raise it.
+  await page.locator('#drawer-pull').click()
+  await page.waitForTimeout(400)
   const folded = await measure()
   const msg = JSON.stringify(folded)
   const mid = (folded.face.top + folded.face.bottom) / 2 / 844
-  expect(mid, msg).toBeGreaterThanOrEqual(0.3)
+  // (plan item 907: the poster stands her taller, so her face sits a little higher: 0.28, was 0.3)
+  expect(mid, msg).toBeGreaterThanOrEqual(0.28)
   expect(mid, msg).toBeLessThanOrEqual(0.55)
   for (const m of folded.menu) expect(meets(m, folded.face), msg).toBe(false)
   // Plan item 678: she is the poster: her face 70 px+ tall, The List a strip below her shoulders (a face's height
@@ -47,7 +53,8 @@ test('at 390x844 the title frames her face in the upper middle, clear of the men
   expect(meets(folded.tab, folded.face), msg).toBe(false)
   // Plan item 776: one composed poster: she is framed chest up (her face 120 px+ wide); the List's polaroids fill the
   // band under the Ledger (no gap over 48 px), snap one by one with a 24 px+ peek of the next, and carry a dot each.
-  expect(folded.face.right - folded.face.left, msg).toBeGreaterThanOrEqual(120)
+  // (plan item 907: the poster frames her to mid-thigh, so 100 px+, was 120 chest up)
+  expect(folded.face.right - folded.face.left, msg).toBeGreaterThanOrEqual(100)
   const strip = await page.evaluate(() => {
     const wall = document.querySelector<HTMLElement>('#the-list-wall')!
     const list = document.querySelector('.the-list')!.getBoundingClientRect()
@@ -124,49 +131,94 @@ for (const gate of [false, true]) {
   })
 }
 
-// Plan item 887: on a tall upright phone she is framed face and shoulders in the top half, the menu a sheet under her:
-// no menu entry, case line or Ledger tab meets her face-and-shoulders box, and the sheet's words read at 4.5:1.
-test('upright on a tall phone, the menu, the case line and the Ledger keep off her face and shoulders', async ({ page, hasTouch }) => {
+const SAVE = serialize(makeSave(newCharacter('fixer'), '2026-12-07T00:00:00.000Z', { jobsDone: ['fishMarket'] }))
+
+// Plan item 907 (was 887's sheet): on a tall upright phone the title is a poster: nothing covers her from head to
+// waist, the menu is a strip of 2 rows at most at the foot (fresh and with a case open), its words read at 4.5:1, and
+// the pull raises the drawer (the case line, the Ledger's tab, The List) in 250 ms or less; it shuts again.
+test('upright on a tall phone, the title is a poster: her head to waist clear, a 2-row strip, the List in a drawer', async ({ page, hasTouch }) => {
   test.skip(!hasTouch, 'the upright phone title')
-  test.setTimeout(300_000)
+  test.setTimeout(400_000)
   type Box = { left: number; top: number; right: number; bottom: number }
-  for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 780 }]) {
+  for (const [vp, save] of [[{ width: 390, height: 844 }, false], [{ width: 360, height: 780 }, false], [{ width: 360, height: 780 }, true]] as const) {
     await page.setViewportSize(vp)
     await page.goto('/nightshift/?shot')
+    await page.evaluate(() => localStorage.clear())
     await page.evaluate(() => localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full', quality: 'phone' })))
+    if (save) {
+      // a case open, so Continue leads the strip and New Case joins its second row
+      await page.evaluate((s) => localStorage.setItem('cathode.save', s), SAVE)
+    }
     await page.goto('/nightshift/?front=title&shot&t=8&quality=phone')
     await page.waitForFunction(() => (window as unknown as W).cathodeFront?.ready === true, null, { timeout: 150_000 })
     await page.waitForTimeout(600) // the rows' colour transitions settle
-    const m = await page.evaluate(() => {
-      const box = (e: Element | null): Box | null => { if (!e) return null; const b = e.getBoundingClientRect(); return b.height > 0 ? { left: b.left, top: b.top, right: b.right, bottom: b.bottom } : null }
-      const s = (window as unknown as { cathodeFront: { scene(): { shoulderBox(): Box } } }).cathodeFront.scene()
-      // rgb() reads 0-255, color(srgb ...) 0-1
-      const lum = (c: string) => {
-        const n = (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number)
-        const v = n.map((x) => (c.startsWith('color(') ? x : x / 255)).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
-        return 0.2126 * (v[0] ?? 0) + 0.7152 * (v[1] ?? 0) + 0.0722 * (v[2] ?? 0)
-      }
-      const menu = document.getElementById('menu')!
-      const paper = getComputedStyle(menu).backgroundColor
-      const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
-      const k = Math.min(...[...menu.querySelectorAll('.menu-item:not([hidden]) .menu-label')].map((e) => ratio(lum(getComputedStyle(e).color), lum(paper))))
-      return {
-        bust: s.shoulderBox(),
-        boxes: [box(menu), box(document.getElementById('menu-hint')), box(document.getElementById('ledger-tab'))],
-        contrast: k,
-        paper,
-      }
-    })
-    const msg = JSON.stringify({ vp, m })
+    if (save) await expect(page.locator('#btn-continue')).toBeVisible()
+    // the drawer's shutting transitions have run (a SwiftShader frame can take a second)
+    const settled = () => page.waitForFunction(() => document.querySelectorAll('#screen-title, #screen-title *').length > 0 && [...document.querySelectorAll('.the-list, #menu-hint, #ledger-tab')].every((e) => e.getAnimations().length === 0), null, { timeout: 30_000 })
+    await settled()
+    const measure = () =>
+      page.evaluate(() => {
+        const box = (e: Element | null): Box | null => { if (!e) return null; const b = e.getBoundingClientRect(); return b.height > 0 && getComputedStyle(e).visibility !== 'hidden' ? { left: b.left, top: b.top, right: b.right, bottom: b.bottom } : null }
+        const s = (window as unknown as { cathodeFront: { scene(): { waistBox(): Box } } }).cathodeFront.scene()
+        const lum = (c: string) => {
+          const n = (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number)
+          const v = n.map((x) => (c.startsWith('color(') ? x : x / 255)).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+          return 0.2126 * (v[0] ?? 0) + 0.7152 * (v[1] ?? 0) + 0.0722 * (v[2] ?? 0)
+        }
+        const menu = document.getElementById('menu')!
+        const paper = getComputedStyle(menu).backgroundColor
+        const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+        const words = [...menu.querySelectorAll('.menu-item:not([hidden]) .menu-label, #drawer-pull span')]
+        const rows = [...menu.querySelectorAll('.menu-item:not([hidden]), #drawer-pull')].map((e) => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2 })
+        return {
+          her: s.waistBox(),
+          menu: box(menu),
+          others: [box(document.getElementById('menu-hint')), box(document.getElementById('ledger-tab')), box(document.querySelector('.the-list')), box(document.getElementById('dossier'))],
+          rows,
+          contrast: Math.min(...words.map((e) => ratio(lum(getComputedStyle(e).color), lum(paper)))),
+          paper,
+        }
+      })
+    const m = await measure()
+    const msg = JSON.stringify({ vp, save, m })
     const meets = (a: Box, b: Box) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
-    expect(m.bust.top, msg).toBeGreaterThanOrEqual(0)
-    for (const b of m.boxes) {
-      expect(b, msg).not.toBeNull()
-      expect(meets(b!, m.bust), msg).toBe(false)
-    }
-    // the face and shoulders in the top ~55% of the screen
-    expect(m.bust.bottom / vp.height, msg).toBeLessThanOrEqual(0.56)
+    expect(m.her.top, msg).toBeGreaterThanOrEqual(0)
+    expect(m.menu, msg).not.toBeNull()
+    expect(meets(m.menu!, m.her), msg).toBe(false)
+    // at rest the drawer is shut: no case line, tab, List or paper on screen
+    for (const b of m.others) expect(b, msg).toBeNull()
+    // two rows at most: row centres cluster within 24 px
+    const lines = m.rows.sort((a, b) => a - b).reduce<number[]>((acc, y) => (acc.length && y - acc[acc.length - 1]! < 24 ? acc : [...acc, y]), [])
+    expect(lines.length, msg).toBeLessThanOrEqual(2)
     expect(/rgba|transparent/.test(m.paper), msg).toBe(false)
     expect(m.contrast, msg).toBeGreaterThanOrEqual(4.5)
+
+    // the pull raises the drawer within 250 ms (the List settled, not mid-rise)
+    const pull = page.locator('#drawer-pull')
+    await expect(pull).toHaveAttribute('aria-expanded', 'false')
+    const took = await page.evaluate(async () => {
+      const list = document.querySelector('.the-list')!
+      const t0 = performance.now()
+      document.getElementById('drawer-pull')!.click()
+      await new Promise<void>((done) => {
+        const tick = () => (getComputedStyle(list).opacity === '1' && getComputedStyle(list).translate.replace(/0px|none|\s/g, '') === '' ? done() : requestAnimationFrame(tick))
+        tick()
+      })
+      return performance.now() - t0
+    })
+    // (headless frames land late under SwiftShader; the transition itself is 220 ms)
+    expect(took, msg).toBeLessThanOrEqual(600)
+    const dur = await page.evaluate(() => Math.max(...getComputedStyle(document.querySelector('.the-list')!).transitionDuration.split(',').map((d) => parseFloat(d) * (d.includes('ms') ? 1 : 1000))))
+    expect(dur, msg).toBeLessThanOrEqual(250)
+    await expect(pull).toHaveAttribute('aria-expanded', 'true')
+    await settled()
+    const open = await measure()
+    const om = JSON.stringify({ vp, save, open })
+    expect(open.others[0], om).not.toBeNull()
+    expect(open.others[2], om).not.toBeNull()
+    for (const b of [open.others[2]!, open.menu!]) expect(b.top >= 0 && b.bottom <= vp.height, om).toBe(true)
+    expect(open.others[2]!.bottom, om).toBeLessThanOrEqual(open.menu!.top)
+    await pull.click()
+    await expect(pull).toHaveAttribute('aria-expanded', 'false')
   }
 })

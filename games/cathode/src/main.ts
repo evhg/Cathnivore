@@ -456,11 +456,19 @@ function liftLedger(box: HTMLElement, tab: HTMLElement): void {
   const parent = box.offsetParent;
   const list = document.querySelector(".the-list");
   if (!parent || !list || tab.hidden) return;
+  const aside = box.classList.contains("is-unfolded") && matchMedia(POLAROID_LIST).matches;
+  // Plan item 907: in the poster's drawer the open paper takes the List's band, which grows to hold it (the tab and
+  // the case line rise), so the paper stands whole under its tab.
+  const screen = document.getElementById("screen-title");
+  if (screen?.classList.contains("is-poster")) {
+    const h = (list as HTMLElement).offsetHeight;
+    screen.style.setProperty("--list-h", `${aside ? Math.max(h, box.offsetHeight + 14) : h}px`);
+  }
   const p = parent.getBoundingClientRect().top;
   const want = tab.getBoundingClientRect().bottom + 8;
-  const aside = box.classList.contains("is-unfolded") && matchMedia(POLAROID_LIST).matches;
   const room = (aside ? list.getBoundingClientRect().bottom : list.getBoundingClientRect().top) - 6 - box.offsetHeight;
-  const menu = Math.max(...[...document.querySelectorAll("#menu .menu-label")].map((e) => e.getBoundingClientRect().bottom)) + 6;
+  // (plan item 907: the poster's menu strip is under the drawer, so it bounds nothing)
+  const menu = document.getElementById("screen-title")?.classList.contains("is-poster") ? -Infinity : Math.max(...[...document.querySelectorAll("#menu .menu-label")].map((e) => e.getBoundingClientRect().bottom)) + 6;
   box.style.setProperty("--dossier-top", `${Math.round(Math.max(menu, Math.min(want, room)) - p)}px`);
 }
 
@@ -676,25 +684,72 @@ function listDots(wall: HTMLElement): void {
  * Plan item 148: on an upright phone the title gives her the screen above The List's photo strip, edge to edge, and
  * the scene fits her whole figure, umbrella to shoes, into it (right-aligned, beside the menu).
  */
+/** Plan item 907: the title's poster layout (styles/front.css): a tall upright phone. */
+const POSTER_TITLE = "(max-width: 600px) and (orientation: portrait) and (min-height: 720.02px)";
+
+/** Plan item 907: the pull at the menu strip's end that raises the drawer (the case line, the Ledger, The List), and
+ *  the strip's and the List's heights the drawer's layout reads. Off (and shut) anywhere but the poster layout. */
+function posterDrawer(on: boolean): void {
+  const screen = document.getElementById("screen-title");
+  const menuEl = document.getElementById("menu");
+  if (!screen || !menuEl) return;
+  screen.classList.toggle("is-poster", on);
+  let pull = document.getElementById("drawer-pull") as HTMLButtonElement | null;
+  if (!pull && on) {
+    pull = document.createElement("button");
+    pull.type = "button";
+    pull.id = "drawer-pull";
+    pull.className = "drawer-pull";
+    pull.setAttribute("aria-expanded", "false");
+    pull.innerHTML = `<span>The List</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>`;
+    menuEl.append(pull);
+    pull.addEventListener("click", () => openDrawer(!screen.classList.contains("is-drawer")));
+  }
+  if (!on) openDrawer(false);
+  if (!on || !pull) return;
+  screen.style.setProperty("--pull-w", `${Math.ceil(pull.offsetWidth) + 24}px`);
+  const strip = menuEl.getBoundingClientRect();
+  if (strip.height > 0) screen.style.setProperty("--strip", `${Math.round(innerHeight - strip.top + 8)}px`);
+  const list = document.querySelector<HTMLElement>(".the-list");
+  if (list?.offsetHeight) screen.style.setProperty("--list-h", `${list.offsetHeight}px`);
+}
+function openDrawer(open: boolean): void {
+  const screen = document.getElementById("screen-title");
+  const pull = document.getElementById("drawer-pull");
+  if (!screen || screen.classList.contains("is-drawer") === open) return;
+  // Shutting the drawer folds an open Ledger with it.
+  const tab = document.getElementById("ledger-tab");
+  if (!open && document.getElementById("dossier")?.classList.contains("is-unfolded") && tab && !tab.hidden) tab.click();
+  screen.classList.toggle("is-drawer", open);
+  pull?.setAttribute("aria-expanded", String(open));
+  pull?.setAttribute("aria-label", open ? "Close The List" : "Open The List and The Ledger");
+  if (open) {
+    const box = document.getElementById("dossier");
+    if (box && tab && !tab.hidden) requestAnimationFrame(() => liftLedger(box, tab));
+  }
+}
+
 function stageTitle(): void {
   scene?.setStage(titleStage());
 }
-function titleStage(): { left: number; top: number; right: number; bottom: number; bust?: boolean } | null {
+function titleStage(): { left: number; top: number; right: number; bottom: number; bust?: boolean; poster?: boolean } | null {
   const wall = document.getElementById("the-list-wall")?.getBoundingClientRect();
   const upright = innerWidth < innerHeight && innerWidth < 900;
   if (!upright || !wall || wall.height <= 0) return null;
   const m = Math.round(Math.min(innerWidth, innerHeight) * 0.02);
   // Plan item 887: a tall upright phone (styles/front.css) runs the column down to just above The List, the menu a
   // sheet at its foot; she is framed face and shoulders, centred, in the band between the subtitle and the sheet.
+  // Plan item 907: there the title is a poster: the menu a strip at the foot, the List in a drawer over her legs, and
+  // she is framed down to mid-thigh between the subtitle and the strip (`poster`), the drawer's opening never
+  // reframing her.
   const col = document.querySelector<HTMLElement>(".title-col");
-  if (col && innerWidth <= 600 && innerHeight > 720) {
-    const list = document.querySelector(".the-list")?.getBoundingClientRect();
-    if (list && list.height > 0) col.style.setProperty("--list-band", `${Math.round(innerHeight - list.top + 10)}px`);
+  const poster = !!col && matchMedia(POSTER_TITLE).matches;
+  posterDrawer(poster);
+  if (col && poster) {
     const menu = document.getElementById("menu")?.getBoundingClientRect();
     const sub = document.getElementById("title-sub")?.getBoundingClientRect();
-    if (menu && sub && menu.height > 0) return { left: m, top: Math.round(sub.bottom - innerHeight * 0.02), right: innerWidth - m, bottom: Math.round(menu.top - 6), bust: true };
+    if (menu && sub && menu.height > 0) return { left: m, top: Math.round(sub.bottom - innerHeight * 0.02), right: innerWidth - m, bottom: Math.round(menu.top - 6), bust: true, poster: true };
   }
-  col?.style.removeProperty("--list-band");
   // The top leaves the umbrella room under the screen's edge so her face falls below the logotype's subtitle.
   // Plan item 294: from 11% down, not 3%, so she stands ~10% smaller and her coat clears the menu plate (at 3% the
   // right-aligned figure's left edge ran 13 px under the plate at 390x844).

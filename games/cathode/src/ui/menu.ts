@@ -157,6 +157,8 @@ export function bindMenu(buttons: HTMLButtonElement[], o: MenuOptions): MenuBind
     if (!binding.active || e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
+    // Plan item 907: Enter or Space on the title's drawer pull opens the drawer, not the row in focus.
+    if (t?.classList?.contains("drawer-pull")) return;
     const a = menuKey(e.key);
     if (!a) return;
     e.preventDefault();

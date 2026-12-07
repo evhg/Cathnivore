@@ -2115,3 +2115,79 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
   .mug-photo { aspect-ratio: 200 / 240; align-self: start; }
   .the-list-wall .rumour { -webkit-line-clamp: 4; min-height: 0; }
 }
+
+/* Plan item 907: on a tall upright phone the title is a poster: she stands under the umbrella from the subtitle down
+   to mid-thigh with nothing over her (main.ts titleStage, `poster`), the menu a two-row strip at the foot (the
+   first action and the drawer's pull, then the rest as small keys), and the case line, the Ledger and The List in a
+   drawer the pull raises over her legs (main.ts posterDrawer sets --strip and --list-h). */
+.drawer-pull { display: none; }
+@media (max-width: 600px) and (orientation: portrait) and (min-height: 720.02px) {
+  .front.is-poster::before {
+    background:
+      radial-gradient(56% 8% at 80% 12%, rgb(var(--shade-rgb) / .82) 0%, rgb(var(--shade-rgb) / .58) 55%, transparent 100%),
+      linear-gradient(180deg, rgb(var(--shade-rgb) / .7) 0%, rgb(var(--shade-rgb) / .3) 18%, transparent 26%),
+      linear-gradient(0deg, rgb(var(--shade-rgb) / .9) 0%, rgb(var(--shade-rgb) / .6) 12%, transparent 22%);
+  }
+  .front.is-poster.is-drawer::before {
+    background:
+      radial-gradient(56% 8% at 80% 12%, rgb(var(--shade-rgb) / .82) 0%, rgb(var(--shade-rgb) / .58) 55%, transparent 100%),
+      linear-gradient(180deg, rgb(var(--shade-rgb) / .7) 0%, rgb(var(--shade-rgb) / .3) 18%, transparent 26%),
+      linear-gradient(0deg, rgb(var(--shade-rgb) / .94) 0%, rgb(var(--shade-rgb) / .86) 40%, rgb(var(--shade-rgb) / .4) 52%, transparent 58%);
+  }
+  .is-poster .title-col { bottom: max(var(--safe-y), calc(2svh + var(--u) * 6)); }
+  .is-poster .title-col > .menu {
+    order: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: calc(var(--u) * 20);
+    margin: auto 0 0;
+    padding: calc(var(--u) * 4) calc(var(--u) * 20) calc(var(--u) * 2);
+    rotate: 0deg;
+  }
+  .is-poster .title-col > .menu > .menu-mast { display: none; }
+  /* row one: the first action (Continue with a case open, else New Case) and the pull; row two: the rest, small */
+  .is-poster .menu > .menu-item { flex: 1 1 0; order: 2; justify-content: center; font-size: var(--fs-1); }
+  .is-poster .menu > .menu-item .menu-label { white-space: nowrap; }
+  .is-poster .menu > #btn-continue:not([hidden]),
+  .is-poster .menu > #btn-continue[hidden] + #btn-begin { flex: 1 1 calc(100% - var(--pull-w, 140px)); order: 0; justify-content: flex-start; font-size: var(--fs-3); } /* px-ok: the pull's width until main.ts measures it */
+  .is-poster .menu > .drawer-pull {
+    display: inline-flex;
+    order: 1;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: calc(var(--u) * 10);
+    min-height: 44px; /* px-ok: tap target */
+    padding: 0 calc(var(--u) * 4) 0 calc(var(--u) * 16);
+    border: 0;
+    border-left: calc(var(--u) * 3) solid var(--blood);
+    background: none;
+    color: var(--news-ink);
+    pointer-events: auto;
+    font: 700 var(--fs-1) / 1 var(--font-ui);
+    font-stretch: var(--wdth-label);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .drawer-pull svg { width: calc(var(--u) * 26); height: calc(var(--u) * 26); fill: none; stroke: var(--blood); stroke-width: 2.5; transition: rotate 200ms var(--ease-out); }
+  .is-drawer .drawer-pull svg { rotate: 180deg; }
+  .drawer-pull:focus-visible { outline: 2px solid var(--blood-hot); outline-offset: 2px; } /* px-ok */
+  /* at rest the drawer is shut: no case line, no Ledger, no List */
+  .is-poster:not(.is-drawer) .title-col > .menu-hint,
+  .is-poster:not(.is-drawer) .title-col > .ledger-tab,
+  .is-poster:not(.is-drawer) .dossier { display: none; }
+  .screen.front.is-poster .the-list { bottom: var(--strip, 120px); transition: translate 220ms var(--ease-out), opacity 180ms ease, visibility 0s; } /* px-ok: until main.ts measures the strip */
+  .screen.front.is-poster:not(.is-drawer) .the-list { translate: 0 30%; opacity: 0; visibility: hidden; pointer-events: none; transition: translate 200ms ease-in, opacity 160ms ease, visibility 0s 200ms; }
+  /* open: the case line and the Ledger rise over the List, which rises over the strip */
+  .is-poster.is-drawer .title-col > .menu-hint { order: 1; margin-top: auto; animation: drawer-rise 220ms var(--ease-out) backwards; }
+  .is-poster.is-drawer .title-col > .ledger-tab { order: 2; animation: drawer-rise 220ms var(--ease-out) backwards; }
+  .is-poster.is-drawer .title-col > .menu { margin-top: calc(var(--list-h, 150px) + var(--u) * 24); } /* px-ok: until main.ts measures the List */
+  @keyframes drawer-rise { from { translate: 0 calc(var(--u) * 60); opacity: 0; } }
+}
+@media (max-width: 600px) and (orientation: portrait) and (min-height: 720.02px) and (prefers-reduced-motion: reduce) {
+  .screen.front.is-poster .the-list, .screen.front.is-poster:not(.is-drawer) .the-list { translate: none; transition: opacity 160ms linear, visibility 0s; }
+  .screen.front.is-poster:not(.is-drawer) .the-list { transition: opacity 160ms linear, visibility 0s 160ms; }
+  .is-poster.is-drawer .title-col > .menu-hint, .is-poster.is-drawer .title-col > .ledger-tab { animation: none; }
+  .drawer-pull svg { transition: none; }
+}

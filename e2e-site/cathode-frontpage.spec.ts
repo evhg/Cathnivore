@@ -46,7 +46,11 @@ test('the title case file is the morning paper, and it reports the last case', a
   await title(page)
   const paper = page.locator('#dossier.is-open[data-front-page]')
   // Plan item 652: an upright phone folds the paper to a tab under the menu; a tap opens it.
-  if (hasTouch) await page.locator('#ledger-tab').click()
+  // (plan item 907: on a tall phone the tab waits in the poster's drawer: its pull raises it)
+  if (hasTouch) {
+    await page.locator('#drawer-pull').click()
+    await page.locator('#ledger-tab').click()
+  }
   await expect(paper).toBeVisible()
   await expect(paper).toHaveAttribute('data-case', 'reed')
   const teaser = await paper.locator('.fp-head').textContent()
@@ -80,6 +84,7 @@ test('the title case file is the morning paper, and it reports the last case', a
   // Clear of the menu's words, The List and the frame, as the player reads it (on a phone, unfolded from its tab;
   // item 776's polaroid List steps aside while the paper is open on a tall phone, so a hidden List doesn't count).
   if (hasTouch) {
+    await page.locator('#drawer-pull').click()
     await page.locator('#ledger-tab').click()
     await expect(paper).toHaveClass(/is-unfolded/)
     await page.waitForTimeout(400)
