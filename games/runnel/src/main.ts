@@ -355,10 +355,14 @@ function gardenMoment(fields: Array<{ index: number; depth: number; ms: number }
         if (e.target !== garden || e.propertyName !== 'scale') return
         garden.removeEventListener('transitionend', done)
         placeGardenSign()
+        scheduleValleyPlace()
       }
       garden.addEventListener('transitionend', done)
     }
-    window.setTimeout(() => placeGardenSign(), 1500)
+    window.setTimeout(() => {
+      placeGardenSign()
+      scheduleValleyPlace()
+    }, 1500)
   }
   const reveal = (skipped: boolean): void => {
     if (record.cardMs >= 0) return
@@ -884,6 +888,10 @@ function placeWalker(layer: HTMLElement, st: DOMRect, blocks: DOMRect[]): DOMRec
   const spring = document.querySelector('.spring-house')?.getBoundingClientRect()
   // (the garden at its own size: the solve's beat scales it up from its corner for a moment, item 786)
   const gEl = document.querySelector<HTMLElement>('.bea-garden')
+  // (she holds her place while the solve's vignette grows the garden and settles it back: mid-ease its box and its
+  // computed scale disagree, and a placing then sent her back over the board; finish() places her again after it)
+  if (walkerAt && !el.hidden && gEl && (gEl.hasAttribute('data-vignette') || gEl.getAnimations().some((a) => a instanceof CSSTransition && a.transitionProperty === 'scale')))
+    return el.getBoundingClientRect()
   const gRaw = gEl?.getBoundingClientRect()
   const gs = gEl ? parseFloat(getComputedStyle(gEl).scale) || 1 : 1
   const garden = gRaw && gs !== 1 ? new DOMRect(gRaw.right - gRaw.width / gs, gRaw.bottom - gRaw.height / gs, gRaw.width / gs, gRaw.height / gs) : gRaw
@@ -922,8 +930,9 @@ function placeWalker(layer: HTMLElement, st: DOMRect, blocks: DOMRect[]): DOMRec
   // (and along the garden's top, over its fence: on a phone the dock takes the valley's foot beside it)
   if (garden?.width) for (let x = garden.left + W / 2; x <= garden.right - W / 2; x += 6) pts.push({ x, y: garden.top - 1, t: 1.04 })
   // (at the last stop she may step into the garden itself, in front of its beds, left of Bea and her sign)
-  // (not on a phone: its garden is a raised bed she'd stand behind, so she waits at its fence)
-  const inGarden = stop === 4 && !!garden?.width && st.width >= 600
+  // (not now: the garden paints over the valley's folk, so in it she stood half hidden behind its raised bed and bean
+  // poles, at D and on a phone alike; she waits at its fence)
+  const inGarden = false as boolean
   if (inGarden) for (let x = garden!.left + W / 2 + 2; x <= garden!.left + garden!.width * 0.3; x += 6) pts.push({ x, y: garden!.bottom - 2, t: 1.08 })
   const boxOf = (q: { x: number; y: number }) => new DOMRect(q.x - W / 2, q.y - H, W, H)
   // Tiles by their own hexagons (a board's corners leave room its boxes don't), everything else by its box.

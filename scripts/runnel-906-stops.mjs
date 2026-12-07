@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test'
 const [base, out, tag = 'stops'] = process.argv.slice(2)
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' })
 for (const [n, w, h, touch] of [['P', 390, 844, true], ['D', 1440, 900, false]]) {
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch })
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, colorScheme: process.env.DARK ? 'dark' : 'light' })
   const p = await ctx.newPage()
   await p.clock.setFixedTime(new Date('2026-12-06T10:00:00Z'))
   await p.goto(`${base}/runnel/?nohelp`)
