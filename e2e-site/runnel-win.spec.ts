@@ -367,8 +367,8 @@ test("the solve plays out field by field into Bea's garden before the result", a
   await page.locator('[data-last]').click()
   const m = await page.evaluate(() => (window as unknown as { __beat: Promise<{ share: number; inView: boolean; strip: boolean }> }).__beat)
   expect(m.share).toBeGreaterThanOrEqual(0.25)
-  expect(m.inView).toBe(true)
-  expect(m.strip).toBe(true)
+  expect(m.inView, JSON.stringify(m)).toBe(true)
+  expect(m.strip, JSON.stringify(m)).toBe(true)
   await page.locator('#win-strip').waitFor({ state: 'visible', timeout: 10_000 })
   const solve = await page.evaluate(() => {
     const r = (window as unknown as { __runnelSolve: { fields: Array<{ index: number; depth: number; ms: number }>; cardMs: number; skipped: boolean } }).__runnelSolve

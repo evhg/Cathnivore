@@ -6200,7 +6200,7 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
    last field the garden steps up to three times its size from its corner (Bea watering and waving, today's bed popping),
    the board and the valley fall back behind it and Cath cheers; it settles back as the result rises. Never under reduced
    motion (main.ts sets no data-vignette there). */
-.bea-garden[data-vignette] { scale: 3; z-index: var(--z-over-board); }
+.bea-garden[data-vignette] { scale: var(--vignette, 3); z-index: var(--z-over-board); }
 /* (its sign steps aside: at three times its size it read as a banner over the board) */
 .bea-garden .farm-sign { transition: opacity 250ms ease; }
 .bea-garden[data-vignette] .farm-sign { opacity: 0; }
