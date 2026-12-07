@@ -13,7 +13,7 @@ import * as THREE from "three";
 import type { CrowdGroup } from "./crowd";
 import { Builder, carBodyGeometry, jerseyGeometry } from "./builder";
 import { FLOOD, floodT } from "./shading";
-import { prng, WIN_COLS, WIN_ROWS } from "./textures";
+import { prng, WIN_COLS, WIN_ROWS, type InteriorKind } from "./textures";
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -131,7 +131,7 @@ export interface Level {
   cones: ConeDef[];
   posters: PosterDef[];
   vending: VendDef[];
-  interiors: Array<{ pos: THREE.Vector3; normal: THREE.Vector3; w: number; h: number; tint: string; seed: number }>;
+  interiors: Array<{ pos: THREE.Vector3; normal: THREE.Vector3; w: number; h: number; tint: string; seed: number; kind?: InteriorKind }>;
   vents: THREE.Vector3[];
   drips: THREE.Vector3[];
   bulbs: THREE.Vector3[];
@@ -144,11 +144,24 @@ export interface Level {
   theme?: DistrictTheme;
   /** Plan item 842: the facade kit's modules as placed along the street (id, where), for the kit's coverage test. */
   modules?: Array<{ id: KitModule; x: number; z: number }>;
+  /** Plan item 899: the street's shop units as built (variant, where), for the shopfront kit's test. */
+  shops?: Array<{ variant: ShopVariant; name: string; x: number; z: number }>;
 }
 
 /** Plan item 842: the market street's facade kit. Every module is built from the street's existing materials, so the
  * builder merges it into draw calls the street already makes (the phone's 260-call budget). */
-export type KitModule = "shopShutter" | "shopGlass" | "shopHalfShutter" | "shopDark" | "fascia" | "awning" | "neonBracket" | "plate" | "window" | "windowSurround" | "pilaster" | "balcony" | "acUnit" | "downpipe" | "fireEscape" | "wires" | "ledStrip" | "waterDoor" | "rollerBox" | "flyPosters" | "acLed" | "balconyLamp" | "escapeLamp";
+export type KitModule = "canopy" | "hatch" | "crates" | "noren" | "lantern" | "stairDoor" | "grille" | "shopShutter" | "shopGlass" | "shopHalfShutter" | "shopDark" | "fascia" | "awning" | "neonBracket" | "plate" | "window" | "windowSurround" | "pilaster" | "balcony" | "acUnit" | "downpipe" | "fireEscape" | "wires" | "ledStrip" | "waterDoor" | "rollerBox" | "flyPosters" | "acLed" | "balconyLamp" | "escapeLamp";
+
+/** Plan item 899: the shopfront kit's variants (each a different front, not just a different sign). */
+export type ShopVariant = "lobby" | "hatch" | "openStall" | "laundry" | "noren" | "stairDoor" | "grille" | "screens";
+export interface ShopUnit {
+  z0: number;
+  z1: number;
+  variant: ShopVariant;
+  kind: InteriorKind;
+  tint: string;
+  fascia: { text: string; color: string; style: SignStyle; broken?: [number, number]; flicker?: number };
+}
 
 export interface DistrictTheme {
   name: string;
@@ -213,6 +226,7 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
   const bulbs: THREE.Vector3[] = [];
   const modules: NonNullable<Level["modules"]> = [];
   const mod = (id: KitModule, x: number, z: number) => modules.push({ id, x, z });
+  const shops: NonNullable<Level["shops"]> = [];
   // The kit's own random stream, so dressing it doesn't reshuffle the street's lit windows and signs.
   const kr = prng(842);
   let seed = 1;
@@ -329,12 +343,30 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
     blade?: { text: string; color: string; style?: SignStyle; en?: string };
     fire?: boolean;
     interior?: string;
+    /** Plan item 899: the ground floor as several shops, each its own front (the building's fascia then unused). */
+    units?: ShopUnit[];
   }
   const west: Bld[] = [
-    { z0: 55, z1: 64, storeys: 5, mat: "brickDark", shop: "glass", fascia: { text: "HOTEL MARROW", color: NEON.amber, style: "tube" }, blade: { text: "ホテル", color: NEON.pink, style: "bladeTube", en: "HOTEL" }, interior: "#ffb070" },
-    { z0: 45.5, z1: 55, storeys: 4, mat: "plasterGreen", shop: "shutter", fascia: { text: "TOMAS EGGS", color: NEON.white, style: "box", flicker: 2, broken: [0, 1] }, fire: true },
-    { z0: 35.5, z1: 45.5, storeys: 6, mat: "concreteA", shop: "glass", fascia: { text: "0.99 NOODLE", color: NEON.green, style: "tube" }, blade: { text: "拉麺", color: NEON.green, style: "bladeTube", en: "NOODLE BAR" }, interior: "#ffd08a" },
-    { z0: 25, z1: 35.5, storeys: 4, mat: "brickRed", shop: "halfShutter", fascia: { text: "PAWN · CASH · CHIPS", color: NEON.yellow, style: "box" }, blade: { text: "質屋", color: NEON.amber, en: "PAWN SHOP" } },
+    { z0: 55, z1: 64, storeys: 5, mat: "brickDark", shop: "glass", fascia: { text: "HOTEL MARROW", color: NEON.amber, style: "tube" }, blade: { text: "ホテル", color: NEON.pink, style: "bladeTube", en: "HOTEL" }, interior: "#ffb070",
+      units: [
+        { z0: 59.2, z1: 64, variant: "lobby", kind: "hotel", tint: "#ffb070", fascia: { text: "HOTEL MARROW", color: NEON.amber, style: "tube" } },
+        { z0: 55, z1: 59.2, variant: "hatch", kind: "kiosk", tint: "#ffcf80", fascia: { text: "TABAC · LOTTO", color: NEON.red, style: "box" } },
+      ] },
+    { z0: 45.5, z1: 55, storeys: 4, mat: "plasterGreen", shop: "shutter", fascia: { text: "TOMAS EGGS", color: NEON.white, style: "box", flicker: 2, broken: [0, 1] }, fire: true,
+      units: [
+        { z0: 50.2, z1: 55, variant: "openStall", kind: "grocer", tint: "#ffe2a0", fascia: { text: "TOMAS EGGS", color: NEON.white, style: "box", flicker: 2, broken: [0, 1] } },
+        { z0: 45.5, z1: 50.2, variant: "laundry", kind: "laundry", tint: "#d8f2ff", fascia: { text: "COIN LAUNDRY", color: NEON.ice, style: "tube" } },
+      ] },
+    { z0: 35.5, z1: 45.5, storeys: 6, mat: "concreteA", shop: "glass", fascia: { text: "0.99 NOODLE", color: NEON.green, style: "tube" }, blade: { text: "拉麺", color: NEON.green, style: "bladeTube", en: "NOODLE BAR" }, interior: "#ffd08a",
+      units: [
+        { z0: 40.4, z1: 45.5, variant: "noren", kind: "noodle", tint: "#ffd08a", fascia: { text: "0.99 NOODLE", color: NEON.green, style: "tube" } },
+        { z0: 35.5, z1: 40.4, variant: "stairDoor", kind: "tailor", tint: "#ffe0b8", fascia: { text: "TAILOR · 2F", color: NEON.amber, style: "box" } },
+      ] },
+    { z0: 25, z1: 35.5, storeys: 4, mat: "brickRed", shop: "halfShutter", fascia: { text: "PAWN · CASH · CHIPS", color: NEON.yellow, style: "box" }, blade: { text: "質屋", color: NEON.amber, en: "PAWN SHOP" },
+      units: [
+        { z0: 31.4, z1: 35.5, variant: "grille", kind: "pawn", tint: "#ffcc70", fascia: { text: "PAWN · CASH", color: NEON.yellow, style: "box" } },
+        { z0: 25, z1: 31.4, variant: "screens", kind: "repair", tint: "#a0dcff", fascia: { text: "PHONE FIX", color: NEON.cyan, style: "tube" } },
+      ] },
     { z0: 15, z1: 21, storeys: 5, mat: "plasterPink", shop: "glass", fascia: { text: "KARAOKE 노래방", color: NEON.violet, style: "tube", broken: [0.62, 1] }, interior: "#ff70d0" },
     { z0: 5, z1: 15, storeys: 2, mat: "concreteB", shop: "shutter", fascia: { text: "RUIZ REPAIRS", color: NEON.cyan, style: "tube" } },
     { z0: -3, z1: 5, storeys: 2, mat: "corrugatedWall", shop: "dark" },
@@ -391,13 +423,180 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
       }
     }
   };
+  /**
+   * Plan item 899: one shop unit of a west building's ground floor. The street near the spawn was four long shopfronts
+   * of three kinds (a shutter block read as a flat wall); each building now holds two shops, every one a different
+   * front: a hotel lobby under a lit canopy, a tobacconist's hatch, an egg stall open to the street with its crates out,
+   * a coin laundry, a noodle bar behind a noren with red lanterns, a tailor's window beside a stair door, a pawn shop
+   * behind a grille under three brass balls, a phone repair shop. Every interior is a cell of one atlas (world.ts), so
+   * the eight shops add no draw calls; the triangles come out of the phone's fish (see the fish stall).
+   */
+  const ur = prng(899);
+  const shopUnit = (bd: Bld, u: ShopUnit) => {
+    const sx = W - 0.55;
+    const z0 = u.z0 + (u.z0 <= bd.z0 + 0.01 ? 0.6 : 0.25);
+    const z1 = u.z1 - (u.z1 >= bd.z1 - 0.01 ? 0.6 : 0.25);
+    const zc = (z0 + z1) / 2;
+    const len = z1 - z0;
+    const top = gf - 0.85;
+    shops.push({ variant: u.variant, name: u.fascia.text, x: W, z: zc });
+    // A pier between this shop and the next one south.
+    if (u.z0 > bd.z0 + 0.01) b.box(bd.mat, W - 0.3, gf / 2, u.z0, 0.6, gf, 0.5, { uv: 3, collide: "concrete", skip: ["top", "bottom", "nx"] });
+    const room = (y0: number, y1: number, za: number, zb: number, back = 0.25) =>
+      interiors.push({ pos: V(sx - back, (y0 + y1) / 2, (za + zb) / 2), normal: V(1, 0, 0), w: zb - za, h: y1 - y0, tint: u.tint, seed: 899 + shops.length, kind: u.kind });
+    /** A lit shop window: the room, the glass, a stall riser and mullions. */
+    const glassFront = (za: number, zb: number, panes: number, sill = 0.3) => {
+      room(sill, top, za, zb);
+      // (clear glass: the street's dark "glass" is an opaque mirror, behind which no room ever showed)
+      b.boxMinMax("clearGlass", sx, sill, za, sx + 0.03, top - 0.05, zb, { cover: "thin", mat: "glass", skip: ["nx", "top", "bottom", "pz", "nz"] });
+      b.boxMinMax("darkMetal", sx - 0.02, 0, za, sx + 0.08, sill, zb, { skip: ["nx", "bottom"] });
+      for (let k = 0; k <= panes; k++) {
+        const z = za + ((zb - za) * k) / panes;
+        b.boxMinMax("darkMetal", sx - 0.02, sill, z - 0.04, sx + 0.08, top, z + 0.04, { skip: ["nx", "top", "bottom"] });
+      }
+      mod("shopGlass", W, (za + zb) / 2);
+    };
+    const awning = (depth: number, y: number, tilt: number) => {
+      const aw = new THREE.PlaneGeometry(depth, len - 0.2, 1, 1);
+      aw.rotateX(-Math.PI / 2);
+      aw.rotateZ(-tilt);
+      aw.translate(W + depth / 2 - 0.05, y, zc);
+      b.add("tarp", aw, 0);
+      mod("awning", W, zc);
+      for (let z = z0 + 0.6; z < z1 - 0.4; z += 1.4 + ur()) drips.push(V(W + depth - 0.1, y - 0.3, z));
+    };
+    const f = u.fascia;
+    const fw = Math.min(len - 0.3, f.text.length * 0.4 + 0.7);
+    sign({ text: f.text, style: f.style, color: f.color, w: fw, h: 0.66, center: V(W + 0.14, gf - 0.45, zc), normal: V(1, 0, 0), flicker: f.flicker ?? 1, intensity: f.style === "tube" ? 5.5 : 2.4, broken: f.broken }, 0.8);
+    mod("fascia", W, zc);
+    switch (u.variant) {
+      case "lobby": {
+        // Glass doors in a bronze frame, a canopy out over the pavement lit along its edge, a red runner to the kerb.
+        glassFront(z0, z1, 4, 0.1);
+        b.box("blackPaint", W + 1.15, gf - 0.98, zc, 2.3, 0.16, len - 0.2, { skip: ["nx"] });
+        b.box("glowWarm", W + 2.3, gf - 1.07, zc, 0.04, 0.04, len - 0.4, { skip: ["top", "nx"] });
+        for (const e of [-1, 1]) {
+          b.cylinder("yellowPaint", V(W + 2.2, gf - 0.92, zc + e * (len / 2 - 0.4)), V(W, gf + 1.4, zc + e * (len / 2 - 0.4)), 0.025, 4);
+          b.tagLast("none");
+        }
+        b.box("paintRed", W + 1.1, L.kerb + 0.012, zc, 2.2, 0.02, 1.5, { skip: ["bottom"] });
+        light(V(W + 1.3, gf - 1.5, zc), "#ffc98a", 3.2, 5.5, V(0, -1, 0), 0, false);
+        mod("canopy", W, zc);
+        break;
+      }
+      case "hatch": {
+        // A kiosk's painted front with one lit serving hatch, a counter ledge, bills pasted below.
+        const hz0 = zc - 0.85;
+        const hz1 = zc + 0.85;
+        room(1.05, 2.1, hz0, hz1, 0.35);
+        b.boxMinMax("paintTeal", sx, 0, z0, sx + 0.05, 1.05, z1, { skip: ["nx", "bottom"], cover: "thin", mat: "metalSheet" });
+        b.boxMinMax("paintTeal", sx, 2.1, z0, sx + 0.05, top, z1, { skip: ["nx", "top"], cover: "thin", mat: "metalSheet" });
+        b.boxMinMax("paintTeal", sx, 1.05, z0, sx + 0.05, 2.1, hz0, { skip: ["nx", "top", "bottom"], cover: "thin", mat: "metalSheet" });
+        b.boxMinMax("paintTeal", sx, 1.05, hz1, sx + 0.05, 2.1, z1, { skip: ["nx", "top", "bottom"], cover: "thin", mat: "metalSheet" });
+        b.box("wood", sx + 0.25, 1.05, zc, 0.5, 0.06, 1.9, { skip: ["nx"] });
+        for (let i = 0; i < 2; i++) posters.push({ pos: V(sx + 0.06, 0.58, zc + (i ? 1 : -1) * (0.5 + len * 0.18)), normal: V(1, 0, 0), w: 0.7, h: 0.8, idx: Math.floor(ur() * 8) });
+        light(V(W + 0.6, 1.6, zc), "#ffcf80", 2.6, 4.5, V(1, 0, 0), 0, false);
+        mod("hatch", W, zc);
+        mod("flyPosters", W, zc);
+        break;
+      }
+      case "openStall": {
+        // The shutter rolled up into its box, the shop open to the street: trays up the back wall, crates out on the
+        // pavement under a deep striped awning and a bare bulb.
+        room(0.05, top, z0, z1, 0.45);
+        b.boxMinMax("darkMetal", sx - 0.05, top - 0.35, z0, sx + 0.12, top, z1, { skip: ["nx"] });
+        mod("rollerBox", W, zc);
+        awning(2.1, gf - 0.95, 0.42);
+        for (let i = 0; i < 3; i++) {
+          const cz = z0 + 0.7 + i * ((len - 1.4) / 2);
+          const n = 1 + (i % 2);
+          for (let k = 0; k < n; k++) b.box("wood", W + 0.45, L.kerb + 0.17 + k * 0.32, cz, 0.55, 0.3, 0.75, { skip: ["bottom", "nx"] });
+          b.box("styro", W + 0.45, L.kerb + 0.33 + (n - 1) * 0.32, cz, 0.5, 0.04, 0.7, { skip: ["bottom", "nx"] });
+        }
+        b.box("glowWarm", W + 0.9, gf - 1.45, zc, 0.1, 0.13, 0.1, { skip: ["top"] });
+        bulbs.push(V(W + 0.9, gf - 1.45, zc));
+        light(V(W + 1.0, gf - 1.7, zc), "#ffd9a0", 3.0, 5, null, 0, false);
+        mod("crates", W, zc);
+        break;
+      }
+      case "laundry": {
+        // Bright, cool and plain: wide panes on the machines and a little lit OPEN 24H in the glass.
+        glassFront(z0, z1, 2, 0.45);
+        sign({ text: "OPEN 24H", style: "tube", color: NEON.cyan, w: 1.05, h: 0.3, center: V(sx + 0.06, 1.75, zc + len * 0.25), normal: V(1, 0, 0), flicker: 0, intensity: 4 }, 0.4);
+        light(V(W + 1.0, 1.5, zc), "#dff4ff", 4.5, 7, V(1, 0, 0), 0, false);
+        break;
+      }
+      case "noren": {
+        // A noodle bar: glass both sides of a door hung with a split red curtain, a red lantern each side.
+        glassFront(z0, z1, 3, 0.55);
+        const dz = zc;
+        for (let i = 0; i < 4; i++) {
+          const nz = dz - 0.75 + 0.1 + i * 0.37;
+          b.box("paintRed", sx + 0.12, top - 0.42, nz + 0.16, 0.01, 0.72, 0.33, { skip: ["top", "bottom", "nx", "pz", "nz"] });
+        }
+        b.cylinder("darkMetal", V(sx + 0.14, top - 0.05, dz - 0.8), V(sx + 0.14, top - 0.05, dz + 0.8), 0.02, 4);
+        for (const e of [-1, 1]) {
+          const lz = zc + e * (len / 2 - 0.45);
+          b.cylinder("glowRed", V(W + 0.45, gf - 1.4, lz), V(W + 0.45, gf - 1.05, lz), 0.17, 8);
+          b.cylinder("darkMetal", V(W + 0.45, gf - 1.05, lz), V(W + 0.45, gf - 0.7, lz), 0.012, 3);
+          light(V(W + 0.7, gf - 1.25, lz), "#ff4a2a", 2.4, 4, null, 0, false);
+        }
+        mod("noren", W, zc);
+        mod("lantern", W, zc);
+        break;
+      }
+      case "stairDoor": {
+        // A tailor's window, and at its north end a street door to the stairs, its transom lit and a brass bell plate.
+        const dz0 = z1 - 1.15;
+        glassFront(z0, dz0 - 0.15, 2, 0.6);
+        b.box("wood", sx + 0.02, 1.05, z1 - 0.58, 0.06, 2.1, 0.95, { skip: ["nx"] });
+        b.box("glowWarm", sx + 0.03, 2.33, z1 - 0.58, 0.03, 0.28, 0.9, { skip: ["nx", "top", "bottom"] });
+        for (const dz of [dz0 - 0.08, z1 + 0.02]) b.box("darkMetal", sx + 0.04, 1.25, dz, 0.1, 2.5, 0.08, { skip: ["nx", "top", "bottom"] });
+        b.box("yellowPaint", sx + 0.07, 1.35, dz0 - 0.08, 0.02, 0.3, 0.12, { skip: ["nx", "bottom"] });
+        light(V(W + 0.3, 2.3, z1 - 0.58), "#ffcf8a", 1.8, 3.5, V(1, 0, 0), 0, false);
+        mod("stairDoor", W, z1 - 0.58);
+        break;
+      }
+      case "grille": {
+        // The pawn shop's lit counter seen through a security grille, three brass balls on a bracket over the door.
+        glassFront(z0, z1, 2, 0.5);
+        for (let z = z0 + 0.12; z < z1 - 0.05; z += 0.17) b.box("darkMetal", sx + 0.13, (top + 0.5) / 2, z, 0.025, top - 0.5, 0.025, { skip: ["top", "bottom", "nx"] });
+        for (const y of [0.6, top - 0.1]) b.boxMinMax("darkMetal", sx + 0.11, y - 0.03, z0, sx + 0.15, y + 0.03, z1, { skip: ["nx", "bottom"] });
+        const bz = z1 - 0.5;
+        b.cylinder("darkMetal", V(W, gf + 0.35, bz), V(W + 0.95, gf + 0.35, bz), 0.025, 4);
+        for (const [dx, dy] of [
+          [0.55, -0.05],
+          [0.95, -0.05],
+          [0.75, -0.38],
+        ] as const) {
+          const ball = new THREE.SphereGeometry(0.15, 7, 5);
+          ball.translate(W + dx, gf + 0.3 + dy - 0.12, bz);
+          b.add("yellowPaint", ball);
+        }
+        mod("grille", W, zc);
+        break;
+      }
+      case "screens": {
+        // A phone repair shop: its wall of screens through the glass and a cyan strip along the sill.
+        glassFront(z0, z1, 3, 0.4);
+        b.boxMinMax("glowCyan", sx + 0.08, 0.4, z0 + 0.05, sx + 0.1, 0.44, z1 - 0.05, { skip: ["nx", "bottom"] });
+        light(V(W + 0.9, 1.3, zc), "#8fdcff", 3.6, 6, V(1, 0, 0), 0, false);
+        mod("ledStrip", W, zc);
+        break;
+      }
+    }
+  };
   for (const bd of west) {
     const H = gf + st * (bd.storeys - 1);
     const len = bd.z1 - bd.z0;
     const zc = (bd.z0 + bd.z1) / 2;
     // Upper mass and ground floor (recessed shopfront).
     b.boxMinMax(bd.mat, W - 12, gf, bd.z0, W, H, bd.z1, { uv: 3, collide: "concrete", skip: ["bottom"] });
-    b.boxMinMax(bd.mat, W - 12, 0, bd.z0, W - 0.6, gf, bd.z1, { uv: 3, collide: "concrete", skip: ["top", "bottom"] });
+    // (plan item 899: the shop's back wall stands 1.25 m in, so the lit room behind the glass shows: at 0.6 m in, as
+    // before, it hid every interior. The collider keeps the old line, so nobody walks through the glass.)
+    b.boxMinMax(bd.mat, W - 12, 0, bd.z0, W - 1.25, gf, bd.z1, { uv: 3, skip: ["top", "bottom"] });
+    b.collide(new THREE.Box3(V(W - 12, 0, bd.z0), V(W - 0.6, gf, bd.z1)), "concrete");
+    b.boxMinMax("blackPaint", W - 1.25, gf - 0.9, bd.z0, W - 0.55, gf - 0.85, bd.z1, { skip: ["top", "px", "nx", "pz", "nz"] });
     // End piers framing the shop.
     for (const z of [bd.z0 + 0.3, bd.z1 - 0.3]) b.box(bd.mat, W - 0.3, gf / 2, z, 0.6, gf, 0.6, { uv: 3, collide: "concrete" });
     // Fascia band above the shopfront.
@@ -409,65 +608,72 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
     b.boxMinMax(bd.mat, W - 12, H + 0.45, bd.z0, W - 11.6, H + 1.3, bd.z1, { uv: 2 });
     b.boxMinMax(bd.mat, W - 0.4, H + 0.45, bd.z0, W, H + 1.1, bd.z1, { uv: 2 });
     drips.push(V(W + 0.3, H, zc), V(W + 0.3, H, bd.z0 + 1));
-    // Shopfront.
-    const shopZ0 = bd.z0 + 0.6;
-    const shopZ1 = bd.z1 - 0.6;
-    const sx = W - 0.55;
-    mod(bd.shop === "shutter" ? "shopShutter" : bd.shop === "halfShutter" ? "shopHalfShutter" : bd.shop === "glass" ? "shopGlass" : "shopDark", W, zc);
-    if (bd.shop === "shutter" || bd.shop === "halfShutter") {
-      const top = bd.shop === "shutter" ? gf - 0.85 : gf - 0.85;
-      const bottom = bd.shop === "shutter" ? 0 : 1.15;
-      b.boxMinMax("shutter", sx, bottom, shopZ0, sx + 0.05, top, shopZ1, { uv: 2.5, cover: "thin", mat: "metalSheet" });
-      b.boxMinMax("darkMetal", sx - 0.05, top - 0.35, shopZ0, sx + 0.12, top, shopZ1);
-      mod("rollerBox", W, zc);
-      // Slice 2: a closed shutter is fly-posted, bills pasted over bills (the posters' one instanced draw).
-      if (bd.shop === "shutter") {
-        const n = 1 + Math.floor(kr() * 3);
-        for (let i = 0; i < n; i++) {
-          const pz = shopZ0 + 0.6 + (shopZ1 - shopZ0 - 1.2) * kr();
-          posters.push({ pos: V(sx + 0.06 + i * 0.002, 1.0 + kr() * 0.9, pz), normal: V(1, 0, 0), w: 0.8, h: 1.15, idx: Math.floor(kr() * 8) });
-        }
-        mod("flyPosters", W, zc);
-      }
-      if (bd.shop === "halfShutter") {
-        interiors.push({ pos: V(sx - 0.4, bottom / 2 + 0.05, (shopZ0 + shopZ1) / 2), normal: V(1, 0, 0), w: shopZ1 - shopZ0, h: bottom, tint: "#7a4a22", seed: seed++ });
-        light(V(W + 0.3, 0.4, (shopZ0 + shopZ1) / 2), "#ffb070", 2.2, 5, V(1, 0, 0));
-      }
-    } else if (bd.shop === "glass") {
-      interiors.push({ pos: V(sx - 0.25, (gf - 0.85) / 2, (shopZ0 + shopZ1) / 2), normal: V(1, 0, 0), w: shopZ1 - shopZ0, h: gf - 0.85, tint: bd.interior ?? "#ffd090", seed: seed++ });
-      b.boxMinMax("glass", sx, 0.3, shopZ0, sx + 0.03, gf - 0.9, shopZ1, { cover: "thin", mat: "glass" });
-      b.boxMinMax("darkMetal", sx - 0.02, 0, shopZ0, sx + 0.08, 0.3, shopZ1);
-      for (let z = shopZ0; z <= shopZ1 + 0.01; z += (shopZ1 - shopZ0) / 3) b.boxMinMax("darkMetal", sx - 0.02, 0, z - 0.04, sx + 0.08, gf - 0.85, z + 0.04);
-      light(V(W + 0.9, 1.6, (shopZ0 + shopZ1) / 2), bd.interior ?? "#ffd090", 4.5, 8, V(1, 0, 0));
+    if (bd.units) {
+      for (const u of bd.units) shopUnit(bd, u);
+      // (the same draws from the street's stream as the single shopfront's awning drips, so the lit windows and signs
+      // further down the street don't reshuffle)
+      if (bd.shop === "glass") for (let z = bd.z0 + 1.2; z < bd.z1 - 1; z += r(1.5, 3)) void z;
     } else {
-      b.boxMinMax("rust", sx, 0, shopZ0, sx + 0.05, gf - 0.85, shopZ1, { uv: 2, cover: "thin", mat: "metalSheet" });
-    }
-    // The fascia sign.
-    if (bd.fascia) {
-      mod("fascia", W, zc);
-      const w = Math.min(len - 2.2, bd.fascia.text.length * 0.42 + 0.8);
-      sign({
-        text: bd.fascia.text,
-        style: bd.fascia.style,
-        color: bd.fascia.color,
-        w,
-        h: 0.72,
-        center: V(W + 0.14, gf - 0.45, zc),
-        normal: V(1, 0, 0),
-        flicker: bd.fascia.flicker ?? 1,
-        intensity: bd.fascia.style === "tube" ? 5.5 : 2.4,
-        broken: bd.fascia.broken,
-      });
-    }
-    // Awnings over lit shopfronts, and a low stack of small blade signs at the south corner.
-    if (bd.shop === "glass") {
-      const aw = new THREE.PlaneGeometry(1.5, len - 1.6, 1, 1);
-      aw.rotateX(-Math.PI / 2);
-      aw.rotateZ(-0.32);
-      aw.translate(W + 0.7, gf - 0.95, zc);
-      b.add("tarp", aw, 0);
-      mod("awning", W, zc);
-      for (let z = bd.z0 + 1.2; z < bd.z1 - 1; z += r(1.5, 3)) drips.push(V(W + 1.4, gf - 1.2, z));
+      // Shopfront.
+      const shopZ0 = bd.z0 + 0.6;
+      const shopZ1 = bd.z1 - 0.6;
+      const sx = W - 0.55;
+      mod(bd.shop === "shutter" ? "shopShutter" : bd.shop === "halfShutter" ? "shopHalfShutter" : bd.shop === "glass" ? "shopGlass" : "shopDark", W, zc);
+      if (bd.shop === "shutter" || bd.shop === "halfShutter") {
+        const top = bd.shop === "shutter" ? gf - 0.85 : gf - 0.85;
+        const bottom = bd.shop === "shutter" ? 0 : 1.15;
+        b.boxMinMax("shutter", sx, bottom, shopZ0, sx + 0.05, top, shopZ1, { uv: 2.5, cover: "thin", mat: "metalSheet" });
+        b.boxMinMax("darkMetal", sx - 0.05, top - 0.35, shopZ0, sx + 0.12, top, shopZ1);
+        mod("rollerBox", W, zc);
+        // Slice 2: a closed shutter is fly-posted, bills pasted over bills (the posters' one instanced draw).
+        if (bd.shop === "shutter") {
+          const n = 1 + Math.floor(kr() * 3);
+          for (let i = 0; i < n; i++) {
+            const pz = shopZ0 + 0.6 + (shopZ1 - shopZ0 - 1.2) * kr();
+            posters.push({ pos: V(sx + 0.06 + i * 0.002, 1.0 + kr() * 0.9, pz), normal: V(1, 0, 0), w: 0.8, h: 1.15, idx: Math.floor(kr() * 8) });
+          }
+          mod("flyPosters", W, zc);
+        }
+        if (bd.shop === "halfShutter") {
+          interiors.push({ pos: V(sx - 0.4, bottom / 2 + 0.05, (shopZ0 + shopZ1) / 2), normal: V(1, 0, 0), w: shopZ1 - shopZ0, h: bottom, tint: "#7a4a22", seed: seed++ });
+          light(V(W + 0.3, 0.4, (shopZ0 + shopZ1) / 2), "#ffb070", 2.2, 5, V(1, 0, 0));
+        }
+      } else if (bd.shop === "glass") {
+        interiors.push({ pos: V(sx - 0.25, (gf - 0.85) / 2, (shopZ0 + shopZ1) / 2), normal: V(1, 0, 0), w: shopZ1 - shopZ0, h: gf - 0.85, tint: bd.interior ?? "#ffd090", seed: seed++ });
+        b.boxMinMax("glass", sx, 0.3, shopZ0, sx + 0.03, gf - 0.9, shopZ1, { cover: "thin", mat: "glass" });
+        b.boxMinMax("darkMetal", sx - 0.02, 0, shopZ0, sx + 0.08, 0.3, shopZ1);
+        for (let z = shopZ0; z <= shopZ1 + 0.01; z += (shopZ1 - shopZ0) / 3) b.boxMinMax("darkMetal", sx - 0.02, 0, z - 0.04, sx + 0.08, gf - 0.85, z + 0.04);
+        light(V(W + 0.9, 1.6, (shopZ0 + shopZ1) / 2), bd.interior ?? "#ffd090", 4.5, 8, V(1, 0, 0));
+      } else {
+        b.boxMinMax("rust", sx, 0, shopZ0, sx + 0.05, gf - 0.85, shopZ1, { uv: 2, cover: "thin", mat: "metalSheet" });
+      }
+      // The fascia sign.
+      if (bd.fascia) {
+        mod("fascia", W, zc);
+        const w = Math.min(len - 2.2, bd.fascia.text.length * 0.42 + 0.8);
+        sign({
+          text: bd.fascia.text,
+          style: bd.fascia.style,
+          color: bd.fascia.color,
+          w,
+          h: 0.72,
+          center: V(W + 0.14, gf - 0.45, zc),
+          normal: V(1, 0, 0),
+          flicker: bd.fascia.flicker ?? 1,
+          intensity: bd.fascia.style === "tube" ? 5.5 : 2.4,
+          broken: bd.fascia.broken,
+        });
+      }
+      // Awnings over lit shopfronts, and a low stack of small blade signs at the south corner.
+      if (bd.shop === "glass") {
+        const aw = new THREE.PlaneGeometry(1.5, len - 1.6, 1, 1);
+        aw.rotateX(-Math.PI / 2);
+        aw.rotateZ(-0.32);
+        aw.translate(W + 0.7, gf - 0.95, zc);
+        b.add("tarp", aw, 0);
+        mod("awning", W, zc);
+        for (let z = bd.z0 + 1.2; z < bd.z1 - 1; z += r(1.5, 3)) drips.push(V(W + 1.4, gf - 1.2, z));
+      }
     }
     if (rand() < 0.75 && bd.storeys > 2 && !(bd.z0 < 52 && bd.z1 > 25)) {
       const stack = [pick(["酒", "鮨", "薬", "宿", "麺", "茶", "灯"]), pick(["BAR", "24H", "ATM", "OPEN", "VAPE"]), pick(["占", "魚", "肉", "湯"])];
@@ -734,7 +940,8 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
       for (let i = 0; i < 18; i++) {
         const fx = x0 + 0.25 + rand() * 0.7;
         const fz = z - w / 2 + 0.3 + rand() * (w - 0.6);
-        const fish = new THREE.SphereGeometry(1, 7, 5);
+        // (plan item 899: 5x3 on the phone, where a fish is a few pixels long: it pays for the shopfront kit's triangles)
+        const fish = relief ? new THREE.SphereGeometry(1, 7, 5) : new THREE.SphereGeometry(1, 5, 3);
         fish.scale(0.2, 0.04, 0.06);
         b.shape("fish", fish, V(fx, y0 + 1.05, fz), r(0, Math.PI), undefined, 0.3);
         const tail = new THREE.ConeGeometry(0.05, 0.1, 4);
@@ -1371,6 +1578,7 @@ export function buildLevel(quality: "phone" | "high" | "ultra"): Level {
 
   return {
     modules,
+    shops,
     builder: b,
     markers,
     lights,

@@ -34,4 +34,17 @@ describe("NIGHT SHIFT facade kit (plan item 842)", () => {
     for (const id of ["balconyLamp", "escapeLamp", "acLed", "balcony"]) expect(phone.has(id as never), id).toBe(false);
     expect(phone.has("flyPosters")).toBe(true);
   });
+
+  // Plan item 899: the opening street's shopfronts: eight or more different shop fronts within 30 m of the spawn,
+  // on the phone too (the kit's interiors share one atlas and draw call).
+  for (const q of ["high", "phone"] as const) {
+    it(`builds 8+ distinct shopfront variants within 30 m of the spawn (${q})`, () => {
+      const lv = q === "high" ? level : buildLevel("phone");
+      const spawn = lv.markers.player![0]!;
+      const near = (lv.shops ?? []).filter((s) => Math.hypot(s.x - spawn.x, s.z - spawn.z) <= 30);
+      expect(new Set(near.map((s) => s.variant)).size, near.map((s) => `${s.variant}@${s.z.toFixed(1)}`).join(", ")).toBeGreaterThanOrEqual(8);
+      expect(new Set(near.map((s) => s.name)).size).toBe(near.length);
+      expect(lv.interiors.filter((i) => i.kind && i.kind !== "shelves").length).toBeGreaterThanOrEqual(8);
+    });
+  }
 });

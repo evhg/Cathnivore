@@ -751,29 +751,203 @@ export function tarpTexture(): THREE.CanvasTexture {
 }
 
 /** The inside of a lit shop, seen through glass: shelves, a counter, a fridge glow. */
-export function shopInterior(seed: number, tint: string): THREE.CanvasTexture {
-  const c = canvas(256, 128);
-  const g = c.getContext("2d")!;
+/** Plan item 899: the kinds of room a shopfront shows (each painted differently, all in one atlas). */
+export type InteriorKind = "shelves" | "hotel" | "kiosk" | "grocer" | "laundry" | "noodle" | "tailor" | "pawn" | "repair";
+
+/** A shop interior painted into a 2:1 cell of a canvas (x, y, w, h): the far wall, its goods and a figure or two in
+ * silhouette, lit from inside. `shelves` is the old generic shop; the rest are plan item 899's shopfront kit. */
+export function paintInterior(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, seed: number, tint: string, kind: InteriorKind = "shelves"): void {
   const rand = prng(seed);
+  g.save();
+  g.beginPath();
+  g.rect(x, y, w, h);
+  g.clip();
+  g.translate(x, y);
+  g.scale(w / 256, h / 128);
   const gr = g.createLinearGradient(0, 0, 0, 128);
   gr.addColorStop(0, tint);
   gr.addColorStop(1, "#140d08");
   g.fillStyle = gr;
   g.fillRect(0, 0, 256, 128);
-  for (let s = 0; s < 4; s++) {
-    g.fillStyle = "rgba(0,0,0,0.6)";
-    g.fillRect(0, 20 + s * 24, 256, 4);
-    for (let k = 0; k < 18; k++) {
-      g.fillStyle = `hsla(${rand() * 360},60%,${30 + rand() * 30}%,0.85)`;
-      g.fillRect(rand() * 250, 8 + s * 24, 6 + rand() * 10, 12);
+  const hsl = (hu: number, s: number, l: number, a = 1) => `hsla(${hu},${s}%,${l}%,${a})`;
+  const figure = (fx: number, fy: number, sc = 1) => {
+    g.fillStyle = "rgba(0,0,0,0.82)";
+    g.beginPath();
+    g.ellipse(fx, fy, 8 * sc, 10 * sc, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillRect(fx - 13 * sc, fy + 9 * sc, 26 * sc, 128);
+  };
+  const lamp = (lx: number, ly: number, col: string, r = 30) => {
+    const lg = g.createRadialGradient(lx, ly, 0, lx, ly, r);
+    lg.addColorStop(0, col);
+    lg.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = lg;
+    g.fillRect(lx - r, ly - r, r * 2, r * 2);
+  };
+  if (kind === "shelves") {
+    for (let s = 0; s < 4; s++) {
+      g.fillStyle = "rgba(0,0,0,0.6)";
+      g.fillRect(0, 20 + s * 24, 256, 4);
+      for (let k = 0; k < 18; k++) {
+        g.fillStyle = hsl(rand() * 360, 60, 30 + rand() * 30, 0.85);
+        g.fillRect(rand() * 250, 8 + s * 24, 6 + rand() * 10, 12);
+      }
     }
+    g.fillStyle = "rgba(0,0,0,0.8)";
+    g.fillRect(150, 80, 106, 48);
+    figure(120, 92);
+  } else if (kind === "hotel") {
+    // A lobby: a panelled wall, a long reception desk with a brass lamp, a palm, a chandelier's glow.
+    for (let i = 0; i < 9; i++) {
+      g.fillStyle = i % 2 ? "rgba(60,30,10,0.35)" : "rgba(255,210,150,0.12)";
+      g.fillRect(i * 30, 0, 28, 84);
+    }
+    lamp(128, 14, "rgba(255,230,170,0.95)", 46);
+    g.fillStyle = "#3a200c";
+    g.fillRect(60, 78, 150, 50);
+    g.fillStyle = "#c89a50";
+    g.fillRect(60, 76, 150, 4);
+    lamp(186, 66, "rgba(255,200,120,0.9)", 16);
+    figure(120, 62, 0.9);
+    g.strokeStyle = "rgba(20,40,10,0.9)";
+    g.lineWidth = 4;
+    for (let k = 0; k < 7; k++) {
+      g.beginPath();
+      g.moveTo(26, 110);
+      g.quadraticCurveTo(26 + (k - 3) * 6, 70, 26 + (k - 3) * 14, 60 + Math.abs(k - 3) * 6);
+      g.stroke();
+    }
+  } else if (kind === "kiosk") {
+    // A tobacconist's hatch: a wall of cartons, lottery slips, magazines pegged on a wire.
+    for (let r = 0; r < 4; r++)
+      for (let k = 0; k < 16; k++) {
+        g.fillStyle = hsl([0, 210, 45, 0][(k + r) % 4]!, (k + r) % 4 === 3 ? 0 : 70, 30 + ((k * 7 + r) % 5) * 8, 0.95);
+        g.fillRect(4 + k * 16, 6 + r * 16, 13, 13);
+      }
+    g.fillStyle = "rgba(0,0,0,0.5)";
+    g.fillRect(0, 70, 256, 3);
+    for (let k = 0; k < 9; k++) {
+      g.fillStyle = hsl(rand() * 360, 80, 55);
+      g.fillRect(8 + k * 28, 76, 22, 28);
+    }
+    figure(200, 96, 1.1);
+  } else if (kind === "grocer") {
+    // Egg trays and crates of greens and oranges stepped up the back wall.
+    for (let r = 0; r < 3; r++) {
+      g.fillStyle = "#4a2a12";
+      g.fillRect(0, 34 + r * 32, 256, 6);
+      for (let k = 0; k < 8; k++) {
+        const egg = (k + r) % 3 === 0;
+        g.fillStyle = egg ? "#d8c7a4" : hsl([95, 30, 10][(k + r) % 3]!, 75, 42, 1);
+        for (let j = 0; j < 6; j++) {
+          g.beginPath();
+          g.ellipse(10 + k * 32 + (j % 3) * 8, 20 + r * 32 + Math.floor(j / 3) * 7, egg ? 3.4 : 4.2, egg ? 4.2 : 4.2, 0, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+    }
+    lamp(70, 6, "rgba(255,240,200,0.9)", 26);
+    lamp(190, 6, "rgba(255,240,200,0.9)", 26);
+    figure(150, 100, 1.1);
+  } else if (kind === "laundry") {
+    // Coin laundry: white walls, two rows of round machine doors, one turning, a bench.
+    g.fillStyle = "rgba(200,225,235,0.3)";
+    g.fillRect(0, 0, 256, 128);
+    for (let r = 0; r < 2; r++)
+      for (let k = 0; k < 6; k++) {
+        const cx = 22 + k * 42;
+        const cy = 30 + r * 46;
+        g.fillStyle = "#7f9098";
+        g.fillRect(cx - 19, cy - 20, 38, 40);
+        g.fillStyle = "#24343e";
+        g.beginPath();
+        g.arc(cx, cy, 14, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = (k + r) % 3 === 0 ? hsl(rand() * 360, 60, 55, 0.9) : "rgba(120,190,230,0.55)";
+        g.beginPath();
+        g.arc(cx, cy, 10, 0, Math.PI * 2);
+        g.fill();
+      }
+    g.fillStyle = "#38464e";
+    g.fillRect(0, 118, 256, 10);
+    figure(130, 104, 0.8);
+  } else if (kind === "noodle") {
+    // A counter bar: steam over the pots, red lanterns, menu boards, stools and two backs at the counter.
+    for (let k = 0; k < 6; k++) {
+      g.fillStyle = "#f3e2b8";
+      g.fillRect(10 + k * 41, 8, 34, 26);
+      g.fillStyle = "#5a1a10";
+      for (let j = 0; j < 3; j++) g.fillRect(14 + k * 41, 12 + j * 7, 18 + ((k + j) % 3) * 4, 3);
+    }
+    for (let k = 0; k < 4; k++) lamp(30 + k * 64, 46, "rgba(255,70,40,0.85)", 14);
+    g.fillStyle = "rgba(255,255,255,0.18)";
+    for (let k = 0; k < 5; k++) g.fillRect(40 + k * 40 + rand() * 8, 40, 10, 40);
+    g.fillStyle = "#2a1408";
+    g.fillRect(0, 84, 256, 12);
+    g.fillStyle = "#b07030";
+    g.fillRect(0, 82, 256, 3);
+    figure(80, 80, 0.95);
+    figure(170, 82, 0.9);
+  } else if (kind === "tailor") {
+    // Bolts of cloth in a rack and two dressed forms in the window.
+    for (let k = 0; k < 14; k++) {
+      g.fillStyle = hsl(rand() * 360, 45, 28 + rand() * 25);
+      g.fillRect(4 + k * 18, 10, 15, 50);
+    }
+    for (const fx of [70, 180]) {
+      g.fillStyle = hsl(rand() < 0.5 ? 350 : 30, 35, 35);
+      g.beginPath();
+      g.moveTo(fx - 18, 66);
+      g.lineTo(fx + 18, 66);
+      g.lineTo(fx + 24, 116);
+      g.lineTo(fx - 24, 116);
+      g.fill();
+      g.fillStyle = "#1a120c";
+      g.fillRect(fx - 2, 116, 4, 12);
+      g.fillRect(fx - 6, 56, 12, 10);
+    }
+    lamp(125, 20, "rgba(255,230,190,0.8)", 40);
+  } else if (kind === "pawn") {
+    // Guitars on the wall, a lit glass counter of watches and rings.
+    for (let k = 0; k < 5; k++) {
+      const gx = 20 + k * 30;
+      g.fillStyle = hsl(20 + k * 12, 60, 30 + (k % 2) * 12);
+      g.beginPath();
+      g.ellipse(gx, 52, 10, 13, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillRect(gx - 2, 8, 4, 40);
+    }
+    g.fillStyle = "rgba(255,240,200,0.75)";
+    g.fillRect(150, 70, 106, 30);
+    for (let k = 0; k < 12; k++) {
+      g.fillStyle = k % 3 ? "#e8c050" : "#d0d8e0";
+      g.beginPath();
+      g.arc(158 + k * 8, 86, 2.6, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = "#24160c";
+    g.fillRect(150, 100, 106, 28);
+    figure(200, 52, 0.9);
+  } else if (kind === "repair") {
+    // Phone repair: a wall of glowing handsets and screens, a bench with a lamp.
+    for (let r = 0; r < 3; r++)
+      for (let k = 0; k < 12; k++) {
+        g.fillStyle = "#0c0c10";
+        g.fillRect(6 + k * 21, 6 + r * 26, 16, 22);
+        g.fillStyle = hsl([200, 190, 280, 160][(k + r) % 4]!, 80, 45 + rand() * 20, 0.95);
+        g.fillRect(8 + k * 21, 8 + r * 26, 12, 17);
+      }
+    g.fillStyle = "#1c1c22";
+    g.fillRect(0, 92, 256, 36);
+    lamp(60, 90, "rgba(200,240,255,0.95)", 22);
+    figure(170, 84, 0.95);
   }
-  g.fillStyle = "rgba(0,0,0,0.8)";
-  g.fillRect(150, 80, 106, 48);
-  g.beginPath();
-  g.ellipse(120, 92, 9, 11, 0, 0, Math.PI * 2);
-  g.fill();
-  g.fillRect(108, 102, 24, 26);
+  g.restore();
+}
+
+export function shopInterior(seed: number, tint: string): THREE.CanvasTexture {
+  const c = canvas(256, 128);
+  paintInterior(c.getContext("2d")!, 0, 0, 256, 128, seed, tint);
   return canvasTexture(c);
 }
 

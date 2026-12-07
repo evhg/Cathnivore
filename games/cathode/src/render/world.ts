@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { compileFrame, compileOffscreen } from "./warm";
 import type { CreateWorld, Quality, Surface, World, WorldEvent } from "./types";
 import { installFog, createShared, patchMaterial, FLOOD } from "./shading";
-import { loadPbr, noiseTexture, windowAtlas, WIN_COLS, WIN_ROWS, posterAtlas, POSTER_COUNT, shopInterior, vendingFront } from "./textures";
+import { loadPbr, noiseTexture, windowAtlas, WIN_COLS, WIN_ROWS, posterAtlas, POSTER_COUNT, paintInterior, canvas, canvasTexture, vendingFront } from "./textures";
 import { L, type Level } from "./level";
 import { buildDistrict } from "./levels";
 import { createMaterials } from "./materials";
@@ -720,12 +720,36 @@ function addWindows(scene: THREE.Scene, level: Level, shared: ReturnType<typeof 
 
 /** Lit shop interiors behind the glass (and under half-open shutters). */
 function addInteriors(scene: THREE.Scene, level: Level): void {
-  for (const it of level.interiors) {
-    const tex = shopInterior(it.seed, it.tint);
-    const mat = new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(2.2, 2.2, 2.2) });
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(it.w, it.h), mat);
-    mesh.position.copy(it.pos);
-    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), it.normal);
+  // Plan item 899: every interior is a cell of one atlas and all of them one mesh (was a texture and a draw call each,
+  // which kept the market's shopfronts few: the phone's firefight sits at its 260-call budget).
+  const its = level.interiors;
+  if (its.length) {
+    const COLS = 4;
+    const CW = 256;
+    const CH = 128;
+    const rows = Math.ceil(its.length / COLS);
+    let H = 1;
+    while (H < rows * CH) H *= 2;
+    const c = canvas(COLS * CW, H);
+    const g = c.getContext("2d")!;
+    const geos = its.map((it, i) => {
+      const cx = (i % COLS) * CW;
+      const cy = Math.floor(i / COLS) * CH;
+      paintInterior(g, cx, cy, CW, CH, it.seed, it.tint, it.kind);
+      const geo = new THREE.PlaneGeometry(it.w, it.h);
+      // UVs into the cell, inset 2 px so mip levels don't bleed the next room in.
+      const uv = geo.getAttribute("uv") as THREE.BufferAttribute;
+      for (let k = 0; k < uv.count; k++) {
+        const u = (cx + 2 + uv.getX(k) * (CW - 4)) / c.width;
+        const v = 1 - (cy + 2 + (1 - uv.getY(k)) * (CH - 4)) / c.height;
+        uv.setXY(k, u, v);
+      }
+      geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), it.normal));
+      geo.translate(it.pos.x, it.pos.y, it.pos.z);
+      return geo;
+    });
+    const mat = new THREE.MeshBasicMaterial({ map: canvasTexture(c), color: new THREE.Color(2.2, 2.2, 2.2) });
+    const mesh = new THREE.Mesh(mergeGeometries(geos, false)!, mat);
     mesh.name = "interior";
     scene.add(mesh);
   }
