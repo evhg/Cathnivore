@@ -1722,6 +1722,10 @@ function fleetTop(ctx: C, kind: EnemyKind, s: number): void {
       flankStripes(ctx, x0, L, bw, 0.04, 0.84, "#ffd23f");
       rr(ctx, x0 + L * 0.05, -bw * 0.34, L * 0.62, bw * 0.68, s * 0.03, "#a676e0");
       rr(ctx, x0 + L * 0.6, -bw * 0.3, L * 0.06, bw * 0.6, s * 0.01, "#ffd23f");
+      // Plan item 905: a rush van's rear spoiler, wider than the body, so its outline parts from the pickup's (their
+      // masks overlapped by 0.8 at a 24 px cell): a wing across the tail, its tips past both flanks.
+      rr(ctx, x0 - s * 0.03, -bw / 2 - s * 0.06, L * 0.12, bw + s * 0.12, s * 0.02, "#6d3aa8");
+      rr(ctx, x0 - s * 0.01, -bw / 2 - s * 0.04, L * 0.05, bw + s * 0.08, s * 0.01, "#ffd23f");
       break;
     }
     case "pickup": {
