@@ -250,6 +250,22 @@ function popScale(k: number): number {
 
 /** Plan item 285: which way the lane runs where this enemy is: "up" or "down" on a vertical run (drawn from
  *  above), else undefined (the side view). */
+/** Plan item 905: how long a turned-back Fleet vehicle stays on screen (the spec's 600-900 ms). */
+export const TURN_BACK_S = 0.78;
+
+/**
+ * Plan item 905: a turned-back vehicle at `age` seconds: its nose dip (0-1, the first 120 ms), how far it has
+ * reversed (tiles, easing in after the brake) and its opacity (fading over the last half). Under reduced motion it
+ * neither dips nor moves, only fades.
+ */
+export function turnBack(age: number, reduced: boolean): { dip: number; back: number; alpha: number } {
+  const alpha = Math.max(0, Math.min(1, (TURN_BACK_S - age) / (TURN_BACK_S * 0.55)));
+  if (reduced) return { dip: 0, back: 0, alpha };
+  const dip = age < 0.12 ? Math.sin((age / 0.12) * Math.PI) : 0;
+  const u = Math.max(0, Math.min(1, (age - 0.12) / (TURN_BACK_S - 0.12)));
+  return { dip, back: 0.9 * u * u, alpha };
+}
+
 function runOf(level: Level, e: { dist: number; lane?: number | null }): "up" | "down" | undefined {
   const path = e.lane && level.path2 ? level.path2 : level.path;
   const h = headingAt(path, e.dist);
@@ -297,6 +313,10 @@ export class Renderer {
   private pies: PieFlight[] = [];
   /** Defeated enemies tipping over and fading where they fell. */
   private fallen: { kind: EnemyKind; x: number; y: number; facing: 1 | -1; age: number }[] = [];
+  /** Plan item 905: a Fleet vehicle turned back (its last layer gone): it brakes, puffs and reverses off its lane. */
+  private turned: { kind: EnemyKind; x: number; y: number; facing: 1 | -1; heading: "up" | "down" | undefined; above: boolean; age: number }[] = [];
+  /** Each vehicle's run as last drawn (plan item 905), so a turned-back one reverses the way it came. */
+  private lastRun = new Map<number, "up" | "down" | undefined>();
   private zaps: Array<{ x: number; y: number; toX: number; toY: number; age: number; life: number }> = [];
   private fired = new Map<number, number>();
   private hitAt = new Map<number, number>();
@@ -538,6 +558,7 @@ export class Renderer {
     this.decals = [];
     this.pies = [];
     this.fallen = [];
+    this.turned = [];
     this.zaps = [];
     this.fired.clear();
     this.hitAt.clear();
@@ -711,6 +732,16 @@ export class Renderer {
           if (e.bounty === 0) {
             // Fleet: the last layer just leaves a scrap of parcel tape (its Mark came with the knock).
             if (this.parts.length < 400) this.burst(e.x, e.y - 0.05, 0.7);
+            // Plan item 905: and the vehicle is turned back: it brakes, puffs and reverses off the way it came.
+            if (this.turned.length < 24 && !isBig(e.kind)) {
+              const facing = (e.id !== undefined ? this.facing.get(e.id) : undefined) ?? this.lastFacing(e.x);
+              const heading = e.id !== undefined ? this.lastRun.get(e.id) : undefined;
+              this.turned.push({ kind: e.kind, x: e.x, y: e.y, facing, heading, above: game.level.rules === "fleet", age: 0 });
+              if (!this.reducedMotion && this.parts.length < 390) {
+                const [fx, fy] = heading === "down" ? [0, 1] : heading === "up" ? [0, -1] : [facing, 0];
+                for (let i = 0; i < 6; i++) this.parts.push(this.particle(e.x + fx * 0.3, e.y + fy * 0.3 + 0.15, i % 2 ? "#e8e2d4" : "#a8a093", "dot", 0.1, 0.55));
+              }
+            }
             break;
           }
           if (this.fallen.length < 24)
@@ -1568,6 +1599,33 @@ export class Renderer {
     // Plan item 871: the hit effects (rings, sparks, chips) under the vehicles, so a busy lane still shows what is
     // getting through; the smoke and the floating numbers draw over them later.
     this.drawParticles(dt, X, Y, s, "under");
+    // Plan item 905: a turned-back vehicle brakes (its nose dips for 120 ms), then reverses off the way it came,
+    // easing in and fading over 780 ms in all; under reduced motion it only fades where it stopped.
+    this.turned = this.turned.filter((v) => (v.age += dt) < TURN_BACK_S);
+    for (const v of this.turned) {
+      const { dip, back, alpha } = turnBack(v.age, this.reducedMotion);
+      const [dx, dy] = v.heading === "down" ? [0, 1] : v.heading === "up" ? [0, -1] : [v.facing, 0];
+      const vx = v.x - dx * back;
+      const vy = v.y - dy * back;
+      items.push({
+        y: vy + 0.2,
+        draw: () => {
+          const px = X(vx);
+          const py = Y(vy + 0.2);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          if (dip && !v.heading) {
+            // The nose dips: a small tip forward about the rear wheels.
+            const rx = px - v.facing * s * 0.3;
+            ctx.translate(rx, py);
+            ctx.rotate(v.facing * dip * 0.09);
+            ctx.translate(-rx, -py);
+          } else if (dip) ctx.translate(0, dy * dip * s * 0.03);
+          drawEnemy(ctx, { kind: v.kind, facing: v.facing, hit: 9, ghost: false, phase: 0, still: true, heading: v.heading, above: v.above }, px, py, s, 0);
+          ctx.restore();
+        },
+      });
+    }
     this.fallen = this.fallen.filter((f) => (f.age += dt) < 0.7);
     for (const f of this.fallen) {
       const k = Math.min(1, f.age / 0.28);
@@ -1749,6 +1807,7 @@ export class Renderer {
       // Plan item 657: turned for the run it is drawn on (a vehicle the convoy holds back round a bend stood upright
       // on a level run when this used its true place).
       const heading = runOf(level, { dist: this.lay.slots.get(e.id)?.dist ?? e.dist, lane: e.lane ?? null });
+      this.lastRun.set(e.id, heading);
       items.push({
         y: gy,
         veh: this.vehicleBox(level, e, X, Y, s),
@@ -1798,6 +1857,7 @@ export class Renderer {
     for (const id of [...this.facing.keys()]) if (!alive.has(id)) {
       this.facing.delete(id);
       this.lastX.delete(id);
+      this.lastRun.delete(id);
       this.hitAt.delete(id);
     }
     const h = game.hero;

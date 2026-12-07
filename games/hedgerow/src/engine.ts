@@ -1821,7 +1821,7 @@ export type GameEvent =
       /** A path tower's tier 3 look for the projectile ("crow", "hawk", "pumpkin", "scatter", "wreck", "ram"...). */
       look?: string;
     }
-  | { type: "kill"; x: number; y: number; bounty: number; kind: EnemyKind }
+  | { type: "kill"; x: number; y: number; bounty: number; kind: EnemyKind; id?: number }
   | { type: "leak"; x: number; y: number; kind?: EnemyKind; lost?: number; dropped?: boolean; pm?: number; cause?: LeakCause }
   | { type: "wave"; wave: number; early?: number }
   | { type: "cleared"; wave: number; reward: number }
@@ -4112,7 +4112,7 @@ function step(game: Game): void {
     const p = enemyPoint(game.level, e);
     if (e.hp <= 0 && fleet) {
       // Fleet: every layer was paid as it came off; the last one just leaves a scrap of parcel tape.
-      game.events.push({ type: "kill", x: p.x, y: p.y, bounty: 0, kind: e.kind });
+      game.events.push({ type: "kill", x: p.x, y: p.y, bounty: 0, kind: e.kind, id: e.id });
     } else if (e.hp <= 0) {
       // Crowds come at half health and pay half a bounty, or a crowd level would rain Marks.
       const crowd = hasTwist(game.level, "crowd") && !isBig(e.kind) ? 0.5 : 1;
