@@ -2421,6 +2421,49 @@ export function drawEnemy(ctx: C, look: EnemyLook, x: number, y: number, s0: num
     case "steel":
       // The Plated Lorry: riveted steel, rivets along the top.
       vehicle(ctx, 0, 0, s, tt, { len: 0.84, h: 0.44, body: "#7d8894", cab: "#5a636d", stripe: "#c9d0d6", wheels: 3 });
+      // Plan item 905: its armour stands out of its outline (its mask overlapped the artic's by 0.91 at a 24 px cell):
+      // from above, three raked skirt plates jut past each flank; side-on, a plough plate juts ahead of the cab and
+      // a stepped plate rides the box's roof.
+      ctx.fillStyle = "#5f6973";
+      ctx.strokeStyle = "#2f353b";
+      ctx.lineWidth = Math.max(1, s * 0.012);
+      if (fromAbove) {
+        for (const side of [-1, 1])
+          for (let i = 0; i < 3; i++) {
+            const px = (-0.4 + i * 0.27) * s;
+            ctx.beginPath();
+            ctx.moveTo(px, side * s * 0.16);
+            ctx.lineTo(px + s * 0.22, side * s * 0.16);
+            ctx.lineTo(px + s * 0.18, side * s * 0.26);
+            ctx.lineTo(px - s * 0.02, side * s * 0.26);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        ctx.beginPath();
+        ctx.moveTo(s * 0.5, -s * 0.18);
+        ctx.lineTo(s * 0.62, 0);
+        ctx.lineTo(s * 0.5, s * 0.18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(s * 0.42, -s * 0.06);
+        ctx.lineTo(s * 0.62, -s * 0.03);
+        ctx.lineTo(s * 0.42, -s * 0.4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.42, -s * 0.5);
+        ctx.lineTo(-s * 0.32, -s * 0.7);
+        ctx.lineTo(s * 0.12, -s * 0.7);
+        ctx.lineTo(s * 0.22, -s * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
       ctx.fillStyle = "#dfe4e8";
       // From above, the rivets run down both sides of the roof.
       for (const ry of fromAbove ? [-s * 0.11, s * 0.11] : [-s * 0.44])
