@@ -8400,7 +8400,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** every shop label 12 CSS px or more; no tower art over its cost tag; convoy icons 36 px wide or more; every packet keyboard-focusable. Shots P and D.
 - **Size:** 1
 
-## 899. [ ] NIGHT SHIFT: the opening street's shopfronts *(plan1206d)*
+## 899. [ ] NIGHT SHIFT: the opening street's shopfronts *(plan1206d)* *(lane A, in progress)*
 - **Today** (ns-street-P 0-450 x 100-480, 2x): the left wall is a flat block with a skewed 'TOMAS EGGS' sign; the far buildings (1000-1688 x 0-300) are dark boxes with lit squares; only the noodle bar's neon reads as a place (VISION 1).
 - **Build:** a kit of modular shopfronts (awnings, shutters, lit interiors, hanging signs, drainpipes, wet sills) along the first 60 m of the street, with a few neon signs throwing colour into the puddles.
 - **Accept:** 8 or more distinct shopfront variants within 30 m of the spawn; phone firefight-12 within the cathode-perf budget (260 calls / 260k tris); no single flat colour over 200x200 CSS px in the spawn view at P. Shots P and D.
