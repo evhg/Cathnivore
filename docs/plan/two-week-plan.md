@@ -8431,7 +8431,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** no empty axes in any round (spec rounds 1, 2, 6); 10 columns fit 260 px; a new column draws in within 400 ms of the round's end, a fade under reduced motion; AA contrast. Shots P and D.
 - **Size:** 1
 
-## 904. [ ] Hedgerow 3D: Cath up to the character bible *(plan1206e)*
+## 904. [ ] Hedgerow 3D: Cath up to the character bible *(plan1206e)* *(lane A, in progress)*
 - **Today** (hedge-l27-3d-P 295-330 x 285-365, hedge-l27-3d-D 745-800 x 245-400): the 3D Cath is a flat low-poly doll, her face unreadable and her hair a solid block; the 2D Cath (item 897) reads far better.
 - **Build:** a Hedgerow-scale model: face from `shared/cath`'s palette (a face decal or sprite billboard is fine), long waved hair with a shine band, the olive jacket's collar; poses idle sway, swing on a hit, cheer at a cleared round, worried at a leak.
 - **Accept:** her face reads at 48 px tall at P (eyes, brows, mouth distinct in a 4x crop); 4 poses (spec reads data-pose or the 3D state); 3k tris or fewer and 1 extra draw call at most; the cheer within 300 ms of the round's end. Shots P and D.
