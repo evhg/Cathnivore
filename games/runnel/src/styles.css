@@ -4709,6 +4709,43 @@ body[data-mode='practice'] #week-slot {
    walking self steps out of the valley as the runner sets off: one Bea on screen. */
 .valley-folk[data-cheer] .valley-folk-one .folk-body { animation: folk-hop 520ms cubic-bezier(.3, 0, .4, 1) 4 alternate; }
 .valley-folk[data-cheer] [data-valley-folk="bea"] { opacity: 0; transition: opacity 400ms ease 300ms; }
+
+/* Plan item 906: Cath walks the valley, a small full-length figure moved stop to stop by a transform (main.ts), a
+   step's bob while she walks; under reduced motion she is simply at the next stop. */
+.valley-walker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--walk-w, 27px);
+  height: var(--walk-h, 64px);
+  transform: translate(var(--walk-x, 0), var(--walk-y, 0));
+  /* (a pale rim, so her dark coat and hair read on the green valley at this size) */
+  filter: drop-shadow(0 0 1px var(--dry-meadow)) drop-shadow(0 0 .5px var(--dry-meadow)) drop-shadow(0 2px 1px color-mix(in srgb, var(--ink) 30%, transparent));
+  transition: transform 1200ms cubic-bezier(.45, .05, .55, .95);
+  will-change: transform;
+}
+.valley-walker::before {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -2px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.valley-walker svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+.valley-walker[data-face="left"][data-walking] svg { scale: -1 1; }
+.valley-walker[data-walking] svg { animation: walker-step 300ms ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes walker-step {
+  from { translate: 0 0; }
+  to { translate: 0 -2px; }
+}
+.valley-folk[data-cheer] .valley-walker:not([data-walking]) svg { animation: folk-hop 520ms cubic-bezier(.3, 0, .4, 1) 4 alternate; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .valley-walker { transition: none; }
+  .valley-walker svg { animation: none !important; }
+}
 @keyframes folk-hop { to { translate: 0 -7px; } }
 @media (max-width: 1099.98px) {
   .valley-folk-one { width: 32px; height: 32px; margin: -32px 0 0 -16px; }

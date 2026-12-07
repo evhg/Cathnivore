@@ -218,3 +218,8 @@ export function cathMarkup(expression: CathExpression, framing: 'face' | 'bust' 
 export function cathMoment(moment: CathMoment, framing: 'face' | 'bust' | 'half' = 'bust'): string {
   return cathSceneSvg(moment, { framing, outfit: chosenOutfit() })
 }
+
+/** Plan item 906: the valley's small walking Cath, full length, in the player's outfit. */
+export function cathWalker(pose: CathPoseId, expression: CathExpression = 'smirk'): string {
+  return cathSvg({ framing: 'full', expression, pose, outfit: chosenOutfit(), pin: chosenPin() })
+}

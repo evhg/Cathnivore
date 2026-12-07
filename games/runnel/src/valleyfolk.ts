@@ -83,3 +83,24 @@ export function folkSvg(kind: FolkKind): string {
       )
   }
 }
+
+// Plan item 906: Cath walks the valley. A small full-length Cath follows the water down her route (the spring house,
+// the valley's side and foot, Bea's garden): she starts at the spring house, steps on as a quarter, half and three
+// quarters of the fields are watered, and walks to Bea's garden on the solve. main.ts finds each stop's spot (clear of
+// tiles and the valley's things) and moves her there with a transform.
+
+/** Where along her route (0 the spring house, 1 Bea's garden) each stop stands. */
+export const WALK_STOPS: readonly number[] = [0, 0.32, 0.56, 0.8, 1]
+/** Her pose at each stop: hands clasped at the spring, pointing on, the can out, a cheer, a wave at the garden. */
+export const WALK_POSES = ['clasped', 'point', 'can', 'cheer', 'wave'] as const
+
+/** Her stop for the share of fields watered (0-1) and whether the board is solved. */
+export function walkStop(share: number, solved: boolean): number {
+  if (solved) return 4
+  return share >= 0.75 ? 3 : share >= 0.5 ? 2 : share >= 0.25 ? 1 : 0
+}
+
+/** Her height in CSS px for the valley frame's width: 64 on a phone, 80 on a tablet, 96 on a desktop. */
+export function walkerHeight(frameWidth: number): number {
+  return frameWidth < 600 ? 64 : frameWidth < 900 ? 80 : 96
+}

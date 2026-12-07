@@ -11,7 +11,7 @@ import './fonts.css'
 import './tokens.css'
 import './styles.css'
 import '../../../shared/cath/cath.css'
-import { cathMarkup, cathMoment, createHost } from './host'
+import { cathMarkup, cathMoment, cathWalker, createHost } from './host'
 import { Board } from './board'
 import { LESSON_DONE, LESSON_STEPS, lessonPuzzle, lessonTap } from './lesson'
 import { CLIMB, climbDailyLine, climbDue, climbPuzzle } from './climb'
@@ -19,7 +19,7 @@ import { boardSky, skyArt } from './sky'
 import { lightVars, sceneLight, valleyLayers } from './valley'
 import { weekBeds, weekStrip } from './weekstrip'
 import { SPOTS, featureSvg, firstSpot, propSvg, valleyProps, weekFeatures } from './weekvalley'
-import { FOLK, FOLK_SPOTS, folkStart, folkSvg } from './valleyfolk'
+import { FOLK, FOLK_SPOTS, WALK_POSES, WALK_STOPS, folkStart, folkSvg, walkerHeight, walkStop } from './valleyfolk'
 import {
   arcLabel,
   computeFlow,
@@ -822,6 +822,8 @@ function placeValleyFolk(): void {
     .map((e) => e.getBoundingClientRect())
     .filter((r) => r.width > 0)
   const taken: DOMRect[] = []
+  const walker = placeWalker(layer, st, blocks)
+  if (walker) taken.push(walker)
   FOLK.forEach((f, i) => {
     const el = layer!.querySelector<HTMLElement>(`[data-id="${f.id}"]`)
     if (!el) return
@@ -852,6 +854,131 @@ function placeValleyFolk(): void {
     }
     el.hidden = !placed
   })
+}
+
+/**
+ * Plan item 906: Cath walks the valley (valleyfolk.ts). Her route runs from under the spring house across to the
+ * valley's left side, down it, along the foot and up to Bea's garden; each stop takes the spot on it nearest its own
+ * share of the way whose figure meets nothing (and never goes back up the route past her last stop). She moves by a
+ * transform, walking while she goes, and takes the stop's pose once there. Returns her box, for the folk to keep clear.
+ */
+let walkerAt: { stop: number; x: number; y: number; t: number } | null = null
+let walkerTimer = 0
+function placeWalker(layer: HTMLElement, st: DOMRect, blocks: DOMRect[]): DOMRect | null {
+  let el = document.getElementById('valley-walker')
+  if (!el) {
+    el = document.createElement('span')
+    el.id = 'valley-walker'
+    el.className = 'valley-walker'
+    layer.prepend(el)
+  }
+  const stop = Number(layer.dataset.walkStop ?? 0)
+  const H = walkerHeight(st.width)
+  const W = Math.round(H * 0.42)
+  el.style.setProperty('--walk-h', `${H}px`)
+  const spring = document.querySelector('.spring-house')?.getBoundingClientRect()
+  // (the garden at its own size: the solve's beat scales it up from its corner for a moment, item 786)
+  const gEl = document.querySelector<HTMLElement>('.bea-garden')
+  const gRaw = gEl?.getBoundingClientRect()
+  const gs = gEl ? parseFloat(getComputedStyle(gEl).scale) || 1 : 1
+  const garden = gRaw && gs !== 1 ? new DOMRect(gRaw.right - gRaw.width / gs, gRaw.bottom - gRaw.height / gs, gRaw.width / gs, gRaw.height / gs) : gRaw
+  // Her line and the phone's dock (her portrait and line at the valley's foot) as well as the valley's things.
+  const more = [...document.querySelectorAll<Element>('.host, #host-face, .win-strip:not([hidden]), dialog[open]')]
+    // (seen ones: after a solve the phone's dock stays laid out, faded away under the result)
+    .filter((e) => e.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true)
+    .map((e) => e.getBoundingClientRect())
+    .filter((r) => r.width > 0)
+  const EDGE = 10
+  const left = st.left + EDGE + W / 2
+  const foot = st.bottom - 6
+  const start = spring?.width ? { x: Math.max(left, spring.left + spring.width / 2), y: Math.min(foot, spring.bottom + H + 4) } : { x: left, y: st.top + st.height * 0.3 }
+  const end = garden?.width ? { x: Math.max(left, garden.left - W / 2 - 4), y: Math.min(foot, garden.bottom) } : { x: st.right - EDGE - W / 2, y: foot }
+  const route = [start, { x: left, y: start.y }, { x: left, y: foot }, { x: end.x, y: foot }, end]
+  const lens = route.slice(1).map((q, i) => Math.hypot(q.x - route[i]!.x, q.y - route[i]!.y))
+  const total = lens.reduce((a, b) => a + b, 0) || 1
+  // Her feet's points along the route, every 6 px, each with its share of the way.
+  const pts: Array<{ x: number; y: number; t: number }> = []
+  let run = 0
+  lens.forEach((len, i) => {
+    const a = route[i]!, b = route[i + 1]!
+    for (let l = 0; l < len; l += 6) pts.push({ x: a.x + ((b.x - a.x) * l) / len, y: a.y + ((b.y - a.y) * l) / len, t: (run + l) / total })
+    run += len
+  })
+  pts.push({ ...end, t: 1 })
+  // (and along the garden's top, over its fence: on a phone the dock takes the valley's foot beside it)
+  if (garden?.width) for (let x = garden.left + W / 2; x <= garden.right - W / 2; x += 6) pts.push({ x, y: garden.top - 1, t: 1.04 })
+  // (at the last stop she may step into the garden itself, in front of its beds, left of Bea and her sign)
+  const inGarden = stop === 4 && !!garden?.width
+  if (inGarden) for (let x = garden!.left + W / 2 + 2; x <= garden!.left + garden!.width * 0.3; x += 6) pts.push({ x, y: garden!.bottom - 2, t: 1.08 })
+  const boxOf = (q: { x: number; y: number }) => new DOMRect(q.x - W / 2, q.y - H, W, H)
+  // Tiles by their own hexagons (a board's corners leave room its boxes don't), everything else by its box.
+  const tilePolys = screenPolys(document.querySelectorAll<SVGPolygonElement>('#board polygon.tile'))
+  const tileBoxes = new Set([...document.querySelectorAll<Element>('#board polygon.tile')].map((e) => e.getBoundingClientRect()).map((r) => `${r.left}|${r.top}`))
+  const isGarden = (r: DOMRect) => !!gRaw && r.left === gRaw.left && r.top === gRaw.top
+  const all = [...blocks.filter((r) => !tileBoxes.has(`${r.left}|${r.top}`) && !(inGarden && isGarden(r))), ...more]
+  const clear = (q: { x: number; y: number }) => {
+    const b = boxOf(q)
+    if (b.left < st.left + 2 || b.right > st.right - 2 || b.top < st.top || b.bottom > st.bottom) return false
+    // (her figure is the box's middle: a hand or the hem may brush a corner)
+    const core = new DOMRect(b.left + W * 0.15, b.top + 2, W * 0.7, H - 4)
+    if (all.some((r) => r.left < core.right && core.left < r.right && r.top < core.bottom && core.top < r.bottom)) return false
+    // (sampled 3 px past her edges, so no tile's corner pokes into her)
+    for (let yy = core.top - 3; yy <= core.bottom; yy += 3) for (let xx = core.left - 3; xx <= core.right + 3; xx += 3) if (inPolys(tilePolys, xx, yy)) return false
+    return true
+  }
+  const want = WALK_STOPS[stop] ?? 0
+  // The stops spread over the route's clear spots, not its length: on a phone the dock takes the valley's foot and
+  // the board most of its side, and by length three stops fell in one gap. (A later stop never goes back along the
+  // route; a new board or a smaller share starts her afresh.)
+  const from = walkerAt && stop > walkerAt.stop ? walkerAt.t : 0
+  // (thinned to places a step apart, so a long clear stretch doesn't take every stop)
+  const open: typeof pts = []
+  for (const q of pts.filter((p) => clear(p)).sort((a, b) => a.t - b.t)) {
+    const last = open[open.length - 1]
+    if (!last || Math.hypot(q.x - last.x, q.y - last.y) >= H * 0.6) open.push(q)
+  }
+  // (a later stop steps on to the next place at least, where there is one, so she moves at every stop she can)
+  const next = walkerAt && stop > walkerAt.stop ? open.findIndex((q) => q.t > from + 0.001 && Math.hypot(q.x - st.left - walkerAt!.x, q.y - st.top - walkerAt!.y) > W) : 0
+  const spot = open.length ? open[Math.min(open.length - 1, Math.max(Math.round(want * (open.length - 1)), next < 0 ? open.length - 1 : next))] : undefined
+  if (!spot) {
+    el.hidden = true
+    walkerAt = null
+    return null
+  }
+  el.hidden = false
+  const x = Math.round(spot.x - st.left), y = Math.round(spot.y - st.top)
+  const moved = !walkerAt || Math.hypot(walkerAt.x - x, walkerAt.y - y) > 2
+  const newStop = !walkerAt || walkerAt.stop !== stop
+  el.dataset.stop = String(stop)
+  el.dataset.at = spot.t.toFixed(2)
+  if (moved) {
+    // Walking while she goes (not on her first placing, or a re-fit's small shift), the stop's pose once there.
+    const walking = !!walkerAt && newStop && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    const pose = WALK_POSES[stop] ?? 'clasped'
+    const expression = stop >= 3 ? 'delighted' : 'smirk'
+    clearTimeout(walkerTimer)
+    if (walking) {
+      el.dataset.walking = ''
+      el.dataset.pose = 'walk'
+      el.innerHTML = cathWalker('walk', expression)
+      // (facing the way she walks)
+      el.dataset.face = x < (walkerAt?.x ?? x) ? 'left' : 'right'
+      walkerTimer = window.setTimeout(() => {
+        delete el!.dataset.walking
+        el!.dataset.pose = pose
+        el!.innerHTML = cathWalker(pose, expression)
+      }, 1300)
+    } else if (newStop || !el.firstChild) {
+      delete el.dataset.walking
+      el.dataset.pose = pose
+      el.innerHTML = cathWalker(pose, expression)
+    }
+    el.style.setProperty('--walk-x', `${x - W / 2}px`)
+    el.style.setProperty('--walk-y', `${y - H}px`)
+    el.style.setProperty('--walk-w', `${W}px`)
+  }
+  walkerAt = { stop, x, y, t: spot.t }
+  return boxOf(spot)
 }
 
 // The board settles its size after the first layout (fonts, the phone's frame): re-place the keeps when it does.
@@ -1644,6 +1771,15 @@ function render(): void {
   const folk = document.getElementById('valley-folk')
   folk?.toggleAttribute('data-working', [...flow.wet].some((i) => puzzle.cells[i]!.kind === 'field'))
   folk?.toggleAttribute('data-cheer', flow.solved)
+  {
+    // Plan item 906: Cath's stop on her walk down the valley.
+    const fields = puzzle.cells.flatMap((c, i) => (c.kind === 'field' ? [i] : []))
+    const share = fields.length ? fields.filter((i) => flow.wet.has(i)).length / fields.length : 0
+    const stop = String(walkStop(share, flow.solved))
+    // (and again once the solve's re-fit has settled: the board moves under her as the result opens)
+    if (folk && folk.dataset.walkStop !== stop) for (const ms of [1600, 3200]) window.setTimeout(scheduleValleyPlace, ms)
+    if (folk) folk.dataset.walkStop = stop
+  }
   scheduleValleyPlace()
   if (game.taps > 0) {
     const fields = [...flow.wet].filter((i) => puzzle.cells[i]!.kind === 'field').length
@@ -3201,7 +3337,17 @@ function shotSolve(): void {
 
 // Plan item 39's e2e: under webdriver, set the board one tap from solved (the tile is marked `data-last`).
 // Plan item 478's shots: `tapsLeft()` gives each tile's clockwise taps to its solution, so a script can solve by hand.
-if (navigator.webdriver) (window as unknown as { runnelTest: object }).runnelTest = { nearlySolve: shotSolve, tapsLeft: () => puzzle.cells.map((c) => (c.kind === 'stone' || c.fixed ? 0 : tapsToSolve(c))) }
+if (navigator.webdriver)
+  (window as unknown as { runnelTest: object }).runnelTest = {
+    nearlySolve: shotSolve,
+    // plan item 906: Cath's walk to a stop, without the water (render() sets it back from the board's share)
+    walkTo: (stop: number) => {
+      const folk = document.getElementById('valley-folk')
+      if (folk) folk.dataset.walkStop = String(stop)
+      scheduleValleyPlace()
+    },
+    tapsLeft: () => puzzle.cells.map((c) => (c.kind === 'stone' || c.fixed ? 0 : tapsToSolve(c))),
+  }
 
 function workshopCode(seed: string): string | null {
   return isWorkshopSeed(seed) ? seed.slice('workshop-'.length) : null
