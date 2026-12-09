@@ -5,7 +5,7 @@ const base = process.env.BASE ?? 'http://localhost:4180'
 const out = process.env.OUT ?? 'e2e/screenshots/s911'
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH })
 for (const [s, vp] of [['P', { width: 390, height: 844 }], ['D', { width: 1440, height: 900 }]]) {
-  const p = await browser.newPage({ viewport: vp, deviceScaleFactor: s === 'P' ? 2 : 1 })
+  const p = await browser.newPage({ viewport: vp, deviceScaleFactor: s === 'P' ? 2 : 1, colorScheme: process.env.DARK ? 'dark' : 'light' })
   await p.goto(`${base}/runnel/`)
   await p.evaluate(() => localStorage.setItem('runnel:v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('runnel:v1') ?? '{}'), version: 1, climbDone: true, seenHelp: true })))
   await p.goto(`${base}/runnel/${process.env.Q ?? ''}`); await p.waitForTimeout(2500)
@@ -19,7 +19,7 @@ for (const [s, vp] of [['P', { width: 390, height: 844 }], ['D', { width: 1440, 
   })
   const f = rows.fields, shares = f.map((r) => r.share)
   console.log(s, JSON.stringify(rows.kinds), 'fields', f.length, 'tile', f[0]?.tile, 'share min', Math.min(...shares), 'max', Math.max(...shares), JSON.stringify(Object.fromEntries(f.map((r) => [r.kind, r.share]))))
-  await p.screenshot({ path: `${out}/board-${s}.png` })
+  await p.screenshot({ path: `${out}/board-${s}${process.env.DARK ? '-dark' : ''}.png` })
   await p.close()
 }
 await browser.close()
