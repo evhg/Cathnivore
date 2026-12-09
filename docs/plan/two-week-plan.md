@@ -8738,7 +8738,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 930. [ ] Hedgerow 3D: towers visibly fire and convoys visibly take hits *(plan1209e)* *(lane B, in progress)*
+## 930. [x] Hedgerow 3D: towers visibly fire and convoys visibly take hits *(plan1209e)* *(done 2026-12-09 10:37 lane B, measured first: item 676 already draws every tower's shot in 3D (turnips, pumpkins, crows, bee swarms, seed sacks, water, the silo's beam), muzzle puffs, lingering trails, impact sparks, splash and landing rings and decals; item 905 the 120 ms hit flash and turn-back; item 468 brambles on a slowed vehicle; item 815 parcels on a kill. The critique's empty frames are headless WebGL drawing a few frames a second. Built: shots 1.6x larger, trails 1.8x thicker and 1.1 s long (Puffs 520, one draw call), and the silo's beam leaves a lingering haze. e2e-site hedgerow-battle 'every firing tower kind draws its shot')*
 - **Today** (hedge-l27-3d-D 250-1000 x 130-800; hedge-l27-3d-P): with about 15 towers and 11 convoys on the field, no shot, tracer, splash or impact is visible; only floating counters and 'Bridge up!' respond. The 2D field draws a seed-cannon arc (hedge-l27-2d-D 330-460 x 500-590). VISION 'Everything responds'. **Measure first:** headless 3D runs at a few fps, so check `render3d/` for existing projectile effects before building.
 - **Build:** a 3D shot language per tower role (item 926's roles), all in pooled instanced meshes:
   - Shooting towers: a seed or bolt tracer and a muzzle puff.
@@ -8783,7 +8783,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 933. [ ] Critique bug batch (plan1209e)
+## 933. [ ] Critique bug batch (plan1209e) *(lane B, in progress)*
 1. hedge-l27-2d-P (222-368 x 690-712): the 'NEXT: ROUND 15' tab sits on the Windmill card's top edge, and a fourth shop card (Radio Mast) is drawn faded and half hidden under the › button (305-340 x 700-765); the same in hedge-l27-3d-P and hedge-l34-2d-P.
 2. hedge-l34-2d-D (180-305 x 117-133 and 610-625): the desktop depot counters ('160 TO GO') are about 11 px cream on an orange band, while the phone's are 50 px white signs (item 916): give D the same sign.
 3. cath-game-P (92-298 x 622-645): the hand pager '‹ 3-5 of 5 · 9 saving ›' overlaps the resource bar's foot (600-636) by about 14 px.
