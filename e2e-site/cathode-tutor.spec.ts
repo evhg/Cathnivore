@@ -38,7 +38,7 @@ async function textContrast(page: Page, sel: string): Promise<number> {
   const ink = await page.locator(sel).evaluate((e) => getComputedStyle(e).color)
   const style = await page.addStyleTag({ content: `${sel} { color: transparent !important; }` })
   const shot = await page.screenshot({ clip: box })
-  await style.evaluate((s) => s.remove())
+  await style.evaluate((s) => (s as HTMLElement).remove())
   return page.evaluate(
     async ({ b64, ink }) => {
       const img = new Image()
