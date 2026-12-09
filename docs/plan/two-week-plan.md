@@ -8657,7 +8657,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 923. [ ] Hedgerow: the level briefing as a field postcard *(plan1209c)* *(lane B, in progress)*
+## 923. [x] Hedgerow: the level briefing as a field postcard *(plan1209c)* *(done 2026-12-09 05:45 lane B, 2 slices: the level card's 3D still (item 583's, drawn from each level's own field, so path and depots read) is a postcard: its twist drawn as weather (rain streaks and a wet tint, fog, night and a moon, gusts, a drought's glare), a cream card edge, a red postmark with the level's number and name. 227x156 at D, 350x240 opened at P. `postcardMarks` (unit hedgerow-postcard); stills/fields.json + `stillKey` make tests/hedgerow-stills fail when a level's field changes after its still. e2e-site hedgerow-level-card, plate-preview green; shots scratchpad s923)*
 - **Today** (hedge-menu-D 1160-1388 x 90-245; hedge-menu-P 20-62 x 703-755): the chosen level's preview is a dim, generic 3D shot (a 42 px sliver on P) that shows neither the level's path, its depots nor its twist (RAIN): the panel has no focal point (VISION 1).
 - **Build:**
   - A postcard per level, drawn from its layout: path, Hollowell's depots, the twist as weather (rain streaks, flood water), and the level's name stamped on it.
