@@ -35,7 +35,7 @@ describe('Runnel wilted crops (plan item 729)', () => {
     expect(css).toContain('.cell.field.wet .field-plot .crop {')
     // the dry crop is drawn (not scaled to nothing) and every part's line takes the wilt ink
     const dry = css.slice(css.indexOf('.cell.field:not(.wet) .field-plot .crop {'))
-    expect(dry.slice(0, dry.indexOf('}'))).toMatch(/opacity: 1;[\s\S]*scale\(calc\(var\(--grown\) \* 0\.62\)\)/)
+    expect(dry.slice(0, dry.indexOf('}'))).toMatch(/opacity: 1;[\s\S]*scale\(calc\(var\(--grown\) \* 0\.86\)\)/)
     expect(css).toMatch(/\.cell\.field:not\(\.wet\) \.field-plot \.crop :is\(\.stalk, \.frond, \.vein\) \{ stroke: var\(--wilt-ink\); \}/)
     expect(board).toContain("root.dataset.crop = 'revived'")
   })

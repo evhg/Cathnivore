@@ -74,3 +74,41 @@ test('under reduced motion a wilted crop never animates its pose: its colour cha
   const still = await page.locator(DRY).count()
   expect(still, 'every field revived').toBe(0)
 })
+
+// Plan item 911: a dry field reads at a glance: its wilted crop at rest is 45%+ of the hex across, it droops slowly
+// while it waits (no droop under reduced motion), and once the water reaches it the crop springs up in under 900 ms.
+test('a wilted crop is half its hex across and droops while it waits', async ({ page }) => {
+  await page.goto('/runnel/?nohelp&practice')
+  await page.waitForSelector('#board .tiles > g.cell')
+  await page.waitForTimeout(800)
+  const dry = await page.$$eval(DRY, (gs) =>
+    gs.map((g) => {
+      const sway = g.querySelector<SVGGElement>('.field-plot .sway')!
+      const anim = sway.getAnimations().find((a) => (a as CSSAnimation).animationName === 'wilt-droop')
+      if (anim) { anim.pause(); anim.currentTime = 0 }
+      const tile = Math.sqrt(3) * 50 * (g as SVGGElement).getScreenCTM()!.a
+      const share = g.querySelector('.field-plot .crop')!.getBoundingClientRect().width / tile
+      return { share, droop: Boolean(anim), crop: g.querySelector('.field-plot .crop')!.getAttribute('class') }
+    }),
+  )
+  expect(dry.length).toBeGreaterThan(2)
+  for (const f of dry) {
+    expect(f.share, `${f.crop} share of its hex`).toBeGreaterThanOrEqual(0.45)
+    expect(f.droop, `${f.crop} droops`).toBe(true)
+  }
+  const spring = await page.$eval(DRY, (g) => {
+    const t = getComputedStyle(g.querySelector('.field-plot .crop')!)
+    g.classList.add('wet')
+    const w = getComputedStyle(g.querySelector('.field-plot .crop')!)
+    return { dur: parseFloat(w.transitionDuration), before: t.transform }
+  })
+  expect(spring.dur, 'the spring-up runs under 900 ms').toBeLessThan(0.9)
+})
+
+test('under reduced motion a wilted crop does not droop', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/runnel/?nohelp&practice')
+  await page.waitForSelector('#board .tiles > g.cell')
+  const n = await page.$$eval(DRY, (gs) => gs.filter((g) => g.querySelector('.field-plot .sway')!.getAnimations().length > 0).length)
+  expect(n).toBe(0)
+})

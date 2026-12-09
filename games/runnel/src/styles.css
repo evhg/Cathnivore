@@ -3748,7 +3748,7 @@ body[data-mode='practice'] #week-slot {
 .lc-steps li:nth-child(3) .lc-step-art { rotate: -2deg; }
 .lc-art > .lc-dot { position: absolute; right: -8px; bottom: -4px; width: 22px; height: 22px; font-size: var(--fs-label); background: var(--paper); }
 .lc-turn { fill: none; stroke: var(--soil); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.lc-hex { fill: color-mix(in srgb, var(--wheat) 45%, var(--paper)); stroke: var(--soil); stroke-width: 1.2; }
+.lc-hex { fill: color-mix(in srgb, var(--wheat) 62%, var(--paper)); stroke: var(--soil); stroke-width: 1.2; }
 .lc-hex-field { fill: color-mix(in srgb, var(--pasture) 50%, var(--paper)); }
 .lc-spring { fill: var(--water); stroke: var(--paper); stroke-width: 1.5; }
 .lc-flow { stroke: var(--water); stroke-width: 2.5; stroke-linecap: round; }
@@ -6068,7 +6068,7 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 .field-plot .crop-pumpkin { --wilt-lean: 6deg; }
 .cell.field:not(.wet) .field-plot .crop {
   opacity: 1;
-  transform: scale(calc(var(--grown) * 0.62)) rotate(var(--wilt-lean, 24deg)) scale(1, 0.84);
+  transform: scale(calc(var(--grown) * 0.86)) rotate(var(--wilt-lean, 24deg)) scale(1, 0.84);
   transition: transform 150ms ease-in;
 }
 .cell.field.wet .field-plot .crop {
@@ -6081,14 +6081,25 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 }
 .cell.field:not(.wet) .field-plot .crop :is(.stalk, .frond, .vein) { stroke: var(--wilt-ink); }
 .cell.field:not(.wet) .field-plot .crop :is(.ear, .pumpkin, .pumpkin-side, .leaf-outer, .leaf-inner, .root, .petal) { stroke: var(--wilt-ink); }
-.cell.field:not(.wet) .field-plot .crop .ear { fill: color-mix(in oklab, var(--wheat) 45%, var(--wilt-dust)); }
-.cell.field:not(.wet) .field-plot .crop :is(.pumpkin, .pumpkin-side) { fill: color-mix(in oklab, var(--crop-pumpkin) 40%, var(--wilt-dust)); }
-.cell.field:not(.wet) .field-plot .crop .leaf-outer { fill: color-mix(in oklab, var(--crop-leaf) 35%, var(--wilt-dust)); }
-.cell.field:not(.wet) .field-plot .crop .leaf-inner { fill: color-mix(in oklab, var(--crop-heart) 30%, var(--wilt-dust)); }
-.cell.field:not(.wet) .field-plot .crop .root { fill: color-mix(in oklab, var(--crop-root) 40%, var(--wilt-dust)); }
-.cell.field:not(.wet) .field-plot .crop .frond-fill { fill: color-mix(in oklab, var(--crop-frond) 35%, var(--wilt-dust)); }
-.cell.field:not(.wet) .field-plot .crop .petal { fill: color-mix(in oklab, var(--crop-petal) 28%, var(--wilt-dust)); }
+.cell.field:not(.wet) .field-plot .crop .ear { fill: color-mix(in oklab, var(--wheat) 62%, var(--wilt-dust)); }
+.cell.field:not(.wet) .field-plot .crop :is(.pumpkin, .pumpkin-side) { fill: color-mix(in oklab, var(--crop-pumpkin) 58%, var(--wilt-dust)); }
+.cell.field:not(.wet) .field-plot .crop .leaf-outer { fill: color-mix(in oklab, var(--crop-leaf) 55%, var(--wilt-dust)); }
+.cell.field:not(.wet) .field-plot .crop .leaf-inner { fill: color-mix(in oklab, var(--crop-heart) 50%, var(--wilt-dust)); }
+.cell.field:not(.wet) .field-plot .crop .root { fill: color-mix(in oklab, var(--crop-root) 60%, var(--wilt-dust)); }
+.cell.field:not(.wet) .field-plot .crop .frond-fill { fill: color-mix(in oklab, var(--crop-frond) 55%, var(--wilt-dust)); }
+.cell.field:not(.wet) .field-plot .crop .petal { fill: color-mix(in oklab, var(--crop-petal) 55%, var(--wilt-dust)); }
 .cell.field:not(.wet) .field-plot .crop .seedhead { fill: var(--wilt-ink); }
+/* Plan item 911: a dry field reads at a glance: its wilted crop about half the hex across (scale 0.86 of grown, was
+   0.62: 34-43% of the hex), filled in its own colours gone dusty rather than a dark outline, its lines a third heavier,
+   and drooping slowly while it waits (a 4.8 s nod from its foot); the water's revive is unchanged. */
+.cell.field:not(.wet) .field-plot .crop :is(.stalk, .frond) { stroke-width: 3.2; }
+.cell.field:not(.wet) .field-plot .crop :is(.ear, .leaf-outer, .root, .petal) { stroke-width: 1.6; }
+.cell.field:not(.reservoir):not(.wet) .field-plot .sway { animation: wilt-droop 4.8s ease-in-out infinite var(--sway-delay, 0s); }
+@keyframes wilt-droop {
+  0%, 100% { transform: rotate(0deg); }
+  55% { transform: rotate(7deg) scale(1, 0.94); }
+}
+@media (prefers-reduced-motion: reduce) { .cell.field:not(.reservoir):not(.wet) .field-plot .sway { animation: none; } }
 /* the old drooped seedling (item 636) gives way to the crop itself */
 .field-plot .wilt { display: none; }
 @media (prefers-reduced-motion: reduce) {
