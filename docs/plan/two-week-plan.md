@@ -8669,9 +8669,9 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 1
 
-## 924. [ ] Critique bug batch (plan1209c) *(lane B, in progress)*
-1. games-D (415-835 x 355-400): 'Daily Market #38 · The Coast' doesn't match Cathnivore's own 'The Long Coast' (cath-title-D 105-305 x 685-742): one map name source.
-2. hedge-menu-D (60-190 x 410-470): the 'Next' chip and 'The River Rises / RAIN' crowd stop 31's badge and run into the road.
-3. hedge-l27-3d-P (0-117 x 452-497): the '51 TO GO' callout covers the purple lorry queue on the left road, its arrow clipped at x 0 (check against 916's 3D slice first).
-4. hedge-l34-2d-P (345-390 x 240-315): Cath's 2D figure is cut by the right edge and meets the radio mast's base.
-5. ns-play-D (370-470 x 380-690): the weapon-case prop sits behind the class list, so the gun renders and the 'NOISE' labels draw over its grille.
+## 924. [x] Critique bug batch (plan1209c) *(done 2026-12-09 lane B: line 1 in code, line 3 left to 916's 3D slices, lines 2, 4, 5 closed by inspection)*
+1. *(done: the board takes the map's name from LAYOUTS: '#38 · The Long Coast')* games-D (415-835 x 355-400): 'Daily Market #38 · The Coast' doesn't match Cathnivore's own 'The Long Coast' (cath-title-D 105-305 x 685-742): one map name source.
+2. *(closed by inspection: the chip, the name plate and stop 31's badge stand apart, the plate on the grass beside the road)* hedge-menu-D (60-190 x 410-470): the 'Next' chip and 'The River Rises / RAIN' crowd stop 31's badge and run into the road.
+3. *(left to item 916: its 3D slice 3 placed the depot plates, and its edge chevron is still open)* hedge-l27-3d-P (0-117 x 452-497): the '51 TO GO' callout covers the purple lorry queue on the left road, its arrow clipped at x 0 (check against 916's 3D slice first).
+4. *(closed by inspection, as item 908 line 2: she ends inside the 390 px canvas; her head under the mast's platform is the field's depth order)* hedge-l34-2d-P (345-390 x 240-315): Cath's 2D figure is cut by the right edge and meets the radio mast's base.
+5. *(closed by inspection, scripts/ns-924-case.mjs: in a fresh D pick the only case is the file's on the right (966-1410 x 233-422) and nothing stands behind the list; the shot's frame, with rendered gun portraits in the list, was a moment of the load)* ns-play-D (370-470 x 380-690): the weapon-case prop sits behind the class list, so the gun renders and the 'NOISE' labels draw over its grille.
