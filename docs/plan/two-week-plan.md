@@ -9040,7 +9040,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - `scripts/cathode-perf.mjs` (alone) within the phone budget while scoped; a new e2e-site spec; shots P and D.
 - **Size:** 2
 
-## 954. [ ] Critique bug batch (plan1209i)
+## 954. [ ] Critique bug batch (plan1209i) *(lane B, in progress)*
 1. runnel-P (20-130 x 766-781): the week row's future-day letters ('T F S S') are about 10 px light tan on cream (about 1.6:1): the streak's only legend fails AA (item 949 ringed today and set 12 px in the rail; the phone almanac's row still reads faint).
 2. cath-title-P (100-345 x 355-515): the board picture abbreviates the regions ('Moor', 'Salt', 'Kings', 'River', 'Oak', 'Shingle') where the D title, setup and game say 'Highmoor', 'Kingsmarket'...: a first-time player learns wrong names (the picture is `public/title-board/`, item 760).
 3. runnel-solved-P (300-385 x 510-610): Bea overlaps the right hex column, the '12/12 fields' pill butts her feet, and 'Bea's garden' (280-375 x 598-615 before the win) goes once solved.
