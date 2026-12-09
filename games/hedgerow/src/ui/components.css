@@ -6522,3 +6522,82 @@ body:has(#dlg-pause[open]) .paused-note {
   .play .drawer-handle .grip-props { display: inline-flex; gap: 1px; margin-left: 2px; }
   .play .drawer-handle .grip-props :is(img, svg) { width: 16px; height: 16px; }
 }
+
+/* Plan item 942: a round's call is Hollowell's dispatch card, not the village's green ribbon: glossy white plastic
+   with the brand's orange band, the corporation's ink and teal, the round's vehicles in a row. Corporate motion: a
+   straight wipe down, no overshoot, no springy word. */
+.banner.call {
+  min-width: min(240px, calc(100% - 24px));
+  padding: 0 0 var(--sp-2);
+  gap: 2px;
+  border-top: 4px solid var(--corp-brand);
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--plastic) 70%, transparent) 0 40%, transparent 40%),
+    linear-gradient(180deg, var(--plastic), var(--plastic-shade));
+  color: var(--corp-ink);
+  filter: none;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--corp-ink) 26%, transparent),
+    0 10px 24px color-mix(in srgb, var(--corp-ink) 35%, transparent);
+  clip-path: inset(0 0 100% 0);
+  transition: opacity 120ms linear, clip-path 220ms linear;
+}
+.banner.call.show {
+  clip-path: inset(0 0 0 0);
+  transition: opacity 120ms linear, clip-path 260ms linear;
+}
+.banner.call .call-head {
+  justify-self: stretch;
+  padding: 3px var(--sp-4) 2px;
+  background: var(--corp-ink);
+  color: var(--plastic);
+  font: 800 var(--fs-label) / 1.2 var(--font-ui);
+  font-style: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.banner.call strong {
+  padding-inline: var(--sp-5);
+  color: var(--corp-ink);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  animation: none;
+}
+.banner.call > span {
+  padding-inline: var(--sp-5);
+  color: var(--corp);
+}
+.banner.call .call-convoy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  padding: 2px var(--sp-5) 0;
+}
+.banner.call .call-convoy span {
+  max-width: none;
+  color: var(--corp-ink);
+  letter-spacing: 0;
+}
+.banner.call .grip-chip { display: inline-flex; align-items: center; gap: 2px; }
+.banner.call .grip-chip[hidden] { display: none; }
+.banner.call .grip-icon { width: 28px; height: 28px; }
+.banner.call .grip-n { font: 800 var(--fs-rack) / 1 var(--font-ui); font-variant-numeric: tabular-nums; }
+.banner.call .grip-tag {
+  margin-left: 3px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--corp);
+  color: var(--plastic);
+  font: 800 var(--fs-label) / 1 var(--font-ui);
+}
+.banner.call .grip-props { display: inline-flex; gap: 1px; margin-left: 2px; }
+.banner.call .grip-props :is(img, svg) { width: 18px; height: 18px; }
+@media (prefers-reduced-motion: reduce) {
+  .banner.call, .banner.call.show { clip-path: none; transition: opacity 160ms linear; }
+}
+@media (min-width: 900px) and (min-height: 521px) {
+  .banner.call { min-width: 360px; }
+  .banner.call .grip-icon { width: 32px; height: 32px; }
+}

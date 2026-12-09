@@ -2258,8 +2258,8 @@ function roundConvoy(g: Game, round: Game["level"]["waves"][number]): Map<string
 
 /** Plan item 935: the phone's next-round strip on the drawer's grip: each vehicle's picture, its count and its tags
  *  (Air or Heavy, or a Round Book vehicle's lock icons), always in view, so the round ahead reads without a tap. */
-function gripConvoy(g: Game): HTMLElement | null {
-  const round = g.level.waves[g.wave];
+function gripConvoy(g: Game, w = g.wave): HTMLElement | null {
+  const round = g.level.waves[w];
   if (!round) return null;
   const fleet = isFleet(g.level);
   const ul = document.createElement("span");
@@ -4662,6 +4662,33 @@ function levelBadge(g: Game | null, level: number): void {
   };
 }
 
+/**
+ * Plan item 942: a round is called as Hollowell's dispatch: its banner is the corporation's glossy card (a
+ * 'HOLLOWELL · DISPATCH' band over the round's name, then the round's vehicles with their counts and tags) while
+ * the depot's shutter rolls up (item 179). It marks the stage `data-round-call` for 1.35 s (0.3 s at x3 and up).
+ */
+let roundCallTimer = 0;
+function roundCall(g: Game, wave: number): void {
+  if (player) return;
+  const convoy = gripConvoy(g, wave - 1);
+  ui.banner.classList.add("call");
+  const head = document.createElement("em");
+  head.className = "call-head";
+  head.textContent = "Hollowell · Dispatch";
+  ui.banner.prepend(head);
+  if (convoy) {
+    convoy.className = "call-convoy";
+    ui.banner.append(convoy);
+  }
+  ui.stage.dataset.roundCall = String(wave);
+  clearTimeout(roundCallTimer);
+  const quick = speed >= 3;
+  roundCallTimer = window.setTimeout(() => {
+    delete ui.stage.dataset.roundCall;
+    if (ui.banner.classList.contains("call")) ui.banner.classList.remove("show");
+  }, quick ? 300 : 1350);
+}
+
 function banner(text: string, sub = "", boss = false, cls = ""): void {
   ui.banner.replaceChildren();
   const big = document.createElement("strong");
@@ -4673,6 +4700,7 @@ function banner(text: string, sub = "", boss = false, cls = ""): void {
     ui.banner.append(s);
   }
   ui.banner.className = `banner show${boss ? " boss" : ""}${cls ? ` ${cls}` : ""}`;
+  delete ui.stage.dataset.roundCall;
   if (cls === "round" || cls === "small") clearOfDepots(ui.banner, cls === "round" ? "down" : "up");
   else delete ui.banner.dataset.clear;
   clearTimeout(bannerTimer);
@@ -6096,7 +6124,11 @@ function onEvents(g: Game, evs: GameEvent[]): void {
           const page = roundFor(g.level.id, r);
           if (page?.spike) sfx.playSpike();
           banner(`Round ${r}${page ? `: ${page.theme}` : ""}`, ev.early ? `Stacked early · +${ev.early} Marks` : page ? cardBody(page.card) : `Round ${r} of ${lastNo(g)}`, false, "round");
-        } else banner(`Wave ${ev.wave}`, ev.early ? `Stacked early · +${ev.early} Marks` : `of ${g.level.waves.length}`);
+          roundCall(g, ev.wave);
+        } else {
+          banner(`Wave ${ev.wave}`, ev.early ? `Stacked early · +${ev.early} Marks` : `of ${g.level.waves.length}`);
+          roundCall(g, ev.wave);
+        }
         // Plan item 479: the last round is called as a showdown: a ribbon unrolls over the field, Cath squares up,
         // the music goes to its top layer (a boss round keeps its boss banner: the boss is already the finale).
         if (ev.wave === g.level.waves.length && !player) {
