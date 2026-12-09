@@ -185,8 +185,39 @@ test('upright on a tall phone, the title is a poster: her head to waist clear, a
     expect(m.her.top, msg).toBeGreaterThanOrEqual(0)
     expect(m.menu, msg).not.toBeNull()
     expect(meets(m.menu!, m.her), msg).toBe(false)
-    // at rest the drawer is shut: no case line, tab, List or paper on screen
-    for (const b of m.others) expect(b, msg).toBeNull()
+    // at rest the drawer is shut: no case line, tab or paper on screen
+    for (const b of [m.others[0], m.others[1], m.others[3]]) expect(b, msg).toBeNull()
+    // Plan item 912: shut, the List's prints peek over the index card: 2+ whole on screen, below her waist, standing
+    // on the card (not under it), the strip snapping; the card 30% of the screen or less, the Ledger's headline one
+    // line on it (a 44 px target); New Case (or Continue) first in the tab order of the card's rows.
+    const peek = await page.evaluate(() => {
+      const card = document.getElementById('menu')!.getBoundingClientRect()
+      const prints = [...document.querySelectorAll('#the-list-wall .mug')].map((e) => e.getBoundingClientRect()).filter((r) => r.left >= 0 && r.right <= innerWidth && r.width > 0)
+      const tick = document.getElementById('ledger-ticker')
+      const tb = tick && !tick.hidden ? tick.getBoundingClientRect() : null
+      const line = tick?.querySelector('.lk-line')
+      return {
+        card: card.height,
+        cardTop: card.top,
+        prints: prints.map((r) => ({ top: r.top, bottom: r.bottom })),
+        snap: getComputedStyle(document.getElementById('the-list-wall')!).scrollSnapType,
+        tick: tb && { h: tb.height, oneLine: line ? line.scrollHeight <= line.clientHeight + 2 : false },
+        first: (document.querySelector('#menu .menu-item:not([hidden])') as HTMLElement).id,
+      }
+    })
+    const pm = JSON.stringify({ vp, save, peek, her: m.her })
+    expect(peek.card / vp.height, pm).toBeLessThanOrEqual(0.3)
+    expect(peek.prints.length, pm).toBeGreaterThanOrEqual(2)
+    for (const r of peek.prints) {
+      expect(r.top, pm).toBeGreaterThanOrEqual(m.her.bottom)
+      // (clipped at the card's top: 40 px+ of each print shows over it)
+      expect(peek.cardTop - r.top, pm).toBeGreaterThanOrEqual(40)
+    }
+    expect(peek.snap, pm).toContain('x')
+    expect(peek.tick, pm).not.toBeNull()
+    expect(peek.tick!.h, pm).toBeGreaterThanOrEqual(44)
+    expect(peek.tick!.oneLine, pm).toBe(true)
+    expect(peek.first, pm).toBe(save ? 'btn-continue' : 'btn-begin')
     // two rows at most: row centres cluster within 24 px
     const lines = m.rows.sort((a, b) => a - b).reduce<number[]>((acc, y) => (acc.length && y - acc[acc.length - 1]! < 24 ? acc : [...acc, y]), [])
     expect(lines.length, msg).toBeLessThanOrEqual(2)
@@ -214,6 +245,8 @@ test('upright on a tall phone, the title is a poster: her head to waist clear, a
     await settled()
     const open = await measure()
     const om = JSON.stringify({ vp, save, open })
+    // (open, the Ledger's own tab is there: its ticker line leaves the card)
+    await expect(page.locator('#ledger-ticker')).toBeHidden()
     expect(open.others[0], om).not.toBeNull()
     expect(open.others[2], om).not.toBeNull()
     for (const b of [open.others[2]!, open.menu!]) expect(b.top >= 0 && b.bottom <= vp.height, om).toBe(true)

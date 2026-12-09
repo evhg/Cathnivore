@@ -2120,7 +2120,7 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
    to mid-thigh with nothing over her (main.ts titleStage, `poster`), the menu a two-row strip at the foot (the
    first action and the drawer's pull, then the rest as small keys), and the case line, the Ledger and The List in a
    drawer the pull raises over her legs (main.ts posterDrawer sets --strip and --list-h). */
-.drawer-pull { display: none; }
+.drawer-pull, .ledger-ticker { display: none; }
 @media (max-width: 600px) and (orientation: portrait) and (min-height: 720.02px) {
   .front.is-poster::before {
     background:
@@ -2182,12 +2182,44 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
   .drawer-pull svg { width: calc(var(--u) * 26); height: calc(var(--u) * 26); fill: none; stroke: var(--blood); stroke-width: 2.5; transition: rotate 200ms var(--ease-out); }
   .is-drawer .drawer-pull svg { rotate: 180deg; }
   .drawer-pull:focus-visible { outline: 2px solid var(--blood-hot); outline-offset: 2px; } /* px-ok */
+  /* Plan item 912: the Ledger's headline folded to one line under the masthead (shut only: open, the tab is there) */
+  .is-poster:not(.is-drawer) .menu > .ledger-ticker:not([hidden]) {
+    display: flex;
+    order: -1;
+    flex: 1 1 100%;
+    align-items: center;
+    gap: calc(var(--u) * 12);
+    min-width: 0;
+    min-height: 44px; /* px-ok: tap target */
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--news-ink) 30%, transparent); /* px-ok: a hairline rule */
+    background: none;
+    color: var(--news-ink);
+    text-align: left;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .ledger-ticker .lk-title { flex: none; font: italic 800 var(--fs-1) / 1 var(--font-voice); color: var(--blood); white-space: nowrap; }
+  .ledger-ticker .lk-line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 var(--fs-1) / 1.2 var(--font-ui); font-stretch: var(--wdth-head); }
+  .ledger-ticker:focus-visible { outline: 2px solid var(--blood-hot); outline-offset: 2px; } /* px-ok */
   /* at rest the drawer is shut: no case line, no Ledger, no List */
   .is-poster:not(.is-drawer) .title-col > .menu-hint,
   .is-poster:not(.is-drawer) .title-col > .ledger-tab,
   .is-poster:not(.is-drawer) .dossier { display: none; }
-  .screen.front.is-poster .the-list { bottom: var(--strip, 120px); transition: translate 220ms var(--ease-out), opacity 180ms ease, visibility 0s; } /* px-ok: until main.ts measures the strip */
-  .screen.front.is-poster:not(.is-drawer) .the-list { translate: 0 30%; opacity: 0; visibility: hidden; pointer-events: none; transition: translate 200ms ease-in, opacity 160ms ease, visibility 0s 200ms; }
+  .screen.front.is-poster .the-list { bottom: var(--strip, 120px); } /* px-ok: until main.ts measures the strip */
+  /* Plan item 912: shut, the List isn't gone: its prints peek over the index card, their mugshots' tops on the red
+     string (the List dropped by all but --peek and clipped there); they still swipe and snap, and a tap on one opens
+     the drawer (main.ts). */
+  .screen.front.is-poster .the-list { --drop: 0px; clip-path: inset(0 0 var(--drop) 0); transition: translate 220ms var(--ease-out), clip-path 220ms var(--ease-out), opacity 180ms ease, visibility 0s; } /* px-ok: no drop */
+  .screen.front.is-poster:not(.is-drawer) .the-list {
+    --drop: max(0px, calc(var(--list-h, 150px) - var(--list-top, 0px) - var(--peek, calc(var(--u) * 110)))); /* px-ok: until main.ts measures the List */
+    translate: 0 var(--drop);
+    transition: translate 200ms ease-in, clip-path 200ms ease-in, opacity 160ms ease;
+  }
+  .screen.front.is-poster:not(.is-drawer) .the-list .the-list-wall { scroll-snap-type: x mandatory; }
+  .screen.front.is-poster:not(.is-drawer) .the-list > :not(.the-list-wall) { visibility: hidden; }
   /* open: the case line and the Ledger rise over the List, which rises over the strip */
   .is-poster.is-drawer .title-col > .menu-hint { order: 1; margin-top: auto; animation: drawer-rise 220ms var(--ease-out) backwards; }
   .is-poster.is-drawer .title-col > .ledger-tab { order: 2; animation: drawer-rise 220ms var(--ease-out) backwards; }

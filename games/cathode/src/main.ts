@@ -407,6 +407,48 @@ function foldFront(tab: HTMLButtonElement, headline: string, photo: string): voi
   tab.querySelector<HTMLElement>(".lt-photo")!.innerHTML = photo;
   front.textContent = headline;
   tab.setAttribute("aria-label", `The Ledger: ${headline}`);
+  ledgerTicker();
+}
+
+/** Plan item 912: on the poster's index card (shut), the Ledger's headline runs as one folded line under the
+ *  masthead; a tap opens the drawer with the paper unfolded. Hidden wherever the Ledger's tab is (D, no case). */
+function ledgerTicker(): void {
+  const menu = document.getElementById("menu");
+  const tab = document.getElementById("ledger-tab") as HTMLButtonElement | null;
+  const line = tab && !tab.hidden ? (tab.querySelector(".lt-front")?.textContent ?? "") : "";
+  let tick = document.getElementById("ledger-ticker") as HTMLButtonElement | null;
+  if (!tick && line && menu) {
+    tick = document.createElement("button");
+    tick.type = "button";
+    tick.id = "ledger-ticker";
+    tick.className = "ledger-ticker";
+    el("b", "lk-title", tick, "The Ledger");
+    el("span", "lk-line", tick);
+    menu.append(tick);
+    tick.addEventListener("click", () => {
+      openDrawer(true);
+      const t = document.getElementById("ledger-tab") as HTMLButtonElement | null;
+      if (t && !t.hidden && !document.getElementById("dossier")?.classList.contains("is-unfolded")) t.click();
+    });
+  }
+  if (!tick) return;
+  tick.hidden = !line;
+  tick.querySelector(".lk-line")!.textContent = line;
+  tick.setAttribute("aria-label", `The Ledger: ${line}. Read it`);
+  // the card grew (or shrank) by its line: the List's prints stand on its new top
+  measureStrip();
+}
+
+/** Plan items 907 and 912: the List stands on the poster's index card: --strip is the card's height from the foot
+ *  (its ticker line shows only while the drawer is shut, so it is measured again on every change). */
+function measureStrip(): void {
+  const screen = document.getElementById("screen-title");
+  const strip = document.getElementById("menu")?.getBoundingClientRect();
+  if (!screen?.classList.contains("is-poster") || !strip || strip.height <= 0) return;
+  screen.style.setProperty("--strip", `${Math.round(innerHeight - strip.top + 8)}px`);
+  // Plan item 912: the shut List's prints peek no higher than her waist (item 907: nothing over her head to waist)
+  const waist = scene?.waistBox().bottom;
+  if (waist !== undefined && Number.isFinite(waist)) screen.style.setProperty("--peek", `${Math.max(40, Math.floor(strip.top - 8 - waist - 4))}px`);
 }
 
 /** Plan item 652: an upright phone's folded Ledger: a tab under the menu that opens the paper (and folds it
@@ -438,6 +480,7 @@ function ledgerTab(box: HTMLElement, on: boolean): HTMLButtonElement | null {
     });
   }
   if (tab) tab.hidden = !on;
+  ledgerTicker();
   if (on && box.classList.contains("is-unfolded")) box.setAttribute("aria-hidden", "false");
   reading(on && box.classList.contains("is-unfolded"));
   return on ? tab : null;
@@ -708,10 +751,22 @@ function posterDrawer(on: boolean): void {
   if (!on) openDrawer(false);
   if (!on || !pull) return;
   screen.style.setProperty("--pull-w", `${Math.ceil(pull.offsetWidth) + 24}px`);
-  const strip = menuEl.getBoundingClientRect();
-  if (strip.height > 0) screen.style.setProperty("--strip", `${Math.round(innerHeight - strip.top + 8)}px`);
+  measureStrip();
   const list = document.querySelector<HTMLElement>(".the-list");
   if (list?.offsetHeight) screen.style.setProperty("--list-h", `${list.offsetHeight}px`);
+  // Plan item 912: shut, the List's prints peek over the strip from the wall's top (styles/front.css --list-top), and
+  // a tap on one opens the drawer (a swipe only scrolls them: no click follows it).
+  const wall = document.getElementById("the-list-wall");
+  if (wall) screen.style.setProperty("--list-top", `${wall.offsetTop}px`);
+  if (list && !list.dataset.peek) {
+    list.dataset.peek = "";
+    list.addEventListener("click", (e) => {
+      if (!screen.classList.contains("is-poster") || screen.classList.contains("is-drawer")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openDrawer(true);
+    }, true);
+  }
 }
 function openDrawer(open: boolean): void {
   const screen = document.getElementById("screen-title");
@@ -721,6 +776,7 @@ function openDrawer(open: boolean): void {
   const tab = document.getElementById("ledger-tab");
   if (!open && document.getElementById("dossier")?.classList.contains("is-unfolded") && tab && !tab.hidden) tab.click();
   screen.classList.toggle("is-drawer", open);
+  measureStrip();
   pull?.setAttribute("aria-expanded", String(open));
   pull?.setAttribute("aria-label", open ? "Close The List" : "Open The List and The Ledger");
   if (open) {
@@ -731,6 +787,7 @@ function openDrawer(open: boolean): void {
 
 function stageTitle(): void {
   scene?.setStage(titleStage());
+  measureStrip();
 }
 function titleStage(): { left: number; top: number; right: number; bottom: number; bust?: boolean; poster?: boolean } | null {
   const wall = document.getElementById("the-list-wall")?.getBoundingClientRect();
