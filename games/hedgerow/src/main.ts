@@ -2169,6 +2169,12 @@ function drawerHandle(p: HTMLElement): void {
     b.replaceChildren(...(convoy ? [convoy] : []), label);
     if (convoy) b.setAttribute("aria-label", `${label.textContent}: ${[...convoy.children].map((c) => `${(c as HTMLElement).dataset.count} ${ENEMIES[(c as HTMLElement).dataset.kind as EnemyKind].name}`).join(", ")}. Show the round.`);
     else b.removeAttribute("aria-label");
+    // Item 944: on the strip the label is 'Round n' (the strip is the next round), so a third vehicle's count has room
+    // (l34's 'x113' read 'x:' beside 'NEXT: ROUND 18'); a chip that still doesn't fit goes whole, and '+n' says so.
+    if (convoy) {
+      label.textContent = label.textContent!.replace(/^Next: /, "");
+      requestAnimationFrame(() => fitGripConvoy(convoy));
+    }
   };
   b.onclick = () => {
     drawerOpen = !drawerOpen;
@@ -2283,6 +2289,23 @@ function gripConvoy(g: Game): HTMLElement | null {
     ul.append(li);
   }
   return ul;
+}
+
+/** Item 944: the strip's chips that run past its width go whole, and a '+n' chip counts them (never a cut count). */
+function fitGripConvoy(ul: HTMLElement): void {
+  const chips = [...ul.querySelectorAll<HTMLElement>(".grip-chip")];
+  let hidden = 0;
+  for (let i = chips.length - 1; i > 0 && ul.scrollWidth > ul.clientWidth + 1; i--) {
+    chips[i]!.hidden = true;
+    hidden++;
+    let more = ul.querySelector<HTMLElement>(".grip-more");
+    if (!more) {
+      more = document.createElement("span");
+      more.className = "grip-more grip-n";
+      ul.append(more);
+    }
+    more.textContent = `+${hidden}`;
+  }
 }
 
 /**

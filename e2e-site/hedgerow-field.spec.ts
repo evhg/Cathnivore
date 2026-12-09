@@ -77,7 +77,8 @@ test('plan item 69: on an upright phone Cath\'s note is a slim slip clear of the
   const b = (await bubble.boundingBox())!
   expect(b.height).toBeLessThanOrEqual(84)
   const tab = await page.evaluate(() => {
-    const t = [...document.querySelectorAll<HTMLElement>('body *')].find((e) => /^NEXT: ROUND/i.test(e.textContent?.trim() ?? '') && e.children.length < 3 && e.getClientRects().length)
+    // (item 944: the grip is the next-round strip, its label 'Round n')
+    const t = [...document.querySelectorAll<HTMLElement>('.drawer-handle')].find((e) => e.getClientRects().length)
     return t ? t.getBoundingClientRect().top : null
   })
   if (tab !== null) expect(b.y + b.height).toBeLessThanOrEqual(tab + 1)

@@ -6503,6 +6503,8 @@ body:has(#dlg-pause[open]) .paused-note {
     text-transform: none;
   }
   .play .drawer-handle .grip-chip { display: inline-flex; flex: none; align-items: center; gap: 1px; }
+  .play .drawer-handle .grip-chip[hidden] { display: none; }
+  .play .drawer-handle .grip-more { flex: none; opacity: .85; }
   .play .drawer-handle .grip-icon {
     width: 24px;
     height: 24px;
