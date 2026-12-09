@@ -9016,7 +9016,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P (unchanged) and D, light and dark.
 - **Size:** 2
 
-## 952. [ ] Hedgerow: the act finale as a staged boss fight *(plan1209i)*
+## 952. [ ] Hedgerow: the act finale as a staged boss fight *(plan1209i)* *(lane B, in progress)*
 - **Today** (hedge-menu-D 50-200 x 600-770 bills 'FINALE The Mega-Dozer'): in play a boss gets the HTML boss bar and a slight camera nudge (render3d `bossBar`, `bossPush`); its arrival, phases and defeat aren't staged (VISION 4).
 - **Build:**
   - Arrival: the depot's shutter up, a 3D camera push or a 2D darken-and-shake (0.6 s), and a glossy Hollowell name card ('HOLLOWELL HEAVY · THE MEGA-DOZER', a one-line PR quote) in corporate plastic, no overshoot (item 942's dispatch card's look).
