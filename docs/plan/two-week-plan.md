@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-09 11:28 UTC
+Planning: lane B, 2026-12-09 11:28 UTC (done 11:39: items 934-939)
 
 
 
@@ -8789,3 +8789,80 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 3. *(closed by inspection, scripts/cath-933-pager.mjs: the count plate is item 895's tab on the hand's top edge; it bridges the bar's foot and covers none of its figures)* cath-game-P (92-298 x 622-645): the hand pager '‹ 3-5 of 5 · 9 saving ›' overlaps the resource bar's foot (600-636) by about 14 px.
 4. *(closed by decision: item 914 puts the card on the board on purpose; item 928 line 4 already hung it to the board's foot, a row more of the path above it)* runnel-solved-D (540-1175 x 580-815): even after item 928 line 4 the card covers about 9 watered tiles and moves the 'Bea's garden' tag away from Bea. Weigh docking it off the tiles (item 914 chose the board on purpose).
 5. *(done: the list stands on a pool of shade at D, the case behind it dimmed; the Ghost rifle's glow past its row is the selected row's lit gun, kept)* ns-play-D: the Ghost row's rifle (360-470 x 190-225) runs past its highlighted row, and a leaning gun-case drawing (380-470 x 390-690) sits behind the other rows' gun thumbnails. Lane B didn't see the case in a fresh render (item 924 line 5); shoot after the pick has settled, as plan-shots does.
+
+## 934. [ ] Runnel D: a first-day lesson on the board *(plan1209f)*
+- **Today** (runnel-D 15-330 x 285-710, fresh save): the only instruction is a plain 17 px rail line, and Cath's bubble says 'Channels are crooked. You know the drill.', a returning player's line. Nothing on the board points at a tile, and the phone puts the instruction in her bubble instead (VISION 1, 3, 5). **Measure first:** items 590 (the lesson notebook), 653 (the first-week climb) and 666 already teach a fresh visitor on the climb's boards; plan-shots seeds `climbDone`, so check what a truly fresh save sees.
+- **Build:** a 3-step coach on the daily's board for a player who skipped or finished the climb without a solved daily, at P and D:
+  - Step 1: a pulse ring and a ghost tap on one tile beside the spring; the water advances when the player turns it.
+  - Step 2: hold a tile to pin it.
+  - Step 3: reach the first field, with the 'Fields watered' bar lit.
+  - Cath's line changes at each step, and 'You know the drill' waits for the first solved day.
+- **Accept:**
+  - The ring shows within 1 s of load, 64 CSS px or larger, 3:1 or better against its tile.
+  - Cath's line differs at each step.
+  - A spec walks the steps and checks the coach is gone after a reload.
+  - Shots P and D.
+- **Size:** 2
+
+## 935. [ ] Hedgerow P: a shop tray that shows roles and the next round *(plan1209f)*
+- **Today** (hedge-l27-2d-P 75-375 x 708-775): the phone tray shows 3 of 10 towers with a name and cost only. The desktop's role words are missing (item 926 gave the field's bases role colours, but the cards don't say them), and the next round's vehicles hide behind the 'NEXT: ROUND 15' grip (VISION 1, 2).
+- **Build:**
+  - Each phone card wears a role chip in item 926's colours and the desktop's words.
+  - An always-visible strip over the tray shows the next round's vehicle icons, counts and tags; a tap opens 'Coming up'.
+- **Accept:**
+  - At 390x844 every card's chip is 11 px or larger.
+  - The strip shows without a tap, with icons 24 px or larger and counts 13 px or larger.
+  - The field loses 40 px or less.
+  - A spec matches the chips to the desktop shop and the strip's counts to `windowFor`.
+  - Shots P and D.
+- **Size:** 2
+
+## 936. [ ] Cathnivore: action cards that read without the rulebook *(plan1209f)*
+- **Today** (cath-game-D 345-1330 x 745-885; cath-game-P 8-382 x 648-770): cost and gain are about 12 px glyph pairs ('1 ⊗ 2' on Supply, '+1 ⊗ +1 ⊖' on Graft) that look alike, and Sell, Buy and Graft carry no words. Cath's 'I'd play the leaf, love' names an icon the player can't find (VISION 2, 8). **Measure first:** items 895 and 902 drew the cards; check the 'i' sheet and existing aria text.
+- **Build:**
+  - Cost sits top-left in resource art with numbers; gain sits top-right on a distinct ground.
+  - Every card has a one-line effect in words.
+  - An unaffordable card says why ('Need 2 Crates').
+  - Cath's pick lifts and rings the card she names.
+- **Accept:**
+  - Glyphs 20 CSS px or larger, numbers 15 px or larger.
+  - Cost and gain differ in shape, not only colour.
+  - Effect lines 13 px or larger at 4.5:1 or better.
+  - A spec checks each effect line against the rules text and the ringed card.
+  - Shots P and D.
+- **Size:** 2
+
+## 937. [ ] Site: the work wall says what each product is *(plan1209f)*
+- **Today** (portfolio-D 630-1190 x 150-515; portfolio-P 16-374 x 512-844): the four tiles carry only a name plate, with no pitch, genre, play time or Play cue, while /games/ captions its cards. A first visitor can't tell a board game from a shooter (VISION 1).
+- **Build:**
+  - Each tile gets a caption band, from `portfolio/src/apps.ts`: a pitch of 12 words or fewer, a genre chip, 'plays in about N min', NIGHT SHIFT's 18+ badge, and an explicit Play or Open cue.
+  - A designed hover and focus state at D (a lift and the caption); on P the caption always shows.
+- **Accept:**
+  - Each pitch is 14 px or larger at 4.5:1 or better, with a visible cue.
+  - The focus ring is 3:1 or better, and the transition takes 120-250 ms.
+  - On P the first pitch sits above 844 px.
+  - A spec checks every tile's pitch, cue, link and tab order.
+  - Shots P and D.
+- **Size:** 1
+
+## 938. [ ] Cathnivore: a first visit points into Chapter 1 *(plan1209f)*
+- **Today** (cath-title-D 42-390 x 490-830; cath-title-P 20-370 x 612-805): Campaign, Quick Game and the Daily get near-equal weight, nothing says Chapter 1 is the tutorial (FEEDBACK 11-02's guided coach), and Cath's bubble points at no button (VISION 1, 5).
+- **Build:**
+  - On a save with no games played, Campaign is the one hero button, stamped 'Start here: Chapter 1, the tutorial'.
+  - Cath's bubble tail and line point at it.
+  - Quick Game and the Daily keep a soft 'after the tutorial' note.
+  - The normal weighting returns once any game is finished.
+- **Accept:**
+  - On a fresh save Campaign is 1.25x Quick Game's area or more.
+  - The stamp is 13 px or larger.
+  - The bubble's tail ends within 40 px of the button.
+  - A spec checks a fresh save and a played one.
+  - Shots P and D.
+- **Size:** 1
+
+## 939. [ ] Critique bug batch (plan1209f) *(lane B, in progress)*
+1. hedge-l27-3d-P (15-117 x 453-497) and D (65-180 x 455-477): the 3D 'TO GO' plate's count is pale grey on white (about 1.6:1; item 916's 3D slice), and on P its orange pointer is clipped at x 0-15.
+2. hedge-l34-2d-P (3-52 x 190-270 and 455-505): the left lane hugs the viewport edge; the '51' and '32' bubbles and the 'x46'/'x29' chips touch x 3-5 (item 901 line 5 measured the badges whole; recheck the chips).
+3. cath-setup-D (750-1000 x 615-660): Cath's Pins badges draw at about 30% opacity, so the pin art can't be read.
+4. ns-street-P (36-131 x 210-222): 'FLICK UP: JUMP' reads weakly over the lit laundry stairs (item 854's pool); 'CLOSE WORK / THE PIN' (756-834 x 340-370) reads as two unrelated phrases.
+5. ns-title-P (17-374 x 550-640): the List strip crosses Cath's hips and umbrella hand, and its second card shows a solid black bar for the withheld name (245-302 x 559-571) where D writes 'Withheld'.
