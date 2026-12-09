@@ -8525,9 +8525,9 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 1
 
-## 913. [ ] Critique bug batch (plan1209a) *(lane B, in progress)*
-1. cath-setup-P (105-275 x 250-378): the 'Where you trade' preview's region labels are about 5 px; its '5' badge sits on Kingsmarket and its '1' badge on 'Brindle'. Hide the labels at that size, or enlarge the preview.
-2. cath-game-P (20-270 x 248-268): the middle row's region labels butt together: Brindle Hills' '1' badge ends 3 px before Kingsmarket, and Kingsmarket's '5' badge touches Rivermead.
-3. hedge-l34-2d-D (178-305 x 115-135 and 608-625): the 'TO GO' plates are drawn over Hollowell's roof signs; the '30' leak bubble (237-298 x 738-772) overlaps the 'x27' chip.
-4. hedge-l27-3d-P (75-160 x 255-275) and D (420-505 x 208-228): the pink 'Bridge up!' label has no backing over the convoy, so it is low contrast.
-5. ns-street-P (35-135 x 208-225): 'FLICK UP: JUMP' sits unbacked on the laundry window's glow, below AA. Also hedge-menu-P (5-55 x 245-320): Cath's pin floats off the left edge, away from stop 31.
+## 913. [x] Critique bug batch (plan1209a) *(done 2026-12-09 lane B: line 1 in code (9c9c8f43), lines 2-5 closed by measurement or inspection)*
+1. *(done 9c9c8f43: steps 1 and 3's thumbnail board (110-130 px) drops its names and the discs on them; step 2's board and the zoom keep them; e2e setup-phone thumbnail test)* cath-setup-P (105-275 x 250-378): the 'Where you trade' preview's region labels are about 5 px; its '5' badge sits on Kingsmarket and its '1' badge on 'Brindle'. Hide the labels at that size, or enlarge the preview.
+2. *(closed by measurement, scripts/cath-913-signs.mjs: the middle row's signs stand 3.6-4.4 px apart at 360/390 and 6.6-11 at 430, none meeting; more air needs names under item 714's 12 px or plates over the art)* cath-game-P (20-270 x 248-268): the middle row's region labels butt together: Brindle Hills' '1' badge ends 3 px before Kingsmarket, and Kingsmarket's '5' badge touches Rivermead.
+3. *(closed by inspection: the plates stand on posts over the depot's sign by design (item 901 line 2); the '30' bubble and the 'x27' chip are about 45 px apart in the shot)* hedge-l34-2d-D (178-305 x 115-135 and 608-625): the 'TO GO' plates are drawn over Hollowell's roof signs; the '30' leak bubble (237-298 x 738-772) overlaps the 'x27' chip.
+4. *(closed by inspection: the callout carries item 726's 4 px dark outline and reads over the convoy in both shots)* hedge-l27-3d-P (75-160 x 255-275) and D (420-505 x 208-228): the pink 'Bridge up!' label has no backing over the convoy, so it is low contrast.
+5. *(closed by inspection: the tip sits on item 854's pool of shade and reads in the shot; Cath's pin leans beside stop 31 by design, whole inside the screen (item 901 line 4))* ns-street-P (35-135 x 208-225): 'FLICK UP: JUMP' sits unbacked on the laundry window's glow, below AA. Also hedge-menu-P (5-55 x 245-320): Cath's pin floats off the left edge, away from stop 31.
