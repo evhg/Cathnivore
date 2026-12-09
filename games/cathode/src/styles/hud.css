@@ -1919,7 +1919,8 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
   .hud-tl > .hud-vitals::before { display: none; }
   .hud-tl > .hud-vitals { padding-top: 8px; border-top: 1px solid rgb(var(--ink-rgb) / .16); }
   /* Plan item 922: the case note sits over the vitals here, so her chip stands at the block's right end instead. */
-  .hud-tl > .hud-vitals .hud-cath { left: calc(100% + var(--u) * 28); bottom: auto; top: calc(var(--u) * 14); }
+  /* (item 954: 6 units off the block, not 28: 15 px out it floated over the street, a stray decal) */
+  .hud-tl > .hud-vitals .hud-cath { left: calc(100% + var(--u) * 6); bottom: auto; top: calc(var(--u) * 8); }
 }
 /* One instruction at a time: while a teach line is up (it says how to flick), the stick's own flick tip steps aside. */
 .game:has(.hud-teach.on:not(.folded)) .stick-tip { opacity: 0; }

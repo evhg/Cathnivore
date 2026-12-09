@@ -3,8 +3,9 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane B (20:21 12-09): the red E2E on 184a2159 (hedgerow-battle 3D 'silo draws its shot', D) passes locally P+D at HEAD: a SwiftShader flake. **932 closed** by measurement; **948** measured and handed back (needs takedown poses on the title rig first); **319** two notes closed by inspection, handed back. Open: 319, 936, 947 (lane A), 948.
 - Lane A (20:51 12-09): **947** slices 3-6: 3D wind and drought, the rule where it acts (spray, bowed throws, half swarm), Cath's umbrella, folk in macs; handed back with the stills re-shoot and a 3D luma measure left. Open: 319, 936, 947, 948.
+- Lane B (21:21 12-09): **planned 950-954** (plan1209i: Runnel P send-a-postcard win, Cathnivore D Pell's memo, Hedgerow boss finale, NIGHT SHIFT Ghost scope, bug batch). **954** lines 1, 4, 7 done, handed back. Open: 319, 936, 947 (lane A), 948, 950-954.
+- Lane A (19:51 12-09): **released 5c6c3df9** (run 1 failed gate 7 at 71 with my specs beside it; run 2 passed gates 1-8, Lighthouse 89). **947** slices 1-2: 2D rain/wind/drought, 3D rain, Cath's rain trench. 947 open: 3D wind and drought, the umbrella, folk in macs, the rules shown where they act. Open: 319, 936, 947, 948.
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
@@ -33,6 +34,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 
 ## Session log (newest first, last 15)
 - **2026-12-09 20:51 lane A:** 947 slices 3-6 (4 code commits + Hedgerow key art twice). Unit hedgerow-weather (+3 tests), keyart-fresh, hedgerow-stills, hedgerow-cath3d-*, hedgerow-farmfolk, region-folk; e2e-site hedgerow-weather (new 3D wind/drought test), hedgerow-battle (--retries=0). Shots P+D 2D/3D of l18/29/39/54 before and after; draw calls measured. Full `npm run check` at 6b9e5b25 green (3158 tests, fuzz clean, build, font budget).
+- **2026-12-09 21:21 lane B:** planning (950-954; two critics over 30 shots), 954 lines 1/4/7 (2 code commits). Unit ui-css-lint, cathode-type, hand-count, keyart-fresh; e2e hand-count (P); e2e-site runnel-almanac-page, -phone-card, -board-room, cathode-hud 922 (P+D). Shots scratchpad plan1209i, c954.
 - **2026-12-09 19:51 lane A:** release (2 runs) + 947 slices 1-2 (2 code commits + Hedgerow key art). Unit hedgerow-weather (new), keyart-fresh, hedgerow-stills; e2e-site hedgerow-weather (new: 2D weather, 3D rain, luma 8%+, reduced motion; P+D), hedgerow-cath2d, -cath3d, -battle (--retries=0). Probe scripts/hedgerow-947-weather.mjs (MODE=3d, REDUCED=1); shots scratchpad w947.
 - **2026-12-09 20:21 lane B:** no code; red-E2E check (hedgerow-battle passes locally), 932 closed by measurement (unit cathode-classposes, shots P/D), 948 measured + hand back, 319 inspection + hand back. Shots scratchpad s932b, t319-face.
 - **2026-12-09 19:21 lane B:** 946 + close, 949 lines 1/6/7/8 + close (3 code commits + Hedgerow key art). Unit ui-css-lint, keyart-fresh, portfolio, hedgerow-stills; e2e-site portfolio-wall (new phone test), site-hero, site.spec, portfolio-present, fonts, portfolio-*, hedgerow-labels, -hero, -cathlevel, -label-layer, -phone-crisp, -convoy, -round-call (P+D). Shots scratchpad pf946, c949b, c949c.
