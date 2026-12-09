@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-09 08:46 UTC
+Planning: lane B, 2026-12-09 08:46 UTC (done 08:57: items 929-933)
 
 
 
@@ -8722,3 +8722,70 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 4. *(done: the card hangs to the board's foot (was 4% inside the tiles' lowest row), a row more of the path above it, and stops above Bea's garden sign where they'd meet)* runnel-solved-D (540-1180 x 550-790): the result card covers the finished board's bottom three rows (item 914 chose the board's lower third on purpose: check it leaves the path readable, or lift it clear of the tiles).
 5. *(done: lit plates and tube signs track their Latin letters 0.07-0.08 em and keep them inside 78-80% of the plate, clear of the rim: the N reads as an N)* ns-street-P (500-700 x 250-285): the NOODLE BAR neon's N reads as an M at phone size; ('FLICK UP: JUMP' closed by inspection: item 854 already sets it on the look hint's shade pool) 'FLICK UP: JUMP' (70-265 x 420-445) sits bare on the lit laundry sign.
 6. *(done: the short pointer rests 56 px inside the atlas's box, in the painted sea, was 24 px on the paper)* cath-campaign-D (712, 460): Cath's pointer ends in empty paper short of the map.
+
+## 929. [ ] Cathnivore: the market's closing night as a designed result screen *(plan1209e)*
+- **Today** (cath-game-D 40-295 x 590-690): no shot shows a win or a loss worth coming back for (VISION 'Choreographed moments', 'Characters with presence'). **Measure first:** find today's end screen (the game-over / chapter-close views) and shoot a forced win and loss before building.
+- **Build:** a closing scene at the stall after the last round (or an early loss):
+  - The chalkboard tallies Trust and Land round by round, 80 ms a row.
+  - The regions you freed light up on a mini board.
+  - Win: Cath delighted, with bunting and a SOLD sign over Hollowell's badge. Loss: Cath worried, and Hollowell turns the shop sign.
+  - The Daily pennant if earned, a one-line score, and Rematch, Next chapter or Share, and Title.
+- **Accept:**
+  - The tally and payoff take 900-1400 ms; reduced motion fades only.
+  - Cath is 40%+ of the scene's height at P and 300 px+ at D.
+  - Text 4.5:1 or better; the primary action is reachable by Tab within 1 s.
+  - A spec forces a win and a loss through a test hook and checks the parts and the timing.
+  - Shots P and D.
+- **Size:** 2
+
+## 930. [ ] Hedgerow 3D: towers visibly fire and convoys visibly take hits *(plan1209e)*
+- **Today** (hedge-l27-3d-D 250-1000 x 130-800; hedge-l27-3d-P): with about 15 towers and 11 convoys on the field, no shot, tracer, splash or impact is visible; only floating counters and 'Bridge up!' respond. The 2D field draws a seed-cannon arc (hedge-l27-2d-D 330-460 x 500-590). VISION 'Everything responds'. **Measure first:** headless 3D runs at a few fps, so check `render3d/` for existing projectile effects before building.
+- **Build:** a 3D shot language per tower role (item 926's roles), all in pooled instanced meshes:
+  - Shooting towers: a seed or bolt tracer and a muzzle puff.
+  - Area towers: an arc and a ground ring.
+  - Slowing towers: a leaf drift on the target.
+  - On a hit, a 60 ms white flash and a 2-4 px recoil; on a kill, a clinical plastic shatter with no overshoot.
+- **Accept:**
+  - Every tower type shows an effect within 300 ms of firing.
+  - At most 40 extra draw calls in a firefight.
+  - Reduced motion keeps only the hit flash.
+  - A spec in `?sandbox=1` places one of each tower, sends a wave and counts each type's effects.
+  - Shots P and D.
+- **Size:** 2
+
+## 931. [ ] Hedgerow: a level-won postcard with stars and Cath's verdict *(plan1209e)*
+- **Today** (hedge-l27-3d-D 25-300 x 820-880; hedge-menu-D 380-430 x 90-110): praise is a small corner toast, the act map shows '★ 0/30' with no node showing its stars, and no shot shows a level win (VISION 'Choreographed moments'). **Measure first:** shoot today's level-won screen (sandbox win) before building; item 923's postcard art can be reused.
+- **Build:**
+  - On a level win the field settles and the level's postcard slides up.
+  - Three stars stamp one at a time, each with its criterion (lives kept, Marks spent, a twist met).
+  - Cath stands beside it in her delighted pose with a line about the level.
+  - Buttons: Next level, Replay for three stars, Map.
+  - Each act-map node shows its earned stars.
+- **Accept:**
+  - Stars stamp 250-350 ms apart, and the whole moment takes 1.2 s or less.
+  - The postcard is 60%+ of the width at P and 560 px+ at D.
+  - Map nodes show 0-3 stars at 12 CSS px or larger.
+  - A spec wins a level in `?2d&sandbox=1` and checks the stars and the map.
+  - Shots P and D.
+- **Size:** 2
+
+## 932. [ ] NIGHT SHIFT: the class pick as a kit-up moment *(plan1209e)*
+- **Today** (ns-play-D 620-900 x 90-850; ns-play-P 0-390 x 120-500): Cath stands in one rest pose with the cane, her class weapon slung out of play; picking a class swaps the outfit with no staging (VISION 'Characters with presence'). **Measure first:** items 129, 422 and 449 built the audition (key light, the weapon's beat): check what a class change already plays.
+- **Build:**
+  - On a pick, a 500-700 ms half-turn and the outfit swap, then a signature pose per class: Ghost shoulders the scope, Butcher racks the shotgun, Gunslinger spins the revolver, Wirewitch raises the drone, Fixer weighs the charge.
+  - Her line in Bodoni italic.
+  - The stat dials sweep from 0 to their value in 300 ms.
+- **Accept:**
+  - Five distinct poses, each with its weapon in hand, within 800 ms of the pick.
+  - Reduced motion crossfades.
+  - A spec cycles the classes and reads the pose and the weapon-in-hand flag from the pick's hook.
+  - No raw px.
+  - Shots P and D.
+- **Size:** 2
+
+## 933. [ ] Critique bug batch (plan1209e)
+1. hedge-l27-2d-P (222-368 x 690-712): the 'NEXT: ROUND 15' tab sits on the Windmill card's top edge, and a fourth shop card (Radio Mast) is drawn faded and half hidden under the › button (305-340 x 700-765); the same in hedge-l27-3d-P and hedge-l34-2d-P.
+2. hedge-l34-2d-D (180-305 x 117-133 and 610-625): the desktop depot counters ('160 TO GO') are about 11 px cream on an orange band, while the phone's are 50 px white signs (item 916): give D the same sign.
+3. cath-game-P (92-298 x 622-645): the hand pager '‹ 3-5 of 5 · 9 saving ›' overlaps the resource bar's foot (600-636) by about 14 px.
+4. runnel-solved-D (540-1175 x 580-815): even after item 928 line 4 the card covers about 9 watered tiles and moves the 'Bea's garden' tag away from Bea. Weigh docking it off the tiles (item 914 chose the board on purpose).
+5. ns-play-D: the Ghost row's rifle (360-470 x 190-225) runs past its highlighted row, and a leaning gun-case drawing (380-470 x 390-690) sits behind the other rows' gun thumbnails. Lane B didn't see the case in a fresh render (item 924 line 5); shoot after the pick has settled, as plan-shots does.
