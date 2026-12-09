@@ -8508,7 +8508,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 1
 
-## 912. [ ] NIGHT SHIFT P: the title menu as a pinned case-file card *(plan1209a)* *(lane B, in progress)*
+## 912. [ ] NIGHT SHIFT P: the title menu as a pinned case-file card *(plan1209a)* *(handed back 2026-12-09 02:58 by lane B after slice 1: the poster strip already wore item 552's paper and pin; its masthead ('Inside', 'tonight's edition') and tilt are back, 118 px at 390x844, head-to-waist clear. Open: the List's mugshot swipe strip peeking over the card (2+ cards visible, snap) and the Ledger headline as a one-line ticker, within 30% of 844 px; check `cathode-title-phone`'s 907 test, which counts menu rows)*
 - **Today** (ns-title-P 16-374 x 714-806): item 907's strip at the poster's foot is a flat grey rectangle: NEW CASE underlined, then three plain labels. The desktop menu is a pinned newspaper card with grid refs beside the Ledger and the five List cards; the phone shows none of that paper (VISION 1: "nothing looks like a default form").
 - **Build:**
   - The strip becomes a torn, pinned 'tonight's edition' paper card with grid refs and a red pin.
