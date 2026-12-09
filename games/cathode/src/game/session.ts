@@ -117,6 +117,7 @@ import { beginVisit, grabFrame, keepStill, wantsStill } from "./debriefledger";
 import { CLOSING_CASES, debriefGrade, debriefScore, stillScore } from "../sim/debrief";
 import { LAST_CASE_KEY, type LastCase } from "../sim/frontpage";
 import { openDebrief } from "../ui/debrief";
+import { Tutor, tutorSeen } from "../ui/tutor";
 import { makeUnique, UNIQUE_BY_ID } from "../sim/loot";
 
 export interface SessionOptions {
@@ -227,6 +228,8 @@ export interface Session {
   progress: Progress;
   /** The first job's script, while it runs (tests read its stage). */
   job?: FirstJob | null;
+  /** Plan item 917: the first-run controls walk-through (null once seen, or outside the first street). */
+  tutor?: Tutor | null;
   /** Frames rendered and a rolling frame time, for ?perf and tests. */
   stats: { frames: number; ms: number; combatMs?: number; particles?: number; lastRestartMs?: number };
   /** Test hook: freeze the AI and the clock. */
@@ -1289,7 +1292,15 @@ export async function startSession(o: SessionOptions): Promise<Session> {
   // First time on a touch screen: how the controls work, before anything can shoot at her.
   let coaching = false;
   let boardShown = false;
-  if (input.isTouch && !o.shot && !navigator.webdriver) {
+  // Plan item 917: a fresh first street teaches the controls one slip at a time (e2e drivers and ?shot frames ask
+  // for it with ?tutor). It replaces the phone's "How to play" card below.
+  const tutorAsked = typeof location !== "undefined" && new URLSearchParams(location.search).has("tutor");
+  const tutor =
+    job && job.stage === 0 && !tutorSeen() && (tutorAsked || (!o.shot && !navigator.webdriver))
+      ? new Tutor({ parent: o.hud.parentElement ?? o.hud, touch: input.isTouch, coach: (b) => input.coach(b), say: (t) => hud.subtitle(t) })
+      : null;
+  s.tutor = tutor;
+  if (input.isTouch && !o.shot && !navigator.webdriver && !tutor) {
     let seen = false;
     try {
       seen = localStorage.getItem("cathode:coach") === "1";
@@ -2530,6 +2541,11 @@ export async function startSession(o: SessionOptions): Promise<Session> {
 
     // The first job: its stages, objective and waypoint.
     if (job) {
+      // Plan item 917: the walk-through reads her input once the camera has arrived; the guard ends it early.
+      if (tutor && !tutor.done) {
+        if (job.stage !== 0) tutor.finish(false);
+        else if (!away && !dead && !(arrivalT >= 0 && arrivalT < ARRIVAL_S)) tutor.update(o.shot ? 0 : realDt, intent);
+      }
       job.update(dt);
       combat.firstGunKill = job.firstGunKill;
       objective = job.objective;

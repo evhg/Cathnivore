@@ -2372,6 +2372,13 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
   box-shadow: 0 -1px 0 rgb(var(--ink-rgb) / .35);
 }
 .tbtn-fire .tbtn-label::after { display: none; }
+/* Plan item 917: the stick in the keys' language: the same stamped ink ring on a soft dark backing, so it reads
+   3:1 or better on the wet street (it was a ghost circle about 1.3:1). */
+.stick {
+  background-color: rgb(var(--shade-rgb) / .3);
+  box-shadow: inset 0 0 0 2px rgb(var(--ink-rgb) / .7), inset 0 0 0 6px rgb(var(--shade-rgb) / .18), inset 0 0 0 7px rgb(var(--ink-rgb) / .22);
+}
+.stick.on { background-color: rgb(var(--shade-rgb) / .4); }
 /* px-ok:end */
 /* px-ok:begin: plan item 699, the phone lesson line as a note pinned to the case file */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 480px) {
@@ -2457,3 +2464,85 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
   }
 }
 /* px-ok:end */
+
+/* ---- plan item 917: the first ten seconds, one case-file slip at a time (ui/tutor.ts). Paper and red ink, as the
+   title's case card: a red margin rule, the step number in stamp red, a ruled box the red check is drawn into.
+   While it runs it is the only instruction on screen: the lesson line, the look hint and the flick tip wait. ---- */
+:root.hud-tutor .hud-teach,
+:root.hud-tutor .look-hint,
+:root.hud-tutor .stick-tip { opacity: 0; }
+.tutor-slip {
+  position: fixed;
+  left: 50%;
+  top: 15%;
+  z-index: var(--z-hud-top);
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  grid-template-areas: "box no title" "box what what";
+  align-items: center;
+  column-gap: var(--sp-2);
+  row-gap: var(--sp-0);
+  max-width: min(calc(var(--u) * 640), calc(100% - var(--sp-7)));
+  padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-3);
+  border-left: calc(var(--u) * 6) solid var(--stamp-red);
+  background: linear-gradient(180deg, var(--print-paper), var(--card-paper));
+  color: var(--card-ink);
+  box-shadow: 0 calc(var(--u) * 8) calc(var(--u) * 22) rgb(var(--shade-rgb) / .55);
+  opacity: 0;
+  transform: translate(-50%, calc(var(--u) * -28)) rotate(-1.2deg);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+  pointer-events: none;
+}
+.tutor-slip.on { opacity: 1; transform: translate(-50%, 0) rotate(-1.2deg); }
+/* Done: the check is drawn in 80 ms, then the slip slides off to the right; it is gone at 240 ms. */
+.tutor-slip.did,
+.tutor-slip.lapsed {
+  opacity: 0;
+  transform: translate(calc(-50% + var(--u) * 160), 0) rotate(3deg);
+  transition: opacity 160ms var(--ease-in) 70ms, transform 160ms var(--ease-in) 70ms;
+}
+.tutor-slip.lapsed { transition-delay: 0ms; }
+.tutor-no {
+  grid-area: no;
+  font: 800 var(--fs-1)/1 var(--font-ui);
+  font-stretch: var(--wdth-num);
+  color: var(--stamp-red);
+}
+.tutor-title {
+  grid-area: title;
+  font: 700 var(--fs-1)/1 var(--font-ui);
+  font-stretch: var(--wdth-label);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--card-ink-2);
+}
+.tutor-what {
+  grid-area: what;
+  font: 600 var(--fs-3)/1.2 var(--font-ui);
+  font-stretch: var(--wdth-head);
+  color: var(--card-ink);
+  text-wrap: balance;
+}
+.tutor-box {
+  grid-area: box;
+  display: block;
+  width: calc(var(--fs-3) * 1.5);
+  height: calc(var(--fs-3) * 1.5);
+  border: calc(var(--u) * 3) solid var(--card-ink-2);
+  border-radius: calc(var(--u) * 3);
+}
+.tutor-box svg { display: block; width: 130%; height: 130%; margin: -20% 0 0 -5%; overflow: visible; }
+.tutor-box path {
+  fill: none;
+  stroke: var(--stamp-red);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+}
+.tutor-slip.did .tutor-box path { stroke-dashoffset: 0; transition: stroke-dashoffset 80ms linear; }
+:root.reduce-motion .tutor-slip,
+:root.reduce-motion .tutor-slip.on,
+:root.reduce-motion .tutor-slip.did,
+:root.reduce-motion .tutor-slip.lapsed { transform: translate(-50%, 0) rotate(-1.2deg); }
