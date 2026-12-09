@@ -8614,7 +8614,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 4. *(folded into 916)* hedge-l27-3d-P (0-110 x 462-487): the '47 TO GO' plate is pinned to the left edge, its arrow pointing off screen (folds into 916 if that lands first).
 5. *(folded into 914)* runnel-solved-D (15-345 x 585-620): a dead band inside the result card under 'Play practice'. At 155-230 x 435-458 the 'ON PAR' stamp outweighs the time and taps, and the 7-day pips (about 12 px) carry no labels (folds into 914 if that lands first).
 
-## 920. [ ] Site /games/: today's market board as live daily tickets *(plan1209c)* *(lane B, in progress)* *(handed back 2026-12-09 05:58 by lane B after slice 1: the D counter slate's four lines are chalk tickets with data-state todo/played/won from the saves, a gold pennant on a won one, NIGHT SHIFT's five mugshot slots crossed as names fall (hidden on a 1280 counter, where the slate is 356 px). Measured: the tickets are 162-204x44 at 1440 (the slate is about 420x120, so 64 px tall tickets don't fit two rows: keep 44). Open: the phone strip (`.today-board`, a returning visitor's; a first visit's phone shows the 'Free · No ads' line by design, item 674) as tickets; per-game pictures (Runnel's par sluice, Hedgerow's stars); the deep links into each daily)*
+## 920. [x] Site /games/: today's market board as live daily tickets *(plan1209c)* *(done 2026-12-09 06:42 lane B, slices 1-2, ac0e677c + slice 2: the D counter slate and the phone strip are chalk tickets reading each save: data-state todo/played/won, a gold edge and pennant once won, NIGHT SHIFT's five mugshot slots crossed as names fall; `ticketState`/`ticketExtra` in cards.ts (unit site-cards), e2e-site games-todayboard 'tickets'. Decided: tickets 44 px tall at D (two rows in the 120 px slate) and 82x71 at P (four across 390, not a swipe strip); no per-day deep links (no game opens a daily from a URL: each game opens on its daily already); the first visit's phone keeps item 674's 'Free · No ads' line)*
 - **Today** (games-D 415-835 x 330-452; games-P): 'Today at the market' is four plain text rows with 14 px line icons. It shows nothing from the player's saves, its '#38 · The Coast' disagrees with Cathnivore's 'The Long Coast', and on the phone it is missing (VISION 1, 3).
 - **Build:** four chalk tickets, one per game, each drawing today's state from that game's save, and each deep-linking into its daily. On P they are a swipe strip under the stall.
   - Cathnivore: the Daily pennant, open or won.
@@ -8642,7 +8642,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 922. [ ] NIGHT SHIFT: a play HUD that carries the case *(plan1209c)*
+## 922. [ ] NIGHT SHIFT: a play HUD that carries the case *(plan1209c)* *(lane B, in progress)*
 - **Today** (ns-street-P, landscape 844x390): the HUD is a '95' health strip, a compass and one waypoint. It never states the briefing's objective ('Reach Crisp's office before his men collect'), has no magazine count (only a 'THE PIN' label at 720-835 x 355-375), and shows no Cath (VISION 1, 5). **Measure first:** items 737 and 917 shaped the phone HUD.
 - **Build:**
   - An objective slip under the compass (Bodoni italic on a case-file strip) that updates as the case moves.
