@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-09 14:22 UTC
+Planning: lane B, 2026-12-09 14:22 UTC (done 14:40: items 940-944)
 
 
 
@@ -8866,3 +8866,67 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 3. *(fixed 2026-12-09 lane B: the unearned pins' cast went from 0.42 to 0.8 with a darker pewter filter, so the bunting, flag and apple read while staying grey in their dashed rings; setup-objects and setup-pin-weeks pass at D)* cath-setup-D (750-1000 x 615-660): Cath's Pins badges draw at about 30% opacity, so the pin art can't be read.
 4. *(fixed 2026-12-09 lane B: the jump tip's pool is deeper (.92/.82 from .8/.68) with full-ink letters; the Pin's word is 'Up close' (desktop 'Up close · silent'), and on the phone tag it sits under 'THE PIN' as a lower-case caption with the battery rule after it, so the two read as one tag. cathode-hud 922 P+D pass; shots scratchpad ns4c)* 4. ns-street-P (36-131 x 210-222): 'FLICK UP: JUMP' reads weakly over the lit laundry stairs (item 854's pool); 'CLOSE WORK / THE PIN' (756-834 x 340-370) reads as two unrelated phrases.
 5. *(fixed 2026-12-09 lane B: the sealed name's bar prints 'WITHHELD' knocked out of the ink, sized to the word; the shut List's peek is capped at 60 px (`PEEK_MAX` in main.ts measureStrip), its names and the mugshots' tops, so whole prints no longer cross her coat and umbrella hand. cathode-front P (23) passes; shots scratchpad ns5)* ns-title-P (17-374 x 550-640): the List strip crosses Cath's hips and umbrella hand, and its second card shows a solid black bar for the withheld name (245-302 x 559-571) where D writes 'Withheld'.
+
+## 940. [ ] Cathnivore P: a table-first game screen *(plan1209g)*
+- **Today** (cath-game-P, 390x844): the board (VISION 2's hero) fills only y 120-490 (44% of the height). Around it: the HUD (0-55), the Hollowell plan strip (60-120), a fixed dialogue band where Cath, Tomas and Mara chat (495-597), the resource bar (600-640), the hand (645-775) and the nav (785-844). Region labels are 12-13 px.
+- **Build:**
+  - The table talk is a short-lived speech bubble at the board's edge from the speaker's 40 px portrait chip: it shows for 4 s or until a tap, never as a fixed band.
+  - The resources move into the HUD row; the Hollowell strip is one 36 px line that expands on tap.
+  - The hand is a peek drawer (card tops at 72 px; a tap or drag lifts it), and the board scales into the freed room.
+- **Accept:**
+  - At 390x844 the board's box is 560 px tall or more, region labels 14 px or more.
+  - With the hand shut, nothing but the HUD sits over the board.
+  - A spec asserts the bubble goes within 5 s and the hand stays reachable by keyboard.
+  - Labels and bubble text 4.5:1 or better.
+  - Shots P and D (D unchanged).
+- **Size:** 3
+
+## 941. [ ] Runnel P: Bea's almanac as a card under the board *(plan1209g)*
+- **Today** (runnel-P 0-390 x 745-844): desktop's almanac rail (runnel-D 15-345 x 330-600: Bea's weather postcard, the date, her line, the par diagram, the month) shrinks on a phone to a 104 px strip: a 48 px postcard, seven 8 px grey dots, an 11 px italic line and a 'Cath's Week' pill. The daily ritual (date, weather, streak) barely shows where the game is mostly played.
+- **Build:**
+  - A paper card below the board (scrolled to, never over it): the date in the display face, Bea's postcard at full width (about 120 px tall), her line, and a real month calendar with watered days filled.
+  - Cath's Week and the streak as Bea's garden-bed tally, the desktop rail's art.
+  - A solved day turns the card to the result: time, taps, par and the day's crop.
+- **Accept:**
+  - At 390x844 the card is 340 px wide or more, text 14 px or more, the date 22 px or more.
+  - The calendar has every day of the month (28-31 cells), today outlined, solved days filled; a spec asserts the count and today's state.
+  - 4.5:1 or better on paper; the board's top doesn't move (spec compares y).
+  - Shots P and D, solved and unsolved.
+- **Size:** 2
+
+## 942. [ ] Hedgerow: the round call and the round won, staged on the field *(plan1209g)*
+- **Today** (hedge-l27-3d-P/D): a round starts and ends with no moment. The only round signals are the '14/30' pill, the next-round strip and the depot's count; on P the depot is off frame, so Hollowell is never seen sending anything; at D its shutter stays shut between rounds. 'Bridge up!' is the only staged line, and faint (VISION 4: choreographed moments).
+- **Build:**
+  - Round call (about 1.2 s): the depot's shutter (`userData.shutter`) rolls up and its floodlight strobes with a clean synth blip, no overshoot (Hollowell's corporate motion); a glossy dispatch card ('ROUND 15 · SEALED LORRIES', the lead vehicle, the round's tags) slides in and out. In 2D the same card on the overlay.
+  - Round won (about 1 s): the lane clears, the round pill ticks over with a wooden overshoot, Cath says one short line from her reaction set.
+  - Reduced motion keeps fades only; x2 and faster shorten both beats to 300 ms.
+- **Accept:**
+  - A spec at P and D (2D and 3D) sees `data-round-call` within 200 ms of Next and gone within 1.6 s; the card is 240 px wide or more at P, 360 at D, and never meets the purse or the Next button.
+  - The shutter rises 0.4 units or more during the call (read through `window.hedgerow`).
+  - The card's text 4.5:1 or better; the won beat fires once per cleared round.
+  - Draw calls on hedge-l27-3d within 3% of before.
+  - Shots P and D of both beats mid-frame.
+- **Size:** 2
+
+## 943. [ ] NIGHT SHIFT P: The List as a pinned evidence string *(plan1209g)*
+- **Today** (ns-title-P 16-374 x 588-640): at D The List is the title's centrepiece (five mugshot prints on red string with district stamps and Cath's notes, ns-title-D 50-755 x 560-820). On the phone it peeks 60 px over the menu card (item 939 capped it off Cath's coat): 2.3 prints with their lines cut mid-word, and 'THE LIST ^' is the only way in. The premise ('5 NAMES LEFT') barely registers.
+- **Build:**
+  - Shut, the phone's List is a compact pinned string of all five prints, each whole at its own small size (mugshot, stamp, name or WITHHELD, no cut lines) in the band above the menu card, swiping with snap, struck names barred.
+  - 'THE LIST' opens a full-height board of the five at about 150 px wide in a pinned 2x3 layout, each with its note; a swipe down or Esc closes it.
+- **Accept:**
+  - At 390x844 all five reachable; each visible print 96 px wide or more with no text cut (a spec: each line's scrollHeight equals its clientHeight).
+  - The string never meets the menu card or Cath's face and coat above her belt (boxes don't intersect).
+  - The board opens in 250 ms or less, traps focus and returns it to the toggle; each print has an aria-label (name or 'Withheld', its district).
+  - 4.5:1 or better; the struck state matches `listSeen()`.
+  - Shots P (shut and open) and D unchanged.
+- **Size:** 2
+
+## 944. [ ] Critique bug batch (plan1209g)
+1. cath-title-P (335-360 x 220-600): the dotted guide from Cath's bubble to the Campaign sign runs over the board's right column (Salt, River and Shingle hexes and their badges); route it down the gutter or behind the board.
+2. cath-game-D (343-515 x 345-430): Cath's hint reads 'I'd play Satellite Forecast, love. Investing in Satellite Forecast.', the second sentence repeating the first like a leaked label.
+3. runnel-D (32-330 x 565-595): the rail's row labelled 'The month' shows one week of dots and a lone folded-corner glyph at 312-328: the label or the data is wrong, and the band is near empty.
+4. cath-setup-D (1052-1372): Cath's stall column runs past the viewport's foot (the counter cut at y 900, Start at 790-860 with no margin) while the setup frame ends at about 888: the columns' feet don't match.
+5. cath-campaign-P (10-390 x 552-612): the chapter strip's chapter 6 frame is cut by the screen's edge with no fade or arrow to say it scrolls.
+6. ns-title-P (260-370 x 150-175): the subline's '5 NAMES LEFT' runs over the backlit shop sign's letters; it needs a scrim or to wrap.
+7. hedge-l27-3d-P (130-212 x 140-160) and -D (420-502 x 208-228): 'Bridge up!' is pale peach on light green (under 3:1) and on P sits over a hedge row.
+8. ns-title-P (145-360 x 740-765): the menu card's NEW CASE row has an empty middle with two orphan rules (145-247, 290-360) under nothing.
