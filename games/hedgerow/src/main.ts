@@ -158,6 +158,7 @@ import { floodAdvice, gapAdvice, roundAdvice, suggestBuy } from "./advice";
 import { suggestedPlot } from "./bot";
 import { barkSpot, type BarkSpot } from "./cathsay";
 import { BARK_SHOW, BarkGate, barkCorner, type BarkKind } from "./bark";
+import { bossCard } from "./bossCard";
 import { countersFor, needsUpgrade, newThisRound, rosetteSpot, traitsOf, TRAIT_TEXT, type Box, type Trait } from "./intro";
 import { enemySilhouette, enemySprite, propIconGrey, towerSilhouette, towerTier } from "./sprites";
 import { countAt, foldLeaks, tallyTimeline, type LeakRecord, type TallyCounter } from "./tally";
@@ -4673,6 +4674,24 @@ function levelBadge(g: Game | null, level: number): void {
 }
 
 /**
+ * Plan item 952: a boss arrives as Hollowell's product launch: the boss billboard carries its kicker ('Hollowell
+ * Heavy'), its name and one line of PR, dropping in straight (corporate motion, no spring), and the stage carries
+ * `data-boss-intro` for 1.6 s (0.4 s at x3 and up) while the depot's shutter is up.
+ */
+let bossIntroTimer = 0;
+function bossIntro(kind: EnemyKind): void {
+  const c = bossCard(kind, ENEMIES[kind].name);
+  banner(c.name, c.pr, true, "boss-intro");
+  const head = document.createElement("em");
+  head.className = "call-head";
+  head.textContent = c.kicker;
+  ui.banner.prepend(head);
+  ui.stage.dataset.bossIntro = kind;
+  clearTimeout(bossIntroTimer);
+  bossIntroTimer = window.setTimeout(() => delete ui.stage.dataset.bossIntro, speed >= 3 ? 400 : 1600);
+}
+
+/**
  * Plan item 942: a round is called as Hollowell's dispatch: its banner is the corporation's glossy card (a
  * 'HOLLOWELL · DISPATCH' band over the round's name, then the round's vehicles with their counts and tags) while
  * the depot's shutter rolls up (item 179). It marks the stage `data-round-call` for 1.35 s (0.3 s at x3 and up).
@@ -6136,7 +6155,7 @@ function onEvents(g: Game, evs: GameEvent[]): void {
         const boss = kinds.find((k) => isBig(k));
         if (boss) {
           bark(g, "boss");
-          banner(ENEMIES[boss].name, "Boss incoming", true);
+          bossIntro(boss);
           sfx.playBoss();
           haptic.boss();
         } else if (isFleet(g.level) && g.level.book) {

@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test'
+
+// Plan item 952: a boss round opens on Hollowell's launch card: the stage carries `data-boss-intro` with the boss's kind,
+// the card names it under its kicker with a PR line, never meets the purse or Go, and drops in straight (no spring).
+type HG = { game(): { wave: number; paid: number; level: { waves: Array<Array<{ enemy: string }>> } }; sendWave(g: unknown, forced?: boolean): { ok: boolean } }
+
+test('level 40: the Mega-Dozer arrives on its launch card', async ({ page }) => {
+  await page.goto('/hedgerow/?sandbox=1&2d')
+  await page.evaluate(() => {
+    const stars: Record<string, number> = {}
+    for (let i = 1; i < 40; i++) stars[String(i)] = 3
+    localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars, seenBefore: { 40: true }, seen: {}, tips: { all: true } }))
+  })
+  await page.goto('/hedgerow/?sandbox=1&level=40&2d')
+  await page.waitForFunction(() => !!(window as unknown as { hedgerow?: HG }).hedgerow?.game(), null, { timeout: 60_000 })
+  await page.evaluate(() => {
+    const hg = (window as unknown as { hedgerow: HG }).hedgerow
+    const g = hg.game()
+    const i = g.level.waves.findIndex((w) => w.some((gr) => gr.enemy === 'megadozer'))
+    g.wave = i
+    g.paid = i
+    hg.sendWave(g, true)
+  })
+  await expect(page.locator('.stage[data-boss-intro="megadozer"]')).toHaveCount(1, { timeout: 2000 })
+  const card = page.locator('.banner.boss-intro')
+  await expect(card.locator('.call-head')).toHaveText(/Hollowell/i)
+  await expect(card.locator('strong')).toHaveText('The Mega-Dozer')
+  await expect(card.locator('span')).toHaveText(/^“.+”$/)
+  await page.waitForTimeout(500)
+  const m = await page.evaluate(() => {
+    const r = (s: string) => ((b) => [b.left, b.top, b.right, b.bottom])(document.querySelector(s)!.getBoundingClientRect())
+    return { card: r('.banner.boss-intro'), purse: r('#hud-marks'), go: r('#btn-send'), timing: getComputedStyle(document.querySelector('.banner.boss-intro')!).transitionTimingFunction }
+  })
+  const meets = (a: number[], b: number[]) => a[0]! < b[2]! && b[0]! < a[2]! && a[1]! < b[3]! && b[1]! < a[3]!
+  expect(meets(m.card, m.purse), JSON.stringify(m)).toBe(false)
+  expect(meets(m.card, m.go), JSON.stringify(m)).toBe(false)
+  expect(m.timing).not.toContain('cubic-bezier(0.3')
+  await expect(page.locator('.stage[data-boss-intro]')).toHaveCount(0, { timeout: 4000 })
+})

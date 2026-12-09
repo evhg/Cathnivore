@@ -6620,3 +6620,25 @@ body:has(#dlg-pause[open]) .paused-note {
   transform-origin: 0 0;
   pointer-events: none;
 }
+
+/* Plan item 952: a boss's arrival is Hollowell's launch card: the billboard with a dark kicker band over the name and
+   its PR line in the corporation's voice; it drops in straight, no spring or tilt (corporate motion). */
+.banner.boss.boss-intro { padding-top: 0; transform: translate(-50%, -24px); }
+.banner.boss.boss-intro.show { transform: translate(-50%, 0); transition: opacity 160ms linear, transform 280ms linear; }
+.banner.boss.boss-intro .call-head {
+  justify-self: stretch;
+  margin: 0 calc(-1 * var(--sp-6)) var(--sp-2);
+  padding: 4px var(--sp-4) 3px;
+  border-radius: var(--r-m) var(--r-m) 0 0;
+  border-top: 4px solid var(--corp-brand);
+  background: var(--corp-ink);
+  color: var(--plastic);
+  font: 800 var(--fs-label) / 1.2 var(--font-ui);
+  font-style: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.banner.boss.boss-intro span { font: italic 600 var(--fs-small) / 1.3 var(--font-ui); text-transform: none; letter-spacing: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .banner.boss.boss-intro, .banner.boss.boss-intro.show { transform: translate(-50%, 0); transition: opacity 160ms linear; }
+}
