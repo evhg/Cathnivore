@@ -8495,7 +8495,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 1
 
-## 911. [ ] Runnel: the fields that need water read at a glance *(plan1209a)* *(lane B, in progress)*
+## 911. [x] Runnel: the fields that need water read at a glance *(plan1209a)* *(done 2026-12-09 02:42 lane B, 33250541 + slice 2: each dry field's wilted crop at rest is 49-76% of its hex across (scale 0.86 of grown, was 0.62: 34-43%), filled in its own dusty colours (55-62%, was 28-45%) with lines a third heavier, and nods slowly while it waits (a 4.8 s droop, none under reduced motion); the cabbage got three wrapper leaves (it read as a coin). Fields stay mid-grey against light plain tiles in a greyscale shot; the wilt ink's 3:1 is unchanged (unit runnel-wilt); the spring-up is 760 ms. e2e-site runnel-revive's 911 tests; probe scripts/runnel-911-crops.mjs (DARK=1); shots scratchpad s911 light/dark P, D, solved D)*
 - **Today** (runnel-D 470-1330 x 45-815; runnel-P 5-385 x 225-540): before the first tap the board is one beige-and-terracotta monotone. The field hexes, which are the goal, carry thin dark line glyphs about 12-18 px at P and look like plain channel tiles. **Measure first:** items 636, 675 and 711 built the dry look.
 - **Build:**
   - Each dry field shows its own wilted crop (sunflower, cabbage, wheat, carrot) filling about half the hex, with a slow idle droop.
@@ -8525,7 +8525,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 1
 
-## 913. [ ] Critique bug batch (plan1209a)
+## 913. [ ] Critique bug batch (plan1209a) *(lane B, in progress)*
 1. cath-setup-P (105-275 x 250-378): the 'Where you trade' preview's region labels are about 5 px; its '5' badge sits on Kingsmarket and its '1' badge on 'Brindle'. Hide the labels at that size, or enlarge the preview.
 2. cath-game-P (20-270 x 248-268): the middle row's region labels butt together: Brindle Hills' '1' badge ends 3 px before Kingsmarket, and Kingsmarket's '5' badge touches Rivermead.
 3. hedge-l34-2d-D (178-305 x 115-135 and 608-625): the 'TO GO' plates are drawn over Hollowell's roof signs; the '30' leak bubble (237-298 x 738-772) overlaps the 'x27' chip.
