@@ -8993,7 +8993,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 8. *(closed by measurement 2026-12-09 lane B: the P shots are 2x, so the boards' '30 px' numerals are about 15 CSS px, smaller than their depots; l27's board ends at the field's foot because its depot stands there (item 935's 2D lift keeps 0.8 cell under it))* hedge-l34-2d-P (175-240 x 97-141, 108-174 x 593-638) and hedge-l27-2d-P (195-243 x 640-672): the phone's 'TO GO' boards draw about 30 px numerals, bigger than the depots, l27's foot on the field's edge, l34's lower one over a willow.
 9. *(fixed 2026-12-09 lane B: the shut string fades out over its last 36 units at the screen's edge (a mask), so a part-shown print reads as more to swipe; cathode-list-string and the List tests in cathode-front pass P)* 9. ns-title-P (365-390 x 588-628): the shut List's fourth print is cut by the screen's edge with no fade to say the string scrolls.
 
-## 950. [ ] Runnel P: the win as a postcard you can send *(plan1209i)*
+## 950. [ ] Runnel P: the win as a postcard you can send *(plan1209i)* *(lane B, in progress)*
 - **Today** (runnel-solved-P): the win sheet (8-382 x 703-835) gives the title, stats, ON PAR and the streak; Share, the thing to do after a daily, is behind 'More' (293-370 x 748-792); Bea's harvest postcard (D's 'Bea's garden: a potato') is missing on the phone; Bea cheers at 300-385 x 510-592, cut off from the sheet; the 'Bea's garden' label goes once solved.
 - **Build:**
   - The sheet's face shows today's harvest postcard (D's art, 64x64 or more) with Share as the primary button and 'Your card' second; 'More' holds Play practice, the week row and the stats.
