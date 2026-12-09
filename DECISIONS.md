@@ -410,3 +410,6 @@ Newest at the bottom. At most 5 lines per entry, under 250 lines in all (SPEC 16
 - 2026-12-09 14:30 lane A (red E2E): Runnel's desktop stage is capped at the viewport's height, so the board fits the screen whatever the almanac rail holds (a 3-line day ran the rail 2 px over 720 and the board grew, then shrank under the postcard).
 - 2026-12-09 14:30 lane A (red E2E): Hedgerow's next-round strip keeps its 24 px room while the round drawer is open (item 10: opening it never resizes the field), and the room is set only on an upright phone; Cath's docked line stops at the dock's foot rather than a fixed 72 px.
 - 2026-12-09 14:30 lane A (936): effect lines dropped this slice rather than shipped with the desktop hand dealing every card dense in one row; they need room the hand's fit counts, not an extra line.
+- 2026-12-09 14:21 lane B: planned 940-944 from two critics' passes over all 32 shots; 943 keeps item 939's rule that the shut List stays off Cath's coat (whole small prints in the band, not a taller peek).
+- 2026-12-09 14:21 lane B: the phone strip's label is 'Round n' (the strip is the next round) and chips that don't fit go whole under '+n', never a cut count.
+- 2026-12-09 14:21 lane B (944): Cath's tip drops a reason containing the card she names; twist word callouts sit on a dark pill (outline kept for item 726's spec).
