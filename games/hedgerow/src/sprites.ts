@@ -8,6 +8,7 @@ import type { EnemyKind, TowerKind } from "./engine";
 import { PROPERTIES, propsOf, type Property } from "./fleet";
 import { wornOutfit } from "./wardrobe";
 import { SLOT_LEN } from "./convoy";
+import { ROLE_BASE, towerRole, type TowerRole } from "./towerRole";
 
 export const INK = "#2b2320";
 
@@ -138,15 +139,17 @@ export function towerTier(look: Pick<TowerLook, "tier" | "path">): 1 | 2 | 3 {
 export const TIER_SCALE = [1, 1.07, 1.15] as const;
 
 /** Plan item 322: a low mound of turned earth under a tier-1 tower, darker than any plot, with a lit top edge. */
-function drawFooting(ctx: C, x: number, base: number, s: number): void {
+function drawFooting(ctx: C, x: number, base: number, s: number, role?: TowerRole): void {
   const w = s * 0.34;
   const h = s * 0.1;
   ctx.save();
-  ctx.fillStyle = "#4a3523";
+  // Plan item 926: the footing takes its tower's role colour (every tower stood on the same earth, which the field's
+  // saturation turned one orange): red shoots, blue slows, purple hits an area, gold earns.
+  ctx.fillStyle = role ? ROLE_BASE[role].rim : "#4a3523";
   ctx.beginPath();
   ctx.ellipse(x, base + s * 0.02, w, h, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "#6e4f33";
+  ctx.fillStyle = role ? ROLE_BASE[role].top : "#6e4f33";
   ctx.beginPath();
   ctx.ellipse(x, base - s * 0.005, w * 0.92, h * 0.78, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -162,7 +165,7 @@ function drawFooting(ctx: C, x: number, base: number, s: number): void {
  * Plan item 19: what a tower stands on says its tier at a glance. Tier 1 stands on the bed; tier 2 on a plank deck;
  * tier 3 on a dressed stone drum with a gold band.
  */
-function drawPlinth(ctx: C, tier: 1 | 2 | 3, x: number, base: number, s: number): void {
+function drawPlinth(ctx: C, tier: 1 | 2 | 3, x: number, base: number, s: number, role?: TowerRole): void {
   if (tier === 1) return;
   ctx.save();
   ctx.strokeStyle = INK;
@@ -170,11 +173,11 @@ function drawPlinth(ctx: C, tier: 1 | 2 | 3, x: number, base: number, s: number)
   if (tier === 2) {
     const w = s * 0.38;
     const h = s * 0.13;
-    ctx.fillStyle = "#8a5f38";
+    ctx.fillStyle = role ? ROLE_BASE[role].rim : "#8a5f38";
     ctx.beginPath();
     ctx.ellipse(x, base + s * 0.03, w, h, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#c08a55";
+    ctx.fillStyle = role ? ROLE_BASE[role].top : "#c08a55";
     ctx.beginPath();
     ctx.ellipse(x, base, w, h, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -222,8 +225,9 @@ function drawPlinth(ctx: C, tier: 1 | 2 | 3, x: number, base: number, s: number)
     ctx.ellipse(x, base, w, h, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.strokeStyle = "#f2c94c";
-    ctx.lineWidth = Math.max(1.5, s * 0.03);
+    // (plan item 926: the drum's band is its role's colour; it was gold on every tower)
+    ctx.strokeStyle = role ? ROLE_BASE[role].top : "#f2c94c";
+    ctx.lineWidth = Math.max(2, s * 0.045);
     ctx.beginPath();
     ctx.ellipse(x, base + s * 0.015, w * 0.97, h * 0.97, 0, 0.1, Math.PI - 0.1);
     ctx.stroke();
@@ -344,8 +348,9 @@ export function drawTower(ctx: C, look: TowerLook, x: number, y: number, s: numb
   if (!look.bare && look.kind !== "pond") castShadow(ctx, x, base, s * 0.22 * k, s * 0.12 * k, s * (0.7 + tier * 0.15) * k, 0.16);
   // ...and a tier-1 tower stands on a footing of turned earth, so it reads as set on the plot, not printed on it
   // (a pond is the ground itself).
-  if (tier === 1 && look.kind !== "pond" && !look.bare) drawFooting(ctx, x, base, s);
-  drawPlinth(ctx, tier, x, base, s);
+  const role = look.kind === "pond" ? undefined : towerRole(look.kind);
+  if (tier === 1 && look.kind !== "pond" && !look.bare) drawFooting(ctx, x, base, s, role);
+  drawPlinth(ctx, tier, x, base, s, role);
   // Idle: a slow breath. Fire: a quick squash and stretch as it lets go.
   const kick = !look.still && look.fired < 0.15 ? Math.sin((look.fired / 0.15) * Math.PI) : 0;
   const breath = look.still ? 0 : Math.sin(t * 2.2) * 0.012;
