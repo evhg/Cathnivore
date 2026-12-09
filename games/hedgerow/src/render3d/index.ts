@@ -384,7 +384,7 @@ export class Renderer3D {
   private ghostTint = new THREE.MeshLambertMaterial({ color: "#fff2c8", emissive: "#5a4a20", transparent: true, opacity: 0.6, depthFunc: THREE.LessEqualDepth, depthWrite: false });
   private bossBar: HTMLElement;
   /** Swarm badges (plan item 10), one per queue of more than 12, pooled; `key` is what each one shows. */
-  private swarmEls: Array<{ el: HTMLElement; key: string; bw: number; bh: number }> = [];
+  private swarmEls: Array<{ el: HTMLElement; key: string; bw: number; bh: number; lead?: HTMLElement }> = [];
   /** Plan item 657: a '+N' plate per column no swarm badge rides. */
   private columnEls: HTMLElement[] = [];
   /** Plan item 657: the columns counted on screen last frame (by a swarm badge or their own plate). */
@@ -4056,8 +4056,30 @@ export class Renderer3D {
       }
       slot.el.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) translate(-50%, -50%)`;
       this.threatBoxes.push({ x: c.x - slot.bw / 2, y: c.y - slot.bh / 2, w: slot.bw, h: slot.bh });
+      // Item 949: a badge stood off its queue (a tower or the road in the way) draws a dashed leader to the queue's head,
+      // as the 2D field's does: two numbers mid-field with no line read as unlabelled.
+      if (!slot.lead) {
+        slot.lead = document.createElement("i");
+        slot.lead.className = "swarm-leader";
+        slot.lead.setAttribute("aria-hidden", "true");
+        this.overlayEl.prepend(slot.lead);
+      }
+      const lx = r.x - c.x;
+      const ly = r.y - c.y;
+      const far = Math.hypot(lx, ly);
+      // from the badge's edge (along the line) to the head
+      const inset = Math.min(far, Math.abs(lx) * slot.bh > Math.abs(ly) * slot.bw ? (slot.bw / 2) * (far / (Math.abs(lx) || 1)) : (slot.bh / 2) * (far / (Math.abs(ly) || 1)));
+      const len = far - inset - 4;
+      slot.lead.hidden = len < 12;
+      if (!slot.lead.hidden) {
+        slot.lead.style.width = `${len.toFixed(1)}px`;
+        slot.lead.style.transform = `translate(${(c.x + (lx / far) * inset).toFixed(1)}px, ${(c.y + (ly / far) * inset).toFixed(1)}px) rotate(${Math.atan2(ly, lx).toFixed(3)}rad)`;
+      }
     });
-    for (let i = list.length; i < this.swarmEls.length; i++) this.swarmEls[i]!.el.hidden = true;
+    for (let i = list.length; i < this.swarmEls.length; i++) {
+      this.swarmEls[i]!.el.hidden = true;
+      if (this.swarmEls[i]!.lead) this.swarmEls[i]!.lead!.hidden = true;
+    }
     // Plan item 657: a column no badge rides shows how many wait in it past the JAM_3D drawn.
     let n = 0;
     this.countedCols = new Set(ridden);

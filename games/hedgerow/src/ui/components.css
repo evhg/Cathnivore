@@ -6608,3 +6608,15 @@ body:has(#dlg-pause[open]) .paused-note {
 #hud-wave.tick { animation: wave-tick 420ms var(--spring); }
 @keyframes wave-tick { 0% { transform: scale(1); } 35% { transform: scale(1.28); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { #hud-wave.tick { animation: none; } }
+
+/* Item 949: a 3D count badge stood off its queue draws a dashed leader to the queue's head (the 2D field's has one). */
+.swarm-leader {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 0;
+  border-top: 2px dashed color-mix(in srgb, var(--paper-hi) 85%, transparent);
+  filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--ink) 55%, transparent));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
