@@ -2275,3 +2275,11 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
   /* (the district stamp is cut by a 40-unit photo: the shut print is lit by its district, the open drawer stamps it) */
   .screen.front.is-poster:not(.is-drawer) .the-list-wall .mug-stamp { display: none; }
 }
+
+/* Item 949: the shut string fades out at the screen's right edge, so a print part-way off reads as more to swipe, not a
+   crop (the mask reads alpha only: the ink token is just an opaque colour here). */
+@media (max-width: 600px) and (orientation: portrait) and (min-height: 720.02px) {
+  .screen.front.is-poster:not(.is-drawer) .the-list-wall {
+    mask-image: linear-gradient(90deg, var(--ink) calc(100% - var(--u) * 36), transparent);
+  }
+}
