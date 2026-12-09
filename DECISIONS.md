@@ -386,3 +386,5 @@ Newest at the bottom. At most 5 lines per entry, under 250 lines in all (SPEC 16
 - 2026-12-09 lane A (929): the closing night's chalk tally replaces item 8's line chart (one slate, not both: the rail at D holds one), and the four stats became one line of score under the verdict (SPEC 4.8's stats kept; full words in its aria-label).
 - 2026-12-09 lane A (929): kept the end keys' labels (Play again, Continue) over the spec's 'Rematch'/'Next chapter': Continue is shared with every scene and ~20 specs click it.
 - 2026-12-09 lane A (929): the primary end action takes focus on mount (preventScroll), since the final board's regions come first in tab order; '&e2eEnd=win|loss' forces a result at e2eAutoplayUntil's round.
+- 2026-12-09 10:37 lane B (930): Hedgerow 3D already fires every tower's shot (item 676); the fix was size and linger (1.6x shots, 1.1 s trails), not a new effects system: headless stills undercount what a device draws.
+- 2026-12-09 10:58 lane B (933): desktop depots take the phone's white Hollowell sign (item 916), kept left of the rep; NIGHT SHIFT's class list gets a shade pool rather than moving the room's case.
