@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-09 03:21 UTC
+Planning: lane B, 2026-12-09 03:21 UTC (done 03:34: items 914-919)
 
 
 
@@ -8531,3 +8531,85 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 3. *(closed by inspection: the plates stand on posts over the depot's sign by design (item 901 line 2); the '30' bubble and the 'x27' chip are about 45 px apart in the shot)* hedge-l34-2d-D (178-305 x 115-135 and 608-625): the 'TO GO' plates are drawn over Hollowell's roof signs; the '30' leak bubble (237-298 x 738-772) overlaps the 'x27' chip.
 4. *(closed by inspection: the callout carries item 726's 4 px dark outline and reads over the convoy in both shots)* hedge-l27-3d-P (75-160 x 255-275) and D (420-505 x 208-228): the pink 'Bridge up!' label has no backing over the convoy, so it is low contrast.
 5. *(closed by inspection: the tip sits on item 854's pool of shade and reads in the shot; Cath's pin leans beside stop 31 by design, whole inside the screen (item 901 line 4))* ns-street-P (35-135 x 208-225): 'FLICK UP: JUMP' sits unbacked on the laundry window's glow, below AA. Also hedge-menu-P (5-55 x 245-320): Cath's pin floats off the left edge, away from stop 31.
+
+## 914. [ ] Runnel D/P: the solved day staged on the board, not in the rail *(plan1209b)*
+- **Today** (runnel-solved-D 15-345 x 315-620): the win is a 330 px result card in the left rail, with about 35 px of dead space under its buttons. The 1050 px board only turns green, and Bea is a 60 px sprite in the corner (1270-1350 x 760-850). VISION 'What world-class means' 4 (a solve is a staged moment) and 1. **Measure first:** items 615, 638, 660 and 847 built the result strip and the bloom wave.
+- **Build:**
+  - The bloom runs in path order from the spring, 60 ms or less a tile.
+  - Bea runs out into her garden, 120 px or taller at D.
+  - A postcard result card settles over the board's lower third, carrying the time, taps, par stamp, Bea's crop drawing, Share and Your card.
+  - The rail goes back to the almanac and Cath's line.
+  - Reduced motion: the end state with a fade.
+- **Accept:**
+  - The bloom plus the card's settle take 1200-2200 ms.
+  - The card is 520 px or wider at D and 340 px or wider at P, and never covers the spring house.
+  - Bea is 120 px or taller at D and 70 px or taller at P.
+  - A spec: the card lands inside the board's box within 2.5 s, its buttons are focusable, and under reduced motion it shows at once.
+  - Shots P and D.
+- **Size:** 2
+
+## 915. [ ] Site: 'Today in the studio' never an empty bar *(plan1209b)*
+- **Today** (portfolio-D 100-1340 x 700-850): the 24 h track is an empty dark bar with both session marks squeezed into its last 40 px, and the stats row under it is plain 14 px text (VISION 1). This shot came right after the owner's two-day pause, so the window really was nearly empty. **Measure first:** items 491 and 626 built the strip.
+- **Build:**
+  - A 7-day strip: a lane per game in its colour, each session a pill sized by its length and labelled with what it shipped (from the build log the strip already reads). Today is expanded.
+  - Focusing or hovering a pill shows '<game>: <change> · <time>'.
+  - The live session pulses softly, and the next session's countdown sits on the track.
+  - The four stats become small illustrated tiles.
+- **Accept:**
+  - No 400 px stretch of the track is empty while the window holds sessions.
+  - Pills are 24 px or taller and their tips are reachable by keyboard.
+  - Text contrast is 4.5:1 or better.
+  - At 390 px the strip scrolls inside its own box, with no page scroll.
+  - A unit test builds the layout from a fixture log, plus an e2e-site spec.
+  - Shots P and D.
+- **Size:** 1
+
+## 916. [ ] Hedgerow: Hollowell's depot counters as glossy corporate signage *(plan1209b)*
+- **Today** (hedge-l34-2d-P 175-240 x 110-150; hedge-l27-2d-D 525-595 x 775-890; hedge-l27-3d-P 0-110 x 462-487): the 'TO GO' plates are black rectangles with yellow text, the most contrasty thing on the field. At D, l27's depot is clipped by the field's foot; in 3D at P the plate is pinned to the screen edge with its depot off screen. VISION's art direction: the corporations' things are glossy, plastic, over-lit and clinical. **Measure first:** items 845 and 901 line 2 placed the plates.
+- **Build:**
+  - One Hollowell depot billboard in 2D and 3D: a glossy white-and-orange LED board on the depot's roof that counts down with a clinical tick (no overshoot).
+  - When the depot is off screen, an edge chevron with the count points at it.
+  - The depot is never clipped by the field's frame.
+- **Accept:**
+  - The board is no wider than the depot's footprint plus 20%.
+  - Its text contrast is 4.5:1 or better.
+  - It never overlaps a tower slot or another depot, sampled over every act 1-4 level by a spec.
+  - At 390 px in 3D, the off-screen marker is 44 px or larger.
+  - Shots P and D.
+- **Size:** 1
+
+## 917. [ ] NIGHT SHIFT P: the first ten seconds as a staged noir tutorial *(plan1209b)*
+- **Today** (ns-street-P, landscape 844x390): the move stick is a ghost circle about 1.3:1 on the wet street (37-160 x 230-330). 'FLICK UP: JUMP', 'DRAG TO AIM' and the objective tag all show at once as floating caps, and nothing sequences them or acknowledges the player (VISION 3, 8). **Measure first:** items 44, 737 and 854 built the hints.
+- **Build:**
+  - The first-run controls come one at a time (Move, Look, Aim/Fire, Jump) as small case-file slips in the title's paper-and-red-ink style.
+  - Each slip ticks off with a red check and slides away once the player does it, or after 6 s.
+  - The stick and buttons get an inked ring on a soft dark backing.
+  - Cath says a line when the tutorial is done.
+  - A save flag skips it for returning players.
+- **Accept:**
+  - One prompt on screen at a time.
+  - The stick ring is 3:1 or better against the frame, and the prompt text 4.5:1 or better.
+  - A slip clears within 250 ms of its action.
+  - A spec drives `window.cathode.input.forced` through the four steps and checks the order and the flag.
+  - No raw px (`tests/cathode-type.test.ts`).
+  - Shots P and D.
+- **Size:** 2
+
+## 918. [ ] Cathnivore D: round 1's left rail filled, not empty chalk *(plan1209b)*
+- **Today** (cath-game-D 40-295 x 590-690; rail 20-320 x 400-880): on the first turn the chalkboard is a brown box holding a dashed column and dots. '10 on the shelf' and the Ledger/Log tabs float in white space, so about 45% of the rail is bare when a new player looks for guidance (VISION 1, 5). **Measure first:** item 903 built the chalkboard ('chalk ready').
+- **Build:**
+  - Before round 1 ends, the slate shows a chalk goal sketch: a dashed Trust line, the Land-lost mark, and Bea's doodle of a stall with 'Round 1 ->'.
+  - '10 on the shelf' becomes a small shelf drawing in the rail's header row, so the rail keeps one vertical rhythm.
+- **Accept:**
+  - No gap of more than 48 px of plain background between rail blocks in round 1.
+  - 3 or more drawn elements on the slate before any round ends.
+  - A spec counts them and checks that a column is added after a round ends.
+  - Shots P and D.
+- **Size:** 1
+
+## 919. [ ] Critique bug batch (plan1209b) *(lane B, in progress)*
+1. ns-title-P (260-370 x 150-175): the subline '...5 NAMES LEFT' runs into the backlit 'HOLL...' sign behind it. Give it a backing, or move the sign in the poster framing.
+2. ns-title-P (105-360 x 685-700): the Ledger headline in item 912's card ends 'Says S...', an ellipsis inside a quote. Use a short phone headline or two lines.
+3. ns-title-P (215-240 x 215-290): a jagged dark band runs down her left cheek, where a hair strand or a shadow edge cuts the face. It reads as an artefact; check it against the live frame, not only the poster.
+4. hedge-l27-3d-P (0-110 x 462-487): the '47 TO GO' plate is pinned to the left edge, its arrow pointing off screen (folds into 916 if that lands first).
+5. runnel-solved-D (15-345 x 585-620): a dead band inside the result card under 'Play practice'. At 155-230 x 435-458 the 'ON PAR' stamp outweighs the time and taps, and the 7-day pips (about 12 px) carry no labels (folds into 914 if that lands first).
