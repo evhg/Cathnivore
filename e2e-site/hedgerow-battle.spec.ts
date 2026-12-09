@@ -93,3 +93,27 @@ test('the staged 3D battle has twelve vehicles on the lane and towers puffing', 
     )
     .toBe(true)
 })
+
+// Plan item 930: in 3D every firing tower kind draws its shot: a shot event of each kind puts a projectile in the air
+// or leaves its puff (muzzle, trail) on the field, read from the renderer's counts a beat after it fires.
+test('3D: every firing tower kind draws its shot', async ({ page }) => {
+  test.setTimeout(150_000)
+  await page.goto('/hedgerow/?sandbox=1&2d')
+  await page.evaluate(() => {
+    const stars = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [String(i + 1), 3]))
+    localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars, seenBefore: { 27: true }, seen: {}, tips: { all: true } }))
+  })
+  await page.goto('/hedgerow/?sandbox=1&level=27')
+  await page.waitForFunction(() => !!(window as unknown as { hedgerow?: HG }).hedgerow?.game(), null, { timeout: 60_000 })
+  await page.waitForTimeout(1500)
+  const kinds = ['scarecrow', 'beehive', 'cannon', 'barn', 'pond', 'silo', 'windmill', 'mast']
+  for (const kind of kinds) {
+    const before = await hg(page)
+    await page.evaluate((kind) => {
+      const g = (window as unknown as { hedgerow: HG }).hedgerow.game() as unknown as { events: unknown[]; level: { path: number[][] } }
+      const [c, r] = g.level.path[Math.floor(g.level.path.length / 2)]!
+      g.events.push({ type: 'shot', kind, tower: 1, enemy: -1, fromX: c! + 1.5, fromY: r! + 0.5, toX: c! + 0.5, toY: r! + 0.5, spec: null })
+    }, kind)
+    await expect.poll(async () => { const f = await hg(page); return f.shots + f.trails + f.cues > before.shots + before.trails + before.cues || f.shots > 0 }, { timeout: 8_000, message: `${kind} draws its shot` }).toBe(true)
+  }
+})

@@ -196,6 +196,10 @@ const FIELD_GRADE = {
   ].join("\n"),
 };
 
+/** Plan item 930: how much larger a shot draws than its model (they read 2-4 px at P), and how long its trail lingers. */
+const SHOT_SCALE = 1.6;
+const TRAIL_LIFE = 1.1;
+
 /** Geometry and materials every projectile of a kind borrows (created once, never disposed by an effect). */
 interface ShotKit {
   turnip: THREE.BufferGeometry;
@@ -2188,6 +2192,12 @@ export class Renderer3D {
       }
       this.sparks.emit(fx, fy, fz, "#fff2c0", 6, 1.2, 0.12, 0.2, 0);
       this.sparks.emit(tx, ty, tz, "#ffcf5a", spec === 1 ? 40 : 16, 2.5, 0.16, 0.4);
+      // Plan item 930: the beam leaves a grain haze along its line that lingers like the other towers' trails, so a still
+      // shows the silo firing (its beam and sparks were gone in a quarter second)
+      for (let i = 1; i <= 5; i++) {
+        const k = i / 6;
+        this.puffs.emit(fx + (tx - fx) * k, fy + (ty - fy) * k, fz + (tz - fz) * k, "#f2d27a", 1, 0.16, TRAIL_LIFE, 0.05, 0);
+      }
       if (spec === 1) this.fx.ring(tx, ty - 0.2, tz, "#ffcf5a", 1.1);
       flash();
       return;
@@ -2261,6 +2271,10 @@ export class Renderer3D {
       trail = colour;
     }
     obj.traverse((o) => (o.castShadow = true));
+    // Plan item 930: shots read at play distance: 1.6x larger (a 6 cm orb was 2 px at P), their trails thicker and
+    // twice as long-lived, so a still of a firefight shows who shoots what (one Puffs draw call either way)
+    obj.scale.multiplyScalar(SHOT_SCALE);
+    trailSize *= 1.8;
     if (crit) {
       obj.scale.multiplyScalar(1.35);
       trail = "#fff6d6";
@@ -2291,7 +2305,7 @@ export class Renderer3D {
         // Plan item 676: a soft trail along the arc that lingers after the shot lands, so a still reads who shoots what.
         if (k - lastTrail >= 0.08) {
           lastTrail = k;
-          this.puffs.emit(p.x, p.y, p.z, tint, 1, trailSize * 1.6, 0.55, 0.05, 0);
+          this.puffs.emit(p.x, p.y, p.z, tint, 1, trailSize * 1.6, TRAIL_LIFE, 0.05, 0);
         }
       }
       if (k >= 1) {

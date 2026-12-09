@@ -99,7 +99,8 @@ export class Sparks {
   }
 }
 
-const MAX_PUFFS = 360;
+// (plan item 930: 520, was 360: trails linger twice as long)
+const MAX_PUFFS = 520;
 
 /**
  * Plan item 676: soft rounds of smoke, dust or spray that hang about a tower's muzzle and along a shot's path for most
