@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-09 05:21 UTC (done 05:31: items 920-924)
+Planning: lane A, 2026-12-09 07:23 UTC
 
 
 
@@ -8642,7 +8642,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 922. [ ] NIGHT SHIFT: a play HUD that carries the case *(plan1209c)* *(lane A, in progress)* *(handed back 2026-12-09 06:45 by lane B after slice 1: measured first: the case note (objective, its case as eyebrow) and the magazine count already exist (the mag hides for the Pin, a melee weapon, which is what the critique's shot held); on a sideways phone the note vanished 3 s after it changed (items 737/869). Now it folds to one italic line that stays (e2e-site cathode-hud). Open: Cath's portrait chip with barks beside the health, the weapon card (name over the mag, the Pin), a red edge flash on damage (check what the HUD already flashes first))*
+## 922. [x] NIGHT SHIFT: a play HUD that carries the case *(plan1209c)* *(done 2026-12-09 07:20 lane A, slice 2: Cath's portrait chip (shared art face, cameo ring) over the vitals at D and beside them at L, lit red while she speaks, with paced 2-3 s barks beside it (`sim/cathbarks.ts`: kill, headshot, reload, dry, hurt, pickup) and her face worried when critical; the weapon card's line art over the name at D, the Pin's 'Close work · silent' in the rounds' place. The red edge flash already existed (C7's blood vignette and hit flare; shot hurt-D). e2e-site cathode-hud 922 test P+D; shots scratchpad s922)* *(handed back 2026-12-09 06:45 by lane B after slice 1: measured first: the case note (objective, its case as eyebrow) and the magazine count already exist (the mag hides for the Pin, a melee weapon, which is what the critique's shot held); on a sideways phone the note vanished 3 s after it changed (items 737/869). Now it folds to one italic line that stays (e2e-site cathode-hud). Open: Cath's portrait chip with barks beside the health, the weapon card (name over the mag, the Pin), a red edge flash on damage (check what the HUD already flashes first))*
 - **Today** (ns-street-P, landscape 844x390): the HUD is a '95' health strip, a compass and one waypoint. It never states the briefing's objective ('Reach Crisp's office before his men collect'), has no magazine count (only a 'THE PIN' label at 720-835 x 355-375), and shows no Cath (VISION 1, 5). **Measure first:** items 737 and 917 shaped the phone HUD.
 - **Build:**
   - An objective slip under the compass (Bodoni italic on a case-file strip) that updates as the case moves.
