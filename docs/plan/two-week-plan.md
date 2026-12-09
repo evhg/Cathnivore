@@ -8629,7 +8629,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 921. [ ] Runnel: Bea drawn to the family's art *(plan1209c)* *(lane B, in progress)*
+## 921. [x] Runnel: Bea drawn to the family's art *(plan1209c)* *(done 2026-12-09 06:40 lane B, 2 slices: Bea in shared/cath/bea.ts, her face with eyes (a catch-light each), brows, cheeks, nose and a mouth per mood (cheer: the solve's runner; waiting: at the gate; proud: the rail), bunches with yellow bobbles, a collared buttoned cardigan over a yellow skirt, red shoes, an upright wave. Head 10.4 units of her 32-unit box: 53 px drawn at D (60 with her hair; box 162). On a phone she stands 16 px lower and 6 px right in her plot: none of her parts on a tile (e2e-site runnel-bea). Kept the cast's look (bunches, yellow bobbles, pink cardigan) over the critic's gingham ribbon. Unit runnel-bea; key art re-shot; shots scratchpad s921)*
 - **Today** (runnel-solved-D 1215-1345 x 705-850; runnel-solved-P 285-385 x 495-580): Bea is a dot-eyed doll with no brows or real mouth, in a box smock, crude beside Cath; on P she sits over the board's lower-right hexes (bible: Bea as the wholesome detail; VISION 5). **Measure first:** items 896, 906 and 914 placed her.
 - **Build:**
   - A `shared/cath` Bea: six years old, Cath's hair colour, a gingham ribbon, and cheer, proud and waiting expressions.
