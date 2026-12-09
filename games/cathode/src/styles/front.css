@@ -2154,6 +2154,14 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
     margin: 0; padding: calc(var(--u) * 2) 0 calc(var(--u) * 4);
   }
   .is-poster .title-col > .menu > .menu-mast i { display: inline; }
+  /* Plan item 919: the subline ('... 5 names left') ran into the backlit Hollowell sign behind it: it sits on a pool of
+     shade, as the HUD's words do (item 854). */
+  .is-poster .title-sub {
+    width: fit-content;
+    margin-inline: calc(var(--u) * -14);
+    padding: calc(var(--u) * 4) calc(var(--u) * 14);
+    background: radial-gradient(closest-side, rgb(var(--shade-rgb) / .82), rgb(var(--shade-rgb) / .64) 70%, transparent);
+  }
   .is-poster .title-col > .menu { rotate: -1.2deg; }
   /* row one: the first action (Continue with a case open, else New Case) and the pull; row two: the rest, small */
   .is-poster .menu > .menu-item { flex: 1 1 0; order: 2; justify-content: center; font-size: var(--fs-1); }
@@ -2202,7 +2210,8 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
     cursor: pointer;
   }
   .ledger-ticker .lk-title { flex: none; font: italic 800 var(--fs-1) / 1 var(--font-voice); color: var(--blood); white-space: nowrap; }
-  .ledger-ticker .lk-line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 var(--fs-1) / 1.2 var(--font-ui); font-stretch: var(--wdth-head); }
+  /* (plan item 919: on two lines, not one cut by an ellipsis inside the headline's quote, 'Says S...') */
+  .ledger-ticker .lk-line { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; text-wrap: balance; font: 900 var(--fs-1) / 1.15 var(--font-ui); font-stretch: var(--wdth-head); }
   .ledger-ticker:focus-visible { outline: 2px solid var(--blood-hot); outline-offset: 2px; } /* px-ok */
   /* at rest the drawer is shut: no case line, no Ledger, no List */
   .is-poster:not(.is-drawer) .title-col > .menu-hint,
