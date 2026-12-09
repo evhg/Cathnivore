@@ -8715,7 +8715,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 928. [ ] Critique bug batch (plan1209d)
+## 928. [ ] Critique bug batch (plan1209d) *(lane A, in progress)*
 1. portfolio-D (120-1340 x 765-810): 'Today in the studio' on a busy day has every session in the last 18% of the 24 h track (item 915 kept item 626's 24 h lanes for busy days): no empty stretch wider than 25% of the track.
 2. cath-game-D (345-1330 x 735-890): hand cards overlap (Supply and Injunction cover their neighbours) and the tops of the card art are clipped.
 3. runnel-P (30-375 x 600-730): Cath and her hint bubble cover the bottom-left tiles and the 'Bea's garden' label.
