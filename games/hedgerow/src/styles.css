@@ -7521,3 +7521,28 @@ img.act-scene {
 @keyframes rp-stamp { from { opacity: 0; scale: 1.8; } }
 @media (prefers-reduced-motion: reduce) { .rp-stamp.is-won { animation: rp-fade 200ms linear both; animation-delay: calc(var(--i) * 260ms); } }
 @keyframes rp-fade { from { opacity: 0; } }
+
+/* Plan item 933 line 2: a big (desktop) depot's counter is Hollowell's white sign too (item 916 made the phone's): the
+   LED strip's amber 13 px read about 2:1 on its dark glass at 1440x900. A glossy white panel over the strip, the
+   brand's orange band on top, the count in the corporation's ink a size up, 'to go' in its teal. */
+.depot:not([data-small]) .depot-board {
+  top: 22%;
+  height: 15%;
+  /* (left of the rep, item 201: he stands from 74% across) */
+  left: 12%;
+  translate: 0 0;
+  min-width: 52%;
+  max-width: 60%;
+  padding: 0 5px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--plastic) 70%, transparent) 0 38%, transparent 38%),
+    linear-gradient(180deg, var(--plastic), var(--plastic-shade));
+  color: var(--corp-ink);
+  text-shadow: none;
+  border-radius: 3px;
+  border-top: 3px solid var(--corp-brand);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--corp-ink) 28%, transparent), 0 2px 4px color-mix(in srgb, var(--corp-ink) 30%, transparent);
+  font-size: max(0.8125rem, calc(var(--size) * 0.09));
+  font-variant-numeric: tabular-nums;
+}
+.depot:not([data-small]) .depot-board .depot-next { color: var(--corp); }
