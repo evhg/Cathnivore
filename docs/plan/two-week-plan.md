@@ -8944,7 +8944,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D (D unchanged).
 - **Size:** 2
 
-## 946. [ ] Site P: the work wall in the first screen *(plan1209h)*
+## 946. [ ] Site P: the work wall in the first screen *(plan1209h)* *(lane B, in progress)*
 - **Today** (portfolio-P): the hero (0-505) is a headline, five lines of copy and a 100x290 Cath at (285,115); no product shows until y 512, where only the tops of the Cathnivore and Runnel cards fit (Hedgerow and NIGHT SHIFT from y 815). At D the focus is the 2x2 print wall (630-1190 x 150-512) that Cath presents; the phone opens on text.
 - **Build:**
   - A 2x2 mini wall of the four game prints (the -640 webps) under the headline, Cath full figure at its right edge presenting it (as at D), with her bubble.
