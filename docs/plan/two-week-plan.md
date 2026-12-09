@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-09 21:22 UTC
+Planning: lane B, 2026-12-09 21:22 UTC (done 21:40: items 950-954)
 
 
 
@@ -8992,3 +8992,59 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 7. *(fixed 2026-12-09 lane B: her level rosette is kept 8 px inside the canvas (render.ts levelRosette), so by the field's right edge it no longer rides the screen's edge; she already stands in front of the mast's plinth. hedgerow-labels, -hero, -cathlevel pass P+D (labels l34 D failed once under load, passed alone); key art re-shot)* 7. hedge-l34-2d-P (345-390 x 180-310): Cath is pressed against the field's right edge, the Radio Mast's plinth on her crown, her level badge 2 px from the screen's edge.
 8. *(closed by measurement 2026-12-09 lane B: the P shots are 2x, so the boards' '30 px' numerals are about 15 CSS px, smaller than their depots; l27's board ends at the field's foot because its depot stands there (item 935's 2D lift keeps 0.8 cell under it))* hedge-l34-2d-P (175-240 x 97-141, 108-174 x 593-638) and hedge-l27-2d-P (195-243 x 640-672): the phone's 'TO GO' boards draw about 30 px numerals, bigger than the depots, l27's foot on the field's edge, l34's lower one over a willow.
 9. *(fixed 2026-12-09 lane B: the shut string fades out over its last 36 units at the screen's edge (a mask), so a part-shown print reads as more to swipe; cathode-list-string and the List tests in cathode-front pass P)* 9. ns-title-P (365-390 x 588-628): the shut List's fourth print is cut by the screen's edge with no fade to say the string scrolls.
+
+## 950. [ ] Runnel P: the win as a postcard you can send *(plan1209i)*
+- **Today** (runnel-solved-P): the win sheet (8-382 x 703-835) gives the title, stats, ON PAR and the streak; Share, the thing to do after a daily, is behind 'More' (293-370 x 748-792); Bea's harvest postcard (D's 'Bea's garden: a potato') is missing on the phone; Bea cheers at 300-385 x 510-592, cut off from the sheet; the 'Bea's garden' label goes once solved.
+- **Build:**
+  - The sheet's face shows today's harvest postcard (D's art, 64x64 or more) with Share as the primary button and 'Your card' second; 'More' holds Play practice, the week row and the stats.
+  - The sheet stands under the board (no watered tile under it); Bea's line or caption ties her to the postcard, and her garden keeps its name.
+- **Accept:**
+  - At 390x844 Share shows without a tap, 44 px tall or more, whole above y 844; Enter on it shares.
+  - The postcard 64x64 or more and naming today's crop; no hex's box crosses the sheet's top.
+  - A new e2e-site spec asserts the above; shots P and D, solved and unsolved.
+- **Size:** 2
+
+## 951. [ ] Cathnivore D: Hollowell's plan as Pell's glossy memo *(plan1209i)*
+- **Today** (cath-game-D): 'HOLLOWELL QUARTERLY PLAN' (1133-1340 x 15-240) is a dense text list (labels 11-12 px, countdown dots about 5 px, 'i' buttons about 18 px) butting the MARKET/PLAN/LOG tabs (1342-1420 x 15-160); the portrait below (1255-1405 x 245-400) isn't tied to it. The phone's Pell with his clipboard (item 945) has no desktop match.
+- **Build:**
+  - One unit: Pell holding a glossy, clinical clipboard memo in the corporate art language (plastic sheen, sterile type, no overshoot).
+  - Each threat (Squeeze, Expand, Scout) one row: its icon, state, countdown pips 10 px or more, target-region chips; hovering or focusing a chip outlines that region within 200 ms.
+  - Nothing touches the tabs (the tabs move or the memo resizes).
+- **Accept:**
+  - No memo text under 13 px at 1440x900; memo, tabs, portrait and board labels don't intersect (spec).
+  - A chip's hover or focus lights its region; every row and chip reachable by keyboard with an aria-label.
+  - Shots P (unchanged) and D, light and dark.
+- **Size:** 2
+
+## 952. [ ] Hedgerow: the act finale as a staged boss fight *(plan1209i)*
+- **Today** (hedge-menu-D 50-200 x 600-770 bills 'FINALE The Mega-Dozer'): in play a boss gets the HTML boss bar and a slight camera nudge (render3d `bossBar`, `bossPush`); its arrival, phases and defeat aren't staged (VISION 4).
+- **Build:**
+  - Arrival: the depot's shutter up, a 3D camera push or a 2D darken-and-shake (0.6 s), and a glossy Hollowell name card ('HOLLOWELL HEAVY · THE MEGA-DOZER', a one-line PR quote) in corporate plastic, no overshoot (item 942's dispatch card's look).
+  - The boss bar as a share-price ticker that falls as it takes damage; at 66% and 33% it sheds a plate and speeds up, and Cath says a line.
+  - Defeat: it stalls in steam, the neighbours cheer, seed-packet confetti flies to the purse.
+- **Accept:**
+  - `[data-boss-intro]` within 500 ms of the boss spawning on level 40 and each act's finale, 2D and 3D; the camera back within 1% of the play view by 2.5 s.
+  - The ticker within 1% of the boss's HP at every sample; a unit test fires the phase events at 66% and 33%.
+  - Reduced motion: the card fades, nothing shakes. A new e2e-site spec; shots P and D.
+- **Size:** 2
+
+## 953. [ ] NIGHT SHIFT: the Ghost's scope as a staged noir shot *(plan1209i)*
+- **Today** (ns-play-D 1138-1270 x 595-632 sells the Ghost on 'Sniper rifles, bullet-time, wind reading'; ns-street-P 400-443 x 175-215): the aim is a thin four-tick cross and an AIM button; `hud.ts`'s `.hud-scope` is a flat reticle with range and wind text: no lens, no sway, no payoff.
+- **Build:**
+  - A real lens: a second zoomed render inside a brass-ringed circle, a vignette, a faint colour fringe and rain beads on the glass; an inked mil reticle with range and wind.
+  - Breath sway, and a hold-breath input scaled by Nerve.
+  - A headshot drops time to 0.35x for 0.8 s with a bullet trail, the frame frozen as a halftone still the debrief and the Ledger can use.
+- **Accept:**
+  - Ghost scoped (`window.cathode.input.forced`): the lens 70% or more of the viewport's short side at P and D; the target's projected height 4x or more of unscoped.
+  - A unit test: hold-breath cuts sway's amplitude by 60% or more; a headshot sets the time scale to 0.4 or less for 0.6-1.0 s; reduced motion: no slow motion, a fade.
+  - `scripts/cathode-perf.mjs` (alone) within the phone budget while scoped; a new e2e-site spec; shots P and D.
+- **Size:** 2
+
+## 954. [ ] Critique bug batch (plan1209i)
+1. runnel-P (20-130 x 766-781): the week row's future-day letters ('T F S S') are about 10 px light tan on cream (about 1.6:1): the streak's only legend fails AA (item 949 ringed today and set 12 px in the rail; the phone almanac's row still reads faint).
+2. cath-title-P (100-345 x 355-515): the board picture abbreviates the regions ('Moor', 'Salt', 'Kings', 'River', 'Oak', 'Shingle') where the D title, setup and game say 'Highmoor', 'Kingsmarket'...: a first-time player learns wrong names (the picture is `public/title-board/`, item 760).
+3. runnel-solved-P (300-385 x 510-610): Bea overlaps the right hex column, the '12/12 fields' pill butts her feet, and 'Bea's garden' (280-375 x 598-615 before the win) goes once solved.
+4. cath-game-P (90-305 x 612-635) vs cath-game-D (1345-1410 x 795-885): the phone's pager says '4–6 of 6 · 9 saving' and the desktop's deck stub '8 NOT YET' for the same pile, in round 1 of a fresh game: one word and one count on both.
+5. hedge-l27-2d-D (525-595 x 815-890): the HOLLOWELL depot is cut by the field frame's foot at y about 888, its '158 TO GO' plate on the roof.
+6. hedge-l34-2d-P (33-102 x 592-650, plate 109-174 x 594-638): the lower depot stands on open grass about 70 px under the lane it feeds (the road leaves at y 500-520); at D it stands by its road.
+7. ns-street-P (247-300 x 55-108): Cath's portrait chip floats 15 px off the vitals block (10-230 x 45-95) over a lit building, a stray decal, not part of the HUD.
