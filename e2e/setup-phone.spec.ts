@@ -291,3 +291,23 @@ test('the phone Setup thumbnail board on step 1 draws no region names', async ({
   const named = await page.locator('.setup-board-stage svg.map .region-name').evaluateAll((ts) => ts.filter((t) => t.getBoundingClientRect().height > 0).length)
   expect(named).toBeGreaterThan(5)
 })
+
+// Plan item 949 (line 2): the step rail sits on the steps it numbers. The week's board (shared by every step) stands
+// above it, under Cath's counter; step 1's panel starts right under the rail, on every step.
+test('the phone Setup rail sits between the board and the steps', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone', 'the upright phone layout')
+  await page.goto('/')
+  await page.getByText('Quick Game').click()
+  await page.locator('.setup-dots').waitFor()
+  for (const step of [1, 2, 3]) {
+    if (step > 1) await page.locator('.setup-dot').nth(step - 1).click()
+    await expect(page.locator(`.setup[data-step="${step}"]`)).toBeVisible()
+    const m = await page.evaluate(() => {
+      const r = (s: string) => document.querySelector(s)!.getBoundingClientRect()
+      return { stage: r('.setup-board-stage'), dots: r('.setup-dots'), track: r('.setup-table.setup-track') }
+    })
+    expect(m.dots.top, `step ${step}`).toBeGreaterThanOrEqual(m.stage.bottom - 1)
+    expect(m.track.top, `step ${step}`).toBeGreaterThanOrEqual(m.dots.bottom - 1)
+    expect(m.track.top - m.dots.bottom, `step ${step}`).toBeLessThanOrEqual(16)
+  }
+})

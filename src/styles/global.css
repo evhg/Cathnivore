@@ -4642,6 +4642,13 @@ html.no-animations .setup .opening-preview :is(.piece-tray, .ev-heap, .ev-lanter
    Cath's pins are a desktop shelf (D's stall shows them); the mode chairs sit lower. */
 @media (max-width: 599px) and (orientation: portrait) {
   .setup[data-phone-steps] .setup-next, .setup[data-phone-steps] .setup-panel > .pin-tin { display: none; }
+  /* Plan item 949 (line 2): the board (the week's market, shared by every step) stands under Cath's counter and the
+     step rail sits right on the steps it numbers: step 1 was marked current while step 2's board came first. */
+  .setup[data-phone-steps] > .setup-dots { order: 1; }
+  .setup[data-phone-steps] > .setup-dots ~ :not(.setup-board-stage) { order: 2; }
+  /* ...and it stands on the cloth, as the game's board does, not inside a pale button card (about 70% of which was
+     bare gingham round step 1's thumbnail); the Enlarge chip says it opens. */
+  .setup[data-phone-steps] .setup-board-zoom { box-shadow: none; background: none; }
   .setup[data-phone-steps] .setup-panel { gap: 8px; padding-bottom: 2px; }
   .setup[data-phone-steps] .setup-mode .mode-art svg { max-height: 40px; }
   /* Slice 2: the height goes to the board. The mode is a two-way toggle of words (the chairs drew the pair a second
