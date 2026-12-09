@@ -1285,12 +1285,20 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
   .mug.is-sealed .mug-name {
     display: block;
     align-self: start;
-    width: 74%;
+    width: max-content;
+    max-width: 100%;
     min-height: 0;
-    height: .95em;
+    height: auto;
     margin-top: .2em;
+    padding: .1em .4em;
     overflow: hidden;
-    color: transparent;
+    /* Item 939: the bar carries its word knocked out of the ink, as a censor's stamp, so it reads 'withheld' as
+       the desktop's frame does (a bare black bar read as a rendering fault). */
+    font-size: var(--fs-1);
+    line-height: 1.1;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: rgb(var(--white-rgb) / .82);
     background: var(--card-ink);
     rotate: -1deg;
   }
