@@ -121,3 +121,31 @@ test('a tap skips the payout', async ({ page, hasTouch }) => {
   await expect(dlg.locator('[data-payout="next"]')).toBeVisible({ timeout: 1_000 })
   await expect(dlg.locator('[data-bank]')).toHaveText(/^\+3 ★/, { timeout: 2_000 })
 })
+
+// Plan item 931: at D the won level is a postcard on the card (its still, the postmark), its three stars stamped 250-350
+// ms apart under it, each naming its reason; the buttons stay on screen. A loss shows none.
+test('a won level shows its postcard and reasoned stars at D', async ({ browser }) => {
+  test.setTimeout(120_000)
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const page = await ctx.newPage()
+  await page.goto('/hedgerow/?sandbox=1&2d&level=3')
+  await page.waitForFunction(() => !!(window as unknown as { hedgerow?: { game(): unknown } }).hedgerow?.game(), null, { timeout: 60_000 })
+  for (let i = 0; i < 8 && !(await page.locator('#screen-play:visible').count()); i++) {
+    await page.getByRole('button', { name: /next|skip|start|begin|continue/i }).first().click().catch(() => {})
+    await page.waitForTimeout(300)
+  }
+  await page.evaluate(() => { (window as unknown as { hedgerow: { game(): { phase: string } } }).hedgerow.game().phase = 'won' })
+  const card = page.locator('#dlg-result[open] .result-postcard')
+  await expect(card).toBeVisible({ timeout: 15_000 })
+  await expect(card.locator('.pc-postmark')).toHaveCount(1)
+  await expect(card.locator('.rp-stamp')).toHaveCount(3)
+  await expect(card.locator('.rp-stamp').first()).toContainText('The lane held')
+  const delays = await card.locator('.rp-stamp.is-won').evaluateAll((es) => es.map((e) => parseFloat(getComputedStyle(e).animationDelay) * 1000))
+  for (let i = 1; i < delays.length; i++) {
+    expect(delays[i]! - delays[i - 1]!).toBeGreaterThanOrEqual(250)
+    expect(delays[i]! - delays[i - 1]!).toBeLessThanOrEqual(350)
+  }
+  const actions = (await page.locator('#dlg-result .win-actions').boundingBox())!
+  expect(actions.y + actions.height).toBeLessThanOrEqual(900)
+  expect((await card.boundingBox())!.y + 1).toBeLessThan(actions.y)
+})

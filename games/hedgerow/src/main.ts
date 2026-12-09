@@ -218,7 +218,7 @@ import { dayLamps, dayPhase } from "./sunlight";
 import { boardDock, boxesMeet, depotSpots, lastCrayon, mouthDepot, PHONE_DEPOT, setWonLevels, slotBoxes, type Box2 } from "./theme";
 import { KITS, xpFor } from "./hero";
 import { OUTFITS, isUnlocked as outfitUnlocked, outfitFor, shareOutfit, wear, wornOutfit } from "./wardrobe";
-import { actScene, renderMap } from "./map";
+import { actScene, postcardMarks, renderMap } from "./map";
 import { castSvg, type CastMember } from "./cast";
 import { FINALE } from "./story/acts6to10";
 import {
@@ -6897,6 +6897,7 @@ function finish(g: Game): void {
   ui.dlgResult.classList.remove("levelup");
   renderLossCauses(g, won);
   renderTally(g, won, won ? n : 0);
+  resultPostcard(lv, won, n);
   if (won) {
     const cathBefore = levelOf(xpOf(data.stars)).level;
     recordStars(data, lv.id, n);
@@ -7457,6 +7458,22 @@ function openPantry(): void {
 }
 
 /** Win a field: pick one of three boons and walk on. Lose one: the run is over and its depth is kept. */
+/** Plan item 931: the won level as a postcard on the result sheet (item 923's still, its weather and postmark), its
+ *  three stars stamped one at a time under it (260 ms apart, the field bubble's beat), each naming what earned it:
+ *  the lane held, half the Goodwill kept, nine-tenths kept. Gone on a loss. */
+const STAR_REASONS = ["The lane held", "Half the Goodwill kept", "Nine-tenths kept"] as const;
+function resultPostcard(lv: Level, won: boolean, n: number): void {
+  ui.dlgResult.querySelector(".result-postcard")?.remove();
+  if (!won) return;
+  const fig = document.createElement("figure");
+  fig.className = "result-postcard";
+  const still = `${import.meta.env.BASE_URL}stills/level-${lv.id}.webp`;
+  fig.innerHTML =
+    `<svg class="rp-card" viewBox="0 0 400 275" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${still}" width="400" height="275"/>${postcardMarks(lv, "rp")}</svg>` +
+    `<figcaption class="rp-stars" aria-label="${n} of 3 stars">${STAR_REASONS.map((why, i) => `<span class="rp-stamp${i < n ? " is-won" : ""}" data-i="${i}"><b aria-hidden="true">${i < n ? "★" : "☆"}</b><small>${why}</small></span>`).join("")}</figcaption>`;
+  ui.dlgResult.querySelector(".win-actions")?.before(fig);
+}
+
 function finishOrchard(g: Game, lv: Level): void {
   const run = orchardRun;
   if (!run) return leaveLevel();

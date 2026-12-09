@@ -7499,3 +7499,25 @@ img.act-scene {
   .strip-pip:focus-visible { outline: none; }
   .strip-pip:focus-visible .pip-disc { outline: 2px solid var(--focus-ink); outline-offset: 2px; }
 }
+
+/* Plan item 931: the won level's postcard on the result sheet: its still with the level's weather and postmark, and
+   under it three stars stamped one at a time (260 ms apart, no overshoot under reduced motion), each naming its reason.
+   At D it fills the sheet's free room over the buttons; on a phone, or a short screen held sideways, the sheet is
+   full, so it shows from 700 px wide and 760 tall. */
+.result-postcard { display: none; margin: var(--sp-2, 8px) 0; }
+@media (min-width: 700px) and (min-height: 760px) {
+  .result-postcard { display: grid; gap: 6px; width: min(100%, 300px); justify-self: center; margin-inline: auto; }
+}
+.rp-card { display: block; width: 100%; height: auto; aspect-ratio: 400 / 275; border-radius: 6px; box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 28%, transparent); rotate: -1.2deg; }
+.rp-stars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
+.rp-stamp { display: grid; justify-items: center; gap: 1px; text-align: center; color: var(--ink-2); opacity: 0.55; }
+.rp-stamp b { font-size: 1.5rem; line-height: 1; color: var(--ink-2); }
+.rp-stamp small { font-size: 0.75rem; line-height: 1.2; }
+.rp-stamp.is-won { opacity: 1; color: var(--ink); animation: rp-stamp 300ms cubic-bezier(0.3, 1.5, 0.5, 1) both; animation-delay: calc(var(--i) * 260ms + 200ms); }
+.rp-stamp.is-won b { color: color-mix(in srgb, var(--ink) 30%, #d9a520); }
+.rp-stamp[data-i="1"] { --i: 1; }
+.rp-stamp[data-i="2"] { --i: 2; }
+.rp-stamp { --i: 0; }
+@keyframes rp-stamp { from { opacity: 0; scale: 1.8; } }
+@media (prefers-reduced-motion: reduce) { .rp-stamp.is-won { animation: rp-fade 200ms linear both; animation-delay: calc(var(--i) * 260ms); } }
+@keyframes rp-fade { from { opacity: 0; } }
