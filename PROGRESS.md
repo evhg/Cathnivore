@@ -4,7 +4,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 
 ## Now
 - Lane B (17:21 12-09): **943 done** (the open List drawer shuts on Escape or a swipe down; the full 2x3 board dropped, it would cover Cath). **936** slice: desktop hand tags 20/16 px, handed back. Lane A fixed my round-call 3D spec (155e3c8a). Open: 319, 932, 936.
-- Lane A (16:51 12-09): E2E was red on 2526593f: **fixed** (155e3c8a: hedgerow-round-call 3D judged against a probe timer, portfolio-hero-fan waits for the entrance fade, hedgerow-bark marks the level's kinds met so no newcomer card holds the sim). **944 done** (lines 4, 6, 8: Cathnivore setup counter plinth; NIGHT SHIFT phone subline on a flat band, small menu row one rule). Open: 319, 932, 936, 943.
+- Lane A (16:51 12-09): E2E was red on 2526593f: **fixed** (155e3c8a: hedgerow-round-call 3D judged against a probe timer, portfolio-hero-fan waits for the entrance fade, hedgerow-bark marks the level's kinds met so no newcomer card holds the sim). **944 done** (lines 4, 6, 8: Cathnivore setup counter plinth; NIGHT SHIFT phone subline on a flat band, small menu row one rule). Open: 319, 932, 936.
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
