@@ -151,6 +151,9 @@ const GAIN_LIFE = 0.7;
 const GAIN_MIN_PX = 14;
 /** Plan item 736: every number and text float stands this far (CSS px) inside the field's edge, at most MAX_FLOATS live. */
 const FIELD_MARGIN = 12;
+/** Plan item 939: a queue's count badge keeps 8 px off the canvas's sides (at 4 px l34's left-lane badges touched the
+ *  phone's edge). */
+const BADGE_EDGE = 8;
 const MAX_FLOATS = 6;
 /** Plan item 806: of those, at most MAX_GAINS reward numbers ("+26"): eight at once crowded the field's real signals. */
 const MAX_GAINS = 3;
@@ -3177,14 +3180,14 @@ export class Renderer {
     const pad = h * 0.3;
     let w = pad * 2 + tw + 8 + parts.reduce((a, q) => a + q.w + 4, 0);
     // Kept on the field's canvas (plan item 69: at 390 px a queue near the edge ran its badge off the screen).
-    let x0 = Math.max(4, Math.min(this.cssW - w - 4, x - w / 2));
+    let x0 = Math.max(BADGE_EDGE, Math.min(this.cssW - w - BADGE_EDGE, x - w / 2));
     let y0 = y - h;
     // Plan item 682: a depot (a DOM plate over the canvas) hid the badge of the queue at its mouth (l34 at P: the
     // HOLLOWELL plate over '34 ... 3'): the badge steps beside the depot, the side with room, or below it.
     for (const d of this.depotBoxes) {
       if (x0 >= d.x + d.w || x0 + w <= d.x || y0 >= d.y + d.h || y0 + h * 1.3 <= d.y) continue;
-      if (d.x + d.w + 4 + w <= this.cssW - 4) x0 = d.x + d.w + 4;
-      else if (d.x - w - 4 >= 4) x0 = d.x - w - 4;
+      if (d.x + d.w + 4 + w <= this.cssW - BADGE_EDGE) x0 = d.x + d.w + 4;
+      else if (d.x - w - 4 >= BADGE_EDGE) x0 = d.x - w - 4;
       else y0 = d.y + d.h + 4;
     }
     // Plan item 695: a badge over a tower hid it (l34 at P: '34 21 6 3' over the hedge row, '50 28 11 6' over the
@@ -3210,12 +3213,12 @@ export class Renderer {
       };
       // a ring of spots round the queue: up and down the lane, then columns either side out to two badge widths
       const ring = (bw: number, sx: number, sy: number) => {
-        const clampX = (v: number) => Math.max(4, Math.min(this.cssW - bw - 4, v));
+        const clampX = (v: number) => Math.max(BADGE_EDGE, Math.min(this.cssW - bw - BADGE_EDGE, v));
         const tries: Array<[number, number]> = [[sx, sy]];
         for (let k = 1; k <= 16; k++) tries.push([sx, sy - k * h * 0.7], [sx, sy + k * h * 0.7]);
         for (const fx of [-2.1, -1.6, -1.15, -0.66, -0.33, 0.33, 0.66, 1.15, 1.6, 2.1])
           for (let k = -16; k <= 16; k++) tries.push([clampX(sx + fx * bw), sy + k * h * 0.7]);
-        return tries.filter(([tx, ty]) => ty >= 4 && ty + bh <= this.cssH - 4 && tx >= 4 && tx + bw <= this.cssW - 4);
+        return tries.filter(([tx, ty]) => ty >= 4 && ty + bh <= this.cssH - 4 && tx >= BADGE_EDGE && tx + bw <= this.cssW - BADGE_EDGE);
       };
       const beds = (bx: number, by: number, bw: number) => this.plotBoxes.filter(over({ x: bx, y: by, w: bw, h: bh })).length;
       // Plan item 845: a compact form (its total and bar) for a crowded field.
