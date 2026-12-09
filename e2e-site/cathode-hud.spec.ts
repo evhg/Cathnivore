@@ -11,7 +11,7 @@ type C = {
   player: { pos: V3; yaw: number }
   objective(): V3 | null
   input: { forced: Record<string, boolean> }
-  hud: { subtitle(t: string): void }
+  hud: { subtitle(t: string): void; cathSpeak(line: string | null, face: string | null, ms: number): void }
   arsenal: { busy: boolean; owned: Set<string>; equipId(id: string): void; weapon: { id: string } }
 }
 
@@ -322,7 +322,7 @@ test.describe('NIGHT SHIFT HUD (plan item 29)', () => {
     const share = await page.evaluate(() => {
       const W = innerWidth, H = innerHeight
       const boxes: DOMRect[] = []
-      for (const s of ['.hud-objective', '.hud-vitals', '.hud-teach', '.hud-compass', '.hud-tr', '.hud-sub', '.hud-feed', '.look-hint'])
+      for (const s of ['.hud-objective', '.hud-vitals', '.hud-cath', '.hud-teach', '.hud-compass', '.hud-tr', '.hud-sub', '.hud-feed', '.look-hint'])
         for (const e of document.querySelectorAll(s)) {
           const cs = getComputedStyle(e)
           if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) continue
@@ -347,5 +347,46 @@ test.describe('NIGHT SHIFT HUD (plan item 29)', () => {
     // She walks a couple of metres: the lesson goes.
     await page.evaluate(() => { (window as unknown as { cathode: C }).cathode.player.pos.z -= 2 })
     await expect(page.locator('.hud-teach.on')).toHaveCount(0, { timeout: 60_000 })
+  })
+
+  test('plan item 922: Cath\'s chip says a bark beside the vitals, the case shows from spawn, and no HUD box meets a control', async ({ page, hasTouch }) => {
+    test.setTimeout(400_000)
+    await boot(page, hasTouch ? { width: 844, height: 390 } : { width: 1440, height: 900 })
+    // The objective is up within a second of the first frame, at 13 px or more.
+    const obj = page.locator('.hud-objective-text')
+    await expect(obj).not.toHaveText('', { timeout: 1_000 })
+    expect(parseFloat(await obj.evaluate((e) => getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(13)
+    // Her face is on the HUD at rest, quiet.
+    const chip = page.locator('.hud-cath')
+    await expect(chip.locator('.hud-cath-pic svg')).toHaveCount(1)
+    await expect(chip).not.toHaveClass(/is-speaking/)
+    // A bark: the ring lights, her face changes, the line reads beside her, then it goes.
+    await page.evaluate(() => (window as unknown as { cathode: C }).cathode.hud.cathSpeak('Stay down.', 'smirk', 2000))
+    await expect(chip).toHaveClass(/has-line/)
+    await expect(chip).toHaveAttribute('data-face', 'smirk')
+    await expect(chip.locator('.hud-cath-line')).toHaveText('Stay down.')
+    await expect(chip).not.toHaveClass(/is-speaking/, { timeout: 10_000 })
+    await expect(chip).toHaveAttribute('data-face', 'determined')
+    // The weapon card: the Pin says what it is in the rounds' place; a gun shows its rounds (and on a desktop its art).
+    await expect(page.locator('.hud-melee')).toBeVisible()
+    await page.evaluate(() => {
+      const c = (window as unknown as { cathode: C }).cathode
+      c.arsenal.owned.add('kestrel')
+      c.arsenal.equipId('kestrel')
+    })
+    await expect(page.locator('.hud-mag')).toBeVisible({ timeout: 60_000 })
+    await expect(page.locator('.hud-melee')).toBeHidden()
+    if (!hasTouch) await expect(page.locator('.hud-weapon-art svg.wa-pistol')).toBeVisible()
+    // With the bark up, no HUD box meets the stick or a button.
+    await page.evaluate(() => (window as unknown as { cathode: C }).cathode.hud.cathSpeak('Now we\u2019re talking.', 'delighted', 60_000))
+    await expect(chip).toHaveClass(/has-line/)
+    const meets = await page.evaluate(() => {
+      const box = (e: Element) => e.getBoundingClientRect()
+      const hit = (a: DOMRect, b: DOMRect) => a.width > 0 && b.width > 0 && !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom)
+      const hud = ['.hud-objective', '.hud-vitals', '.hud-cath', '.hud-arms'].flatMap((q) => [...document.querySelectorAll(q)].map((e) => [q, box(e)] as const))
+      const ctl = [...document.querySelectorAll<HTMLElement>('[data-btn], .stick')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => [e.dataset.btn ?? 'stick', box(e)] as const)
+      return hud.flatMap(([q, a]) => ctl.filter(([, b]) => hit(a, b)).map(([n]) => `${q}/${n}`))
+    })
+    expect(meets).toEqual([])
   })
 })

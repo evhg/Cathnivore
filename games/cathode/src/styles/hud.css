@@ -132,6 +132,50 @@
   font-stretch: var(--wdth-label);
 }
 .hud-level { text-shadow: none; }
+/* Plan item 922: Cath's portrait chip over the vitals, the shared art's face in a cameo ring; while she speaks the
+   ring takes her speaker red and a short bark runs beside it in her voice (the Didot italic), 2 to 3 s. */
+.hud-cath {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + var(--sp-3));
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  pointer-events: none;
+}
+.hud-cath-pic {
+  flex: none;
+  display: block;
+  width: calc(var(--u) * 84);
+  height: calc(var(--u) * 84);
+  border-radius: 50%;
+  overflow: hidden;
+  border: calc(var(--u) * 2.5) solid rgb(var(--ink-rgb) / .34);
+  background: radial-gradient(circle at 50% 38%, rgb(var(--ink-rgb) / .2), rgb(var(--shade-rgb) / .86) 70%);
+  box-shadow: 0 0 0 calc(var(--u) * 1.5) rgb(var(--shade-rgb) / .7), 0 calc(var(--u) * 6) calc(var(--u) * 18) rgb(var(--shade-rgb) / .6);
+  transition: border-color var(--d-2) var(--ease-out), box-shadow var(--d-2) var(--ease-out);
+}
+.hud-cath-pic > svg { display: block; width: 100%; height: 100%; }
+.hud-cath.is-speaking .hud-cath-pic {
+  border-color: var(--blood-hot);
+  box-shadow: 0 0 0 calc(var(--u) * 1.5) rgb(var(--shade-rgb) / .7), 0 0 calc(var(--u) * 16) rgb(var(--blood-rgb) / .45);
+}
+.hud-cath-line {
+  max-width: calc(var(--cluster-w) - var(--u) * 100);
+  padding: .12em .6em .16em .5em;
+  background: linear-gradient(90deg, rgb(var(--shade-rgb) / .82), rgb(var(--shade-rgb) / .6) 75%, rgb(var(--shade-rgb) / .3));
+  font: italic 500 var(--fs-3)/1.25 var(--font-voice);
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(calc(var(--u) * -8));
+  transition: opacity var(--d-2) var(--ease-out), transform var(--d-2) var(--ease-out);
+}
+.hud-cath.has-line .hud-cath-line { opacity: 1; transform: none; }
+:root.reduce-motion .hud-cath-line { transform: none; }
+@media (prefers-reduced-motion: reduce) { .hud-cath-line { transform: none; } }
+.hud-root.boss-intro .hud-cath,
+.hud-root.kc-cine .hud-cath { opacity: 0; }
 .hud-hp-row {
   display: flex;
   align-items: center;
@@ -281,6 +325,23 @@
   max-width: calc(50vw - var(--hud-edge));
   isolation: isolate;
   text-align: right;
+}
+/* Plan item 922: the weapon card's line art, the held gun's profile over its name (weaponart.ts, ink only). */
+.hud-weapon-art {
+  display: block;
+  width: calc(var(--u) * 132);
+  height: calc(var(--u) * 44);
+  color: var(--ink-2);
+  opacity: .9;
+}
+.hud-weapon-art > svg { display: block; width: 100%; height: 100%; }
+/* The Pin has no magazine: a quiet word says what it is for in the mag's place. */
+.hud-melee {
+  font: 600 var(--fs-1)/1 var(--font-ui);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  font-stretch: var(--wdth-label);
 }
 .hud-weapon {
   white-space: nowrap;
@@ -1851,6 +1912,8 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
   .hud-tl > .hud-objective::after,
   .hud-tl > .hud-vitals::before { display: none; }
   .hud-tl > .hud-vitals { padding-top: 8px; border-top: 1px solid rgb(var(--ink-rgb) / .16); }
+  /* Plan item 922: the case note sits over the vitals here, so her chip stands at the block's right end instead. */
+  .hud-tl > .hud-vitals .hud-cath { left: calc(100% + var(--u) * 28); bottom: auto; top: calc(var(--u) * 14); }
 }
 /* One instruction at a time: while a teach line is up (it says how to flick), the stick's own flick tip steps aside. */
 .game:has(.hud-teach.on:not(.folded)) .stick-tip { opacity: 0; }
@@ -2330,6 +2393,10 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
   .hud-tr > .hud-arms .hud-mag { font-size: var(--fs-3); }
   .hud-tr > .hud-arms .hud-reserve { font-size: var(--fs-1); }
   .hud-tr > .hud-arms .hud-slots { display: none; }
+  /* Plan item 922: no line art in the tag (it lifted the rounds under FIRE); the Pin's word takes the rounds' place. */
+  .hud-tr > .hud-arms .hud-weapon-art { display: none; }
+  .hud-tr > .hud-arms .hud-melee { order: -1; font-size: var(--fs-1); white-space: nowrap; }
+  .hud-tr > .hud-arms .hud-melee-more { display: none; }
   .hud-tr > .hud-arms .hud-battery { width: 100%; height: 2px; margin-top: 0; opacity: .7; }
   /* Plan item 686: the action keys are a thumb arc in the right third, clear of the gun in her hand (the viewmodel
      sits left of 75% of the width above its grip and below 82% of the height across its fist). FIRE in the corner

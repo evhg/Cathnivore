@@ -81,6 +81,7 @@ import { ELITE_CHANCE } from "../sim/enemies";
 import { DIFFICULTY_LABEL, unlockedDifficulties } from "../sim/difficulty";
 import type { Difficulty } from "../sim/types";
 import { Voice } from "./voice";
+import { CathBarkPacer, type CathBarkKind } from "../sim/cathbarks";
 import { nearLandmark } from "./landmarks";
 import { LAST_DISTRICT_KEY, WingWatch, ZoneWatch, loadingTitle, travelUrl } from "./zones";
 import { namesLeft } from "../ui/frontcopy";
@@ -772,6 +773,14 @@ export async function startSession(o: SessionOptions): Promise<Session> {
   /** Each wing names itself once per visit, not on every crossing. */
   const wingsNamed = new Set<string>();
   const voice = new Voice((t) => hud.subtitle(t));
+  // Plan item 922: her short barks beside the portrait chip (a kill, a reload, a bad hit, a new gun), paced.
+  const cathBarks = new CathBarkPacer();
+  const cathSay = (kind: CathBarkKind): void => {
+    if (staged || o.shot) return;
+    const b = cathBarks.say(kind, performance.now());
+    if (b) hud.cathSpeak(b.line, b.face, b.ms);
+  };
+  let cathMagWas = -1;
   /** Puts a weapon in her hands for good: owned from now on. */
   const arm = (id: string) => {
     const isNew = progress.grantWeapon(id);
@@ -811,6 +820,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
         toast: (kind, name) => {
           hud.toast(kind, name, "Checkpoint saved");
           audio?.newWeapon();
+          cathSay("pickup");
         },
       })
     : null;
@@ -1215,6 +1225,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     }
     if (k.severed.length) bits.push(k.severed.includes("head") ? "Decapitated" : "Dismembered");
     if (k.unseen) bits.push("Unseen");
+    cathSay(k.headshot ? "headshot" : "kill");
     if (k.headshot && k.distance > 25) voice.say("headshot");
     else if (k.unseen) voice.say("unseenKill");
     levelUp(progress.kill(k.enemy.kit.xp, k.enemy.level, k.unseen, bonus));
@@ -1598,6 +1609,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     if (r.broke) trauma.add(0.2);
     // The gun dips and rolls away; critical or worse, every third hit she clutches the wound.
     const tier = vitals.tier;
+    if (tier === "critical" || tier === "bleeding") cathSay("hurt");
     arsenal.hurtJolt(Math.sin(b) >= 0 ? 1 : -1, Math.min(1.6, k), (tier === "critical" || tier === "bleeding") && hitsTaken % 3 === 0);
     // The Vitals grade: a flare and a red lobe on the hit side.
     hurtV = Math.max(hurtV, 0.35 + 0.25 * Math.min(1.6, k));
@@ -2216,7 +2228,10 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     if (intent.slot >= 0) arsenal.equipSlot(intent.slot);
     if (intent.cycle && arsenal.scopedIn) arsenal.stepZoom(-intent.cycle);
     else if (intent.cycle) arsenal.cycleOwned(intent.cycle);
-    if (intent.reload) arsenal.reload();
+    if (intent.reload) {
+      if (arsenal.weapon.kind !== "melee" && arsenal.ammo.mag < arsenal.weapon.mag && arsenal.ammo.reserve > 0) cathSay("reload");
+      arsenal.reload();
+    }
     if (intent.inspect && !dead && !inOffice) arsenal.inspect();
     arsenal.aiming = (intent.aim || arsenal.holdAim) && !dead;
     arsenal.triggerHeld = intent.fire && !dead;
@@ -2705,6 +2720,9 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     s.stats.combatMs = (s.stats.combatMs ?? 0) * 0.9 + (performance.now() - combatT0) * 0.1;
     s.stats.particles = world.fx.alive ?? 0;
     // HUD.
+    // Plan item 922: the mag just ran dry under the trigger: she says so.
+    if (arsenal.weapon.kind !== "melee" && cathMagWas > 0 && arsenal.ammo.mag === 0) cathSay("dry");
+    cathMagWas = arsenal.weapon.kind === "melee" ? -1 : arsenal.ammo.mag;
     const ahead = rays.cast(eye, fwd, 800);
     const groundT = rayGround(eye, fwd, world.groundHeight(eye.x, eye.z), 800);
     hud.update(realDt, {
@@ -2725,6 +2743,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
       reserve: arsenal.ammo.reserve,
       magSize: arsenal.weapon.mag,
       melee: arsenal.weapon.kind === "melee",
+      weaponClass: arsenal.weapon.weaponClass,
       spread: (arsenal.aiming ? 0 : 10) * spreadMul,
       scoped: arsenal.scopedIn,
       threats: threats(),

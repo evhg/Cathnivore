@@ -10,6 +10,10 @@ import { BINDABLE, codesFor, keyLabel, rebind } from "../controls";
 import { applyMotionPref, loadPrefs, savePrefs, type DamageFx, type Intensity, type QualityChoice } from "../prefs";
 import { showCredits } from "./credits";
 import { DamageRing, type HurtSource, type NadeMark } from "./dmgring";
+import { weaponArtSvg } from "./weaponart";
+import { cathSvg } from "../../../../shared/cath/cath";
+import type { CathBarkFace } from "../sim/cathbarks";
+import type { WeaponClass } from "../sim/types";
 
 export interface HudState {
   hp: number;
@@ -34,6 +38,8 @@ export interface HudState {
   /** Rounds a full magazine holds (the low-ammo colour starts at a quarter of it). */
   magSize?: number;
   melee: boolean;
+  /** Plan item 922: the held weapon's class, for the weapon card's line art. */
+  weaponClass?: WeaponClass;
   /** Crosshair gap, pixels. */
   spread: number;
   scoped: boolean;
@@ -124,6 +130,17 @@ export class Hud {
   private armBar: ReturnType<typeof bar>;
   private armText: HTMLElement;
   private weapon: HTMLElement;
+  /** Plan item 922: the weapon card's line art (the held gun's profile) and the melee word in the mag's place. */
+  private weaponArt!: HTMLElement;
+  private meleeWord!: HTMLElement;
+  /** Plan item 922: Cath's portrait chip beside the vitals, and the bark she says beside it. */
+  private cathChip!: HTMLElement;
+  private cathPic!: HTMLElement;
+  private cathLine!: HTMLElement;
+  private cathFaceNow = "";
+  private cathBase: CathBarkFace = "determined";
+  private cathTimer = 0;
+  private cathFaces = new Map<string, string>();
   private ammo: HTMLElement;
   private mag: HTMLElement;
   private reserve: HTMLElement;
@@ -199,6 +216,13 @@ export class Hud {
     // Vitals, bottom left (top left on touch): name and level, hero HP over a segmented bar, armour, XP.
     const vit = el("div", "hud-vitals", tl);
     this.vitalsEl = vit;
+    // Plan item 922: Cath's face on the HUD (the shared art, her trench), over the vitals; her barks run beside it.
+    this.cathChip = el("div", "hud-cath", vit);
+    this.cathPic = el("span", "hud-cath-pic", this.cathChip);
+    this.cathPic.setAttribute("aria-hidden", "true");
+    this.cathLine = el("p", "hud-cath-line", this.cathChip);
+    this.cathLine.setAttribute("aria-live", "polite");
+    this.setCathFace("determined");
     const name = el("p", "hud-name", vit);
     el("span", "hud-name-text", name).textContent = "Cath Hale";
     this.woundTag = el("span", "hud-wound", name);
@@ -247,6 +271,8 @@ export class Hud {
     this.xpBar = bar("xp hud-xp", vit);
     // Arms, bottom right (top right on touch): weapon, mag over reserve, skill slots, battery.
     const arms = el("div", "hud-arms", tr);
+    this.weaponArt = el("span", "hud-weapon-art", arms);
+    this.weaponArt.setAttribute("aria-hidden", "true");
     this.weapon = el("p", "hud-weapon", arms);
     // Plan item 26: a long press (450 ms) on the weapon's name turns the gun to the light.
     {
@@ -280,6 +306,9 @@ export class Hud {
       setTimeout(() => this.ammo.classList.remove("tapped"), 160);
       this.onReload?.();
     });
+    this.meleeWord = el("p", "hud-melee", arms);
+    this.meleeWord.textContent = "Close work";
+    el("span", "hud-melee-more", this.meleeWord).textContent = " · silent";
     this.slots = el("div", "hud-slots", arms);
     this.batBar = bar("sys hud-battery", arms);
     // The middle: crosshair, hit marker, threat arcs.
@@ -470,6 +499,12 @@ export class Hud {
       if (m) el("span", "hud-weapon-tag", this.weapon).textContent = m[2]!;
     }
     this.show(this.ammo, !s.melee);
+    this.show(this.meleeWord, s.melee);
+    const wcls = s.weaponClass ?? (s.melee ? "melee" : "pistol");
+    if (this.weaponArt.dataset.cls !== wcls) {
+      this.weaponArt.dataset.cls = wcls;
+      this.weaponArt.innerHTML = weaponArtSvg(wcls);
+    }
     if (!s.melee) {
       this.text(this.mag, String(s.mag));
       this.text(this.reserve, `/ ${s.reserve}`);
@@ -708,6 +743,8 @@ export class Hud {
     this.woundTag.style.setProperty("--beat", pulse.toFixed(3));
     if (tier !== this.woundTier) {
       this.woundTier = tier;
+      this.cathBase = tier === "critical" || bleeding ? "worried" : "determined";
+      if (!this.cathChip.classList.contains("is-speaking")) this.setCathFace(this.cathBase);
       // Critical or worse, the tag takes the name's place: the row never grows past the cluster (phone review).
       this.woundTag.parentElement?.classList.toggle("is-wounded", tier === "critical" || bleeding);
       this.woundTag.textContent = tier === "critical" ? "Critical" : bleeding ? "Bleeding out" : "";
@@ -1227,6 +1264,35 @@ export class Hud {
     }, 1500 + line.length * 45);
   }
 
+  /** Plan item 922: her face in the chip (each expression drawn once, then reused). */
+  private setCathFace(face: CathBarkFace): void {
+    if (face === this.cathFaceNow) return;
+    this.cathFaceNow = face;
+    let svg = this.cathFaces.get(face);
+    if (!svg) {
+      svg = cathSvg({ framing: "face", outfit: "trench", expression: face, small: true });
+      this.cathFaces.set(face, svg);
+    }
+    this.cathPic.innerHTML = svg;
+    this.cathChip.dataset.face = face;
+  }
+
+  /**
+   * Plan item 922: Cath says a short line beside her portrait chip for `ms` (2 to 3 s), her face set to `face`;
+   * a null line only lights the chip (her voiceover runs as the subtitle).
+   */
+  cathSpeak(line: string | null, face: CathBarkFace | null, ms: number): void {
+    if (line !== null) this.cathLine.textContent = line;
+    this.cathChip.classList.toggle("has-line", line !== null);
+    this.cathChip.classList.add("is-speaking");
+    if (face) this.setCathFace(face);
+    clearTimeout(this.cathTimer);
+    this.cathTimer = window.setTimeout(() => {
+      this.cathChip.classList.remove("is-speaking", "has-line");
+      this.setCathFace(this.cathBase);
+    }, ms);
+  }
+
   /** Screenshot stages: no bark carries over. */
   clearBarks(): void {
     this.barks?.replaceChildren();
@@ -1248,6 +1314,8 @@ export class Hud {
     el("span", "hud-sub-name", this.sub).textContent = who;
     el("span", "line", this.sub).textContent = m ? text.slice(m[0].length) : text;
     this.sub.classList.add("on");
+    // Plan item 922: her chip lights while she speaks (the words are the subtitle's, so none beside it).
+    if (who === "Cath") this.cathSpeak(null, null, 1800 + text.length * 45);
     clearTimeout(this.subTimer);
     this.subTimer = window.setTimeout(() => this.sub?.classList.remove("on"), 1800 + text.length * 45);
   }
