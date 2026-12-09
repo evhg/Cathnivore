@@ -22,7 +22,7 @@ import { dailyRecord } from '../content/daily'
  * Plan item 60: the title opens on the real table. The game's own board (Map.tsx, read-only) on the market cloth,
  * laid from the player's campaign (titleBoard.ts), with Cath standing beside it, never over a hex.
  */
-export default function TitleArt() {
+export default function TitleArt({ first = false }: { first?: boolean }) {
   const completed = useMemo(() => loadCampaign().completed, [])
   const state = useMemo(() => titleBoardState(completed), [completed])
   const light = useMemo(() => lightForHour(new Date().getHours()), [])
@@ -30,13 +30,14 @@ export default function TitleArt() {
   const ritual = useMemo(() => dailyRitual(new Date(), dailyRecord()), [])
   const expression = useMenuExpression(ritual.expression)
   // Plan item 503: the board previews the next chapter (a beat about every 10 s; a still highlight under reduced motion).
-  const beat = useMemo(() => nextChapterBeat(completed), [completed])
+  // Plan item 938: a first visit holds the beat: her line points at Campaign instead.
+  const beat = useMemo(() => (first ? null : nextChapterBeat(completed)), [completed, first])
   const still = useMemo(isStill, [])
   useEffect(() => {
     if (!beat || still || !attractOn(window.location.search, navigator.webdriver === true)) return
     return startTitleBeats(beat.region, new URLSearchParams(window.location.search).has('attract'))
   }, [beat, still])
-  const line = ritual.line ?? titleLine(completed)
+  const line = first ? FIRST_LINE : (ritual.line ?? titleLine(completed))
   // Plan item 671: on a phone the board keeps its names, as short plates (the full ones ran together).
   const small = useNarrow()
   // Item 760: a phone's first visit draws the board as its picture, with only the vans and the beat live over it.
@@ -56,7 +57,7 @@ export default function TitleArt() {
           <path key={i} className={`title-awning-stripe s${i % 2}`} d={`M${i * 30} 5H${i * 30 + 30}V20Q${i * 30 + 15} 32 ${i * 30} 20z`} />
         ))}
       </svg>
-      <TitleCath line={line} beatLine={beat?.line} expression={expression} />
+      <TitleCath line={line} beatLine={beat?.line} expression={expression} first={first} />
       <div className="title-board" data-light={light}>
         {/* Bea is at the market too: her drawing of her mum, pinned to the cloth's corner. */}
         <div className="title-bea">
@@ -118,13 +119,16 @@ export default function TitleArt() {
   )
 }
 
+/** Plan item 938: her line on a first visit; TitlePointer draws its tail to the Campaign sign. */
+export const FIRST_LINE = 'New here, love? Start on the sign. Chapter 1 shows you every move as we play.'
+
 /** Plan item 503: Cath beside the table; while a beat plays she points at it and says where Campaign goes next. */
-function TitleCath({ line, beatLine, expression }: { line: string; beatLine?: string; expression: CathExpression }) {
+function TitleCath({ line, beatLine, expression, first }: { line: string; beatLine?: string; expression: CathExpression; first: boolean }) {
   const beat = useTitleBeat()
   const on = beat !== null && beatLine !== undefined
   return (
     <div className="title-cath" data-expression={on ? 'delighted' : expression} data-beat={on || undefined}>
-      <p className="title-cath-line" key={on ? `b${beat.n}` : 'rest'}>
+      <p className="title-cath-line" key={on ? `b${beat.n}` : 'rest'} data-first={first || undefined}>
         {on ? beatLine : line}
       </p>
       <CathArt framing="half" expression={on ? 'delighted' : expression} pose={on ? 'point' : SCREEN_POSE['cathnivore:title']} animate />

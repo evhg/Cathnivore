@@ -2360,3 +2360,63 @@ html.no-animations .title-beat *, html.no-animations .title-cath[data-beat] .tit
     animation-play-state: paused;
   }
 }
+
+/* Plan item 938: a first visit (no game finished yet). Campaign is the one hero, stamped as the tutorial's way in;
+   Quick Game and the Daily wait as soft tags; Cath's bubble grows a chalked tail to the sign (TitlePointer.tsx). */
+.title-cta-word {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.title-cta-stamp {
+  padding: 3px 10px 4px;
+  border-radius: 3px;
+  background: var(--paper-on-fixed-fill);
+  color: var(--ink-on-fixed-fill);
+  font: 700 0.8125rem / 1.15 var(--font-body, sans-serif);
+  letter-spacing: 0.01em;
+  rotate: -1.5deg;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--wood-lo) 80%, transparent);
+  white-space: nowrap;
+}
+.title-cta-after {
+  display: block;
+  margin-top: 2px;
+  font: italic 500 0.8125rem / 1.2 var(--font-display, serif);
+  color: color-mix(in srgb, var(--ink-on-fixed-fill) 80%, var(--paper-on-fixed-fill));
+}
+.title-menu[data-first] > .title-cta.primary { min-height: 92px; padding-block: 10px; }
+.title-menu[data-first] > .title-cta:not(.primary) { min-height: 54px; }
+.title-menu[data-first] .title-daily { display: flex; flex-direction: column; justify-content: center; }
+.title-menu[data-first] .title-daily .title-cta-after { text-align: inherit; }
+@media (max-width: 600px) {
+  .title-screen .title-menu[data-first] > .title-cta.primary {
+    grid-column: 1 / -1;
+    margin-right: 0;
+    min-height: 74px;
+    padding-block: 8px;
+  }
+  .title-screen .title-menu[data-first] > .title-cta:not(.primary) { grid-column: auto; min-height: 52px; padding-block: 6px; }
+  .title-screen .title-menu[data-first] .title-daily .title-daily-name { font-size: 0.9375rem; white-space: nowrap; }
+}
+
+.title-pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: var(--z-fx);
+}
+.title-pointer path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.title-pointer-halo { stroke: var(--paper-hi, var(--paper)); stroke-width: 7; opacity: 0.85; }
+.title-pointer-line { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 1 7; }
+.title-pointer-head { stroke: var(--ink); stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .title-pointer { animation: title-pointer-in 500ms var(--ease-settle) 1.3s both; }
+  .title-pointer-line { animation: title-pointer-walk 1.6s linear infinite; }
+}
+@keyframes title-pointer-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes title-pointer-walk { to { stroke-dashoffset: -16; } }

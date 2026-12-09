@@ -16,6 +16,8 @@ async function seed(page: Page, kind: 'none' | 'broken' | number) {
       results[day(1)] = { won: false, rounds: 12, regions: 3, trust: 2 }
     } else if (typeof k === 'number') for (let i = 1; i <= k; i++) results[day(i)] = { won: true, rounds: 9, regions: 5, trust: 7 }
     localStorage.setItem('cathnivore:daily', JSON.stringify({ results }))
+    // Plan item 938: a played save (Quick Games, no Daily), so the title keeps its campaign line, not the first visit's.
+    localStorage.setItem('cathnivore:campaign:v1', JSON.stringify({ version: 1, completed: [], playedAny: true }))
   }, kind)
   await page.reload()
   await expect(page.locator('.title-daily')).toBeVisible()

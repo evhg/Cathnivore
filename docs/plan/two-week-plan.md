@@ -8845,7 +8845,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 1
 
-## 938. [ ] Cathnivore: a first visit points into Chapter 1 *(plan1209f)* *(lane A, in progress)*
+## 938. [x] Cathnivore: a first visit points into Chapter 1 *(plan1209f)* *(done 2026-12-09 13:15 lane A: until any game reaches its end screen (`playedAny`, set in Game.tsx), a chapter is won or a Daily is played (`isFirstVisit`), Campaign is the one hero sign stamped 'Start here: Chapter 1, the tutorial' (13 px; 1.33x Quick Game's area at D, 2.3x at P where it takes the whole row), Quick Game and the Daily are tags reading 'after the tutorial' (13 px), the beat is held and Cath says 'New here, love? Start on the sign. Chapter 1 shows you every move as we play.', and her bubble grows a chalked dashed tail (TitlePointer.tsx, measured from the live layout) ending 8-10 px from the sign. e2e/title-first (P+D, fresh, played, and a finished Quick Game ending it); tests/title-first. Shots scratchpad s938 before/after P+D light/dark)*
 - **Today** (cath-title-D 42-390 x 490-830; cath-title-P 20-370 x 612-805): Campaign, Quick Game and the Daily get near-equal weight, nothing says Chapter 1 is the tutorial (FEEDBACK 11-02's guided coach), and Cath's bubble points at no button (VISION 1, 5).
 - **Build:**
   - On a save with no games played, Campaign is the one hero button, stamped 'Start here: Chapter 1, the tutorial'.

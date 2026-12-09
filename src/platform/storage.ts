@@ -200,6 +200,9 @@ export interface CampaignProgress {
   // yet. Set on the win, cleared once the campaign screen shows it, so it plays once even if the closing scene was
   // left mid-way, and never again on a reload.
   pendingMoment?: string
+  // Plan item 938: true once any game (campaign, Quick Game or Daily) has reached its end screen. Until then the
+  // title points a first visit into Chapter 1 (`isFirstVisit`).
+  playedAny?: boolean
 }
 
 export function loadCampaign(): CampaignProgress {
@@ -226,6 +229,17 @@ export function markChapterComplete(chapterId: string): void {
   const progress = loadCampaign()
   if (progress.completed.includes(chapterId)) return
   storage.set(CAMPAIGN_KEY, JSON.stringify({ ...progress, completed: [...progress.completed, chapterId] }))
+}
+
+export function markGamePlayed(): void {
+  const progress = loadCampaign()
+  if (progress.playedAny) return
+  storage.set(CAMPAIGN_KEY, JSON.stringify({ ...progress, playedAny: true }))
+}
+
+/** Plan item 938: no game finished yet (and no chapter won; a Daily result counts, via `dailyPlayed`). */
+export function isFirstVisit(progress: CampaignProgress = loadCampaign(), dailyPlayed = false): boolean {
+  return progress.playedAny !== true && progress.completed.length === 0 && !dailyPlayed
 }
 
 export function markMomentPending(chapterId: string): void {

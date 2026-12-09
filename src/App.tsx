@@ -4,6 +4,7 @@ import type { Mode } from './ui/Setup'
 import TitleArt from './ui/TitleArt'
 import TitleSky from './ui/TitleSky'
 import TitleSquare from './ui/TitleSquare'
+import TitlePointer from './ui/TitlePointer'
 import { skyForHour } from './ui/tableLight'
 import { effectiveIsDark } from './platform/statusBar'
 import { loadSettings } from './platform/settings'
@@ -13,6 +14,7 @@ import {
   loadGame,
   clearGame,
   loadCampaign,
+  isFirstVisit,
   markChapterComplete,
   markMomentPending,
   pendingMoment,
@@ -299,6 +301,8 @@ function Screens() {
 
   if (screen.name === 'title') {
     const hasSave = !!saved.save && !saved.incompatible
+    // Plan item 938: before any game is finished, Campaign is the one hero (Chapter 1 is the tutorial).
+    const first = !hasSave && !saved.incompatible && isFirstVisit(loadCampaign(), Object.keys(dailyRecord().results).length > 0)
     // Plan item 206: the sky over the market follows the player's clock; the dark theme is always evening.
     const sky = skyForHour(new Date().getHours(), effectiveIsDark(loadSettings().theme))
     return (
@@ -306,12 +310,13 @@ function Screens() {
         className="title title-screen"
         data-sky={sky}
         data-opening={opening}
+        data-first={first || undefined}
         onPointerDown={opening === 'run' ? () => setOpening('done') : undefined}
       >
         <TitleSky sky={sky} />
         <TitleSquare />
         <div className="title-hero">
-          <TitleArt />
+          <TitleArt first={first} />
           <div className="title-copy">
             <p className="title-kicker">A cooperative strategy game</p>
             <h1 className="title-wordmark">Cathnivore</h1>
@@ -340,20 +345,35 @@ function Screens() {
                 <text className="title-hang-sub" x="120" y="68">fresh every round · since the Glut</text>
               </svg>
             </div>
-            <nav className="title-menu" aria-label="Main menu">
+            <nav className="title-menu" aria-label="Main menu" data-first={first || undefined}>
               {hasSave && (
                 <button className="primary title-cta" onClick={resume}>
                   Continue
                 </button>
               )}
               <button className={hasSave ? 'title-cta' : 'primary title-cta'} onClick={() => setScreen({ name: 'campaign' })}>
-                Campaign
-                <MarrowBadge completed={loadCampaign().completed} />
+                {first ? (
+                  <span className="title-cta-word">
+                    Campaign
+                    <span className="title-cta-stamp">Start here: Chapter 1, the tutorial</span>
+                  </span>
+                ) : (
+                  'Campaign'
+                )}
+                {/* a first visit has no regions back yet: the stamp takes the badge's room */}
+                {!first && <MarrowBadge completed={loadCampaign().completed} />}
               </button>
-              <button className="title-cta" onClick={() => setScreen({ name: 'setup' })}>
-                Quick Game
+              <button className="title-cta title-quick" onClick={() => setScreen({ name: 'setup' })}>
+                {first ? (
+                  <span className="title-cta-word">
+                    Quick Game
+                    <span className="title-cta-after">after the tutorial</span>
+                  </span>
+                ) : (
+                  'Quick Game'
+                )}
               </button>
-              <DailyButton onStart={start} />
+              <DailyButton onStart={start} first={first} />
               <div className="title-minor">
                 <button className="quiet" onClick={() => setScreen({ name: 'rules' })}>
                   <svg className="title-key-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5c3-1.2 5.5-1 8 .8 2.5-1.800 5-2 8-.8V19c-3-1.200-5.500-1-8 .8-2.500-1.800-5-2-8-.8zM12 6.300V19.800" /></svg>
@@ -371,6 +391,7 @@ function Screens() {
             </nav>
           </div>
         </div>
+        {first && <TitlePointer />}
         <footer className="title-footer">
           <p>A work of satire. All places, companies and people are fictional.</p>
           <p>No tracking. Your saves stay on your device.</p>
@@ -552,7 +573,7 @@ function Screens() {
 }
 
 /** Plan item 15: today's Daily Market on the title, with the day's map, pair and event, and the streak. */
-function DailyButton({ onStart }: { onStart(config: GameConfig, seed: number, mode: Mode): void }) {
+function DailyButton({ onStart, first }: { onStart(config: GameConfig, seed: number, mode: Mode): void; first?: boolean }) {
   const [daily] = useState(() => dailyMarket(new Date()))
   const rec = dailyRecord()
   const played = rec.results[daily.date]
@@ -569,7 +590,8 @@ function DailyButton({ onStart }: { onStart(config: GameConfig, seed: number, mo
           </span>
         )}
       </span>
-      <small>
+      {/* Plan item 938: before any game is finished the Daily is a soft tag that waits for the tutorial. */}
+      {first ? <span className="title-cta-after">after the tutorial</span> : <small>
         {/* Plan item 296: each '·' binds to the word before it, so a wrap never opens a line on a lone dot. Plan item
             385: on a phone the tag keeps the map's name and gives its status and countdown (the desktop's ritual slip
             says those); the pair and event stay for screen readers. */}
@@ -591,7 +613,7 @@ function DailyButton({ onStart }: { onStart(config: GameConfig, seed: number, mo
           {countdownText(dailyRitual(new Date(), rec).nextInMs).replace(' ', '\u00a0')}
           {played ? '' : '\u00a0left'}
         </span>
-      </small>
+      </small>}
     </button>
   )
 }

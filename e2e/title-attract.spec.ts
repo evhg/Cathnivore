@@ -4,6 +4,11 @@ import { expect, test } from '@playwright/test'
 // flips green, holds and eases back while Cath points and names it; after a beat the board is the save's again.
 // Under webdriver it runs only with `?attract`; reduced motion keeps a still highlight and animates nothing.
 // Item 760: at P on a first visit the board is a picture with the beat in its live svg layer; the svg is read either way.
+test.beforeEach(async ({ page }) => {
+  // Plan item 938: a played save, so the title shows its normal menu (a first visit holds the beat and points at Campaign).
+  await page.addInitScript(() => localStorage.setItem('cathnivore:campaign:v1', JSON.stringify({ version: 1, completed: [], playedAny: true })))
+})
+
 const boardHtml = (page: import('@playwright/test').Page) =>
   page.evaluate(() => {
     const map = document.querySelector('.title-board svg.map')!.cloneNode(true) as Element

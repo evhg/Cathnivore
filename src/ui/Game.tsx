@@ -24,7 +24,7 @@ import { DIFFICULTY_SETTINGS } from '../content/difficulty'
 import { HeuristicBot } from '../ai/heuristic'
 import { reasonForAction } from '../ai/reason'
 import type { AIWorkerRequest, AIWorkerResponse } from '../ai/aiWorker'
-import { saveGame, clearGame, type SavedGame } from '../platform/storage'
+import { saveGame, clearGame, markGamePlayed, type SavedGame } from '../platform/storage'
 import { goalCard, investGoal, schemeGoal } from './shelfGoal'
 import { playHapticsFor } from '../platform/haptics'
 import { playCues, playSoundsFor, setScoreMode, setScoreRound, soundRound } from '../platform/sound'
@@ -1988,6 +1988,11 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
   useEffect(() => {
     if (state.result?.won && awardPin(state.config.marketEvent)) setNewPin(pinForEvent(state.config.marketEvent))
   }, [state.result, state.config.marketEvent])
+
+  // Plan item 938: the first finished game of any kind ends the title's first-visit pointer into Chapter 1.
+  useEffect(() => {
+    if (state.result) markGamePlayed()
+  }, [state.result])
 
   // Plan item 15: a Daily Market's first finish of the day is recorded; the end screen shows the streak.
   const [dailyStrip, setDailyStrip] = useState<{ number: number; streak: number; layoutName: string } | null>(null)

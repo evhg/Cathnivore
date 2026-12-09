@@ -8,6 +8,8 @@ import { expect, test, type Page } from '@playwright/test'
 async function open(page: Page, hour: number, scheme: 'light' | 'dark') {
   await page.emulateMedia({ colorScheme: scheme })
   await page.clock.setFixedTime(new Date(`2026-11-06T${String(hour).padStart(2, '0')}:30:00`))
+  // Plan item 938: a played save, so the first visit's pointer doesn't cross the samples.
+  await page.addInitScript(() => localStorage.setItem('cathnivore:campaign:v1', JSON.stringify({ version: 1, completed: [], playedAny: true })))
   await page.goto('/')
   await page.locator('.title-cath svg').waitFor()
   await page.waitForTimeout(1800) // the title's fade-ins
