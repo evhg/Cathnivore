@@ -334,7 +334,7 @@ function finish(): void {
  *  fields outward from the spring (board.celebrate, <= 420 ms), and as it reaches the last one the view eases to the
  *  garden: it steps up to three times its size from its corner, the board falling back behind it, Bea watering and
  *  waving and Cath cheering; then the result rises and the garden settles back. The whole moment is <= 2.3 s; a tap or a
- *  key skips to the result at once. Reduced motion: no vignette, the result after 200 ms (the board's crops fade in). */
+ *  key skips to the result at once. Reduced motion: no vignette, the result at once (the board's crops fade in). */
 function gardenMoment(fields: Array<{ index: number; depth: number; ms: number }>): void {
   const t0 = performance.now()
   const record: SolveRecord = { fields, cardMs: -1, skipped: false }
@@ -395,7 +395,14 @@ function gardenMoment(fields: Array<{ index: number; depth: number; ms: number }
     addEventListener('keydown', onSkip, true)
   })
   // (plan item 914: the card is up by 1.5 s and has landed on the board by about 2.1 s: bloom and settle in 1.2-2.2 s)
-  timers.push(window.setTimeout(() => reveal(false), still ? 200 : Math.min(CARD_BY_MS, lastLit + 950)))
+  // (reduced motion: no vignette to wait for, so the card comes up in the solving tap's own task: a 200 ms timer read
+  // 320-390 ms locally and 512 on CI, even a 0 ms one 300-480, the rest of the tap's work holding the queue, against
+  // item 914's 400 ms)
+  if (still) {
+    reveal(false)
+    return
+  }
+  timers.push(window.setTimeout(() => reveal(false), Math.min(CARD_BY_MS, lastLit + 950)))
 }
 
 type SolveRecord = { fields: Array<{ index: number; depth: number; ms: number }>; cardMs: number; skipped: boolean }
