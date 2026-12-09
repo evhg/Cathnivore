@@ -3978,3 +3978,13 @@ body:has(.hud-pause:not([hidden])) .look-hint { visibility: hidden; }
   .cp-sheet[data-dossier]:not(.cp-stats-open) .cp-attr-n { grid-area: ring; place-self: center; text-align: center; font-size: var(--fs-2); }
   .cp-sheet[data-dossier]:not(.cp-stats-open) .cp-attr-d { grid-area: lead; align-self: start; min-width: 0; text-align: left; font-size: var(--fs-3); }
 }
+
+/* Plan item 933 line 5: at a desktop the class list stands on a soft pool of shade, deepest at the guns' column, so the
+   room's open weapon case behind it doesn't muddy the gun thumbnails' silhouettes (it read through the Gunslinger,
+   Wirewitch and Fixer rows). */
+@media (min-width: 900px) and (min-height: 521px) {
+  .cp-list {
+    background: linear-gradient(90deg, rgb(var(--shade-rgb) / .35) 0%, rgb(var(--shade-rgb) / .7) 62%, rgb(var(--shade-rgb) / .78) 86%, transparent 100%);
+    border-radius: calc(var(--u) * 6);
+  }
+}
