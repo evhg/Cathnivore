@@ -8629,7 +8629,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 921. [ ] Runnel: Bea drawn to the family's art *(plan1209c)*
+## 921. [ ] Runnel: Bea drawn to the family's art *(plan1209c)* *(lane B, in progress)*
 - **Today** (runnel-solved-D 1215-1345 x 705-850; runnel-solved-P 285-385 x 495-580): Bea is a dot-eyed doll with no brows or real mouth, in a box smock, crude beside Cath; on P she sits over the board's lower-right hexes (bible: Bea as the wholesome detail; VISION 5). **Measure first:** items 896, 906 and 914 placed her.
 - **Build:**
   - A `shared/cath` Bea: six years old, Cath's hair colour, a gingham ribbon, and cheer, proud and waiting expressions.
