@@ -390,3 +390,6 @@ Newest at the bottom. At most 5 lines per entry, under 250 lines in all (SPEC 16
 - 2026-12-09 10:58 lane B (933): desktop depots take the phone's white Hollowell sign (item 916), kept left of the rep; NIGHT SHIFT's class list gets a shade pool rather than moving the room's case.
 - 2026-12-09 lane A (932): the Wirewitch keeps her SMG raised and gains a drone hovering out from her hand (the plan said 'raises the drone'; her weapon in hand is the accept line). The drone is tipped 0.6 rad to the lens: level, it read as a 2 px stick.
 - 2026-12-09 lane A (932): reduced motion plays the kit-up held at its settled pose (0.5) under the key's dip, the light as the cross-fade; the draw, spin, rack and lift-off are motion and go.
+- 2026-12-09 11:21 lane B (939 l1): the 3D 'to go' count was pale because its 120 ms tick faded from .35 and restarted on every leaving vehicle; the tick is now a 2 px move only. The pointer measured whole in frame (2-14 px), left as is.
+- 2026-12-09 11:21 lane B (939 l3): unearned setup pins keep item 650's grey cast in a dashed ring but at 0.8 with a darker pewter filter (0.42 hid the art); earned ones unchanged.
+- 2026-12-09 11:21 lane B (939 l5): the phone List keeps item 876's redaction bar but prints 'WITHHELD' knocked out of it, sized to the word (a bare bar read as a fault; desktop writes the word).
