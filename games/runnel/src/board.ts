@@ -832,6 +832,10 @@ export class Board {
         }
         break
       case 'cabbage':
+        // Plan item 911: three wrapper leaves splay from under the head, so a cabbage reads as a plant (not a coin)
+        for (const [cx, cy, rot] of [[-8, 3, -30], [8, 3, 30], [0, 6, 0]] as const) {
+          el('ellipse', { cx, cy, rx: 10, ry: 7.5, transform: `rotate(${rot} ${cx} ${cy})`, class: 'leaf-outer leaf-wrap' }, sway)
+        }
         el('circle', { cx: 0, cy: -2, r: 13, class: 'leaf-outer' }, sway)
         el('circle', { cx: 0, cy: -3, r: 8, class: 'leaf-inner' }, sway)
         el('path', { d: 'M-5 -3 Q0 -9 5 -3', class: 'vein' }, sway)
