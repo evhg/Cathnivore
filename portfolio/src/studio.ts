@@ -313,6 +313,24 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
     }
     place()
     wide.addEventListener('change', place)
+    // Plan item 933 follow-up: bound the live line between the two number pairs, 32 px from each (styles.css)
+    const bound = () => {
+      const pairs = opts.stats ? [...opts.stats.children] : []
+      if (!wide.matches || pairs.length < 4) return
+      const f = foot.getBoundingClientRect()
+      // (34: two px of slack over the 32, so sub-pixel rounding never eats into it)
+      const l = pairs[1]!.getBoundingClientRect().right - f.left + 34
+      const r = f.right - pairs[2]!.getBoundingClientRect().left + 34
+      foot.style.setProperty('--live-l', `${Math.ceil(l)}px`)
+      foot.style.setProperty('--live-r', `${Math.ceil(r)}px`)
+    }
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(bound)
+      ro.observe(foot)
+      for (const pair of opts.stats?.children ?? []) ro.observe(pair)
+    }
+    requestAnimationFrame(bound)
+    void document.fonts?.ready.then(bound)
   }
   host.append(head, stage, foot)
   host.hidden = false
