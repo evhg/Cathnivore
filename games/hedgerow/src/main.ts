@@ -6825,6 +6825,7 @@ function finish(g: Game): void {
   const xpBox = document.getElementById("result-xp");
   if (xpBox) xpBox.hidden = true;
   document.getElementById("result-retry")?.remove();
+  document.getElementById("result-replay3")?.remove();
   document.getElementById("orchard-offers")?.remove();
   ui.resultPrimary.classList.remove("btn-quiet");
   ui.resultNote.hidden = false;
@@ -6934,6 +6935,20 @@ function finish(g: Game): void {
       pay.rosettes = names;
     }
     renderPayout(pay, next, lv.reward);
+    // Plan item 931: short of three stars, a quiet way straight back in for them
+    if (n < 3) {
+      const again = document.createElement("button");
+      again.type = "button";
+      again.id = "result-replay3";
+      again.className = "btn btn-quiet";
+      again.textContent = "Replay for ★★★";
+      again.setAttribute("aria-label", `Replay ${lv.name} for three stars`);
+      again.onclick = () => {
+        ui.dlgResult.close();
+        startLevel(lv);
+      };
+      ui.resultSecondary.before(again);
+    }
     ui.resultPrimary.textContent = next ? "Continue" : "Finale";
     ui.resultPrimary.onclick = () => {
       ui.dlgResult.close();

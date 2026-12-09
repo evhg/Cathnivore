@@ -149,3 +149,29 @@ test('a won level shows its postcard and reasoned stars at D', async ({ browser 
   expect(actions.y + actions.height).toBeLessThanOrEqual(900)
   expect((await card.boundingBox())!.y + 1).toBeLessThan(actions.y)
 })
+
+// Plan item 931: a win short of three stars offers 'Replay for ★★★', which starts the level again; a 3-star win doesn't.
+test('a win short of three stars offers a replay for them', async ({ browser }) => {
+  test.setTimeout(120_000)
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } })
+  const page = await ctx.newPage()
+  await page.goto('/hedgerow/?sandbox=1&2d&level=3')
+  await page.waitForFunction(() => !!(window as unknown as { hedgerow?: { game(): unknown } }).hedgerow?.game(), null, { timeout: 60_000 })
+  for (let i = 0; i < 8 && !(await page.locator('#screen-play:visible').count()); i++) {
+    await page.getByRole('button', { name: /next|skip|start|begin|continue/i }).first().click().catch(() => {})
+    await page.waitForTimeout(300)
+  }
+  await page.evaluate(() => {
+    const g = (window as unknown as { hedgerow: { game(): { phase: string; goodwill: number; maxGoodwill: number } } }).hedgerow.game()
+    g.goodwill = Math.floor(g.maxGoodwill * 0.6)
+    g.phase = 'won'
+  })
+  const again = page.locator('#dlg-result[open] #result-replay3')
+  await expect(again).toBeVisible({ timeout: 15_000 })
+  await expect(again).toHaveText('Replay for ★★★')
+  const box = (await again.boundingBox())!
+  expect(box.y + box.height).toBeLessThanOrEqual(844)
+  expect(box.height).toBeGreaterThanOrEqual(40)
+  await again.click()
+  await expect(page.locator('#dlg-result[open]')).toHaveCount(0)
+})

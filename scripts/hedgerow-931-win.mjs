@@ -11,7 +11,7 @@ for (const [s, vp] of [['P', { width: 390, height: 844 }], ['D', { width: 1440, 
   await p.evaluate((lv) => { const stars = Object.fromEntries(Array.from({ length: lv - 1 }, (_, i) => [String(i + 1), 3])); localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars, seenBefore: { [lv]: true }, seen: {}, tips: { all: true } })) }, lv)
   await p.goto(`${base}/hedgerow/?sandbox=1&2d&level=${lv}`)
   await p.waitForFunction(() => !!window.hedgerow?.game(), null, { timeout: 60_000 }); await p.waitForTimeout(1200)
-  await p.evaluate(() => { const g = window.hedgerow.game(); g.phase = 'won' })
+  await p.evaluate((k) => { const g = window.hedgerow.game(); g.goodwill = Math.floor(g.maxGoodwill * k); g.phase = 'won' }, Number(process.env.KEPT ?? 1))
   await p.waitForTimeout(4500)
   console.log(s, JSON.stringify(await p.evaluate(() => {
     const d = document.querySelector('dialog[open], .dlg[open], #dlg-result')
