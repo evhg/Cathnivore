@@ -221,3 +221,25 @@ describe('studio track colours and names', async () => {
     expect(notchLabel({ ...s, game: 'runnel', subjects: ["Runnel (plan item 623 done): Bea's garden is a bed"] }, '22:34')).toBe("Lane B, 22:34, Runnel: Bea's garden is a bed")
   })
 })
+
+// Plan item 915: a quiet last day (the builders paused) widens the track to the last 7 days; a busy one stays 24 hours.
+describe('studio window', async () => {
+  const { studioWindow, STUDIO_QUIET_DAY } = await import('../portfolio/src/studioLog')
+  const now = 1_800_000_000
+  const run = (hoursAgo: number, i: number) => ({ time: now - hoursAgo * 3600, subject: `Runnel: change ${i}`, session: `s${i}`, files: ['games/runnel/src/board.ts'] })
+  it('keeps 24 hours on a busy day', () => {
+    const busy = Array.from({ length: STUDIO_QUIET_DAY + 2 }, (_, i) => run(i + 1, i))
+    const log = studioWindow(busy, now)
+    expect(log.hours).toBe(24)
+    expect(log.sessions).toHaveLength(STUDIO_QUIET_DAY + 2)
+  })
+  it('spans 7 days after a quiet day, and never past them', () => {
+    const quiet = [run(1, 0), run(2, 1), run(50, 2), run(60, 3), run(100, 4), run(24 * 8, 5)]
+    const log = studioWindow(quiet, now)
+    expect(log.hours).toBe(168)
+    expect(log.sessions).toHaveLength(5)
+  })
+  it('stays on 24 hours when the week holds nothing more', () => {
+    expect(studioWindow([run(1, 0)], now).hours).toBe(24)
+  })
+})

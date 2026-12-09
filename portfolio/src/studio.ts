@@ -108,11 +108,15 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
   if (sessions.length === 0) return false
   const now = log.generated
   const commits = sessions.reduce((n, s) => n + s.subjects.length, 0)
+  // Plan item 915: after a quiet day the track spans the last 7 days (studioWindow), marked by day, not by hour.
+  const hours = log.hours ?? 24
+  const week = hours > 24
+  const span = week ? 'in the last 7 days' : 'in the last 24 hours'
 
   host.replaceChildren()
   const head = el('div', 'studio-head')
   const title = el('p', 'studio-title')
-  title.append(el('span', 'studio-eyebrow', 'Today in the studio'), el('span', 'studio-sum', `${sessions.length} sessions, ${commits} changes in the last 24 hours`))
+  title.append(el('span', 'studio-eyebrow', week ? 'This week in the studio' : 'Today in the studio'), el('span', 'studio-sum', `${sessions.length} sessions, ${commits} changes ${span}`))
   // Plan item 626: a notch is coloured by the game its session worked on; the two rows are the two lanes.
   const legend = el('p', 'studio-legend')
   const shown = (Object.keys(GAME_NAMES) as StudioGame[]).filter((g) => sessions.some((s) => s.game === g))
@@ -136,7 +140,8 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
   // the row letter only tells two rows apart.
   track.dataset.lanes = String(lanes.length)
   track.setAttribute('role', 'group')
-  track.setAttribute('aria-label', 'Build sessions in the last 24 hours, oldest first')
+  track.setAttribute('aria-label', `Build sessions ${span}, oldest first`)
+  track.dataset.hours = String(hours)
   for (const lane of lanes) {
     const row = el('div', 'studio-row')
     row.dataset.lane = lane
@@ -145,14 +150,23 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
   // Hour marks every three hours, labelled in the viewer's time.
   const ticks = el('div', 'studio-ticks')
   ticks.setAttribute('aria-hidden', 'true')
-  const firstMark = Math.ceil((now - 24 * HOUR) / (3 * HOUR)) * 3 * HOUR
-  for (let t = firstMark; t <= now; t += 3 * HOUR) {
-    const at = notchSpan({ start: t, end: t }, now).left
+  const marks: Array<{ t: number; label: string; major: boolean }> = []
+  if (week) {
+    // a mark at each local midnight, labelled with the day it opens
+    const d = new Date((now - hours * HOUR) * 1000)
+    d.setHours(24, 0, 0, 0)
+    for (; d.getTime() / 1000 <= now; d.setDate(d.getDate() + 1)) marks.push({ t: d.getTime() / 1000, label: d.toLocaleDateString([], { weekday: 'short' }), major: true })
+  } else {
+    const firstMark = Math.ceil((now - 24 * HOUR) / (3 * HOUR)) * 3 * HOUR
+    for (let t = firstMark; t <= now; t += 3 * HOUR) marks.push({ t, label: new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric' }), major: Math.round(t / HOUR) % 6 === 0 })
+  }
+  for (const m of marks) {
+    const at = notchSpan({ start: m.t, end: m.t }, now, hours).left
     // Clear of the track's ends (its first edge and the 'now' mark).
     if (at < 3 || at > 92) continue
-    const tick = el('span', 'studio-tick', new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric' }))
+    const tick = el('span', 'studio-tick', m.label)
     tick.style.setProperty('--at', `${at}%`)
-    if (Math.round(t / HOUR) % 6 === 0) tick.dataset.major = ''
+    if (m.major) tick.dataset.major = ''
     ticks.append(tick)
   }
   const nowMark = el('span', 'studio-now', 'now')
@@ -166,7 +180,7 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
   cards.setAttribute('aria-label', "Each session's work")
   const notches: HTMLButtonElement[] = []
   sessions.forEach((s, i) => {
-    const { left, width } = notchSpan(s, now)
+    const { left, width } = notchSpan(s, now, hours)
     const b = el('button', 'notch')
     b.type = 'button'
     b.dataset.lane = s.lane
@@ -175,7 +189,7 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
     b.style.setProperty('--at', `${left}%`)
     b.style.setProperty('--w', `${width}%`)
     b.setAttribute('aria-controls', `studio-card-${i}`)
-    b.setAttribute('aria-label', notchLabel(s, clock(s.start)))
+    b.setAttribute('aria-label', notchLabel(s, week ? `${new Date(s.start * 1000).toLocaleDateString([], { weekday: 'short' })} ${clock(s.start)}` : clock(s.start)))
     // (plan1206a: a lane with too few sessions for a row rides the first row, its notch lettered)
     const own = track.querySelector<HTMLElement>(`.studio-row[data-lane="${s.lane}"]`)
     if (!own) {
@@ -196,7 +210,7 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
   if (sessionStat) {
     const dt = sessionStat.querySelector('dt')
     const n = sessionStat.querySelector<HTMLElement>('[data-count]')
-    if (dt) dt.textContent = 'Build sessions, last 24 hours'
+    if (dt) dt.textContent = week ? 'Build sessions, last 7 days' : 'Build sessions, last 24 hours'
     if (n) {
       n.dataset.count = String(sessions.length)
       n.textContent = String(sessions.length)

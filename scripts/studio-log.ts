@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { studioSessions, type StudioCommit } from '../portfolio/src/studioLog'
+import { studioWindow, STUDIO_WEEK_HOURS, type StudioCommit } from '../portfolio/src/studioLog'
 
 /** A shallow clone (Vercel's) holds only the last few commits: fetch back past the window, best effort. */
 function deepen(hours: number): void {
@@ -35,7 +35,8 @@ export function readCommits(hours = 24): StudioCommit[] {
 }
 
 export function writeStudioLog(out: string, now = Math.floor(Date.now() / 1000)): number {
-  const log = studioSessions(readCommits(), now)
+  // Plan item 915: a week of history, so a quiet day widens the track to the last 7 days
+  const log = studioWindow(readCommits(STUDIO_WEEK_HOURS), now)
   mkdirSync(dirname(out), { recursive: true })
   writeFileSync(out, JSON.stringify(log))
   return log.sessions.length

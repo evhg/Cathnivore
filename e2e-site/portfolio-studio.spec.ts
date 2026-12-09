@@ -103,16 +103,18 @@ test('without a studio log the numbers row stays as it was', async ({ page }) =>
 
 // Plan item 689: beside the track the sessions figure is the track's own count, not a fixed '48 a day'.
 test('the sessions figure matches the track', async ({ page }) => {
+  let week = false
   await page.goto('/')
   const studio = page.locator('#studio')
   test.skip(!(await studio.isVisible().catch(() => false)) && (await page.locator('#studio[hidden]').count()) > 0, 'no studio log in this build')
   const sessions = await page.evaluate(async () => {
     const r = await fetch('/studio.json')
-    const j = (await r.json()) as { sessions: Array<{ subjects: string[] }> }
-    return j.sessions.filter((s) => s.subjects.length > 0).length
-  })
+    const j = (await r.json()) as { sessions: Array<{ subjects: string[] }>; hours?: number }
+    return { n: j.sessions.filter((s) => s.subjects.length > 0).length, week: (j.hours ?? 24) > 24 }
+  }).then((r) => { week = r.week; return r.n })
   const stat = page.locator('[data-stat="sessions"]')
-  await expect(stat.locator('dt')).toHaveText('Build sessions, last 24 hours')
+  // (plan item 915: after a quiet day the track spans the last 7 days, and the figure says so)
+  await expect(stat.locator('dt')).toHaveText(week ? 'Build sessions, last 7 days' : 'Build sessions, last 24 hours')
   await expect(stat.locator('[data-count]')).toHaveAttribute('data-count', String(sessions))
   await expect(stat.locator('[data-count]')).toHaveText(String(sessions), { timeout: 5000 })
 })
@@ -132,4 +134,20 @@ test('a lane gets its own row from three sessions (plan1206a)', async ({ page })
   await expect(track.locator('.studio-row')).toHaveCount(2)
   await expect(track.locator('.studio-row[data-lane="B"] .notch')).toHaveCount(3)
   await expect(track.locator('.notch[data-guest]')).toHaveCount(0)
+})
+
+// Plan item 915: a log spanning the last 7 days marks days, not hours, and says 'this week'.
+test('a quiet day widens the track to the week, marked by day', async ({ page }) => {
+  const s = (h: number, game: string) => ({ lane: 'A', start: NOW - h * 3600, end: NOW - (h - 0.5) * 3600, game, subjects: ['A change'] })
+  await open(page, { ...FIXTURE, hours: 168, sessions: [s(2, 'runnel'), s(30, 'hedgerow'), s(80, 'cathnivore'), s(140, 'nightshift')] })
+  await expect(page.locator('.studio-eyebrow')).toHaveText('This week in the studio')
+  await expect(page.locator('.studio-sum')).toContainText('in the last 7 days')
+  await expect(page.locator('[data-studio-track]')).toHaveAttribute('data-hours', '168')
+  const ticks = await page.locator('.studio-tick').allTextContents()
+  expect(ticks.length).toBeGreaterThanOrEqual(5)
+  for (const t of ticks) expect(t).toMatch(/^[A-Z][a-z]{1,3}$/)
+  // the notches spread across the week: the oldest sits in the track's first quarter
+  const at = await page.locator('.notch').evaluateAll((ns) => ns.map((n) => parseFloat((n as HTMLElement).style.getPropertyValue('--at'))))
+  expect(Math.min(...at)).toBeLessThan(25)
+  expect(Math.max(...at)).toBeGreaterThan(95)
 })

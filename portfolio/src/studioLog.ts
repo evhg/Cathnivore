@@ -29,6 +29,22 @@ export interface StudioSession {
 export interface StudioLog {
   generated: number
   sessions: StudioSession[]
+  /** Plan item 915: the window the track spans, hours (24 by default; 168 when the last day was quiet). */
+  hours?: number
+}
+
+/** Plan item 915: a day with fewer sessions than this (the owner paused the builders, plan1209b) widens the track to
+ *  the last 7 days, so it never reads as an empty bar with two notches at 'now'. */
+export const STUDIO_QUIET_DAY = 6
+export const STUDIO_WEEK_HOURS = 168
+
+/** The track's data: the last 24 hours, or the last 7 days when the last 24 hours held fewer than STUDIO_QUIET_DAY
+ *  sessions. */
+export function studioWindow(commits: readonly StudioCommit[], now: number): StudioLog {
+  const day = studioSessions(commits, now, 24)
+  if (day.sessions.length >= STUDIO_QUIET_DAY) return { ...day, hours: 24 }
+  const week = studioSessions(commits, now, STUDIO_WEEK_HOURS)
+  return week.sessions.length > day.sessions.length ? { ...week, hours: STUDIO_WEEK_HOURS } : { ...day, hours: 24 }
 }
 
 const NOTES = /^(?:docs\/|.*\.md$|\.build-lock(?:-b)?$)/
