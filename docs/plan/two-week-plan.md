@@ -8881,7 +8881,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D (D unchanged).
 - **Size:** 3
 
-## 941. [ ] Runnel P: Bea's almanac as a card under the board *(plan1209g)*
+## 941. [ ] Runnel P: Bea's almanac as a card under the board *(plan1209g)* *(lane A, in progress)*
 - **Today** (runnel-P 0-390 x 745-844): desktop's almanac rail (runnel-D 15-345 x 330-600: Bea's weather postcard, the date, her line, the par diagram, the month) shrinks on a phone to a 104 px strip: a 48 px postcard, seven 8 px grey dots, an 11 px italic line and a 'Cath's Week' pill. The daily ritual (date, weather, streak) barely shows where the game is mostly played.
 - **Build:**
   - A paper card below the board (scrolled to, never over it): the date in the display face, Bea's postcard at full width (about 120 px tall), her line, and a real month calendar with watered days filled.
