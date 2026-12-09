@@ -8955,7 +8955,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - An e2e-site spec asserts the above; shots P and D (D unchanged).
 - **Size:** 2
 
-## 947. [ ] Hedgerow: weather twists you can see on the field *(plan1209h)*
+## 947. [ ] Hedgerow: weather twists you can see on the field *(plan1209h)* *(lane A, in progress)*
 - **Today** (hedge-menu-P/D: level 31 tagged 'RAIN', 'Rain slows them down'): Rain, Wind and Drought change the rules (engine.ts TWISTS) but barely show: in 3D Rain only dims the sun to 0.7 and stops the pollen (render3d/index.ts ~704, ~893), Wind speeds the motes and clouds (~886, terrain.ts ~2299); 2D draws nothing for them (Fog and Night have art). A twist is a word on a card (VISION 4, 11).
 - **Build:**
   - A weather layer shared by 2D and 3D: Rain as falling streaks, splash rings on the lane, a wet sheen and puddles that grow by round; Wind as leaning crops and hedges, faster windmill sails, blown leaves; Drought as cracked beds, dry ponds and a heat shimmer.
