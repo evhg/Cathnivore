@@ -7,7 +7,8 @@
 // Static detail is merged per material at the end of every builder (`bake`), so a richly detailed tower is
 // still only a handful of draw calls; anything the renderer animates is left as its own object.
 
-import { towerRole, type TowerRole } from "../roles";
+import { ROLE_BASE, towerRole, type TowerRole } from "../towerRole";
+import { TIER_SCALE } from "../sprites";
 import { wornOutfit } from "../wardrobe";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -393,12 +394,14 @@ const SPEC_RING = ["#e0503a", "#3f8fe0"];
 const PLINTH_TOP = "#a3967d";
 
 /** The plinth every tower stands on; its rim shows the tier (wood, silver, gold) or the specialisation (glowing). */
-/** Plan item 515: the plinth's top in its tower's role colour (the rack's bands: Shoots clay, Splash wheat, Slows
- * pasture, Earns marks-gold, Boosts oak), so a built tower says what it does from across the field; still one material. */
-const ROLE_TOP: Record<TowerRole, string> = { shot: "#d0644a", splash: "#e3b54e", slow: "#79a84f", income: "#b8862c", boost: "#9a6a40" };
-
+/** Plan item 515: the plinth's top in its tower's role colour, so a built tower says what it does from across the
+ * field. Plan item 926: the same roles and colours as the 2D field (`towerRole.ts`: red shoots, blue slows, purple
+ * hits an area, gold earns), the plinth's side in the role's dark rim and its top in the lit tone. */
 function plinth(tier: number, spec: 0 | 1 | null, role?: TowerRole): THREE.Group {
-  const g = group(cyl(0.4, 0.44, 0.08, matte(C.stoneDark, 0.95), 0, 0, 0, 12), cyl(0.37, 0.4, 0.012, matte(role ? ROLE_TOP[role] : PLINTH_TOP, 0.95), 0, 0.075, 0, 12));
+  const g = group(
+    cyl(0.4, 0.44, 0.08, matte(role ? ROLE_BASE[role].rim : C.stoneDark, 0.95), 0, 0, 0, 12),
+    cyl(0.37, 0.4, 0.012, matte(role ? ROLE_BASE[role].top : PLINTH_TOP, 0.95), 0, 0.075, 0, 12),
+  );
   // Named, so bake() merges it on its own: the renderer lays it first when the tower is built.
   g.name = "plinth";
   const rim =
@@ -537,6 +540,27 @@ export function buildThornPile(): THREE.Group {
   return g;
 }
 
+/** Plan item 926: each kind's tier-1 body height (tile units, at scale 1), measured once. */
+const TIER_ONE_H = new Map<TowerKind, number>();
+const bodyHeight = (body: THREE.Object3D): number => new THREE.Box3().setFromObject(body).max.y - body.position.y;
+/**
+ * Plan item 926: a tower's tier reads from its height, as in 2D (`TIER_SCALE`: 1, 1.14, 1.3): the body is scaled so it
+ * stands that much taller than the same kind's tier 1. The tier models already grow parts of their own (a taller
+ * mast, more sails), by 1.1x to 1.6x, so a flat multiplier left a tier-3 Courthouse 1.8x and a Scarecrow 1.1x.
+ */
+function fitTier(kind: TowerKind, tier: number, body: THREE.Object3D): void {
+  const t = Math.min(Math.max(tier, 1), 3);
+  const h = bodyHeight(body);
+  if (t === 1) {
+    if (!TIER_ONE_H.has(kind)) TIER_ONE_H.set(kind, h);
+    return;
+  }
+  if (!TIER_ONE_H.has(kind)) buildTower(kind, 1, null);
+  const one = TIER_ONE_H.get(kind);
+  if (!one || h <= 0) return;
+  body.scale.setScalar(Math.min(1.35, Math.max(0.85, (one * (TIER_SCALE[t - 1] ?? 1)) / h)));
+}
+
 export function buildTower(kind: TowerKind, tier: number, specIn: 0 | 1 | null, path?: readonly number[]): THREE.Group {
   const root = new THREE.Group();
   // A path tower (Hedgerow 2 M4): its tier 3 may wear an old specialisation's body; addPathParts adds a part
@@ -546,8 +570,7 @@ export function buildTower(kind: TowerKind, tier: number, specIn: 0 | 1 | null, 
   const body = new THREE.Group();
   body.position.y = 0.08;
   root.add(body);
-  const scale = 1 + (Math.min(tier, 3) - 1) * 0.07;
-  body.scale.setScalar(scale);
+  // Plan item 926: the tier's size is set once the body is built (`fitTier`), so every kind's tier 3 stands 1.3x its tier 1.
   const ud = root.userData as Record<string, THREE.Object3D | THREE.Object3D[]>;
   const turret = new THREE.Group();
   ud.turret = turret;
@@ -1136,6 +1159,7 @@ export function buildTower(kind: TowerKind, tier: number, specIn: 0 | 1 | null, 
     addPathParts(kind, path, body, turret, ud);
     root.add(pathRim(path));
   }
+  fitTier(kind, tier, body);
   root.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) {
       o.castShadow = true;
