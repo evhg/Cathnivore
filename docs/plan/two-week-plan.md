@@ -8532,7 +8532,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 4. *(closed by inspection: the callout carries item 726's 4 px dark outline and reads over the convoy in both shots)* hedge-l27-3d-P (75-160 x 255-275) and D (420-505 x 208-228): the pink 'Bridge up!' label has no backing over the convoy, so it is low contrast.
 5. *(closed by inspection: the tip sits on item 854's pool of shade and reads in the shot; Cath's pin leans beside stop 31 by design, whole inside the screen (item 901 line 4))* ns-street-P (35-135 x 208-225): 'FLICK UP: JUMP' sits unbacked on the laundry window's glow, below AA. Also hedge-menu-P (5-55 x 245-320): Cath's pin floats off the left edge, away from stop 31.
 
-## 914. [ ] Runnel D/P: the solved day staged on the board, not in the rail *(plan1209b)*
+## 914. [ ] Runnel D/P: the solved day staged on the board, not in the rail *(plan1209b)* *(lane A, in progress)*
 - **Today** (runnel-solved-D 15-345 x 315-620): the win is a 330 px result card in the left rail, with about 35 px of dead space under its buttons. The 1050 px board only turns green, and Bea is a 60 px sprite in the corner (1270-1350 x 760-850). VISION 'What world-class means' 4 (a solve is a staged moment) and 1. **Measure first:** items 615, 638, 660 and 847 built the result strip and the bloom wave.
 - **Build:**
   - The bloom runs in path order from the spring, 60 ms or less a tile.
