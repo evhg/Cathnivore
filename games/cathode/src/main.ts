@@ -752,6 +752,32 @@ function posterDrawer(on: boolean): void {
     pull.innerHTML = `<span>The List</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>`;
     menuEl.append(pull);
     pull.addEventListener("click", () => openDrawer(!screen.classList.contains("is-drawer")));
+    // Plan item 943: an open drawer shuts on Escape (before the title's own Escape) or a swipe down, and the pull takes
+    // the focus back
+    const shut = () => {
+      openDrawer(false);
+      pull?.focus({ preventScroll: true });
+    };
+    addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !screen.classList.contains("is-drawer") || screen.hidden) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      shut();
+    }, true);
+    let y0: number | null = null;
+    let x0 = 0;
+    screen.addEventListener("touchstart", (e) => {
+      const t = e.touches[0];
+      y0 = screen.classList.contains("is-drawer") && t ? t.clientY : null;
+      x0 = t?.clientX ?? 0;
+    }, { passive: true });
+    screen.addEventListener("touchend", (e) => {
+      const t = e.changedTouches[0];
+      if (y0 === null || !t) return;
+      const dy = t.clientY - y0;
+      if (dy > 70 && Math.abs(t.clientX - x0) < dy / 2) shut();
+      y0 = null;
+    }, { passive: true });
   }
   if (!on) openDrawer(false);
   if (!on || !pull) return;

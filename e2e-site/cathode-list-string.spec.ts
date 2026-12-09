@@ -36,6 +36,16 @@ test('the shut List on an upright phone is five whole prints on the string', asy
   await page.locator('#drawer-pull').click()
   await expect(page.locator('#screen-title.is-drawer')).toHaveCount(1)
   await expect.poll(() => page.locator('#the-list-wall .mug .rumour').first().evaluate((e) => getComputedStyle(e).display)).not.toBe('none')
+  // each print says who (or 'Withheld') and where, for a screen reader
+  for (const label of await page.locator('#the-list-wall .mug').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''))) {
+    expect(label).toMatch(/^[^,]+, [^,]+, /)
+  }
+  await expect(page.locator('#the-list-wall .mug.is-sealed').first()).toHaveAttribute('aria-label', /^Withheld, /)
+  // Escape shuts the drawer (not the title) and the pull has the focus back
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#screen-title.is-drawer')).toHaveCount(0)
+  await expect(page.locator('#screen-title')).toBeVisible()
+  await expect(page.locator('#drawer-pull')).toBeFocused()
 })
 
 // Plan item 944 lines 6 and 8: on the upright phone poster the subline sits on one even band of shade (a radial pool
