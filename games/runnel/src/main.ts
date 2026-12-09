@@ -15,6 +15,7 @@ import { cathMarkup, cathMoment, cathWalker, createHost } from './host'
 import { Board } from './board'
 import { LESSON_DONE, LESSON_STEPS, lessonPuzzle, lessonTap } from './lesson'
 import { CLIMB, climbDailyLine, climbDue, climbPuzzle } from './climb'
+import { COACH_DONE, COACH_STEPS, coachWanted, frontierTile, pinTile, turnDone } from './dailycoach'
 import { boardSky, skyArt } from './sky'
 import { lightVars, sceneLight, valleyLayers } from './valley'
 import { weekBeds, weekStrip } from './weekstrip'
@@ -197,13 +198,19 @@ function openGame(): void {
   board = new Board(ui.board, puzzle, { onTurn, onToggleLock })
   wetCount = computeFlow(puzzle.cells).wet.size
   if (mode === 'climb') host.say(CLIMB[climbAt]!.expression, CLIMB[climbAt]!.ask)
-  else host.greet(mode !== 'practice', mode === 'daily' ? dailyNumber(playDay) : mode === 'orchard' ? level : Math.floor(Math.random() * 3) + 1)
+  else host.greet(mode !== 'practice', mode === 'daily' ? dailyNumber(playDay) : mode === 'orchard' ? level : Math.floor(Math.random() * 3) + 1, Object.keys(data.results).length > 0)
+  // Plan item 934: a player with no daily solved gets the first-day coach on today's board (it says its own lines).
+  coachStep = -1
+  coachTarget = -1
+  // (Under webdriver only with ?coach: some sixty specs seed a save with no daily solved and test the board as it was.)
+  if (mode === 'daily' && COACH_ON && !document.body.classList.contains('in-lesson') && coachWanted(data, game.taps, game.solved)) coachStep = 0
   // Plan item 750: on a phone the foot has no hint line; a first daily's how-to is Cath's own line instead.
-  if (mode === 'daily' && !game.solved && game.taps === 0 && dailyStats(data, today).played === 0 && matchMedia('(max-width: 600px) and (orientation: portrait)').matches)
+  if (coachStep < 0 && mode === 'daily' && !game.solved && game.taps === 0 && dailyStats(data, today).played === 0 && matchMedia('(max-width: 600px) and (orientation: portrait)').matches)
     host.say('smirk', FIRST_DAILY_LINE)
   if (game.solved) host.react(1, true)
   if (game.solved) board.celebrate()
   render()
+  showCoach(-1)
   if (!game.solved && game.taps > 0) resumeClock()
 }
 
@@ -268,6 +275,7 @@ function onTurn(index: number, clockwise: boolean): void {
   const wetFraction = wetCount / Math.max(1, puzzle.cells.filter((c) => c.kind !== 'stone').length)
   setMusicLevel(wetFraction)
   playWater(wetCount - wetBefore, wetFraction)
+  coachAfterTurn(index, flow)
   if (flow.solved) finish()
   else save(data)
   render()
@@ -280,6 +288,7 @@ function onToggleLock(index: number): void {
   cell.locked = !cell.locked
   game.locks = puzzle.cells.flatMap((c, i) => (c.locked ? [i] : []))
   board.setLocked(index)
+  if (coachStep === 1 && cell.locked) showCoach(-1, 2)
   save(data)
 }
 
@@ -287,6 +296,10 @@ function finish(): void {
   game.elapsedMs = elapsed()
   pauseClock()
   game.solved = true
+  if (mode === 'daily') {
+    data.dailyCoach = true
+    if (coachStep >= 0) endCoach()
+  }
   if (mode === 'climb') return finishClimb()
   if (mode === 'daily' && !data.results[playDay]) {
     data.results[playDay] = { number: dailyNumber(playDay), timeMs: game.elapsedMs, taps: game.taps, par: puzzle.par }
@@ -3279,7 +3292,7 @@ function placeLessonHand(): void {
   const stage = document.querySelector<HTMLElement>('.stage')
   const target = ui.board.querySelector<SVGGElement>('.tiles > g.cell.lesson-target')
   let hand = document.getElementById('lesson-hand')
-  if (!stage || !target || lessonStep < 0) {
+  if (!stage || !target || (lessonStep < 0 && coachStep < 0)) {
     hand?.remove()
     return
   }
@@ -3295,6 +3308,80 @@ function placeLessonHand(): void {
   const t = target.getBoundingClientRect()
   hand.style.setProperty('--hx', `${Math.round(t.left + t.width / 2 - st.left)}px`)
   hand.style.setProperty('--hy', `${Math.round(t.top + t.height / 2 - st.top)}px`)
+  // Plan item 934: the coach's pin step presses and holds.
+  hand.toggleAttribute('data-hold', coachStep === 1)
+  const ring = document.getElementById('coach-ring')
+  if (ring) {
+    ring.style.setProperty('--hx', `${Math.round(t.left + t.width / 2 - st.left)}px`)
+    ring.style.setProperty('--hy', `${Math.round(t.top + t.height / 2 - st.top)}px`)
+    ring.style.setProperty('--d', `${Math.round(Math.max(72, Math.min(t.width, t.height) * 0.94))}px`)
+  }
+}
+
+// ---- plan item 934: the first-day coach on the daily's board ----
+
+let coachStep = -1
+let coachTarget = -1
+const COACH_ON = !navigator.webdriver || new URLSearchParams(location.search).has('coach')
+/** Shows the coach's step (`step`, or the current one): rings its tile, says its line, lights the fields bar on the
+ *  last step. `turned` is the tile just turned (the pin step prefers it). */
+function showCoach(turned: number, step = coachStep): void {
+  coachStep = step
+  if (step < 0) {
+    document.getElementById('coach-ring')?.remove()
+    delete document.body.dataset.coach
+    ui.progress.removeAttribute('data-coach')
+    return
+  }
+  // (step 1 keeps its tile until it is turned right: a fresh pick after each tap could hop to another tile)
+  const target = step === 1 ? pinTile(puzzle.cells, turned) : step === 0 && coachTarget >= 0 ? coachTarget : frontierTile(puzzle.cells)
+  coachTarget = target
+  if (step === 1 && target < 0) return showCoach(-1, 2)
+  // (a field the water already reaches ends it: the third step is done)
+  if (step === 2) {
+    const wet = computeFlow(puzzle.cells).wet
+    if (puzzle.cells.some((c, i) => c.kind === 'field' && wet.has(i))) return endCoach()
+  }
+  const s = COACH_STEPS[step]!
+  host.say(s.expression, s.ask)
+  document.body.dataset.coach = String(step + 1)
+  ui.progress.toggleAttribute('data-coach', step === 2)
+  const stage = document.querySelector<HTMLElement>('.stage')
+  if (stage && !document.getElementById('coach-ring')) {
+    const ring = document.createElement('span')
+    ring.id = 'coach-ring'
+    ring.className = 'coach-ring'
+    ring.setAttribute('aria-hidden', 'true')
+    stage.append(ring)
+  }
+  const tiles = ui.board.querySelectorAll<SVGGElement>('.tiles > g.cell')
+  tiles.forEach((t, i) => t.classList.toggle('lesson-target', i === target))
+  const ring = document.getElementById('coach-ring')
+  if (ring) ring.hidden = target < 0
+  // (twice: the board can still be settling into its frame on the first frame of a load)
+  requestAnimationFrame(() => {
+    placeLessonHand()
+    placeValleyCath()
+  })
+  window.setTimeout(placeLessonHand, 300)
+}
+function coachAfterTurn(index: number, flow: { wet: Set<number> }): void {
+  if (coachStep < 0 || flow.wet.size === 0) return
+  const fields = puzzle.cells.some((c, i) => c.kind === 'field' && flow.wet.has(i))
+  if (coachStep === 0 && turnDone(puzzle.cells, coachTarget)) return showCoach(coachTarget, 1)
+  if (coachStep === 2 && fields) return endCoach()
+  if (coachStep !== 1) showCoach(index)
+}
+function endCoach(): void {
+  coachStep = -1
+  data.dailyCoach = true
+  save(data)
+  delete document.body.dataset.coach
+  ui.progress.removeAttribute('data-coach')
+  document.getElementById('coach-ring')?.remove()
+  ui.board.querySelectorAll('.tiles > g.cell.lesson-target').forEach((t) => t.classList.remove('lesson-target'))
+  placeLessonHand()
+  if (!game.solved) host.say(COACH_DONE.expression, COACH_DONE.ask)
 }
 addEventListener('resize', () => placeLessonHand())
 const escapeText = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)

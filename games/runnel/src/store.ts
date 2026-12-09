@@ -56,6 +56,8 @@ export interface SaveData {
   climb?: number
   climbGame?: SavedGame
   climbDone?: boolean
+  /** Plan item 934: the daily's first-day coach finished (or a daily solved without it). */
+  dailyCoach?: boolean
 }
 
 const KEY = 'runnel:v1'

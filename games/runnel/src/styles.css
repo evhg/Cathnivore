@@ -6886,3 +6886,38 @@ body[data-garden-moment] .valley-cath:not([hidden]) { animation: cath-cheer 520m
   .progress-count[data-bump] { animation: count-bump-still 420ms ease; }
   @keyframes count-bump-still { 40% { color: var(--water-deep); } }
 }
+
+/* Plan item 934: the first-day coach on the daily's board. A ring (72 px or more across, dark ink inside a gold edge,
+   3:1+ on any tile) round the one tile to turn or pin; the lesson's hand taps it, or presses and holds on the pin step;
+   on the last step the 'Fields watered' bar glows. */
+.coach-ring {
+  position: absolute;
+  left: var(--hx, 0);
+  top: var(--hy, 0);
+  width: var(--d, 72px);
+  height: var(--d, 72px);
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 4px solid var(--ink);
+  box-shadow: 0 0 0 3px var(--gold), inset 0 0 0 2px var(--gold);
+  pointer-events: none;
+  z-index: var(--z-over-board);
+  animation: coach-pulse 1.3s ease-in-out infinite;
+}
+.coach-ring[hidden] { display: none; }
+@keyframes coach-pulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.12; }
+}
+.lesson-hand[data-hold] { animation: coach-hold 1.6s ease-in-out infinite; }
+@keyframes coach-hold {
+  0%, 100% { transform: translate(14px, 18px) scale(1); }
+  25%, 80% { transform: translate(0, 0) scale(0.9); }
+}
+body[data-coach="3"] .progress-tag {
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px var(--gold), 0 0 18px color-mix(in srgb, var(--gold) 60%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .coach-ring, .lesson-hand[data-hold] { animation: none; }
+}

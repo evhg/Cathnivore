@@ -30,7 +30,8 @@ const PRACTICE = [
 ]
 
 export interface HostView {
-  greet(daily: boolean, dayNumber: number): void
+  /** `veteran` false (no daily solved yet): plan item 934, no 'You know the drill' before a first solved day. */
+  greet(daily: boolean, dayNumber: number, veteran?: boolean): void
   /** After a tap: the share of the board that is wet, whether it is solved, and (plan item 122) how many
    *  fields are watered and whether any channel spills, so her face follows the water. */
   react(fraction: number, solved: boolean, fields?: number, spilling?: boolean): void
@@ -157,7 +158,7 @@ export function createHost(face: HTMLElement, line: HTMLElement, stage?: HTMLEle
     drawStage(expression)
   }
   return {
-    greet(daily, dayNumber) {
+    greet(daily, dayNumber, veteran = true) {
       milestone = 0
       wet = 0
       fieldsWet = 0
@@ -165,7 +166,9 @@ export function createHost(face: HTMLElement, line: HTMLElement, stage?: HTMLEle
       current = null
       const pool = daily ? GREETINGS : PRACTICE
       const day = new Date().toLocaleDateString('en-GB', { weekday: 'long' })
-      show('smirk', pool[(dayNumber - 1 + pool.length * 10) % pool.length]!.replace('{day}', day))
+      let at = (dayNumber - 1 + pool.length * 10) % pool.length
+      if (!veteran && pool[at]!.includes('You know the drill')) at = (at + 1) % pool.length
+      show('smirk', pool[at]!.replace('{day}', day))
     },
     say(expression, text) {
       show(expression, text)
