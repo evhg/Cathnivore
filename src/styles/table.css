@@ -4934,7 +4934,7 @@ html.no-animations .table-cath-line { animation: none; }
     height: 100%;
   }
 
-  /* His plastic nameplate at the hem, in Hollowell's orange. */
+  /* His plastic nameplate at the hem, in Hollowell's orange tint (its ink at 5.9:1 or better, like the chips). */
   .papers-placard-name {
     position: absolute;
     left: 50%;
@@ -4942,8 +4942,8 @@ html.no-animations .table-cath-line { animation: none; }
     translate: -50% 0;
     padding: 1px 5px;
     border-radius: 999px;
-    background: linear-gradient(180deg, var(--hollowell-highlight), var(--hollowell) 55%, var(--hollowell-lo));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hollowell-ink) 45%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--hollowell) 30%, white), color-mix(in srgb, var(--hollowell) 48%, white));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hollowell-ink) 45%, transparent), 0 1px 2px color-mix(in srgb, var(--corp-slate) 30%, transparent);
     color: var(--hollowell-ink);
     font: 800 var(--fs-caption)/1.15 var(--font-ui);
     white-space: nowrap;
