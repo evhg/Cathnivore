@@ -439,6 +439,9 @@ function ledgerTicker(): void {
   measureStrip();
 }
 
+/** Item 939: the most of the shut List that peeks over the index card (its names and the mugshots' tops). */
+const PEEK_MAX = 60;
+
 /** Plan items 907 and 912: the List stands on the poster's index card: --strip is the card's height from the foot
  *  (its ticker line shows only while the drawer is shut, so it is measured again on every change). */
 function measureStrip(): void {
@@ -448,7 +451,9 @@ function measureStrip(): void {
   screen.style.setProperty("--strip", `${Math.round(innerHeight - strip.top + 8)}px`);
   // Plan item 912: the shut List's prints peek no higher than her waist (item 907: nothing over her head to waist)
   const waist = scene?.waistBox().bottom;
-  if (waist !== undefined && Number.isFinite(waist)) screen.style.setProperty("--peek", `${Math.max(40, Math.floor(strip.top - 8 - waist - 4))}px`);
+  // Item 939: and no more than their names and mugshots' tops (60 px): filling all the room under her waist, whole
+  // prints crossed her coat and umbrella hand (ns-title-P 550-640).
+  if (waist !== undefined && Number.isFinite(waist)) screen.style.setProperty("--peek", `${Math.max(40, Math.min(PEEK_MAX, Math.floor(strip.top - 8 - waist - 4)))}px`);
 }
 
 /** Plan item 652: an upright phone's folded Ledger: a tab under the menu that opens the paper (and folds it
