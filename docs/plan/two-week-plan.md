@@ -8804,7 +8804,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 935. [ ] Hedgerow P: a shop tray that shows roles and the next round *(plan1209f)* *(lane B, in progress)*
+## 935. [x] Hedgerow P: a shop tray that shows roles and the next round *(plan1209f)* *(done 2026-12-09 12:50 lane B, 2 slices: (1) each phone packet's role word ('Shoots', 'Slows'...) as a 12 px chip in its field base's colour (item 926) over the art's foot, where a 14 px grey glyph was; (2) shut, the round grip is a strip over the tray: each vehicle's picture 24 px, its count 13 px, its Air/Heavy tag or lock icons, then 'Next: Round n'; a tap opens the round. 2D gives it 24 px of room (the field refits; a bottom-row gate keeps 0.8 cell under the field so the depot plate isn't cut); 3D keeps its stage (24 px less tipped l27's opening frame to a close one), the strip over the field's foot like the old tab (0 px lost). Deviation: the strip's counts are checked against the round's waves (`level.waves`, which Round Book levels build from `windowFor`), not `windowFor` itself. New e2e-site hedgerow-grip-convoy (2D, 3D) and a rack-roles phone test; critique166 updated; closeframe, phone-frame, field, catdock, bark-dock, leaving, tray, packets, shelf pass. Shots scratchpad t935-*)*
 - **Today** (hedge-l27-2d-P 75-375 x 708-775): the phone tray shows 3 of 10 towers with a name and cost only. The desktop's role words are missing (item 926 gave the field's bases role colours, but the cards don't say them), and the next round's vehicles hide behind the 'NEXT: ROUND 15' grip (VISION 1, 2).
 - **Build:**
   - Each phone card wears a role chip in item 926's colours and the desktop's words.
