@@ -2748,6 +2748,8 @@ export interface HeroLook {
   still?: boolean;
   /** Plan item 910: a cleared wave's hop, 0 (on the ground) to 1 (top of the jump). */
   hop?: number;
+  /** Plan item 910: seconds since this pose began, so her arms ease into it (none under reduced motion). */
+  poseAge?: number;
 }
 
 /** Plan item 114: Cath is drawn this much bigger than a cell's sprite scale, a head above her towers. */
@@ -2757,6 +2759,10 @@ export const HERO_SCALE = 1.35;
  * Cath on the battlefield, chibi-sized: an olive blazer over a cream blouse, slim trousers, ankle boots, her
  * rolling pin, and her face from shared/cath (passed in as an image so she always looks like herself).
  */
+/** Plan item 910: seconds her arms take to ease into a cheer or a worried pose. */
+export const POSE_EASE_S = 0.42;
+const easeOutBack = (x: number) => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2;
+
 export function drawHero(ctx: C, look: HeroLook, x: number, y: number, s: number, t: number, face: HTMLImageElement | null): void {
   const o = wornOutfit();
   ctx.lineWidth = lw(s);
@@ -2893,18 +2899,24 @@ export function drawHero(ctx: C, look: HeroLook, x: number, y: number, s: number
     ctx.fill();
     ctx.stroke();
   };
+  // Plan item 910: her hands rise from her sides into the pose over POSE_EASE_S (an overshooting ease for the cheer).
+  const k = look.still || look.poseAge === undefined ? 1 : Math.min(1, look.poseAge / POSE_EASE_S);
+  const lift = (to: number, back: boolean) => (back ? easeOutBack(k) : 1 - (1 - k) ** 3) * to;
+  const from = { x: 0.15, y: -0.26 };
   if (look.mood === "cheer") {
-    const w = Math.sin(t * 14) * 0.02;
-    arm(-0.11, -0.42, -0.27, -0.84 + w);
-    arm(0.11, -0.42, 0.27, -0.84 - w);
+    const w = Math.sin(t * 14) * 0.02 * k;
+    const hx = from.x + lift(0.27 - from.x, true);
+    const hy = from.y + lift(-0.84 - from.y, true);
+    arm(-0.11, -0.42, -hx, hy + w);
+    arm(0.11, -0.42, hx, hy - w);
     ctx.save();
-    ctx.translate(s * 0.27, -s * (0.84 + w));
+    ctx.translate(s * hx, s * (hy - w));
     ctx.rotate(0.5);
     rr(ctx, -s * 0.03, -s * 0.22, s * 0.06, s * 0.26, s * 0.03, "#d9b384");
     rr(ctx, -s * 0.015, -s * 0.28, s * 0.03, s * 0.07, s * 0.015, "#a9784a");
     ctx.restore();
   } else if (look.mood === "worried") {
-    arm(-0.11, -0.4, -0.03, -0.47);
+    arm(-0.11, -0.4, -from.x + lift(from.x - 0.03, false), from.y + lift(-0.47 - from.y, false));
   }
   ctx.restore();
 }

@@ -1997,6 +1997,7 @@ export class Renderer {
             mood,
             still: this.reducedMotion,
             hop: this.heroHop,
+            poseAge: mood === "cheer" ? Math.min(this.moodCheer, this.heroCast) : mood === "worried" ? this.moodWorry : undefined,
           },
           X(h.x),
           Y(h.y + 0.22),
