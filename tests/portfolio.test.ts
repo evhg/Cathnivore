@@ -243,3 +243,24 @@ describe('studio window', async () => {
     expect(studioWindow([run(1, 0)], now).hours).toBe(24)
   })
 })
+
+// Plan item 915: the week's track folds a quiet stretch (the owner's pause) to a short break.
+describe('studio folded scale', async () => {
+  const { foldedScale } = await import('../portfolio/src/studio')
+  const H = 3600, from = 0, now = 168 * H
+  it('folds the idle days and keeps the sessions apart and in order', () => {
+    const s = [{ start: 100 * H, end: 101 * H }, { start: 166 * H, end: 167 * H }]
+    const sc = foldedScale(s, from, now)
+    expect(sc.gaps.length).toBe(2)
+    const a = sc.at(100 * H), b = sc.at(166 * H)
+    expect(a).toBeLessThan(b)
+    // no stretch of the drawn track is idle for more than about a third of it
+    for (const g of sc.gaps) expect(g.width).toBeLessThan(35)
+    expect(sc.at(now)).toBeCloseTo(100)
+    expect(sc.at(from)).toBeCloseTo(sc.gaps[0]!.width / 2)
+  })
+  it('leaves a busy stretch unfolded', () => {
+    const s = Array.from({ length: 30 }, (_, i) => ({ start: from + i * 5 * H, end: from + i * 5 * H + H }))
+    expect(foldedScale(s, from, now).gaps.length).toBeLessThanOrEqual(1)
+  })
+})

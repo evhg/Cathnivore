@@ -46,6 +46,39 @@ const STAT_ICONS = [
   '<svg viewBox="0 0 20 20"><circle cx="10" cy="6.5" r="3.5"/><path d="M3.5 17.5c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/></svg>',
 ]
 
+/**
+ * Plan item 915: the week's time scale with its idle stretches folded: a gap of more than `fold` seconds between the
+ * sessions (an hour of air either side of each) is drawn `gapAs` seconds wide, so a paused weekend is a short 'quiet'
+ * break instead of most of the track. Returns the position of any time (0-100) and the folded gaps.
+ */
+export function foldedScale(spans: ReadonlyArray<{ start: number; end: number }>, from: number, now: number, fold = 6 * HOUR, gapAs = 2 * HOUR, pad = HOUR) {
+  const live = spans.map((s) => [Math.max(from, s.start - pad), Math.min(now, s.end + pad)] as [number, number]).sort((a, b) => a[0] - b[0])
+  const merged: Array<[number, number]> = []
+  for (const iv of live) {
+    const last = merged[merged.length - 1]
+    if (last && iv[0] <= last[1]) last[1] = Math.max(last[1], iv[1])
+    else merged.push([...iv])
+  }
+  // the timeline's pieces: [from, to, drawn length]
+  const pieces: Array<{ from: number; to: number; len: number; gap: boolean }> = []
+  let t = from
+  for (const [a, b] of [...merged, [now, now] as [number, number]]) {
+    if (a > t) pieces.push({ from: t, to: a, len: a - t > fold ? gapAs : a - t, gap: a - t > fold })
+    if (b > a) pieces.push({ from: a, to: b, len: b - a, gap: false })
+    t = Math.max(t, b)
+  }
+  const total = pieces.reduce((n, p) => n + p.len, 0) || 1
+  let acc = 0
+  const placed = pieces.map((p) => { const left = (acc / total) * 100; acc += p.len; return { ...p, left, width: (p.len / total) * 100 } })
+  const at = (time: number) => {
+    const c = Math.max(from, Math.min(now, time))
+    const p = placed.find((q) => c >= q.from && c <= q.to) ?? placed[placed.length - 1]
+    if (!p) return 100
+    return p.gap ? p.left + p.width / 2 : p.left + ((c - p.from) / Math.max(1, p.to - p.from)) * p.width
+  }
+  return { at, gaps: placed.filter((p) => p.gap) }
+}
+
 /** Plan item 915: a session whose last change landed under this long ago is still at work: its mark pulses. */
 export const LIVE_SECS = 50 * 60
 
@@ -123,6 +156,12 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
   const hours = log.hours ?? 24
   const week = hours > 24
   const span = week ? 'in the last 7 days' : 'in the last 24 hours'
+  const scale = week ? foldedScale(sessions, now - hours * HOUR, now) : null
+  const spanOf = (s: { start: number; end: number }) => {
+    if (!scale) return notchSpan(s, now, hours)
+    const left = scale.at(s.start)
+    return { left, width: Math.max(0, scale.at(s.end) - left) }
+  }
 
   host.replaceChildren()
   const head = el('div', 'studio-head')
@@ -183,8 +222,16 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
     const firstMark = Math.ceil((now - 24 * HOUR) / (3 * HOUR)) * 3 * HOUR
     for (let t = firstMark; t <= now; t += 3 * HOUR) marks.push({ t, label: new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric' }), major: Math.round(t / HOUR) % 6 === 0 })
   }
+  // (a folded quiet stretch is a dashed break labelled 'quiet'; its days' marks fold away with it)
+  for (const g of scale?.gaps ?? []) {
+    const q = el('span', 'studio-quiet', 'quiet')
+    q.style.setProperty('--at', `${g.left}%`)
+    q.style.setProperty('--w', `${g.width}%`)
+    ticks.append(q)
+  }
   for (const m of marks) {
-    const at = notchSpan({ start: m.t, end: m.t }, now, hours).left
+    if (scale?.gaps.some((g) => m.t > g.from && m.t < g.to)) continue
+    const at = spanOf({ start: m.t, end: m.t }).left
     // Clear of the track's ends (its first edge and the 'now' mark).
     if (at < 3 || at > 92) continue
     const tick = el('span', 'studio-tick', m.label)
@@ -203,7 +250,7 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
   cards.setAttribute('aria-label', "Each session's work")
   const notches: HTMLButtonElement[] = []
   sessions.forEach((s, i) => {
-    const { left, width } = notchSpan(s, now, hours)
+    const { left, width } = spanOf(s)
     const b = el('button', 'notch')
     b.type = 'button'
     b.dataset.lane = s.lane

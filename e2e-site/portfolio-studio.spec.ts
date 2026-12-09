@@ -144,12 +144,21 @@ test('a quiet day widens the track to the week, marked by day', async ({ page })
   await expect(page.locator('.studio-sum')).toContainText('in the last 7 days')
   await expect(page.locator('[data-studio-track]')).toHaveAttribute('data-hours', '168')
   const ticks = await page.locator('.studio-tick').allTextContents()
-  expect(ticks.length).toBeGreaterThanOrEqual(5)
   for (const t of ticks) expect(t).toMatch(/^[A-Z][a-z]{1,3}$/)
+  // the idle days between them fold to 'quiet' breaks, so no 400 px of the track stands empty
+  await expect(page.locator('.studio-quiet').first()).toHaveText('quiet')
+  const free = await page.evaluate(() => {
+    const track = document.querySelector('[data-studio-track] .studio-row')!.getBoundingClientRect()
+    const spans = [...document.querySelectorAll('.notch, .studio-quiet')].map((n) => { const r = n.getBoundingClientRect(); return [r.left, r.right] as const }).sort((a, b) => a[0] - b[0])
+    let x = track.left, worst = 0
+    for (const [l, r] of spans) { worst = Math.max(worst, l - x); x = Math.max(x, r) }
+    return Math.max(worst, track.right - x)
+  })
+  expect(free).toBeLessThan(400)
   // the notches spread across the week: the oldest sits in the track's first quarter
   const at = await page.locator('.notch').evaluateAll((ns) => ns.map((n) => parseFloat((n as HTMLElement).style.getPropertyValue('--at'))))
   expect(Math.min(...at)).toBeLessThan(25)
-  expect(Math.max(...at)).toBeGreaterThan(95)
+  expect(Math.max(...at)).toBeGreaterThan(80)
   // a row per game, each session on its game's row
   await expect(page.locator('[data-studio-track] .studio-row')).toHaveCount(4)
   for (const g of ['runnel', 'hedgerow', 'cathnivore', 'nightshift']) await expect(page.locator(`.studio-row[data-row-game="${g}"] .notch`)).toHaveCount(1)
