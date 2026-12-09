@@ -8548,7 +8548,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 915. [ ] Site: 'Today in the studio' never an empty bar *(plan1209b)*
+## 915. [ ] Site: 'Today in the studio' never an empty bar *(plan1209b)* *(lane B, in progress)*
 - **Today** (portfolio-D 100-1340 x 700-850): the 24 h track is an empty dark bar with both session marks squeezed into its last 40 px, and the stats row under it is plain 14 px text (VISION 1). This shot came right after the owner's two-day pause, so the window really was nearly empty. **Measure first:** items 491 and 626 built the strip.
 - **Build:**
   - A 7-day strip: a lane per game in its colour, each session a pill sized by its length and labelled with what it shipped (from the build log the strip already reads). Today is expanded.
@@ -8595,7 +8595,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 918. [ ] Cathnivore D: round 1's left rail filled, not empty chalk *(plan1209b)* *(lane B, in progress)*
+## 918. [x] Cathnivore D: round 1's left rail filled, not empty chalk *(plan1209b)* *(done 2026-12-09 03:45 lane B: round 1's slate is a sketch: the opening balance as two dashed ghost bars in round 1's box, Bea's chalk note '10 rounds to tally ->', her chalk stall doodle (a 600 ms fade; gone once a round is chalked). Rail gaps in round 1 measured at 48 px or less (opening line to slate, slate to caption). The shelf line already carries its crate drawing (item 889), so it was left in place. e2e bea-page extended (3+ sketch parts, gaps, the sketch gone after round 3); shots scratchpad s918)*
 - **Today** (cath-game-D 40-295 x 590-690; rail 20-320 x 400-880): on the first turn the chalkboard is a brown box holding a dashed column and dots. '10 on the shelf' and the Ledger/Log tabs float in white space, so about 45% of the rail is bare when a new player looks for guidance (VISION 1, 5). **Measure first:** item 903 built the chalkboard ('chalk ready').
 - **Build:**
   - Before round 1 ends, the slate shows a chalk goal sketch: a dashed Trust line, the Land-lost mark, and Bea's doodle of a stall with 'Round 1 ->'.
