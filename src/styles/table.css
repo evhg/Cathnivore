@@ -8152,6 +8152,22 @@ html.no-animations .hand-lift[data-ready], html.no-animations .hand-lift-veil { 
   .cath-dock[data-table-first] > .active-producer .ledger-value { color: var(--wood-ink); }
   .cath-dock[data-table-first] > .active-producer .ledger-income { color: var(--wheat); }
   .cath-dock[data-table-first] > .active-producer .pips { margin: 0; }
+  /* a producer's reply hangs over the bench, above the speaker's head (their 102 px figure stands first there), its
+     tail down to them; while it shows, Cath's own bubble steps aside (item 644's rule) */
+  .producer-line.producer-line[data-placed="bench"] {
+    left: auto;
+    right: 0;
+    top: auto;
+    bottom: calc(100% + 34px);
+    width: max-content;
+    max-width: min(284px, calc(100vw - 100px));
+    padding: 7px 12px;
+    font-size: var(--fs-small);
+    line-height: 1.28;
+    transform-origin: 70% 100%;
+  }
+  .producer-line.producer-line[data-placed="bench"]::after { left: auto; right: 72px; top: auto; bottom: -8px; rotate: 45deg; }
+  .cath-dock[data-table-first]:has(.producer-line[data-placed="bench"]) .cath-dock-line { opacity: 0; }
   /* the hand keeps item 443's height; the frame takes the goods row's (board top, counter at the frame's foot) */
   .game[data-table-first] .game-scroll { flex: 1 1 auto; }
   .game[data-table-first] .map-wrap { flex: 1 1 auto; }

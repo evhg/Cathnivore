@@ -68,10 +68,26 @@ test('on a phone the reply lies over her settled dock line, beside the busts', a
   const line = await liberate(page)
   const box = (await line.boundingBox())!
   const dock = (await page.locator('.cath-dock-line').boundingBox())!
-  expect(Math.abs(box.x - dock.x)).toBeLessThanOrEqual(2)
-  expect(Math.abs(box.y - dock.y)).toBeLessThanOrEqual(2)
+  // Plan item 940: a table-first (tall) phone hangs the reply over the bench, its tail down to the speaker standing
+  // first there, over the board's foot for its 3.5 s like Cath's own bubble; a shorter phone lays it over her line
+  const tableFirst = (await page.locator('.cath-dock[data-table-first]').count()) > 0
+  if (tableFirst) {
+    await expect(line).toHaveAttribute('data-placed', 'bench')
+    await expect(line).toHaveAttribute('data-tail', 'near')
+    const lead = (await page.locator('.counter-bench [data-lead]').boundingBox())!
+    expect(box.y + box.height).toBeLessThanOrEqual(lead.y + 4)
+    const tailX = await line.evaluate((e) => {
+      const r = e.getBoundingClientRect()
+      return r.right - parseFloat(getComputedStyle(e, '::after').right) - 7
+    })
+    expect(tailX).toBeGreaterThanOrEqual(lead.x)
+    expect(tailX).toBeLessThanOrEqual(lead.x + lead.width)
+  } else {
+    expect(Math.abs(box.x - dock.x)).toBeLessThanOrEqual(2)
+    expect(Math.abs(box.y - dock.y)).toBeLessThanOrEqual(2)
+  }
   expect(await line.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(14)
-  for (const hex of await page.locator('.region-hex').all()) {
+  for (const hex of tableFirst ? [] : await page.locator('.region-hex').all()) {
     const h = (await hex.locator('polygon').first().boundingBox())!
     expect(meets(box, h), `${await hex.getAttribute('data-region')}`).toBe(false)
   }
@@ -80,7 +96,14 @@ test('on a phone the reply lies over her settled dock line, beside the busts', a
     if (c) expect(meets(box, c), 'a hand card').toBe(false)
   }
   // the text fits its box
-  expect(await line.evaluate((e) => e.scrollHeight <= e.clientHeight + 1)).toBe(true)
+  // (on a table-first phone the tail hangs below the box and counts in its scrollHeight: measure the words instead)
+  expect(await line.evaluate((e) => {
+    const r = document.createRange()
+    r.selectNodeContents(e)
+    const words = r.getBoundingClientRect()
+    const box = e.getBoundingClientRect()
+    return e.scrollHeight <= e.clientHeight + 1 || (words.top >= box.top && words.bottom <= box.bottom + 1)
+  })).toBe(true)
   // plan item 644: her own line is gone from under it, so the reply's pop-in never shows two lines through each other
   expect(await page.locator('.cath-dock-line').evaluate((e) => getComputedStyle(e).opacity)).toBe('0')
 })

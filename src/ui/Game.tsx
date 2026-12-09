@@ -4613,6 +4613,13 @@ function ProducerLineBubble({ reply }: { reply: ProducerReply & { n: number } })
       const parent = el.offsetParent
       if (!parent) return
       const at = parent.getBoundingClientRect()
+      // Plan item 940: a table-first counter's reply hangs over the bench, its tail down to the speaker, who stands
+      // first there (data-lead); Cath's bubble keeps its own place over her
+      if (el.closest('.cath-dock[data-table-first]')) {
+        el.dataset.placed = 'bench'
+        el.dataset.tail = 'near'
+        return
+      }
       const dockLine = el.closest('.cath-dock')?.querySelector('.cath-dock-line')
       if (el.closest('.counter-bench') && dockLine) {
         const t = dockLine.getBoundingClientRect()
