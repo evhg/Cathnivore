@@ -105,15 +105,24 @@ test('3D: every firing tower kind draws its shot', async ({ page }) => {
   })
   await page.goto('/hedgerow/?sandbox=1&level=27')
   await page.waitForFunction(() => !!(window as unknown as { hedgerow?: HG }).hedgerow?.game(), null, { timeout: 60_000 })
+  // The 3D world is up (its Cath built) before the first shot: on a loaded CI runner the scene was still warming and
+  // the scarecrow's event was drained before anything drew it.
+  await page.waitForFunction(() => !!(window as unknown as { hedgerow3d?: { cath?: unknown } }).hedgerow3d?.cath, null, { timeout: 90_000 })
   await page.waitForTimeout(1500)
   const kinds = ['scarecrow', 'beehive', 'cannon', 'barn', 'pond', 'silo', 'windmill', 'mast']
+  const fire = (kind: string) => page.evaluate((kind) => {
+    const g = (window as unknown as { hedgerow: HG }).hedgerow.game() as unknown as { events: unknown[]; level: { path: number[][] } }
+    const [c, r] = g.level.path[Math.floor(g.level.path.length / 2)]!
+    g.events.push({ type: 'shot', kind, tower: 1, enemy: -1, fromX: c! + 1.5, fromY: r! + 0.5, toX: c! + 0.5, toY: r! + 0.5, spec: null })
+  }, kind)
   for (const kind of kinds) {
-    const before = await hg(page)
-    await page.evaluate((kind) => {
-      const g = (window as unknown as { hedgerow: HG }).hedgerow.game() as unknown as { events: unknown[]; level: { path: number[][] } }
-      const [c, r] = g.level.path[Math.floor(g.level.path.length / 2)]!
-      g.events.push({ type: 'shot', kind, tower: 1, enemy: -1, fromX: c! + 1.5, fromY: r! + 0.5, toX: c! + 0.5, toY: r! + 0.5, spec: null })
-    }, kind)
-    await expect.poll(async () => { const f = await hg(page); return f.shots + f.trails + f.cues > before.shots + before.trails + before.cues || f.shots > 0 }, { timeout: 8_000, message: `${kind} draws its shot` }).toBe(true)
+    // Up to three shots: at a few frames a second a shot's puff can come and go between two polls.
+    let drawn = false
+    for (let tries = 0; tries < 3 && !drawn; tries++) {
+      const before = await hg(page)
+      await fire(kind)
+      drawn = await expect.poll(async () => { const f = await hg(page); return f.shots + f.trails + f.cues > before.shots + before.trails + before.cues || f.shots > 0 }, { timeout: 8_000 }).toBe(true).then(() => true, () => false)
+    }
+    expect(drawn, `${kind} draws its shot`).toBe(true)
   }
 })

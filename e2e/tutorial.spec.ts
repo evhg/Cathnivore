@@ -30,6 +30,8 @@ async function followOneStep(page: Page): Promise<string> {
 }
 
 test('the guided tutorial walks chapter 1\'s first round end to end, clicking only the spotlit targets', async ({ page }) => {
+  // Fifteen steps with the enemy turn played back (about 20 s locally, over 30 s on a loaded CI runner).
+  test.setTimeout(90_000)
   const errors: string[] = []
   page.on('pageerror', (err) => errors.push(String(err)))
   await startChapter1(page)
