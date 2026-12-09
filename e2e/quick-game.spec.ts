@@ -39,17 +39,18 @@ test('a full Solo Quick Game reaches the end screen', async ({ page }) => {
 
 // Plan item 8: "Play again" replays the same seed, so an autoplayed game ends exactly the same way.
 test('Play again starts the same seed', async ({ page }) => {
-  // Two whole autoplayed games: the 30 s default ran out at the last step in the 2026-11-07 release run.
-  test.setTimeout(90_000)
+  // Two whole autoplayed games: the 30 s default ran out at the last step in the 2026-11-07 release run; one game
+  // took over 30 s on a loaded CI runner (E2E 7a8ab031), as the tutorial's did.
+  test.setTimeout(150_000)
   await page.goto('/?e2eAutoplay=1')
   await page.getByText('Quick Game').click()
   await page.getByRole('button', { name: 'Start' }).click()
   const end = page.locator('.end-screen')
-  await expect(end).toBeVisible({ timeout: 30_000 })
+  await expect(end).toBeVisible({ timeout: 60_000 })
   const seed = await end.getAttribute('data-seed')
   const stats = await page.locator('.end-screen-stats').textContent()
   await page.getByRole('button', { name: /Play again/ }).click()
-  await expect(end).toBeVisible({ timeout: 30_000 })
+  await expect(end).toBeVisible({ timeout: 60_000 })
   expect(await end.getAttribute('data-seed')).toBe(seed)
   await expect(page.locator('.end-screen-stats')).toHaveText(stats!)
   // New game goes back to Setup.
