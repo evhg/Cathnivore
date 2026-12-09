@@ -114,7 +114,7 @@ test('the sessions figure matches the track', async ({ page }) => {
   }).then((r) => { week = r.week; return r.n })
   const stat = page.locator('[data-stat="sessions"]')
   // (plan item 915: after a quiet day the track spans the last 7 days, and the figure says so)
-  await expect(stat.locator('dt')).toHaveText(week ? 'Build sessions, last 7 days' : 'Build sessions, last 24 hours')
+  await expect(stat.locator('dt')).toHaveText(week ? 'Sessions, last 7 days' : 'Sessions, last 24 hours')
   await expect(stat.locator('[data-count]')).toHaveAttribute('data-count', String(sessions))
   await expect(stat.locator('[data-count]')).toHaveText(String(sessions), { timeout: 5000 })
 })

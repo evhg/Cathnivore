@@ -156,9 +156,9 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
   const hours = log.hours ?? 24
   const week = hours > 24
   const span = week ? 'in the last 7 days' : 'in the last 24 hours'
-  const scale = week ? foldedScale(sessions, now - hours * HOUR, now) : null
+  // (plan item 928: a busy day folds its quiet night too: every session sat in the 24 h track's last 18%)
+  const scale = foldedScale(sessions, now - hours * HOUR, now)
   const spanOf = (s: { start: number; end: number }) => {
-    if (!scale) return notchSpan(s, now, hours)
     const left = scale.at(s.start)
     return { left, width: Math.max(0, scale.at(s.end) - left) }
   }
@@ -223,14 +223,14 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
     for (let t = firstMark; t <= now; t += 3 * HOUR) marks.push({ t, label: new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric' }), major: Math.round(t / HOUR) % 6 === 0 })
   }
   // (a folded quiet stretch is a dashed break labelled 'quiet'; its days' marks fold away with it)
-  for (const g of scale?.gaps ?? []) {
+  for (const g of scale.gaps) {
     const q = el('span', 'studio-quiet', 'quiet')
     q.style.setProperty('--at', `${g.left}%`)
     q.style.setProperty('--w', `${g.width}%`)
     ticks.append(q)
   }
   for (const m of marks) {
-    if (scale?.gaps.some((g) => m.t > g.from && m.t < g.to)) continue
+    if (scale.gaps.some((g) => m.t > g.from && m.t < g.to)) continue
     const at = spanOf({ start: m.t, end: m.t }).left
     // Clear of the track's ends (its first edge and the 'now' mark).
     if (at < 3 || at > 92) continue
@@ -281,7 +281,8 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
   if (sessionStat) {
     const dt = sessionStat.querySelector('dt')
     const n = sessionStat.querySelector<HTMLElement>('[data-count]')
-    if (dt) dt.textContent = week ? 'Build sessions, last 7 days' : 'Build sessions, last 24 hours'
+    // (plan item 928: 'Sessions', the tiles' drawings took the room 'Build' had beside the live line)
+    if (dt) dt.textContent = week ? 'Sessions, last 7 days' : 'Sessions, last 24 hours'
     if (n) {
       n.dataset.count = String(sessions.length)
       n.textContent = String(sessions.length)
