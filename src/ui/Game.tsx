@@ -1618,6 +1618,9 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
   // Plan item 25: hovering or focusing a plan card shows its targets too (a tap pins them, as before).
   const [planPeekSlot, setPlanPeekSlot] = useState<'squeeze' | 'expand' | 'scout' | null>(null)
   const planHotSlot = planPeekSlot ?? planHighlightSlot
+  // Plan item 951: at a desktop table each target region is its own chip on Pell's memo; hovering or focusing one
+  // outlines that region alone.
+  const [planChip, setPlanChip] = useState<{ slot: 'squeeze' | 'expand' | 'scout'; region: RegionId } | null>(null)
   // Plan item 212: on an upright phone the three papers fold into one placard; a tap opens them as a sheet.
   const [papersOpen, setPapersOpen] = useState(false)
   useEffect(() => {
@@ -1635,7 +1638,11 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       document.removeEventListener('keydown', close)
     }
   }, [papersOpen])
-  const planThreat = planHotSlot ? { slot: planHotSlot, regions: planPreview(state, planHotSlot).regions } : undefined
+  const planThreat = planChip
+    ? { slot: planChip.slot, regions: [planChip.region] }
+    : planHotSlot
+      ? { slot: planHotSlot, regions: planPreview(state, planHotSlot).regions }
+      : undefined
   const [pendingEnemyTurn, setPendingEnemyTurn] = useState<GameEvent[]>([])
   // Plan item 213: Hollowell's turn ducks the market score under its muzak until the turn's playback ends.
   const hollowellPlaying = pendingEnemyTurn.length > 0
@@ -4111,8 +4118,10 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
           const slotLabel = slot === 'squeeze' ? 'Squeeze' : slot === 'expand' ? 'Expand' : 'Scout'
           const card = state[slot]
           const preview = planPreview(state, slot)
+          // Plan item 951: at a desktop table the targets stand under the move as chips of their own (buttons can't nest).
+          const memoChips = deskTableCath && preview.regions.length > 0
           return (
-            <span key={`${slot}-${card?.id ?? "none"}`} className="plan-strip-item">
+            <span key={`${slot}-${card?.id ?? "none"}`} className="plan-strip-item" data-memo-chips={memoChips || undefined}>
               <button
                 type="button"
                 aria-pressed={planHighlightSlot === slot}
@@ -4163,7 +4172,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
                 {/* Plan item 25: what the card will do, by region, from the rules (planPreview). */}
                 {/* Plan item 47: a phone's narrow card shows the short line; the full one stays for the
                     accessible name (visually hidden there) and for wider cards. */}
-                <span className="plan-strip-target plan-strip-target-full" data-long={preview.summary.length > LONG_MAX || undefined}>
+                <span className="plan-strip-target plan-strip-target-full" data-long={preview.summary.length > LONG_MAX || undefined} data-chips-out={memoChips || undefined}>
                   <TargetLine line={preview.summary} names={preview.regions.map((r) => REGIONS[r].name)} />
                   {/* Plan item 189: a region under Mara's Injunction stays on Expand's card, struck through. */}
                   {slot === 'expand' &&
@@ -4188,6 +4197,35 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
               <Tooltip term={slotLabel} label={`What is ${slotLabel}?`}>
                 ?
               </Tooltip>
+              {memoChips && (
+                <span className="plan-memo-chips" aria-label={`${slotLabel} targets`} role="group">
+                  {preview.regions.map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      className="plan-memo-chip"
+                      data-memo-chip={r}
+                      data-lit={planChip?.slot === slot && planChip.region === r ? '' : undefined}
+                      aria-label={`${slotLabel} targets ${REGIONS[r].name}: show it on the board`}
+                      onPointerEnter={(e) => e.pointerType === 'mouse' && setPlanChip({ slot, region: r })}
+                      onPointerLeave={() => setPlanChip((c) => (c?.slot === slot && c.region === r ? null : c))}
+                      onFocus={() => setPlanChip({ slot, region: r })}
+                      onBlur={() => setPlanChip((c) => (c?.slot === slot && c.region === r ? null : c))}
+                      onClick={() => setPlanChip({ slot, region: r })}
+                    >
+                      {REGIONS[r].name}
+                    </button>
+                  ))}
+                  {slot === 'expand' &&
+                    state.expandSkip.map((r) => (
+                      <span key={`skip-${r}`} className="plan-chip plan-chip-enjoined" data-enjoined={r}>
+                        <span className="visually-hidden"> (skipped by Injunction: </span>
+                        {REGIONS[r].name}
+                        <span className="visually-hidden">)</span>
+                      </span>
+                    ))}
+                </span>
+              )}
             </span>
           )
         })}

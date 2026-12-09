@@ -8270,3 +8270,56 @@ html.no-animations .cath-dock[data-table-first] .cath-dock-line { animation: non
   .game-layout .table-hand:not([data-rows]) .action-item:not(.action-family) > button:not(:disabled) .action-cost { gap: 3px; font-size: var(--fs-body); }
   .game-layout .table-hand:not([data-rows]) .action-item:not(.action-family) > button:not(:disabled) .action-cost svg { width: 20px; height: 20px; }
 }
+
+/* Plan item 951: at a desktop table Hollowell's plan is Pell's glossy memo on a clipboard. Each target region is its
+   own chip under its move (a button: hovering or focusing it outlines that region on the board), the conveyor pips
+   are 10 px, and the clipboard keeps 8 px clear of the MARKET/PLAN/LOG tabs. */
+.plan-memo-chips { display: none; }
+.game.game[data-table-cath] .plan-strip-item[data-memo-chips] { flex-wrap: wrap; }
+.game.game[data-table-cath] .plan-strip-target[data-chips-out],
+.game.game[data-table-cath] .plan-strip-target-full[data-chips-out] + .plan-strip-target-short {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.game.game[data-table-cath] .plan-memo-chips {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 6px 5px 8px;
+}
+.game.game[data-table-cath] .plan-memo-chip,
+.game.game[data-table-cath] .plan-memo-chips .plan-chip {
+  min-height: 24px;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--hollowell) 10%, var(--corp-plaque-hi)), color-mix(in srgb, var(--hollowell) 22%, var(--corp-acrylic)));
+  box-shadow: inset 0 0 0 1px var(--hollowell-lo), inset 0 1px 0 1px color-mix(in srgb, var(--corp-plaque-hi) 70%, transparent);
+  color: var(--hollowell-ink);
+  font: 750 var(--fs-caption)/1.3 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+.game.game[data-table-cath] .plan-memo-chip:is(:hover, :focus-visible, [data-lit]) {
+  background: linear-gradient(180deg, var(--hollowell), var(--hollowell-lo));
+  color: var(--corp-plaque-hi);
+}
+.game.game[data-table-cath] .plan-memo-chip:focus-visible { outline: 2px solid var(--corp-slate); outline-offset: 2px; }
+.game.game[data-table-cath] .plan-strip[data-corp] .plan-strip-dial i { width: 10px; height: 10px; }
+@media (min-width: 1400px) and (min-height: 860px) {
+  /* the memo stands 8 px clear of the drawer tabs on the desk's edge (it ran into them) */
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip { margin-right: 8px; }
+}
+@media (min-width: 1400px) and (min-height: 860px) {
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-plaque-tab { gap: 3px; padding-inline: 3px; letter-spacing: 0; }
+  /* the 10 px pips stand in their own grid column, so the line beside them needs no reserve of its own */
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip-target-full { padding-right: 0; }
+}
