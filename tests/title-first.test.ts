@@ -38,5 +38,7 @@ describe('pointerPath', () => {
     const p = pointerPath({ left: 166, top: 151, right: 376, bottom: 219 }, { left: 19, top: 607, right: 370, bottom: 688 }, 390)
     expect(p.end).toEqual({ x: 340, y: 599 })
     for (const n of p.d.match(/-?\d+(\.\d+)?/g)!.filter((_, i) => i % 2 === 0)) expect(Number(n)).toBeLessThanOrEqual(382)
+    // plan item 944 line 1: between the bubble and the sign it runs straight down the margin, off the board's hexes
+    expect(p.d).toContain('L382 543')
   })
 })
