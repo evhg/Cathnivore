@@ -8183,3 +8183,11 @@ html.no-animations .hand-lift[data-ready], html.no-animations .hand-lift-veil { 
   .cath-dock[data-table-first] .cath-dock-line { animation: none; }
 }
 html.no-animations .cath-dock[data-table-first] .cath-dock-line { animation: none; }
+
+/* Plan item 936: on the desktop table the hand's price and gain tags read at a glance: 20 px resource art and 16 px
+   figures (they were 13 and 13), in the same 26 px tag, so the card's picture and band keep their places. (The phone
+   tray keeps item 902's compact 20 px tag over its scene.) */
+@media (min-width: 1240px) and (min-height: 760px) {
+  .game-layout .table-hand:not([data-rows]) .action-item:not(.action-family) > button:not(:disabled) .action-cost { gap: 3px; font-size: var(--fs-body); }
+  .game-layout .table-hand:not([data-rows]) .action-item:not(.action-family) > button:not(:disabled) .action-cost svg { width: 20px; height: 20px; }
+}
