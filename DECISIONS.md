@@ -371,3 +371,6 @@ Newest at the bottom. At most 5 lines per entry, under 250 lines in all (SPEC 16
 - 2026-12-09 07:20 lane A (922): Cath's chip uses the shared 2D art's face (shared/cath, her trench), not a crop of the 3D poster: the bible's face reads at 52-84 px and changes expression per bark; her long voiceover stays the subtitle (the chip only lights for it).
 - 2026-12-09 07:20 lane A (922): barks are paced (6 s apart, per-kind cooldowns, a kill 40% of the time) so she comments, not chatters; no new red damage flash: C7's grade vignette and hit flare already do it (shot hurt-D).
 - 2026-12-09 07:34 lane A (planning plan1209d): the critic's top point (the 3D Cath face) is item 319's open work, not a new item; its 'empty studio bar' is item 915's busy-day 24 h view, written as batch line 1.
+- 2026-12-09 07:28 lane B (red E2E): under reduced motion Runnel's solved card comes up in the solving tap's own task; any timer, even 0 ms, waited 300-500 ms behind the tap's remaining work.
+- 2026-12-09 07:47 lane B (927): kept item 820's navy damp beds (they show the reach ahead and stand 5:1 off real water); 'Fields watered' now counts fields, not tiles.
+- 2026-12-09 08:02 lane B (926): a tower's role is read from its stats (income, slow, splash), not a hand list, so a new tower gets its colour for free.
