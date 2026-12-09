@@ -311,3 +311,35 @@ export function caseHtml(app: PortfolioApp): string {
         <a class="next" href="/work/${next.id}/"><span>Next</span> ${esc(next.name)}</a>
       </article>`
 }
+
+/**
+ * Plan item 937: the hero's work wall, one print per game, each with a caption saying what it is: a pitch of 12 words
+ * or fewer, a genre chip, a play time, NIGHT SHIFT's 18+ badge and a Play cue. Rendered into each print at build time
+ * (the page's <!--wall:<id>--> placeholders), so it reads without JS.
+ */
+export interface WallGame {
+  id: 'cathnivore' | 'runnel' | 'nightshift' | 'hedgerow'
+  name: string
+  href: string
+  pitch: string
+  genre: string
+  minutes: number
+  adult?: boolean
+}
+
+export const WALL: WallGame[] = [
+  { id: 'cathnivore', name: 'Cathnivore', href: '/cathnivore/', pitch: 'Win Marrow back from two polite corporations, with Cath.', genre: 'Co-op strategy', minutes: 30 },
+  { id: 'runnel', name: 'Runnel', href: '/runnel/', pitch: 'Turn the channels and water every field. New daily.', genre: 'Puzzle', minutes: 2 },
+  { id: 'nightshift', name: 'NIGHT SHIFT', href: '/nightshift/', pitch: 'Cath walks back into Hollowell with a list of names.', genre: 'Noir shooter', minutes: 15, adult: true },
+  { id: 'hedgerow', name: 'Hedgerow', href: '/hedgerow/', pitch: "Hold Marrow's lanes with hedges, windmills and megastructures.", genre: 'Tower defence', minutes: 10 },
+]
+
+/** A print's caption band (the pitch is the link's description: `aria-describedby` on the print). */
+export function wallCaptionHtml(game: WallGame): string {
+  return `<span class="show-cap"><span class="show-pitch" id="pitch-${game.id}">${esc(game.pitch)}</span><span class="show-meta"><span class="show-genre">${esc(game.genre)}</span>${game.adult ? '<span class="show-adult">18+</span>' : ''}<span class="show-time">about ${game.minutes} min</span><span class="show-cue">Play<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></span></span>`
+}
+
+/** Fills each print's <!--wall:<id>--> placeholder with its caption. */
+export function wallHtml(html: string): string {
+  return WALL.reduce((h, g) => h.replace(`<!--wall:${g.id}-->`, wallCaptionHtml(g)), html)
+}

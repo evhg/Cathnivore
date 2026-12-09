@@ -8832,7 +8832,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 937. [ ] Site: the work wall says what each product is *(plan1209f)* *(lane A, in progress)*
+## 937. [x] Site: the work wall says what each product is *(plan1209f)* *(done 2026-12-09 13:25 lane A: each hero print carries a caption band from `WALL` in portfolio/src/apps.ts (filled into `<!--wall:<id>-->` at build time): a pitch of 8-9 words at 14 px, a genre chip, 'about N min', NIGHT SHIFT's 18+ and a 'Play →' cue; the pitch is the print's `aria-describedby`. On P the band always shows on a paper strip under the plate (first pitch ends at 742 px); at D it rises over the print's foot on hover or focus (180 ms, with item 534's lift) and the plate gives way. e2e-site/portfolio-wall (pitch, cue, link, contrast, tab order, hover timing, 3:1 ring); site-fold now asks for the first row's plates and the second row's tops. Shots scratchpad s937 before/a1/a2 P, D, D hover)*
 - **Today** (portfolio-D 630-1190 x 150-515; portfolio-P 16-374 x 512-844): the four tiles carry only a name plate, with no pitch, genre, play time or Play cue, while /games/ captions its cards. A first visitor can't tell a board game from a shooter (VISION 1).
 - **Build:**
   - Each tile gets a caption band, from `portfolio/src/apps.ts`: a pitch of 12 words or fewer, a genre chip, 'plays in about N min', NIGHT SHIFT's 18+ badge, and an explicit Play or Open cue.

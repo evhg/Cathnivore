@@ -18,7 +18,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { resolve } from 'node:path'
 import { build } from 'vite'
 import { siteServiceWorkerSource } from './siteServiceWorker'
-import { APPS, appsHtml, caseHtml, escapeHtml } from '../portfolio/src/apps'
+import { APPS, appsHtml, caseHtml, escapeHtml, wallHtml } from '../portfolio/src/apps'
 import { writeStudioLog } from './studio-log'
 import { cathSvg } from '../shared/cath/cath'
 import { SCREEN_POSE } from '../shared/cath/screenposes'
@@ -129,8 +129,7 @@ async function main(): Promise<void> {
         {
           name: 'portfolio-apps',
           transformIndexHtml: (html: string) =>
-            html
-              .replace('<!--apps-->', appsHtml())
+            wallHtml(html.replace('<!--apps-->', appsHtml()))
               .replace(
                 '<div class="show-cath" id="hero-cath" aria-hidden="true"></div>',
                 `<div class="show-cath" id="hero-cath" aria-hidden="true">${cathSvg({ framing: 'full', expression: 'smirk', pose: SCREEN_POSE['site:portfolio'], animate: true })}</div>`,
