@@ -8982,7 +8982,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots of each takedown variant at D and 844x390, and the finale frame.
 - **Size:** 3
 
-## 949. [ ] Critique bug batch (plan1209h) *(lane B, in progress)*
+## 949. [ ] Critique bug batch (plan1209h) *(handed back 2026-12-09 18:50 by lane B: lines 4, 5, 9 done; 1, 2, 3, 6, 7, 8 open)*
 1. runnel-solved-D (537-1175 x 598-835): the result card covers the solved board's two bottom rows of hexes, the payoff just earned, and its foot hides the top of the 'Bea's garden' tag (1083-1188 x 820-838).
 2. cath-setup-P: the stepper (0-390 x 185-225) marks step 1 'Who's at the stall' current, but step 2's board preview (15-375 x 230-380) comes first and step 1 starts at y 465; the preview card is about 70% bare gingham around a 125x130 board.
 3. cath-game-P (0-390 x 135-470): the board is cut at both sides (Brindle Hills' outer edge at x 8, Rivermead's corner and props past 390) and Rivermead's label (272-355 x 258-290) is pressed on its '1' badge.
