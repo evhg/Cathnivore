@@ -37,6 +37,7 @@ for (const sz of (process.env.SIZES ?? 'P,D').split(',')) {
         const o = f.deps.filter((e, j) => j !== i && e.shed && ov(d.board, e.shed) > 2).length
         if (t || o) bad.push(`depot ${i}: ${t} towers, ${o} depots`)
       })
+      if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/sweep-l${level}-${sz}.png` })
       console.log(sz, level, f.deps.length, 'depots', f.towers.length, 'towers', bad.length ? 'OVERLAP ' + bad.join('; ') : 'ok')
     } catch (e) {
       console.log(sz, level, 'ERROR', String(e).slice(0, 120))
