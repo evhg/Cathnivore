@@ -8676,7 +8676,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 4. *(closed by inspection, as item 908 line 2: she ends inside the 390 px canvas; her head under the mast's platform is the field's depth order)* hedge-l34-2d-P (345-390 x 240-315): Cath's 2D figure is cut by the right edge and meets the radio mast's base.
 5. *(closed by inspection, scripts/ns-924-case.mjs: in a fresh D pick the only case is the file's on the right (966-1410 x 233-422) and nothing stands behind the list; the shot's frame, with rendered gun portraits in the list, was a moment of the load)* ns-play-D (370-470 x 380-690): the weapon-case prop sits behind the class list, so the gun renders and the 'NOISE' labels draw over its grille.
 
-## 925. [ ] Cathnivore P: a region focus view, so the board is the hero on a phone *(plan1209d)*
+## 925. [ ] Cathnivore P: a region focus view, so the board is the hero on a phone *(plan1209d)* *(lane A, in progress)*
 - **Today** (cath-game-P, board 10-380 x 110-490 of 390x844): the board takes about 45% of the height; outlets and stalls are 14-18 px icons and the region pills about 11 px type, while the hand and the producer strip take the rest (VISION 1, 3). **Measure first:** items 893, 895 and 902 shaped the phone layout; check what a tap on a region does today.
 - **Build:**
   - A tap on a region (outside a targeting step) opens a focus view: that region scaled to about 85% of the width, its pieces, Squeeze track and the actions that can target it, over a dimmed board.
