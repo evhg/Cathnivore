@@ -3423,12 +3423,16 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       : null
   // Plan item 225: Cath's suggestion, one line in her voice. On a desktop with her at the table it speaks from her
   // bubble there (one Cath voice on screen), elsewhere from the top of the actions.
+  // Item 944: her reason, unless it only restates the card she names ('I'd play Satellite Forecast, love. Investing in
+  // Satellite Forecast.' read as a leaked label)
+  const pickName = suggested ? cathPickName(actions[suggested.index]!, state) : ''
+  const pickWhy = suggested && !suggested.why.includes(pickName) ? suggested.why : ''
   const suggestBody = suggested ? (
             <>
               {SUGGEST_LEAF}
               <span>
                 {/* Plan item 936: she names the card she means (she said 'the leaf', an icon the player had to find) */}
-                <b>Cath:</b> I&rsquo;d play <span data-pick-name="">{cathPickName(actions[suggested.index]!, state)}</span>, love. {suggested.why}
+                <b>Cath:</b> I&rsquo;d play <span data-pick-name="">{pickName}</span>, love.{pickWhy ? ` ${pickWhy}` : ''}
                 {goal && goalShort !== undefined && goalCard(goal) && (
                   <span data-goal-line="saving">
                     {` Still saving for ${goalCard(goal)!.name}: ${goalShort} more ${goalShort === 1 && goalCard(goal)!.coin === 'Marks' ? 'Mark' : goalCard(goal)!.coin} to go.`}
