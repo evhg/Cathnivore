@@ -714,7 +714,7 @@ const PHONE_BED: Record<number, number> = { 0: 1.75, 1: 1.36, 2: 0.92, 3: 0.15 }
 /** Plan item 486: `phone` (an upright phone's frame, set at build): the lane's packed earth a shade darker and the
  *  beds a shade lighter, so at 390 px the lane reads apart from the plots (lane-to-plot contrast 1.0-1.3 on the
  *  darker acts before; `scripts/hedgerow-486-measure`). */
-export function buildGround(level: Level, opts: { phone?: boolean } = {}): Ground {
+export function buildGround(level: Level, opts: { phone?: boolean; wet?: boolean } = {}): Ground {
   const phone = !!opts.phone;
   const light = actLight(level.id);
   const rand = rng(level.id * 7919 + 17);
@@ -1324,6 +1324,12 @@ export function buildGround(level: Level, opts: { phone?: boolean } = {}): Groun
     // darker, apart from the beds.
     // Rivermead's beds are dark tilled earth, as dark as its lane: there the lane goes the other way, a pale packed track.
     if (phone && m instanceof THREE.Mesh && m.renderOrder === -1) (m.material as THREE.MeshStandardMaterial).color.multiplyScalar(PHONE_LANE[act] ?? 0.62);
+    // Plan item 947: on a rain level the lane is soaked: darker and glossy, so it catches the grey sky's sheen.
+    if (opts.wet && m instanceof THREE.Mesh && m.renderOrder === -1) {
+      const mat = m.material as THREE.MeshStandardMaterial;
+      mat.color.multiplyScalar(0.68);
+      mat.roughness = Math.min(mat.roughness, 0.42);
+    }
     group.add(m);
   }
   const loose = laneStyle(laneAct).looseStones;

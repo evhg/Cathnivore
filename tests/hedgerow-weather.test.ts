@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { LEVELS } from "../games/hedgerow/src/levels";
 import { laneCellsOf } from "../games/hedgerow/src/engine";
@@ -66,11 +67,17 @@ describe("item 947: Cath dresses for the weather", () => {
     dressForWeather(level(18));
     expect(underUmbrella()).toBe(true);
     const cath = buildCath(null);
-    const umb = cath.getObjectByName("umbrella");
-    expect(umb?.visible).toBe(true);
+    expect(cath.getObjectByName("umbrella")).toBeTruthy();
+    // Off a rain level it is unparented, not hidden: a hidden child still grows her figure's box (Box3.setFromObject).
+    const box = () => new THREE.Box3().setFromObject(cath).getSize(new THREE.Vector3());
+    const wet = box();
     dressForWeather(level(29));
     dressCath(cath);
-    expect(umb?.visible).toBe(false);
+    expect(cath.getObjectByName("umbrella")).toBeUndefined();
+    expect(box().y).toBeLessThan(wet.y);
+    dressForWeather(level(18));
+    dressCath(cath);
+    expect(cath.getObjectByName("umbrella")).toBeTruthy();
     dressForWeather(null);
   });
 

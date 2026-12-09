@@ -639,7 +639,7 @@ export class Renderer3D {
     this.clearDynamic();
     const L = hasTwist(game.level, "night") && game.level.id <= 90 ? nightLight(actLight(game.level.id)) : actLight(game.level.id);
     // Plan item 486: an upright phone's ground is graded for the small frame (the lane apart from the beds).
-    this.ground = buildGround(game.level, { phone: this.w < 600 && this.h > this.w });
+    this.ground = buildGround(game.level, { phone: this.w < 600 && this.h > this.w, wet: !this.noWeather && weatherOf(game.level) === "rain" });
     this.world.add(this.ground.group);
     {
       // Plan item 480: the parcels pile beside the farmhouse door (left of it at the field's right edge) and the sale
@@ -707,9 +707,11 @@ export class Renderer3D {
     if (!night) this.hemi.groundColor.lerp(new THREE.Color("#c8a46a"), 0.35);
     this.sun.color.set(L.sun);
     if (!night) this.sun.color.lerp(new THREE.Color("#ffd9a0"), key.warm);
-    this.sun.intensity = L.sunIntensity * key.sun * (hasTwist(game.level, "rain") ? 0.7 : 1);
+    // Plan item 947: `?noweather` is the same level with no weather at all (the measure's dry frame), light included.
+    const rainLight = hasTwist(game.level, "rain") && !this.noWeather;
+    this.sun.intensity = L.sunIntensity * key.sun * (rainLight ? 0.7 : 1);
     // Plan item 947: rain's light is overcast: a cooler key and less sky fill, so the field reads wet.
-    if (hasTwist(game.level, "rain")) {
+    if (rainLight) {
       this.sun.color.lerp(new THREE.Color("#b9c9de"), 0.45);
       this.hemi.intensity *= 0.82;
     }

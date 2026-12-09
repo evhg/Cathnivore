@@ -56,7 +56,8 @@ test('wind blows leaves and drought dries the field in 3D', async ({ page }) => 
   expect((await read(page)).weather).toBe('drought')
 })
 
-test('rain darkens the lane by 8% or more', async ({ page }) => {
+for (const [name, mode] of [['2D', '&2d'], ['3D', '']] as const) test(`rain darkens the lane by 8% or more (${name})`, async ({ page }) => {
+  test.setTimeout(150_000)
   const luma = async () => {
     const shot = await page.locator('canvas[data-weather]').first().screenshot()
     return page.evaluate(async (b64) => {
@@ -74,10 +75,15 @@ test('rain darkens the lane by 8% or more', async ({ page }) => {
       return sum / (d.length / 4)
     }, shot.toString('base64'))
   }
-  await open(page, 18)
+  // 3D: give the camera and the overcast key time to settle (SwiftShader draws a few frames a second).
+  const settle = mode ? 0 : 3000
+  await open(page, 18, '', mode)
+  await page.waitForTimeout(settle)
   const wet = await luma()
-  await open(page, 18, '&noweather')
+  await open(page, 18, '&noweather', mode)
+  await page.waitForTimeout(settle)
   const dry = await luma()
+  console.log(`947 lane luma ${name}: wet ${wet.toFixed(1)} dry ${dry.toFixed(1)} (${((1 - wet / dry) * 100).toFixed(1)}%)`)
   expect(Math.abs(dry - wet) / dry).toBeGreaterThanOrEqual(0.08)
 })
 
