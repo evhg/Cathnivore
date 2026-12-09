@@ -15,7 +15,7 @@ test('the end screen shows Cath, the headline, the chart and Play again without 
   // Plan item 614: the final board is the hero, so it (not the chart) stands above the bar on a phone.
   const vw = page.viewportSize()!.width
   const sels = ['.end-screen-cath', '.end-stamp', '.end-screen h1', '.end-screen-map']
-  if (vw >= 1200) sels.push('.end-chart')
+  if (vw >= 1200) sels.push('.end-tally')
   for (const sel of sels) {
     const b = (await page.locator(sel).boundingBox())!
     expect(b.y, `${sel} top`).toBeGreaterThanOrEqual(0)

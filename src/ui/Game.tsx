@@ -1,5 +1,5 @@
 import DailyPostcard from './DailyPostcard'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { useMedia } from './useMedia'
 import { BoardObject } from './BoardObjects'
 import { MARKET_EVENTS } from '../engine/marketEvent'
@@ -15,6 +15,7 @@ import { resolveRules } from '../engine/rules'
 import { LONG_MAX, actionPreview, planPreview } from '../engine/preview'
 import { createRng } from '../engine/rng'
 import { ACTIONS_PER_ROUND, canOpenStallIn, regionStallTotal } from '../engine/region'
+import { countGameStats, countLiberated } from '../engine/pieces'
 import { PRODUCERS } from '../content/producers'
 import { REGIONS } from '../content/map'
 import { planSlogan } from '../content/planSlogans'
@@ -92,7 +93,7 @@ import type { Action, GameEvent, GameState, ProducerId, RegionId, RegionType, Re
 import type { Mode } from './Setup'
 import { useScrollCues } from './useScrollCues'
 import { endSummary } from './endSummary'
-import EndChart from './EndChart'
+import EndTally from './EndTally'
 import type { TutorialStep } from '../content/chapters'
 import { matchesExpect, resumeIndex, stepMode, tutorialTargetId, upcomingExpect } from '../content/tutorial'
 import TutorialCoach from './TutorialCoach'
@@ -175,6 +176,7 @@ function isE2EAutoplay(): boolean {
 // Test-only, with `?e2eAutoplay=1`: `&e2eAutoplayUntil=N` stops the autoplay once round N begins, so a test
 // can look at the table at a given round (plan item 28's light through the day).
 const E2E_AUTOPLAY_UNTIL = typeof window !== 'undefined' ? Number(new URLSearchParams(window.location.search).get('e2eAutoplayUntil') ?? 0) : 0
+const E2E_END = typeof window !== 'undefined' && isE2EAutoplay() ? new URLSearchParams(window.location.search).get('e2eEnd') : null
 
 // Test-only: forces the AI teammate's Worker to throw on its very first decision, so
 // e2e/ai-teammate-crash.spec.ts can verify the fallback-to-HeuristicBot path (DECISIONS.md) without
@@ -900,6 +902,13 @@ function TargetLine({ line, names }: { line: string; names: string[] }) {
 
 export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGame, onChapterEnd, tutorialSteps, guided, onTutorialDone, midGameScenes, chapterId, initialDismissedMidScenes, initialSavingFor }: Props) {
   const [state, setState] = useState(initial)
+  // Plan item 929: the closing night's primary action (Play again or Continue) takes focus as it appears, so a keyboard
+  // player reaches it at once (the board's regions come before it in the page).
+  const endPrimaryRef = useRef<HTMLButtonElement>(null)
+  const ended = !!state.result
+  useEffect(() => {
+    if (ended) endPrimaryRef.current?.focus({ preventScroll: true })
+  }, [ended])
   const [sellPick, setSellPick] = useState<{ key: string; count: 1 | 2 | 3 } | null>(null)
   const layoutRef = useScrollCues()
   // The tutorial step whose note the player folded away (phone); a new step opens again.
@@ -2042,7 +2051,12 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       // Past the e2e stop round the human's seat waits for the test, but the AI teammate's seat (its turn, or
       // a decision it owns, e.g. Kingsmarket's production bonus at the start of a round) still moves: halting
       // it too left a round-7 deal stuck on 'choose a production bonus' with no card (11-16 E2E run).
-      if (E2E_AUTOPLAY_UNTIL > 0 && state.round >= E2E_AUTOPLAY_UNTIL && !(aiProducer !== null && activeProducer === aiProducer)) return
+      if (E2E_AUTOPLAY_UNTIL > 0 && state.round >= E2E_AUTOPLAY_UNTIL && !(aiProducer !== null && activeProducer === aiProducer)) {
+        // Plan item 929, test-only: `&e2eEnd=win|loss` closes the market at the stop round, so a spec sees the closing
+        // night for a given result without playing to one.
+        if (E2E_END) setState((s) => (s.result ? s : { ...s, result: { won: E2E_END === 'win', lossReason: E2E_END === 'win' ? undefined : 'lostLand', regionsLiberated: countLiberated(s), round: s.round, ...countGameStats(s) } }))
+        return
+      }
       const timer = setTimeout(() => {
         const [action, nextRng] = HeuristicBot.chooseAction(state, rngRef.current)
         rngRef.current = nextRng
@@ -2191,17 +2205,44 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
               className="end-screen-cath"
               framing="half"
               pose={won ? 'cheer' : 'crossed'}
-              expression={won ? 'delighted' : 'smirk'}
+              expression={won ? 'delighted' : 'worried'}
               pin={chosenPin()}
               animate
               width={200}
               height={300}
-              title={won ? 'Cath, cheering' : 'Cath, arms crossed, undeterred'}
+              title={won ? 'Cath, cheering' : 'Cath, arms crossed, worried'}
             />
             {/* Plan item 467: Graham Pell takes the result too: defeated by a win, gloating over a loss. */}
             <span className="end-rival" data-rival-end data-pell-pose={won ? 'defeated' : 'gloat'}>
               <ExecPortrait mood={won ? 'defeated' : 'gloat'} title={`${EXECS.pell.name}, ${won ? 'defeated' : 'gloating'}`} />
             </span>
+            {/* Plan item 929: the closing night at the stall. A win strings bunting over her and slaps a SOLD sign over
+                Hollowell's badge; a loss has Hollowell turn the stall's sign from the co-op's Open to his Closed. */}
+            {won ? (
+              <>
+                <svg className="end-bunting" data-end-bunting viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
+                  <path className="end-bunting-cord" d="M0,4 Q150,30 300,4" />
+                  {Array.from({ length: 9 }, (_, i) => {
+                    const x = 18 + i * 33
+                    const t = x / 300
+                    const y = 4 + 2 * t * (1 - t) * 26
+                    return <path key={i} className={`end-bunting-flag f${i % 3}`} style={{ '--i': i } as CSSProperties} d={`M${x - 10},${y} L${x + 10},${y} L${x},${y + 16} Z`} />
+                  })}
+                </svg>
+                <span className="end-sold" data-end-sold aria-hidden="true">
+                  Sold
+                </span>
+              </>
+            ) : (
+              <span className="end-shop-sign" data-end-shop-sign aria-hidden="true">
+                <span className="end-shop-face is-open">
+                  <small>The co-op</small>Open
+                </span>
+                <span className="end-shop-face is-closed">
+                  <small>Hollowell</small>Closed
+                </span>
+              </span>
+            )}
           </div>
           <div className={`end-stamp ${won ? 'is-win' : 'is-loss'}`} aria-hidden="true">
             {won ? 'Liberated' : 'Repossessed'}
@@ -2209,6 +2250,11 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
           <h1>{won ? winHeadline(chapterId) : 'Not this time.'}</h1>
           {dailyStrip && (
             <p className="end-daily" data-daily-streak={dailyStrip.streak}>
+              {won && (
+                <span className="end-pennant" data-end-pennant aria-hidden="true">
+                  #{dailyStrip.number}
+                </span>
+              )}
               Daily Market #{dailyStrip.number} · {dailyStrip.layoutName}
               {dailyStrip.streak > 0 && <b> · {dailyStrip.streak} in a row</b>}
               <small>Same market for everyone today. A new one at midnight UTC.</small>
@@ -2247,6 +2293,20 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
               })}
             </p>
           )}
+          {/* Plan item 929: the result as one line of score (SPEC 4.8's four stats), under the verdict. */}
+          <dl className="end-screen-stats" data-end-score aria-label={`${state.result.regionsLiberated} regions liberated, ${state.result.round} rounds played, ${state.result.cardsBought} cards bought, ${state.result.schemesPlayed} schemes played`}>
+            {[
+              [state.result.regionsLiberated === 1 ? 'region freed' : 'regions freed', state.result.regionsLiberated],
+              [state.result.round === 1 ? 'round' : 'rounds', state.result.round],
+              [state.result.cardsBought === 1 ? 'card bought' : 'cards bought', state.result.cardsBought],
+              [state.result.schemesPlayed === 1 ? 'scheme' : 'schemes', state.result.schemesPlayed],
+            ].map(([label, value]) => (
+              <div key={label} className="stat-card">
+                <dd>{value}</dd>
+                <dt>{label}</dt>
+              </div>
+            ))}
+          </dl>
           <p className="end-screen-story">{won ? WIN_LINE : LOSS_LINE[state.result.lossReason!]}</p>
           {summary.play && (
             <article className="end-play" data-region={summary.play.region}>
@@ -2259,20 +2319,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
           )}
         </section>
         <section className="end-col end-col-data" aria-label="How the game went">
-          <EndChart summary={summary} />
-          <dl className="end-screen-stats">
-            {[
-              ['Regions liberated', state.result.regionsLiberated],
-              ['Round', state.result.round],
-              ['Cards bought', state.result.cardsBought],
-              ['Schemes played', state.result.schemesPlayed],
-            ].map(([label, value]) => (
-              <div key={label} className="stat-card">
-                <dd>{value}</dd>
-                <dt>{label}</dt>
-              </div>
-            ))}
-          </dl>
+          <EndTally summary={summary} />
           {/* Plan item 614: the final table is the hero; the play of the game is pinned on its region. */}
           <div className="end-screen-map" data-featured={summary.play?.region}>
             <RegionMap state={state} featured={summary.play?.region ? { region: summary.play.region, round: summary.play.round } : undefined} />
@@ -2298,6 +2345,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
           {onChapterEnd ? (
             <button
               className="primary"
+              ref={endPrimaryRef}
               onClick={() => {
                 clearGame()
                 onChapterEnd(won, state)
@@ -2310,6 +2358,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
               {onPlayAgain && (
                 <button
                   className="primary"
+                  ref={endPrimaryRef}
                   onClick={() => {
                     clearGame()
                     onPlayAgain()

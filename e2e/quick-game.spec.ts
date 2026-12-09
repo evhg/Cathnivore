@@ -20,10 +20,10 @@ test('a full Solo Quick Game reaches the end screen', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Back to Title' })).toBeVisible()
   // Plan item 8: Play again is the primary action, with the round-by-round chart and a grade.
   await expect(page.locator('.end-actions .primary')).toContainText('Play again')
-  await expect(page.locator('.end-chart svg')).toBeVisible()
+  await expect(page.locator('.end-tally [data-tally-row]').first()).toBeVisible()
   if (test.info().project.name === 'desktop-chromium') {
-    // At D the chart sits above the fold, beside the story column.
-    const chart = (await page.locator('.end-chart').boundingBox())!
+    // At D the tally slate sits above the fold, in the rail.
+    const chart = (await page.locator('.end-tally').boundingBox())!
     expect(chart.y + chart.height).toBeLessThanOrEqual(page.viewportSize()!.height)
   }
   await expect(page.locator('.end-grade')).toHaveAttribute('data-grade', /^[SABCD]$/)
@@ -32,7 +32,7 @@ test('a full Solo Quick Game reaches the end screen', async ({ page }) => {
   // played, cards bought and schemes played."
   await expect(page.locator('.end-screen-story')).not.toBeEmpty()
   await expect(page.locator('.end-screen-stats')).toContainText(/bought/)
-  await expect(page.locator('.end-screen-stats')).toContainText(/played/)
+  await expect(page.locator('.end-screen-stats')).toContainText(/freed/)
 
   expect(errors).toEqual([])
 })
