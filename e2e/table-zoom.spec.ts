@@ -30,7 +30,8 @@ test('a tapped region draws the phone board in toward it', async ({ page }, test
     const sheet = document.querySelector('.region-closeup')!.getBoundingClientRect()
     return { cy: hex.top + hex.height / 2, sheetTop: sheet.top }
   })
-  expect(m.cy).toBeLessThan(m.sheetTop)
+  // Plan item 925: the focus card covers the board (the region drawn large in it); the leaned-in board stays behind it.
+  expect(m.cy).toBeGreaterThan(m.sheetTop)
   await page.locator('.region-closeup').getByRole('button', { name: 'Close', exact: true }).click()
   await page.waitForTimeout(350)
   expect(await scale(page)).toBe(1)

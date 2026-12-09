@@ -2165,7 +2165,7 @@ function matchesSlot(state: GameState, region: RegionId, slot: 'squeeze' | 'expa
  * the landmark under a SOLD sign (stage 3), and a small warning pennant when the next Squeeze would take ground
  * (item 550 folded the billboard and van away). Each reads by shape, so greyscale tells them apart.
  */
-function GripProps({ stage, edge }: { stage: GripStage; edge: boolean }) {
+export function GripProps({ stage, edge }: { stage: GripStage; edge: boolean }) {
   const ink = { stroke: 'var(--ink)', strokeWidth: 0.9, strokeLinejoin: 'round' as const }
   return (
     <g className="grip-props">

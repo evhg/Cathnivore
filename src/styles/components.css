@@ -928,13 +928,88 @@ html.no-animations .coach-tap { animation: none; }
 }
 .region-closeup-hex {
   display: block;
-  width: min(320px, 82vw);
+  width: min(340px, 85vw);
   height: auto;
-  margin: 8px auto 6px;
+  margin: 4px auto 6px;
 }
-.region-closeup-pieces {
+/* Plan item 925: the focus view: a card over the dimmed board that ends where the hand begins (--focus-bottom, set
+   from the hand's top), so the cards stay in reach; it opens in 200 ms (a 150 ms fade under reduced motion). */
+.sheet-overlay.region-closeup-overlay {
+  bottom: var(--focus-bottom, 0px);
+  align-items: flex-end;
+  padding: var(--sp-2) var(--sp-2) var(--sp-1);
+}
+.sheet.region-closeup {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  border-radius: var(--r-sheet);
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  animation: closeup-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: 50% 70%;
+}
+.sheet.region-closeup::before { display: none; }
+.sheet.region-closeup header { padding-block: 0 var(--sp-1); }
+.sheet.region-closeup > * { flex-shrink: 0; }
+.region-closeup[data-actions] .region-closeup-hex { width: min(250px, 60vw); }
+.region-closeup[data-actions] .region-closeup-action { min-height: 44px; padding: 4px var(--sp-3); font-size: 0.9375rem; line-height: 1.2; }
+.region-closeup[data-actions] .region-closeup-actions { grid-template-columns: 1fr 1fr; margin-top: var(--sp-2); }
+.region-closeup[data-actions] .region-closeup-actions h3 { grid-column: 1 / -1; }
+@keyframes closeup-in {
+  from { opacity: 0; transform: scale(0.94); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet.region-closeup { animation: closeup-fade 150ms linear both; }
+}
+@keyframes closeup-fade {
+  from { opacity: 0; }
+}
+.region-closeup-squeeze {
+  margin: 0 0 var(--sp-2);
+  padding: 6px var(--sp-3) var(--sp-2);
+  border-radius: var(--r-card);
+  background: color-mix(in srgb, var(--paper) 70%, var(--wheat));
+  box-shadow: inset 0 0 0 1px var(--ink-a35);
+}
+.region-closeup-squeeze[data-when='now'] {
+  box-shadow: inset 0 0 0 2px var(--clay-deep);
+}
+.region-closeup-squeeze p { margin: 0; }
+.sq-when {
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+.region-closeup-squeeze[data-when='now'] .sq-when { color: var(--clay-deep); }
+.sq-track {
   display: grid;
-  gap: 8px;
+  grid-template-columns: auto 1fr auto auto 1fr auto;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 6px 0 4px;
+  font-size: 0.8125rem;
+}
+.sq-side { color: var(--ink-muted, var(--ink)); }
+.sq-n { font-size: 0.9375rem; text-align: right; }
+.sq-n:first-of-type { margin-right: var(--sp-2); }
+.sq-pips {
+  display: flex;
+  gap: 3px;
+}
+.sq-pips i {
+  flex: 1 1 0;
+  max-width: 22px;
+  height: 10px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--ink-a35);
+}
+.sq-damage i[data-on] { background: var(--clay-deep); box-shadow: none; }
+.sq-defence i[data-on] { background: var(--pasture); box-shadow: none; }
+.sq-what { font-size: 0.9375rem; }
+.region-closeup-squeeze[data-outcome^='lost'] .sq-what { color: var(--clay-deep); font-weight: 700; }
+.region-closeup-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -943,14 +1018,14 @@ html.no-animations .coach-tap { animation: none; }
 .region-closeup-pieces li {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 .region-closeup-pieces svg,
 .region-closeup-stall,
 .region-closeup-lost {
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
 }
 .region-closeup-stall,
 .region-closeup-lost {

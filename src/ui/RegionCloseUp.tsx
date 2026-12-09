@@ -1,16 +1,28 @@
-import { useId } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { REGIONS, regionType } from '../content/map'
 import { PRODUCERS } from '../content/producers'
 import type { GameState, ProducerId, RegionId, RegionType } from '../engine/types'
-import { Buyout, Doubt, GAP_SCALE, GroundArt, HEX_R, Outlet, REGION_FILL, TerrainArt, hexPoints } from './Map'
+import { Buyout, Doubt, GAP_SCALE, GripProps, GroundArt, HEX_R, Outlet, REGION_FILL, TerrainArt, hexPoints } from './Map'
+import { Landmark } from './Landmark'
+import { BOARD_LANDMARKS } from './landmarkSpot'
+import RegionFolk from './RegionFolk'
 import RegionGroundArt from './RegionGroundArt'
+import { regionFolk } from './regionFolk'
 import { regionGround } from './regionGround'
-import { regionControl } from './grip'
+import { atTheEdge, gripStage, regionControl, squeezeReading } from './grip'
 import type { PieceRect } from './pieceLayout'
 import { useSheetDismiss } from './useSheetDismiss'
 
-/** Plan item 417: the row Hollowell's pieces stand in (tile units), which the ground's stalls and sign keep clear of. */
-const PIECE_ROW: PieceRect[] = [{ kind: 'badge', x0: -60, y0: 30, x1: 60, y1: 68 }]
+/** Plan item 417: the row Hollowell's pieces stand in (tile units), which the ground's stalls and sign keep clear of;
+ *  plan item 925: and the landmark's plot above it. */
+const PIECE_ROW: PieceRect[] = [
+  { kind: 'badge', x0: -60, y0: 22, x1: 60, y1: 50 },
+  { kind: 'badge', x0: -30, y0: -62, x1: 30, y1: 4 },
+]
+/** Plan item 925: the hex's own width (pointy-top) and height in tile units, plus a margin for its ink. */
+const HALF_W = HEX_R * GAP_SCALE * (Math.sqrt(3) / 2) + 3
+const HALF_H = HEX_R * GAP_SCALE + 3
+
 
 const TYPE_NAME: Record<RegionType, string> = { capital: 'The capital', pasture: 'Pasture', crop: 'Cropland', coast: 'Coast' }
 
@@ -21,6 +33,24 @@ const TYPE_NAME: Record<RegionType, string> = { capital: 'The capital', pasture:
  */
 export default function RegionCloseUp({ state, region, onClose, actions = [] }: { state: GameState; region: RegionId; onClose(): void; actions?: Array<{ label: string; play(): void }> }) {
   const sheetRef = useSheetDismiss(onClose, true)
+  const overlayRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  // Plan item 925: the focus view sits over the board and leaves the hand in reach: the overlay ends where the hand's
+  // cards begin, and a press on the hand (or anything else outside it) closes it and goes on to what was pressed.
+  useEffect(() => {
+    const overlay = overlayRef.current
+    const cards = document.querySelector('.game .actions-well .actions')
+    const top = cards?.getBoundingClientRect().top
+    if (overlay && top && top > window.innerHeight * 0.5) overlay.style.setProperty('--focus-bottom', `${Math.round(window.innerHeight - top)}px`)
+    const away = (e: PointerEvent) => {
+      if (overlay && e.target instanceof Node && !overlay.contains(e.target)) closeRef.current()
+    }
+    document.addEventListener('pointerdown', away, true)
+    return () => document.removeEventListener('pointerdown', away, true)
+  }, [])
+  const sq = squeezeReading(state, region)
+  const pips = Math.max(sq.damage, sq.defence, 3)
   const uid = useId().replace(/:/g, '')
   const def = REGIONS[region]
   const r = state.regions[region]
@@ -28,6 +58,7 @@ export default function RegionCloseUp({ state, region, onClose, actions = [] }: 
   const stalls = (Object.entries(r.stalls).filter(([, n]) => (n ?? 0) > 0) as [ProducerId, number][]).map(([id, n]) => ({ id, n }))
   // Plan item 417: the close-up's ground shows who holds it, as the board's does.
   const control = regionControl(r)
+  const marks = regionGround(region, type, PIECE_ROW, control)
   const holder = r.liberated ? 'Freed: the co-op holds it' : control === 'held' ? 'Held: Hollowell has dug in' : r.outlets + r.buyouts > 0 ? 'Hollowell has its hooks in it' : 'Open ground'
   const pieces: Array<{ key: string; label: string; n: number; art: JSX.Element }> = [
     { key: 'outlet', label: r.outlets === 1 ? 'Outlet' : 'Outlets', n: r.outlets, art: <Outlet /> },
@@ -36,7 +67,7 @@ export default function RegionCloseUp({ state, region, onClose, actions = [] }: 
   ].filter((p) => p.n > 0)
   let touch: number | null = null
   return (
-    <div className="sheet-overlay region-closeup-overlay" onClick={onClose}>
+    <div className="sheet-overlay region-closeup-overlay" ref={overlayRef} onClick={onClose}>
       <div
         className="sheet region-closeup"
         ref={sheetRef}
@@ -44,6 +75,7 @@ export default function RegionCloseUp({ state, region, onClose, actions = [] }: 
         aria-modal="true"
         aria-label={`${def.name} up close`}
         data-region={region}
+        data-actions={actions.length > 0 || undefined}
         onClick={(e) => e.stopPropagation()}
         onTouchStart={(e) => (touch = e.touches[0]?.clientY ?? null)}
         onTouchEnd={(e) => {
@@ -59,30 +91,62 @@ export default function RegionCloseUp({ state, region, onClose, actions = [] }: 
           </div>
           <button onClick={onClose}>Close</button>
         </header>
-        <svg className="region-closeup-hex" viewBox={`${-HEX_R - 4} ${-HEX_R - 4} ${HEX_R * 2 + 8} ${HEX_R * 2 + 8}`} aria-hidden="true">
+        <svg className="region-closeup-hex" viewBox={`${-HALF_W} ${-HALF_H} ${HALF_W * 2} ${HALF_H * 2}`} aria-hidden="true">
           <g className="closeup-land" data-control={control}>
             <polygon className="land-layer" points={hexPoints(0, 0, HEX_R * GAP_SCALE)} fill={REGION_FILL[type]} stroke="var(--ink)" strokeWidth={3} />
             <g className="land-layer">
               <GroundArt type={type} id={region} clip={`${uid}-cu`} />
             </g>
             {control === 'held' && <polygon className="held-sheen" points={hexPoints(0, 0, HEX_R * GAP_SCALE * 0.97)} fill="var(--wrap-film)" opacity={0.16} stroke="var(--wrap-shine)" strokeWidth={3} strokeOpacity={0.6} />}
-            <RegionGroundArt marks={regionGround(region, type, PIECE_ROW, control)} />
+            <RegionGroundArt marks={marks} />
             <g className="terrain-art land-layer">
               <TerrainArt type={type} id={region} />
             </g>
           </g>
+          {/* Plan item 925: the region's landmark stands on its plot, as on the board, with Hollowell's boards on it. */}
+          <g className="board-landmark-ground" transform="translate(0, -26) scale(2.3)">
+            <ellipse className="lm-contact" cx={0.4} cy={11.6} rx={12.8} ry={2.4} />
+          </g>
+          <g className="region-closeup-landmark" data-landmark={BOARD_LANDMARKS[region]} transform="translate(0, -26) scale(2.3)">
+            <Landmark kind={BOARD_LANDMARKS[region]} />
+            <GripProps stage={gripStage(r)} edge={atTheEdge(r)} />
+          </g>
+          <RegionFolk folk={regionFolk(region, PIECE_ROW, marks, control)} control={control} seed={region.length} />
           {/* Hollowell's pieces standing on the ground, each about 32 px across on a 320 px hex. */}
           {(() => {
             const row = pieces.flatMap((p) => Array.from({ length: Math.min(p.n, 4) }, (_, i) => ({ key: `${p.key}${i}`, art: p.art })))
-            const step = 22
+            const step = Math.min(26, 126 / Math.max(1, row.length - 1))
             const x0 = -((row.length - 1) * step) / 2
             return row.map((q, i) => (
-              <g key={q.key} className="region-closeup-piece" transform={`translate(${x0 + i * step - 9}, 40) scale(1.5)`}>
+              <g key={q.key} className="region-closeup-piece" transform={`translate(${x0 + i * step - 11}, 22) scale(1.8)`}>
                 {q.art}
               </g>
             ))
           })()}
         </svg>
+        <section className="region-closeup-squeeze" data-when={sq.when} data-outcome={sq.outcome} aria-label={`Squeeze in ${def.name}`}>
+          <p className="sq-when">{sq.whenText}</p>
+          {sq.when !== 'freed' && (
+            <>
+              <div className="sq-track" aria-hidden="true">
+                <span className="sq-side">Hollowell</span>
+                <span className="sq-pips sq-damage">
+                  {Array.from({ length: pips }, (_, i) => <i key={i} data-on={i < sq.damage || undefined} />)}
+                </span>
+                <b className="sq-n">{sq.damage}</b>
+                <span className="sq-side">Stalls</span>
+                <span className="sq-pips sq-defence">
+                  {Array.from({ length: pips }, (_, i) => <i key={i} data-on={i < sq.defence || undefined} />)}
+                </span>
+                <b className="sq-n">{sq.defence}</b>
+              </div>
+              <p className="sq-what">
+                <span className="sr-only">{`Damage ${sq.damage} against ${sq.defence} stalls. `}</span>
+                {sq.what}
+              </p>
+            </>
+          )}
+        </section>
         <ul className="region-closeup-pieces" aria-label="On this region">
           {pieces.map((p) => (
             <li key={p.key} data-piece={p.key}>

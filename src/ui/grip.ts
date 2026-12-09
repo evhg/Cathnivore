@@ -7,6 +7,7 @@
 // Their weight is the Squeeze's own damage (Outlets + 2 x Buyouts) less the Doubt standing against them, so the
 // stages fall back as Doubt and stalls push them out.
 
+import { regionMatchesPressureSlot } from '../content/map'
 import type { GameEvent, GameState, RegionId, RegionState } from '../engine/types'
 
 export type GripStage = 0 | 1 | 2 | 3
@@ -56,4 +57,42 @@ export function squeezedLastTurn(state: Pick<GameState, 'log'>): Set<RegionId> {
     } else if (inTurn && e.type === 'action') break
   }
   return out
+}
+
+/**
+ * Plan item 925: what the Squeeze would do here, in the game's own terms (SPEC 4.7): Damage = Outlets + 2 x Buyouts
+ * against Defence = Stalls; Lost Land when Damage is greater, a Stall lost too at Defence + 3, Trust down by the Doubt
+ * (at most 2). `when` says whether the Squeeze comes for it this round.
+ */
+export function squeezeReading(state: GameState, region: RegionId) {
+  const r = state.regions[region]
+  const damage = r.outlets + 2 * r.buyouts
+  const defence = Object.values(r.stalls).reduce((a, n) => a + (n ?? 0), 0)
+  const trust = Math.min(r.doubt, 2)
+  const when: 'freed' | 'skip' | 'now' | 'next' | 'later' = r.liberated
+    ? 'freed'
+    : state.squeezeSkip.includes(region)
+      ? 'skip'
+      : regionMatchesPressureSlot(state, region, 'squeeze')
+        ? 'now'
+        : regionMatchesPressureSlot(state, region, 'expand')
+          ? 'next'
+          : 'later'
+  const outcome: 'safe' | 'lost' | 'lost-stall' = damage > defence ? (damage >= defence + 3 && defence > 0 ? 'lost-stall' : 'lost') : 'safe'
+  const whenText = {
+    freed: 'Freed: the Squeeze can’t touch it',
+    skip: 'Skips the Squeeze this round',
+    now: 'Squeezed at the end of this round',
+    next: 'Squeezed next round',
+    later: 'Not in the Squeeze yet',
+  }[when]
+  const what =
+    when === 'freed'
+      ? null
+      : outcome === 'safe'
+        ? damage === 0
+          ? trust > 0 ? `No damage; Trust −${trust}` : 'Nothing to squeeze with'
+          : `Stalls hold${trust > 0 ? `; Trust −${trust}` : ''}`
+        : `${when === 'now' ? 'At the round’s end: ' : 'If squeezed: '}1 Lost Land${outcome === 'lost-stall' ? ', a stall lost' : ''}${trust > 0 ? `; Trust −${trust}` : ''}`
+  return { damage, defence, trust, when, outcome, whenText, what }
 }
