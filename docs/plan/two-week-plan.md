@@ -8769,7 +8769,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 932. [ ] NIGHT SHIFT: the class pick as a kit-up moment *(plan1209e)*
+## 932. [ ] NIGHT SHIFT: the class pick as a kit-up moment *(plan1209e)* *(lane A, in progress)*
 - **Today** (ns-play-D 620-900 x 90-850; ns-play-P 0-390 x 120-500): Cath stands in one rest pose with the cane, her class weapon slung out of play; picking a class swaps the outfit with no staging (VISION 'Characters with presence'). **Measure first:** items 129, 422 and 449 built the audition (key light, the weapon's beat): check what a class change already plays.
 - **Build:**
   - On a pick, a 500-700 ms half-turn and the outfit swap, then a signature pose per class: Ghost shoulders the scope, Butcher racks the shotgun, Gunslinger spins the revolver, Wirewitch raises the drone, Fixer weighs the charge.
