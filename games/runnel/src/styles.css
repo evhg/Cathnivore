@@ -3196,6 +3196,17 @@ body {
 .ga .ga-skin { fill: var(--ga-skin); }
 .ga .ga-hair { fill: var(--ga-hair); }
 .ga .ga-arm { fill: none; stroke: var(--ga-cardi); stroke-width: 2.2; stroke-linecap: round; }
+/* Plan item 921: Bea's face and clothes, drawn to the family's art */
+.ga .ga-eye-hi { fill: var(--ga-wool); }
+.ga .ga-brow { fill: none; stroke: var(--ga-hair); stroke-width: 0.6; stroke-linecap: round; }
+.ga .ga-cheek { fill: var(--ga-pink); opacity: 0.6; }
+.ga .ga-nose { fill: var(--ga-orange-2); opacity: 0.45; }
+.ga .ga-mouth { fill: var(--ga-face); }
+.ga .ga-tongue { fill: var(--ga-red); opacity: 0.8; }
+.ga .ga-mouth-line { fill: none; stroke: var(--ga-face); stroke-width: 0.6; stroke-linecap: round; }
+.ga .ga-collar, .ga .ga-button { fill: var(--ga-wool); }
+.ga .ga-dress { fill: var(--ga-yellow); }
+.ga .ga-shoe { fill: var(--ga-red); }
 .ga .ga-can { fill: var(--ga-can); }
 .ga .ga-can-spout { fill: none; stroke: var(--ga-can); stroke-width: 1.6; stroke-linecap: round; }
 .ga .ga-can-handle { fill: none; stroke: var(--ga-can); stroke-width: 1.2; }
@@ -5301,6 +5312,8 @@ body[data-mode='sunday'] .rail > .cal-title:first-of-type {
 }
 @media (max-width: 600px) and (orientation: portrait) and (min-height: 700px) {
   [data-tile-e] .bea-garden .bea-runner { --bea-h: 96px; right: 0; bottom: 6px; }
+  /* (plan item 921: her redrawn head stood on the board's lower-right hexes: she stands 16 px lower, in her plot) */
+  [data-tile-e] .bea-garden .bea-runner { bottom: -10px; right: -6px; }
 }
 /* Plan item 764: at D the spring house is a building, 160 px+ wide, its culvert (62.5% across, 72.5% of its width down)
    on the stream's D start (main.ts STREAM_D: 14% across, 17.2% down the valley); its sign hangs on its front wall. */

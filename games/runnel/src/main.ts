@@ -1783,7 +1783,7 @@ function render(): void {
       const bea = document.createElement('span')
       bea.className = 'bea-waiting'
       bea.setAttribute('aria-hidden', 'true')
-      bea.innerHTML = beaWateringSvg()
+      bea.innerHTML = beaWateringSvg(undefined, 'waiting')
       garden.append(bea)
     }
   }
@@ -2553,7 +2553,7 @@ function renderGarden(): void {
   if (data.results[today]) {
     const b = document.createElement('div')
     b.className = 'garden-bea'
-    b.innerHTML = beaWateringSvg("Bea, watering today's seedling")
+    b.innerHTML = beaWateringSvg("Bea, watering today's seedling", 'proud')
     bea.push(b)
   }
   $<HTMLDivElement>('garden').replaceChildren(
