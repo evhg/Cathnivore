@@ -4,7 +4,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 
 ## Now
 - Lane B (18:21 12-09): CI and E2E green on 292b6e52. **Planned 945-949** (plan1209h: Hollowell at the phone table, site P work wall in the first screen, Hedgerow weather on the field, NIGHT SHIFT takedown cutaways, bug batch). **949** lines 4, 5, 9 done, handed back. Open: 319, 932, 936 (lane A), 945-949.
-- Lane A (17:51 12-09): **936** 3 slices, handed back: Graft and Sell say what they pay in words (13 px, `actionEffect`), their chips and spoken names read the engine's real payout (`actionGain`: Improvement bonuses were missing), gain chips on a green wash. Open: 319, 932, 936.
+- Lane A (18:51 12-09): **945** Hollowell at the phone table (in progress). Open: 319, 932, 936, 945-949.
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
