@@ -37,7 +37,19 @@ test('the desktop hero shows all four games, each mostly in view and labelled', 
 // pool with her contact shadow under her; no mask or fade on her figure; on a phone the next print peeks 30 px+.
 test('Cath stands full length on a lit floor, not fading out; the phone strip shows the next print', async ({ page }) => {
   await page.goto('/')
-  await page.waitForTimeout(2500)
+  // (her entrance fades in; on a loaded CI runner it was still at 0.90 after 2.5 s, E2E red on 2526593f, so wait for it
+  // to settle rather than a fixed time; a figure that stays faded still fails here)
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          let op = 1
+          for (let e: HTMLElement | null = document.querySelector<HTMLElement>('#hero-cath'); e; e = e.parentElement) op *= Number(getComputedStyle(e).opacity)
+          return op
+        }),
+      { timeout: 10_000 },
+    )
+    .toBe(1)
   const m = await page.evaluate(() => {
     const c = document.querySelector<HTMLElement>('#hero-cath')!
     const cs = getComputedStyle(c)

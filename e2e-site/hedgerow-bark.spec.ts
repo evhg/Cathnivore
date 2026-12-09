@@ -17,13 +17,26 @@ const hit = (a: Box, b: Box) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 &
 for (const level of [27, 34]) {
   test(`level ${level}: she is big enough and her round line keeps off the lane, rack and Go`, async ({ page, hasTouch }) => {
     test.setTimeout(90_000)
-    await page.goto('/hedgerow/?sandbox=1&2d')
-    await page.evaluate((lv) => {
+    // (Every enemy kind of the level is marked met, so no newcomer card holds the sim mid-round: the card came up
+    // after the hand-hiding below once the round call (item 942) went first, and the held sim never cast the Rally,
+    // E2E red on 2526593f.)
+    const seed = ([lv, kinds]: readonly [number, readonly string[]]) => {
       const stars = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [String(i + 1), 3]))
-      localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars, seenBefore: { [lv]: true }, seen: {}, tips: Object.fromEntries('ambush boss-move bridge build down early hero knock neighbours neighbours-intro pie pie-ready pop post-uncovered rally rally-intro send showdown spec upgrade x5'.split(' ').map((k) => [k, true])) }))
-    }, level)
+      const seen = Object.fromEntries(kinds.map((k) => [k, true]))
+      localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars, seenBefore: { [lv]: true }, seen, tips: Object.fromEntries('ambush boss-move bridge build down early hero knock neighbours neighbours-intro pie pie-ready pop post-uncovered rally rally-intro send showdown spec upgrade x5'.split(' ').map((k) => [k, true])) }))
+    }
+    const ready = () => page.waitForFunction(() => !!(window as unknown as { hedgerow?: HG }).hedgerow?.game(), null, { timeout: 60_000 })
+    await page.goto('/hedgerow/?sandbox=1&2d')
+    await page.evaluate(seed, [level, []] as const)
     await page.goto(`/hedgerow/?sandbox=1&2d&level=${level}`)
-    await page.waitForFunction(() => !!(window as unknown as { hedgerow?: HG }).hedgerow?.game(), null, { timeout: 60_000 })
+    await ready()
+    const kinds = await page.evaluate(() => {
+      const g = (window as unknown as { hedgerow: { game(): { level: { waves: Array<Array<{ enemy: string }>> } } } }).hedgerow.game()
+      return [...new Set(g.level.waves.flat().map((gr) => gr.enemy))]
+    })
+    await page.evaluate(seed, [level, kinds] as const)
+    await page.reload()
+    await ready()
     await page.addStyleTag({ content: '#intro { display: none !important; }' })
     const px = await page.evaluate(() => (window as unknown as { hedgerow: HG }).hedgerow.heroPx())
     expect(px!.h).toBeGreaterThanOrEqual(hasTouch ? 48 : 64)

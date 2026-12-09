@@ -21,13 +21,16 @@ async function open(page: Page, mode: '2d' | '3d', reduced = false) {
 async function call(page: Page) {
   return page.evaluate(
     () =>
-      new Promise<{ seen: number; gone: number; box: number[]; purse: number[]; go: number[]; width: number; clip: string; s0: number; sMax: number }>((done) => {
+      new Promise<{ seen: number; gone: number; box: number[]; purse: number[]; go: number[]; width: number; clip: string; s0: number; sMax: number; probe: number }>((done) => {
         const stage = document.querySelector<HTMLElement>('.stage')!
         const hg = (window as unknown as { hedgerow: HG }).hedgerow
         const r = (e: Element | null) => (e ? ((b) => [b.left, b.top, b.right, b.bottom])(e.getBoundingClientRect()) : [0, 0, 0, 0])
         let seen = -1
         let box: number[] = []
         let clip = ''
+        // a 1.35 s probe timer set beside the call's own: under SwiftShader a 3D frame blocks the main thread for
+        // seconds, so both timers fire late together (5.9 s seen on CI); the call is judged against the probe there
+        let probe = -1
         const sh = () => hg.depotShutter3d() ?? 0
         const s0 = sh()
         let sMax = s0
@@ -37,6 +40,7 @@ async function call(page: Page) {
           const t = performance.now() - t0
           if (stage.dataset.roundCall && seen < 0) {
             seen = t
+            window.setTimeout(() => (probe = performance.now() - t0), 1350)
             clip = getComputedStyle(document.querySelector('.banner.call')!).clipPath
             // its box once the wipe is through
             setTimeout(() => (box = r(document.querySelector('.banner.call'))), 400)
@@ -44,7 +48,7 @@ async function call(page: Page) {
             obs.disconnect()
             clearInterval(sample)
             const card = document.querySelector('.banner.call')
-            done({ seen, gone: t, box, purse: r(document.getElementById('hud-marks')), go: r(document.getElementById('btn-send')), width: card ? card.getBoundingClientRect().width : 0, clip, s0, sMax })
+            done({ seen, gone: t, box, purse: r(document.getElementById('hud-marks')), go: r(document.getElementById('btn-send')), width: card ? card.getBoundingClientRect().width : 0, clip, s0, sMax, probe })
           }
         })
         obs.observe(stage, { attributes: true, attributeFilter: ['data-round-call'] })
@@ -67,7 +71,9 @@ for (const mode of ['2d', '3d'] as const) {
     // fired at 2.06 s beside a 3D spec)
     // (round events are handled on the next drawn frame, so this is frame latency on a loaded runner: 408 ms seen)
     if (mode === '2d') expect(m.seen, s).toBeLessThanOrEqual(1000)
-    expect(m.gone - m.seen, s).toBeLessThanOrEqual(mode === '2d' ? 1600 : 3000)
+    // (in 3D the call's length is measured past the probe's own lateness: a long frame delays both)
+    if (mode === '2d') expect(m.gone - m.seen, s).toBeLessThanOrEqual(1600)
+    else expect(m.gone - Math.max(m.seen + 1350, m.probe < 0 ? m.gone : m.probe), s).toBeLessThanOrEqual(1600)
     const phone = (page.viewportSize()?.width ?? 0) < 600
     expect(m.box[2]! - m.box[0]!, s).toBeGreaterThanOrEqual(phone ? 240 : 360)
     expect(meets(m.box, m.purse), s).toBe(false)
