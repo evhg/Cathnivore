@@ -3,6 +3,8 @@
 // stored in SaveData.outfit (an optional field, so no version bump).
 
 import type { SaveData } from "./store";
+import type { Level } from "./engine";
+import { weatherOf } from "./weather";
 import type { CathOutfit } from "../../../shared/cath/cath";
 import { chooseOutfit, chosenOutfit, readProgress, unlockedOutfits as sharedUnlocked } from "../../../shared/cath/wardrobe";
 
@@ -125,7 +127,16 @@ export function outfitFor(d: SaveData): Outfit {
 }
 
 let worn: Outfit = OUTFITS[0]!;
-export const wornOutfit = (): Outfit => worn;
+let rainy = false;
+/** Plan item 947: what she wears in rain: her camel trench and knit scarf, whatever she picked (the pick comes back
+ *  with the sun; the wardrobe still shows and saves her own choice). */
+export const RAIN_OUTFIT: Outfit = OUTFITS.find((o) => o.id === "trench")!;
+/** The outfit she is wearing on the field: the rain look on a rain level, else her pick. */
+export const wornOutfit = (): Outfit => (rainy ? RAIN_OUTFIT : worn);
+/** Dress her for this level's weather (null: off the field). */
+export function dressForWeather(level: Pick<Level, "twists"> | null): void {
+  rainy = !!level && weatherOf(level) === "rain";
+}
 export function wear(o: Outfit): void {
   worn = o;
 }

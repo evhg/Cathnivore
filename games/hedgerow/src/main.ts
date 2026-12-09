@@ -218,7 +218,7 @@ import { doorstepCleared, doorstepLeak, doorstepRound, doorstepShown, doorstepSw
 import { dayLamps, dayPhase } from "./sunlight";
 import { boardDock, boxesMeet, depotSpots, lastCrayon, mouthDepot, PHONE_DEPOT, setWonLevels, slotBoxes, type Box2 } from "./theme";
 import { KITS, xpFor } from "./hero";
-import { OUTFITS, isUnlocked as outfitUnlocked, outfitFor, shareOutfit, wear, wornOutfit } from "./wardrobe";
+import { OUTFITS, dressForWeather, isUnlocked as outfitUnlocked, outfitFor, shareOutfit, wear, wornOutfit } from "./wardrobe";
 import { actScene, postcardMarks, renderMap } from "./map";
 import { castSvg, type CastMember } from "./cast";
 import { FINALE } from "./story/acts6to10";
@@ -1321,6 +1321,8 @@ function startLevel(lv: Level, heroic = heroicMode, resume?: { game: Game; recor
   };
   // One-on-one boss duels are a player's moment (on in startGame); the tuner and sims never see them.
   game = resume?.game ?? startGame(lv, setup);
+  // Plan item 947: she dresses for the weather (her trench in rain).
+  dressForWeather(game.level);
   if (showRun?.carry != null) game.goodwill = Math.min(game.maxGoodwill, Math.max(1, showRun.carry));
   if (!SANDBOX && dailyDay === null && !showRun) game.xpGate = data.xp ??= {};
   recorder = resume?.recorder ?? (SANDBOX || showRun ? null : new Recorder(setup));
@@ -1497,6 +1499,7 @@ function laneFlyIn(lv: Level, done: () => void): void {
 }
 
 function leaveLevel(): void {
+  dressForWeather(null);
   dailyDay = null;
   orchardRun = null;
   for (const el of ghostEls.values()) el.remove();

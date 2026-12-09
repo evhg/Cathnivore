@@ -44,3 +44,19 @@ describe("item 947: field weather", () => {
     expect(w.splashes.length).toBeGreaterThan(0);
   });
 });
+
+describe("item 947: Cath dresses for the weather", () => {
+  it("wears her camel trench on a rain level and her own pick elsewhere", async () => {
+    const { OUTFITS, RAIN_OUTFIT, dressForWeather, wear, wornOutfit } = await import("../games/hedgerow/src/wardrobe");
+    wear(OUTFITS[0]!);
+    dressForWeather(level(18));
+    expect(wornOutfit()).toBe(RAIN_OUTFIT);
+    expect(RAIN_OUTFIT.id).toBe("trench");
+    dressForWeather(level(29));
+    expect(wornOutfit()).toBe(OUTFITS[0]);
+    dressForWeather(level(31));
+    expect(wornOutfit().id).toBe("trench");
+    dressForWeather(null);
+    expect(wornOutfit()).toBe(OUTFITS[0]);
+  });
+});

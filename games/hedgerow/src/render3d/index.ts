@@ -50,6 +50,8 @@ import { CATH_HEAD_Y, buildCath, cathFaceTexture, dressCath, liftCath, buildEnem
 
 /** Path tier 3 looks that throw like an old specialisation's shot. */
 const LOOK_SPEC: Record<string, 0 | 1> = { crow: 1, hawk: 1, pumpkin: 0, scatter: 1, queen: 0, honey: 1 };
+import { Weather3D } from "./weather3d";
+import { weatherOf } from "../weather";
 import { buildGround, regionShapes, waterNormalTexture, type Ground, setCloudShadows } from "./terrain";
 import { Crops } from "./crops";
 import { Birds, Debris, Floaters, Motes, Puffs, Sparks, Transients, disposeOwn, sharedGeometry } from "./fx";
@@ -350,6 +352,8 @@ export class Renderer3D {
   /** Plan item 676: projectiles in the air now (not the silo's beams). */
   private inFlight = 0;
   private motes: Motes[] = [];
+  private weather3d: Weather3D | null = null;
+  private noWeather = typeof location !== "undefined" && new URLSearchParams(location.search).has("noweather");
   private birds: Birds | null = null;
   private pxScale = 300;
   private kit: ShotKit | null = null;
@@ -702,6 +706,11 @@ export class Renderer3D {
     this.sun.color.set(L.sun);
     if (!night) this.sun.color.lerp(new THREE.Color("#ffd9a0"), key.warm);
     this.sun.intensity = L.sunIntensity * key.sun * (hasTwist(game.level, "rain") ? 0.7 : 1);
+    // Plan item 947: rain's light is overcast: a cooler key and less sky fill, so the field reads wet.
+    if (hasTwist(game.level, "rain")) {
+      this.sun.color.lerp(new THREE.Color("#b9c9de"), 0.45);
+      this.hemi.intensity *= 0.82;
+    }
     // Night: a cool moon fills in from the back so everything still reads.
     this.rim.color.set(night ? "#8fb0ff" : "#9fc4ff");
     this.rim.position.set(game.level.cols / 2, 6, -8);
@@ -904,6 +913,11 @@ export class Renderer3D {
       m.setScale(this.pxScale);
       this.world.add(m.points);
     }
+    // Plan item 947: the weather twist drawn (rain's streaks and puddles; weather3d.ts).
+    this.weather3d = new Weather3D(lv, this.noWeather ? null : weatherOf(lv), this.reducedMotion, this.canvas.clientWidth > 0 && this.canvas.clientWidth < 600, (x, z) => this.height(x, z));
+    this.world.add(this.weather3d.group);
+    this.canvas.dataset.weather = this.weather3d.kind ?? "";
+    this.canvas.dataset.weatherParts = String(this.weather3d.drawn);
     if (this.birds) this.world.add(this.birds.mesh);
     // Gusts throw this act's leaves about.
     this.gustLeaves = [L.grass[2], L.grass[0], lv.id > 60 && lv.id <= 70 ? "#e0803a" : "#c9a640", "#a8c45a"];
@@ -2564,6 +2578,7 @@ export class Renderer3D {
     this.ground?.update(t, dt);
     this.crops?.sync(game, t, dt);
     for (const m of this.motes) m.update(dt, t);
+    this.weather3d?.update(dt, game.wave);
     this.birds?.update(t);
     this.sparks.update(dt);
     this.puffs.update(dt);
