@@ -2250,8 +2250,9 @@ function placeOnBoard(svg: DOMRect): boolean {
     const r = Math.min(hi, across(garden, bottom - h, h) ? garden!.left - 14 : hi)
     return { h, l, r }
   }
-  // (its foot 4% of the tiles' height inside their lowest row, and never past the window's foot)
-  let bottom = Math.min(innerHeight - 12, Math.min(svg.bottom, t.bottom) - (t.bottom - t.top) * 0.04)
+  // (its foot at the board's own foot, past the tiles' lowest row, never past the window's foot: plan item 928, at 4% inside
+  // the lowest row it hid the finished board's last two rows at 1440x900)
+  let bottom = Math.min(innerHeight - 12, svg.bottom - 6)
   let width = full
   let room = fit(width, bottom)
   // too narrow there: it stands above the garden's top, else Cath's head, else both (the lowest place with the room)
@@ -2265,6 +2266,9 @@ function placeOnBoard(svg: DOMRect): boolean {
   room = fit(width, bottom)
   let left = Math.max(room.l, Math.min((t.left + t.right) / 2 - width / 2, room.r - width))
   left = Math.max(lo, Math.min(left, hi - width))
+  // (plan item 928: hung to the board's foot it met Bea's garden sign: it stops above the sign where they'd meet)
+  const sign = document.querySelector<HTMLElement>('.bea-garden .farm-sign')?.getBoundingClientRect()
+  if (sign && sign.width > 0 && left < sign.right && left + width > sign.left && across(sign, bottom - room.h, room.h)) bottom = Math.max(bottom - 60, sign.top - 8)
   if (spring && spring.width > 0 && left < spring.right && left + width > spring.left && across(spring, bottom - room.h, room.h)) bottom = Math.min(innerHeight - 12, spring.bottom + 12 + room.h)
   strip.root.style.setProperty('--strip-x', `${Math.round(left + width / 2)}px`)
   strip.root.style.setProperty('--strip-bottom', `${Math.round(innerHeight - bottom)}px`)
