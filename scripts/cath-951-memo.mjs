@@ -5,7 +5,7 @@ import { chromium } from 'playwright'
 const OUT = process.env.OUT ?? '.'
 const TAG = process.env.TAG ?? 'shot'
 const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : {})
-const sizes = process.env.P ? [['P', 390, 844], ['D', 1440, 900]] : [['D', 1440, 900]]
+const sizes = process.env.P ? [['P', 390, 844], ['D', 1440, 900]] : process.env.M ? [['M', 1280, 800]] : [['D', 1440, 900]]
 for (const [vp, w, h] of sizes) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, colorScheme: process.env.DARK ? 'dark' : 'light' })
   await page.addInitScript(() => localStorage.setItem('cathnivore:campaign:v1', JSON.stringify({ version: 1, completed: [], playedAny: true })))
