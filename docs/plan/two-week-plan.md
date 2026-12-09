@@ -8753,7 +8753,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 931. [ ] Hedgerow: a level-won postcard with stars and Cath's verdict *(plan1209e)*
+## 931. [ ] Hedgerow: a level-won postcard with stars and Cath's verdict *(plan1209e)* *(lane B, in progress)*
 - **Today** (hedge-l27-3d-D 25-300 x 820-880; hedge-menu-D 380-430 x 90-110): praise is a small corner toast, the act map shows '★ 0/30' with no node showing its stars, and no shot shows a level win (VISION 'Choreographed moments'). **Measure first:** shoot today's level-won screen (sandbox win) before building; item 923's postcard art can be reused.
 - **Build:**
   - On a level win the field settles and the level's postcard slides up.
