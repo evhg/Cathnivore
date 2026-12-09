@@ -51,7 +51,12 @@ test("on an upright phone the round grip straddles the tray's edge (or stands on
     // Plan item 432: ...straddling the dock's top edge (its notch clears the grip), off the field's foot and clear of
     // the line's bubble.
     const line = document.querySelector<HTMLElement>('.cath-dock:not([hidden]) .cath-dock-line')?.getBoundingClientRect()
+    // Plan item 935: shut, the grip is the next-round strip; in 2D the grid gives it its own room over the panel
+    const strip = document.querySelector('.drawer-handle[data-convoy]') && document.querySelector('.play[data-grip-convoy]')
+    const stage = document.querySelector('.stage')!.getBoundingClientRect()
     return {
+      strip: !!strip,
+      intoField: stage.bottom - h.top,
       above: panel.top - h.top,
       onDock: dock ? Math.max(0, h.top - dock.top, dock.top - h.bottom) : null,
       // (plan item 611: on a phone her line rises above the grip; either way the two don't meet)
@@ -62,7 +67,12 @@ test("on an upright phone the round grip straddles the tray's edge (or stands on
       intoCards: Math.max(-99, ...[...wrap.querySelectorAll('.tray-tower')].map((c) => c.getBoundingClientRect()).filter((c) => c.right > h.left && c.left < h.right).map((c) => h.bottom - c.top)),
     }
   })
-  if (m.onDock !== null) {
+  if (m.strip) {
+    // its own room: off the field's foot (2 px for the rounded top's shadow), and clear of her line
+    expect(m.intoField, 'the strip stands off the field').toBeLessThanOrEqual(2)
+    if (m.intoLine !== null) expect(m.intoLine, 'clear of the bubble').toBeLessThanOrEqual(1)
+  }
+  else if (m.onDock !== null) {
     expect(m.onDock, "the grip straddles the dock's top edge").toBeLessThanOrEqual(3)
     expect(m.above, "no higher than its own straddle, off the field's foot").toBeLessThanOrEqual(18)
     if (m.intoLine !== null) expect(m.intoLine, 'clear of the bubble').toBeLessThanOrEqual(1)

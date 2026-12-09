@@ -1943,6 +1943,8 @@ function renderPanelInner(force = false): void {
   // A new card starts at its top (a phone's sheet kept the last card's scroll otherwise).
   p.scrollTop = 0;
   p.className = "panel";
+  // (plan item 935: the next-round strip's room goes with the preview; drawerHandle sets it again)
+  gripRoom(p, false);
   if (renderer) renderer.preview = null;
 
   if (aiming) {
@@ -2115,6 +2117,21 @@ const refit = () => {
 addEventListener("resize", refit);
 void document.fonts?.ready.then(refit);
 
+/** Plan item 935: the 2D play grid gives the next-round strip its room (the field above gives up 24 px); when that
+ *  changes the field refits at once, as on a window resize (nothing else resizes the canvas). */
+function gripRoom(p: HTMLElement, on: boolean): void {
+  // (2D only: the 3D view chooses its opening frame from the stage's shape, and 24 px less tipped level 27's into a
+  // close one; there the strip stands over the field's foot as the round tab did, the off-screen depots' plates at
+  // the sides)
+  on &&= !!renderer && !is3D(renderer);
+  const play = p.closest<HTMLElement>(".play");
+  if (!play || play.hasAttribute("data-grip-convoy") === on) return;
+  play.toggleAttribute("data-grip-convoy", on);
+  requestAnimationFrame(() => {
+    if (game && renderer) renderer.resize(game);
+  });
+}
+
 /** Portrait phones keep the round preview in a drawer under the tower tray: open or shut, it stays as left. */
 let drawerOpen = false;
 
@@ -2132,13 +2149,23 @@ function drawerHandle(p: HTMLElement): void {
     // Plan item 47: the grip pulls up the next round's ticket, so it says "Next" (it read "Round 7" beside a bar
     // that said Round 6 while the sixth was on the lane).
     const next = game ? game.wave + 1 : 0;
-    b.textContent = drawerOpen
+    const label = document.createElement("span");
+    label.className = "grip-label";
+    label.textContent = drawerOpen
       ? "Hide round"
       : !game
         ? "Round"
         : next <= game.level.waves.length
           ? `Next: Round ${waveNo(game, next)}`
           : `Round ${waveNo(game, game.level.waves.length)}`;
+    // Plan item 935: shut, the grip is a strip over the tray carrying the next round's vehicles.
+    const convoy = !drawerOpen && game ? gripConvoy(game) : null;
+    b.toggleAttribute("data-convoy", !!convoy);
+    // (the panel makes room for it, so the field above refits rather than losing its foot under the strip)
+    gripRoom(p, !!convoy);
+    b.replaceChildren(...(convoy ? [convoy] : []), label);
+    if (convoy) b.setAttribute("aria-label", `${label.textContent}: ${[...convoy.children].map((c) => `${(c as HTMLElement).dataset.count} ${ENEMIES[(c as HTMLElement).dataset.kind as EnemyKind].name}`).join(", ")}. Show the round.`);
+    else b.removeAttribute("aria-label");
   };
   b.onclick = () => {
     drawerOpen = !drawerOpen;
@@ -2205,6 +2232,56 @@ function traitStrip(pm: number, miss: readonly Property[]): HTMLElement {
   return strip;
 }
 
+/** A round's vehicles merged by kind (and, on Round Book levels, by their properties): the ticket's convoy and the
+ *  phone's next-round strip (plan item 935) read the same list. */
+function roundConvoy(g: Game, round: Game["level"]["waves"][number]): Map<string, { kind: EnemyKind; pm: number; count: number }> {
+  const fleet = isFleet(g.level);
+  const seen = new Map<string, { kind: EnemyKind; pm: number; count: number }>();
+  for (const gr of round) {
+    const pm = fleet ? (gr.pm ?? 0) : 0;
+    const key = `${gr.enemy}:${pm}`;
+    const e = seen.get(key) ?? { kind: gr.enemy, pm, count: 0 };
+    e.count += gr.count;
+    seen.set(key, e);
+  }
+  return seen;
+}
+
+/** Plan item 935: the phone's next-round strip on the drawer's grip: each vehicle's picture, its count and its tags
+ *  (Air or Heavy, or a Round Book vehicle's lock icons), always in view, so the round ahead reads without a tap. */
+function gripConvoy(g: Game): HTMLElement | null {
+  const round = g.level.waves[g.wave];
+  if (!round) return null;
+  const fleet = isFleet(g.level);
+  const ul = document.createElement("span");
+  ul.className = "grip-convoy";
+  for (const { kind, pm, count } of roundConvoy(g, round).values()) {
+    const li = document.createElement("span");
+    li.className = "grip-chip" + (isBig(kind) ? " boss" : "");
+    li.dataset.kind = kind;
+    li.dataset.count = String(count);
+    li.append(img(enemyIcon(kind), "grip-icon"));
+    const n = document.createElement("span");
+    n.className = "grip-n";
+    n.textContent = `×${count}`;
+    li.append(n);
+    if (fleet) {
+      const own = pm | inherentProps(kind);
+      if (own) li.append(propRow(own, "grip-props"));
+    } else {
+      const cls = enemyClass(kind);
+      if (cls !== "light") {
+        const t = document.createElement("span");
+        t.className = `grip-tag ${cls}`;
+        t.textContent = cls === "air" ? "Air" : "Heavy";
+        li.append(t);
+      }
+    }
+    ul.append(li);
+  }
+  return ul;
+}
+
 /**
  * The round preview (AAA UI M3, spec 4.10): the tower tray, then a perforated ticket for the next round. Its stub
  * carries the round's number; the ticket its name, the level's twist and any lock the field can't answer as
@@ -2258,14 +2335,7 @@ function wavePreview(p: HTMLElement, g: Game): void {
   const r = fleet ? bookRound(g.level, g.wave + 1) : 0;
   const page = fleet ? roundFor(g.level.id, r) : undefined;
   // The vehicles, merged by kind (and, on Round Book levels, by their properties).
-  const seen = new Map<string, { kind: EnemyKind; pm: number; count: number }>();
-  for (const gr of next) {
-    const pm = fleet ? (gr.pm ?? 0) : 0;
-    const key = `${gr.enemy}:${pm}`;
-    const e = seen.get(key) ?? { kind: gr.enemy, pm, count: 0 };
-    e.count += gr.count;
-    seen.set(key, e);
-  }
+  const seen = roundConvoy(g, next);
   const total = [...seen.values()].reduce((a, e) => a + e.count, 0);
   title.textContent = page?.theme ?? `${total} on the lane`;
   const boss = [...seen.values()].some((e) => isBig(e.kind));

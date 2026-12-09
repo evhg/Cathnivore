@@ -484,6 +484,18 @@ export class Renderer {
       offX: Math.floor(strip > 0 ? strip + (spare - strip) / 2 : strip < 0 ? (spare + strip) / 2 : spare * this.frameLeft) - b.c0 * cell,
       offY: Math.floor((rect.height - cell * (b.r1 - b.r0)) / 2 + cell * 0.15) - b.r0 * cell,
     };
+    // Plan item 935: on an upright phone whose gate is on the bottom row, the depot's count plate hangs under the
+    // field; the next-round strip shortened the stage 24 px and the centred field lost the plate's foot. Keep about
+    // 0.8 of a cell under the last row when the room above allows it.
+    if (strip !== 0 || (rect.width < 600 && window.innerHeight > window.innerWidth)) {
+      const gates = [game.level.path[0], game.level.path2?.[0]].filter((g): g is [number, number] => !!g);
+      if (gates.some(([, r]) => r >= b.r1 - 1)) {
+        const top = this.view.offY + b.r0 * cell;
+        const below = rect.height - (top + cell * (b.r1 - b.r0));
+        const lift = Math.min(Math.max(0, Math.round(cell * 0.8 - below)), Math.max(0, top - Math.round(cell * 0.1)));
+        this.view.offY -= lift;
+      }
+    }
     this.bgKey = "";
   }
 

@@ -6470,3 +6470,53 @@ body:has(#dlg-pause[open]) .paused-note {
   }
   .play .tray-wrap .tray .tray-tower[data-answers] .tray-role-word { display: none; }
 }
+
+/* Plan item 935: shut, the grip is a strip along the tray's top carrying the next round: each vehicle's picture (24 px),
+   its count (13 px) and its tags, then 'Next: Round n'. A tap still pulls the round's ticket up (its Coming up on a
+   phone). It straddles the tray's top edge as the tab did, so the field gives up about 20 px of its foot, not a row. */
+@media (max-width: 520px) and (orientation: portrait) {
+  .play[data-grip-convoy]:not([hidden]) { grid-template-rows: auto minmax(0, 1fr) 96px auto; }
+  /* (in that room it stands on the panel's top, off the field: the dock's raised grip included) */
+  .play[data-grip-convoy]:not([hidden]) .panel:not(.open) .drawer-handle[data-convoy] { top: -22px; }
+  .play .panel:not(.open) .drawer-handle[data-convoy] {
+    left: 10px;
+    right: 10px;
+    top: -25px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 30px;
+    padding: 2px 10px 1px 8px;
+    border-radius: 12px 12px 0 0;
+    text-align: left;
+  }
+  .play:not([data-grip-convoy]):has(.cath-dock:not([hidden]):not([data-folded])) .panel:not(.open) .drawer-handle[data-convoy] { top: -31px; }
+  .play .drawer-handle[data-convoy]::after { flex: none; }
+  .play .drawer-handle .grip-label { flex: none; margin-left: auto; white-space: nowrap; }
+  .play .drawer-handle .grip-convoy {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow: hidden;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .play .drawer-handle .grip-chip { display: inline-flex; flex: none; align-items: center; gap: 1px; }
+  .play .drawer-handle .grip-icon {
+    width: 24px;
+    height: 24px;
+    filter: drop-shadow(0 1px 0 var(--black-a25));
+  }
+  .play .drawer-handle .grip-n { font: 800 var(--fs-rack) / 1 var(--font-ui); font-variant-numeric: tabular-nums; }
+  .play .drawer-handle .grip-tag {
+    margin-left: 3px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: var(--paper-hi);
+    color: var(--ink);
+    font: 800 var(--fs-label) / 1 var(--font-ui);
+  }
+  .play .drawer-handle .grip-props { display: inline-flex; gap: 1px; margin-left: 2px; }
+  .play .drawer-handle .grip-props :is(img, svg) { width: 16px; height: 16px; }
+}
