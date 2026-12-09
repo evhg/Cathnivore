@@ -8738,7 +8738,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 930. [ ] Hedgerow 3D: towers visibly fire and convoys visibly take hits *(plan1209e)*
+## 930. [ ] Hedgerow 3D: towers visibly fire and convoys visibly take hits *(plan1209e)* *(lane B, in progress)*
 - **Today** (hedge-l27-3d-D 250-1000 x 130-800; hedge-l27-3d-P): with about 15 towers and 11 convoys on the field, no shot, tracer, splash or impact is visible; only floating counters and 'Bridge up!' respond. The 2D field draws a seed-cannon arc (hedge-l27-2d-D 330-460 x 500-590). VISION 'Everything responds'. **Measure first:** headless 3D runs at a few fps, so check `render3d/` for existing projectile effects before building.
 - **Build:** a 3D shot language per tower role (item 926's roles), all in pooled instanced meshes:
   - Shooting towers: a seed or bolt tracer and a muzzle puff.
