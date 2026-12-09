@@ -9004,7 +9004,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - A new e2e-site spec asserts the above; shots P and D, solved and unsolved.
 - **Size:** 2
 
-## 951. [ ] Cathnivore D: Hollowell's plan as Pell's glossy memo *(plan1209i)*
+## 951. [ ] Cathnivore D: Hollowell's plan as Pell's glossy memo *(plan1209i)* *(lane A, in progress)*
 - **Today** (cath-game-D): 'HOLLOWELL QUARTERLY PLAN' (1133-1340 x 15-240) is a dense text list (labels 11-12 px, countdown dots about 5 px, 'i' buttons about 18 px) butting the MARKET/PLAN/LOG tabs (1342-1420 x 15-160); the portrait below (1255-1405 x 245-400) isn't tied to it. The phone's Pell with his clipboard (item 945) has no desktop match.
 - **Build:**
   - One unit: Pell holding a glossy, clinical clipboard memo in the corporate art language (plastic sheen, sterile type, no overshoot).
