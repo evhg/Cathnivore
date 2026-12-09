@@ -8564,7 +8564,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 1
 
-## 916. [ ] Hedgerow: Hollowell's depot counters as glossy corporate signage *(plan1209b)*
+## 916. [ ] Hedgerow: Hollowell's depot counters as glossy corporate signage *(plan1209b)* *(lane A, in progress)*
 - **Today** (hedge-l34-2d-P 175-240 x 110-150; hedge-l27-2d-D 525-595 x 775-890; hedge-l27-3d-P 0-110 x 462-487): the 'TO GO' plates are black rectangles with yellow text, the most contrasty thing on the field. At D, l27's depot is clipped by the field's foot; in 3D at P the plate is pinned to the screen edge with its depot off screen. VISION's art direction: the corporations' things are glossy, plastic, over-lit and clinical. **Measure first:** items 845 and 901 line 2 placed the plates.
 - **Build:**
   - One Hollowell depot billboard in 2D and 3D: a glossy white-and-orange LED board on the depot's roof that counts down with a clinical tick (no overshoot).
