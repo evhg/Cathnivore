@@ -8832,7 +8832,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 937. [ ] Site: the work wall says what each product is *(plan1209f)*
+## 937. [ ] Site: the work wall says what each product is *(plan1209f)* *(lane A, in progress)*
 - **Today** (portfolio-D 630-1190 x 150-515; portfolio-P 16-374 x 512-844): the four tiles carry only a name plate, with no pitch, genre, play time or Play cue, while /games/ captions its cards. A first visitor can't tell a board game from a shooter (VISION 1).
 - **Build:**
   - Each tile gets a caption band, from `portfolio/src/apps.ts`: a pitch of 12 words or fewer, a genre chip, 'plays in about N min', NIGHT SHIFT's 18+ badge, and an explicit Play or Open cue.
