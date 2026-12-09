@@ -6420,7 +6420,9 @@ body:has(#dlg-pause[open]) .paused-note {
 .gate-plate[data-on-depot]::before,
 .gate-plate[data-on-depot]::after { background: color-mix(in srgb, var(--corp-ink) 55%, var(--plastic-shade)); }
 .gate-plate[data-tick] .gate-plate-n { animation: plate-tick 120ms linear; }
-@keyframes plate-tick { from { opacity: .35; transform: translateY(-2px); } }
+/* Item 939: the step is a move, not a fade. It restarts on every vehicle that leaves, so a fade from .35 kept a busy
+   round's count a pale ghost (1.6:1 on the white panel). */
+@keyframes plate-tick { from { transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .gate-plate[data-tick] .gate-plate-n { animation: none; } }
 .gate-plate .gate-plate-n { display: inline-block; }
 /* Plan item 916: the off-screen chip is a 44 px target-sized sign (it was a 24 px chip with a 12 px arrowhead), its
