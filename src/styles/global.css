@@ -418,9 +418,11 @@ h3 {
 /* Plan item 714: a board row too tight for its full names steps its plates down (Map.tsx `fitPlaques`, which sets
    `data-compact` only while the names still read at 12 px on screen) before any name is shortened. */
 @media (max-width: 1023px) {
-  svg.map[data-compact='1'] .region-name { font-size: 1.09375rem; } /* 17.5 board units */
-  svg.map[data-compact='2'] .region-name { font-size: 1.03125rem; } /* 16.5 */
-  svg.map[data-compact='3'] .region-name { font-size: 0.96875rem; } /* 15.5 */
+  /* plan item 940: an 18-unit first step, 14 px on a 390 px phone, where the middle row's full names still fit */
+  svg.map[data-compact='1'] .region-name { font-size: 1.125rem; } /* 18 board units */
+  svg.map[data-compact='2'] .region-name { font-size: 1.09375rem; } /* 17.5 */
+  svg.map[data-compact='3'] .region-name { font-size: 1.03125rem; } /* 16.5 */
+  svg.map[data-compact='4'] .region-name { font-size: 0.96875rem; } /* 15.5 */
 }
 
 /* Plan item 550: a region's one status, on its name banner's end: a leaf on green when free, else the count of

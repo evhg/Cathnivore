@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { CathExpression, CathPoseId } from '../../shared/cath/cath'
 import CathArt from './CathArt'
 
@@ -38,11 +38,24 @@ export default function CathCompanion({ expression, line }: { expression: CathEx
 // (the dock keeps its height, so the board never jumps), and a tap on the folded dock brings it back.
 // Plan item 685: with `figure` (a tall phone) she is a half-length figure, 120 px tall, rising from the counter's left
 // end over the board's foot, her face answering each sale, Squeeze and freed region; not a 64 px avatar in a ring.
-export function CathDock({ expression, line, children, beat, figure, pose }: { expression: CathExpression; line: string; children?: ReactNode; beat?: { mood: string; n: number }; figure?: boolean; pose?: CathPoseId | null }) {
+// Plan item 940: with `tableFirst` (a tall upright phone) her line is a bubble over the board's foot, not a slate in the
+// counter, and it folds itself away TALK_FOLD_MS after she says it (a tap on her brings it back), so between lines
+// nothing of hers lies on the board. Under webdriver the line stays until tapped unless the URL has `?talkfade`
+// (some specs read it well after the game starts).
+const TALK_FOLD_MS = 4000
+function talkFadeOn(search: string, webdriver: boolean): boolean {
+  return !webdriver || new URLSearchParams(search).has('talkfade')
+}
+export function CathDock({ expression, line, children, beat, figure, pose, tableFirst }: { expression: CathExpression; line: string; children?: ReactNode; beat?: { mood: string; n: number }; figure?: boolean; pose?: CathPoseId | null; tableFirst?: boolean }) {
   const [folded, setFolded] = useState<string | null>(null)
   const isFolded = folded === line
+  useEffect(() => {
+    if (!tableFirst || !talkFadeOn(window.location.search, navigator.webdriver === true)) return
+    const t = window.setTimeout(() => setFolded(line), TALK_FOLD_MS)
+    return () => window.clearTimeout(t)
+  }, [line, tableFirst])
   return (
-    <section className="cath-dock" data-expression={expression} data-figure={figure ? '' : undefined} data-pose={figure && pose ? pose : undefined} data-folded={isFolded ? '' : undefined} data-beat-mood={beat?.mood} aria-label="Cath">
+    <section className="cath-dock" data-table-first={tableFirst ? '' : undefined} data-expression={expression} data-figure={figure ? '' : undefined} data-pose={figure && pose ? pose : undefined} data-folded={isFolded ? '' : undefined} data-beat-mood={beat?.mood} aria-label="Cath">
       <button
         type="button"
         className="cath-dock-btn"

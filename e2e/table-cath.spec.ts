@@ -79,6 +79,7 @@ test('Cath speaks from a dock above the hand on a phone', async ({ page }, testI
     await expect(lineEl).toHaveAttribute('role', 'status')
     await expect(lineEl).not.toBeEmpty()
     const line = (await lineEl.boundingBox())!
+    const tableFirst = (await dock.getAttribute('data-table-first')) !== null
     type B = { x: number; y: number; width: number; height: number }
     const meets = (a: B, b: B) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
     const map = (await page.locator('.map-wrap svg.map').boundingBox())!  // plan item 519: the board, under the frame's counter
@@ -87,15 +88,18 @@ test('Cath speaks from a dock above the hand on a phone', async ({ page }, testI
       const h = (await hex.locator('polygon').first().boundingBox())!
       x0 = Math.min(x0, h.x)
       x1 = Math.max(x1, h.x + h.width)
-      expect(meets(h, line), `${scheme} line meets ${await hex.getAttribute('data-region')}`).toBe(false)
+      // Plan item 940: a tall phone's line is a bubble over the board's foot for 4 s (e2e/table-first), not a slate
+      if (!tableFirst) expect(meets(h, line), `${scheme} line meets ${await hex.getAttribute('data-region')}`).toBe(false)
       // Plan item 685: on a tall phone she rises over the board's foot as a figure; the box of a hex's corner may meet
       // hers, never a region's name (e2e/cath-beats).
       if ((await dock.getAttribute('data-figure')) === null) expect(meets(h, bust), scheme).toBe(false)
     }
     // Off the board, above the producer's row and the hand.
-    expect(line.y, scheme).toBeGreaterThanOrEqual(map.y + map.height)
-    const mat = (await page.locator('.action-tray .active-producer').boundingBox())!
-    expect(line.y + line.height, scheme).toBeLessThanOrEqual(mat.y + 1)
+    if (!tableFirst) {
+      expect(line.y, scheme).toBeGreaterThanOrEqual(map.y + map.height)
+      const mat = (await page.locator('.action-tray .active-producer').boundingBox())!
+      expect(line.y + line.height, scheme).toBeLessThanOrEqual(mat.y + 1)
+    }
     expect((x1 - x0) / map.width, scheme).toBeGreaterThanOrEqual(0.88)
     // The event ticket clears the top plaques.
     const ticket = page.locator('.event-ticket')

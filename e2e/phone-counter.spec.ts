@@ -14,31 +14,37 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.locator('.game .cath-dock').waitFor()
     const m = await page.evaluate(() => {
       const dock = document.querySelector<HTMLElement>('.cath-dock')!
-      const goods = document.querySelector<HTMLElement>('.action-tray .active-producer')!
+      // Plan item 940: a tall phone stands the goods on the counter's middle; a shorter one keeps their row under it
+      const tableFirst = dock.hasAttribute('data-table-first')
+      const goods = document.querySelector<HTMLElement>('.cath-dock .active-producer, .action-tray .active-producer')!
       const line = document.querySelector<HTMLElement>('.cath-dock-line')!
       const map = document.querySelector<HTMLElement>('.map-wrap')!.getBoundingClientRect()
       const cs = getComputedStyle(line)
       return {
         // Plan item 519: the counter is the board frame's near edge, the goods' row just under the frame
         inFrame: dock.getBoundingClientRect().bottom <= map.bottom + 1 && dock.getBoundingClientRect().top >= map.top,
-        gap: goods.getBoundingClientRect().top - map.bottom,
+        tableFirst,
+        gap: tableFirst ? 0 : goods.getBoundingClientRect().top - map.bottom,
+        goodsInDock: !tableFirst || (goods.getBoundingClientRect().top >= dock.getBoundingClientRect().top - 1 && goods.getBoundingClientRect().bottom <= dock.getBoundingClientRect().bottom + 1),
         lineBorder: cs.borderTopWidth,
         tail: getComputedStyle(line, '::after').display,
         lineSize: parseFloat(cs.fontSize),
-        wood: getComputedStyle(dock).backgroundImage.includes('gradient') && getComputedStyle(goods).backgroundImage.includes('gradient'),
+        wood: getComputedStyle(dock).backgroundImage.includes('gradient') && (tableFirst || getComputedStyle(goods).backgroundImage.includes('gradient')),
         goodsBorder: getComputedStyle(goods).borderTopWidth,
         mapH: map.height,
       }
     })
     expect(m.inFrame).toBe(true)
     expect(m.gap).toBeLessThanOrEqual(10)
+    expect(m.goodsInDock).toBe(true)
     expect(m.lineBorder).toBe('0px')
-    expect(m.tail).toBe('none')
+    // a tall phone's line is a paper bubble with a tail to her (plan item 940), a shorter one's chalk on the slate
+    expect(m.tail).toBe(m.tableFirst ? 'block' : 'none')
     expect(m.lineSize).toBeGreaterThanOrEqual(13)
     expect(m.wood).toBe(true)
     expect(m.goodsBorder).toBe('0px')
     expect(m.mapH).toBeGreaterThanOrEqual(350) // item 443: the frame hugs the board (was 415, letterboxed)
-    const axe = await new AxeBuilder({ page }).include('.cath-dock').include('.action-tray .active-producer').withRules(['color-contrast']).analyze()
+    const axe = await new AxeBuilder({ page }).include('.cath-dock').include('.active-producer').withRules(['color-contrast']).analyze()
     expect(axe.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')))).toEqual([])
   })
 }

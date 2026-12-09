@@ -353,6 +353,10 @@ const PHONE_TABLE_CATH_QUERY = '(max-width: 599.98px) and (min-height: 640px) an
 /** Plan item 685: a tall phone's counter seats her as a half-length figure rising over its left end (a short one keeps the 52 px bust). */
 // Plan item 811: short phones (667 px up) get the figure too, smaller (table.css), not a 52 px coin.
 const PHONE_CATH_FIGURE_QUERY = '(max-width: 599.98px) and (min-height: 640px) and (orientation: portrait)'
+/** Plan item 940: a tall upright phone is table-first: the producer's goods stand on the counter between Cath and the
+ *  producers (their row under the counter goes, and the board's frame takes it), and her line is a bubble that folds
+ *  itself away after 4 s. A shorter phone (375x667) keeps item 368's goods row. */
+const PHONE_TABLE_FIRST_QUERY = '(max-width: 599.98px) and (min-height: 760px) and (orientation: portrait)'
 
 
 // Plan item 92: Graham Pell, Hollowell's face (the boardroom's, plan item 11), in a glossy boardroom medallion with
@@ -995,6 +999,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
   const deskWing = useMedia(DESK_WING_QUERY)
   const phoneTableCath = useMedia(PHONE_TABLE_CATH_QUERY)
   const phoneCathFigure = useMedia(PHONE_CATH_FIGURE_QUERY)
+  const phoneTableFirst = useMedia(PHONE_TABLE_FIRST_QUERY) && phoneTableCath
   // Plan item 614: the end screen's producers stand half length at a desktop table, as busts elsewhere.
   const deskEnd = useMedia(END_DESK_QUERY)
   const tableCath = deskTableCath || phoneTableCath
@@ -3914,7 +3919,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
         )}
       </aside>
 
-      <main className="game" data-table-cath={tableCath ? '' : undefined}>
+      <main className="game" data-table-cath={tableCath ? '' : undefined} data-table-first={phoneTableFirst ? '' : undefined}>
       {/* ROADMAP 8 "the table, part 1: layout": SPEC 10.2's phone "Bottom panel (fixed)" — the active
           producer, actions and Undo/sheet buttons below — must stay visible without scrolling the page to
           reach it (previously all of this just sat at the end of one long scrolling column, so only the
@@ -4366,10 +4371,12 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
         {/* Plan item 519: on an upright phone the counter (her bust, her line, the producers) is the board's near edge, inside
             its frame, so the table takes 55% of the screen and she reacts at it, not below it. */}
         {phoneTableCath && (
-          <CathDock figure={phoneCathFigure} pose={cathPose} expression={cathReaction.expression} line={cathReaction.line} beat={{ mood: cathBeat.kind === 'idle' ? 'idle' : CATH_REACTION_EXPRESSION[cathBeat.kind], n: cathBeat.n }}>
+          <CathDock figure={phoneCathFigure} tableFirst={phoneTableFirst} pose={cathPose} expression={cathReaction.expression} line={cathReaction.line} beat={{ mood: cathBeat.kind === 'idle' ? 'idle' : CATH_REACTION_EXPRESSION[cathBeat.kind], n: cathBeat.n }}>
             {/* Plan item 387: on an upright phone the producers sit at the counter's right end, opposite Cath, off the
                 board: 72 px busts side by side with a name plate in their colour; whoever's turn it is sits up, lit, the
                 other back in the counter's shade. A tap opens the Farm. (They were medallions pinned on the board's edge.) */}
+            {/* Plan item 940: the goods on the counter's middle, where her slate was (her line floats over the board's foot) */}
+            {phoneTableFirst && !decision && producerPanel}
             <span className="table-producers table-producers-phone counter-bench">
               {state.config.producers.map((id) => {
                 // Plan item 769: on a tall phone whoever is speaking (else whoever's turn it is) stands half-length at
@@ -4437,7 +4444,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       {/* SPEC 10.2's phone "Bottom panel (fixed)": the active producer, its actions and Undo/sheet-toggle
           buttons, always on screen — see the `.game-scroll` comment above for how. */}
       <div className="action-tray">
-      {!isDesktop && producerPanel}
+      {!isDesktop && !(phoneTableFirst && !decision) && producerPanel}
 
       {/* Phone copy of `actionsPanel` (defined above), now inside `.action-tray`. Only mounted when
           `useIsDesktopLayout()` says this isn't desktop — see the left tray's copy above for why this is

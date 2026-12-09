@@ -1925,8 +1925,9 @@ function EnemyTurnLayer({ view, layout, fit }: { view: EnemyTurnView; layout: La
   )
 }
 
-/** Plan item 714: the board-unit sizes `svg.map[data-compact='1'|'2'|'3'] .region-name` sets (global.css), largest first. */
-const COMPACT_STEPS = [17.5, 16.5, 15.5]
+/** Plan item 714: the board-unit sizes `svg.map[data-compact='1'..'4'] .region-name` sets (global.css), largest first.
+ *  Plan item 940 put 18 first: 14 px on a 390 px phone, when the row holds it. */
+const COMPACT_STEPS = [18, 17.5, 16.5, 15.5]
 /** A name's font size on screen in px (its rendered height over its line box), or in board units with `units`. */
 function namePx(t: SVGTextElement, units = false): number {
   const u = parseFloat(getComputedStyle(t).fontSize) || 0

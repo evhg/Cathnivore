@@ -8084,3 +8084,86 @@ html.no-animations .bea-page * { animation: none; }
   .hand-lift[data-ready] { animation: hand-lift-veil 160ms linear both; }
 }
 html.no-animations .hand-lift[data-ready], html.no-animations .hand-lift-veil { animation: none; }
+
+/* Plan item 940: a tall upright phone is table-first. The producer's goods stand on the counter between Cath and the
+   producers (their row under the counter is gone, and the board's frame takes its height), and her line is a paper
+   bubble over the board's foot, from her figure, that folds itself away after 4 s (CathCompanion.tsx), so between
+   lines nothing but the HUD lies on the board. */
+@media (max-width: 599.98px) and (min-height: 760px) and (orientation: portrait) {
+  .map-wrap .cath-dock[data-table-first] { position: relative; justify-content: space-between; gap: 6px; }
+  .cath-dock[data-table-first] .cath-dock-line {
+    position: absolute;
+    left: 76px;
+    bottom: calc(100% + 6px);
+    z-index: var(--z-raised);
+    width: max-content;
+    max-width: min(292px, calc(100% - 82px));
+    padding: 7px 12px;
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 0 0 1.5px var(--wood-lo), 0 4px 10px -2px rgb(var(--shadow-ink) / .4);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    line-height: 1.28;
+    animation: cath-talk-in 200ms var(--ease-settle);
+  }
+  /* the tail drops to her mouth, at the bubble's lower left */
+  .cath-dock[data-table-first] .cath-dock-line::after {
+    content: "";
+    display: block;
+    position: absolute;
+    left: -7px;
+    top: auto;
+    bottom: 8px;
+    width: 14px;
+    height: 14px;
+    background: var(--surface);
+    border: 0;
+    box-shadow: -1.5px 1.5px 0 var(--wood-lo);
+    rotate: 45deg;
+    clip-path: polygon(0 0, 0 100%, 100% 100%);
+  }
+  .cath-dock[data-table-first][data-folded] .cath-dock-line { visibility: hidden; }
+  /* the goods, standing on the counter's middle: three chips over the action pips */
+  .cath-dock[data-table-first] > .active-producer {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .cath-dock[data-table-first] > .active-producer .active-producer-header { display: none; }
+  .cath-dock[data-table-first] > .active-producer .ledger { display: flex; flex-wrap: nowrap; gap: 3px; margin: 0; }
+  .cath-dock[data-table-first] > .active-producer .ledger-chip svg { width: 15px; height: 15px; }
+  .cath-dock[data-table-first] > .active-producer .ledger .tooltip-trigger { flex: none; }
+  .cath-dock[data-table-first] > .active-producer .ledger-chip {
+    gap: 1px;
+    min-height: 30px;
+    padding: 0 4px 0 3px;
+    background: rgb(var(--shadow-ink) / .3);
+    box-shadow: inset 0 1px 1px rgb(var(--shadow-ink) / .35), 0 1px 0 color-mix(in srgb, white 14%, transparent);
+  }
+  .cath-dock[data-table-first] > .active-producer .ledger-value { color: var(--wood-ink); }
+  .cath-dock[data-table-first] > .active-producer .ledger-income { color: var(--wheat); }
+  .cath-dock[data-table-first] > .active-producer .pips { margin: 0; }
+  /* the hand keeps item 443's height; the frame takes the goods row's (board top, counter at the frame's foot) */
+  .game[data-table-first] .game-scroll { flex: 1 1 auto; }
+  .game[data-table-first] .map-wrap { flex: 1 1 auto; }
+  .game[data-table-first] .map-wrap > .cath-dock { margin-top: auto; }
+  .game[data-table-first] .action-tray,
+  .game[data-table-first] .action-tray .actions-well { flex: none; }
+  .game[data-table-first] .action-tray .actions { flex: none; height: 145px; }
+}
+@keyframes cath-talk-in {
+  from { opacity: 0; translate: 0 6px; scale: .96; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cath-dock[data-table-first] .cath-dock-line { animation: none; }
+}
+html.no-animations .cath-dock[data-table-first] .cath-dock-line { animation: none; }
