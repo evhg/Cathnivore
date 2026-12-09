@@ -2148,7 +2148,10 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    column-gap: calc(var(--u) * 20);
+    /* Plan item 944 line 8: no gap between the row's cells, so the small row's three rules join into one line across
+       the cutting (a gap left three orphan rules under the empty middle of New Case's row); the pull keeps its own
+       padding and red rule as the row one divider */
+    column-gap: 0;
     margin: auto 0 0;
     padding: calc(var(--u) * 4) calc(var(--u) * 20) calc(var(--u) * 2);
     rotate: 0deg;
@@ -2168,7 +2171,12 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
     width: fit-content;
     margin-inline: calc(var(--u) * -14);
     padding: calc(var(--u) * 4) calc(var(--u) * 14);
-    background: radial-gradient(closest-side, rgb(var(--shade-rgb) / .82), rgb(var(--shade-rgb) / .64) 70%, transparent);
+    /* Plan item 944 line 6: a flat band, feathered only in its padding: the radial pool thinned to nothing at the line's
+       ends, so '5 names left' still ran over the sign's lit letters */
+    background:
+      linear-gradient(90deg, transparent, rgb(var(--shade-rgb) / .84) calc(var(--u) * 12), rgb(var(--shade-rgb) / .84) calc(100% - var(--u) * 12), transparent),
+      linear-gradient(180deg, transparent, rgb(var(--shade-rgb) / .3) 30% 70%, transparent);
+    border-radius: calc(var(--u) * 6);
   }
   .is-poster .title-col > .menu { rotate: -1.2deg; }
   /* row one: the first action (Continue with a case open, else New Case) and the pull; row two: the rest, small */
