@@ -2308,6 +2308,19 @@ body {
 .today-tag:hover { background: color-mix(in srgb, var(--chalk) 8%, transparent); }
 .today-tag:hover .today-name { text-decoration: underline; text-underline-offset: 3px; }
 .today-tag:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* Plan item 920: on the phone's strip each daily is a chalk ticket too: a dashed chalk outline with notched corners,
+   a gold one once won, its state picture under the words (the pennant, or the List's five slots crossed as names fall) */
+.today-tag[data-state] {
+  position: relative;
+  background: color-mix(in srgb, var(--chalk) 4%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--chalk) 34%, transparent);
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
+}
+.today-tag[data-state="won"] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gold-hi) 70%, transparent); }
+.tag-pennant { position: absolute; top: 4px; right: 5px; width: 14px; height: 10px; fill: var(--gold); }
+.tag-mugs { display: inline-flex; gap: 2px; }
+.tag-mugs i { position: relative; width: 7px; height: 9px; border-radius: 2px 2px 1px 1px; border: 1.5px solid color-mix(in srgb, var(--chalk) 70%, transparent); }
+.tag-mugs i[data-x]::after { content: ""; position: absolute; inset: -3px -2px; background: linear-gradient(135deg, transparent 44%, var(--awning-red) 44% 56%, transparent 56%); }
 .today-dots { display: inline-flex; gap: 3px; }
 .today-dots i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--chalk) 70%, transparent); }
 .today-dots i[data-on] { background: var(--chalk); }

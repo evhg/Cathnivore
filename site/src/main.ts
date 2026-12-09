@@ -11,7 +11,7 @@ import { SCREEN_POSE } from '../../shared/cath/screenposes'
 import { scrapbookPages } from '../../shared/cath/scrapbook'
 import { renderWeek } from '../../shared/cath/weekui'
 import { startScene } from './scene'
-import { boardCath, cardLines, todayBoard } from './cards'
+import { boardCath, cardLines, ticketExtra, ticketState, todayBoard } from './cards'
 import { SLATE_ICONS, SLATE_TICK, mountBooth } from './booth'
 import { startPosterPlay } from './posterplay'
 
@@ -311,7 +311,7 @@ try {
     board.setAttribute('aria-label', "Today's market")
     board.innerHTML =
       `<p class="today-week"><span class="today-head">Today at the market</span><span class="today-run-row"><span class="today-dots" role="img" aria-label="${b.week.filter(Boolean).length} of the last 7 days played">${b.week.map((on) => `<i${on ? ' data-on' : ''}></i>`).join('')}</span>${b.streak > 0 ? `<span class="${b.pennant ? 'today-pennant' : 'today-run'}">${b.streak}-day run</span>` : ''}</span></p>` +
-      `<p class="today-tags">${tags.map((t) => `<a class="today-tag" href="/${t.game}/" data-game="${t.game}"${t.done ? ' data-done' : ''} title="${t.label}"><svg class="today-icon" viewBox="0 0 24 24" aria-hidden="true">${SLATE_ICONS[t.game] ?? ''}${t.done ? SLATE_TICK : ''}</svg><span class="today-name">${names[t.game]}</span><small${!t.done && t.game !== 'nightshift' ? ' data-todo' : ''}>${state(t)}</small></a>`).join('')}</p>`
+      `<p class="today-tags">${tags.map((t) => `<a class="today-tag" href="/${t.game}/" data-game="${t.game}" data-state="${ticketState(t)}"${t.done ? ' data-done' : ''} title="${t.label}"><svg class="today-icon" viewBox="0 0 24 24" aria-hidden="true">${SLATE_ICONS[t.game] ?? ''}${t.done ? SLATE_TICK : ''}</svg><span class="today-name">${names[t.game]}</span><small${!t.done && t.game !== 'nightshift' ? ' data-todo' : ''}>${state(t)}</small>${ticketExtra(t, 'tag')}</a>`).join('')}</p>`
     meta.replaceWith(board)
   }
 } catch {

@@ -44,3 +44,26 @@ describe('games page card lines (plan item 13)', () => {
     expect(runnelStreak({ '2026-10-29': 1 }, '2026-11-01')).toBe(0)
   })
 })
+
+// Plan item 920: a daily's ticket state and picture, shared by the desktop slate and the phone strip.
+describe('item 920: market tickets', async () => {
+  const { ticketState, ticketExtra, listJobs } = await import('../site/src/cards')
+  it('reads to play, played and won', () => {
+    expect(ticketState({ game: 'runnel', done: false, label: 'Runnel to play' })).toBe('todo')
+    expect(ticketState({ game: 'runnel', done: true, label: 'Solved in 31' })).toBe('won')
+    expect(ticketState({ game: 'cathnivore', done: true, label: 'Market played' })).toBe('played')
+    expect(ticketState({ game: 'cathnivore', done: true, label: 'Market won' })).toBe('won')
+    expect(ticketState({ game: 'hedgerow', done: true, label: 'Daily: best 3' })).toBe('played')
+    expect(ticketState({ game: 'nightshift', done: false, label: '0 of 5 names crossed off' })).toBe('todo')
+    expect(ticketState({ game: 'nightshift', done: false, label: '2 of 5 names crossed off' })).toBe('played')
+    expect(ticketState({ game: 'nightshift', done: false, label: '5 of 5 names crossed off' })).toBe('won')
+  })
+  it('crosses a mugshot slot per name and flies a pennant once won', () => {
+    expect(listJobs({ label: '3 of 5 names crossed off' })).toBe(3)
+    const mugs = ticketExtra({ game: 'nightshift', done: false, label: '3 of 5 names crossed off' }, 'tag')
+    expect(mugs.match(/<i/g)?.length).toBe(5)
+    expect(mugs.match(/data-x/g)?.length).toBe(3)
+    expect(ticketExtra({ game: 'runnel', done: true, label: 'Solved' }, 'slate')).toContain('slate-pennant')
+    expect(ticketExtra({ game: 'hedgerow', done: false, label: '' }, 'slate')).toBe('')
+  })
+})

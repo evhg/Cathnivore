@@ -150,6 +150,24 @@ export function todayBoard(storage: Pick<Storage, 'getItem'>, now: Date): TodayB
   return { tags, week, streak, pennant: streak >= 3, any: week.some(Boolean) || jobs > 0 }
 }
 
+/** Plan item 920: a daily's ticket state: to play, played, or won (a solved Runnel, a won Market, all five names). */
+export type TicketState = 'todo' | 'played' | 'won'
+/** Plan item 920: names crossed off The List, from NIGHT SHIFT's tag ('2 of 5 names crossed off'). */
+export function listJobs(t: { label: string }): number {
+  return Math.max(0, Math.min(5, Number(/^(\d+) of 5/.exec(t.label)?.[1] ?? 0)))
+}
+export function ticketState(t: { game: string; done: boolean; label: string }): TicketState {
+  if (t.game === 'nightshift') return listJobs(t) >= 5 ? 'won' : listJobs(t) > 0 ? 'played' : 'todo'
+  if (!t.done) return 'todo'
+  return t.game === 'runnel' || t.label === 'Market won' ? 'won' : 'played'
+}
+/** Plan item 920: the ticket's state picture: NIGHT SHIFT's five mugshot slots (crossed as names fall), else a gold
+ *  pennant once won. */
+export function ticketExtra(t: { game: string; done: boolean; label: string }, cls: string): string {
+  if (t.game === 'nightshift') return `<span class="${cls}-mugs" aria-hidden="true">${Array.from({ length: 5 }, (_, i) => `<i${i < listJobs(t) ? ' data-x' : ''}></i>`).join('')}</span>`
+  return ticketState(t) === 'won' ? `<svg class="${cls}-pennant" viewBox="0 0 20 14" aria-hidden="true"><path d="M1 1h18l-4 6 4 6H1z"/></svg>` : ''
+}
+
 /** Plan item 452: Cath answers today's board: she points at the first daily not played yet and names it, and cheers
  *  once all three are done. Null on a first visit (her rotating daily line stays). */
 export function boardCath(b: TodayBoard): { line: string; pose: 'point' | 'cheer'; expression: 'smirk' | 'delighted' } | null {

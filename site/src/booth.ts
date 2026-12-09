@@ -4,7 +4,7 @@
 // desktop width) as two SVG layers: the back (posts, roof, board) behind Cath and the words, the counter in front of
 // her. Phones keep their own hero (item 238), so this draws nothing under 1200 px or on a portrait screen.
 
-import { todayBoard, type TodayBoard } from './cards'
+import { ticketExtra, ticketState, todayBoard, type TodayBoard } from './cards'
 
 const NS = 'http://www.w3.org/2000/svg'
 const r = (n: number): string => String(Math.round(n * 10) / 10)
@@ -401,23 +401,13 @@ function placeSlate(hero: HTMLElement, l: number, rgt: number, t: number, b: num
     : ''
   const streak = board && board.streak > 0 ? `<span class="slate-streak"${board.pennant ? ' data-pennant' : ''}>${board.streak}-day run</span>` : ''
   const run = week || streak ? `<span class="slate-run">${week}${streak}</span>` : ''
-  // Plan item 920: each daily a chalk ticket that reads today's state: to play, played, or won (a solved Runnel, a
-  // won Market, all five names); NIGHT SHIFT's carries the List's five mugshot slots, crossed as names fall.
-  const jobsOf = (x: { label: string }) => Math.max(0, Math.min(5, Number(/^(\d+) of 5/.exec(x.label)?.[1] ?? 0)))
-  const stateOf = (x: { game: string; done: boolean; label: string }): 'todo' | 'played' | 'won' =>
-    x.game === 'nightshift' ? (jobsOf(x) >= 5 ? 'won' : jobsOf(x) > 0 ? 'played' : 'todo') : !x.done ? 'todo' : x.game === 'runnel' || x.label === 'Market won' ? 'won' : 'played'
-  const extra = (x: { game: string; done: boolean; label: string }): string =>
-    x.game === 'nightshift'
-      ? `<span class="slate-mugs" aria-hidden="true">${Array.from({ length: 5 }, (_, i) => `<i${i < jobsOf(x) ? ' data-x' : ''}></i>`).join('')}</span>`
-      : stateOf(x) === 'won'
-        ? '<svg class="slate-pennant" viewBox="0 0 20 14" aria-hidden="true"><path d="M1 1h18l-4 6 4 6H1z"/></svg>'
-        : ''
+  // Plan item 920: each daily a chalk ticket that reads today's state (cards.ts ticketState, ticketExtra)
   slate.innerHTML =
     `<span class="slate-head">Today at the market${run}</span>` +
     tags
       .map(
         (x) =>
-          `<a href="/${x.game}/" data-game="${x.game}" data-state="${stateOf(x)}"${x.done ? ' data-done' : ''}><svg class="slate-icon" viewBox="0 0 24 24" aria-hidden="true">${SLATE_ICONS[x.game] ?? ''}${x.done ? SLATE_TICK : ''}</svg><span class="slate-line"><span class="slate-name">${names[x.game]}</span><small${!x.done && x.game !== 'nightshift' ? ' data-todo' : ''}>${note(x)}</small></span>${extra(x)}</a>`,
+          `<a href="/${x.game}/" data-game="${x.game}" data-state="${ticketState(x)}"${x.done ? ' data-done' : ''}><svg class="slate-icon" viewBox="0 0 24 24" aria-hidden="true">${SLATE_ICONS[x.game] ?? ''}${x.done ? SLATE_TICK : ''}</svg><span class="slate-line"><span class="slate-name">${names[x.game]}</span><small${!x.done && x.game !== 'nightshift' ? ' data-todo' : ''}>${note(x)}</small></span>${ticketExtra(x, 'slate')}</a>`,
       )
       .join('')
   const w = rgt - l
