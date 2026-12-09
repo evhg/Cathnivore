@@ -193,10 +193,17 @@ function paint(g: CanvasRenderingContext2D, d: SignDef, c: Cell): void {
       });
     } else {
       let fs = h * 0.66;
+      // Plan item 928: Latin tube letters stand a little apart (tracking 0.07 em), so the tubes' glow doesn't fill a
+      // letter's counters: 'NOODLE BAR''s N read as an M on a phone.
+      const track = (n: number) => (cjk ? "0px" : `${(n * 0.07).toFixed(2)}px`)
       g.font = `bold ${fs}px ${cjk ? CJK : SANS}`;
+      g.letterSpacing = track(fs);
       const m = g.measureText(d.text).width;
-      if (m > w * 0.9) fs *= (w * 0.9) / m;
+      // (a bordered sign keeps its letters clear of the border's tube: NOODLE BAR's N stood against its left edge)
+      const fill = d.text.length > 6 && h > 40 ? 0.8 : 0.9;
+      if (m > w * fill) fs *= (w * fill) / m;
       g.font = `bold ${fs}px ${cjk ? CJK : SANS}`;
+      g.letterSpacing = track(fs);
       g.textAlign = "center";
       g.textBaseline = "middle";
       draw((lw, color, blur) => {
@@ -207,6 +214,7 @@ function paint(g: CanvasRenderingContext2D, d: SignDef, c: Cell): void {
         g.lineJoin = "round";
         g.strokeText(d.text, x0 + w / 2, y0 + h / 2 + fs * 0.04);
       });
+      g.letterSpacing = "0px";
       // A thin tube border on longer signs.
       if (d.text.length > 6 && h > 40) {
         g.shadowBlur = 8;
@@ -285,10 +293,14 @@ function paint(g: CanvasRenderingContext2D, d: SignDef, c: Cell): void {
       roundRect(g, x0 + 3, y0 + 3, w - 6, h - 6, Math.min(12, h * 0.12));
       g.stroke();
       let fs = h * 0.66;
+      // Plan item 928: tracked a little (0.08 em) and kept clear of the rim: 'NOODLE BAR''s N, against the rim's left
+      // edge, read as an M on a phone.
       g.font = `bold ${fs}px ${cjk ? CJK : SANS}`;
+      g.letterSpacing = cjk ? "0px" : `${(fs * 0.08).toFixed(2)}px`;
       const m = g.measureText(d.text).width;
-      if (m > w * 0.86) fs *= (w * 0.86) / m;
+      if (m > w * 0.78) fs *= (w * 0.78) / m;
       g.font = `bold ${fs}px ${cjk ? CJK : SANS}`;
+      g.letterSpacing = cjk ? "0px" : `${(fs * 0.08).toFixed(2)}px`;
       g.textAlign = "center";
       g.textBaseline = "middle";
       g.fillStyle = core;
@@ -296,6 +308,7 @@ function paint(g: CanvasRenderingContext2D, d: SignDef, c: Cell): void {
       g.shadowBlur = fs * 0.12;
       g.fillText(d.text, x0 + w / 2, y0 + h / 2 + fs * 0.05);
       g.shadowBlur = 0;
+      g.letterSpacing = "0px";
     } else {
       const grad = g.createLinearGradient(0, y0, 0, y0 + h);
       grad.addColorStop(0, `#${col.clone().lerp(new THREE.Color("#ffffff"), 0.35).getHexString()}`);
