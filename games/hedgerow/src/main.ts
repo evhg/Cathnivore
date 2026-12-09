@@ -208,6 +208,7 @@ import { Player, Recorder, applyAction, decodeReplay, encodeReplay, restoreRun, 
 import { ROSETTES, newRosettes } from "./rosettes";
 import { setupAlmanac } from "./almanac";
 import { towerRole, type TowerRole } from "./roles";
+import { ROLE_BASE, towerRole as fieldRole } from "./towerRole";
 import { leakDebrief } from "./debrief";
 import { cheer, panic } from "./farmfolk";
 import { ringLayout } from "./buildring";
@@ -3338,6 +3339,9 @@ function towerTray(p: HTMLElement, g: Game): void {
     roleWord.className = "tray-role-word";
     roleWord.dataset.role = role;
     roleWord.textContent = ROLE_NAMES[role];
+    // Plan item 935: on a phone the word is a chip in its field base's colour (item 926), so the shop and the field
+    // say the same thing; the desktop keeps its band.
+    roleWord.style.setProperty("--role-rim", ROLE_BASE[fieldRole(kind)].rim);
     const pips = trayPips(g, kind);
     // Plan item 628: the packet's back, printed with its numbers: it slides up over the picture when the packet is
     // picked (a tap or a click with no plot chosen) or focused.

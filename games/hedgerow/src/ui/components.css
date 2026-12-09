@@ -6447,3 +6447,26 @@ body:has(#dlg-pause[open]) .paused-note {
   padding: 3px 4px 2px;
 }
 .gate-plate[data-on-depot][data-town] .gate-plate-town { margin: 0; padding-inline: 5px; letter-spacing: 0.02em; }
+
+/* Plan item 935: an upright phone's packet says what the tower does, as the desktop's does: its role word as a chip
+   in the colour of its base on the field (item 926: red shoots, blue slows, purple splashes, gold earns, rose boosts),
+   standing on the rule over the name strip (the 14 px ink glyph goes), so it covers the art's foot, not its head. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .play .tray-wrap .tray .tray-tower .tray-role { display: none; }
+  .play .tray-wrap .tray .tray-tower .tray-role-word {
+    position: absolute;
+    bottom: 35px;
+    left: 3px;
+    z-index: var(--z-raise);
+    display: block;
+    padding: 1px 5px 2px;
+    border-radius: 999px;
+    background: var(--role-rim, var(--ink-2));
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 35%, transparent);
+    color: var(--paper-hi);
+    font: 800 var(--fs-label) / 1 var(--font-ui);
+    letter-spacing: 0.01em;
+    pointer-events: none;
+  }
+  .play .tray-wrap .tray .tray-tower[data-answers] .tray-role-word { display: none; }
+}
