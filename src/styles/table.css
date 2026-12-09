@@ -3071,8 +3071,9 @@ section.map-wrap.map-wrap[data-zoom] > :not(svg.map, .sheet-overlay) { opacity: 
   .game:has(.cath-dock) .map-wrap { flex-direction: column; justify-content: flex-start; }
   /* ...and Hollowell's placard hangs on the frame's top edge, over the board's paper, not in a row above it */
   .game:has(.cath-dock) .map-wrap { margin-top: -46px; padding-top: 48px; }
-  .game:has(.cath-dock) .event-ticket { top: 47px; }
-  .game:has(.cath-dock) .map-wrap > .map-key { translate: 0 46px; }
+  .game:has(.cath-dock) .event-ticket { top: 53px; }
+  /* Plan item 945: the key drops under Pell's half-length figure at the board's top right. */
+  .game:has(.cath-dock) .map-wrap > .map-key { translate: 0 84px; }
   .game:has(.cath-dock) .beas-drawing { top: calc(var(--sp-2) + 62px); }
   .map-wrap > .cath-dock { flex: none; align-self: stretch; z-index: var(--z-map-fx); margin: 2px -2px -2px; }
   /* the board's 10 px drop (room for item 212's pennant) is the placard row's now: dropped, it ran 7 px onto the
@@ -4861,37 +4862,40 @@ html.no-animations .table-cath-line { animation: none; }
     position: relative;
     display: block;
     z-index: var(--z-sheet);
-    margin-block: -2px -3px;
+    /* Plan item 945: the clipboard is 8 px taller than item 212's placard; its foot laps the board's frame instead,
+       so the board keeps its box. */
+    margin-block: -2px -11px;
   }
 
+  /* Plan item 945: Pell's memo clipboard. White plastic on a chrome clip, a clinical blue rule along its head, three
+     glossy tabs (each move's picture and name, its target as a chip, its place on the conveyor as pips) and Pell at half
+     length standing at its right end, over the board's empty top-right corner, answering Cath's figure at the
+     bottom left. A tap opens the three memos as a sheet, as the placard did. */
   .papers-placard {
     position: relative;
     display: flex;
-    align-items: center;
-    gap: 4px;
+    align-items: stretch;
+    gap: 3px;
     width: 100%;
-    height: 44px;
+    height: 52px;
     min-height: 0;
     margin: 0;
-    padding: 0 26px 0 2px;
+    padding: 6px 66px 4px 4px;
     border: 0;
-    border-radius: 22px 12px 12px 22px;
-    /* Plan item 414: Hollowell's boardroom rail, not the players' newsprint: a backlit acrylic bar in a chrome
-       bezel, a hard specular band across its top, its orange rail along the foot, slate sans caps. */
+    border-radius: 10px;
     background:
-      linear-gradient(180deg, color-mix(in srgb, white 72%, transparent) 0 1px, color-mix(in srgb, white 30%, transparent) 1px 36%, transparent 36%),
-      linear-gradient(var(--hollowell), var(--hollowell-lo)) bottom / 100% 3px no-repeat,
-      radial-gradient(60% 120% at 55% 30%, color-mix(in srgb, white 18%, transparent), transparent 72%),
-      linear-gradient(180deg, var(--corp-lightbox), var(--corp-lightbox-lo));
+      linear-gradient(var(--hollowell), var(--hollowell-lo)) bottom / 100% 2px no-repeat,
+      linear-gradient(180deg, color-mix(in srgb, white 80%, transparent) 0 1px, transparent 1px 3px, var(--clipboard-rule) 3px 5px, transparent 5px),
+      linear-gradient(180deg, var(--corp-plaque-hi), var(--corp-acrylic-lo));
     box-shadow:
-      inset 0 0 0 1.5px var(--corp-chrome),
-      inset 0 0 0 2.5px color-mix(in srgb, white 55%, transparent),
-      inset 0 0 8px 1px color-mix(in srgb, white 28%, transparent),
+      inset 0 0 0 1px var(--corp-chrome),
+      inset 0 -3px 6px -2px color-mix(in srgb, var(--corp-slate) 18%, transparent),
       var(--e2);
     color: var(--corp-slate);
-    font: 600 var(--fs-caption)/1.1 var(--font-ui);
+    font: 700 var(--fs-caption)/1.1 var(--font-ui);
     text-align: left;
     transform: none;
+    --clipboard-rule: color-mix(in srgb, var(--corp-slate) 50%, var(--candor) 50%);
   }
 
   .papers-placard:focus-visible {
@@ -4899,140 +4903,187 @@ html.no-animations .table-cath-line { animation: none; }
     outline-offset: 2px;
   }
 
-  .papers-placard-face {
-    position: relative;
-    flex: none;
-    width: 40px;
-    height: 40px;
-    overflow: hidden;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 50% 22%, color-mix(in srgb, var(--hollowell-highlight) 55%, white) 0 18%, transparent 62%),
-      linear-gradient(180deg, color-mix(in srgb, var(--hollowell-ink) 60%, black), color-mix(in srgb, var(--hollowell-ink) 22%, black));
-    box-shadow:
-      0 0 0 1.5px color-mix(in srgb, var(--hollowell-ink) 30%, black),
-      0 0 0 3px var(--hollowell);
+  /* The clip: a chrome bar across the clipboard's head. */
+  .papers-placard-clip {
+    position: absolute;
+    top: -4px;
+    left: calc(50% - 64px);
+    width: 64px;
+    height: 9px;
+    border-radius: 3px 3px 5px 5px;
+    background: linear-gradient(180deg, var(--corp-plaque-hi), var(--corp-chrome) 70%, var(--corp-plaque-rim));
+    box-shadow: 0 1px 1px color-mix(in srgb, var(--corp-slate) 40%, transparent);
   }
 
-  .papers-placard-face svg {
+  /* Pell at half length: 94 px tall (his shoulders cropped at the box, so he clears Saltmarsh's badge), his feet (the suit's hem) over the board's top-right corner, his head proud of
+     the clipboard's top. Taps go through to the clipboard (the whole thing is the button). */
+  .papers-placard-bust {
+    position: absolute;
+    z-index: var(--z-raised);
+    top: -5px;
+    right: -6px;
+    width: 63px;
+    height: 94px;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 3px color-mix(in srgb, var(--corp-slate) 35%, transparent));
+  }
+
+  .papers-placard-bust svg.exec-portrait {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* His plastic nameplate at the hem, in Hollowell's orange. */
+  .papers-placard-name {
     position: absolute;
     left: 50%;
-    top: -13px;
-    width: 67px;
-    height: auto;
-    transform: translateX(-50%);
-  }
-
-  /* Plan item 237: Pell's medallion breaks the placard's frame, 56 px across with a glossy plastic rim (the
-     corporations are over-lit plastic), so the antagonist has a face at the table on a phone. */
-  /* Plan item 383: the medallion hangs from the rail's left end: its top 4 px under the rail's, so its ring clears
-     the tally's foot (centred, it stood 6 px proud and its ring sat 7 px over the tally), its foot over the board's
-     corner. */
-  .papers-placard-face {
-    width: 56px;
-    height: 56px;
-    /* Plan item 769: 3 px higher than item 383 hung it, so its face ends where the board's frame begins (the board is
-       the hero; only its outer ring meets the cloth's empty corner) and its ring still clears the tally's foot. */
-    margin-block: 9px -9px;
-    margin-inline-start: -2px;
-    box-shadow:
-      0 0 0 2px color-mix(in srgb, var(--hollowell-ink) 30%, black),
-      0 0 0 4px var(--hollowell),
-      0 0 0 5px color-mix(in srgb, var(--hollowell-ink) 40%, black),
-      var(--e2);
-  }
-
-  .papers-placard-face svg { top: -18px; width: 94px; }
-  .papers-placard-face svg.exec-portrait { inset: 0; top: 0; left: 0; width: 100%; height: 100%; transform: none; }
-
-  /* Bea's drawing steps down out from under the hanging medallion. */
-  .beas-drawing { top: calc(var(--sp-2) + 16px); }
-
-  .papers-placard-face::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: linear-gradient(150deg, color-mix(in srgb, white 42%, transparent) 0 22%, transparent 34%);
-    pointer-events: none;
+    bottom: -2px;
+    translate: -50% 0;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--hollowell-highlight), var(--hollowell) 55%, var(--hollowell-lo));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hollowell-ink) 45%, transparent);
+    color: var(--hollowell-ink);
+    font: 800 var(--fs-caption)/1.15 var(--font-ui);
+    white-space: nowrap;
   }
 
   .papers-placard-slot {
-    display: flex;
+    position: relative;
+    display: grid;
     flex: 1 1 0;
-    align-items: center;
-    gap: 3px;
+    align-content: center;
+    gap: 2px;
     min-width: 0;
-    height: 36px;
-    padding: 0 3px;
-    border-radius: 8px;
-  }
-
-  .papers-placard-slot + .papers-placard-slot {
-    box-shadow: inset 1px 0 0 color-mix(in srgb, var(--hollowell-ink) 16%, transparent);
-    border-radius: 0 8px 8px 0;
-  }
-
-  .papers-placard-slot {
+    padding: 2px 3px 6px 4px;
+    border-radius: 7px;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, white 85%, transparent) 0 40%, transparent 40%),
+      linear-gradient(180deg, var(--corp-plaque-hi), var(--corp-lightbox));
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--corp-chrome) 75%, transparent),
+      0 1px 2px color-mix(in srgb, var(--corp-slate) 22%, transparent);
     animation: papers-slot-in var(--dur-moment) var(--ease-settle) both;
   }
 
   .papers-placard-slot[data-hot] {
-    background: color-mix(in srgb, var(--hollowell) 22%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--hollowell) 26%, white), color-mix(in srgb, var(--hollowell) 40%, var(--corp-lightbox)));
   }
 
-  .papers-placard-slot svg.plan-art {
-    flex: none;
-    width: 20px;
-    height: 20px;
-  }
-
-  .papers-placard-words {
-    display: grid;
+  .papers-placard-head {
+    display: flex;
+    align-items: center;
+    gap: 3px;
     min-width: 0;
   }
 
-  .papers-placard-words > * {
+  .papers-placard-head svg.plan-art {
+    flex: none;
+    width: 17px;
+    height: 17px;
+  }
+
+  .papers-placard-head b {
     overflow: hidden;
+    font: 800 var(--fs-caption)/1.1 var(--font-ui);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
-  .papers-placard-words b {
+  .papers-placard-more {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    padding: 0 3px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--hollowell) 30%, white), color-mix(in srgb, var(--hollowell) 48%, white));
+    color: var(--hollowell-ink);
     font: 800 var(--fs-caption)/1.15 var(--font-ui);
-    letter-spacing: .05em;
-    text-transform: uppercase;
   }
 
-  .papers-placard-words span {
-    font-weight: 700;
+  .papers-placard-chip,
+  .papers-placard-none {
+    justify-self: start;
+    max-width: 100%;
+    overflow: hidden;
+    font: 700 var(--fs-caption)/1.15 var(--font-ui);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .papers-placard-chip {
+    min-width: 0;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--corp-slate);
+    color: var(--corp-plaque-hi);
     text-transform: capitalize;
   }
 
-  .papers-placard-slot + .papers-placard-slot {
-    box-shadow: inset 1px 0 0 color-mix(in srgb, var(--corp-chrome) 70%, transparent);
+  /* Orange-tinted plastic: Hollowell's ink on it reads at 5.9:1 or better. */
+  .papers-placard-chip[data-region] {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--hollowell) 30%, white), color-mix(in srgb, var(--hollowell) 48%, white));
+    color: var(--hollowell-ink);
+    text-transform: none;
   }
 
-  .papers-placard-caret {
-    border-color: var(--corp-slate);
+  .papers-placard-none {
+    color: color-mix(in srgb, var(--corp-slate) 78%, var(--corp-lightbox));
+    font-style: italic;
+    font-weight: 600;
   }
 
-  /* A chevron that turns over when the sheet is open. */
+  /* The conveyor: three pips along the tab's foot, lit up to the card's slot (Scout 1, Expand 2, Squeeze 3). */
+  .papers-placard-pips {
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    bottom: 2px;
+    display: flex;
+    gap: 2px;
+  }
+
+  .papers-placard-pips i {
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--corp-chrome) 45%, transparent);
+  }
+
+  .papers-placard-pips[data-step="1"] i:nth-child(-n + 1),
+  .papers-placard-pips[data-step="2"] i:nth-child(-n + 2),
+  .papers-placard-pips[data-step="3"] i {
+    background: var(--hollowell);
+  }
+
+  /* Bea's drawing steps down out from under the clipboard. */
+  .beas-drawing { top: calc(var(--sp-2) + 16px); }
+
+  /* A chevron set in the clip that turns over when the sheet is open. */
   .papers-placard-caret {
     position: absolute;
-    right: 10px;
-    top: 50%;
+    left: calc(50% - 36px);
+    top: -2px;
     width: 8px;
     height: 8px;
-    border: solid var(--hollowell-ink);
-    border-width: 0 2px 2px 0;
-    translate: 0 -70%;
+  }
+
+  .papers-placard-caret::after {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: -1px;
+    width: 4px;
+    height: 4px;
+    border: solid var(--corp-slate);
+    border-width: 0 1.5px 1.5px 0;
     rotate: 45deg;
     transition: rotate var(--dur-base) var(--ease-settle), translate var(--dur-base) var(--ease-settle);
   }
 
-  .papers-placard[aria-expanded="true"] .papers-placard-caret {
-    translate: 0 -20%;
+  .papers-placard[aria-expanded="true"] .papers-placard-caret::after {
+    translate: 0 2px;
     rotate: 225deg;
   }
 

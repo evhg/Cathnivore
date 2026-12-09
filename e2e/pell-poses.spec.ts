@@ -22,7 +22,7 @@ async function start(page: Page) {
   await page.waitForFunction(() => typeof (window as unknown as { cathnivorePell?: unknown }).cathnivorePell === 'function')
 }
 
-const portrait = (name: string) => (name === 'phone' ? '.papers-placard-face svg.exec-portrait' : '[data-rival] svg.exec-portrait')
+const portrait = (name: string) => (name === 'phone' ? '.papers-placard-bust svg.exec-portrait' : '[data-rival] svg.exec-portrait')
 
 test('Pell takes five poses from the table, each within 300 ms', async ({ page }, testInfo) => {
   test.skip(!['phone', 'desktop-chromium'].includes(testInfo.project.name), 'P and D')

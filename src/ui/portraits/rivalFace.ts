@@ -37,3 +37,26 @@ export function pellPoseFor(events: readonly GameEvent[], papersMoved: boolean):
   if (events.some((e) => e.type === 'expand' && e.piece !== 'doubt')) return 'smug'
   return null
 }
+
+/**
+ * Plan item 945: Pell's pose for one beat of Hollowell's turn as it plays back (item 34's steps), so his figure at the
+ * phone table acts the turn: a Squeeze that costs the table something has him gloating, one that is blocked (nothing
+ * lost) rattles him, as a freed region does; a new Outlet or Buyout leaves him smug, a Scout scheming. `null` for a
+ * step that isn't his.
+ */
+export function pellBeatPose(event: GameEvent | undefined): PellPose | null {
+  if (!event) return null
+  switch (event.type) {
+    case 'squeeze':
+      return event.lostLand || event.stallRemoved || event.trustLoss > 0 ? 'gloat' : 'rattled'
+    case 'liberated':
+    case 'riftSplit':
+      return 'rattled'
+    case 'expand':
+      return event.piece === 'doubt' ? null : 'smug'
+    case 'scout':
+      return 'scheme'
+    default:
+      return null
+  }
+}

@@ -32,9 +32,9 @@ async function pixelDiff(page: Page, a: Buffer, b: Buffer): Promise<number> {
 }
 
 test('Pell is drawn in Hollowell\'s style and reads unlike Mara', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'phone', 'the phone shows both faces as portraits (the papers medallion and the counter bench)')
+  test.skip(testInfo.project.name !== 'phone', 'the phone shows both faces as portraits (the clipboard Pell and the counter bench)')
   await start(page)
-  const pell = page.locator('.papers-placard-face svg').first()
+  const pell = page.locator('.papers-placard-bust svg').first()
   const mara = page.locator('[data-table-producer="mara"] svg').first()
   await expect(pell).toBeVisible()
   await expect(mara).toBeVisible()

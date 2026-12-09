@@ -96,11 +96,12 @@ function Eye({ cx, pose, lid, id }: { cx: number; pose: PellPose; lid: number; i
   )
 }
 
-export default function ExecPortrait({ mood, title, crop = 'bust' }: { mood: PellPose; title?: string; crop?: 'bust' | 'face' }) {
+export default function ExecPortrait({ mood, title, crop = 'bust' }: { mood: PellPose; title?: string; crop?: 'bust' | 'face' | 'half' }) {
   const id = useId().replace(/:/g, '')
   const g = (n: string) => `url(#${id}-${n})`
   const [lidL, lidR] = LIDS[mood]
-  const viewBox = crop === 'face' ? '25 16 70 70' : '18 14 84 84'
+  // Plan item 945: `half` is the half-length figure, the suit to its foot, for a phone's table.
+  const viewBox = crop === 'face' ? '25 16 70 70' : crop === 'half' ? '24 16 72 108' : '18 14 84 84'
   return (
     <svg className="exec-portrait" viewBox={viewBox} role="img" aria-label={title} data-mood={mood} data-pell-pose={mood} data-crop={crop}>
       {title && <title>{title}</title>}

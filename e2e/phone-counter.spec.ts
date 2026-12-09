@@ -192,26 +192,27 @@ test('the phone tally names each figure', async ({ page }, info) => {
   }
 })
 
-// Plan item 383: Pell's medallion hangs from the papers rail's left end, its ring clear of the tally's foot and of
-// Bea's drawing on the table; the rail's plates read at 13 px or more.
-test("the rail's medallion clears the tally and the table's drawing", async ({ page }, info) => {
+// Plan item 383, as item 945 redrew it: Pell (half length at the clipboard's right end) clears the tally's foot and
+// Bea's drawing on the table; the clipboard's words read at 13 px or more.
+test("the clipboard's Pell clears the tally and the table's drawing", async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'the upright phone')
   for (const size of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
     await page.setViewportSize(size)
     await page.goto('/')
     await page.getByText('Quick Game').click()
     await page.getByRole('button', { name: 'Start' }).click()
-    await page.locator('.papers-placard-face').waitFor()
+    await page.locator('.papers-placard-bust').waitFor()
     const m = await page.evaluate(() => {
       const r = (s: string) => document.querySelector(s)!.getBoundingClientRect()
-      const face = r('.papers-placard-face')
-      const ring = 5 // the medallion's outer ring (box-shadow)
+      // his drawn head (the hair's top) and his whole box
+      const face = { top: r('.papers-placard-bust .pell-hair').top, bottom: r('.papers-placard-bust').bottom, right: r('.papers-placard-bust').right, left: r('.papers-placard-bust').left }
+      const ring = 0
       const drawing = document.querySelector('.beas-drawing')?.getBoundingClientRect()
       return {
         gapTally: face.top - ring - r('.market-board').bottom,
         drawingGap: drawing ? drawing.top - (face.bottom + ring) : 99,
         overlapsX: drawing ? drawing.left < face.right + ring : false,
-        plates: [...document.querySelectorAll('.papers-placard-words > *')].map((e) => parseFloat(getComputedStyle(e).fontSize)),
+        plates: [...document.querySelectorAll('.papers-placard-head b, .papers-placard-chip, .papers-placard-none, .papers-placard-name')].map((e) => parseFloat(getComputedStyle(e).fontSize)),
       }
     })
     expect(m.gapTally, JSON.stringify(m)).toBeGreaterThanOrEqual(0)
@@ -244,7 +245,7 @@ for (const scheme of ['light', 'dark'] as const) {
         bea: r(document.querySelector('.beas-drawing')!),
         beaInDock: !!document.querySelector('.cath-dock .beas-drawing'),
         board: r(document.querySelector('.map-wrap svg.map')!),
-        pell: r(document.querySelector('.papers-placard-face')!),
+        pell: r(document.querySelector('.papers-placard')!),
         plates: [...document.querySelectorAll('.map .region-plaque')].map(r),
         hexes: [...document.querySelectorAll('.region-hex polygon')].map(r).filter((b) => b.width > 0),
       }
@@ -255,7 +256,8 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(m.lead.height).toBeGreaterThanOrEqual(90)
     expect(m.beaInDock).toBe(true)
     expect(m.board.height).toBeGreaterThanOrEqual(371)
-    // Hollowell's medallion sits on the papers rail and ends where the board begins.
+    // Hollowell's clipboard sits on the frame's top edge and ends where the board begins (item 945: Pell himself stands
+    // over the board's empty top-right corner; papers-placard.spec checks he meets no label).
     expect(m.pell.y + m.pell.height).toBeLessThanOrEqual(m.board.y + 0.5)
     for (const h of m.hexes) expect(meets(m.bea, h), JSON.stringify(m.bea)).toBe(false)
     for (const p of m.plates) {

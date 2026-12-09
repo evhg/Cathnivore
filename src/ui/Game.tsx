@@ -4,7 +4,7 @@ import { useMedia } from './useMedia'
 import { BoardObject } from './BoardObjects'
 import { MARKET_EVENTS } from '../engine/marketEvent'
 import { eventWasPrice } from './eventTag'
-import { PELL_EVENT_POSE, pellPoseFor, rivalMood, type PellEvent } from './portraits/rivalFace'
+import { PELL_EVENT_POSE, pellBeatPose, pellPoseFor, rivalMood, type PellEvent } from './portraits/rivalFace'
 import type { PellPose } from './portraits/ExecPortrait'
 import ExecPortrait from './portraits/ExecPortrait'
 import { lightFor } from './tableLight'
@@ -3501,6 +3501,9 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
             else setEnemyLanded(step)
             const cue = event && eventCue(event)
             if (cue) playCues([cue])
+            // Plan item 945: Pell at the table acts each of his beats as it plays.
+            const pose = pellBeatPose(event)
+            if (pose) pellReact(pose)
           }}
           // The guided tutorial holds each caption until it has been read (and its step moves on with it).
           hold={guidedStep?.waitFor === 'enemyTurn'}
@@ -4056,19 +4059,41 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
           .join(', ')}`}
         onClick={() => setPapersOpen((o) => !o)}
       >
-        <span className="papers-placard-face" aria-hidden="true">
-          <ExecPortrait mood={pellBeat ?? rivalMood(cathReaction.expression)} crop="face" />
+        {/* Plan item 945: Pell at half length at the board's top right, answering Cath's figure at the bottom left; his
+            pose follows the table (pellBeat), and the clipboard he holds out is his plan. */}
+        <span className="papers-placard-bust" data-pell-pose={pellBeat ?? rivalMood(cathReaction.expression)} aria-hidden="true">
+          <ExecPortrait mood={pellBeat ?? rivalMood(cathReaction.expression)} crop="half" />
+          <span className="papers-placard-name">G. Pell</span>
         </span>
-        {(['squeeze', 'expand', 'scout'] as const).map((slot) => (
-          // Keyed on the card, so a card the conveyor moves in re-mounts and stamps (the strip's arming can't show while folded).
-          <span key={`${slot}-${state[slot]?.id ?? 'none'}`} className="papers-placard-slot" data-slot={slot} data-hot={planHighlightSlot === slot || undefined} aria-hidden="true">
-            <PlanArt kind={slot} size={22} />
-            <span className="papers-placard-words">
-              <b>{slot === 'squeeze' ? 'Squeeze' : slot === 'expand' ? 'Expand' : 'Scout'}</b>
-              <span>{state[slot] ? pressureLabel(state[slot]) : 'Empty'}</span>
+        <span className="papers-placard-clip" aria-hidden="true" />
+        {(['squeeze', 'expand', 'scout'] as const).map((slot) => {
+          const card = state[slot]
+          const hits = card ? planPreview(state, slot).regions : []
+          const target = !card ? null : hits.length === 0 ? pressureLabel(card) : REGIONS[hits[0]!].name
+          const step = slot === 'scout' ? 1 : slot === 'expand' ? 2 : 3
+          return (
+            // Keyed on the card, so a card the conveyor moves in re-mounts and stamps (the strip's arming can't show while folded).
+            <span key={`${slot}-${card?.id ?? 'none'}`} className="papers-placard-slot" data-slot={slot} data-hot={planHighlightSlot === slot || undefined} data-empty={!card || undefined} aria-hidden="true">
+              {/* Plan item 945: where the card stands on the conveyor (Scout, then Expand, then Squeeze), as a three-pip bar
+                  along the tab's foot; a second target region is a '+1' tag at its top right. */}
+              <span className="papers-placard-pips" data-step={step}>
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="papers-placard-head">
+                <PlanArt kind={slot} size={18} />
+                <b>{slot === 'squeeze' ? 'Squeeze' : slot === 'expand' ? 'Expand' : 'Scout'}</b>
+              </span>
+              {hits.length > 1 && <span className="papers-placard-more">+{hits.length - 1}</span>}
+              {target ? (
+                <span className="papers-placard-chip" data-region={hits.length > 0 || undefined}>{target}</span>
+              ) : (
+                <span className="papers-placard-none">Empty</span>
+              )}
             </span>
-          </span>
-        ))}
+          )
+        })}
         <span className="papers-placard-caret" aria-hidden="true" />
       </button>
       <section ref={planStripRef} id="papers-sheet" className="plan-strip" aria-label="Tomorrow's papers" data-round={state.round} data-corp="hollowell" data-open={papersOpen || undefined}>
