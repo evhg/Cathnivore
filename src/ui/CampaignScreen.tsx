@@ -142,7 +142,8 @@ const VIG_H = 88
  *  her gallery pointer (item 778's): its brass tip rests inside the chapter's first home region, on its near side. The
  *  pointer is fitted by measuring the drawn fist and tip; refitted on resize and when the chapter changes. */
 /** Plan item 882: how far past the atlas's right edge a pointer that can't reach its region clear rests (the sea). */
-const POINTER_REACH = 24
+// (plan item 928: 56, was 24: the atlas's box runs past its painted sea, and at 24 the tip rested on the paper beside it)
+const POINTER_REACH = 56
 function PresentingCath({ chapter, expression }: { chapter: string | undefined; expression: CathExpression }) {
   const ref = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {

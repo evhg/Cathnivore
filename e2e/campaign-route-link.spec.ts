@@ -70,7 +70,12 @@ for (const [width, height] of [[1440, 900], [1280, 800], [1920, 1080]] as const)
       expect(r.hits, `${id}: the pointer meets no other region's name or landmark`).toBe(0)
       // a region she can reach clear she touches; a far one she points toward from the atlas's edge (it's ringed)
       if (r.reach === 'home') expect(r.tip, `${id}: the pointer's tip on ${r.home}`).toBe(0)
-      else expect(r.tipIn, `${id}: the pointer rests at the atlas's edge`).toBeLessThanOrEqual(40)
+      // (plan item 928: it rests in the painted sea about 56 px inside the atlas's box, which runs past the sea: at 24 px
+      // the tip lay on the paper beside the map)
+      else {
+        expect(r.tipIn, `${id}: the pointer rests at the atlas's edge`).toBeLessThanOrEqual(72)
+        expect(r.tipIn, `${id}: on the map's sea, not the paper beside it`).toBeGreaterThanOrEqual(40)
+      }
       expect(r.hand).toBeGreaterThan(-40)
       if (width === 1440) expect(r.cath).toBeGreaterThanOrEqual(520)
     }
