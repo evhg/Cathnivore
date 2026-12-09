@@ -4306,12 +4306,15 @@ html.no-animations .setup .setup-table .producer-card[data-seat] .pc-pick { anim
 
   /* The counter: a timber top she stands behind, its front panel carrying Start. */
   .setup[data-steps] .setup-counter {
-    grid-area: start; position: relative; z-index: var(--z-lift); margin: -8px -10px 0; border-radius: 6px 6px 3px 3px;
+    grid-area: start; position: relative; z-index: var(--z-lift); margin: -8px -10px 0; border-radius: 6px 6px 14px 14px;
     border-top: 12px solid var(--wood);
+    /* Plan item 944 line 4: its foot is a timber plinth, rounded like the table's rim beside it, so the stall column
+       ends on the same edge as the table instead of fading into its shadow at the page's foot. */
+    border-bottom: 10px solid var(--wood);
     background:
       repeating-linear-gradient(90deg, transparent 0 46px, color-mix(in srgb, var(--wood-lo) 30%, transparent) 46px 48px),
       linear-gradient(180deg, color-mix(in srgb, var(--wood) 55%, var(--paper)), color-mix(in srgb, var(--wood) 75%, var(--paper)));
-    box-shadow: inset 0 2px 0 var(--wood-lo), 0 12px 22px color-mix(in srgb, var(--ink) 22%, transparent);
+    box-shadow: inset 0 2px 0 var(--wood-lo), inset 0 -2px 0 var(--wood-lo), 0 6px 12px color-mix(in srgb, var(--ink) 16%, transparent);
   }
   .setup[data-steps] > button.setup-start {
     grid-area: start; position: relative; z-index: var(--z-sticky); align-self: center; justify-self: center;
