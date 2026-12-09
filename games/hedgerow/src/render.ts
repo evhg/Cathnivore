@@ -830,6 +830,11 @@ export class Renderer {
           for (let i = 0; i < 14; i++) this.parts.push(this.particle(end[0] + 0.5, end[1] + 0.2, "#f2c94c", "star", 0.08, 1));
           break;
         }
+        case "bossPhase":
+          // Plan item 952: the boss bar past a mark (66%, 33%): a plate comes off, an orange ring and a jolt.
+          this.kick(0.25);
+          this.ring(e.x, e.y - 0.3, "#ef7a2a", 1.8);
+          break;
         case "bossMove": {
           this.kick(0.35);
           this.ring(e.x, e.y - 0.3, "#d93a2f", 2.2);

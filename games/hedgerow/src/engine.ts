@@ -1306,6 +1306,14 @@ function bossMoves(game: Game): void {
     const plan = BOSS_MOVES[e.kind];
     if (!plan || e.hp <= 0) continue;
     if (e.charge && e.charge > 0) e.charge -= STEP;
+    // Plan item 952: every boss's bar has two marks, 66% and 33%: crossing one is a staged phase (it sheds a plate,
+    // Cath says a line). A picture-only event: the rules are unchanged (Fleet escorts below are their own).
+    const stage: 1 | 2 | 3 = e.hp <= maxHpOf(e) * 0.33 ? 3 : e.hp <= maxHpOf(e) * 0.66 ? 2 : 1;
+    if (stage > 1 && (e.stage ?? 1) < stage) {
+      e.stage = stage;
+      const q = enemyPoint(game.level, e);
+      game.events.push({ type: "bossPhase", kind: e.kind, phase: stage as 2 | 3, x: q.x, y: q.y });
+    }
     // Phased Plants (Hedgerow 2 M8): past level 30 a boss drops an escort at 66% and again at 33% of its bar.
     if (game.level.rules === "fleet" && game.level.id > 30) {
       const due = e.hp <= maxHpOf(e) * 0.33 ? 2 : e.hp <= maxHpOf(e) * 0.66 ? 1 : 0;
@@ -1687,6 +1695,8 @@ export interface Enemy {
   moveIdx?: number;
   /** Escort phases a Fleet boss has already triggered (66% and 33% of its bar; acts 4 and later). */
   escorts?: number;
+  /** Plan item 952: the boss's staged phase so far (1 whole, 2 past 66%, 3 past 33%). */
+  stage?: 1 | 2 | 3;
   /** Seconds until a carrier launches its next drones. */
   launchCd?: number;
   /** Seconds left charging at double speed. */
@@ -1859,6 +1869,8 @@ export type GameEvent =
   | { type: "merge"; tower: number; mega: MegaId; x: number; y: number }
   | { type: "ambush"; x: number; y: number; kind: EnemyKind; lane?: 1; in: number }
   | { type: "duel"; kind: EnemyKind }
+  /** Plan item 952: a boss's bar crossed 66% (phase 2) or 33% (phase 3). */
+  | { type: "bossPhase"; kind: EnemyKind; phase: 2 | 3; x: number; y: number }
   | { type: "duelStrike"; quality: number; round: number }
   | { type: "duelEnd"; kind: EnemyKind; won: boolean; total: number; perfect?: boolean }
   | {

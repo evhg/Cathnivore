@@ -2065,6 +2065,11 @@ export class Renderer3D {
         case "wave":
           if (e.early) this.floaters.add(`Early! +${e.early}`, new THREE.Vector3(game.hero.x, 1.4, game.hero.y), "#ffe27a", 1.1);
           break;
+        case "bossPhase":
+          // Plan item 952: the boss bar past a mark (66%, 33%): an orange ring and a jolt.
+          this.kick(0.3);
+          this.fx.ring(e.x, this.height(e.x, e.y) + 0.08, e.y, "#ef7a2a", 2.2, 0.5);
+          break;
         case "bossMove": {
           this.kick(0.45);
           const y = this.height(e.x, e.y);
@@ -5021,6 +5026,8 @@ export class Renderer3D {
     if (boss) {
       this.bossName.textContent = ENEMIES[boss.kind].name;
       this.bossFill.style.setProperty("--f", String(Math.max(0, boss.hp / maxHpOf(boss))));
+      // Plan item 952: which of the bar's thirds it's in (1 whole, 2 past 66%, 3 past 33%).
+      this.bossBar.dataset.phase = String(boss.stage ?? 1);
     }
   }
 }

@@ -1010,6 +1010,32 @@ describe("hedgerow: boss moves", () => {
     for (let i = 0; i < 300; i++) stepGame(game);
     expect(game.events.some((e) => e.type === "bossMove")).toBe(false);
   });
+
+  // Plan item 952: the boss bar's two marks are staged phases, each fired once, for every boss (picture only).
+  it("a boss's phase events fire once each at 66% and 33% of its bar", () => {
+    const game = newGame(strip());
+    sendWave(game);
+    game.spawnQueue = [];
+    const boss = spawn(game, "megadozer", 4);
+    boss.maxHp = boss.hp = 1000;
+    const full = 1000;
+    const phases: number[] = [];
+    const tick = () => {
+      boss.dist = 4;
+      stepGame(game);
+      for (const e of game.events.splice(0)) if (e.type === "bossPhase") phases.push(e.phase);
+    };
+    tick();
+    expect(phases).toEqual([]);
+    boss.hp = full * 0.6;
+    tick();
+    tick();
+    expect(phases).toEqual([2]);
+    boss.hp = full * 0.3;
+    tick();
+    tick();
+    expect(phases).toEqual([2, 3]);
+  });
 });
 
 describe("hedgerow: calling waves early", () => {

@@ -4,7 +4,7 @@
 
 import type { Box } from "./intro";
 
-export type BarkKind = "leak" | "boss" | "combo" | "pie" | "rally" | "neighbours" | "cleared";
+export type BarkKind = "leak" | "boss" | "phase" | "combo" | "pie" | "rally" | "neighbours" | "cleared";
 export type BarkFace = "smirk" | "delighted" | "determined" | "worried" | "wink";
 
 /** Seconds between two of her lines. */
@@ -18,6 +18,8 @@ export const COMBO_WINDOW = 1.5;
 const LINES: Record<BarkKind, { face: BarkFace; lines: readonly string[] }> = {
   leak: { face: "worried", lines: ["One's through! Tighten up.", "That one got past us.", "Mind the end of the lane!", "Not on my doorstep."] },
   boss: { face: "determined", lines: ["Here comes the big one.", "Hold steady. That's their boss.", "Right. Everything on that one."] },
+  // Plan item 952: a boss's bar past 66%, then 33% (the gate counts, so the second line lands on the second mark)
+  phase: { face: "determined", lines: ["That's a plate off it. Keep at it!", "It's coming apart. Finish it!", "It's buckling. Don't let up!"] },
   combo: { face: "delighted", lines: ["Look at them go!", "Beautiful. Keep it coming.", "That's how we do it here.", "Lovely work, all of you."] },
   pie: { face: "wink", lines: ["Fresh from the oven!", "Mind, it's hot.", "Have a slice of that."] },
   rally: { face: "delighted", lines: ["Come on, all of you!", "Everyone, now! Faster!", "Show them what we've got!"] },

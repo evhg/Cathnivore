@@ -6280,6 +6280,10 @@ function onEvents(g: Game, evs: GameEvent[]): void {
       case "bridge":
         if (ev.open) tip("bridge", "The swing bridge is up! Nothing crosses while it's open, so they bunch up in front of it. Splash them there.", "determined");
         break;
+      case "bossPhase":
+        // Plan item 952: the boss bar's 66% and 33% marks: Cath calls it.
+        bark(g, "phase");
+        break;
       case "bossMove":
         sfx.playBossMove(ev.move);
         toast(ev.text);
