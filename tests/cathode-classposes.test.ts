@@ -42,3 +42,28 @@ describe("NIGHT SHIFT class-pick poses (plan item 42)", () => {
       }
   }, 20_000); // about 2.5 s alone; it timed out at 5 s with the gates and e2e sharing the machine (2026-11-14)
 });
+
+// Plan item 932: the class pick as a kit-up. A real (unheld) 3 s audition puts each class's own weapon in her hand
+// within 800 ms of the pick, and the five weapons differ.
+const KIT_GUN: Record<string, string> = { ghost: "rifle", butcher: "shotgun", gunslinger: "revolver", wirewitch: "smg", fixer: "launcher" };
+describe("NIGHT SHIFT class-pick kit-up (plan item 932)", () => {
+  it("has each class's weapon in hand within 800 ms of the pick", () => {
+    for (const cls of CLASSES) {
+      const c = buildFrontCath(false);
+      c.kit(cls);
+      c.stance(cls, true);
+      c.play(cls, undefined, 3);
+      let t = 10;
+      let at: number | null = null;
+      for (let i = 0; i < 60; i++) {
+        t += 1 / 60;
+        c.update(1 / 60, t, { x: 0, z: 0 });
+        if (at === null && c.poseState.prop === KIT_GUN[cls]) at = i / 60;
+      }
+      expect(at, cls).not.toBeNull();
+      expect(at!, cls).toBeLessThanOrEqual(0.8);
+      // The Wirewitch's drone is up off her palm by then too.
+      if (cls === "wirewitch") expect(c.poseState.drone).toBe(true);
+    }
+  }, 30_000);
+});

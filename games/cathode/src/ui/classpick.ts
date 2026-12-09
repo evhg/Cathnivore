@@ -533,7 +533,8 @@ export function openClassPick(host: HTMLElement, onPick: (cls: ClassId) => void,
       e.classList.add("is-in");
     }
 
-    // The bars count up from where they were to the new class's numbers over 400 ms (item 781: the dials tween).
+    // Plan item 932: the dials sweep from 0 to the new class's numbers over 300 ms (they tweened from the old class's
+    // over 400 ms, item 781, and a near-equal stat barely moved).
     const start = CLASS_START_ATTRIBUTES[cls];
     for (const [a, b] of bars) {
       const lead = Math.round(start[a] - b.mean);
@@ -541,11 +542,11 @@ export function openClassPick(host: HTMLElement, onPick: (cls: ClassId) => void,
       b.d.dataset.sign = lead > 0 ? "up" : lead < 0 ? "down" : "even";
       b.d.setAttribute("aria-label", lead === 0 ? "the average" : `${Math.abs(lead)} ${lead > 0 ? "above" : "below"} the average`);
     }
-    const from = new Map([...bars].map(([a, b]) => [a, b.v]));
+    const from = new Map([...bars].map(([a]) => [a, 0]));
     const t0 = performance.now();
     cancelAnimationFrame(countRaf);
     const step = () => {
-      const u = still ? 1 : Math.min(1, (performance.now() - t0) / 400);
+      const u = still ? 1 : Math.min(1, (performance.now() - t0) / 300);
       const e = 1 - Math.pow(1 - u, 3);
       for (const [a, b] of bars) {
         const v = from.get(a)! + (start[a] - from.get(a)!) * e;

@@ -578,7 +578,10 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
   const DIP_S = 0.46;
   let lastDipMark = "";
   /** Plan item 42: a change of class turns her out and back to the lens over 400 ms (none under reduced motion). */
-  const TURN_S = 0.4;
+  // Plan item 932: the half-turn into the new kit, 600 ms (was 400: it read as a flinch, not a turn).
+  const TURN_S = 0.6;
+  let lastPose = "";
+  let lastInHand = "";
   const wPos = toWorld(...WARDROBE.pos);
   const wLook = toWorld(...WARDROBE.look);
   const key = { pos: toWorld(1.35, 1.8, 1.15), color: new THREE.Color(0, 0, 0), intensity: 0, range: 7 };
@@ -640,6 +643,15 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
     if (du >= 0.3 && du < 0.6) key.color.copy(keyWant);
     const dipMark = dip < 0.999 ? dip.toFixed(2) : "";
     if (dipMark !== lastDipMark) world.renderer.domElement.dataset.keyDip = lastDipMark = dipMark;
+    // Plan item 932: the kit-up's pose and the gun in her hand, for the pick's checks.
+    {
+      const v = cath.clipState;
+      const pose = v ? v.kind : (wd.cls ?? "");
+      const ps = cath.poseState;
+      const inHand = (ps.prop ?? "") + (ps.drone ? " drone" : "");
+      if (pose !== lastPose) world.renderer.domElement.dataset.pose = lastPose = pose;
+      if (inHand !== lastInHand) world.renderer.domElement.dataset.inHand = lastInHand = inHand;
+    }
     let yaw = Math.PI;
     if (wd.turn > 0) {
       wd.turn = Math.max(0, wd.turn - dt);

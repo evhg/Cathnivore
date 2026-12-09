@@ -955,3 +955,28 @@ test('upright phone: the picked role, its gun and the hold in view; tabs 44 px a
   await expect(more).toHaveAttribute('aria-expanded', 'true')
   await expect(page.locator('.cp-tree-theme').first()).toBeVisible()
 })
+
+// Plan item 932: the class pick as a kit-up. Cycling the classes, each one's pose has its own weapon in her hand
+// (read from the stage's `data-pose` and `data-in-hand`, held 0.3 into the audition: 0.9 s, under SwiftShader's
+// few frames a second), five different guns, and the Wirewitch's drone up; her line is Bodoni italic.
+test('each class kits up with its own weapon in her hand', async ({ page, hasTouch }) => {
+  test.setTimeout(300_000)
+  type F = { cathodeFront?: { scene: () => { dressed: string | null } | null } }
+  type C = { cathodeFront: { scene: () => { wardrobe(c: string, i: boolean): void; cath: { play(k: string, u?: number): void } } } }
+  await fresh(page, hasTouch)
+  await page.goto('/nightshift/?play&rs=0.5')
+  await expect(page.locator('.cp')).toBeVisible({ timeout: 60_000 })
+  await expect.poll(() => page.evaluate(() => (window as unknown as F).cathodeFront?.scene()?.dressed ?? null), { timeout: 200_000 }).toBe('ghost')
+  const canvas = page.locator('canvas[data-class]').first()
+  const GUN: Record<string, string> = { ghost: 'rifle', butcher: 'shotgun', gunslinger: 'revolver', wirewitch: 'smg drone', fixer: 'launcher' }
+  for (const cls of CLASSES) {
+    await page.evaluate((c) => {
+      const sc = (window as unknown as C).cathodeFront.scene()
+      sc.wardrobe(c, true)
+      sc.cath.play(c, 0.3)
+    }, cls)
+    await expect.poll(() => canvas.evaluate((e) => `${e.dataset.pose}/${e.dataset.inHand}`), { timeout: 20_000 }).toBe(`${cls}/${GUN[cls]}`)
+  }
+  const voice = await page.locator(hasTouch ? '.cp-sub' : '.cp-line').evaluate((e) => { const s = getComputedStyle(e); return `${s.fontStyle} ${s.fontFamily}` })
+  expect(voice).toMatch(/^italic .*Cathode Voice/)
+})

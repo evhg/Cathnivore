@@ -38,7 +38,7 @@ export interface FrontCath {
    */
   stance(kind: string | null, instant?: boolean): void;
   /** Plan item 180: the stance she holds now, its weight (0..1; 1 once the blend is done), how long the last blend took (loop s) and her posing hand. */
-  readonly poseState: { kind: string | null; w: number; blendS: number; hand: [number, number, number]; prop: HeldProp | null; gap: number | null; strap: number | null; holster: number | null; joints: string; ready: number };
+  readonly poseState: { kind: string | null; w: number; blendS: number; hand: [number, number, number]; prop: HeldProp | null; gap: number | null; strap: number | null; holster: number | null; joints: string; ready: number; drone: boolean };
   /** Plan item 136: the class idle playing now, how far through it is (0..1) and the gun in her hand, or null. */
   readonly clipState: { kind: string; u: number; prop: HeldProp | null } | null;
   /**
@@ -3341,6 +3341,7 @@ float reliefShade( vec2 uv ) {
     // fifth, so it starts and ends on the breathing idle (and a held screenshot at 0.5 shows the pose itself).
     // Her left arm reaches by two-bone IK; the head turns to the lens (the wardrobe sees her from the front).
     clipDraw = 0;
+    droneK = 0;
     let armOn = false;
     // Plan item 422: the Fixer shoulders her launcher now; the case stays on the street.
     const carryNow = false;
@@ -3479,7 +3480,8 @@ float reliefShade( vec2 uv ) {
               // Plan item 449: her carry is the revolver holstered, her hand hanging over its grip; the audition draws
               // it (plan item 422's hold, hanging at her hip a little out from the coat), spins it on her finger and
               // holsters it again.
-              const run = !!clip && clip.held === undefined && !settled;
+              // Plan item 932: a clip held off its middle (a spec's frame) shows the draw too; 0.5 is the pick's still.
+              const run = !!clip && clip.held !== 0.5 && !settled;
               const draw = run ? THREE.MathUtils.smoothstep(cu, 0.1, 0.26) - THREE.MathUtils.smoothstep(cu, 0.76, 0.9) : 0;
               const grab = run ? THREE.MathUtils.smoothstep(cu, 0.02, 0.1) * (1 - THREE.MathUtils.smoothstep(cu, 0.9, 0.98)) : 0;
               // The grip, from the pelvis frame into the chest's (the chest turns and leans over the hips).
@@ -3507,6 +3509,7 @@ float reliefShade( vec2 uv ) {
             // smart SMG up into the halo's light, clear of the umbrella's shaft.
             reach(0.33, 0.22, 0.22, 1, -0.5, -0.2, 1.2);
             gunInHand = e > 0.3 ? "smg" : null;
+            droneK = e;
             headPivot.rotation.x -= 0.12 * e;
             chest.rotation.z -= 0.05 * e;
             // The umbrella tipped back off her raised arm, so the halo and the hand stand clear of the canopy.
@@ -3518,17 +3521,21 @@ float reliefShade( vec2 uv ) {
               // The fixer straightens her collar, eyes down to it; plan item 235: then, holding her stance, she
               // carries her briefcase at her side, arm straight, chin up (the audition's tail lowers the arm to it).
               // A held audition (the pick's first frame, screenshots) shows the stance it settles into.
+              // Plan item 932: the kit-up. The launcher is in her hand within 800 ms of the pick (it came up only at
+              // 2.7 s, after the collar), then she weighs it: two dips of her arm, her chin down to it, and holds.
               const own = clip?.kind === "fixer" && stanceWant === "fixer";
-              const k = !clip ? 1 : !own ? 0 : clip.held !== undefined ? 1 : THREE.MathUtils.smoothstep(clip.u, 0.78, 1);
+              const k = !clip ? 1 : !own ? 0 : clip.held !== undefined ? 1 : THREE.MathUtils.smoothstep(clip.u, 0.04, 0.2);
               const c = 1 - k;
+              const wu = clip && own && clip.held === undefined ? clip.u : -1;
+              const weigh = wu < 0.24 || wu > 0.62 ? 0 : Math.sin(((wu - 0.24) / 0.38) * Math.PI * 4) ** 2 * Math.sin(((wu - 0.24) / 0.38) * Math.PI);
               // Plan item 422: holding her stance she carries the launcher, the briefcase on the street beside her.
               // Plan item 579: carried low at her side, her arm long and the muzzle to the street (shouldered across
               // her chest it read as the Butcher's pose with a different gun).
-              reach(0.02 * c + 0.31 * k, 0.31 * c - 0.2 * k, 0.15 * c + 0.1 * k, 1 * c + 0.3 * k, -0.7 * c, -0.1 * c - 1 * k, -1.2 * c);
-              headPivot.rotation.x += (0.2 * c - 0.05 * k) * e;
+              reach(0.02 * c + 0.31 * k, 0.31 * c - 0.2 * k - 0.045 * weigh, 0.15 * c + 0.1 * k + 0.02 * weigh, 1 * c + 0.3 * k, -0.7 * c, -0.1 * c - 1 * k, -1.2 * c);
+              headPivot.rotation.x += (0.2 * c - 0.05 * k + 0.1 * weigh) * e;
               headPivot.rotation.y += (0.22 * c + 0.1 * k) * e;
               chest.rotation.z += (0.04 * c + 0.03 * k) * e;
-              if (k > 0.5 && e > 0.5) gunInHand = "launcher";
+              if (k > 0.5 && e > 0.3) gunInHand = "launcher";
             }
         }
       }
@@ -3553,6 +3560,22 @@ float reliefShade( vec2 uv ) {
     }
     const palmed = armOn && !!posing && posing.kind !== "fixer";
     poseProps(gunInHand, glint, rack, shellU);
+    // Plan item 932: the drone lifts off her palm as her hand comes up, and hovers out from it, bobbing, its rotors a
+    // blur (beside the SMG's muzzle, over her shoulder, so neither hides the other).
+    drone.visible = wearing === "wirewitch" && droneK > 0.05 && !!handMesh;
+    if (drone.visible) {
+      const p = drone.parent!;
+      handMesh!.updateWorldMatrix(true, false);
+      handMesh!.getWorldPosition(droneAt);
+      p.updateWorldMatrix(true, false);
+      p.worldToLocal(droneAt);
+      const k = droneK * droneK * (3 - 2 * droneK);
+      drone.position.copy(droneAt).add(tmpV.set(0.1 * k, 0.04 + 0.26 * k + 0.012 * Math.sin(t * 3.4) * k, 0.1 * k));
+      // Tipped to the lens so its X of arms and four rotor discs read from the front (level, it was a 2 px stick).
+      drone.rotation.set(0.62 + 0.1 * Math.sin(t * 1.7) * k, 0.4 + 0.25 * Math.sin(t * 0.9) * k, -0.15 * k);
+      drone.scale.setScalar(0.6 + 1.1 * k);
+      for (let i = 0; i < rotors.length; i++) rotors[i]!.rotation.y = t * 40 * (i % 2 ? 1 : -1);
+    }
     cigMesh.visible = !palmed;
     // Plan item 319 slice 87: the posing hand (its fingers side by side) while the cigarette is palmed.
     {
@@ -3832,6 +3855,9 @@ float reliefShade( vec2 uv ) {
   // Plan item 449: the Gunslinger's holstered revolver and its grip point (pelvis frame), for the carry and the draw.
   let holsterRev: THREE.Object3D | null = null;
   const holsterGrip = new THREE.Vector3();
+  const drone = new THREE.Group();
+  const rotors: THREE.Object3D[] = [];
+  let droneK = 0;
   const kitGroup = (cls: string, parts: Array<[THREE.BufferGeometry[], THREE.Material]>) => {
     const g = new THREE.Group();
     g.name = `kit-${cls}`;
@@ -4013,6 +4039,30 @@ float reliefShade( vec2 uv ) {
         kitMat((rigMat = new THREE.MeshBasicMaterial({ color: rigBase.clone(), toneMapped: false }))),
       ],
     ]);
+    // Plan item 932: the Wirewitch's drone, a palm-sized quad (a dark body, four arms, a lit eye in the rig's light and
+    // four blurred rotor discs), docked out of sight on her deck; her kit-up raises it off her palm to hover by her.
+    {
+      const body = new THREE.BoxGeometry(0.05, 0.016, 0.05);
+      const arms: THREE.BufferGeometry[] = [body];
+      for (const a of [0.785, 2.356]) {
+        const arm = new THREE.BoxGeometry(0.12, 0.006, 0.008);
+        arm.rotateY(a);
+        arms.push(arm);
+      }
+      const eye = new THREE.SphereGeometry(0.008, 8, 6);
+      eye.translate(0, -0.006, 0.026);
+      drone.name = "kit-wirewitch-drone";
+      add(mergeGeos(arms), kitMat(new THREE.MeshStandardMaterial({ color: 0x17181d, metalness: 0.55, roughness: 0.38 })), drone);
+      add(eye, rigMat!, drone);
+      const blur = kitMat(new THREE.MeshBasicMaterial({ color: 0xd4dce6, transparent: true, opacity: 0.42, depthWrite: false }));
+      for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
+        const r = add(new THREE.CylinderGeometry(0.026, 0.026, 0.0015, 14), blur, drone);
+        r.position.set(x * 0.0424, 0.006, z * 0.0424);
+        rotors.push(r);
+      }
+      drone.visible = false;
+      kits.get("wirewitch")!.add(drone);
+    }
     // Fixer: a claret tie down the open collar and a white pocket square.
     // Plan item 319 slice 54: a flat silk tie, its knot under the collar and the blade widening to a point, laid on
     // her chest's curve: a 2.4 cm round tube read as a sausage down her front at the pick.
@@ -4704,6 +4754,7 @@ float reliefShade( vec2 uv ) {
   const SHOT_DIR = V(0.38, 0.88, 0.28);
   const SHOT_TOP = V(0.2, 0.1, -1);
   let propNow: HeldProp | null = null;
+  const droneAt = new THREE.Vector3();
   function poseProps(inHand: HeldProp | null, glintK: number, rackK: number, shellT: number): void {
     propNow = inHand;
     for (const [k, g] of sideGuns) {
@@ -5007,7 +5058,7 @@ float reliefShade( vec2 uv ) {
       }
       const q = (n: number) => Math.round(n * 100) / 100;
       const joints = [...upperL.matrix.elements, ...foreL.matrix.elements, chest.rotation.x, chest.rotation.y, chest.rotation.z, pelvis.rotation.y, pelvis.rotation.z, headPivot.rotation.x, headPivot.rotation.y, headPivot.rotation.z].map(q).join(",");
-      return { kind: stanceNow, w: stanceW, blendS, hand: [r(handNow.x), r(handNow.y), r(handNow.z)] as [number, number, number], prop: propNow, gap, strap, holster, joints, ready: r(readyK) };
+      return { kind: stanceNow, w: stanceW, blendS, hand: [r(handNow.x), r(handNow.y), r(handNow.z)] as [number, number, number], prop: propNow, gap, strap, holster, joints, ready: r(readyK), drone: drone.visible };
     },
     ready(yaw = 0) {
       readyWant = true;
