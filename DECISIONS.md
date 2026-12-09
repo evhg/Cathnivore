@@ -374,3 +374,6 @@ Newest at the bottom. At most 5 lines per entry, under 250 lines in all (SPEC 16
 - 2026-12-09 07:28 lane B (red E2E): under reduced motion Runnel's solved card comes up in the solving tap's own task; any timer, even 0 ms, waited 300-500 ms behind the tap's remaining work.
 - 2026-12-09 07:47 lane B (927): kept item 820's navy damp beds (they show the reach ahead and stand 5:1 off real water); 'Fields watered' now counts fields, not tiles.
 - 2026-12-09 08:02 lane B (926): a tower's role is read from its stats (income, slow, splash), not a hand list, so a new tower gets its colour for free.
+- 2026-12-09 08:10 lane A (925): the phone close-up (item 109) became the focus view rather than a new one: a card above the hand (the hand stays usable; a press on it closes the view and goes on), the board's item-667 lean-in kept behind it; the Squeeze reading follows SPEC 4.7 (damage pips vs stalls, when, what it costs).
+- 2026-12-09 08:30 lane A (926): one tower-role reading, the rack's (roles.ts): the field's base colour follows the word on the packet (Duck Pond splash, Barn shoot), and boost gets a fifth hue (rose) rather than folding into shoot.
+- 2026-12-09 08:30 lane A (926): in 3D the tier height is fitted per kind against its tier-1 model (tier models already grow parts), so every tier 3 stands 1.3x, not a flat multiplier.
