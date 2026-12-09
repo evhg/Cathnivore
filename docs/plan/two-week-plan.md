@@ -8595,7 +8595,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 918. [ ] Cathnivore D: round 1's left rail filled, not empty chalk *(plan1209b)*
+## 918. [ ] Cathnivore D: round 1's left rail filled, not empty chalk *(plan1209b)* *(lane B, in progress)*
 - **Today** (cath-game-D 40-295 x 590-690; rail 20-320 x 400-880): on the first turn the chalkboard is a brown box holding a dashed column and dots. '10 on the shelf' and the Ledger/Log tabs float in white space, so about 45% of the rail is bare when a new player looks for guidance (VISION 1, 5). **Measure first:** item 903 built the chalkboard ('chalk ready').
 - **Build:**
   - Before round 1 ends, the slate shows a chalk goal sketch: a dashed Trust line, the Land-lost mark, and Bea's doodle of a stall with 'Round 1 ->'.
@@ -8607,9 +8607,9 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 1
 
-## 919. [ ] Critique bug batch (plan1209b) *(lane B, in progress)*
-1. ns-title-P (260-370 x 150-175): the subline '...5 NAMES LEFT' runs into the backlit 'HOLL...' sign behind it. Give it a backing, or move the sign in the poster framing.
-2. ns-title-P (105-360 x 685-700): the Ledger headline in item 912's card ends 'Says S...', an ellipsis inside a quote. Use a short phone headline or two lines.
-3. ns-title-P (215-240 x 215-290): a jagged dark band runs down her left cheek, where a hair strand or a shadow edge cuts the face. It reads as an artefact; check it against the live frame, not only the poster.
-4. hedge-l27-3d-P (0-110 x 462-487): the '47 TO GO' plate is pinned to the left edge, its arrow pointing off screen (folds into 916 if that lands first).
-5. runnel-solved-D (15-345 x 585-620): a dead band inside the result card under 'Play practice'. At 155-230 x 435-458 the 'ON PAR' stamp outweighs the time and taps, and the 7-day pips (about 12 px) carry no labels (folds into 914 if that lands first).
+## 919. [x] Critique bug batch (plan1209b) *(done 2026-12-09 03:42 lane B: lines 1-2 in code (919 lines 1-2 commit), line 3 handed to item 319, lines 4-5 folded into 916 and 914)*
+1. *(done: the poster's subline sits on a pool of shade, as the HUD's words do (item 854))* ns-title-P (260-370 x 150-175): the subline '...5 NAMES LEFT' runs into the backlit 'HOLL...' sign behind it. Give it a backing, or move the sign in the poster framing.
+2. *(done: the ticker's headline wraps to two balanced lines, no ellipsis; card 162 px at 390x844)* ns-title-P (105-360 x 685-700): the Ledger headline in item 912's card ends 'Says S...', an ellipsis inside a quote. Use a short phone headline or two lines.
+3. *(handed to item 319: on the live phone frame the band is item 872's face split crossing the phone's coarse skull (frontcath.ts FACE_SPLIT; FACE_SMOOTH 0.6 leans its normal to the smooth ellipsoid); raising FACE_SMOOTH or softening the split's turn on 'phone' is the lead, and needs the posters re-rendered (cathode-poster.mjs) after)* ns-title-P (215-240 x 215-290): a jagged dark band runs down her left cheek, where a hair strand or a shadow edge cuts the face. It reads as an artefact; check it against the live frame, not only the poster.
+4. *(folded into 916)* hedge-l27-3d-P (0-110 x 462-487): the '47 TO GO' plate is pinned to the left edge, its arrow pointing off screen (folds into 916 if that lands first).
+5. *(folded into 914)* runnel-solved-D (15-345 x 585-620): a dead band inside the result card under 'Play practice'. At 155-230 x 435-458 the 'ON PAR' stamp outweighs the time and taps, and the 7-day pips (about 12 px) carry no labels (folds into 914 if that lands first).
