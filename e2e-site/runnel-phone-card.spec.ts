@@ -104,3 +104,22 @@ test('the card stays off the desktop, where the rail is the almanac', async ({ p
   await open(page, false)
   await expect(page.locator('#phone-card')).toBeHidden()
 })
+
+test("the foot's almanac strip opens the card, and a new player's card has no zeros", async ({ page }) => {
+  const vp = page.viewportSize()!
+  test.skip(vp.width > 600 || vp.height < vp.width, 'an upright phone')
+  await page.clock.setFixedTime(new Date(`${TODAY}T10:00:00Z`))
+  await page.addInitScript(() => localStorage.setItem('runnel:v1', JSON.stringify({ version: 1, daily: {}, practice: {}, results: {}, bestPractice: {}, practiceSolved: 0, seenHelp: true, climbDone: true })))
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/runnel/?nohelp')
+  await expect(page.locator('#pc-figs .num')).toHaveCount(0)
+  await expect(page.locator('#pc-figs .al-first-line')).toBeAttached()
+  const more = page.getByRole('button', { name: "Open Bea's almanac page" })
+  await expect(more).toBeVisible()
+  const b = (await more.boundingBox())!
+  expect(b.width).toBeGreaterThanOrEqual(30)
+  expect(b.x + b.width, "inside the page gutter").toBeLessThanOrEqual(vp.width - 12)
+  await more.click()
+  // (scrolled as far as the page goes: the card, shorter than the screen, stands whole in view)
+  await expect.poll(() => page.evaluate(() => { const r = document.getElementById('phone-card')!.getBoundingClientRect(); return r.top >= -1 && r.bottom <= innerHeight + 1 && scrollY > 0 })).toBe(true)
+})

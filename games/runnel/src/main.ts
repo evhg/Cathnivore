@@ -2905,7 +2905,11 @@ function renderPhoneCard(s: ReturnType<typeof dailyStats>): void {
   beds.innerHTML = row
     .map((b) => `<i class="mw mw-${b.state}" aria-hidden="true">${b.plot ? cropSvg(b.plot.crop, b.plot.stage) : BARE_BED_SVG}<b>${b.short.slice(0, 3)}</b></i>`)
     .join('')
-  $<HTMLDivElement>('pc-figs').replaceChildren(
+  // (a new player's page has no figures yet: Bea's first-page line stands in for three zeros, as on the rail)
+  const fresh = s.played === 0 && s.maxStreak === 0
+  $<HTMLDivElement>('pc-figs').classList.toggle('is-fresh', fresh)
+  if (fresh) $<HTMLDivElement>('pc-figs').replaceChildren(firstPage(false))
+  else $<HTMLDivElement>('pc-figs').replaceChildren(
     railFigure('al-streak', `Current streak: ${s.streak} day${s.streak === 1 ? '' : 's'}`, pressedFlowers(Math.min(1, s.streak), 1), `${s.streak}`, s.streak === 1 ? 'day kept' : 'days kept'),
     railFigure('al-solved', `Dailies solved: ${s.played}`, CAN_SVG, `${s.played}`, 'watered'),
     railFigure('al-best', `Best streak: ${s.maxStreak} day${s.maxStreak === 1 ? '' : 's'}`, ROSETTE_SVG, `${s.maxStreak}`, 'best run'),
@@ -3665,3 +3669,10 @@ const workshop = initWorkshop({
 })
 
 for (const slot of ['week-slot', 'pal-week']) mountWeekChip(document.getElementById(slot), 'Runnel', document, saveView())
+// Plan item 941: the foot's almanac strip opens the page: a tap scrolls the phone's almanac card into view.
+{
+  const strip = document.getElementById('phone-almanac')
+  const go = () => document.getElementById('phone-card')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+  // (the chevron is the button; the rest of the strip answers a tap too)
+  strip?.addEventListener('click', go)
+}
