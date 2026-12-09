@@ -8508,7 +8508,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 1
 
-## 912. [ ] NIGHT SHIFT P: the title menu as a pinned case-file card *(plan1209a)*
+## 912. [ ] NIGHT SHIFT P: the title menu as a pinned case-file card *(plan1209a)* *(lane B, in progress)*
 - **Today** (ns-title-P 16-374 x 714-806): item 907's strip at the poster's foot is a flat grey rectangle: NEW CASE underlined, then three plain labels. The desktop menu is a pinned newspaper card with grid refs beside the Ledger and the five List cards; the phone shows none of that paper (VISION 1: "nothing looks like a default form").
 - **Build:**
   - The strip becomes a torn, pinned 'tonight's edition' paper card with grid refs and a red pin.
