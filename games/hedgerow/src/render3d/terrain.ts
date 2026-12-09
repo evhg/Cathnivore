@@ -62,6 +62,8 @@ const RES = 6; // vertices per cell
 
 /** Shared by every swaying plant and the cloud shadows: the renderer advances them in Ground.update. */
 const timeU = { value: 0 };
+/** Plan item 947: how far the plants lean downwind (+x) on a High wind level; 0 elsewhere. */
+const leanU = { value: 0 };
 const cloudOff = { value: new THREE.Vector2() };
 const cloudAmt = { value: 0.3 };
 /** Plan item 486 (tests): the drifting cloud shadows off (or back to `amt`), so a sampled frame is the same each run. */
@@ -159,7 +161,8 @@ function withFieldUv(mat: THREE.MeshStandardMaterial): THREE.MeshStandardMateria
 export function withSway(mat: THREE.Material, amount: number, key: string): THREE.Material {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = timeU;
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uTime;").replace(
+    sh.uniforms.uLean = leanU;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uTime;\nuniform float uLean;").replace(
       "#include <begin_vertex>",
       `#include <begin_vertex>
       #ifdef USE_INSTANCING
@@ -169,7 +172,9 @@ export function withSway(mat: THREE.Material, amount: number, key: string): THRE
       #endif
       float sw = sin(uTime * 1.9 + ip.x * 1.3 + ip.z * 0.9) + 0.5 * sin(uTime * 3.7 + ip.x * 2.9);
       transformed.x += sw * ${amount.toFixed(3)} * max(0.0, position.y) * 10.0;
-      transformed.z += cos(uTime * 1.6 + ip.z * 1.7) * ${(amount * 0.5).toFixed(3)} * max(0.0, position.y) * 10.0;`,
+      transformed.z += cos(uTime * 1.6 + ip.z * 1.7) * ${(amount * 0.5).toFixed(3)} * max(0.0, position.y) * 10.0;
+      // Plan item 947: a High wind bends every plant downwind, gusting (the sway rides on the lean).
+      transformed.x += uLean * (0.75 + 0.25 * sw) * ${(amount * 30).toFixed(3)} * max(0.0, position.y);`,
     );
   };
   mat.customProgramCacheKey = () => key;
@@ -904,6 +909,8 @@ export function buildGround(level: Level, opts: { phone?: boolean } = {}): Groun
     );
     water.rotation.x = -Math.PI / 2;
     water.position.set(cols / 2, -0.09, rows / 2);
+    // Plan item 947: in a Drought the ponds have shrunk: the water sits lower in its banks, murky and green.
+    if (hasTwist(level, "drought")) water.position.y = -0.15;
     // Plan item 506: no cast shadows on the water: it shows the sky more than its own lit colour, and a pond in the
     // farmhouse's or a depot's shadow read as a dark slab (0.62 of the river's luminance at l34 D; the bar is 0.75).
     water.receiveShadow = false;
@@ -2297,6 +2304,7 @@ export function buildGround(level: Level, opts: { phone?: boolean } = {}): Groun
   // Cloud shadows: heavy on bright days, faint under overcast, none at night.
   cloudAmt.value = night ? 0 : hasTwist(level, "rain") || hasTwist(level, "fog") ? 0.1 : mood.cloud;
   const windy = hasTwist(level, "wind") ? 3 : 1;
+  leanU.value = windy > 1 ? 1 : 0;
   const waterMat = water ? (water.material as THREE.MeshPhysicalMaterial) : null;
   // Plan item 330: the water's breathing colour, deeper and greener (the old pair, #3d7fa6 to #5aa3c4, read pale-blue).
   // Release 2026-11-15: a shade lighter and bluer (were #2b6578 and #3b8299): item 360's day key (less sky fill, a
@@ -2307,8 +2315,9 @@ export function buildGround(level: Level, opts: { phone?: boolean } = {}): Groun
   // 2D pond's 65 (ΔE 15-17, at the spec's bound by ripple alone), and a critique saw the ponds as flat navy.
   // 2026-11-20 (lane A): a step bluer (were #4a989f and #5fb1b5): item 568 saturated the 2D field (1.55), which moved
   // the 2D pond to a bluer teal (49,124,141 median); the 3D median read 47,108,103, b under g, ΔE 15-19 on CI.
-  const waterBase = new THREE.Color("#4796ae");
-  const waterLight = new THREE.Color("#5cafc4");
+  const dry = hasTwist(level, "drought");
+  const waterBase = new THREE.Color(dry ? "#4f7462" : "#4796ae");
+  const waterLight = new THREE.Color(dry ? "#668870" : "#5cafc4");
   const update = (t: number, dt: number) => {
     timeU.value = t * windy;
     cloudOff.value.x -= dt * 0.006 * windy;

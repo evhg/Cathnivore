@@ -45,6 +45,17 @@ test('rain falls in 3D: 50+ streaks', async ({ page }) => {
   expect(rain.parts).toBeGreaterThanOrEqual(50)
 })
 
+test('wind blows leaves and drought dries the field in 3D', async ({ page }) => {
+  test.setTimeout(150_000)
+  await open(page, 29, '', '')
+  await page.waitForTimeout(3000)
+  const wind = await read(page)
+  expect(wind.weather).toBe('wind')
+  expect(wind.parts).toBeGreaterThanOrEqual(50)
+  await open(page, 39, '', '')
+  expect((await read(page)).weather).toBe('drought')
+})
+
 test('rain darkens the lane by 8% or more', async ({ page }) => {
   const luma = async () => {
     const shot = await page.locator('canvas[data-weather]').first().screenshot()

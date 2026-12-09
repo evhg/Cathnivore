@@ -353,6 +353,8 @@ export class Renderer3D {
   private inFlight = 0;
   private motes: Motes[] = [];
   private weather3d: Weather3D | null = null;
+  /** Plan item 947: how much faster the sails turn (a High wind level spins them up). */
+  private windSpin = 1;
   private noWeather = typeof location !== "undefined" && new URLSearchParams(location.search).has("noweather");
   private birds: Birds | null = null;
   private pxScale = 300;
@@ -711,6 +713,12 @@ export class Renderer3D {
       this.sun.color.lerp(new THREE.Color("#b9c9de"), 0.45);
       this.hemi.intensity *= 0.82;
     }
+    // Drought's light is a hard, hazy glare: a hotter, yellower key and a warm bounce off the dry ground.
+    if (hasTwist(game.level, "drought") && !hasTwist(game.level, "rain") && !night) {
+      this.sun.color.lerp(new THREE.Color("#ffd58c"), 0.35);
+      this.sun.intensity *= 1.08;
+      this.hemi.groundColor.lerp(new THREE.Color("#d8b47a"), 0.4);
+    }
     // Night: a cool moon fills in from the back so everything still reads.
     this.rim.color.set(night ? "#8fb0ff" : "#9fc4ff");
     this.rim.position.set(game.level.cols / 2, 6, -8);
@@ -899,7 +907,9 @@ export class Renderer3D {
       // Plan item 288: a phone's small canvas shows the air's motes large and many, like snow over the field; it
       // keeps about two in five of them.
       const airK = this.canvas.clientWidth > 0 && this.canvas.clientWidth < 600 ? 0.4 : 1;
-      if (!hasTwist(lv, "rain")) this.motes.push(new Motes(Math.round(70 * airK), { kind: "pollen", color: mood.mote, size: 0.05, box, wind }));
+      // Plan item 947: in a Drought the air's motes are dust, warm and a touch larger.
+      const dusty = hasTwist(lv, "drought");
+      if (!hasTwist(lv, "rain")) this.motes.push(new Motes(Math.round(70 * airK), { kind: "pollen", color: dusty ? "#d9b27a" : mood.mote, size: dusty ? 0.07 : 0.05, box, wind }));
       if (weather && !this.reducedMotion) {
         // Plan item 307: the coast's sea mist and spray (soft puffs a cell across) drift over the water, not the plots,
         // where they read as white blobs in front of the field.
@@ -916,6 +926,7 @@ export class Renderer3D {
     // Plan item 947: the weather twist drawn (rain's streaks and puddles; weather3d.ts).
     this.weather3d = new Weather3D(lv, this.noWeather ? null : weatherOf(lv), this.reducedMotion, this.canvas.clientWidth > 0 && this.canvas.clientWidth < 600, (x, z) => this.height(x, z));
     this.world.add(this.weather3d.group);
+    this.windSpin = this.weather3d.kind === "wind" ? 2.4 : 1;
     this.canvas.dataset.weather = this.weather3d.kind ?? "";
     this.canvas.dataset.weatherParts = String(this.weather3d.drawn);
     if (this.birds) this.world.add(this.birds.mesh);
@@ -2554,7 +2565,8 @@ export class Renderer3D {
     this.syncPiles(game);
     this.door?.update(this.doorstep, dt, this.steepTilt() * 1.2);
     this.syncOaks(game);
-    if (!this.reducedMotion) for (const sails of this.landmarkSails) sails.rotation.z -= dt * 0.9;
+    // Plan item 947: a High wind spins every windmill's sails faster.
+    if (!this.reducedMotion) for (const sails of this.landmarkSails) sails.rotation.z -= dt * 0.9 * this.windSpin;
     // Plan item 469: on a steep lens (an upright phone) the farmhouse leans back towards it a little, as towers and
     // vans do, so it shows its walls, door and lit window, not a red roof slab from straight above.
     if (this.ground) {
@@ -2756,7 +2768,7 @@ export class Renderer3D {
     if (turret && tw.kind === "silo") turret.position.y = 0.6 - kick * 0.03;
     // Windmill sails turn all the time, and spin up just after a gust.
     const sails = ud.sails as THREE.Object3D | undefined;
-    if (sails) sails.rotation.z += dt * (1.1 + Math.max(0, 1.2 - v.fired) * 5);
+    if (sails) sails.rotation.z += dt * (1.1 * this.windSpin + Math.max(0, 1.2 - v.fired) * 5);
     const bees = ud.bees as THREE.Group | undefined;
     if (bees) bees.children.forEach((b, i) => {
       const a = t * (2.4 + i * 0.3) + i * 2;
