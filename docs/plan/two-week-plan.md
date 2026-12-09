@@ -8614,7 +8614,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 4. *(folded into 916)* hedge-l27-3d-P (0-110 x 462-487): the '47 TO GO' plate is pinned to the left edge, its arrow pointing off screen (folds into 916 if that lands first).
 5. *(folded into 914)* runnel-solved-D (15-345 x 585-620): a dead band inside the result card under 'Play practice'. At 155-230 x 435-458 the 'ON PAR' stamp outweighs the time and taps, and the 7-day pips (about 12 px) carry no labels (folds into 914 if that lands first).
 
-## 920. [ ] Site /games/: today's market board as live daily tickets *(plan1209c)*
+## 920. [ ] Site /games/: today's market board as live daily tickets *(plan1209c)* *(lane B, in progress)*
 - **Today** (games-D 415-835 x 330-452; games-P): 'Today at the market' is four plain text rows with 14 px line icons. It shows nothing from the player's saves, its '#38 · The Coast' disagrees with Cathnivore's 'The Long Coast', and on the phone it is missing (VISION 1, 3).
 - **Build:** four chalk tickets, one per game, each drawing today's state from that game's save, and each deep-linking into its daily. On P they are a swipe strip under the stall.
   - Cathnivore: the Daily pennant, open or won.
