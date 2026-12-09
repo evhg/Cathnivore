@@ -312,10 +312,12 @@ test.describe('NIGHT SHIFT HUD (plan item 29)', () => {
     await expect(page.locator('.hud-teach.on')).toBeVisible({ timeout: 60_000 })
     // The case note folds away 3 s after it is set (plan item 869: no diamond left behind).
     await expect(page.locator('.hud-objective.folded')).toHaveCount(1, { timeout: 60_000 })
-    // Plan item 869: the folded note leaves no unlabelled mark over the vitals, and its words stay in the page.
+    // Plan item 922 (was 869's empty fold): folded, the note keeps the goal on screen as one line in the file's voice
+    // (no eyebrow), no wider than 40% of the view, so the case is never out of sight in play.
     await expect.poll(() => page.evaluate(() => {
       const o = document.querySelector('.hud-objective')!, r = o.getBoundingClientRect()
-      return r.width <= 1 && r.height <= 1 && Number(getComputedStyle(o).opacity) < 0.05 && (o.textContent ?? '').length > 0
+      const t = o.querySelector('.hud-objective-text')!.getBoundingClientRect()
+      return Number(getComputedStyle(o).opacity) > 0.9 && t.height > 8 && t.height < 30 && r.width <= innerWidth * 0.42 && (o.textContent ?? '').length > 0
     }), { timeout: 5_000 }).toBe(true)
     const share = await page.evaluate(() => {
       const W = innerWidth, H = innerHeight

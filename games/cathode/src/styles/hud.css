@@ -2434,15 +2434,18 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
      diamond, an unlabelled mark over the vitals that the critiques kept asking about; now it leaves no mark, and
      stays in the page for a screen reader. */
   .hud-tl > .hud-objective { transition: opacity 200ms var(--ease-out); }
+  /* Plan item 922: folded, the note keeps its words: one line in the file's voice (no eyebrow), so the case's goal
+     stays on screen through play (item 869's fold left nothing, and the critique found no objective at all). */
   .hud-tl > .hud-objective.folded {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: 0;
+    max-width: min(34ch, 40vw);
+    padding-block: var(--sp-1);
+  }
+  .hud-tl > .hud-objective.folded .hud-objective-text {
+    display: block;
     overflow: hidden;
-    clip-path: inset(50%);
-    opacity: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font: italic 500 var(--fs-1)/1.2 var(--font-voice);
   }
   .hud-tl > .hud-objective.folded::before { display: none; }
   .hud-tl > .hud-objective.folded ~ .hud-vitals { padding-top: 0; border-top-color: transparent; }
