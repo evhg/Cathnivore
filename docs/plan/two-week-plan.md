@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-09 02:23 UTC
+Planning: lane B, 2026-12-09 02:23 UTC (done 02:34: items 909-913)
 
 
 
@@ -8461,3 +8461,73 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 3. *(closed: the rail figure's half-length framing at the panel's foot (runnel-rail-cath); her place in the valley is item 906)* runnel-D (190-340 x 640-900): Cath's figure runs off the viewport's foot.
 4. *(closed by inspection: at P the plate stands under the depot (depot y 618-658, plate 662-683), not on it)* hedge-l27-2d-P (167-270 x 662-683): the '149 TO GO' plate sits over the depot it labels (after 901 line 2 at D; check P).
 5. *(done 098fac61: each NIGHT SHIFT shot gets 150 s and fails alone; SIZE=D shoots one size; the D title, pick and street shot at 21:15)* `scripts/plan-shots.mjs` nightshift D times out on `page.screenshot` (twice, 2026-12-06 21:10): make the planning shot reliable.
+
+## 909. [ ] Cath full figure: drawn to the bible's proportions *(plan1209a)*
+- **Today** (cath-campaign-D 785-915 x 350-885; portfolio-D 1190-1335 x 190-670): after item 886 the stance is graceful, but the figure is still about 9-10 heads tall, with stick arms, tiny hands, long flat tan legs and a jacket with no shape. Beside the title bust (cath-title-D 545-800 x 320-760) she reads as a weaker character. VISION's character bible asks for a fitted olive jacket with the collar up, a cream blouse, pearl studs and the gold leaf pendant.
+- **Build:** redraw the shared `shared/cath/` full-body figure:
+  - 6.5-7 heads tall.
+  - A fitted jacket with the collar up and a waist seam; the blouse V and the pendant readable.
+  - Tailored trousers with a crease.
+  - Real hands for the point and wave poses.
+  - Contrapposto.
+  - One source used everywhere the full figure appears.
+- **Accept:**
+  - The head is 14-16% of the figure's height.
+  - The shoulders are at least 1.6x the head's width.
+  - The pendant and the studs are each at least 4 px at 1440x900.
+  - The pointing hand is at least 24 px.
+  - A unit test pins the proportions.
+  - Shots P and D.
+- **Size:** 2
+
+## 910. [ ] Hedgerow 2D: Cath reacts to the game *(plan1209a)*
+- **Today** (hedge-l27-2d-D 665-715 x 385-465; hedge-l34-2d-P 345-385 x 240-315): item 897 gave her idle, ability and cheer poses, but on the field she reads as one static chibi token whatever happens: a leak, a cleared wave, three stars. VISION 5 and the bible ("she reacts to what the player does") ask for more.
+- **Build:** add expression and pose states, each drawn from `shared/cath` and tied to game events:
+  - Worried, a hand to her mouth, on a leak.
+  - Delighted, with a hop, when a wave clears.
+  - Determined on her ability.
+  - A wink on three stars.
+  - Each change is a 400-800 ms eased pose.
+- **Accept:**
+  - She is at least 70 CSS px at D and 56 px at P.
+  - A spec in `?2d&sandbox=1` drives a leak and a wave clear and reads her state attribute changing within 250 ms.
+  - Under reduced motion the poses swap with no hop.
+  - Shots P and D.
+- **Size:** 1
+
+## 911. [ ] Runnel: the fields that need water read at a glance *(plan1209a)* *(lane B, in progress)*
+- **Today** (runnel-D 470-1330 x 45-815; runnel-P 5-385 x 225-540): before the first tap the board is one beige-and-terracotta monotone. The field hexes, which are the goal, carry thin dark line glyphs about 12-18 px at P and look like plain channel tiles. **Measure first:** items 636, 675 and 711 built the dry look.
+- **Build:**
+  - Each dry field shows its own wilted crop (sunflower, cabbage, wheat, carrot) filling about half the hex, with a slow idle droop.
+  - Watered, it springs up in 500-800 ms with a splash ring.
+  - Under reduced motion it crossfades instead.
+- **Accept:**
+  - A dry crop is at least 45% of the hex's width, with 3:1 contrast against its tile in light and dark.
+  - Fields and plain tiles tell apart in a greyscale shot.
+  - A spec waters one field and reads the change within 900 ms.
+  - Shots P and D.
+- **Size:** 1
+
+## 912. [ ] NIGHT SHIFT P: the title menu as a pinned case-file card *(plan1209a)*
+- **Today** (ns-title-P 16-374 x 714-806): item 907's strip at the poster's foot is a flat grey rectangle: NEW CASE underlined, then three plain labels. The desktop menu is a pinned newspaper card with grid refs beside the Ledger and the five List cards; the phone shows none of that paper (VISION 1: "nothing looks like a default form").
+- **Build:**
+  - The strip becomes a torn, pinned 'tonight's edition' paper card with grid refs and a red pin.
+  - A swipe strip of the five List mugshot cards on the red string peeks over it.
+  - The Ledger headline runs as a one-line folded ticker.
+  - Keep 907's rule: nothing covers her from head to waist.
+- **Accept:**
+  - The card is no more than 30% of an 844 px screen.
+  - Tap targets are at least 44 px.
+  - Two or more List cards show without scrolling, and the strip snaps.
+  - NEW CASE has focus first.
+  - No raw px (`tests/cathode-type.test.ts`).
+  - 907's head-to-waist check still holds.
+  - Shots P and D.
+- **Size:** 1
+
+## 913. [ ] Critique bug batch (plan1209a)
+1. cath-setup-P (105-275 x 250-378): the 'Where you trade' preview's region labels are about 5 px; its '5' badge sits on Kingsmarket and its '1' badge on 'Brindle'. Hide the labels at that size, or enlarge the preview.
+2. cath-game-P (20-270 x 248-268): the middle row's region labels butt together: Brindle Hills' '1' badge ends 3 px before Kingsmarket, and Kingsmarket's '5' badge touches Rivermead.
+3. hedge-l34-2d-D (178-305 x 115-135 and 608-625): the 'TO GO' plates are drawn over Hollowell's roof signs; the '30' leak bubble (237-298 x 738-772) overlaps the 'x27' chip.
+4. hedge-l27-3d-P (75-160 x 255-275) and D (420-505 x 208-228): the pink 'Bridge up!' label has no backing over the convoy, so it is low contrast.
+5. ns-street-P (35-135 x 208-225): 'FLICK UP: JUMP' sits unbacked on the laundry window's glow, below AA. Also hedge-menu-P (5-55 x 245-320): Cath's pin floats off the left edge, away from stop 31.
