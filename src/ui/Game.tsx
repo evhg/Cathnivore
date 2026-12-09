@@ -41,7 +41,7 @@ import { PlanArrows } from './PlanArrows'
 import { usePlanArming } from './usePlanArming'
 import { ArtSceneContext, RoleProducerContext } from './icons/artScene'
 import { GraftArt, InvestArt, OpenStallArt, RebutArt, RoleArt, SchemeArt, SellArt, SupplyArt } from './icons/ActionArt'
-import { actionCardLabel, actionCost, actionLabel, actionFamily, actionGroupKey, actionGroupLabel, actionTermFor, actionTermForKind, cathPickName, familyOptionLabel, regionOf } from './actionLabel'
+import { actionCardLabel, actionCost, actionEffect, actionGain, actionLabel, actionFamily, actionGroupKey, actionGroupLabel, actionTermFor, actionTermForKind, cathPickName, familyOptionLabel, regionOf } from './actionLabel'
 import { investCost, schemeCost, supplyOutletCostPerOutlet, supplyBuyoutCost, rebutCost } from '../engine/actions'
 import { IMPROVEMENTS, IMPROVEMENTS_BY_ID } from '../content/improvements'
 import { SCHEMES_BY_ID } from '../content/schemes'
@@ -671,12 +671,18 @@ function LedgerChip({ term, Icon, value, income, tick, incomeTick = 0, tutorial,
 
 // AAA UI M4 fix: Sell's chip shows what you get (the Marks), since the label already says the Produce
 // it takes; the visible label stays on one line ("Sell 2 Produce"), the full one is the accessible name.
-function SellGainChip({ count }: { count: number }) {
+function SellGainChip({ gain }: { gain: { marks: number; goodwill: number } }) {
   return (
     <span className="action-cost action-gain" aria-hidden="true">
       <span className="action-gain-arrow">{'\u2192'}</span>
       <MarksIcon size={14} />
-      {count}
+      {gain.marks}
+      {gain.goodwill > 0 && (
+        <>
+          <GoodwillIcon size={14} />
+          {gain.goodwill}
+        </>
+      )}
     </span>
   )
 }
@@ -772,22 +778,27 @@ function ActionButton({
           {sellCount ? 'Sell' : `Sell ${action.count}`}
           {!sellCount && <span className="action-word"> Produce</span>}
         </span>
-        <SellGainChip count={action.count} />
+        <SellGainChip gain={actionGain(action, state)!} />
       </button>
     )
   }
   // Plan item 83: Graft's card is its name over what it gives, drawn as a gain chip (+1 crate, +1 coin) like Sell's.
   if (action.kind === 'graft') {
+    const graftGain = actionGain(action, state)!
     return (
       <button aria-label={actionLabel(action, state)} data-tutorial={tutorialTarget ? 'action' : undefined} onClick={onClick}>
         <span className="action-label">
           {Icon && <Icon size={18} />}
           Graft
+          <span className="action-effect" aria-hidden="true">
+            <span className="action-effect-verb">Earn </span>
+            {actionEffect(action, state)!.replace(/^Earn /, '')}
+          </span>
         </span>
         <span className="action-cost action-gain action-gain-graft" aria-hidden="true">
-          +1
+          +{graftGain.produce}
           <ProduceIcon size={14} />
-          +1
+          +{graftGain.marks}
           <MarksIcon size={14} />
         </span>
       </button>
@@ -3618,11 +3629,11 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
                   <span className="action-label">
                     <SellArt size={18} count={count} />
                     {`Sell ${count} Produce`}
-                    <span className="visually-hidden">{` for ${count} ${count === 1 ? 'Mark' : 'Marks'}`}</span>
+                    <span className="visually-hidden">{` for ${actionEffect({ kind: 'sell', count }, state)!.replace(/^.* for /, '')}`}</span>
                   </span>
                   <WhyNot text={`Need ${missing} more Produce`} />
                 </span>
-                <SellGainChip count={count} />
+                <SellGainChip gain={actionGain({ kind: 'sell', count }, state)!} />
               </button>
               <Tooltip term="Sell" label="What is Sell?">
                 ?

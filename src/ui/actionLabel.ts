@@ -2,6 +2,7 @@ import { REGIONS } from '../content/map'
 import { IMPROVEMENTS_BY_ID } from '../content/improvements'
 import { SCHEMES_BY_ID } from '../content/schemes'
 import { PRODUCERS } from '../content/producers'
+import { hasImprovement } from '../engine/producer'
 import {
   investCost,
   rebutCost,
@@ -42,14 +43,16 @@ export function actionLabel(action: Action, state: GameState): string {
       return `Invest: buy ${card?.name ?? action.improvementId} (${card ? plural(card.cost, 'Mark') : '? Marks'})`
     }
     case 'sell':
-      return `Sell ${action.count} Produce for ${action.count} ${action.count === 1 ? 'Mark' : 'Marks'}`
+      return `Sell ${actionEffect(action, state)}`
     case 'scheme': {
       const card = SCHEMES_BY_ID.get(action.schemeId)
       const target = action.targetRegion ? ` in ${REGIONS[action.targetRegion].name}` : ''
       return `Scheme: ${card?.name ?? action.schemeId}${target}`
     }
-    case 'graft':
-      return 'Graft: +1 Produce, +1 Mark'
+    case 'graft': {
+      const g = actionGain(action, state)!
+      return `Graft: ${gainWords(g).replace(/(^|, )(\d)/g, '$1+$2')}`
+    }
     case 'role': {
       const roleName = PRODUCERS[state.activeProducer].roleName
       const target = action.targetRegion ? ` on ${REGIONS[action.targetRegion].name}` : ''
@@ -257,4 +260,34 @@ export function cathPickName(action: Action, state: GameState): string {
     case 'tearUpContract':
       return 'Tear Up the Contract'
   }
+}
+
+/**
+ * Plan item 936: what Sell and Graft actually give the active producer, with the Improvements that raise them (Wagon
+ * Wheel Press, Polytunnel; Compost Exchange, Seed Library), the same bonuses `applyAction` pays (engine/actions.ts).
+ * The cards' gain chips and effect lines read this, so a card never promises less than the play gives.
+ */
+export function actionGain(action: Action, state: GameState): { produce: number; marks: number; goodwill: number } | undefined {
+  const p = state.activeProducer
+  if (action.kind === 'sell')
+    return { produce: 0, marks: action.count + (hasImprovement(state, p, 'wagon-wheel-press') ? 1 : 0), goodwill: hasImprovement(state, p, 'polytunnel') ? 1 : 0 }
+  if (action.kind === 'graft')
+    return { produce: 1 + (hasImprovement(state, p, 'compost-exchange') ? 1 : 0), marks: 1 + (hasImprovement(state, p, 'seed-library') ? 1 : 0), goodwill: 0 }
+  return undefined
+}
+
+function gainWords(g: { produce: number; marks: number; goodwill: number }): string {
+  const parts: string[] = []
+  if (g.produce) parts.push(`${g.produce} Produce`)
+  if (g.marks) parts.push(plural(g.marks, 'Mark'))
+  if (g.goodwill) parts.push(`${g.goodwill} Goodwill`)
+  return parts.join(', ')
+}
+
+/** Plan item 936: a card's effect in words, one short line on its face ('Earn 1 Produce, 1 Mark'). */
+export function actionEffect(action: Action, state: GameState): string | undefined {
+  const g = actionGain(action, state)
+  if (!g) return undefined
+  if (action.kind === 'sell') return `${action.count} Produce for ${gainWords(g)}`
+  return `Earn ${gainWords(g)}`
 }

@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+import { createGame } from '../src/engine/state'
+import { ALL_REGION_IDS } from '../src/content/map'
+import { applyActionEffect } from '../src/engine/actions'
+import { actionEffect, actionGain, actionLabel } from '../src/ui/actionLabel'
+import type { Action, GameState } from '../src/engine/types'
+
+// Plan item 936: Sell's and Graft's cards say what the play gives, in words and chips, and the engine pays exactly
+// that, with or without the Improvements that raise it (a card read '+1 Produce, +1 Mark' after Compost Exchange).
+const BONUSES = [[], ['compost-exchange'], ['seed-library'], ['wagon-wheel-press'], ['polytunnel'], ['compost-exchange', 'seed-library', 'wagon-wheel-press', 'polytunnel']]
+
+function withImprovements(ids: string[]): GameState {
+  const s = createGame({ producers: ['mara', 'tomas'], difficulty: 'normal', activeRegions: ALL_REGION_IDS }, 7)
+  const p = s.activeProducer
+  return { ...s, producers: { ...s.producers, [p]: { ...s.producers[p], improvements: [...s.producers[p].improvements, ...ids], resources: { ...s.producers[p].resources, produce: 3 } } } }
+}
+
+describe('actionEffect', () => {
+  for (const ids of BONUSES) {
+    it(`matches the engine's payout with ${ids.join(', ') || 'no Improvements'}`, () => {
+      const state = withImprovements(ids)
+      const actions: Action[] = [{ kind: 'graft' }, { kind: 'sell', count: 1 }, { kind: 'sell', count: 2 }, { kind: 'sell', count: 3 }]
+      for (const action of actions) {
+        const before = state.producers[state.activeProducer].resources
+        const after = applyActionEffect(state, action).producers[state.activeProducer].resources
+        const gain = actionGain(action, state)!
+        const spent = action.kind === 'sell' ? action.count : 0
+        expect(after.produce - before.produce).toBe(gain.produce - spent)
+        expect(after.marks - before.marks).toBe(gain.marks)
+        expect(after.goodwill - before.goodwill).toBe(gain.goodwill)
+        const words = actionEffect(action, state)!
+        // every resource the play gives is named with its count, and nothing else
+        const named = Object.fromEntries([...words.matchAll(/(\d+) (Produce|Marks?|Goodwill)/g)].map((m) => [m[2]!.replace(/s$/, ''), Number(m[1])]))
+        if (action.kind === 'sell') expect(named.Produce).toBe(action.count)
+        else expect(named.Produce).toBe(gain.produce)
+        expect(named.Mark ?? 0).toBe(gain.marks)
+        expect(named.Goodwill ?? 0).toBe(gain.goodwill)
+        expect(actionLabel(action, state)).toContain(action.kind === 'sell' ? words : `+${gain.produce} Produce`)
+      }
+    })
+  }
+  it('keeps the plain labels the specs match by name', () => {
+    const state = withImprovements([])
+    expect(actionLabel({ kind: 'graft' }, state)).toBe('Graft: +1 Produce, +1 Mark')
+    expect(actionLabel({ kind: 'sell', count: 2 }, state)).toBe('Sell 2 Produce for 2 Marks')
+    expect(actionEffect({ kind: 'graft' }, state)).toBe('Earn 1 Produce, 1 Mark')
+  })
+})
