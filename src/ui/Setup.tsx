@@ -334,7 +334,7 @@ export default function Setup({ onStart }: Props) {
       )}
       {/* Plan item 204: at D the rule is a stamped line on the flyer; on a phone the two run on as one line. */}
       <p className="market-event-deal">
-        <span className="market-event-rule" data-stamp>{capitalise(marketEvent.cheap.join(' and '))} Improvements cost 1 Mark less this week.</span>{' '}
+        <span className="market-event-rule" data-stamp>{marketEvent.cheap.map(capitalise).join(' & ')} Improvements: 1 Mark off this week.</span>{' '}
         <span className="market-event-pin">Win during it to earn Cath's pin: {marketEvent.cosmetic}{earnedPins().includes(pinForEvent(marketEvent.id)!) ? ' (earned)' : ''}.</span>
       </p>
     </section>
@@ -437,7 +437,7 @@ export default function Setup({ onStart }: Props) {
             <span className="sr-only">Market event: </span>
             <b>{marketEvent.name}</b>
             <span className="setup-event-rule">
-              {marketEvent.cheap.map(capitalise).join(' & ')} kit 1 Mark off<span className="sr-only"> this week</span>
+              {marketEvent.cheap.map(capitalise).join(' & ')} Improvements: 1 Mark off<span className="sr-only"> this week</span>
             </span>
           </p>
         )}
@@ -599,7 +599,7 @@ function PinTin({ week }: { week: MarketEventId }) {
           return (
             <p key={pin} data-week={ev.id === week || undefined}>
               <b>{ev.name}{ev.id === week ? ', this week' : ''}</b>
-              <span>{ev.cheap.map((t) => t[0]!.toUpperCase() + t.slice(1)).join(' and ')} 1 Mark off</span>
+              <span>{ev.cheap.map((t) => t[0]!.toUpperCase() + t.slice(1)).join(' & ')}: 1 Mark off</span>
             </p>
           )
         })}

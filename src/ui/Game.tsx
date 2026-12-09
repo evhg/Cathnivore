@@ -392,7 +392,8 @@ const EVENT_SHORT: Record<string, string> = { festival: 'Festival', drought: 'Dr
 const EVENT_TAG: Record<string, string> = { pasture: 'Pasture', crop: 'Crop', coast: 'Coast', community: 'Community', media: 'Media', science: 'Science' }
 function eventRule(id: keyof typeof MARKET_EVENTS, short = false): string {
   const tags = MARKET_EVENTS[id].cheap.map((t) => EVENT_TAG[t] ?? t).join(' & ')
-  return short ? `${tags} \u22121` : `${tags} kit 1 Mark off`
+  // (item 949: one phrasing with setup's; the phone strip's chip keeps its short form)
+  return short ? `${tags} \u22121` : `${tags} Improvements: 1 Mark off`
 }
 
 // Plan item 80: a producer's face as the expression name Portrait takes.
