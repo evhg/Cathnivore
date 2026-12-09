@@ -8688,7 +8688,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 926. [ ] Hedgerow: towers that show their tier and role at a glance *(plan1209d)*
+## 926. [ ] Hedgerow: towers that show their tier and role at a glance *(plan1209d)* *(lane B, in progress)*
 - **Today** (hedge-l27-2d-D, hedge-l34-2d-P): every tower stands on the same orange disc; the tier shows only as three 6 px dots, so a tier-3 windmill reads as a tier-1, and the role (slow, shoot, splash, earn) is not readable from the field (VISION 1). **Measure first:** the 3D renderer may already grow towers by tier (check `render3d/`), and Fleet rungs (`fleet.ts`) change the tier model on act 1.
 - **Build:**
   - Each tier changes the silhouette in 2D and 3D (more sails, a taller mast, a bigger hive): a tier-3 tower stands about 1.3x a tier-1's height.
