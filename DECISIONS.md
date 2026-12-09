@@ -424,3 +424,6 @@ Newest at the bottom. At most 5 lines per entry, under 250 lines in all (SPEC 16
 - 2026-12-09 16:30 lane A (941): the foot's 37 px almanac strip stays as the in-view summary and gains a chevron button to the card (30 px drawn, 44 px hit area: a 32 px button cost the board 2 px, under runnel-board-room's 580 px floor); the strip's streak drops its words, and on day one its small sky, to keep the strip one line.
 - 2026-12-09 17:21 lane B (943): the open List drawer keeps its strip of full prints instead of the planned full-height 2x3 board (it would cover Cath, the title's face); Escape and a swipe down shut it, focus back on the pull.
 - 2026-12-09 17:21 lane B (936): bigger price tags on the desktop one-row hand only; the phone's tag stays item 902's compact one until it can move off the picture.
+- 2026-12-09 17:00 lane A (E2E fix): a wall-clock timer check in a headless 3D spec is judged against a probe timer set beside it (SwiftShader frames block the main thread for seconds and delay both); 2D keeps the plain bound.
+- 2026-12-09 17:10 lane A (944 l4): the setup's column feet already met (890 both); the fix is a timber plinth on the counter, not a layout change.
+- 2026-12-09 17:30 lane A (944 l8): the phone poster menu has no column gap so the small row's rules join; the pull keeps its own padding and red divider.
