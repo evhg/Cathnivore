@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-09 18:22 UTC
+Planning: lane B, 2026-12-09 18:22 UTC (done 18:40: items 945-949)
 
 
 
@@ -8930,3 +8930,65 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 6. *(fixed 2026-12-09 lane A: item 919's radial shade pool thinned to nothing at the line's ends, where '5 NAMES LEFT' sits; now a flat band feathered only in its padding)* 6. ns-title-P (260-370 x 150-175): the subline's '5 NAMES LEFT' runs over the backlit shop sign's letters; it needs a scrim or to wrap.
 7. *(fixed 2026-12-09 lane B: a word callout (`data-word`, not the '+N' rewards) stands on a dark ink pill, its outline kept (item 726's spec); label-layer, patchwork, phone-crisp, purse, towermarks pass; shot scratchpad br/c.png)* 7. hedge-l27-3d-P (130-212 x 140-160) and -D (420-502 x 208-228): 'Bridge up!' is pale peach on light green (under 3:1) and on P sits over a hedge row.
 8. *(fixed 2026-12-09 lane A: the orphan rules were the three small buttons' own top rules with the row's 20-unit gaps between; the poster menu's column gap is 0, so they join into one rule (the pull keeps its padding and red divider); new e2e-site cathode-list-string 'subline sits on a band, the small row is one ruled line'; shots scratchpad s944/ns-*-P)* 8. ns-title-P (145-360 x 740-765): the menu card's NEW CASE row has an empty middle with two orphan rules (145-247, 290-360) under nothing.
+
+## 945. [ ] Cathnivore P: Hollowell sits at the phone table as a character *(plan1209h)*
+- **Today** (cath-game-P): Hollowell is a 52x56 coin at (8,62) beside a pale-blue toolbar (60-380 x 62-105) of three chips ('SQUEEZE Empty / EXPAND Coast / SCOUT Empty') in about 12 px caps. At D he has a 150 px portrait (1255-1405 x 245-400) and a memo. On the phone the antagonist reads as a settings bar while Cath and Tomas have presence (VISION 5, the glossy corporate half of the art direction).
+- **Build:**
+  - The strip becomes Pell's glossy memo clipboard (white plastic, clinical blue rule) with his half-length bust (ExecPortrait / PellPose) at the board's top right, answering Cath's figure at the bottom left.
+  - Each plan slot is a glossy tab with its icon, its target region as a chip and its 'arms next round' pips, readable without a tap.
+  - Pell changes pose when a Squeeze lands, is blocked or a region is freed, on item 34's playback beats; a tap opens the full memo sheet as the 'i' does now.
+- **Accept:**
+  - At 390x844 Pell's bust is 88 px tall or more and the board's box within 4 px of today's.
+  - Slot text 13 px or more at 4.5:1 or better; nothing meets a region label or badge (a spec checks the rects).
+  - An e2e asserts `data-pell-pose` changes during Hollowell's turn; reduced motion fades only.
+  - Shots P and D (D unchanged).
+- **Size:** 2
+
+## 946. [ ] Site P: the work wall in the first screen *(plan1209h)*
+- **Today** (portfolio-P): the hero (0-505) is a headline, five lines of copy and a 100x290 Cath at (285,115); no product shows until y 512, where only the tops of the Cathnivore and Runnel cards fit (Hedgerow and NIGHT SHIFT from y 815). At D the focus is the 2x2 print wall (630-1190 x 150-512) that Cath presents; the phone opens on text.
+- **Build:**
+  - A 2x2 mini wall of the four game prints (the -640 webps) under the headline, Cath full figure at its right edge presenting it (as at D), with her bubble.
+  - The paragraph cut to two lines; the calls to action under the wall; the cards below stay as the detail list.
+- **Accept:**
+  - At 390x844 all four prints whole above y 844, each 170 px wide or more; the headline 44 px or more; 'See the work' above the fold.
+  - Each print a link with a name label 14 px or more at 4.5:1 or better; no print over 40 KB; LCP no worse in gate 7.
+  - An e2e-site spec asserts the above; shots P and D (D unchanged).
+- **Size:** 2
+
+## 947. [ ] Hedgerow: weather twists you can see on the field *(plan1209h)*
+- **Today** (hedge-menu-P/D: level 31 tagged 'RAIN', 'Rain slows them down'): Rain, Wind and Drought change the rules (engine.ts TWISTS) but barely show: in 3D Rain only dims the sun to 0.7 and stops the pollen (render3d/index.ts ~704, ~893), Wind speeds the motes and clouds (~886, terrain.ts ~2299); 2D draws nothing for them (Fog and Night have art). A twist is a word on a card (VISION 4, 11).
+- **Build:**
+  - A weather layer shared by 2D and 3D: Rain as falling streaks, splash rings on the lane, a wet sheen and puddles that grow by round; Wind as leaning crops and hedges, faster windmill sails, blown leaves; Drought as cracked beds, dry ponds and a heat shimmer.
+  - The rule shown where it acts (Rain: convoys leave spray and the Beehives' bees huddle at home; Wind: Scarecrow throws arc sideways).
+  - Cath dresses for it (her camel trench and umbrella in rain, 2D and 3D) and the farm folk in macs.
+  - Reduced motion keeps the static parts (sheen, puddles, cracks) and drops falling particles.
+- **Accept:**
+  - Rain levels (18, 31, 66, 79), a wind level and a drought level show weather in both renderers; an e2e reads `data-weather` and counts 50 or more drawn particles in 2D; with reduced motion, no moving particles.
+  - A 3D rain level at P within 5% of the same level's draw calls without rain.
+  - The lane's mean luma differs by 8% or more from the same level without weather (shots 2D and 3D, P and D).
+  - Cath's rain look on a rain level (a unit test on the pose picker); hedgerow-stills and keyart re-shot.
+- **Size:** 3
+
+## 948. [ ] NIGHT SHIFT: Cath on camera in play, with third-person takedown cutaways *(plan1209h)*
+- **Today** (ns-street-P): play is first person; Cath shows only as the 53 px portrait chip and a gloved hand on the Pin. She is sculpted, lit and dressed on the title and the class pick, yet never appears while you play (`game/takedown.ts` poses only her hands). VISION: Cath is the face of every game; characters with presence.
+- **Build:**
+  - On a takedown the camera cuts for 1.2-1.8 s to a low three-quarter view of her title model in her class kit doing that variant (behind A and B, front), then eases back to first person.
+  - The case's last named target gets the same rig: a held 2 s frame with her line subtitled.
+  - A setting 'Cutaways: on / first takedown only / off'; reduced motion takes a hard cut and a held still.
+- **Accept:**
+  - At D and 844x390 her full figure is 45% of the frame's height or more during the cutaway, her face 60 px or more at D (from the projected head bone).
+  - The cutaway lasts under 1.8 s and input resumes within 100 ms of the return (e2e with `window.cathode.input.forced`).
+  - At P its draw calls stay within the phone budget (cathode-perf, run alone); the setting persists and 'off' means none (e2e).
+  - Shots of each takedown variant at D and 844x390, and the finale frame.
+- **Size:** 3
+
+## 949. [ ] Critique bug batch (plan1209h)
+1. runnel-solved-D (537-1175 x 598-835): the result card covers the solved board's two bottom rows of hexes, the payoff just earned, and its foot hides the top of the 'Bea's garden' tag (1083-1188 x 820-838).
+2. cath-setup-P: the stepper (0-390 x 185-225) marks step 1 'Who's at the stall' current, but step 2's board preview (15-375 x 230-380) comes first and step 1 starts at y 465; the preview card is about 70% bare gingham around a 125x130 board.
+3. cath-game-P (0-390 x 135-470): the board is cut at both sides (Brindle Hills' outer edge at x 8, Rivermead's corner and props past 390) and Rivermead's label (272-355 x 258-290) is pressed on its '1' badge.
+4. One rule in three wordings: 'Coast & Science kit 1 Mark off' (cath-setup-P 120-330 x 198-212, cath-game-D sign), 'Coast & Science −1' (cath-game-P strip), 'Coast and science Improvements cost 1 Mark less' (cath-setup-D 1095-1330 x 225-262); 'kit' is never defined. One phrasing everywhere (src/ui/Setup.tsx ~440, Game.tsx ~395).
+5. runnel-D 'This week' (130-330 x 568-596): day dots 12x5 px, letters about 10 px, today's dot about 1.2:1 on the paper: today needs a shape or ring, letters 12 px or more, dots 3:1 or more.
+6. hedge-l27-3d-P (80-190 x 615-650) and -D (443-550 x 695-745): the round pills ('238', '41') hover mid-field over a villager with no leader line to a depot (2D has a dashed one): two unlabelled numbers.
+7. hedge-l34-2d-P (345-390 x 180-310): Cath is pressed against the field's right edge, the Radio Mast's plinth on her crown, her level badge 2 px from the screen's edge.
+8. hedge-l34-2d-P (175-240 x 97-141, 108-174 x 593-638) and hedge-l27-2d-P (195-243 x 640-672): the phone's 'TO GO' boards draw about 30 px numerals, bigger than the depots, l27's foot on the field's edge, l34's lower one over a willow.
+9. ns-title-P (365-390 x 588-628): the shut List's fourth print is cut by the screen's edge with no fade to say the string scrolls.
