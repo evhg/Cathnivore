@@ -8480,7 +8480,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 910. [ ] Hedgerow 2D: Cath reacts to the game *(plan1209a)* *(lane B, in progress)*
+## 910. [x] Hedgerow 2D: Cath reacts to the game *(plan1209a)* *(done 2026-12-09 02:53 lane B, 573c4175, 92ef21bb: measured first: items 761 and 897 already gave her worried (hand to chin), delighted (arms up in a V with the pin), wink at a clean round's tail and swing/plant poses, 72 px+ at P. Added: a cleared wave lifts her off her boots in two hops over 0.8 s (0.16 of a cell, shadow left on the ground; none under reduced motion or when down); her ability (Rally, Neighbours, a pie) sets her jaw (determined, worry still first); her arms ease into a cheer (0.42 s, a small overshoot) or to her chin (ease-out) instead of jumping, instant under reduced motion. `hedgerow.heroHop()`; e2e-site hedgerow-hero 910 tests (cheer < 250 ms after the clear, hop > 0.3, reduced motion 0; the leak's worried < 500 ms kept from 897), unit hedgerow-cathface. Probe scripts/hedgerow-910-hop.mjs; shots scratchpad s910 rest/hop P and D; key art re-shot)*
 - **Today** (hedge-l27-2d-D 665-715 x 385-465; hedge-l34-2d-P 345-385 x 240-315): item 897 gave her idle, ability and cheer poses, but on the field she reads as one static chibi token whatever happens: a leak, a cleared wave, three stars. VISION 5 and the bible ("she reacts to what the player does") ask for more.
 - **Build:** add expression and pose states, each drawn from `shared/cath` and tied to game events:
   - Worried, a hand to her mouth, on a leak.
