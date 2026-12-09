@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-09 05:21 UTC
+Planning: lane B, 2026-12-09 05:21 UTC (done 05:31: items 920-924)
 
 
 
@@ -8613,3 +8613,65 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 3. *(handed to item 319: on the live phone frame the band is item 872's face split crossing the phone's coarse skull (frontcath.ts FACE_SPLIT; FACE_SMOOTH 0.6 leans its normal to the smooth ellipsoid); raising FACE_SMOOTH or softening the split's turn on 'phone' is the lead, and needs the posters re-rendered (cathode-poster.mjs) after)* ns-title-P (215-240 x 215-290): a jagged dark band runs down her left cheek, where a hair strand or a shadow edge cuts the face. It reads as an artefact; check it against the live frame, not only the poster.
 4. *(folded into 916)* hedge-l27-3d-P (0-110 x 462-487): the '47 TO GO' plate is pinned to the left edge, its arrow pointing off screen (folds into 916 if that lands first).
 5. *(folded into 914)* runnel-solved-D (15-345 x 585-620): a dead band inside the result card under 'Play practice'. At 155-230 x 435-458 the 'ON PAR' stamp outweighs the time and taps, and the 7-day pips (about 12 px) carry no labels (folds into 914 if that lands first).
+
+## 920. [ ] Site /games/: today's market board as live daily tickets *(plan1209c)*
+- **Today** (games-D 415-835 x 330-452; games-P): 'Today at the market' is four plain text rows with 14 px line icons. It shows nothing from the player's saves, its '#38 · The Coast' disagrees with Cathnivore's 'The Long Coast', and on the phone it is missing (VISION 1, 3).
+- **Build:** four chalk tickets, one per game, each drawing today's state from that game's save, and each deep-linking into its daily. On P they are a swipe strip under the stall.
+  - Cathnivore: the Daily pennant, open or won.
+  - Runnel: the par sluice and taps, or 'not yet'.
+  - Hedgerow: the day pennant and stars.
+  - NIGHT SHIFT: five mugshot slots, crossed as names fall.
+- **Accept:**
+  - Tickets 180x64 or larger at D and 150x88 or larger at P, and on P the first starts above y 844.
+  - Three states each: not played, played, won.
+  - Text 4.5:1 or better.
+  - An e2e-site spec seeds each save and reads each state.
+  - Shots P and D.
+- **Size:** 2
+
+## 921. [ ] Runnel: Bea drawn to the family's art *(plan1209c)*
+- **Today** (runnel-solved-D 1215-1345 x 705-850; runnel-solved-P 285-385 x 495-580): Bea is a dot-eyed doll with no brows or real mouth, in a box smock, crude beside Cath; on P she sits over the board's lower-right hexes (bible: Bea as the wholesome detail; VISION 5). **Measure first:** items 896, 906 and 914 placed her.
+- **Build:**
+  - A `shared/cath` Bea: six years old, Cath's hair colour, a gingham ribbon, and cheer, proud and waiting expressions.
+  - Used in Runnel's garden: waiting before the solve, cheering after.
+  - On P she is docked inside the garden plot.
+- **Accept:**
+  - Her head is 56 px or taller at D, with eyes (each with a catch-light), brows and a mouth.
+  - On P her box meets no hex (spec).
+  - A unit test renders each expression.
+  - Shots P and D.
+- **Size:** 2
+
+## 922. [ ] NIGHT SHIFT: a play HUD that carries the case *(plan1209c)*
+- **Today** (ns-street-P, landscape 844x390): the HUD is a '95' health strip, a compass and one waypoint. It never states the briefing's objective ('Reach Crisp's office before his men collect'), has no magazine count (only a 'THE PIN' label at 720-835 x 355-375), and shows no Cath (VISION 1, 5). **Measure first:** items 737 and 917 shaped the phone HUD.
+- **Build:**
+  - An objective slip under the compass (Bodoni italic on a case-file strip) that updates as the case moves.
+  - A weapon card bottom right: the gun's name, its magazine and the Pin.
+  - Cath's portrait chip beside the health strip, with 2-3 s barks.
+  - A red edge flash on damage.
+- **Accept:**
+  - The objective shows within 1 s of spawn, 13 CSS px or larger, 4.5:1 or better on its scrim.
+  - The magazine count drops under `input.forced = {fire: true}` (spec).
+  - No HUD box meets the stick, aim or fire hit areas (spec).
+  - No raw px.
+  - Shots P and D.
+- **Size:** 2
+
+## 923. [ ] Hedgerow: the level briefing as a field postcard *(plan1209c)*
+- **Today** (hedge-menu-D 1160-1388 x 90-245; hedge-menu-P 20-62 x 703-755): the chosen level's preview is a dim, generic 3D shot (a 42 px sliver on P) that shows neither the level's path, its depots nor its twist (RAIN): the panel has no focal point (VISION 1).
+- **Build:**
+  - A postcard per level, drawn from its layout: path, Hollowell's depots, the twist as weather (rain streaks, flood water), and the level's name stamped on it.
+  - On P, 'Briefing' opens it as a full-width card.
+- **Accept:**
+  - The postcard is 228x150 or larger at D, and 340x200 or larger opened at P.
+  - Path and depots are recognisable.
+  - A test fails if a level lacks a postcard or its layout changed after the postcard was made.
+  - Shots P and D.
+- **Size:** 1
+
+## 924. [ ] Critique bug batch (plan1209c) *(lane B, in progress)*
+1. games-D (415-835 x 355-400): 'Daily Market #38 · The Coast' doesn't match Cathnivore's own 'The Long Coast' (cath-title-D 105-305 x 685-742): one map name source.
+2. hedge-menu-D (60-190 x 410-470): the 'Next' chip and 'The River Rises / RAIN' crowd stop 31's badge and run into the road.
+3. hedge-l27-3d-P (0-117 x 452-497): the '51 TO GO' callout covers the purple lorry queue on the left road, its arrow clipped at x 0 (check against 916's 3D slice first).
+4. hedge-l34-2d-P (345-390 x 240-315): Cath's 2D figure is cut by the right edge and meets the radio mast's base.
+5. ns-play-D (370-470 x 380-690): the weapon-case prop sits behind the class list, so the gun renders and the 'NOISE' labels draw over its grille.
