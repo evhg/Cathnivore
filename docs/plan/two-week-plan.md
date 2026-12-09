@@ -8817,7 +8817,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 936. [ ] Cathnivore: action cards that read without the rulebook *(plan1209f)*
+## 936. [ ] Cathnivore: action cards that read without the rulebook *(plan1209f)* *(lane A, in progress)*
 - **Today** (cath-game-D 345-1330 x 745-885; cath-game-P 8-382 x 648-770): cost and gain are about 12 px glyph pairs ('1 ⊗ 2' on Supply, '+1 ⊗ +1 ⊖' on Graft) that look alike, and Sell, Buy and Graft carry no words. Cath's 'I'd play the leaf, love' names an icon the player can't find (VISION 2, 8). **Measure first:** items 895 and 902 drew the cards; check the 'i' sheet and existing aria text.
 - **Build:**
   - Cost sits top-left in resource art with numbers; gain sits top-right on a distinct ground.
