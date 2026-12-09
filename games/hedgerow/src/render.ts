@@ -3508,6 +3508,8 @@ export class Renderer {
     const { ctx } = this;
     const b = this.levelBeat;
     const r = Math.max(7, s * 0.1);
+    // Item 949: kept 8 px inside the canvas (on l34 P, Cath by the right edge, it stood 2 px from the screen's edge)
+    x = Math.max(r * 1.3 + 8, Math.min(this.cssW - r * 1.3 - 8, x));
     if (b < 0.7 && !this.reducedMotion) {
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2 + b * 7;
