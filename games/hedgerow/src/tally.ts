@@ -60,8 +60,10 @@ export function countAt(value: number, t: number, ms: number): number {
 
 /** When each beat of the tally starts (ms after the dialog opens), after `stars` stars have landed. */
 export function tallyTimeline(stars: number, chips: number): { counters: number; countMs: number; leaks: number[] } {
-  const counters = 260 * Math.max(0, stars) + 420;
-  const countMs = 900;
-  const start = counters + countMs + 150;
-  return { counters, countMs, leaks: Array.from({ length: chips }, (_, i) => start + i * 170) };
+  // Plan item 931: the whole win lands within 1.2 s: the counters start as the last star stamps (260 ms apart) and
+  // count up in 440 ms; the leaks then follow 120 ms apart.
+  const counters = 260 * Math.max(0, stars - 1) + 240;
+  const countMs = 440;
+  const start = counters + countMs + 60;
+  return { counters, countMs, leaks: Array.from({ length: chips }, (_, i) => start + i * 120) };
 }

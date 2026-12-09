@@ -175,3 +175,34 @@ test('a win short of three stars offers a replay for them', async ({ browser }) 
   await again.click()
   await expect(page.locator('#dlg-result[open]')).toHaveCount(0)
 })
+
+// Plan item 931: the whole won moment lands within 1.2 s of the card opening: the field bubble's and the postcard's
+// stars, the tally's count-up, the payout pieces and Cath's line (every finite animation on the card and beside it).
+for (const [name, w, h] of [['P', 390, 844], ['D', 1440, 900]] as const)
+  test(`the won moment lands within 1.2 s at ${name}`, async ({ browser }) => {
+    test.setTimeout(120_000)
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } })
+    const page = await ctx.newPage()
+    await page.goto('/hedgerow/?sandbox=1&2d&level=3')
+    await page.waitForFunction(() => !!(window as unknown as { hedgerow?: { game(): unknown } }).hedgerow?.game(), null, { timeout: 60_000 })
+    for (let i = 0; i < 8 && !(await page.locator('#screen-play:visible').count()); i++) {
+      await page.getByRole('button', { name: /next|skip|start|begin|continue/i }).first().click().catch(() => {})
+      await page.waitForTimeout(300)
+    }
+    await page.evaluate(() => { (window as unknown as { hedgerow: { game(): { phase: string } } }).hedgerow.game().phase = 'won' })
+    await expect(page.locator('#dlg-result[open]')).toBeVisible({ timeout: 15_000 })
+    const ends = await page.evaluate(() =>
+      document.getAnimations().flatMap((a) => {
+        const t = a.effect?.getTiming()
+        const el = (a.effect as KeyframeEffect | null)?.target as Element | null
+        if (!t || t.iterations === Infinity || !el?.closest('#dlg-result, #win-cath')) return []
+        return [{ what: `${el.id || el.getAttribute('class')} ${(a as CSSAnimation).animationName ?? ''}`, end: Number(t.delay ?? 0) + Number(t.duration ?? 0) }]
+      }),
+    )
+    expect(ends.length).toBeGreaterThanOrEqual(6)
+    for (const e of ends) expect(e.end, e.what).toBeLessThanOrEqual(1_200)
+    // and the count-up is done by then
+    await page.waitForTimeout(1_300)
+    await expect(page.locator('#result-tally .tally-num').last()).toHaveText(/^[1-9]/)
+    await ctx.close()
+  })

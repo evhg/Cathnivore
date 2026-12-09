@@ -4640,8 +4640,9 @@ img.act-scene {
   text-align: left;
 }
 .payout-piece {
-  animation: payout-land 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both;
-  animation-delay: calc(0.7s + var(--i, 0) * 0.3s);
+  /* Plan item 931: even a fourth piece (a level-up) is down by 1.2 s (0.4 + 3 x 0.14 + 0.36) */
+  animation: payout-land 0.36s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation-delay: calc(0.4s + var(--i, 0) * 0.14s);
 }
 @keyframes payout-land {
   from { opacity: 0; visibility: hidden; transform: translateY(10px) scale(0.92); }
@@ -7521,6 +7522,7 @@ img.act-scene {
 @keyframes rp-stamp { from { opacity: 0; scale: 1.8; } }
 @media (prefers-reduced-motion: reduce) { .rp-stamp.is-won { animation: rp-fade 200ms linear both; animation-delay: calc(var(--i) * 260ms); } }
 @keyframes rp-fade { from { opacity: 0; } }
+
 
 /* Plan item 933 line 2: a big (desktop) depot's counter is Hollowell's white sign too (item 916 made the phone's): the
    LED strip's amber 13 px read about 2:1 on its dark glass at 1440x900. A glossy white panel over the strip, the
