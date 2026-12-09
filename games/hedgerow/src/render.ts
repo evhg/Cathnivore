@@ -2436,22 +2436,7 @@ export class Renderer {
     this.sunGrade(W, H, dayShadowDir(level.id, this.day), daySunRgb(level.id, this.day));
     this.ambient(W, H, s, t);
 
-    // Boss bar.
-    const boss = game.enemies.filter((e) => isBig(e.kind)).sort((a, b) => b.dist - a.dist)[0];
-    if (boss) {
-      const bw = Math.min(W - 32, s * level.cols * 0.9);
-      const bx = W / 2;
-      const by = Math.max(14, offY - s * 0.05);
-      ctx.font = `700 ${Math.max(12, Math.round(s * 0.2))}px ${FONT}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "bottom";
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(0,0,0,0.5)";
-      ctx.fillStyle = "#fff";
-      ctx.strokeText(ENEMIES[boss.kind].name, bx, by + s * 0.02);
-      ctx.fillText(ENEMIES[boss.kind].name, bx, by + s * 0.02);
-      bar(ctx, bx, by + s * 0.12, bw, Math.max(6, s * 0.1), boss.hp / maxHpOf(boss), true);
-    }
+    // (Plan item 952: the boss's bar is the DOM share-price ticker, main.ts syncBossTicker, shared with 3D.)
 
     // Flash (leaks, boss kills).
     if (this.flash > 0) {

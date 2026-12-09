@@ -74,6 +74,7 @@ import {
   place,
   sellValue,
   sendWave,
+  maxHpOf,
   waveSpawns,
   specCost,
   specsUnlocked,
@@ -159,6 +160,7 @@ import { suggestedPlot } from "./bot";
 import { barkSpot, type BarkSpot } from "./cathsay";
 import { BARK_SHOW, BarkGate, barkCorner, type BarkKind } from "./bark";
 import { bossCard } from "./bossCard";
+import { bossPhase, sharePrice } from "./bossTicker";
 import { countersFor, needsUpgrade, newThisRound, rosetteSpot, traitsOf, TRAIT_TEXT, type Box, type Trait } from "./intro";
 import { enemySilhouette, enemySprite, propIconGrey, towerSilhouette, towerTier } from "./sprites";
 import { countAt, foldLeaks, tallyTimeline, type LeakRecord, type TallyCounter } from "./tally";
@@ -4674,6 +4676,53 @@ function levelBadge(g: Game | null, level: number): void {
 }
 
 /**
+ * Plan item 952: while a boss is on the field its health is Hollowell's share price, a ticker over the field ('HOLLOWELL
+ * HEAVY · THE MEGA-DOZER   HWL 62.4 ▼'), in both renderers (it replaces the 2D canvas's bar and the 3D bar). Each
+ * time it falls through 66 and 33 the boss is in a new phase: the ticker marks it (`data-phase`).
+ */
+let bossTickerEl: HTMLElement | null = null;
+const bossPhases = new Map<number, number>();
+function syncBossTicker(g: Game): void {
+  const boss = g.phase === "wave" ? g.enemies.filter((e) => isBig(e.kind)).sort((a, b) => b.dist - a.dist)[0] : undefined;
+  if (!boss) {
+    if (bossTickerEl) bossTickerEl.hidden = true;
+    if (g.phase !== "wave") bossPhases.clear();
+    return;
+  }
+  if (!bossTickerEl) {
+    bossTickerEl = document.createElement("div");
+    bossTickerEl.className = "boss-ticker";
+    bossTickerEl.setAttribute("role", "status");
+    bossTickerEl.innerHTML = `<span class="bt-name"></span><span class="bt-price"><b></b><i aria-hidden="true">\u25BC</i></span><span class="bt-track"><span class="bt-fill"></span></span>`;
+    ui.stage.append(bossTickerEl);
+  }
+  const max = maxHpOf(boss);
+  const price = sharePrice(boss.hp, max);
+  const phase = bossPhase(boss.hp, max);
+  const c = bossCard(boss.kind, ENEMIES[boss.kind].name);
+  const name = `${c.kicker} \u00b7 ${c.name}`;
+  const el = bossTickerEl;
+  el.hidden = false;
+  const nm = el.querySelector<HTMLElement>(".bt-name")!;
+  if (nm.textContent !== name) nm.textContent = name;
+  const p = el.querySelector<HTMLElement>(".bt-price b")!;
+  const txt = `HWL ${price.toFixed(1)}`;
+  if (p.textContent !== txt) p.textContent = txt;
+  el.style.setProperty("--f", (price / 100).toFixed(3));
+  el.dataset.price = price.toFixed(1);
+  const id = (boss as { id?: number }).id ?? -1;
+  const was = bossPhases.get(id) ?? 0;
+  // (Cath's line and the field's ring come from the engine's bossPhase event, lane A's half of item 952)
+  if (phase > was) {
+    bossPhases.set(id, phase);
+    el.dataset.phase = String(phase);
+  } else if (!bossPhases.has(id)) {
+    bossPhases.set(id, phase);
+    el.dataset.phase = String(phase);
+  }
+}
+
+/**
  * Plan item 952: a boss arrives as Hollowell's product launch: the boss billboard carries its kicker ('Hollowell
  * Heavy'), its name and one line of PR, dropping in straight (corporate motion, no spring), and the stage carries
  * `data-boss-intro` for 1.6 s (0.4 s at x3 and up) while the depot's shutter is up.
@@ -6746,6 +6795,7 @@ function frame(now: number): void {
     boss: g.enemies.some((e) => isBig(e.kind)),
   });
   if (ui.heroFace.dataset.expression !== face) syncHeroFace(face);
+  syncBossTicker(g);
   // Plan item 492: her run level (a resumed run starts where it was).
   if (ui.stage.dataset.heroLevel !== String(g.hero.level)) ui.stage.dataset.heroLevel = String(g.hero.level);
   syncDepots(g);

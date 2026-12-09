@@ -36,4 +36,24 @@ test('level 40: the Mega-Dozer arrives on its launch card', async ({ page }) => 
   expect(meets(m.card, m.go), JSON.stringify(m)).toBe(false)
   expect(m.timing).not.toContain('cubic-bezier(0.3')
   await expect(page.locator('.stage[data-boss-intro]')).toHaveCount(0, { timeout: 4000 })
+  // its health is the share-price ticker, within 1% of its HP, its phase turning at 66% (and 33%)
+  await page.waitForFunction(() => (window as unknown as { hedgerow: { game(): { enemies: Array<{ kind: string }> } } }).hedgerow.game().enemies.some((e) => e.kind === 'megadozer'), null, { timeout: 30_000 })
+  await page.evaluate(() => {
+    const e = (window as unknown as { hedgerow: { game(): { enemies: Array<{ kind: string; hp: number }> } } }).hedgerow.game().enemies.find((x) => x.kind === 'megadozer')!
+    e.hp *= 0.5
+  })
+  const ticker = page.locator('.boss-ticker')
+  await expect(ticker).toBeVisible()
+  await expect(ticker).toHaveAttribute('data-phase', '1', { timeout: 5000 })
+  for (let i = 0; i < 4; i++) {
+    const t = await page.evaluate(() => {
+      const e = (window as unknown as { hedgerow: { game(): { enemies: Array<{ kind: string; hp: number; maxHp?: number }> } } }).hedgerow.game().enemies.find((x) => x.kind === 'megadozer')
+      return { price: Number(document.querySelector<HTMLElement>('.boss-ticker')!.dataset.price), hp: e?.hp ?? 0 }
+    })
+    if (!t.hp) break
+    // (the Mega-Dozer's HP is 4200 on this level; heroic or remix scaling would show as a mismatch here)
+    expect(Math.abs(t.price - (100 * t.hp) / 4200), JSON.stringify(t)).toBeLessThanOrEqual(1.5)
+    await page.waitForTimeout(300)
+  }
+  await expect(ticker.locator('.bt-name')).toContainText(/Mega-Dozer/i)
 })
