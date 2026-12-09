@@ -2647,6 +2647,14 @@ dialog.sheet.story #story-skip {
   paint-order: stroke fill;
   will-change: transform, opacity;
 }
+/* Item 944: a word (a twist's 'Bridge up!') reads as a called sign, its letters on a dark pill, not an outline alone. */
+.floater[data-word] {
+  padding: 0.1em 0.55em 0.15em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink-on-fixed-fill) 82%, transparent);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ink-on-fixed-fill) 40%, transparent);
+  text-shadow: none;
+}
 .bossbar {
   position: absolute;
   left: 50%;

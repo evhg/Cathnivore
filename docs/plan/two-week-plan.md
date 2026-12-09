@@ -8921,12 +8921,12 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P (shut and open) and D unchanged.
 - **Size:** 2
 
-## 944. [ ] Critique bug batch (plan1209g) *(lane B, in progress)*
+## 944. [ ] Critique bug batch (plan1209g) *(handed back 2026-12-09 15:00 by lane B: lines 2 and 7 done, plus the strip's 'x:' count found in the critique; 1, 3, 4, 5, 6, 8 open)*
 1. cath-title-P (335-360 x 220-600): the dotted guide from Cath's bubble to the Campaign sign runs over the board's right column (Salt, River and Shingle hexes and their badges); route it down the gutter or behind the board.
 2. *(fixed 2026-12-09 lane B: her reason is dropped when it contains the card she names (`pickWhy` in Game.tsx); cath-pick's desktop hover timed out before and after this change (lane A's 936 work?), action-hand and critique166 pass P+D)* 2. cath-game-D (343-515 x 345-430): Cath's hint reads 'I'd play Satellite Forecast, love. Investing in Satellite Forecast.', the second sentence repeating the first like a leaked label.
 3. runnel-D (32-330 x 565-595): the rail's row labelled 'The month' shows one week of dots and a lone folded-corner glyph at 312-328: the label or the data is wrong, and the band is near empty.
 4. cath-setup-D (1052-1372): Cath's stall column runs past the viewport's foot (the counter cut at y 900, Start at 790-860 with no margin) while the setup frame ends at about 888: the columns' feet don't match.
 5. cath-campaign-P (10-390 x 552-612): the chapter strip's chapter 6 frame is cut by the screen's edge with no fade or arrow to say it scrolls.
 6. ns-title-P (260-370 x 150-175): the subline's '5 NAMES LEFT' runs over the backlit shop sign's letters; it needs a scrim or to wrap.
-7. hedge-l27-3d-P (130-212 x 140-160) and -D (420-502 x 208-228): 'Bridge up!' is pale peach on light green (under 3:1) and on P sits over a hedge row.
+7. *(fixed 2026-12-09 lane B: a word callout (`data-word`, not the '+N' rewards) stands on a dark ink pill, its outline kept (item 726's spec); label-layer, patchwork, phone-crisp, purse, towermarks pass; shot scratchpad br/c.png)* 7. hedge-l27-3d-P (130-212 x 140-160) and -D (420-502 x 208-228): 'Bridge up!' is pale peach on light green (under 3:1) and on P sits over a hedge row.
 8. ns-title-P (145-360 x 740-765): the menu card's NEW CASE row has an empty middle with two orphan rules (145-247, 290-360) under nothing.

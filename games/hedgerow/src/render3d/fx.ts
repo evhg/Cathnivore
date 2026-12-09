@@ -480,6 +480,8 @@ export class Floaters {
     const el = document.createElement("span");
     el.className = "floater";
     el.textContent = text;
+    // Item 944: a word callout ('Bridge up!') stands on a dark pill: its 2 px outline read under 3:1 on the pale field
+    if (!reward && /[a-z]{3}/i.test(text)) el.dataset.word = "";
     el.style.setProperty("--c", color);
     el.style.setProperty("--s", String(big));
     this.layer.append(el);
