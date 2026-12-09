@@ -8548,7 +8548,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 915. [ ] Site: 'Today in the studio' never an empty bar *(plan1209b)* *(lane B, in progress)*
+## 915. [ ] Site: 'Today in the studio' never an empty bar *(plan1209b)* *(handed back 2026-12-09 03:52 by lane B after slices 1-2: after a quiet day (fewer than 6 sessions in 24 h, `studioWindow`) the track spans the last 7 days ('This week in the studio', a mark per local midnight labelled by weekday, the sessions figure 'last 7 days'), its rows the games (12 px each, a wash of the game's colour; numbers still above a 900 px fold); a busy day keeps item 626's 24 h lane rows. Unit portfolio 'studio window', e2e-site portfolio-studio week test. Open: pills labelled with what shipped (a short tag on the longest pills, the tip on focus already lists them), the live pulse and the next-session countdown on the track, and the four stats as small illustrated tiles)*
 - **Today** (portfolio-D 100-1340 x 700-850): the 24 h track is an empty dark bar with both session marks squeezed into its last 40 px, and the stats row under it is plain 14 px text (VISION 1). This shot came right after the owner's two-day pause, so the window really was nearly empty. **Measure first:** items 491 and 626 built the strip.
 - **Build:**
   - A 7-day strip: a lane per game in its colour, each session a pill sized by its length and labelled with what it shipped (from the build log the strip already reads). Today is expanded.
