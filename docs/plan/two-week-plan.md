@@ -8480,7 +8480,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 910. [ ] Hedgerow 2D: Cath reacts to the game *(plan1209a)*
+## 910. [ ] Hedgerow 2D: Cath reacts to the game *(plan1209a)* *(lane B, in progress)*
 - **Today** (hedge-l27-2d-D 665-715 x 385-465; hedge-l34-2d-P 345-385 x 240-315): item 897 gave her idle, ability and cheer poses, but on the field she reads as one static chibi token whatever happens: a leak, a cleared wave, three stars. VISION 5 and the bible ("she reacts to what the player does") ask for more.
 - **Build:** add expression and pose states, each drawn from `shared/cath` and tied to game events:
   - Worried, a hand to her mouth, on a leak.
