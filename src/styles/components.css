@@ -399,6 +399,9 @@ button.btn-quiet {
   padding: 0 8px;
   border-radius: var(--r-pill);
   border-style: dashed;
+  /* Plan item 936: what a card gives stands on its own ground, a wash of the gain green, so it never reads as a price */
+  border-color: color-mix(in srgb, var(--gain-ink, var(--ink)) 55%, var(--btn-edge));
+  background: color-mix(in srgb, var(--gain-ink, var(--ink)) 12%, var(--surface));
   color: var(--gain-ink, var(--ink));
 }
 
@@ -407,6 +410,8 @@ button.btn-quiet {
   padding: 0 9px;
   border-radius: var(--r-pill);
   border-style: dashed;
+  border-color: color-mix(in srgb, var(--gain-ink, var(--ink)) 55%, var(--btn-edge));
+  background: color-mix(in srgb, var(--gain-ink, var(--ink)) 12%, var(--surface));
   color: var(--gain-ink, var(--ink));
   font-family: var(--font-ui, inherit);
   letter-spacing: .06em;
