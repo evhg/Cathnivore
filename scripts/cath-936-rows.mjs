@@ -1,0 +1,15 @@
+// Plan item 936 probe: the desktop hand's row layout at 1280x800, seed 13 (needs dist/ on :4173). Arg: shot tag.
+import { chromium } from 'playwright'
+const b = await chromium.launch()
+const p = await b.newPage({ viewport: { width: 1280, height: 800 } })
+await p.goto('http://localhost:4173/cathnivore/?e2eHandFan=1')
+await p.getByText('Quick Game').click()
+await p.locator('input[inputmode="numeric"]').waitFor({ state: 'attached' })
+const adv = p.getByRole('button', { name: 'Advanced' })
+if ((await adv.isVisible()) && (await adv.getAttribute('aria-expanded')) !== 'true') await adv.click()
+await p.locator('input[inputmode="numeric"]').fill('13')
+await p.getByRole('button', { name: 'Start' }).click()
+await p.locator('.game').waitFor(); await p.mouse.move(2, 2); await p.waitForTimeout(1500)
+console.log(await p.evaluate(() => { const h = document.querySelector('.table-hand'); return { rows: h.dataset.rows, room: h.clientWidth, cards: [...h.querySelectorAll(':scope > .action-item')].map((c) => `${c.textContent.slice(0, 18)}|${c.offsetWidth}|${c.dataset.wide ?? ''}${c.dataset.dense !== undefined ? 'D' : ''}`) } }))
+await p.screenshot({ path: '/tmp/claude-0/s936/rows-' + (process.argv[2] || 'x') + '.png' })
+await b.close()
