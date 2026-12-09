@@ -776,7 +776,13 @@ function ActionButton({
         <span className="action-label">
           <SellArt size={18} count={action.count} />
           {sellCount ? 'Sell' : `Sell ${action.count}`}
+          {/* Plan item 936: the count is on the coins, so the face's effect says what it pays ('Sell for 2 Marks') */}
           {!sellCount && <span className="action-word"> Produce</span>}
+          {sellCount && (
+            <span className="action-effect" aria-hidden="true">
+              {actionEffect(action, state)!.replace(/^.* for /, 'for ')}
+            </span>
+          )}
         </span>
         <SellGainChip gain={actionGain(action, state)!} />
       </button>

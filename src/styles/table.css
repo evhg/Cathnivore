@@ -3295,6 +3295,10 @@ html.no-animations .table-cath-line { animation: none; }
     font-weight: 600;
     color: color-mix(in srgb, var(--ink-on-fixed-fill) 72%, var(--wheat));
   }
+  /* Plan item 936: Sell's 1-2-3 coins hold its second line, so its effect rides the name's row ('Sell for 1 Mark') */
+  .game-layout .table-hand .action-sell .action-label { flex-flow: row wrap; align-items: baseline; column-gap: 5px; }
+  .game-layout .table-hand .action-sell .action-effect { white-space: nowrap; }
+  .game-layout .table-hand .action-sell[data-dense] .action-effect { display: none; }
   /* Plan item 565: on a wide table the hand's captions read about 12 px in the fanned, tilted cards (the critique);
      the name a step up (15 px) and its region line 14 px, once the cards are wide enough to hold them */
   @media (min-width: 1400px) and (min-height: 860px) {
@@ -3430,7 +3434,9 @@ html.no-animations .table-cath-line { animation: none; }
   }
   /* a long name (fan()'s data-dense) gets a narrower window, so it wraps in three lines, not four */
   .game-layout .table-hand[data-rows] .action-item[data-dense] { --win: 44px; }
-  .game-layout .table-hand[data-rows] .action-item .action-pick { flex-basis: auto; padding-left: 0; }
+  .game-layout .table-hand[data-rows] .action-item :is(.action-pick, .action-effect) { flex-basis: auto; padding-left: 0; }
+  /* Plan item 936: in a row's 90 px card Graft's effect drops its verb ('1 Produce, 1 Mark'), so its chip stays on the card */
+  .game-layout .table-hand[data-rows] .action-item .action-effect-verb { display: none; }
   .game-layout .table-hand[data-rows] .action-item > button:first-child,
   .game-layout .table-hand[data-rows] .action-item .action-card-draggable { padding-right: 6px; }
   .game-layout .table-hand[data-rows] .action-item > .tooltip-trigger { left: 10px; right: auto; top: 10px; scale: .85; }
@@ -3949,6 +3955,9 @@ html.no-animations .table-cath-line { animation: none; }
   }
   /* Plan item 936: the effect line reads 13 px at least, in full ink (4.5:1 on the card's paper) */
   .action-tray .actions .action-item > button:first-child .action-effect-verb { display: none; }
+  /* Plan item 936: on a phone Sell's 1-2-3 coins hold its second line and 'Sell for 1 Mark' runs 2-12 px past a
+     360-390 px card's name row, so Sell keeps its gain chip there (the table hand says it in words) */
+  .action-tray .actions .action-sell > button:first-child .action-effect { display: none; }
   .action-tray .actions .action-item > button:first-child .action-effect { font-size: max(var(--fs-label), .8125rem); color: color-mix(in srgb, currentColor 86%, transparent); }
 }
 

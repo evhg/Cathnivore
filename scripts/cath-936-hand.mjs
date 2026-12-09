@@ -25,6 +25,7 @@ for (const [vp, w, h] of [['P', 390, 844], ['D', 1440, 900]]) {
     }),
   )
   console.log(vp, JSON.stringify(m, null, 0))
+  if (process.env.SELL) { await page.evaluate(() => document.querySelector('.action-sell')?.scrollIntoView({ inline: 'start', block: 'nearest' })); await page.waitForTimeout(600) }
   await page.screenshot({ path: `${OUT}/${TAG}-${vp}.png` })
   await page.close()
 }
