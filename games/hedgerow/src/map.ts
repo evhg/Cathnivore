@@ -2336,6 +2336,43 @@ function fieldThumb(lv: Level, landscape = false): string {
   );
 }
 
+/**
+ * Plan item 923: the level card's still as a postcard from the field: its twist drawn as weather over the photo (rain
+ * streaks, fog, night, gusts, a drought's glare), a cream card edge, and a postmark carrying the level's number and
+ * name, so the card says where you are going and what the sky is doing before a word is read. In the still's own
+ * 400x275 viewBox; `id` keeps the gradients unique per card.
+ */
+export function postcardMarks(lv: Pick<Level, "id" | "name" | "twists">, id: string): string {
+  const tw = new Set(lv.twists ?? []);
+  let sky = "";
+  if (tw.has("rain")) {
+    sky += `<rect width="400" height="275" fill="#3d5a73" opacity=".24"/>`;
+    let d = "";
+    for (let i = 0; i < 46; i++) {
+      const x = (i * 97) % 430 - 20, y = (i * 61) % 290 - 10;
+      d += `M${x} ${y}l-7 18`;
+    }
+    sky += `<path class="pc-rain" d="${d}" stroke="#eef6fd" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>`;
+  }
+  if (tw.has("fog")) sky += `<defs><linearGradient id="${id}-fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1ea" stop-opacity=".75"/><stop offset=".55" stop-color="#f4f1ea" stop-opacity=".28"/><stop offset="1" stop-color="#f4f1ea" stop-opacity=".5"/></linearGradient></defs><rect class="pc-fog" width="400" height="275" fill="url(#${id}-fog)"/>`;
+  if (tw.has("night")) sky += `<rect class="pc-night" width="400" height="275" fill="#14203d" opacity=".42"/><circle cx="56" cy="50" r="15" fill="#f6eecf"/><circle cx="63" cy="45" r="13" fill="#2a3a5e" opacity=".9"/>`;
+  if (tw.has("wind")) sky += `<path class="pc-wind" d="M20 70q60-22 120 0t110-6M60 150q70-20 140 2t120-8M10 225q60-18 130 0" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" opacity=".75"/>`;
+  if (tw.has("drought")) sky += `<rect class="pc-drought" width="400" height="275" fill="#e9b04a" opacity=".2"/><circle cx="60" cy="52" r="20" fill="#ffd86b" opacity=".85"/>`;
+  const name = lv.name.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  // the postmark: a double ring at the top right, the level's number and name inside, wavy cancel lines beside it
+  const mark =
+    `<g class="pc-postmark" transform="translate(334 60) rotate(-12) scale(1.15)">` +
+    `<circle r="40" fill="#fbf5e6" fill-opacity=".9" stroke="#7a2e22" stroke-width="2.4"/>` +
+    `<circle r="34" fill="none" stroke="#7a2e22" stroke-width="1"/>` +
+    `<text y="-9" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="1.5" fill="#7a2e22">LEVEL ${lv.id}</text>` +
+    `<text y="9" text-anchor="middle" font-size="10" font-weight="700" fill="#7a2e22" textLength="${Math.min(60, lv.name.length * 5.6)}" lengthAdjust="spacingAndGlyphs">${name}</text>` +
+    `<path d="M-28 20h56" stroke="#7a2e22" stroke-width="1"/>` +
+    `<path d="M-112 -14q10-6 20 0t20 0t20 0M-112 -2q10-6 20 0t20 0t20 0M-112 10q10-6 20 0t20 0t20 0" fill="none" stroke="#7a2e22" stroke-width="1.6" opacity=".7"/>` +
+    `</g>`;
+  const edge = `<rect class="pc-edge" x="3" y="3" width="394" height="269" rx="6" fill="none" stroke="#fbf5e6" stroke-width="7"/>`;
+  return `<g class="lcard-postcard" data-twists="${[...tw].join(" ")}">${sky}${edge}${mark}</g>`;
+}
+
 /** Plan item 174: one line on what a vehicle does to you, for its portrait on the level card. */
 /**
  * Plan item 521: each vehicle on the level card names the tower in this level's kit that answers it best: a slowing
@@ -2565,6 +2602,8 @@ function levelCard(data: SaveData, play: (lv: Level) => void): LevelCard {
             img.setAttribute("width", "400");
             img.setAttribute("height", "275");
             svg.append(img);
+            // Plan item 923: the still as a field postcard: the level's weather over it, a cream card edge and a postmark
+            svg.insertAdjacentHTML("beforeend", postcardMarks(lv, lift));
           }
           thumb.dataset.still = "";
         })
