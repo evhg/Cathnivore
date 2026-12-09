@@ -38,6 +38,17 @@ export function frameFor(game: StudioGame): string | null {
 
 const HOUR = 3600
 
+/** Plan item 915: the four numbers' drawings (products, sessions, gates, the human), 20 px line art in currentColor. */
+const STAT_ICONS = [
+  '<svg viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="6.5" height="6.5" rx="1.5"/><rect x="11" y="2.5" width="6.5" height="6.5" rx="1.5"/><rect x="2.5" y="11" width="6.5" height="6.5" rx="1.5"/><rect x="11" y="11" width="6.5" height="6.5" rx="1.5"/></svg>',
+  '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg>',
+  '<svg viewBox="0 0 20 20"><path d="M10 2.5l6 2.5v4.5c0 4-2.6 6.6-6 8-3.4-1.4-6-4-6-8V5z"/><path d="M7 10l2.2 2.2L13.5 8"/></svg>',
+  '<svg viewBox="0 0 20 20"><circle cx="10" cy="6.5" r="3.5"/><path d="M3.5 17.5c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/></svg>',
+]
+
+/** Plan item 915: a session whose last change landed under this long ago is still at work: its mark pulses. */
+export const LIVE_SECS = 50 * 60
+
 /** Left edge and width of a session on a 24 h track ending at `now`, in percent. */
 export function notchSpan(s: Pick<StudioSession, 'start' | 'end'>, now: number, hours = 24): { left: number; width: number } {
   const from = now - hours * HOUR
@@ -200,6 +211,7 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
     b.dataset.index = String(i)
     b.style.setProperty('--at', `${left}%`)
     b.style.setProperty('--w', `${width}%`)
+    if (Date.now() / 1000 - s.end < LIVE_SECS) b.dataset.live = ''
     b.setAttribute('aria-controls', `studio-card-${i}`)
     b.setAttribute('aria-label', notchLabel(s, week ? `${new Date(s.start * 1000).toLocaleDateString([], { weekday: 'short' })} ${clock(s.start)}` : clock(s.start)))
     // (plan1206a: a lane with too few sessions for a row rides the first row, its notch lettered)
@@ -228,7 +240,18 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
       n.textContent = String(sessions.length)
     }
   }
-  if (opts.stats) foot.append(opts.stats)
+  if (opts.stats) {
+    // Plan item 915: each number a small drawn tile, its icon in the game palette's ink (once: a re-render keeps them)
+    opts.stats.querySelectorAll<HTMLElement>(':scope > div').forEach((d, i) => {
+      if (d.querySelector('.stat-ico')) return
+      const ico = el('span', 'stat-ico')
+      ico.setAttribute('aria-hidden', 'true')
+      ico.innerHTML = STAT_ICONS[i % STAT_ICONS.length]!
+      d.dataset.tile = ''
+      d.append(ico)
+    })
+    foot.append(opts.stats)
+  }
   // Plan item 638: the 'Live: last shipped' line rides in the numbers' row (between its two pairs at D), so it ends
   // above a 900 px fold instead of under it.
   if (opts.shipped) {

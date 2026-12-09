@@ -2212,6 +2212,18 @@ h1 {
   font-variation-settings: "opsz" 28;
 }
 .has-studio .studio .stats div:nth-child(3) { margin-left: auto; }
+/* Plan item 915: each number a small tile, its drawing before the figure (row-reverse: the icon is the last child) */
+.has-studio .studio .stats div[data-tile] { align-items: center; gap: 5px; }
+.has-studio .studio .stats:has(> div[data-tile]) { column-gap: var(--sp-3); }
+/* (the tiles' drawings take 29 px a pair: the live line sits in the middle of the gap between the pairs, not the row) */
+@media (min-width: 1280px) { .has-studio .studio:has(.stats > div[data-tile]) .studio-foot > .shipped { left: calc(50% - 16px); } }
+.stat-ico { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: color-mix(in srgb, var(--text) 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent); color: var(--text-muted); }
+.stat-ico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.has-studio .studio .stats div[data-stat="sessions"] .stat-ico { color: var(--live); }
+/* Plan item 915: a session still at work pulses softly on the track (still under reduced motion) */
+.notch[data-live] { animation: notch-live 1.8s ease-in-out infinite; }
+@keyframes notch-live { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--game) 35%, transparent), 0 0 14px color-mix(in srgb, var(--game) 55%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .notch[data-live] { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--game) 35%, transparent); } }
 .has-studio .shipped { margin-top: var(--sp-3); }
 @media (min-width: 1100px) {
   .studio-cards { position: absolute; left: var(--x, 0); bottom: calc(100% + var(--sp-2)); z-index: var(--z-top); }
