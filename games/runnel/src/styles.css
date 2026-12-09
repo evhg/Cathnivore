@@ -7041,3 +7041,18 @@ body[data-coach="3"] .progress-tag {
   .pc-verdict { font-size: 0.875rem; font-weight: 600; color: var(--ink); }
   .pcard[data-solved] .pc-sky-art { height: 96px; }
 }
+
+/* Item 949: the rail's week (and the phone almanac's): today is a ringed bed, not only a paler mound (it read about
+   1.2:1 on the paper), its mound full water; every bed's mound is edged in ink at 3:1+; the day letters 12 px+. */
+.rail-more-week .mw-today svg,
+.pal-figs .al-week .mw-today svg {
+  border-radius: 50%;
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+}
+.rail-more-week .mw-today svg .bed-mound,
+.pal-figs .al-week .mw-today svg .bed-mound { fill: var(--water); }
+.rail-more-week .mw svg .bed-mound,
+.pal-figs .al-week .mw svg .bed-mound { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 1.2; }
+.rail-more-week .mw b,
+.pal-figs .al-week .mw b { font-size: max(12px, var(--fs-label)); }
