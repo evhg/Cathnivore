@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-09 07:23 UTC
+Planning: lane A, 2026-12-09 07:23 UTC (done 07:34: items 925-928)
 
 
 
@@ -8675,3 +8675,50 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 3. *(left to item 916: its 3D slice 3 placed the depot plates, and its edge chevron is still open)* hedge-l27-3d-P (0-117 x 452-497): the '51 TO GO' callout covers the purple lorry queue on the left road, its arrow clipped at x 0 (check against 916's 3D slice first).
 4. *(closed by inspection, as item 908 line 2: she ends inside the 390 px canvas; her head under the mast's platform is the field's depth order)* hedge-l34-2d-P (345-390 x 240-315): Cath's 2D figure is cut by the right edge and meets the radio mast's base.
 5. *(closed by inspection, scripts/ns-924-case.mjs: in a fresh D pick the only case is the file's on the right (966-1410 x 233-422) and nothing stands behind the list; the shot's frame, with rendered gun portraits in the list, was a moment of the load)* ns-play-D (370-470 x 380-690): the weapon-case prop sits behind the class list, so the gun renders and the 'NOISE' labels draw over its grille.
+
+## 925. [ ] Cathnivore P: a region focus view, so the board is the hero on a phone *(plan1209d)*
+- **Today** (cath-game-P, board 10-380 x 110-490 of 390x844): the board takes about 45% of the height; outlets and stalls are 14-18 px icons and the region pills about 11 px type, while the hand and the producer strip take the rest (VISION 1, 3). **Measure first:** items 893, 895 and 902 shaped the phone layout; check what a tap on a region does today.
+- **Build:**
+  - A tap on a region (outside a targeting step) opens a focus view: that region scaled to about 85% of the width, its pieces, Squeeze track and the actions that can target it, over a dimmed board.
+  - Escape, a tap outside or a close key closes it; the hand stays in reach under it.
+- **Accept:**
+  - In the focus view piece icons are 32 px or larger at 390 px wide; its labels 13 px or larger.
+  - It opens in 250 ms or less (a 150 ms fade under reduced motion) and closes on Escape and on a tap outside (spec).
+  - No change at D.
+  - Shots P and D.
+- **Size:** 2
+
+## 926. [ ] Hedgerow: towers that show their tier and role at a glance *(plan1209d)*
+- **Today** (hedge-l27-2d-D, hedge-l34-2d-P): every tower stands on the same orange disc; the tier shows only as three 6 px dots, so a tier-3 windmill reads as a tier-1, and the role (slow, shoot, splash, earn) is not readable from the field (VISION 1). **Measure first:** the 3D renderer may already grow towers by tier (check `render3d/`), and Fleet rungs (`fleet.ts`) change the tier model on act 1.
+- **Build:**
+  - Each tier changes the silhouette in 2D and 3D (more sails, a taller mast, a bigger hive): a tier-3 tower stands about 1.3x a tier-1's height.
+  - The base disc takes a colour per role, four distinct hues from the game's tokens.
+  - An upgrade plays a short build pop (none under reduced motion).
+- **Accept:**
+  - For every tower type, each tier's 2D sprite differs from the one below by more than a set pixel-diff share (unit or spec).
+  - Four role hues, each pair at least 30 degrees apart in hue.
+  - Selecting a tower shows its range ring within 150 ms.
+  - Shots P and D, 2D and 3D.
+- **Size:** 2
+
+## 927. [ ] Runnel: the water's reach, live on every turn *(plan1209d)*
+- **Today** (runnel-D 780-900 x 300-350, 900-1000 x 510-560): connected channels are a muddy slate (about #4d5a66) beside dry brown (#7a5236), about 1.3:1, so how far the water reaches isn't readable until the solve; the spring is a quiet 70 px tile (VISION 1, 4). **Measure first:** item 911 made the dry crops read; check whether the board already marks wet channels before the solve.
+- **Build:**
+  - Channels the spring reaches turn bright water blue as you turn tiles, the water running tile by tile out from the spring (about 40 ms a tile).
+  - A field the water reaches glows and its crop lifts; the 'Fields watered' count changes live.
+  - The spring is the board's focal point: a larger spring house with moving water.
+- **Accept:**
+  - Wet to dry channel contrast 3:1 or better.
+  - The watered count changes on a turn that joins a field, before the solve (spec).
+  - The spring is 1.3x a tile's width or more.
+  - Reduced motion keeps the colour change and drops the run and shimmer.
+  - Shots P and D.
+- **Size:** 2
+
+## 928. [ ] Critique bug batch (plan1209d)
+1. portfolio-D (120-1340 x 765-810): 'Today in the studio' on a busy day has every session in the last 18% of the 24 h track (item 915 kept item 626's 24 h lanes for busy days): no empty stretch wider than 25% of the track.
+2. cath-game-D (345-1330 x 735-890): hand cards overlap (Supply and Injunction cover their neighbours) and the tops of the card art are clipped.
+3. runnel-P (30-375 x 600-730): Cath and her hint bubble cover the bottom-left tiles and the 'Bea's garden' label.
+4. runnel-solved-D (540-1180 x 550-790): the result card covers the finished board's bottom three rows (item 914 chose the board's lower third on purpose: check it leaves the path readable, or lift it clear of the tiles).
+5. ns-street-P (500-700 x 250-285): the NOODLE BAR neon's N reads as an M at phone size; 'FLICK UP: JUMP' (70-265 x 420-445) sits bare on the lit laundry sign.
+6. cath-campaign-D (712, 460): Cath's pointer ends in empty paper short of the map.
