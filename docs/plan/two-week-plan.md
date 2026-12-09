@@ -8804,7 +8804,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 2
 
-## 935. [ ] Hedgerow P: a shop tray that shows roles and the next round *(plan1209f)*
+## 935. [ ] Hedgerow P: a shop tray that shows roles and the next round *(plan1209f)* *(lane B, in progress)*
 - **Today** (hedge-l27-2d-P 75-375 x 708-775): the phone tray shows 3 of 10 towers with a name and cost only. The desktop's role words are missing (item 926 gave the field's bases role colours, but the cards don't say them), and the next round's vehicles hide behind the 'NEXT: ROUND 15' grip (VISION 1, 2).
 - **Build:**
   - Each phone card wears a role chip in item 926's colours and the desktop's words.
