@@ -8462,7 +8462,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 4. *(closed by inspection: at P the plate stands under the depot (depot y 618-658, plate 662-683), not on it)* hedge-l27-2d-P (167-270 x 662-683): the '149 TO GO' plate sits over the depot it labels (after 901 line 2 at D; check P).
 5. *(done 098fac61: each NIGHT SHIFT shot gets 150 s and fails alone; SIZE=D shoots one size; the D title, pick and street shot at 21:15)* `scripts/plan-shots.mjs` nightshift D times out on `page.screenshot` (twice, 2026-12-06 21:10): make the planning shot reliable.
 
-## 909. [ ] Cath full figure: drawn to the bible's proportions *(plan1209a)*
+## 909. [ ] Cath full figure: drawn to the bible's proportions *(plan1209a)* *(lane A, in progress)*
 - **Today** (cath-campaign-D 785-915 x 350-885; portfolio-D 1190-1335 x 190-670): after item 886 the stance is graceful, but the figure is still about 9-10 heads tall, with stick arms, tiny hands, long flat tan legs and a jacket with no shape. Beside the title bust (cath-title-D 545-800 x 320-760) she reads as a weaker character. VISION's character bible asks for a fitted olive jacket with the collar up, a cream blouse, pearl studs and the gold leaf pendant.
 - **Build:** redraw the shared `shared/cath/` full-body figure:
   - 6.5-7 heads tall.
