@@ -24,6 +24,10 @@ export function swarmSize(weather: WeatherKind | null): number {
   return weather === "rain" ? 3 : 5;
 }
 
+/** The farm folk's macs on a rain level: a yellow oilskin, a navy cagoule, a waxed olive jacket (by folk id). */
+export const MACS = ["#e3b52f", "#2f4a6a", "#5d6a3e"] as const;
+export const macFor = (id: number): string => MACS[id % MACS.length]!;
+
 /** How many moving particles each weather keeps alive (none under reduced motion). */
 export const WEATHER_PARTS: Record<WeatherKind, number> = { rain: 220, wind: 72, drought: 64 };
 

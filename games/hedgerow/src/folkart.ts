@@ -5,6 +5,8 @@
 
 import type { Folk } from "./farmfolk";
 import { castShadow, groundShadow, INK, lampsLit } from "./sprites";
+import { underUmbrella } from "./wardrobe";
+import { MACS, macFor } from "./weather";
 
 type C = CanvasRenderingContext2D;
 
@@ -36,7 +38,9 @@ function person(ctx: C, f: Folk, x: number, y: number, s: number, t: number): vo
   const bea = f.kind === "bea";
   const p = pose(f, t);
   const h = s * (bea ? 0.52 : 0.7);
-  const shirt = bea ? "#e8748b" : f.id % 2 ? "#c4433a" : "#4f7fb0";
+  // Plan item 947: on a rain level everyone is in a mac (Bea in the yellow oilskin), no braces showing.
+  const mac = underUmbrella() ? (bea ? MACS[0] : macFor(f.id)) : null;
+  const shirt = mac ?? (bea ? "#e8748b" : f.id % 2 ? "#c4433a" : "#4f7fb0");
   const legs = bea ? "#f6efe4" : "#5b4a3a";
   const crouch = p.hide ? 0.25 : 0;
   const lift = p.hop * h * 0.18 + p.bob * h;
@@ -66,7 +70,7 @@ function person(ctx: C, f: Folk, x: number, y: number, s: number, t: number): vo
   ctx.roundRect(-h * 0.16 + L * 0.3, neck, h * 0.32, hip - neck + h * 0.06, h * 0.1);
   ctx.fill();
   ctx.stroke();
-  if (!bea) {
+  if (!bea && !mac) {
     // Braces.
     ctx.strokeStyle = "#3a2f28";
     ctx.lineWidth = Math.max(1, h * 0.03);
@@ -151,6 +155,17 @@ function person(ctx: C, f: Folk, x: number, y: number, s: number, t: number): vo
       ctx.arc(hx0 + d * hr * 0.8, hy0 - hr * 0.35, hr * 0.18, 0, Math.PI * 2);
       ctx.fill();
     }
+  } else if (mac) {
+    // Plan item 947: a sou'wester in the rain, a dome with a brim that falls lower behind.
+    ctx.fillStyle = mac;
+    ctx.beginPath();
+    ctx.moveTo(hx0 - hr * 1.3, hy0 - hr * 0.3);
+    ctx.quadraticCurveTo(hx0 - hr * 0.9, hy0 - hr * 1.45, hx0 + hr * 0.2, hy0 - hr * 1.2);
+    ctx.quadraticCurveTo(hx0 + hr * 1.2, hy0 - hr * 0.95, hx0 + hr * 1.25, hy0 - hr * 0.5);
+    ctx.lineTo(hx0 - hr * 1.3, hy0 - hr * 0.3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
   } else {
     // A straw hat with a band.
     ctx.fillStyle = "#e3c26a";

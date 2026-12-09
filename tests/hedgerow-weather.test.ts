@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LEVELS } from "../games/hedgerow/src/levels";
 import { laneCellsOf } from "../games/hedgerow/src/engine";
-import { WEATHER_PARTS, Weather, puddlesFor, swarmSize, throwBlow, weatherDepth, weatherOf } from "../games/hedgerow/src/weather";
+import { MACS, WEATHER_PARTS, Weather, macFor, puddlesFor, swarmSize, throwBlow, weatherDepth, weatherOf } from "../games/hedgerow/src/weather";
 
 const B = { x0: -1, y0: -1, x1: 9, y1: 11 };
 const level = (id: number) => LEVELS.find((l) => l.id === id)!;
@@ -72,6 +72,10 @@ describe("item 947: Cath dresses for the weather", () => {
     dressCath(cath);
     expect(umb?.visible).toBe(false);
     dressForWeather(null);
+  });
+
+  it("puts the farm folk in macs, three kinds by id", () => {
+    expect(new Set([0, 1, 2, 3, 4, 5].map(macFor))).toEqual(new Set(MACS));
   });
 
   it("shows the rule where it acts: wind bows Scarecrow throws, rain halves the swarm", () => {

@@ -6,6 +6,8 @@ import * as THREE from "three";
 import type { Folk } from "../farmfolk";
 import { matte } from "./palette";
 import { sharedGeometry } from "./fx";
+import { underUmbrella } from "../wardrobe";
+import { MACS, macFor } from "../weather";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 let geo: { box: THREE.BoxGeometry; ball: THREE.SphereGeometry; rod: THREE.CylinderGeometry; disc: THREE.CylinderGeometry; cone: THREE.ConeGeometry } | null = null;
@@ -203,12 +205,14 @@ function person(f: Folk): Rig {
   const bea = f.kind === "bea";
   const h = bea ? 0.6 : 0.86;
   const v = f.id;
-  const shirt = bea ? "#e8748b" : SHIRTS[v % SHIRTS.length]!;
+  // Plan item 947: on a rain level everyone is in a mac (Bea in the yellow oilskin), its front done up.
+  const mac = underUmbrella() ? (bea ? MACS[0] : macFor(v)) : null;
+  const shirt = mac ?? (bea ? "#e8748b" : SHIRTS[v % SHIRTS.length]!);
   const skin = SKINS[(v * 3 + 1) % SKINS.length]!;
   const hairC = bea ? "#2e211c" : HAIRS[(v * 7 + 2) % HAIRS.length]!;
   const look = bea ? -1 : v % 3; // 0 straw hat, 1 flat cap, 2 headscarf
   const legC = bea ? "#f6efe4" : v % 2 ? "#3f5a7a" : "#6b5843";
-  const over = bea ? "#e8748b" : v % 2 ? "#3f5a7a" : "#56603f"; // dungarees, or a waxed gilet
+  const over = mac ?? (bea ? "#e8748b" : v % 2 ? "#3f5a7a" : "#56603f"); // dungarees, or a waxed gilet
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
@@ -257,6 +261,10 @@ function person(f: Folk): Rig {
       head.add(part("ball", hairC, hr * 0.84, hr * 0.84, hr * 0.84, -hr * 0.2, 0, z * hr * 1.16));
       head.add(part("ball", "#f2c94c", hr * 0.36, hr * 0.36, hr * 0.36, -hr * 0.2, hr * 0.44, z * hr * 1.04));
     }
+  } else if (mac && look !== 1) {
+    // Plan item 947: a sou'wester in the rain, its brim turned down behind.
+    head.add(part("ball", mac, hr * 2.12, hr * 1.3, hr * 2.12, 0, hr * 0.62, 0));
+    head.add(part("disc", mac, hr * 3.0, hr * 0.12, hr * 3.0, -hr * 0.3, hr * 0.5, 0));
   } else if (look === 0) {
     // A straw hat: a wide brim, a crown and a band in the shirt's colour.
     head.add(part("disc", "#e3c26a", hr * 3.6, hr * 0.14, hr * 3.6, 0, hr * 0.78, 0));
