@@ -9016,7 +9016,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P (unchanged) and D, light and dark.
 - **Size:** 2
 
-## 952. [ ] Hedgerow: the act finale as a staged boss fight *(plan1209i)* *(lane B, in progress)*
+## 952. [ ] Hedgerow: the act finale as a staged boss fight *(plan1209i)* *(handed back 2026-12-09 23:30 by lane A after slice 1, a2cff122: every boss's bar crossing 66% and 33% fires a `bossPhase` event once each (engine.ts `bossMoves`, `Enemy.stage`; picture only, the rules unchanged: Fleet escorts past l30 stay their own); Cath's 'phase' bark (bark.ts), an orange ring and a jolt in 2D and 3D (none under reduced motion); the 3D bar shows the two marks and `data-phase`. Unit hedgerow 'phase events fire once each'. Shots scratchpad c952 (P/D at 80/50/20%). **Left:** the arrival (`[data-boss-intro]` name card, shutter, camera push / 2D darken), the share-price ticker look, a plate shed on the model and the speed-up (a rules change: retune), the defeat (steam, cheer, confetti), the e2e spec; the 2D renderer has no boss bar; at P the bar (54-335) runs under the Closer pill)* *(lane B, in progress)*
 - **Today** (hedge-menu-D 50-200 x 600-770 bills 'FINALE The Mega-Dozer'): in play a boss gets the HTML boss bar and a slight camera nudge (render3d `bossBar`, `bossPush`); its arrival, phases and defeat aren't staged (VISION 4).
 - **Build:**
   - Arrival: the depot's shutter up, a 3D camera push or a 2D darken-and-shake (0.6 s), and a glossy Hollowell name card ('HOLLOWELL HEAVY · THE MEGA-DOZER', a one-line PR quote) in corporate plastic, no overshoot (item 942's dispatch card's look).
