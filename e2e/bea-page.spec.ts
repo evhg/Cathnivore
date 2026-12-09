@@ -75,6 +75,7 @@ test('Bea fills in her page as the rounds go', async ({ page }, testInfo) => {
   // (the round strip trails the engine while a turn plays out, so the game may be a round further on)
   await expect(bea).toHaveAttribute('data-rounds', /^[3-9]$/)
   const played = Number(await bea.getAttribute('data-rounds'))
+  expect(await bea.locator('.bea-sketch').count(), 'round 1 sketch gone once a round is chalked').toBe(0)
   // (plan item 903: a chalk column per round played, a Trust bar and a Land bar each, and a column per round of the game)
   expect(await bea.locator('.bea-col[data-state="played"]').count(), 'played columns').toBe(played)
   for (const line of ['trust', 'land']) expect(await bea.locator(`.bea-col[data-state="played"] .bea-bar[data-line="${line}"]`).count(), `${line} bars`).toBe(played)
@@ -126,4 +127,16 @@ test('round 1 opens on a blank page in Bea’s voice, not a placeholder (1440x90
   const board = await bea.locator('.bea-chart').boundingBox()
   expect(board!.width).toBeLessThanOrEqual(268)
   expect(board!.width).toBeGreaterThanOrEqual(200)
+  // Plan item 918: round 1's slate is a sketch: ghost bars at the opening balance, Bea's note, her stall doodle; and the
+  // rail's blocks keep a rhythm (no gap of plain page over 48 px between the opening line, the page and its caption).
+  expect(await bea.locator('.bea-sketch [data-sketch]').count()).toBeGreaterThanOrEqual(3)
+  await expect(bea.locator('.bea-note')).toContainText('rounds to tally')
+  const gaps = await page.evaluate(() => {
+    const top = (s: string) => document.querySelector(s)!.getBoundingClientRect()
+    const line = top('.actions-sheet .receipt[data-kind="opening"]').bottom
+    const art = top('.actions-sheet .bea-page .bea-chart')
+    const words = top('.actions-sheet .bea-page .bea-foot')
+    return [art.top - line, words.top - art.bottom]
+  })
+  for (const g of gaps) expect(g).toBeLessThanOrEqual(48)
 })

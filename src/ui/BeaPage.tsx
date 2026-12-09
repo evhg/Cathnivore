@@ -164,6 +164,43 @@ export default function BeaPage({
               />
             );
           })}
+          {/* Plan item 918: round 1's board is a sketch, not an empty slate: the opening balance as two dashed ghost
+              bars in the round in play's box (where its bars will stand), Bea's chalk note of the rounds ahead, and her
+              doodle of a stall in the board's far corner. Gone once a round is chalked. */}
+          {played === 0 && !state.result && (
+            <g className="bea-sketch" data-sketch="">
+              {lines.map((l, k) => {
+                const top = y(Math.max(0, l.value(model.points[0]!)));
+                return (
+                  <rect
+                    key={l.key}
+                    className="bea-ghost"
+                    data-sketch={l.key}
+                    data-line={l.key}
+                    x={col(1) - BAR - 0.5 + k * (BAR + 1)}
+                    y={top}
+                    width={BAR}
+                    height={Math.max(1, Y1 - top)}
+                    rx={0.8}
+                  />
+                );
+              })}
+              <text
+                className="bea-note"
+                data-sketch="note"
+                x={(col(2) + col(Math.max(2, model.rounds - 2))) / 2}
+                y={(Y0 + Y1) / 2 - 2}
+                textAnchor="middle"
+              >
+                {model.rounds} rounds to tally →
+              </text>
+              <path
+                className="bea-doodle"
+                data-sketch="doodle"
+                d={`M${X1 - 22} ${Y1 - 12}l5-7h14l5 7zM${X1 - 21} ${Y1 - 12}v10M${X1 - 1} ${Y1 - 12}v10M${X1 - 18} ${Y1 - 7}h14M${X1 - 17} ${Y1 - 19}v-3M${X1 - 6} ${Y1 - 19}v-3`}
+              />
+            </g>
+          )}
           {model.stamps.map((s) => (
             <g
               key={s.region}
