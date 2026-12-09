@@ -6877,3 +6877,12 @@ body[data-garden-moment] .valley-cath:not([hidden]) { animation: cath-cheer 520m
 #board .piece path.bend { fill: none; }
 .wet .water.bend { transition-delay: calc(var(--delay, 0ms) + 40ms); }
 .wet .water.bend.in { transition-delay: calc(var(--delay, 0ms) + 40ms); }
+
+/* Plan item 927: a turn that brings a field into the water bumps the fields count (a fade of colour only under reduced
+   motion) */
+.progress-count[data-bump] { animation: count-bump 420ms cubic-bezier(0.34, 1.6, 0.64, 1); }
+@keyframes count-bump { 40% { scale: 1.28; color: var(--water-deep); } }
+@media (prefers-reduced-motion: reduce) {
+  .progress-count[data-bump] { animation: count-bump-still 420ms ease; }
+  @keyframes count-bump-still { 40% { color: var(--water-deep); } }
+}

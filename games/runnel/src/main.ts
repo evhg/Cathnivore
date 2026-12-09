@@ -1766,10 +1766,24 @@ function render(): void {
   // Plan item 705: the spring is wet before the first tap, so progress counts the water past it: an untouched board
   // shows an empty track, not a lone blue dot under its foot.
   const springs = puzzle.cells.filter((c) => c.kind === 'spring').length
-  ui.progress.style.setProperty('--progress', String(Math.max(0, flow.wet.size - springs) / Math.max(1, playable - springs)))
+  // Plan item 927: 'Fields watered' counts the fields (it counted every wet tile, '10/34' on a board of 12 fields), and
+  // the bar fills by them; a turn that brings a field into the water bumps the count.
+  const fieldIdx = puzzle.cells.map((c, i) => (c.kind === 'field' ? i : -1)).filter((i) => i >= 0)
+  const fieldsWet = fieldIdx.filter((i) => flow.wet.has(i)).length
+  const share = fieldIdx.length ? fieldsWet / fieldIdx.length : Math.max(0, flow.wet.size - springs) / Math.max(1, playable - springs)
+  ui.progress.style.setProperty('--progress', String(flow.solved ? 1 : share))
   ui.progress.classList.toggle('done', flow.solved)
   const count = document.getElementById('progress-count')
-  if (count) count.textContent = `${Math.max(0, flow.wet.size - springs)}/${Math.max(1, playable - springs)}`
+  if (count) {
+    const was = Number(count.dataset.fields ?? -1)
+    count.textContent = fieldIdx.length ? `${fieldsWet}/${fieldIdx.length}` : `${Math.max(0, flow.wet.size - springs)}/${Math.max(1, playable - springs)}`
+    count.dataset.fields = String(fieldsWet)
+    if (was >= 0 && fieldsWet > was) {
+      count.removeAttribute('data-bump')
+      void count.offsetWidth
+      count.setAttribute('data-bump', '')
+    }
+  }
   // Plan item 308: a solved board greens the valley's fields over, in a wave (styles.css).
   document.getElementById('valley-paint')?.toggleAttribute('data-greened', flow.solved)
   // Plan item 567: each valley plot follows the board's field tile nearest it on screen: watered, it greens (styles.css).
