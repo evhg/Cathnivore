@@ -8894,7 +8894,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D, solved and unsolved.
 - **Size:** 2
 
-## 942. [ ] Hedgerow: the round call and the round won, staged on the field *(plan1209g)*
+## 942. [ ] Hedgerow: the round call and the round won, staged on the field *(plan1209g)* *(lane B, in progress)*
 - **Today** (hedge-l27-3d-P/D): a round starts and ends with no moment. The only round signals are the '14/30' pill, the next-round strip and the depot's count; on P the depot is off frame, so Hollowell is never seen sending anything; at D its shutter stays shut between rounds. 'Bridge up!' is the only staged line, and faint (VISION 4: choreographed moments).
 - **Build:**
   - Round call (about 1.2 s): the depot's shutter (`userData.shutter`) rolls up and its floodlight strobes with a clean synth blip, no overshoot (Hollowell's corporate motion); a glossy dispatch card ('ROUND 15 · SEALED LORRIES', the lead vehicle, the round's tags) slides in and out. In 2D the same card on the overlay.
