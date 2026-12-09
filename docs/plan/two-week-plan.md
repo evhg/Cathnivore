@@ -8701,7 +8701,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D, 2D and 3D.
 - **Size:** 2
 
-## 927. [ ] Runnel: the water's reach, live on every turn *(plan1209d)*
+## 927. [ ] Runnel: the water's reach, live on every turn *(plan1209d)* *(lane B, in progress)*
 - **Today** (runnel-D 780-900 x 300-350, 900-1000 x 510-560): connected channels are a muddy slate (about #4d5a66) beside dry brown (#7a5236), about 1.3:1, so how far the water reaches isn't readable until the solve; the spring is a quiet 70 px tile (VISION 1, 4). **Measure first:** item 911 made the dry crops read; check whether the board already marks wet channels before the solve.
 - **Build:**
   - Channels the spring reaches turn bright water blue as you turn tiles, the water running tile by tile out from the spring (about 40 ms a tile).
