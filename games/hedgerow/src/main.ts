@@ -5823,7 +5823,8 @@ function hideBark(): void {
 
 /** Her line in a corner of the field, at most one every 8 s; quiet in a replay, on a no-Cath field or outside a round. */
 function bark(g: Game, kind: BarkKind): void {
-  if (player || hasTwist(g.level, "nocath") || g.phase !== "wave" || !renderer || !ui.intro.hidden || !ui.duel.hidden) return;
+  // (plan item 942: her line on a clean round comes as the lane clears, between rounds)
+  if (player || hasTwist(g.level, "nocath") || (g.phase !== "wave" && kind !== "cleared") || !renderer || !ui.intro.hidden || !ui.duel.hidden) return;
   // Her tip bubble is already her voice on the field: no second line beside it.
   if (!ui.bubble.hidden) return;
   const line = barkGate.speak(kind, performance.now() / 1000);
@@ -6152,6 +6153,9 @@ function onEvents(g: Game, evs: GameEvent[]): void {
         // Plan item 480: after a clean round the neighbours cart one of Hollowell's parcels back off the step.
         if (doorstepCleared(doorstep) && !player && ev.wave < g.level.waves.length) say("The neighbours are taking one of those parcels back to Hollowell.");
         if (ev.wave < g.level.waves.length) roundRosette(g, waveNo(g, ev.wave), ev.reward, !runLeaks.some((l) => l.round === waveNo(g, ev.wave)));
+        // Plan item 942: a clean round gets one short line from her as the lane clears (a leaked one, her debrief below)
+        // (one Cath voice at a time: on an upright phone her docked line opens between rounds and speaks for her)
+        if (ev.wave < g.level.waves.length && !runLeaks.some((l) => l.round === waveNo(g, ev.wave)) && !uprightPhone()) bark(g, "cleared");
         // Plan item 135: a round that leaked gets Cath's debrief on the field.
         if (ev.wave < g.level.waves.length && !player) {
           const leaked = runLeaks.filter((l) => l.round === waveNo(g, ev.wave)).at(-1);
@@ -6679,7 +6683,8 @@ function frame(now: number): void {
   syncFieldFit();
   syncCathSay(g, now);
   // Plan item 713: her round line goes with the round, or when her tip bubble takes the field.
-  if (!ui.cathBark.hidden && !ui.cathBark.classList.contains("leaving") && (g.phase !== "wave" || !ui.bubble.hidden || !!player)) hideBark();
+  // (plan item 942: her line on a clean round is said between rounds, so it stays its 2.6 s)
+  if (!ui.cathBark.hidden && !ui.cathBark.classList.contains("leaving") && ((g.phase !== "wave" && ui.cathBark.dataset.kind !== "cleared") || !ui.bubble.hidden || !!player)) hideBark();
   // Plan item 661: the tip bubble's spot is re-checked as the field's foot changes under it (a phone's drawer tab
   // and controls come and go with the round, moving its CSS spot back over a depot).
   if (!ui.bubble.hidden && now - bubbleClearAt > 300) {

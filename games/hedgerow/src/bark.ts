@@ -4,7 +4,7 @@
 
 import type { Box } from "./intro";
 
-export type BarkKind = "leak" | "boss" | "combo" | "pie" | "rally" | "neighbours";
+export type BarkKind = "leak" | "boss" | "combo" | "pie" | "rally" | "neighbours" | "cleared";
 export type BarkFace = "smirk" | "delighted" | "determined" | "worried" | "wink";
 
 /** Seconds between two of her lines. */
@@ -22,6 +22,8 @@ const LINES: Record<BarkKind, { face: BarkFace; lines: readonly string[] }> = {
   pie: { face: "wink", lines: ["Fresh from the oven!", "Mind, it's hot.", "Have a slice of that."] },
   rally: { face: "delighted", lines: ["Come on, all of you!", "Everyone, now! Faster!", "Show them what we've got!"] },
   neighbours: { face: "determined", lines: ["Thank you, neighbours!", "Hold that lane for me!"] },
+  // Plan item 942: a round held clean, said once as the lane clears
+  cleared: { face: "smirk", lines: ["Lane's clear. Well held.", "Off they go, empty-handed.", "That's that lot seen to.", "Not one parcel on my step."] },
 };
 
 /** Her line and face for a moment; `n` picks among the lines so the same moment doesn't repeat itself. */
