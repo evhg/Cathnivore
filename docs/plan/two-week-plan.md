@@ -8578,7 +8578,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 1
 
-## 917. [ ] NIGHT SHIFT P: the first ten seconds as a staged noir tutorial *(plan1209b)*
+## 917. [ ] NIGHT SHIFT P: the first ten seconds as a staged noir tutorial *(plan1209b)* *(lane A, in progress)*
 - **Today** (ns-street-P, landscape 844x390): the move stick is a ghost circle about 1.3:1 on the wet street (37-160 x 230-330). 'FLICK UP: JUMP', 'DRAG TO AIM' and the objective tag all show at once as floating caps, and nothing sequences them or acknowledges the player (VISION 3, 8). **Measure first:** items 44, 737 and 854 built the hints.
 - **Build:**
   - The first-run controls come one at a time (Move, Look, Aim/Fire, Jump) as small case-file slips in the title's paper-and-red-ink style.
