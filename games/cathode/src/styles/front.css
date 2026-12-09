@@ -2250,3 +2250,20 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
   .is-poster.is-drawer .title-col > .menu-hint, .is-poster.is-drawer .title-col > .ledger-tab { animation: none; }
   .drawer-pull svg { transition: none; }
 }
+
+/* Plan item 943: shut on an upright phone, The List is a pinned string of whole small prints (a 40-unit mugshot with
+   its stamp, the name or the withheld bar beside it), so each print reads whole in the peek over the index card
+   instead of three big prints cut mid-line. Open, the drawer keeps the full prints with Cath's lines. */
+@media (max-width: 600px) and (orientation: portrait) and (min-height: 720.02px) {
+  .screen.front.is-poster:not(.is-drawer) .the-list-wall .mug {
+    grid-template: "photo name" auto / calc(var(--u) * 44) minmax(0, 1fr);
+    align-items: center;
+    width: calc(var(--u) * 170);
+    padding: calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * 3) calc(var(--u) * 3);
+  }
+  .screen.front.is-poster:not(.is-drawer) .the-list-wall .mug :is(.rumour, .mug-note) { display: none; }
+  .screen.front.is-poster:not(.is-drawer) .the-list-wall .mug-name { white-space: normal; line-height: 1.05; }
+  .screen.front.is-poster:not(.is-drawer) .the-list-wall .mug.is-sealed .mug-name { align-self: center; margin-top: 0; padding: .1em .3em; letter-spacing: 0; text-transform: none; }
+  /* (the district stamp is cut by a 40-unit photo: the shut print is lit by its district, the open drawer stamps it) */
+  .screen.front.is-poster:not(.is-drawer) .the-list-wall .mug-stamp { display: none; }
+}

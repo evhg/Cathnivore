@@ -781,6 +781,9 @@ function openDrawer(open: boolean): void {
   const tab = document.getElementById("ledger-tab");
   if (!open && document.getElementById("dossier")?.classList.contains("is-unfolded") && tab && !tab.hidden) tab.click();
   screen.classList.toggle("is-drawer", open);
+  // Plan item 943: shut, the phone's prints are compact; the List's height is measured again in the state it is in
+  const list = document.querySelector<HTMLElement>(".the-list");
+  if (list?.offsetHeight) screen.style.setProperty("--list-h", `${list.offsetHeight}px`);
   measureStrip();
   pull?.setAttribute("aria-expanded", String(open));
   pull?.setAttribute("aria-label", open ? "Close The List" : "Open The List and The Ledger");

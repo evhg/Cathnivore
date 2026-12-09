@@ -536,6 +536,12 @@ test('the List and the dossier are painted mugshots', async ({ page, hasTouch })
   await page.evaluate(() => localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full', quality: 'phone' })))
   await page.goto('/nightshift/?front=title&shot&t=8&quality=phone')
   await page.waitForFunction(() => (window as unknown as Front).cathodeFront?.ready === true, null, { timeout: 150_000 })
+  // (plan item 943: shut, the phone's prints are small whole prints on the string; the full ones are the open drawer's)
+  if (hasTouch && (await page.locator('#screen-title.is-poster:not(.is-drawer)').count())) {
+    await page.locator('#drawer-pull').click()
+    await expect(page.locator('#screen-title.is-drawer')).toHaveCount(1)
+    await page.waitForTimeout(400)
+  }
   const photos = page.locator(hasTouch ? '#the-list-wall .mug-photo' : '#the-list-wall .mug-photo, #dossier .dossier-photo')
   const n = await photos.count()
   expect(n).toBeGreaterThanOrEqual(5)
