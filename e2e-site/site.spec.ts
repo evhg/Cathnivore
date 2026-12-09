@@ -54,7 +54,7 @@ test.describe('portfolio', () => {
     // item 778 grew her to 420 px+ tall (178 px wide), and the prints made room: 275 px+; item 831 made her host the
     // wall (514 px tall at 1440x900, DECISIONS 2026-12-04 07:00), so the prints give a little more: 260 px+.
     expect(((await page.locator('.show-a').boundingBox())!).width).toBeGreaterThanOrEqual(260)
-    expect(((await page.locator('.hero .lede').boundingBox())!).x + ((await page.locator('.hero .lede').boundingBox())!).width).toBeLessThanOrEqual(box.x)
+    expect(((await page.locator('.hero .lede:visible').boundingBox())!).x + ((await page.locator('.hero .lede:visible').boundingBox())!).width).toBeLessThanOrEqual(box.x)
     await expect(show.locator('img')).toHaveCount(4) // item 91 added Hedgerow as a fourth print
     const cath = show.locator('svg.cath')
     await expect(cath).toHaveClass(/cath-pose-point/)

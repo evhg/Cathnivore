@@ -25,13 +25,15 @@ test('each print says what it is, links to its game and is reached in order', as
     if (desktop) await card.focus()
     const pitch = card.locator('.show-pitch')
     await expect(pitch).toHaveText(g.pitch)
-    await expect(pitch).toBeVisible()
+    // (plan item 946: on a phone the pitch is the print's description only, so all four prints fit the first screen)
+    if (desktop) await expect(pitch).toBeVisible()
     await expect(card.locator('.show-cue')).toBeVisible()
     await expect(card.locator('.show-genre')).toHaveText(g.genre)
     await expect(card.locator('.show-time')).toHaveText(`about ${g.minutes} min`)
     await expect(card.locator('.show-adult')).toHaveCount(g.adult ? 1 : 0)
     await expect(card).toHaveAttribute('aria-describedby', `pitch-${g.id}`)
     if (desktop) await expect(card.locator('.show-cap')).toHaveCSS('opacity', '1', { timeout: 2000 })
+    if (!desktop) continue
     const m = await pitch.evaluate((el) => {
       const rgb = (s: string) => s.match(/[\d.]+/g)!.slice(0, 3).map(Number)
       // the caption's ground: its own band on a phone, the band's dark foot at D
@@ -43,7 +45,6 @@ test('each print says what it is, links to its game and is reached in order', as
     expect(m.px).toBeGreaterThanOrEqual(14)
     const [a, b] = [lum(m.fg), lum(m.bg)]
     expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), g.id).toBeGreaterThanOrEqual(4.5)
-    if (!desktop && i === 0) expect(m.bottom).toBeLessThanOrEqual(844)
   }
   // the prints come in the wall's order when tabbing, one stop each
   await cards.first().focus()
@@ -82,4 +83,36 @@ test('at D the caption rises on hover in 120-250 ms, the plate gives way, and th
     return (Math.max(ring, page) + 0.05) / (Math.min(ring, page) + 0.05)
   })
   expect(ratio).toBeGreaterThanOrEqual(3)
+})
+
+// Plan item 946: at 390x844 the work is in the first screen: all four prints whole above the fold, 170 px wide or
+// more, each a link with its name plate at 14 px or more; the headline 44 px or more and 'See the work' above the fold.
+test('on a phone all four prints stand in the first screen', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 720, 'the phone hero')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.waitForTimeout(3500)
+  const m = await page.evaluate(() => ({
+    cards: [...document.querySelectorAll<HTMLAnchorElement>('.hero-show .show-card')].map((c) => {
+      const r = c.getBoundingClientRect()
+      const plate = c.querySelector<HTMLElement>('.show-label')!
+      return { href: c.getAttribute('href'), top: r.top, bottom: r.bottom, left: r.left, right: r.right, w: r.width, plate: parseFloat(getComputedStyle(plate).fontSize), plateShown: plate.getBoundingClientRect().height > 0 }
+    }),
+    h1: parseFloat(getComputedStyle(document.querySelector('h1')!).fontSize),
+    cta: document.querySelector('.hero-cta .btn-primary')!.getBoundingClientRect().bottom,
+  }))
+  const s = JSON.stringify(m)
+  expect(m.cards, s).toHaveLength(4)
+  for (const c of m.cards) {
+    expect(c.href, s).toBeTruthy()
+    expect(c.top, s).toBeGreaterThanOrEqual(0)
+    expect(c.bottom, s).toBeLessThanOrEqual(844)
+    expect(c.left, s).toBeGreaterThanOrEqual(0)
+    expect(c.right, s).toBeLessThanOrEqual(390)
+    expect(c.w, s).toBeGreaterThanOrEqual(170)
+    expect(c.plateShown, s).toBe(true)
+    expect(c.plate, s).toBeGreaterThanOrEqual(14)
+  }
+  expect(m.h1, s).toBeGreaterThanOrEqual(44)
+  expect(m.cta, s).toBeLessThanOrEqual(844)
 })

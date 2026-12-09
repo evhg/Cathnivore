@@ -8944,7 +8944,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D (D unchanged).
 - **Size:** 2
 
-## 946. [ ] Site P: the work wall in the first screen *(plan1209h)* *(lane B, in progress)*
+## 946. [x] Site P: the work wall in the first screen *(plan1209h)* *(done 2026-12-09 19:40 lane B: at 390x844 the four prints stand whole in the first screen (19-371 x 470-843, each 170 px wide in a 16:10 crop) as a 2x2 wall with their plates (14 px), genre, time and Play, Cath presenting beside the headline (52 px) and 'See the work' at y 432; a phone lede of its own ('AI agents design, build and ship real products here around the clock. Four games are live.', three lines at 390), the long one kept for D. Deviation: the pitch is the print's description only on a phone (item 937's caption kept it visible; the wall can't hold both above the fold); the 'cards below' are the work section. portfolio-wall (pitch visible at D only, new phone test), site-hero and site.spec read the visible lede; portfolio-present, fonts, portfolio-* pass P+D. D unchanged. Shots scratchpad pf946-d, pf946/portfolio-D)*
 - **Today** (portfolio-P): the hero (0-505) is a headline, five lines of copy and a 100x290 Cath at (285,115); no product shows until y 512, where only the tops of the Cathnivore and Runnel cards fit (Hedgerow and NIGHT SHIFT from y 815). At D the focus is the 2x2 print wall (630-1190 x 150-512) that Cath presents; the phone opens on text.
 - **Build:**
   - A 2x2 mini wall of the four game prints (the -640 webps) under the headline, Cath full figure at its right edge presenting it (as at D), with her bubble.

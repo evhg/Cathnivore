@@ -2641,3 +2641,26 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .hero-show .show-cap { transition: none; translate: none; }
 }
+
+/* Plan item 946: on a phone the work is in the first screen: the lede is its own two-line version (the long one is
+   the desktop's), the four prints are a 2x2 wall in a 16:10 crop with their plate and
+   the genre, time and Play row (the pitch is the link's description), so all four stand whole above the fold at
+   390x844 beside Cath presenting them. */
+@media (max-width: 720px) {
+  .hero .lede-long { display: none; }
+  .hero .lede-short { display: block; align-self: start; }
+  .show-strip { gap: var(--sp-2); padding-inline: 5px; }
+  .show-strip .show-card img { aspect-ratio: 16 / 10; }
+  .show-strip .show-label { margin: 3px 0 4px; font-size: 0.875rem; }
+  .show-strip .show-cap { gap: 4px; padding: 5px 7px 6px; }
+  /* (the pitch stays the print's description for a screen reader; the cards below carry the long words) */
+  .show-strip .show-pitch {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.lede-short { display: none; }
