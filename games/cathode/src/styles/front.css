@@ -2223,7 +2223,8 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
   /* open: the case line and the Ledger rise over the List, which rises over the strip */
   .is-poster.is-drawer .title-col > .menu-hint { order: 1; margin-top: auto; animation: drawer-rise 220ms var(--ease-out) backwards; }
   .is-poster.is-drawer .title-col > .ledger-tab { order: 2; animation: drawer-rise 220ms var(--ease-out) backwards; }
-  .is-poster.is-drawer .title-col > .menu { margin-top: calc(var(--list-h, 150px) + var(--u) * 24); } /* px-ok: until main.ts measures the List */
+  /* (plan item 912: 20 units more, so the tilted Ledger tab's foot clears The List's heading: they met by 2-6 px) */
+  .is-poster.is-drawer .title-col > .menu { margin-top: calc(var(--list-h, 150px) + var(--u) * 44); } /* px-ok: until main.ts measures the List */
   @keyframes drawer-rise { from { translate: 0 calc(var(--u) * 60); opacity: 0; } }
 }
 @media (max-width: 600px) and (orientation: portrait) and (min-height: 720.02px) and (prefers-reduced-motion: reduce) {
