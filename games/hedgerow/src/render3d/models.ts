@@ -9,7 +9,7 @@
 
 import { ROLE_BASE, towerRole, type TowerRole } from "../towerRole";
 import { TIER_SCALE } from "../sprites";
-import { wornOutfit } from "../wardrobe";
+import { underUmbrella, wornOutfit } from "../wardrobe";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { EnemyKind, LandmarkKind, MegaId, TowerKind } from "../engine";
@@ -2301,7 +2301,12 @@ export function buildCath(faceTexture: THREE.Texture | null): THREE.Group {
   }
   mergeUnder(pin, new Set());
   mergeUnder(head, new Set());
+  // Plan item 947: her claret umbrella, over her head on her free (left) side; shown on rain levels (dressCath).
+  const umbrella = cathUmbrella();
+  umbrella.visible = underUmbrella();
+  fig.add(umbrella);
   Object.assign(root.userData, {
+    umbrella,
     legs,
     fig,
     arm: right.shoulder,
@@ -2655,9 +2660,32 @@ function shinyCap(g: THREE.BufferGeometry): THREE.BufferGeometry {
   return g;
 }
 
+/** Plan item 947: a claret umbrella (eight flat panels, cream tip, a crook handle), its shaft at her left hand. */
+function cathUmbrella(): THREE.Group {
+  const g = new THREE.Group();
+  g.name = "umbrella";
+  const cloth = matte("#7a2433", 0.6).clone();
+  cloth.side = THREE.DoubleSide;
+  cloth.emissive.set("#7a2433").multiplyScalar(0.25);
+  const wood = matte("#3a2a22", 0.5);
+  const canopy = mesh(geo("cathUmbrella947", () => new THREE.ConeGeometry(0.31, 0.13, 8, 1, true)), cloth, 0, 1.44, 0);
+  const tip = mesh(geo("cathUmbrellaTip947", () => new THREE.CylinderGeometry(0.008, 0.012, 0.06, 6)), matte("#efe4cc", 0.5), 0, 1.53, 0);
+  const shaft = mesh(geo("cathUmbrellaShaft947", () => new THREE.CylinderGeometry(0.008, 0.008, 0.9, 6)), wood, 0, 0.99, 0);
+  const crook = mesh(geo("cathUmbrellaCrook947", () => new THREE.TorusGeometry(0.03, 0.008, 4, 8, Math.PI)), wood, 0.03, 0.54, 0);
+  crook.rotation.z = Math.PI;
+  g.add(canopy, tip, shaft, crook);
+  g.traverse((o) => (o.castShadow = true));
+  // over her left shoulder, tipped back a little against the weather
+  g.position.set(0.02, 0, -0.17);
+  g.rotation.set(0.12, 0, 0.1);
+  return g;
+}
+
 /** Re-colours Cath's 3D model when the wardrobe's worn outfit changes. Cheap when nothing changed. */
 export function dressCath(root: THREE.Group): void {
   const o = wornOutfit();
+  const umb = root.userData.umbrella as THREE.Object3D | undefined;
+  if (umb) umb.visible = underUmbrella();
   const d = root.userData.dress as { id: string; mats: Record<"trousers" | "boots" | "jacket" | "blouse" | "sleeve", THREE.MeshStandardMaterial> } | undefined;
   if (!d || d.id === o.id) return;
   d.id = o.id;

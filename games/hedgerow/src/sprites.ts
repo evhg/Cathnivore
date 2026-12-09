@@ -6,7 +6,7 @@
 
 import type { EnemyKind, TowerKind } from "./engine";
 import { PROPERTIES, propsOf, type Property } from "./fleet";
-import { wornOutfit } from "./wardrobe";
+import { underUmbrella, wornOutfit } from "./wardrobe";
 import { SLOT_LEN } from "./convoy";
 import { ROLE_BASE, towerRole, type TowerRole } from "./towerRole";
 
@@ -2924,6 +2924,65 @@ export function drawHero(ctx: C, look: HeroLook, x: number, y: number, s: number
   } else if (look.mood === "worried") {
     arm(-0.11, -0.4, -from.x + lift(from.x - 0.03, false), from.y + lift(-0.47 - from.y, false));
   }
+  // Plan item 947: in the rain, her claret umbrella over her head, held in her free hand (put by for a cheer).
+  if (underUmbrella() && look.mood !== "cheer") drawUmbrella(ctx, s);
+  ctx.restore();
+}
+
+/** Plan item 947: Cath's umbrella (claret canopy, eight panels, a cream tip, a crook handle), from her free hand. */
+function drawUmbrella(ctx: C, s: number): void {
+  const hx = -0.19 * s;
+  const top = -1.16 * s;
+  ctx.save();
+  ctx.lineCap = "round";
+  // shaft and crook
+  ctx.strokeStyle = "#3a2a22";
+  ctx.lineWidth = Math.max(1.5, s * 0.022);
+  ctx.beginPath();
+  ctx.moveTo(hx, -0.26 * s);
+  ctx.lineTo(hx + 0.08 * s, top);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(hx - 0.025 * s, -0.26 * s, 0.025 * s, 0, Math.PI);
+  ctx.stroke();
+  // canopy: a scalloped dome, its panels picked out
+  const cx = hx + 0.08 * s;
+  const w = 0.42 * s;
+  const rim = top + 0.16 * s;
+  ctx.fillStyle = "#7a2433";
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = lw(s);
+  ctx.beginPath();
+  ctx.moveTo(cx - w, rim);
+  ctx.quadraticCurveTo(cx - w * 0.9, top - 0.02 * s, cx, top - 0.03 * s);
+  ctx.quadraticCurveTo(cx + w * 0.9, top - 0.02 * s, cx + w, rim);
+  for (let i = 4; i > 0; i--) {
+    const x0 = cx - w + ((i - 1) * 2 * w) / 4;
+    const x1 = cx - w + (i * 2 * w) / 4;
+    ctx.quadraticCurveTo((x0 + x1) / 2, rim - 0.05 * s, x0, rim);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // panel seams and a sheen
+  ctx.strokeStyle = "rgba(30, 10, 14, 0.45)";
+  ctx.lineWidth = Math.max(1, s * 0.012);
+  for (let i = 1; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(cx, top - 0.02 * s);
+    ctx.lineTo(cx - w + (i * 2 * w) / 4, rim);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(255, 220, 226, 0.45)";
+  ctx.lineWidth = Math.max(1, s * 0.02);
+  ctx.beginPath();
+  ctx.arc(cx - w * 0.25, rim + 0.02 * s, w * 0.55, Math.PI * 1.22, Math.PI * 1.42);
+  ctx.stroke();
+  // tip
+  ctx.fillStyle = "#efe4cc";
+  ctx.beginPath();
+  ctx.arc(cx, top - 0.05 * s, Math.max(1.5, s * 0.022), 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 

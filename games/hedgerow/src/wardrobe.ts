@@ -137,6 +137,8 @@ export const wornOutfit = (): Outfit => (rainy ? RAIN_OUTFIT : worn);
 export function dressForWeather(level: Pick<Level, "twists"> | null): void {
   rainy = !!level && weatherOf(level) === "rain";
 }
+/** Plan item 947: she carries her umbrella on a rain level. */
+export const underUmbrella = (): boolean => rainy;
 export function wear(o: Outfit): void {
   worn = o;
 }

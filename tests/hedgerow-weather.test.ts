@@ -60,6 +60,20 @@ describe("item 947: Cath dresses for the weather", () => {
     expect(wornOutfit()).toBe(OUTFITS[0]);
   });
 
+  it("carries her umbrella in 3D on a rain level only", async () => {
+    const { dressForWeather, underUmbrella } = await import("../games/hedgerow/src/wardrobe");
+    const { buildCath, dressCath } = await import("../games/hedgerow/src/render3d/models");
+    dressForWeather(level(18));
+    expect(underUmbrella()).toBe(true);
+    const cath = buildCath(null);
+    const umb = cath.getObjectByName("umbrella");
+    expect(umb?.visible).toBe(true);
+    dressForWeather(level(29));
+    dressCath(cath);
+    expect(umb?.visible).toBe(false);
+    dressForWeather(null);
+  });
+
   it("shows the rule where it acts: wind bows Scarecrow throws, rain halves the swarm", () => {
     expect(throwBlow("scarecrow", "wind")).toBeGreaterThan(0.3);
     expect(throwBlow("scarecrow", null)).toBe(0);
