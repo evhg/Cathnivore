@@ -79,9 +79,10 @@ describe("hedgerow phone depot boards (item 838)", () => {
         placed.push(d.box);
         const why = `level ${level.id} lane ${sp.lane}: ${d.side}`;
         const clear = !meets(d.box, field) && !roads.some((rd) => meets(d.box, rd)) && !lots.some((b, j) => j !== k && meets(d.box, b));
-        // (the roof is the fallback where nothing is clear; any other slot is clear by construction)
-        if (d.side !== "top") expect(clear, why).toBe(true);
-        if (d.side !== "top") docked++;
+        // (plan item 916: where nothing is clear the fallback is the slot that covers least, not always the roof; it
+        // still never stands on another depot)
+        if (!clear) expect(lots.some((b, j) => j !== k && meets(d.box, b)), why).toBe(false);
+        if (d.side !== "top" && clear) docked++;
         if (level.id === 34 && sp.y > L.height / 2) expect(d.side, why).not.toBe("top");
       });
     }

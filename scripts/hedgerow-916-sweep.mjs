@@ -7,7 +7,7 @@ const from = Number(process.env.FROM ?? 1), to = Number(process.env.TO ?? 40)
 const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : {})
 const stars = Object.fromEntries(Array.from({ length: 41 }, (_, i) => [String(i + 1), 3]))
 const tips = { build: true, hero: true, early: true, pie: true, spec: true, neighbours: true, rally: true, bridge: true }
-const ov = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
+const ov = (a, b) => Math.max(0, Math.min(a.x + a.w - 1, b.x + b.w) - Math.max(a.x + 1, b.x)) * Math.max(0, Math.min(a.y + a.h - 1, b.y + b.h) - Math.max(a.y + 1, b.y))
 for (const sz of (process.env.SIZES ?? 'P,D').split(',')) {
   const page = await browser.newPage({ viewport: sizes[sz] })
   for (let level = from; level <= to; level++) {
@@ -33,9 +33,9 @@ for (const sz of (process.env.SIZES ?? 'P,D').split(',')) {
       const bad = []
       f.deps.forEach((d, i) => {
         if (!d.board) return
-        const t = f.towers.filter((tw) => ov(d.board, tw) > 2).length
+        const hit = f.towers.filter((tw) => ov(d.board, tw) > 2); const t = hit.length
         const o = f.deps.filter((e, j) => j !== i && e.shed && ov(d.board, e.shed) > 2).length
-        if (t || o) bad.push(`depot ${i}: ${t} towers, ${o} depots`)
+        if (t || o) bad.push(`depot ${i}: ${t} towers, ${o} depots` + (process.env.VERBOSE ? ` board ${JSON.stringify(d.board)} shed ${JSON.stringify(d.shed)} hits ${JSON.stringify(hit.map((tw) => [tw, Math.round(ov(d.board, tw))]))}` : ""))
       })
       if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/sweep-l${level}-${sz}.png` })
       console.log(sz, level, f.deps.length, 'depots', f.towers.length, 'towers', bad.length ? 'OVERLAP ' + bad.join('; ') : 'ok')

@@ -7359,6 +7359,14 @@ img.act-scene {
 .depot[data-small][data-tiny][data-dock] .depot-board b { font-size: 1rem; line-height: 1; }
 .depot[data-small][data-tiny][data-dock] .depot-board[data-going] .depot-next { font-size: 0.6875rem; line-height: 1; letter-spacing: 0.04em; }
 .depot[data-small][data-dock][data-dock="over"] .depot-board { left: 50%; right: auto; translate: -50% 0; }
+/* Plan item 916: a side board level with the building's top (centred it met the first row's crowns, P l31, l33), and a
+   tiny mouth depot's board hung on its own front where its roof slot stood on the tower above (P l18). */
+.depot[data-small][data-dock][data-dock][data-dock-align="top"] .depot-board { top: 0; translate: none; }
+.depot[data-small][data-dock][data-dock][data-dock="front"] .depot-board { top: 2px; bottom: auto; left: 50%; right: auto; translate: -50% 0; padding: 0 5px 1px; border-top-width: 2px; }
+/* (the lane's own cell is all the room it has, so the plate carries the count alone: the board's word and the 3D plate
+   say 'to go', and the building under it says whose) */
+.depot[data-small][data-tiny][data-dock][data-dock="front"] .depot-board b { font-size: 0.875rem; }
+.depot[data-small][data-dock][data-dock="front"] .depot-board .depot-next { display: none; }
 /* Plan item 901: a roof-docked board mid-round stands on two chrome posts clear of the cornice (bottom 86%, the cornice's
    top at 82%), so the building's own lit front, cornice and LED strip read whole under it (D l27: '312 TO GO' sat on
    the cornice, the empty strip under it like a second sign). main.ts reserves its box at the same height. */

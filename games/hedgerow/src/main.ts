@@ -215,7 +215,7 @@ import { depotSvg, jettySvg, repMood, repSvg, type RepMood } from "./depot";
 import { holdsKnockout, KNOCKOUT_MS, renderStep } from "./knockout";
 import { doorstepCleared, doorstepLeak, doorstepRound, doorstepShown, doorstepSwept, newDoorstep, saleBoard, type Doorstep } from "./doorstep";
 import { dayLamps, dayPhase } from "./sunlight";
-import { boardDock, depotSpots, lastCrayon, mouthDepot, PHONE_DEPOT, setWonLevels, type Box2 } from "./theme";
+import { boardDock, boxesMeet, depotSpots, lastCrayon, mouthDepot, PHONE_DEPOT, setWonLevels, slotBoxes, type Box2 } from "./theme";
 import { KITS, xpFor } from "./hero";
 import { OUTFITS, isUnlocked as outfitUnlocked, outfitFor, shareOutfit, wear, wornOutfit } from "./wardrobe";
 import { actScene, renderMap } from "./map";
@@ -6376,6 +6376,7 @@ function syncDepots(g: Game): void {
     const bd = el?.querySelector<HTMLElement>(".depot-board");
     if (!el || !bd) continue;
     delete el.dataset.dock;
+    delete el.dataset.dockAlign;
     if (sp.size >= 100) continue;
     // (measured as it reads mid-round, two lines (or one, under a mouth depot), with room for another digit)
     const going = bd.hasAttribute("data-going");
@@ -6383,6 +6384,8 @@ function syncDepots(g: Game): void {
     const size = { w: bd.offsetWidth + 10, h: bd.offsetHeight };
     el.dataset.dock = "under";
     const line = { w: bd.offsetWidth + 10, h: bd.offsetHeight };
+    el.dataset.dock = "front";
+    const plate = { w: bd.offsetWidth, h: bd.offsetHeight };
     delete el.dataset.dock;
     bd.toggleAttribute("data-going", going);
     const mouth = mouths.has(sp.lane) ? { lane: sp.lane, line } : undefined;
@@ -6395,10 +6398,23 @@ function syncDepots(g: Game): void {
       // (its bottom where the CSS stands a going board: 78% up a small depot, 62% up a tiny one; item 871: a flat 0.38
       // put the reserved box 11 px under the drawn board at D l27, so the first van out drove onto '371 TO GO')
       // (item 901: a small one's stands on posts at 86%, clear of the cornice; the posts are in its box)
-      dockedBoards.push({ x: lot.x + lot.w / 2 - size.w / 2, y: lot.y + lot.h * (sp.size < 72 ? 0.38 : 0.14) - size.h, w: size.w, h: size.h + (sp.size < 72 ? 0 : lot.h * 0.045) });
+      const over = { x: lot.x + lot.w / 2 - size.w / 2, y: lot.y + lot.h * (sp.size < 72 ? 0.38 : 0.14) - size.h, w: size.w, h: size.h + (sp.size < 72 ? 0 : lot.h * 0.045) };
+      // (plan item 916: a tiny mouth depot in the field between two towers, whose roof board would stand on the one
+      // above (P l18's '62 TO GO' over a hedge's roots), hangs a count plate on its own front instead, over the HOLLOWELL
+      // band, clear of both towers' boxes (1 px inset: flush isn't over))
+      const front = { x: lot.x + lot.w / 2 - plate.w / 2, y: lot.y + 2, w: plate.w, h: plate.h };
+      const inset = { x: front.x + 1, y: front.y + 1, w: front.w - 2, h: front.h - 2 };
+      const slots = sp.size < 72 ? slotBoxes(L, layout2) : [];
+      if (slots.some((sl) => boxesMeet(over, sl)) && !slots.some((sl) => boxesMeet(inset, sl))) {
+        el.dataset.dock = "front";
+        dockedBoards.push(front);
+        continue;
+      }
+      dockedBoards.push(over);
       continue;
     }
     if (dock.side !== "top") el.dataset.dock = dock.side;
+    if (dock.align) el.dataset.dockAlign = dock.align;
     dockedBoards.push(dock.box);
   }
 }

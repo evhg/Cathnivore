@@ -3,7 +3,7 @@
 // the level id, so a level always looks the same and nothing needs downloading.
 
 import { entrySide, nearSides, type Side } from "./depot";
-import { laneCellsOf, plotKind, sceneryCells, type Level } from "./engine";
+import { isPlot, isProtected, laneCellsOf, plotKind, sceneryCells, type Level } from "./engine";
 import { fieldAt, plotLooks, sameField, type PlotLook } from "./plotlook";
 import { kitFor, type BedLook } from "./fieldkit";
 import { isKitBed, paintKitBed, paintKitWater, paintKnollDress } from "./fieldkitart";
@@ -2326,6 +2326,22 @@ export function drawDecor(
   }
 }
 
+/**
+ * Plan item 916: every tower slot's box in canvas CSS px, with the crown a tower draws over the cell above it (0.55 of
+ * a cell): the first row's crowns stand in the margin, where a roof board met them on P l15, l31 and l33.
+ */
+export function slotBoxes(level: Level, L: Layout): Box2[] {
+  const s = L.cell;
+  const out: Box2[] = [];
+  for (let r = 0; r < level.rows; r++)
+    for (let c = 0; c < level.cols; c++)
+      if (isPlot(level, c, r) && !isProtected(level, c, r)) out.push({ x: L.offX + c * s, y: L.offY + (r - 0.55) * s, w: s, h: s * 1.55 });
+  return out;
+}
+
+/** True where two boxes overlap (by more than `pad` apart). */
+export const boxesMeet = (a: Box2, b: Box2, pad = 0): boolean => meets(a, b, pad);
+
 /** Plan item 838: where a phone depot's TO GO board docks: on the roof, beside the building or under it. */
 export type BoardDock = "top" | "right" | "left" | "bottom" | "under";
 
@@ -2345,23 +2361,38 @@ export function boardDock(
   avoid: readonly Box2[],
   repRight = 1,
   mouth?: { lane: number; line: { w: number; h: number } },
-): { side: BoardDock; box: Box2 } {
+): { side: BoardDock; align?: "top"; box: Box2 } {
   const s = L.cell;
   const field: Box2 = { x: L.offX, y: L.offY, w: level.cols * s, h: level.rows * s };
   const g = 4;
   const cy = depot.y + depot.h / 2 - board.h / 2;
-  const tries: Array<{ side: BoardDock; box: Box2 }> = [
+  const tries: Array<{ side: BoardDock; align?: "top"; box: Box2 }> = [
     { side: "top", box: { x: depot.x + depot.w * 0.75 - board.w, y: depot.y + depot.h * 0.38 - board.h, w: board.w, h: board.h } },
     { side: "right", box: { x: depot.x + depot.w * repRight + g, y: cy, w: board.w, h: board.h } },
     { side: "left", box: { x: depot.x - g - board.w, y: cy, w: board.w, h: board.h } },
     { side: "bottom", box: { x: depot.x + depot.w / 2 - board.w / 2, y: depot.y + depot.h + g, w: board.w, h: board.h } },
+    // (plan item 916: level with the building's top, where centred it met the first row's crowns: P l31, l33)
+    { side: "right", align: "top", box: { x: depot.x + depot.w * repRight + g, y: depot.y, w: board.w, h: board.h } },
+    { side: "left", align: "top", box: { x: depot.x - g - board.w, y: depot.y, w: board.w, h: board.h } },
   ];
   // A mouth depot (item 391) stands on its lane in the field: its board goes under it on one line, over its own
   // lead-in road (nothing drives there: the vans leave from the building), where the margin holds it.
   const line = mouth?.line;
   if (line) tries.push({ side: "under", box: { x: depot.x + depot.w / 2 - line.w / 2, y: depot.y + depot.h + 2, w: line.w, h: line.h } });
   const roads = marginRoads(level, L).filter((rd) => !mouth || rd.lane !== mouth.lane);
+  const slots = slotBoxes(level, L);
   const ok = (b: Box2): boolean =>
-    b.x >= 2 && b.y >= 2 && b.x + b.w <= L.width - 2 && b.y + b.h <= L.height - 2 && !meets(b, field) && !roads.some((rd) => meets(b, rd, 1)) && !avoid.some((a) => meets(b, a, 2));
-  return tries.find((t) => ok(t.box)) ?? tries[0]!;
+    b.x >= 2 && b.y >= 2 && b.x + b.w <= L.width - 2 && b.y + b.h <= L.height - 2 && !meets(b, field) && !roads.some((rd) => meets(b, rd, 1)) && !avoid.some((a) => meets(b, a, 2)) && !slots.some((sl) => meets(b, sl));
+  const clear = tries.find((t) => ok(t.box));
+  if (clear) return clear;
+  // Plan item 916: where no slot is clear, the try that covers the least: a tower slot, another depot or board and
+  // the canvas's edge cost most, the field's lane and a margin road less (the roof board stood over a slot on P l12,
+  // l16, l18, l31, l33 and l40). Ties keep the order above, the roof first.
+  const area = (a: Box2, b: Box2): number => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  const cost = (b: Box2): number => {
+    const off = b.w * b.h - area(b, { x: 2, y: 2, w: L.width - 4, h: L.height - 4 });
+    const hard = slots.reduce((n, sl) => n + area(b, sl), 0) + avoid.reduce((n, a) => n + area(b, a), 0) + off;
+    return hard * 10 + area(b, field) + roads.reduce((n, rd) => n + area(b, rd), 0);
+  };
+  return tries.reduce((best, t) => (cost(t.box) < cost(best.box) ? t : best), tries[0]!);
 }
