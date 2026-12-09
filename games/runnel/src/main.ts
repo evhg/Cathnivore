@@ -2056,11 +2056,13 @@ function showStrip(isDaily: boolean, streak: number): void {
   // grow, with its gold star when solved on par or under.
   const planted = $<HTMLElement>('strip-plant')
   planted.hidden = !isDaily
+  // (plan item 950: the phone peek's postcard layout keys off this, not a :has() on the strip)
+  strip.root.toggleAttribute('data-daily', isDaily)
   if (isDaily) {
     const crop = cropFor(playDay)
     const gold = game.taps <= puzzle.par
     planted.toggleAttribute('data-gold', gold)
-    planted.innerHTML = `${cropSvg(crop, 'ripe')}<span class="sp-cap"><span class="sp-verb">Planted in </span>Bea's garden: <b>a ${crop}</b></span>`
+    planted.innerHTML = `${cropSvg(crop, 'ripe')}<span class="sp-cap"><span class="sp-verb">Planted in </span><span class="sp-where">Bea's garden: </span><b>a ${crop}</b></span>`
     planted.setAttribute('aria-label', `Planted in Bea's garden: a ${crop}${gold ? ', with a gold star' : ''}`)
   }
   strip.next.textContent = ui.btnNext.textContent

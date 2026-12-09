@@ -7060,3 +7060,48 @@ body[data-coach="3"] .progress-tag {
    about 1.6:1 on the paper). */
 .pal-figs .al-week .mw-ahead { opacity: 1; }
 .pal-figs .al-week .mw-ahead svg { opacity: 0.55; }
+
+/* Plan item 950: on an upright phone a daily's peeked result is a postcard to send: today's crop as a stamp (64 px, its
+   name under it) where Cath's portrait stood (she waves from the valley above), the day's figures beside it, and Share
+   as the primary key over 'More' (which still opens her line, 'Your card' and Play practice). */
+@media (max-width: 600px) and (orientation: portrait) {
+  .win-strip[data-peek][data-daily] { grid-template-columns: 76px minmax(0, 1fr) auto; }
+  .win-strip[data-peek][data-daily] .strip-cath { display: none; }
+  .win-strip[data-peek][data-daily] .strip-text { grid-column: 2; grid-row: 1; }
+  /* (out of the text's flow, centred in the card's first column, so the peek keeps its 140 px) */
+  .win-strip[data-peek] .strip-plant:not([hidden]) {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    translate: 0 -50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    margin: 0;
+    padding: 4px 3px 3px;
+    background: color-mix(in srgb, var(--wheat) 22%, var(--surface));
+    outline: 2px dotted color-mix(in srgb, var(--soil) 35%, transparent);
+    outline-offset: -4px;
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 18%, transparent);
+    rotate: 2deg;
+    text-align: center;
+  }
+  .win-strip[data-peek] .strip-plant svg { width: 64px; height: 64px; }
+  /* (the stamp names the crop alone, 'a potato': 'Bea's garden' three lines deep ran the peek past its 140 px; the
+     full words stay in its aria-label) */
+  .win-strip[data-peek] .strip-plant .sp-cap { font-size: var(--fs-label); line-height: 1.1; }
+  .win-strip[data-peek] .strip-plant .sp-where { display: none; }
+  .win-strip[data-peek] .strip-plant .sp-verb { display: none; }
+  .win-strip[data-peek] .strip-plant .sp-cap b { white-space: nowrap; }
+  .win-strip[data-peek][data-daily] .strip-actions {
+    display: flex;
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+    margin: 0;
+  }
+  .win-strip[data-peek][data-daily] .strip-actions > :not(#strip-share) { display: none; }
+  .win-strip[data-peek][data-daily] #strip-share { min-height: 44px; padding-inline: 18px; }
+  .win-strip[data-peek][data-daily] .strip-more { grid-column: 3; grid-row: 1; align-self: end; min-height: 36px; }
+}

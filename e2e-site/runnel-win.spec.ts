@@ -502,7 +502,28 @@ test('on an upright phone the solve keeps the whole board, and the result peeks 
   if (rest.roomy) expect(rest.clear).toBeGreaterThanOrEqual(8)
   else expect(rest.h).toBeLessThanOrEqual(140)
   expect(rest.garden).toBe(true)
-  expect(rest.actions).toBe('none')
+  // Plan item 950: a daily's peek is a postcard to send: Share shows without a tap (44 px+, whole on screen), the
+  // other keys wait under 'More'; today's crop stands as a 64 px stamp naming it; no tile reaches under the card
+  const daily = await page.locator('#strip-plant:not([hidden])').count()
+  if (daily) {
+    const pc = await page.evaluate(() => {
+      const share = document.getElementById('strip-share')!.getBoundingClientRect()
+      const svg = document.querySelector('#strip-plant svg')!.getBoundingClientRect()
+      const top = document.getElementById('win-strip')!.getBoundingClientRect().top
+      const tiles = [...document.querySelectorAll('#board polygon.tile')].map((c) => c.getBoundingClientRect().bottom)
+      return { share: [share.height, share.bottom], svg: [svg.width, svg.height], name: document.querySelector('#strip-plant .sp-cap b')!.textContent, card: getComputedStyle(document.getElementById('strip-card')!).display, tiles: Math.max(...tiles), top }
+    })
+    const ps = JSON.stringify(pc)
+    expect(pc.share[0], ps).toBeGreaterThanOrEqual(44)
+    expect(pc.share[1], ps).toBeLessThanOrEqual(844)
+    expect(pc.svg[0], ps).toBeGreaterThanOrEqual(64)
+    expect(pc.svg[1], ps).toBeGreaterThanOrEqual(64)
+    expect(pc.name, ps).toMatch(/^a \w+/)
+    expect(pc.card, ps).toBe('none')
+    expect(pc.tiles, ps).toBeLessThanOrEqual(pc.top)
+    await page.locator('#strip-share').focus()
+    await expect(page.locator('#strip-share')).toBeFocused()
+  } else expect(rest.actions).toBe('none')
   expect(await drawn()).toBeGreaterThanOrEqual(0.85)
   // a tap on the peek opens it; its key says so
   await page.locator('#strip-title').click()
@@ -515,7 +536,7 @@ test('on an upright phone the solve keeps the whole board, and the result peeks 
   await page.mouse.move(b.x + 10, b.y + 80, { steps: 5 })
   await page.mouse.up()
   await expect(page.locator('#win-strip[data-peek]')).toHaveCount(1)
-  await expect(page.locator('#strip-share')).toBeHidden()
+  await expect(page.locator('#strip-card')).toBeHidden()
 })
 
 // Plan item 914: at D the solved day is staged on the board: the bloom runs from the spring 60 ms or less a field, and
