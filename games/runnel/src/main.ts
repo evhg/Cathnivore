@@ -1174,6 +1174,9 @@ function placeGardenSign(): void {
       for (let y = r.top + 2; y <= r.bottom - 2 && !tile; y += 4) for (let x = r.left + 2; x <= r.right - 2; x += 4) if (inPolys(polys, x, y)) tile = true
       if (tile || r.left < 0) garden.dataset.signUnder = ''
     }
+    // Plan item 914: Bea stands 120 px+ after a solve (70 on a phone); where the tag still meets her in every place it
+    // can go, it steps aside while she stands there (she is the garden's label then), and is back on the next day.
+    if (meets() && garden.querySelector('.bea-runner')) garden.dataset.signUnder = 'off'
   }
   // (E2E red on 142941cc: the 23 Nov phone board spans the screen and its last row reaches 47 px down into the garden,
   // with no strip beside it wide enough for item 661. On an upright phone the board then gives up that height, so
@@ -2203,7 +2206,17 @@ function placeOnBoard(svg: DOMRect): boolean {
   const gEl = document.querySelector<HTMLElement>('.bea-garden')
   const gs = gEl?.getBoundingClientRect()
   const gw = gEl ? Math.max(gEl.offsetWidth, Number(gEl.dataset.fullW) || 0) : 0
-  const garden = gEl && gs?.width ? new DOMRect(gs.right - gw, gs.bottom - gEl.offsetHeight, gw, gEl.offsetHeight) : undefined
+  let garden = gEl && gs?.width ? new DOMRect(gs.right - gw, gs.bottom - gEl.offsetHeight, gw, gEl.offsetHeight) : undefined
+  // (with Bea where she stops after her run, 120 px+ tall in front of it: she stands above and beside the garden's box)
+  const bea = gEl?.querySelector<HTMLElement>('.bea-runner')
+  if (garden && bea) {
+    const cs = getComputedStyle(bea)
+    const bl = garden.right - (parseFloat(cs.right) || 0) - bea.offsetWidth
+    const bt = garden.bottom - (parseFloat(cs.bottom) || 0) - bea.offsetHeight
+    const l = Math.min(garden.left, bl)
+    const t = Math.min(garden.top, bt)
+    garden = new DOMRect(l, t, garden.right - l, garden.bottom - t)
+  }
   const face = document.querySelector<HTMLElement>('#valley-cath:not([hidden])')
   const cath = face && !face.closest('.rail-host') ? face.getBoundingClientRect() : undefined
   const spring = document.querySelector('.spring-house')?.getBoundingClientRect()

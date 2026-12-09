@@ -563,3 +563,26 @@ test('under reduced motion the on-board postcard shows at once', async ({ page }
   // (a fade of 200 ms or less: the site's reduced-motion floor sets it to 1 ms)
   expect(await page.locator('#win-strip').evaluate((el) => parseFloat(getComputedStyle(el).animationDuration))).toBeLessThanOrEqual(0.2)
 })
+
+// Plan item 914: Bea's run out is the solve's other half: once in her garden she stands 120 px+ drawn at D and 70 px+
+// on a phone, and the result card never covers her.
+test('after a solve Bea stands 120 px+ at D, 70 px+ on a phone, clear of the card', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/runnel/?nohelp&shotsolve')
+  await page.locator('[data-last]').click()
+  await page.locator('#win-strip').waitFor({ state: 'visible', timeout: 10_000 })
+  await page.waitForTimeout(600)
+  const m = await page.evaluate(() => {
+    const bea = document.querySelector('.bea-runner')
+    const parts = [...(bea?.querySelectorAll('svg *:not(g):not(title)') ?? [])].filter((e) => !e.closest('.ga-water') && !e.classList.contains('ga-soil')).map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0)
+    const top = Math.min(...parts.map((r) => r.top))
+    const bottom = Math.max(...parts.map((r) => r.bottom))
+    const left = Math.min(...parts.map((r) => r.left))
+    const right = Math.max(...parts.map((r) => r.right))
+    const s = document.getElementById('win-strip')!.getBoundingClientRect()
+    return { drawn: bottom - top, desk: matchMedia('(min-width: 1100px) and (min-height: 640px)').matches, card: left < s.right && right > s.left && top < s.bottom && bottom > s.top, garden: document.querySelector('.bea-garden')!.getBoundingClientRect().width }
+  })
+  test.skip(m.garden === 0, 'no valley garden at this size')
+  expect(m.drawn).toBeGreaterThanOrEqual(m.desk ? 120 : 70)
+  expect(m.card).toBe(false)
+})

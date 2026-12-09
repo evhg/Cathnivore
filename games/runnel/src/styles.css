@@ -5291,6 +5291,17 @@ body[data-mode='sunday'] .rail > .cal-title:first-of-type {
 @media (min-width: 1100px) {
   [data-tile-e] .bea-garden .bea-runner { --bea-h: 94px; right: 38px; bottom: -8px; }
 }
+/* (plan item 914: where her name tag has no place clear of her, it steps aside while she stands there: main.ts) */
+.bea-garden[data-sign-under="off"] .farm-sign { display: none; }
+/* Plan item 914: the solved day is staged on the board, and Bea's run out is its other half: at D she stands 120 px+
+   (drawn; her box 162 px) in front of her garden, over its fence, and on a phone 70 px+ (her box 96 px) at the board's
+   foot beside it. The postcard keeps clear of her (main.ts placeOnBoard). */
+@media (min-width: 1100px) {
+  [data-tile-e] .bea-garden .bea-runner { --bea-h: 162px; right: 18px; bottom: -6px; }
+}
+@media (max-width: 600px) and (orientation: portrait) and (min-height: 700px) {
+  [data-tile-e] .bea-garden .bea-runner { --bea-h: 96px; right: 0; bottom: 6px; }
+}
 /* Plan item 764: at D the spring house is a building, 160 px+ wide, its culvert (62.5% across, 72.5% of its width down)
    on the stream's D start (main.ts STREAM_D: 14% across, 17.2% down the valley); its sign hangs on its front wall. */
 .stage[data-tile-e] { --sh: clamp(160px, calc(var(--tile-e) * 2.8), 196px); }
