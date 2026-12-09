@@ -419,3 +419,4 @@ Newest at the bottom. At most 5 lines per entry, under 250 lines in all (SPEC 16
 - 2026-12-09 15:35 lane A: e2e/cath-pick's D hover times out before item 936 (612ba09a~1) as well, so it is older than 936 slice 1; logged under Now rather than chased at the session's end.
 - 2026-12-09 15:21 lane B (942): the round call dresses the existing round banner (its text kept for the specs that read it) as Hollowell's card, rather than a second card over it; boss and last-round banners keep their own.
 - 2026-12-09 15:21 lane B (942): Cath's clean-round line shows off upright phones only (there her docked line opens between rounds: two voices otherwise); a toast or twist rule waits for a live call instead of replacing it.
+- 2026-12-09 16:21 lane B (943): the shut phone List's prints drop their district stamp and say 'Withheld' in sentence case (a 44-unit photo cut the stamp and the capitals ran to 'WITH...'); the open drawer keeps both.
