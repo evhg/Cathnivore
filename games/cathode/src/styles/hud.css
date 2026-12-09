@@ -1723,6 +1723,12 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
   color: rgb(var(--ink-rgb) / .9);
   background: radial-gradient(closest-side, rgb(var(--shade-rgb) / .8), rgb(var(--shade-rgb) / .68) 72%, transparent);
 }
+/* Item 939: over the laundry's lit stairs the jump tip still read weakly at .8; the tip's pool is deeper and its
+   letters full ink (it is read once, early, and goes on the first flick). */
+.stick-tip {
+  color: rgb(var(--ink-rgb));
+  background: radial-gradient(closest-side, rgb(var(--shade-rgb) / .92), rgb(var(--shade-rgb) / .82) 72%, transparent);
+}
 .stick.on .stick-label { opacity: 0; }
 /* Plan item 44: Jump and Crouch are flicks of the move thumb. The tip shows under "Move" until the first flick. */
 .stick-tip {
@@ -2395,9 +2401,10 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
   .hud-tr > .hud-arms .hud-slots { display: none; }
   /* Plan item 922: no line art in the tag (it lifted the rounds under FIRE); the Pin's word takes the rounds' place. */
   .hud-tr > .hud-arms .hud-weapon-art { display: none; }
-  .hud-tr > .hud-arms .hud-melee { order: -1; font-size: var(--fs-1); white-space: nowrap; }
+  /* Item 939: under the name as its caption ('The Pin', then 'up close'), not a heading over it */
+  .hud-tr > .hud-arms .hud-melee { order: 1; font-size: var(--fs-1); font-weight: 500; text-transform: none; letter-spacing: .02em; white-space: nowrap; color: rgb(var(--ink-rgb) / .78); text-shadow: var(--hud-shadow); }
   .hud-tr > .hud-arms .hud-melee-more { display: none; }
-  .hud-tr > .hud-arms .hud-battery { width: 100%; height: 2px; margin-top: 0; opacity: .7; }
+  .hud-tr > .hud-arms .hud-battery { width: 100%; height: 2px; margin-top: 0; opacity: .7; order: 2; }
   /* Plan item 686: the action keys are a thumb arc in the right third, clear of the gun in her hand (the viewmodel
      sits left of 75% of the width above its grip and below 82% of the height across its fist). FIRE in the corner
      over the weapon tag; AIM up-left of it and Swap up-right on the first ring; Takedown, Skill and Focus on the

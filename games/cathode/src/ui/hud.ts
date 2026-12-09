@@ -307,7 +307,8 @@ export class Hud {
       this.onReload?.();
     });
     this.meleeWord = el("p", "hud-melee", arms);
-    this.meleeWord.textContent = "Close work";
+    // Item 939: what the Pin is for, read as a caption of its name ("Close work" over "The Pin" read as two phrases).
+    this.meleeWord.textContent = "Up close";
     el("span", "hud-melee-more", this.meleeWord).textContent = " · silent";
     this.slots = el("div", "hud-slots", arms);
     this.batBar = bar("sys hud-battery", arms);
