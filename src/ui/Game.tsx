@@ -41,7 +41,7 @@ import { PlanArrows } from './PlanArrows'
 import { usePlanArming } from './usePlanArming'
 import { ArtSceneContext, RoleProducerContext } from './icons/artScene'
 import { GraftArt, InvestArt, OpenStallArt, RebutArt, RoleArt, SchemeArt, SellArt, SupplyArt } from './icons/ActionArt'
-import { actionCardLabel, actionCost, actionLabel, actionFamily, actionGroupKey, actionGroupLabel, actionTermFor, actionTermForKind, familyOptionLabel, regionOf } from './actionLabel'
+import { actionCardLabel, actionCost, actionLabel, actionFamily, actionGroupKey, actionGroupLabel, actionTermFor, actionTermForKind, cathPickName, familyOptionLabel, regionOf } from './actionLabel'
 import { investCost, schemeCost, supplyOutletCostPerOutlet, supplyBuyoutCost, rebutCost } from '../engine/actions'
 import { IMPROVEMENTS, IMPROVEMENTS_BY_ID } from '../content/improvements'
 import { SCHEMES_BY_ID } from '../content/schemes'
@@ -3427,7 +3427,8 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
             <>
               {SUGGEST_LEAF}
               <span>
-                <b>Cath:</b> I&rsquo;d play the leaf, love. {suggested.why}
+                {/* Plan item 936: she names the card she means (she said 'the leaf', an icon the player had to find) */}
+                <b>Cath:</b> I&rsquo;d play <span data-pick-name="">{cathPickName(actions[suggested.index]!, state)}</span>, love. {suggested.why}
                 {goal && goalShort !== undefined && goalCard(goal) && (
                   <span data-goal-line="saving">
                     {` Still saving for ${goalCard(goal)!.name}: ${goalShort} more ${goalShort === 1 && goalCard(goal)!.coin === 'Marks' ? 'Mark' : goalCard(goal)!.coin} to go.`}

@@ -224,3 +224,37 @@ export function familyOptionLabel(key: string): string {
   if (key === 'supplyOutlets:2') return '2 Outlets'
   return `${key.split(':')[1]} Doubt`
 }
+
+/**
+ * Plan item 936: the card Cath names when she tips a move, as its face reads (she said 'I'd play the leaf', naming an
+ * icon): 'Supply in Brindle Hills', 'Open Stall in Oakvale', 'Roadside Stand', 'Sell', 'Graft', a scheme's name, or
+ * the role's ability ('Injunction').
+ */
+export function cathPickName(action: Action, state: GameState): string {
+  const where = 'region' in action && action.region ? ` in ${REGIONS[action.region].name}` : ''
+  switch (action.kind) {
+    case 'openStall':
+      return `Open Stall${where}`
+    case 'supplyOutlets':
+    case 'supplyBuyout':
+      return `Supply${where}`
+    case 'rebut':
+      return `Rebut${where}`
+    case 'invest':
+      return IMPROVEMENTS_BY_ID.get(action.improvementId)?.name ?? 'Invest'
+    case 'scheme':
+      return SCHEMES_BY_ID.get(action.schemeId)?.name ?? 'the scheme'
+    case 'sell':
+      return 'Sell'
+    case 'graft':
+      return 'Graft'
+    case 'role': {
+      const ability = PRODUCERS[state.activeProducer].roleName.split(', ').pop()!
+      return action.targetRegion ? `${ability} on ${REGIONS[action.targetRegion].name}` : ability
+    }
+    case 'decide':
+      return decisionChoiceName(action.choice)
+    case 'tearUpContract':
+      return 'Tear Up the Contract'
+  }
+}
