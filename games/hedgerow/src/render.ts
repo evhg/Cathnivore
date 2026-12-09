@@ -85,6 +85,7 @@ import {
 import { dayLamps, dayPhase, dayShadowDir, dayShadowLength, daySunRgb, dayWarmth } from "./sunlight";
 import { driverFace } from "./fleetfaces";
 import { vivid } from "./vivid";
+import { Weather, weatherDepth, weatherOf } from "./weather";
 
 /** Plan item 322: a tower on the field is drawn this much over its cell's size. */
 // Plan item 431: 1.4 cells (was 1.2): a tower is the thing worth looking at on the field, not a token on its plot (at
@@ -411,6 +412,9 @@ export class Renderer {
   shownOutlines: Array<{ col: number; row: number; width: number }> = [];
   private darkCanvas: HTMLCanvasElement | null = null;
   reducedMotion = false;
+  /** Plan item 947: the level's weather twist, drawn (weather.ts). */
+  private weather = new Weather();
+  private noWeather = typeof location !== "undefined" && new URLSearchParams(location.search).has("noweather");
   /** Plan item 485: the day's phase as drawn (eased toward the round's), and the level it belongs to. */
   day = -1;
   private dayLevel = 0;
@@ -1368,6 +1372,12 @@ export class Renderer {
     // Plan item 202: the margins' gulls wheel and the mill's wheel turns.
     if (!this.reducedMotion && this.marginPieces.length) drawMarginLife(ctx, this.marginPieces, s, t);
 
+    // Plan item 947: rain's wet sheen and puddles, drought's cracked beds (static, kept under reduced motion).
+    // (`?noweather` draws none, for before/after comparisons)
+    const weather = this.noWeather ? null : weatherOf(level);
+    this.weather.step(weather, dt, { x0: -offX / s, y0: -offY / s, x1: (W - offX) / s, y1: (H - offY) / s }, this.reducedMotion);
+    this.weather.drawGround(ctx, level, weather, weatherDepth(Math.max(1, game.wave), level.waves.length), { s, offX, offY, dpr: this.dpr, w: W, h: H });
+
     // Decals: crumbs, cream, scorch.
     for (const d of this.decals) {
       d.age += dt;
@@ -2146,6 +2156,11 @@ export class Renderer {
         ctx.restore();
       }
     }
+
+    // Plan item 947: the weather's moving layer over the pieces (falling rain, blown leaves, dust and shimmer).
+    const wp = this.weather.drawOver(ctx, level, weather, t, X, Y, s);
+    this.canvas.dataset.weather = weather ?? "";
+    this.canvas.dataset.weatherParts = String(wp);
 
     // Cath's health and where she's heading.
     if (walking) this.flag(X(h.tx), Y(h.ty + 0.2), s, t);
