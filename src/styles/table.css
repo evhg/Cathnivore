@@ -5002,6 +5002,17 @@ html.no-animations .table-cath-line { animation: none; }
     font: 800 var(--fs-caption)/1.15 var(--font-ui);
   }
 
+  /* The '+1' tag takes the head row's end: the name stops short of it, and under 380 px the move's picture gives way. */
+  .papers-placard-slot[data-more] .papers-placard-head { padding-right: 22px; }
+
+  .papers-placard-short { display: none; }
+
+  @media (max-width: 379.98px) {
+    .papers-placard-slot[data-more] .papers-placard-head svg.plan-art { display: none; }
+    .papers-placard-long { display: none; }
+    .papers-placard-short { display: inline; }
+  }
+
   .papers-placard-chip,
   .papers-placard-none {
     justify-self: start;

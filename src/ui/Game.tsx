@@ -17,7 +17,7 @@ import { createRng } from '../engine/rng'
 import { ACTIONS_PER_ROUND, canOpenStallIn, regionStallTotal } from '../engine/region'
 import { countGameStats, countLiberated } from '../engine/pieces'
 import { PRODUCERS } from '../content/producers'
-import { REGIONS } from '../content/map'
+import { REGIONS, SHORT_NAMES } from '../content/map'
 import { planSlogan } from '../content/planSlogans'
 import { CHAPTER_HOMES, sealOutlook, type SealOutlook } from '../content/campaignMap'
 import { DIFFICULTY_SETTINGS } from '../content/difficulty'
@@ -4073,7 +4073,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
           const step = slot === 'scout' ? 1 : slot === 'expand' ? 2 : 3
           return (
             // Keyed on the card, so a card the conveyor moves in re-mounts and stamps (the strip's arming can't show while folded).
-            <span key={`${slot}-${card?.id ?? 'none'}`} className="papers-placard-slot" data-slot={slot} data-hot={planHighlightSlot === slot || undefined} data-empty={!card || undefined} aria-hidden="true">
+            <span key={`${slot}-${card?.id ?? 'none'}`} className="papers-placard-slot" data-slot={slot} data-hot={planHighlightSlot === slot || undefined} data-empty={!card || undefined} data-more={hits.length > 1 || undefined} aria-hidden="true">
               {/* Plan item 945: where the card stands on the conveyor (Scout, then Expand, then Squeeze), as a three-pip bar
                   along the tab's foot; a second target region is a '+1' tag at its top right. */}
               <span className="papers-placard-pips" data-step={step}>
@@ -4087,7 +4087,17 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
               </span>
               {hits.length > 1 && <span className="papers-placard-more">+{hits.length - 1}</span>}
               {target ? (
-                <span className="papers-placard-chip" data-region={hits.length > 0 || undefined}>{target}</span>
+                <span className="papers-placard-chip" data-region={hits.length > 0 || undefined}>
+                  {/* Under 380 px a long name gives way to its short one (`SHORT_NAMES`, as the board's plates do). */}
+                  {hits.length > 0 && SHORT_NAMES[hits[0]!] ? (
+                    <>
+                      <span className="papers-placard-long">{target}</span>
+                      <span className="papers-placard-short">{SHORT_NAMES[hits[0]!]}</span>
+                    </>
+                  ) : (
+                    target
+                  )}
+                </span>
               ) : (
                 <span className="papers-placard-none">Empty</span>
               )}
