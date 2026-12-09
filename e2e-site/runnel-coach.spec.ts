@@ -15,12 +15,21 @@ const target = (page: Page) => page.locator('#board .tiles > g.cell.lesson-targe
 
 test('the first-day coach walks turn, pin and a field, then stays gone', async ({ page }) => {
   test.setTimeout(90_000)
+  await page.clock.setFixedTime(new Date('2026-12-09T10:00:00Z'))
   await fresh(page)
-  const t0 = Date.now()
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => ((window as unknown as { domAt: number }).domAt = performance.now()))
+    new MutationObserver((_, o) => {
+      if (!document.getElementById('coach-ring')) return
+      ;(window as unknown as { ringAt: number }).ringAt = performance.now()
+      o.disconnect()
+    }).observe(document, { childList: true, subtree: true })
+  })
   await page.goto('/runnel/?nohelp&coach')
   const ring = page.locator('#coach-ring')
   await expect(ring).toBeVisible({ timeout: 5_000 })
-  expect(Date.now() - t0, 'ring within a second of load (plus the page load)').toBeLessThan(6_000)
+  const late = await page.evaluate(() => { const w = window as unknown as { ringAt: number; domAt: number }; return w.ringAt - w.domAt })
+  expect(late, 'ring within a second of the page loading').toBeLessThan(1_000)
   await expect(page.locator('body')).toHaveAttribute('data-coach', '1')
   const m = await ring.evaluate((e) => {
     const r = e.getBoundingClientRect()
@@ -74,4 +83,38 @@ test('the first-day coach walks turn, pin and a field, then stays gone', async (
   await page.waitForTimeout(1_500)
   await expect(page.locator('#coach-ring')).toHaveCount(0)
   await expect(page.locator('body')).not.toHaveAttribute('data-coach', /./)
+})
+
+// Plan item 934: on a board where the first turn reaches no field (2026-12-11's daily), the third step rings the next
+// tile and lights 'Fields watered' until the water reaches one.
+test('the third step lights the fields bar and ends at the first field', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.clock.setFixedTime(new Date('2026-12-11T10:00:00Z'))
+  await fresh(page)
+  await page.goto('/runnel/?nohelp&coach')
+  await expect(page.locator('#coach-ring')).toBeVisible({ timeout: 5_000 })
+  const step = () => page.locator('body').getAttribute('data-coach')
+  for (let i = 0; i < 6 && (await step()) === '1'; i++) {
+    await target(page).locator('polygon.tile').click({ force: true })
+    await page.waitForTimeout(150)
+  }
+  expect(await step()).toBe('2')
+  const box = (await target(page).locator('polygon.tile').boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(800)
+  await page.mouse.up()
+  await expect(page.locator('body')).toHaveAttribute('data-coach', '3')
+  await expect(page.locator('#host-line')).toContainText('Fields watered')
+  const glow = await page.locator('.progress-tag').evaluate((e) => getComputedStyle(e).boxShadow)
+  expect(glow).not.toBe('none')
+  await expect(page.locator('#coach-ring')).toBeVisible()
+  for (let i = 0; i < 60 && (await step()) === '3'; i++) {
+    if (!(await target(page).count())) break
+    await target(page).locator('polygon.tile').click({ force: true })
+    await page.waitForTimeout(120)
+  }
+  await expect(page.locator('body')).not.toHaveAttribute('data-coach', /./)
+  expect(Number((await page.locator('#progress-count').textContent())!.split('/')[0])).toBeGreaterThanOrEqual(1)
+  await page.screenshot({ path: `e2e/screenshots/runnel-coach-field-${page.viewportSize()!.width}.png` })
 })
