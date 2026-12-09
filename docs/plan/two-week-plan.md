@@ -8701,7 +8701,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D, 2D and 3D.
 - **Size:** 2
 
-## 927. [ ] Runnel: the water's reach, live on every turn *(plan1209d)* *(lane B, in progress)*
+## 927. [x] Runnel: the water's reach, live on every turn *(plan1209d)* *(done 2026-12-09 07:47 lane B, measured first: wet channels already run bright water blue (rgb 111,182,224) out from the spring tile by tile as you turn (item 711, 78 ms a tile), 5:1 on a dry bed; the critique's 'muddy slate beside brown, 1.3:1' were item 820's damp beds (navy, the reach shown ahead of the water, 5:1 off real water); watered fields already green and their crops revive (items 711, 911); the spring tile is 1.35x a tile's width with the spring house beside it. Built: 'Fields watered' counts the fields (0/12, was every wet tile 'n/34'), the bar fills by them, and a turn that joins a field bumps the count (420 ms; colour only under reduced motion). e2e-site runnel-reach; probe scripts/runnel-927-reach.mjs)*
 - **Today** (runnel-D 780-900 x 300-350, 900-1000 x 510-560): connected channels are a muddy slate (about #4d5a66) beside dry brown (#7a5236), about 1.3:1, so how far the water reaches isn't readable until the solve; the spring is a quiet 70 px tile (VISION 1, 4). **Measure first:** item 911 made the dry crops read; check whether the board already marks wet channels before the solve.
 - **Build:**
   - Channels the spring reaches turn bright water blue as you turn tiles, the water running tile by tile out from the spring (about 40 ms a tile).
