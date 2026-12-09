@@ -394,12 +394,13 @@ function gardenMoment(fields: Array<{ index: number; depth: number; ms: number }
     addEventListener('pointerdown', onSkip, true)
     addEventListener('keydown', onSkip, true)
   })
-  timers.push(window.setTimeout(() => reveal(false), still ? 200 : Math.min(CARD_BY_MS, lastLit + 1450)))
+  // (plan item 914: the card is up by 1.5 s and has landed on the board by about 2.1 s: bloom and settle in 1.2-2.2 s)
+  timers.push(window.setTimeout(() => reveal(false), still ? 200 : Math.min(CARD_BY_MS, lastLit + 950)))
 }
 
 type SolveRecord = { fields: Array<{ index: number; depth: number; ms: number }>; cardMs: number; skipped: boolean }
-/** Plan item 847: the result rises by this long after the solving tap. */
-const CARD_BY_MS = 2300
+/** Plan item 847: the result rises by this long after the solving tap (item 914: 1.5 s, so it has landed by 2.2 s). */
+const CARD_BY_MS = 1500
 
 /** Plan item 77: the valley painted for this board (its fields seeded by it) and lit by its time and weather. */
 function paintValley(daily: string): void {
@@ -1286,7 +1287,7 @@ function placeRailCath(cath: HTMLElement): boolean {
   if (!app || !rail || !box || !say || !deco) return false
   const r = rail.getBoundingClientRect()
   // (plan item 819: a result top-docked over the almanac leaves the rail's foot to her)
-  const docked = document.querySelector('.has-win-strip:not(.has-postcard)') !== null && !document.querySelector('.win-strip[data-dock-top]:not([hidden])')
+  const docked = document.querySelector('.has-win-strip:not(.has-postcard):not(.has-onboard)') !== null && !document.querySelector('.win-strip[data-dock-top]:not([hidden])')
   // (plan item 840: with her in the rail the how-to line moves up onto the page above the almanac, so the rail stands
   // that much lower; measure the room with the line where it will be)
   const was = app.dataset.railCath !== undefined
@@ -2032,7 +2033,7 @@ function showStrip(isDaily: boolean, streak: number): void {
   document.body.classList.add('has-win-strip')
   placeStrip()
   // (Plan item 694: a result docked in the rail takes its foot, so she steps back to the valley)
-  if (document.querySelector('.app[data-rail-cath]') && !document.body.classList.contains('has-postcard') && !strip.root.hasAttribute('data-dock-top')) scheduleValleyPlace()
+  if (document.querySelector('.app[data-rail-cath]') && !document.body.classList.contains('has-postcard') && !strip.root.hasAttribute('data-dock-top') && !strip.root.hasAttribute('data-onboard')) scheduleValleyPlace()
   // her solve line steps clear of the strip (it sat under it, 2026-11-20), measured once the strip has slid in (not
   // as it starts: the search beside her held up the slide on a slow CI)
   if (getComputedStyle(strip.root).animationName === 'none') requestAnimationFrame(() => placeValleySay())
@@ -2116,6 +2117,12 @@ function placeStrip(): void {
   // Plan item 819: with the rail beside it the result lies over the almanac's page, top-docked in the rail, and the
   // stage keeps no room for it: the solved board keeps the size and place it was solved at (the postcard under it had
   // the board shrink from 854 px wide to 596 at 1440x900, and to 388 at 1280x720, as the payoff landed).
+  // Plan item 914: at D the solved day is staged on the board itself: a postcard (520-640 px) settles over the board's
+  // lower third, clear of the spring house, Bea's garden and Cath, and the rail stays the almanac. The board keeps its
+  // place and size (the stage keeps no room for the card).
+  if (desk && placeOnBoard(r)) return
+  strip.root.removeAttribute('data-onboard')
+  document.body.classList.remove('has-onboard')
   const almanac = document.getElementById('almanac-head')?.getBoundingClientRect()
   const railTop = !!(desk && railBox && railBox.width >= 260 && almanac && almanac.height)
   strip.root.toggleAttribute('data-dock-top', railTop)
@@ -2169,17 +2176,84 @@ function placeStrip(): void {
   document.body.style.setProperty('--strip-h', `${Math.round(strip.root.offsetHeight) + (fits ? 34 : 0)}px`)
 }
 window.addEventListener('resize', placeStrip)
+
+/** Plan item 914: the on-board postcard's place: centred under the board's tiles, its foot a little inside their lowest
+ *  row, moved left of Bea's garden (and right of Cath in the valley) when it would meet them, and down off the spring
+ *  house. False when the board has no 520 px of room for it (the card then docks in the rail as item 819's did). */
+const ONBOARD_MIN = 520
+function placeOnBoard(svg: DOMRect): boolean {
+  const ps = [...document.querySelectorAll<SVGPolygonElement>('#board polygon.tile')].map((e) => e.getBoundingClientRect())
+  if (!ps.length || !svg.width) return false
+  const t = { left: Math.min(...ps.map((q) => q.left)), top: Math.min(...ps.map((q) => q.top)), right: Math.max(...ps.map((q) => q.right)), bottom: Math.max(...ps.map((q) => q.bottom)) }
+  const lo = Math.max(svg.left, 8) + 8
+  const hi = Math.min(svg.right, innerWidth - 8) - 8
+  const full = Math.min(640, hi - lo, Math.max(ONBOARD_MIN, t.right - t.left - 96))
+  if (full < ONBOARD_MIN) return false
+  strip.root.setAttribute('data-onboard', '')
+  document.body.classList.add('has-onboard')
+  strip.root.removeAttribute('data-postcard')
+  strip.root.removeAttribute('data-dock-top')
+  strip.root.removeAttribute('data-dock-rail')
+  document.body.classList.remove('has-postcard', 'has-dock-top')
+  strip.root.style.setProperty('--strip-top', '')
+  strip.root.style.setProperty('--strip-minh', '')
+  // (the garden at rest: during the solve's vignette it is scaled up from its bottom-right corner, and the card is placed
+  // as it settles back, so its layout size from that corner, not its scaled box; and as wide as it grows untucked, item
+  // 786: at 1280x800 it widened from 106 px to 178 after the card had landed)
+  const gEl = document.querySelector<HTMLElement>('.bea-garden')
+  const gs = gEl?.getBoundingClientRect()
+  const gw = gEl ? Math.max(gEl.offsetWidth, Number(gEl.dataset.fullW) || 0) : 0
+  const garden = gEl && gs?.width ? new DOMRect(gs.right - gw, gs.bottom - gEl.offsetHeight, gw, gEl.offsetHeight) : undefined
+  const face = document.querySelector<HTMLElement>('#valley-cath:not([hidden])')
+  const cath = face && !face.closest('.rail-host') ? face.getBoundingClientRect() : undefined
+  const spring = document.querySelector('.spring-house')?.getBoundingClientRect()
+  const across = (b: DOMRect | undefined, top: number, h: number) => !!b && b.width > 0 && top < b.bottom && top + h > b.top
+  const fit = (width: number, bottom: number) => {
+    strip.root.style.setProperty('--strip-max', `${Math.round(width)}px`)
+    const h = strip.root.offsetHeight
+    // the room across the board at the card's height: right of Cath in the valley, left of Bea's garden
+    const l = Math.max(lo, across(cath, bottom - h, h) ? cath!.right + 16 : lo)
+    const r = Math.min(hi, across(garden, bottom - h, h) ? garden!.left - 14 : hi)
+    return { h, l, r }
+  }
+  // (its foot 4% of the tiles' height inside their lowest row, and never past the window's foot)
+  let bottom = Math.min(innerHeight - 12, Math.min(svg.bottom, t.bottom) - (t.bottom - t.top) * 0.04)
+  let width = full
+  let room = fit(width, bottom)
+  // too narrow there: it stands above the garden's top, else Cath's head, else both (the lowest place with the room)
+  const base = bottom
+  for (const b of [garden && garden.top - 12, cath && cath.top - 12, Math.min(garden?.top ?? base, cath?.top ?? base) - 12]) {
+    if (room.r - room.l >= ONBOARD_MIN - 2 || b === undefined) break
+    bottom = Math.min(base, b)
+    room = fit(width, bottom)
+  }
+  width = Math.max(ONBOARD_MIN, Math.min(full, room.r - room.l))
+  room = fit(width, bottom)
+  let left = Math.max(room.l, Math.min((t.left + t.right) / 2 - width / 2, room.r - width))
+  left = Math.max(lo, Math.min(left, hi - width))
+  if (spring && spring.width > 0 && left < spring.right && left + width > spring.left && across(spring, bottom - room.h, room.h)) bottom = Math.min(innerHeight - 12, spring.bottom + 12 + room.h)
+  strip.root.style.setProperty('--strip-x', `${Math.round(left + width / 2)}px`)
+  strip.root.style.setProperty('--strip-bottom', `${Math.round(innerHeight - bottom)}px`)
+  document.body.style.setProperty('--strip-h', '0px')
+  return true
+}
 // Plan item 694: the card's own height settles after it lands (its fonts and plant), and the stage keeps that height
 // clear: measured once at landing it kept 18 px too little, and the solved board's last row ran under it.
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => placeStrip()).observe(strip.root)
+// (plan item 914: and the on-board card moves off Bea's garden if the garden grows under it after it has landed)
+if (typeof ResizeObserver !== 'undefined') {
+  const gardenEl = document.querySelector('.bea-garden')
+  if (gardenEl) new ResizeObserver(() => strip.root.hasAttribute('data-onboard') && placeStrip()).observe(gardenEl)
+}
 
 function hideStrip(): void {
   strip.root.hidden = true
   strip.root.removeAttribute('data-postcard')
   strip.root.removeAttribute('data-no-postcard')
   strip.root.removeAttribute('data-dock-top')
+  strip.root.removeAttribute('data-onboard')
   strip.root.removeAttribute('data-tight')
-  document.body.classList.remove('has-win-strip', 'has-postcard', 'has-dock-top')
+  document.body.classList.remove('has-win-strip', 'has-postcard', 'has-dock-top', 'has-onboard')
   placeValleySay()
   scheduleValleyPlace()
 }

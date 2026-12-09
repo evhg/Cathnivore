@@ -75,10 +75,10 @@ test('a solve leaves the board in view under a slim result strip', async ({ page
       clearBelow: st.top - Math.max(...[...document.querySelectorAll('#board polygon')].map((c) => c.getBoundingClientRect().bottom)),
     }
   })
-  // (plan item 819: at D the result lies over the almanac in the rail, so nothing of it is under the board at all)
-  if (m.desk) expect(m.visible, 'the board whole beside the result').toBe(1)
+  // (plan item 914: at D the postcard is staged on the board's lower third, by design; 'a solve stages its postcard on
+  // the board' checks it there. This keeps the phone's: the board 80% or more in view.)
   // Plan item 615: on a phone Cath stands at half length on the result card, 160 px tall
-  expect(m.visible).toBeGreaterThanOrEqual(0.8)
+  if (!m.desk) expect(m.visible).toBeGreaterThanOrEqual(0.8)
   expect(m.modal).toBe(false)
   expect(m.scroll).toBeLessThanOrEqual(1)
   expect(m.inView).toBe(true)
@@ -187,9 +187,10 @@ test("the solve's result docks clear of Bea's garden and its new plant", async (
     const s = document.getElementById('win-strip')!.getBoundingClientRect()
     const p = document.querySelector('.bea-crops .is-today svg')?.getBoundingClientRect()
     const meet = g.width > 0 && s.left < g.right && s.right > g.left && s.top < g.bottom && s.bottom > g.top
-    // Plan item 642: at D the result docks in the rail's column, off the board too
+    // (plan item 642 docked it off the board at D; plan item 914 stages it on the board's lower third, so only the phone's
+    // peek is checked off the tiles)
     const cells = [...document.querySelectorAll('.tiles > g.cell')].map((c) => c.getBoundingClientRect())
-    const onBoard = innerWidth >= 1100 && cells.some((c) => s.left < c.right && s.right > c.left && s.top < c.bottom && s.bottom > c.top)
+    const onBoard = innerWidth < 1100 && innerWidth > 600 && cells.some((c) => s.left < c.right && s.right > c.left && s.top < c.bottom && s.bottom > c.top)
     return { meet, onBoard, plant: p ? Math.min(p.width, p.height) : 0, garden: g.width }
   })
   await expect.poll(async () => (await measure()).onBoard, { timeout: 5000 }).toBe(false)
@@ -268,7 +269,7 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }]) {
 // 1440x900). Whole on screen, today's crop 80 px or more, buttons 44 px tall, nothing clipped, clear of the board's
 // tiles, Bea's garden and Cath. On a phone it stays the strip.
 for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1280, height: 720 }, { width: 1100, height: 700 }]) {
-  test(`at ${vp.width}x${vp.height} the solve keeps the board in place, the postcard on the almanac`, async ({ page }) => {
+  test(`at ${vp.width}x${vp.height} the solve keeps the board in place, the postcard on its lower third`, async ({ page }) => {
     test.skip(page.viewportSize()!.width < 1100, 'the desktop valley')
     await page.setViewportSize(vp)
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -283,7 +284,8 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { 
     // (1100x700 scrolls 33 px before any solve, its foot under the rail: the solve must add none)
     const scroll0 = await page.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight)
     await page.goto('/runnel/?shotwin&nohelp')
-    const card = page.locator('#win-strip[data-dock-top]')
+    // (plan item 914: the postcard lies on the board, not over the almanac)
+    const card = page.locator('#win-strip[data-onboard]')
     await card.waitFor({ state: 'visible', timeout: 20_000 })
     const measure = () => page.evaluate((scroll0) => {
       const r = (q: string) => document.querySelector(q)!.getBoundingClientRect()
@@ -299,13 +301,15 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { 
         cath: !!cath && meet(s, cath.getBoundingClientRect()),
         say: !!say && meet(s, say.getBoundingClientRect()),
         garden: meet(s, r('.bea-garden')),
+        spring: meet(s, r('.spring-house')),
+        inBoard: s.left >= r('#board').left - 1 && s.right <= r('#board').right + 1 && s.top >= r('#board').top - 1 && s.bottom <= r('#board').bottom + 1,
+        lowerHalf: s.top >= r('#board').top + r('#board').height * 0.33,
+        wide: s.width >= 520,
         tiles: cells.some((c) => meet(s, c as DOMRect)),
-        inRail: s.left >= r('#rail').left - 1 && s.right <= r('#rail').right + 1,
-        postcard: el.hasAttribute('data-postcard'),
         scrollAdded: document.scrollingElement!.scrollHeight - innerHeight > scroll0,
       }
     }, scroll0)
-    await expect.poll(measure, { timeout: 8000 }).toEqual({ inside: true, clipped: false, cath: false, say: false, garden: false, tiles: false, inRail: true, postcard: false, scrollAdded: false })
+    await expect.poll(measure, { timeout: 8000 }).toEqual({ inside: true, clipped: false, cath: false, say: false, garden: false, spring: false, inBoard: true, lowerHalf: true, wide: true, tiles: true, scrollAdded: false })
     const after = await boardBox()
     for (let i = 0; i < 4; i++) expect(Math.abs(after[i]! - before[i]!), `board edge ${i} moved`).toBeLessThanOrEqual(2)
     expect(Math.min((await page.locator('#strip-plant svg').boundingBox())!.width, (await page.locator('#strip-plant svg').boundingBox())!.height)).toBeGreaterThanOrEqual(80)
@@ -388,8 +392,9 @@ test("the solve plays out field by field into Bea's garden before the result", a
     }
   expect(Math.max(...solve.fields.map((f) => f.ms))).toBeLessThanOrEqual(420)
   expect(solve.skipped).toBe(false)
-  expect(solve.cardMs).toBeGreaterThanOrEqual(1400)
-  expect(solve.cardMs).toBeLessThanOrEqual(2500)
+  // (plan item 914: the card rises by 1.5 s and has landed by about 2.1 s: bloom and settle in 1.2-2.2 s)
+  expect(solve.cardMs).toBeGreaterThanOrEqual(900)
+  expect(solve.cardMs).toBeLessThanOrEqual(1600)
   // the vignette ends as the result rises
   await expect(page.locator('.bea-garden[data-vignette]')).toHaveCount(0)
   await expect(page.locator('body[data-garden-moment]')).toHaveCount(0)
@@ -428,7 +433,7 @@ test('under reduced motion a solve has no garden vignette', async ({ page }) => 
     const anims = s.getAnimations().filter((a): a is CSSAnimation => 'animationName' in a)
     return { names: anims.map((a) => a.animationName), kf: anims.flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k).filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)))) }
   })
-  expect(anim.names).toContain('strip-fade')
+  expect(anim.names.some((n) => ['strip-fade', 'onboard-fade'].includes(n))).toBe(true)
   for (const p of anim.kf) expect(p).toBe('opacity')
   // Plan item 786: once Bea has run out, her garden's tag stands clear of her (it went back over her head once the
   // board stepped up off the garden: placed against tiles only, measured before the garden had grown)
@@ -445,9 +450,8 @@ test('under reduced motion a solve has no garden vignette', async ({ page }) => 
   })).toBe(false)
 })
 
-// Plan item 786: at D the result, once it has landed, meets neither the board nor Bea's garden, and is whole on screen.
-// At 1100x700 the postcard landed while the garden was tucked beside the big board, and lay over it once the board
-// stepped up for the card and the garden widened; it now docks in the rail there.
+// Plan item 786: at D the result, once it has landed, meets neither Bea's garden nor the spring house, and is whole on
+// screen (plan item 914: it lies inside the board's box, on its lower third; the board no longer steps up for it).
 for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1100, height: 700 }]) {
   test(`at ${vp.width}x${vp.height} the landed result meets neither the board nor the garden`, async ({ page }) => {
     test.skip(page.viewportSize()!.width < 1100, 'the desktop valley')
@@ -460,9 +464,10 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { 
       const r = (q: string) => document.querySelector(q)!.getBoundingClientRect()
       const meet = (a: DOMRect, b: DOMRect) => b.width > 0 && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1
       const s = r('#win-strip')
-      return { board: meet(s, r('#board')), garden: meet(s, r('.bea-garden')), whole: s.top >= 0 && s.left >= 0 && s.bottom <= innerHeight + 1 && s.right <= innerWidth + 1 }
+      const b = r('#board')
+      return { inBoard: s.left >= b.left - 1 && s.right <= b.right + 1 && s.top >= b.top - 1 && s.bottom <= b.bottom + 1, garden: meet(s, r('.bea-garden')), spring: meet(s, r('.spring-house')), whole: s.top >= 0 && s.left >= 0 && s.bottom <= innerHeight + 1 && s.right <= innerWidth + 1 }
     })
-    expect(m).toEqual({ board: false, garden: false, whole: true })
+    expect(m).toEqual({ inBoard: true, garden: false, spring: false, whole: true })
   })
 }
 
@@ -511,4 +516,50 @@ test('on an upright phone the solve keeps the whole board, and the result peeks 
   await page.mouse.up()
   await expect(page.locator('#win-strip[data-peek]')).toHaveCount(1)
   await expect(page.locator('#strip-share')).toBeHidden()
+})
+
+// Plan item 914: at D the solved day is staged on the board: the bloom runs from the spring 60 ms or less a field, and
+// the postcard settles inside the board's box within 2.5 s of the solving tap (1.2-2.2 s bloom and settle), its keys
+// focusable; under reduced motion it shows at once. The rail stays the almanac.
+test('a solve stages its postcard on the board within 2.5 s', async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 1100, 'the desktop board')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/runnel/?nohelp&shotsolve')
+  await page.locator('[data-last]').click()
+  const t0 = Date.now()
+  await page.waitForFunction(() => {
+    const el = document.getElementById('win-strip')!
+    return !el.hidden && el.hasAttribute('data-onboard') && el.getAnimations().every((a) => a.playState === 'finished')
+  }, null, { timeout: 8000, polling: 50 })
+  const m = await page.evaluate(() => {
+    const s = document.getElementById('win-strip')!.getBoundingClientRect()
+    const b = document.getElementById('board')!.getBoundingClientRect()
+    const solve = (window as unknown as { __runnelSolve: { fields: Array<{ depth: number; ms: number }>; cardMs: number } }).__runnelSolve
+    return { inBoard: s.left >= b.left - 1 && s.right <= b.right + 1 && s.top >= b.top - 1 && s.bottom <= b.bottom + 1, width: s.width, cardMs: solve.cardMs, perField: Math.max(...solve.fields.map((f) => f.ms / Math.max(1, f.depth))), almanac: !!document.getElementById('almanac-head')?.getBoundingClientRect().height }
+  })
+  expect(m.inBoard).toBe(true)
+  expect(m.width).toBeGreaterThanOrEqual(520)
+  expect(m.perField).toBeLessThanOrEqual(60)
+  // (the card's own landing is 620 ms after it rises: landed by 2.2 s on the page's clock)
+  expect(m.cardMs + 620).toBeGreaterThanOrEqual(1200)
+  expect(m.cardMs + 620).toBeLessThanOrEqual(2200)
+  expect(Date.now() - t0, 'landed within 2.5 s (wall clock, with the test overhead)').toBeLessThanOrEqual(4000)
+  expect(m.almanac).toBe(true)
+  for (const id of ['strip-share', 'strip-card', 'strip-next']) {
+    await page.locator(`#${id}`).focus()
+    await expect(page.locator(`#${id}`)).toBeFocused()
+  }
+})
+
+test('under reduced motion the on-board postcard shows at once', async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 1100, 'the desktop board')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/runnel/?nohelp&shotsolve')
+  await page.locator('[data-last]').click()
+  await expect(page.locator('#win-strip[data-onboard]')).toBeVisible({ timeout: 2000 })
+  const solve = await page.evaluate(() => (window as unknown as { __runnelSolve: { cardMs: number } }).__runnelSolve.cardMs)
+  expect(solve).toBeLessThanOrEqual(400)
+  // (a fade of 200 ms or less: the site's reduced-motion floor sets it to 1 ms)
+  expect(await page.locator('#win-strip').evaluate((el) => parseFloat(getComputedStyle(el).animationDuration))).toBeLessThanOrEqual(0.2)
 })

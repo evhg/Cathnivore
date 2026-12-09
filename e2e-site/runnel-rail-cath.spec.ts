@@ -65,8 +65,8 @@ test('in the rail her face follows a tap and the solve', async ({ page }) => {
   await page.locator('[data-last]').click()
   await expect(cath).toHaveAttribute('data-expression', 'delighted')
   await expect(cath).toHaveAttribute('data-pose', 'wave')
-  // (plan item 819: the daily's result lies over the almanac's page, above her, so she stays in the rail's foot)
-  await expect(page.locator('#win-strip[data-dock-top]')).toBeVisible({ timeout: 10_000 })
+  // (plan item 914: the daily's result lies on the board, so she stays in the rail's foot)
+  await expect(page.locator('#win-strip[data-onboard]')).toBeVisible({ timeout: 10_000 })
   await expect(page.locator('.rail-host #valley-cath')).toBeVisible()
 })
 

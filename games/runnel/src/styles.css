@@ -5697,7 +5697,7 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 /* Plan item 638: at D the open result strip sat over the board's bottom row (cells to 833 px, the strip from 749 at
    1440x900): while it is open the stage keeps the strip's height clear, so the solved board draws whole above it. */
 @media (min-width: 1100px) and (min-height: 640px) {
-  .has-win-strip:not(.has-dock-top) .stage { padding-bottom: calc(var(--strip-h, 141px) - 4px); }
+  .has-win-strip:not(.has-dock-top):not(.has-onboard) .stage { padding-bottom: calc(var(--strip-h, 141px) - 4px); }
   /* (no transition, even reduced motion's 1 ms one: the board re-fits in the frame the card's height is known) */
   .has-win-strip .stage { transition-property: none; }
   /* with Watch beside them, four buttons in the row squeezed the result into a column (its title and plant on two lines
@@ -5844,7 +5844,7 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   }
   .rail-doodle figcaption { display: none; }
   .rail:has(.rail-more[open]) .rail-doodle,
-  .has-win-strip:not(.has-postcard) .rail-doodle { display: none; }
+  .has-win-strip:not(.has-postcard):not(.has-onboard) .rail-doodle { display: none; }
 }
 
 /* Plan item 694: at D Cath hosts from the rail's foot (main.ts moves her there where it has the room): half length, her
@@ -5895,7 +5895,7 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
    and Bea's garden: today's crop drawn large in a stamp frame at its left, the result beside it, the buttons along its
    foot. It drops in with a slight turn (about 900 ms) and a fade under reduced motion; Cath waves from the valley, so
    the card carries no second portrait of her. */
-.win-strip[data-postcard] {
+.win-strip:is([data-postcard], [data-onboard]) {
   bottom: max(26px, env(safe-area-inset-bottom));
   grid-template-columns: auto minmax(0, 1fr);
   gap: 4px 18px;
@@ -5920,18 +5920,18 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   55% { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .win-strip[data-postcard] { animation: postcard-fade 300ms ease both; }
+  .win-strip:is([data-postcard], [data-onboard]) { animation: postcard-fade 300ms ease both; }
   @keyframes postcard-fade { from { opacity: 0; } }
 }
-.win-strip[data-postcard] .strip-cath,
+.win-strip:is([data-postcard], [data-onboard]) .strip-cath,
 .win-strip[data-dock-top] .strip-cath { display: none; }
-.win-strip[data-postcard] .strip-text,
+.win-strip:is([data-postcard], [data-onboard]) .strip-text,
 .win-strip[data-dock-top] .strip-text { display: contents; }
-.win-strip[data-postcard] .strip-text > :not(.strip-plant),
+.win-strip:is([data-postcard], [data-onboard]) .strip-text > :not(.strip-plant),
 .win-strip[data-dock-top] .strip-text > :not(.strip-plant) { grid-column: 2; }
-.win-strip[data-postcard] .strip-text h2,
+.win-strip:is([data-postcard], [data-onboard]) .strip-text h2,
 .win-strip[data-dock-top] .strip-text h2 { font-size: var(--fs-hud-num); }
-.win-strip[data-postcard] .strip-plant:not([hidden]),
+.win-strip:is([data-postcard], [data-onboard]) .strip-plant:not([hidden]),
 .win-strip[data-dock-top] .strip-plant:not([hidden]) {
   grid-column: 1;
   grid-row: 1 / span 4;
@@ -5949,25 +5949,25 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   rotate: 2.5deg;
   text-align: center;
 }
-.win-strip[data-postcard] .strip-plant svg,
+.win-strip:is([data-postcard], [data-onboard]) .strip-plant svg,
 .win-strip[data-dock-top] .strip-plant svg { width: 88px; height: 88px; }
-.win-strip[data-postcard] .sp-verb,
+.win-strip:is([data-postcard], [data-onboard]) .sp-verb,
 .win-strip[data-dock-top] .sp-verb { display: none; }
-.win-strip[data-postcard] .sp-cap,
+.win-strip:is([data-postcard], [data-onboard]) .sp-cap,
 .win-strip[data-dock-top] .sp-cap { font-size: var(--fs-label, 0.75rem); }
-.win-strip[data-postcard] .strip-actions,
+.win-strip:is([data-postcard], [data-onboard]) .strip-actions,
 .win-strip[data-dock-top] .strip-actions { grid-column: 1 / -1; margin-top: 8px; }
-.win-strip[data-postcard] .strip-actions .btn,
+.win-strip:is([data-postcard], [data-onboard]) .strip-actions .btn,
 .win-strip[data-dock-top] .strip-actions .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 10px; }
 /* Plan item 798: each key grows from its own label, so 'Play practice' keeps its 10 px inside the pill (equal shares left it
    5 px on its right at 1440) */
-.win-strip[data-postcard] .strip-actions .btn,
+.win-strip:is([data-postcard], [data-onboard]) .strip-actions .btn,
 .win-strip[data-dock-top] .strip-actions .btn { flex-basis: auto; white-space: nowrap; }
-.win-strip[data-postcard] .strip-toast,
+.win-strip:is([data-postcard], [data-onboard]) .strip-toast,
 .win-strip[data-dock-top] .strip-toast { grid-column: 1 / -1; }
 /* (her line about the result is the postcard's handwritten note; her bubble in the valley says the solve's) */
 @media (min-width: 1100px) and (min-height: 640px) {
-.win-strip[data-postcard] .strip-say,
+.win-strip:is([data-postcard], [data-onboard]) .strip-say,
 .win-strip[data-dock-top] .strip-say { display: block; margin: 2px 0 4px; font-size: var(--fs-voice); color: var(--water); }
 }
 
@@ -6347,6 +6347,26 @@ body[data-garden-moment] .valley-cath:not([hidden]) { animation: cath-cheer 520m
   .cell.field:not(.reservoir):not(.wet) .groove-bed,
   .cell.field:not(.reservoir):not(.wet) .ditch-mouth { stroke: var(--ditch-bed-plot); }
   .cell.field:not(.reservoir):not(.wet) .ditch-mouth { fill: var(--ditch-bed-plot); stroke: none; }
+}
+
+/* Plan item 914: at D the solved day's postcard settles over the board's lower third (main.ts placeOnBoard): it drops
+   from above the field with a slight turn and lands by about 2.1 s after the solving tap; under reduced motion it
+   fades in at once. */
+.win-strip[data-onboard] {
+  bottom: var(--strip-bottom, 26px);
+  animation: onboard-land 620ms cubic-bezier(0.2, 0.9, 0.3, 1.08) both;
+}
+@keyframes onboard-land {
+  from {
+    transform: translateY(-90px) scale(1.05);
+    rotate: -6deg;
+    opacity: 0;
+  }
+  45% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .win-strip[data-onboard] { animation: onboard-fade 200ms ease both; }
+  @keyframes onboard-fade { from { opacity: 0; } }
 }
 
 /* Plan item 819: at D the result lies over the almanac's page, from its top, so the board keeps its place and size. */
