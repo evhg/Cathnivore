@@ -6393,3 +6393,55 @@ body:has(#dlg-pause[open]) .paused-note {
   border-color: transparent;
   box-shadow: none;
 }
+
+/* Plan item 916: in 3D too, Hollowell's count is its signage, not a black LED box (the loudest thing on the field): a
+   glossy white plastic panel with the brand's orange band along its top, the count in the corporation's ink and its
+   word ('next', 'to go') in the teal (both 4.5:1+ on the panel's darker foot), a sheen over its upper half, tabular
+   figures. A changed count steps down in a linear 120 ms tick, no overshoot: clinical. */
+.gate-plate[data-on-depot],
+.gate-plate[data-off] {
+  padding: 1px 8px 2px;
+  border: 0;
+  border-top: 3px solid var(--corp-brand);
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--plastic) 70%, transparent) 0 38%, transparent 38%),
+    linear-gradient(180deg, var(--plastic), var(--plastic-shade));
+  color: var(--corp-ink);
+  text-shadow: none;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--corp-ink) 28%, transparent),
+    0 2px 4px color-mix(in srgb, var(--corp-ink) 30%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.gate-plate .gate-plate-n { font-weight: 800; }
+.gate-plate[data-on-depot] .gate-plate-what,
+.gate-plate[data-off] .gate-plate-what { color: var(--corp); }
+.gate-plate[data-on-depot]::before,
+.gate-plate[data-on-depot]::after { background: color-mix(in srgb, var(--corp-ink) 55%, var(--plastic-shade)); }
+.gate-plate[data-tick] .gate-plate-n { animation: plate-tick 120ms linear; }
+@keyframes plate-tick { from { opacity: .35; transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .gate-plate[data-tick] .gate-plate-n { animation: none; } }
+.gate-plate .gate-plate-n { display: inline-block; }
+/* Plan item 916: the off-screen chip is a 44 px target-sized sign (it was a 24 px chip with a 12 px arrowhead), its
+   chevron in the brand's orange as tall as the sign, pointing out to the depot past the frame's side. */
+.gate-plate[data-off] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 44px;
+  padding-inline: 10px;
+  font-size: var(--fs-body);
+}
+.gate-plate[data-off]::before { border-block-width: 22px; }
+.gate-plate[data-off="left"]::before { right: 100%; border-right: 16px solid var(--corp-brand); }
+.gate-plate[data-off="right"]::before { left: 100%; border-left: 16px solid var(--corp-brand); }
+/* Plan item 916: docked on its depot with the town's tag (a phone's gate board stepped down), the tag stands over the
+   count, so the sign is about its depot's width (one line, it was 2x the phone l34 depot's). */
+.gate-plate[data-on-depot][data-town] {
+  display: inline-grid;
+  justify-items: center;
+  row-gap: 2px;
+  padding: 3px 4px 2px;
+}
+.gate-plate[data-on-depot][data-town] .gate-plate-town { margin: 0; padding-inline: 5px; letter-spacing: 0.02em; }

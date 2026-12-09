@@ -4850,7 +4850,7 @@ export class Renderer3D {
       el.dataset.lane = String(ln.lane ?? 0);
       el.setAttribute("aria-hidden", "true");
       // Plan item 403: the depot's board says what the 2D depot's says ('216 next'; it read 'coming' in 3D only).
-      el.textContent = `${ln.count} next`;
+      setPlateCount(el, ln.count, "next");
       this.overlayEl.append(el);
       this.queuePlates.push(el);
       if (!ln.lane) this.gateAt = { x: tail.x, y: tail.y };
@@ -4891,8 +4891,7 @@ export class Renderer3D {
       const off = left && !dock ? this.depotOff(lane, w, h) : null;
       el.hidden = !dock && !off;
       if (!dock && !off) continue;
-      const text = `${left} to go`;
-      if (el.textContent !== text) el.textContent = text;
+      setPlateCount(el, left, "to go");
       el.dataset.left = String(left);
       if (off) {
         const pw = el.offsetWidth;
@@ -4945,3 +4944,34 @@ export class Renderer3D {
   }
 }
 
+
+/**
+ * Plan item 916: a depot's count plate is Hollowell's signage (components.css): the count in the corporation's ink,
+ * its word in the teal. A changed count ticks (a linear 120 ms step, `data-tick`), as the 2D board's does.
+ */
+function setPlateCount(el: HTMLElement, n: number, word: string): void {
+  let b = el.querySelector<HTMLElement>(".gate-plate-n");
+  if (!b) {
+    for (const c of [...el.childNodes]) if (!(c instanceof HTMLElement && c.classList.contains("gate-plate-town"))) c.remove();
+    // One line of its own, so a docked plate can stack the town's tag over it (components.css).
+    const line = document.createElement("span");
+    line.className = "gate-plate-count";
+    b = document.createElement("b");
+    b.className = "gate-plate-n";
+    const w = document.createElement("span");
+    w.className = "gate-plate-what";
+    line.append(b, " ", w);
+    el.append(line);
+  }
+  const t = String(n);
+  if (b.textContent !== t) {
+    if (b.textContent) {
+      el.removeAttribute("data-tick");
+      void el.offsetWidth;
+      el.setAttribute("data-tick", "");
+    }
+    b.textContent = t;
+  }
+  const w = el.querySelector<HTMLElement>(".gate-plate-what")!;
+  if (w.textContent !== word) w.textContent = word;
+}
