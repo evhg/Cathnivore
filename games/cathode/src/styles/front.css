@@ -2146,6 +2146,15 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
     rotate: 0deg;
   }
   .is-poster .title-col > .menu > .menu-mast { display: none; }
+  /* Plan item 912: the strip is the paper's index cutting again, not a grey bar: its masthead back on one line
+     ('Inside', 'tonight's edition' at the right) over the first row, and the cutting's tilt (907 had set both aside);
+     with a case open the manila tag stands in for the masthead, as at D. */
+  .is-poster .title-col > .menu:not(:has(.menu-item[data-slot="continue"]:enabled)) > .menu-mast {
+    display: flex; order: -1; flex: 1 1 100%; justify-content: space-between;
+    margin: 0; padding: calc(var(--u) * 2) 0 calc(var(--u) * 4);
+  }
+  .is-poster .title-col > .menu > .menu-mast i { display: inline; }
+  .is-poster .title-col > .menu { rotate: -1.2deg; }
   /* row one: the first action (Continue with a case open, else New Case) and the pull; row two: the rest, small */
   .is-poster .menu > .menu-item { flex: 1 1 0; order: 2; justify-content: center; font-size: var(--fs-1); }
   .is-poster .menu > .menu-item .menu-label { white-space: nowrap; }
