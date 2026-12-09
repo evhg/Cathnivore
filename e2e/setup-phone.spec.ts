@@ -276,3 +276,18 @@ for (const [w, h] of [[390, 844], [360, 780]] as const) {
     await ctx.close()
   })
 }
+
+// Plan item 913: on steps 1 and 3 the stage board is a thumbnail: it draws no region names (they read 6-7 px and its
+// status discs sat on them); step 2's large board keeps them (item 893's test above).
+test('the phone Setup thumbnail board on step 1 draws no region names', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone', 'the upright phone layout')
+  await page.goto('/')
+  await page.getByText('Quick Game').click()
+  await page.waitForTimeout(700)
+  const shown = await page.locator('.setup-board-stage svg.map .region-name').evaluateAll((ts) => ts.filter((t) => t.getBoundingClientRect().height > 0).length)
+  expect(shown).toBe(0)
+  await showStep(page, 1)
+  await page.waitForTimeout(700)
+  const named = await page.locator('.setup-board-stage svg.map .region-name').evaluateAll((ts) => ts.filter((t) => t.getBoundingClientRect().height > 0).length)
+  expect(named).toBeGreaterThan(5)
+})
