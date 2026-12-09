@@ -8969,7 +8969,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Cath's rain look on a rain level (a unit test on the pose picker); hedgerow-stills and keyart re-shot.
 - **Size:** 3
 
-## 948. [ ] NIGHT SHIFT: Cath on camera in play, with third-person takedown cutaways *(plan1209h)*
+## 948. [ ] NIGHT SHIFT: Cath on camera in play, with third-person takedown cutaways *(plan1209h)* *(lane B, in progress)*
 - **Today** (ns-street-P): play is first person; Cath shows only as the 53 px portrait chip and a gloved hand on the Pin. She is sculpted, lit and dressed on the title and the class pick, yet never appears while you play (`game/takedown.ts` poses only her hands). VISION: Cath is the face of every game; characters with presence.
 - **Build:**
   - On a takedown the camera cuts for 1.2-1.8 s to a low three-quarter view of her title model in her class kit doing that variant (behind A and B, front), then eases back to first person.
