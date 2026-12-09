@@ -5004,8 +5004,10 @@ html.no-animations .setup[data-phone-steps] .setup-board-stage .opening-preview 
   }
   /* Plan item 650: an unearned pin shows as its own faint pewter cast in its slot, what there is to earn, not an
      empty dashed ring (it read as an unfinished placeholder) */
-  .setup[data-steps] .setup-table[data-setup-table] .pin-tin li:not([data-earned]) svg { filter: grayscale(1) contrast(1.1); }
-  .setup[data-steps] .setup-table[data-setup-table] .pin-tin li:not([data-earned]) svg > * { opacity: 0.42; }
+  /* Item 939: at 0.42 the cast read at about 30% and its art couldn't be made out; a darker pewter at 0.8 shows the
+     pin while the grey and the dashed ring still say 'not yet'. */
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin li:not([data-earned]) svg { filter: grayscale(1) brightness(0.78) contrast(1.25); }
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin li:not([data-earned]) svg > * { opacity: 0.8; }
   .setup[data-steps] .setup-table[data-setup-table] .pin-tin li[data-week]:not([data-earned]) svg { border-color: var(--short-ink-shelf); border-style: dashed; border-width: 2.5px; outline: 0; }
   .setup[data-steps] .setup-table[data-setup-table] .pin-tin .pin-when {
     position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal;
