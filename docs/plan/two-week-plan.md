@@ -8860,7 +8860,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 1
 
-## 939. [ ] Critique bug batch (plan1209f) *(handed back 2026-12-09 12:00 by lane B: lines 1, 3 and 5's bar done; 2, 4 and 5's List strip open)*
+## 939. [ ] Critique bug batch (plan1209f) *(lane B, in progress)* *(handed back 2026-12-09 12:00 by lane B: lines 1, 3 and 5's bar done; 2, 4 and 5's List strip open)*
 1. *(fixed 2026-12-09 lane B: the count's tick faded from opacity .35 and restarted on every leaving vehicle, so a busy round's count stayed pale; the tick is now a 2 px move only and the count reads `--corp-ink` at opacity 1. The pointer is whole inside the frame (2-14 px) in the shot)* hedge-l27-3d-P (15-117 x 453-497) and D (65-180 x 455-477): the 3D 'TO GO' plate's count is pale grey on white (about 1.6:1; item 916's 3D slice), and on P its orange pointer is clipped at x 0-15.
 2. hedge-l34-2d-P (3-52 x 190-270 and 455-505): the left lane hugs the viewport edge; the '51' and '32' bubbles and the 'x46'/'x29' chips touch x 3-5 (item 901 line 5 measured the badges whole; recheck the chips).
 3. *(fixed 2026-12-09 lane B: the unearned pins' cast went from 0.42 to 0.8 with a darker pewter filter, so the bunting, flag and apple read while staying grey in their dashed rings; setup-objects and setup-pin-weeks pass at D)* cath-setup-D (750-1000 x 615-660): Cath's Pins badges draw at about 30% opacity, so the pin art can't be read.
