@@ -8845,7 +8845,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D.
 - **Size:** 1
 
-## 938. [ ] Cathnivore: a first visit points into Chapter 1 *(plan1209f)*
+## 938. [ ] Cathnivore: a first visit points into Chapter 1 *(plan1209f)* *(lane A, in progress)*
 - **Today** (cath-title-D 42-390 x 490-830; cath-title-P 20-370 x 612-805): Campaign, Quick Game and the Daily get near-equal weight, nothing says Chapter 1 is the tutorial (FEEDBACK 11-02's guided coach), and Cath's bubble points at no button (VISION 1, 5).
 - **Build:**
   - On a save with no games played, Campaign is the one hero button, stamped 'Start here: Chapter 1, the tutorial'.
