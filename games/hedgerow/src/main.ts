@@ -6297,8 +6297,13 @@ function syncDepots(g: Game): void {
       const n = String(sp.count);
       const word = going ? " to go" : " next";
       if (board.dataset.depotCount !== n) {
+        const was = board.dataset.depotCount;
         board.dataset.depotCount = n;
-        board.querySelector("b")!.textContent = n;
+        const b = board.querySelector("b")!;
+        b.textContent = n;
+        // Plan item 916: a clinical tick as the count steps down: 120 ms, linear, no overshoot; none under reduced motion
+        if (was !== undefined && Number(n) < Number(was) && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+          b.animate([{ transform: "translateY(-0.18em)", opacity: 0.55 }, { transform: "none", opacity: 1 }], { duration: 120, easing: "linear" });
       }
       const w = board.querySelector<HTMLElement>(".depot-next")!;
       if (w.textContent !== word) w.textContent = word;

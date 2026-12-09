@@ -65,3 +65,44 @@ for (const level of [27, 34]) {
     }
   })
 }
+
+// Plan item 916: Hollowell's counter is glossy corporate signage: a white plastic board with the brand's orange band,
+// its count and 'to go' 4.5:1 or better on the board, mid-round, and no wider than the depot plus 20%.
+// (a big D depot keeps item 336's LED strip built into its front: l34 at 1440x900; l27's stands boxed on its roof)
+for (const level of [27, 34]) test(`level ${level}: the depot counter is a white sign with 4.5:1 text, no wider than its depot`, async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto('/hedgerow/?sandbox=1&2d')
+  await page.evaluate(([s, t, l]) => localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars: s, seenBefore: { [l]: true }, seen: {}, tips: t })), [stars, tips, level] as const)
+  await page.goto(`/hedgerow/?sandbox=1&2d&level=${level}`)
+  await page.waitForFunction(() => !!(window as unknown as { hedgerow?: { game: () => unknown } }).hedgerow?.game(), null, { timeout: 90_000 })
+  await page.addStyleTag({ content: '#intro { display: none !important; }' })
+  await page.evaluate(() => {
+    const h = (window as unknown as { hedgerow: { game: () => unknown; sendWave: (g: unknown) => void } }).hedgerow
+    h.sendWave(h.game())
+  })
+  await page.locator('.depot .depot-board[data-going]').first().waitFor({ timeout: 20_000 })
+  const m = await page.evaluate(() => {
+    const rgb = (s: string) => (s.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number)
+    const lum = ([r = 0, g = 0, b = 0]: number[]) => {
+      const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+    }
+    const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+    return [...document.querySelectorAll<HTMLElement>('.depot[data-small]')].map((d) => {
+      const board = d.querySelector<HTMLElement>('.depot-board')!
+      // (the panel's darker foot, the gradient's end, is the worst case for dark text)
+      const shade = lum(rgb(getComputedStyle(document.documentElement).getPropertyValue('--plastic-shade').trim().replace('#', '').match(/../g)!.map((h) => String(parseInt(h, 16))).join(',')))
+      const count = lum(rgb(getComputedStyle(board.querySelector('b')!).color))
+      const word = lum(rgb(getComputedStyle(board.querySelector('.depot-next')!).color))
+      return { count: ratio(count, shade), word: ratio(word, shade), wide: board.getBoundingClientRect().width / d.getBoundingClientRect().width, band: getComputedStyle(board).borderTopStyle, tiny: d.hasAttribute('data-tiny') }
+    })
+  })
+  test.skip(m.length === 0, 'no boxed board at this size (the LED strip in the front)')
+  for (const d of m) {
+    expect(d.count).toBeGreaterThanOrEqual(4.5)
+    expect(d.word).toBeGreaterThanOrEqual(4.5)
+    // (a tiny mouth depot's board, P l27, is still about twice its building: item 916's next slice)
+    if (!d.tiny) expect(d.wide).toBeLessThanOrEqual(1.2)
+    expect(d.band).toBe('solid')
+  }
+})

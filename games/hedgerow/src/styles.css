@@ -5673,6 +5673,25 @@ img.act-scene {
 .depot[data-small][data-small] .depot-board { width: max-content; min-width: 61%; max-width: none; left: auto; right: 25%; translate: none; }
 .depot[data-small] .depot-board b,
 .depot[data-small] .depot-board[data-going] .depot-next { font-size: 1.125rem; line-height: 1.05; }
+/* Plan item 916: Hollowell's counter is corporate signage, not a black LED box (it was the loudest thing on the field):
+   a glossy white plastic panel with the brand's orange band along its top, the count in the corporation's ink and
+   'to go' in its teal (both 4.5:1+ on the white), a sheen across its upper half. The count ticks down in a linear
+   120 ms step (main.ts writeBoards), no overshoot: clinical. */
+.depot[data-small] .depot-board {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--plastic) 70%, transparent) 0 38%, transparent 38%),
+    linear-gradient(180deg, var(--plastic), var(--plastic-shade));
+  color: var(--corp-ink);
+  text-shadow: none;
+  border-radius: 3px;
+  border-top: 3px solid var(--corp-brand);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--corp-ink) 28%, transparent),
+    0 2px 4px color-mix(in srgb, var(--corp-ink) 30%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.depot[data-small] .depot-board .depot-next { color: var(--corp); }
+.depot[data-spent] .depot-board { text-shadow: none; }
 .depot-rep {
   position: absolute;
   /* Plan item 201: along the rail clear of the departures board (26-74%); at 72% his shoulder sat on its end. */
