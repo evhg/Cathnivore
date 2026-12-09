@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LEVELS } from "../games/hedgerow/src/levels";
 import { laneCellsOf } from "../games/hedgerow/src/engine";
-import { WEATHER_PARTS, Weather, puddlesFor, weatherDepth, weatherOf } from "../games/hedgerow/src/weather";
+import { WEATHER_PARTS, Weather, puddlesFor, swarmSize, throwBlow, weatherDepth, weatherOf } from "../games/hedgerow/src/weather";
 
 const B = { x0: -1, y0: -1, x1: 9, y1: 11 };
 const level = (id: number) => LEVELS.find((l) => l.id === id)!;
@@ -58,5 +58,13 @@ describe("item 947: Cath dresses for the weather", () => {
     expect(wornOutfit().id).toBe("trench");
     dressForWeather(null);
     expect(wornOutfit()).toBe(OUTFITS[0]);
+  });
+
+  it("shows the rule where it acts: wind bows Scarecrow throws, rain halves the swarm", () => {
+    expect(throwBlow("scarecrow", "wind")).toBeGreaterThan(0.3);
+    expect(throwBlow("scarecrow", null)).toBe(0);
+    expect(throwBlow("cannon", "wind")).toBe(0);
+    expect(swarmSize("rain")).toBeLessThan(swarmSize(null));
+    expect(swarmSize("wind")).toBe(swarmSize(null));
   });
 });

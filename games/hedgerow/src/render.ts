@@ -85,7 +85,7 @@ import {
 import { dayLamps, dayPhase, dayShadowDir, dayShadowLength, daySunRgb, dayWarmth } from "./sunlight";
 import { driverFace } from "./fleetfaces";
 import { vivid } from "./vivid";
-import { Weather, weatherDepth, weatherOf } from "./weather";
+import { swarmSize, throwBlow, Weather, weatherDepth, weatherOf } from "./weather";
 
 /** Plan item 322: a tower on the field is drawn this much over its cell's size. */
 // Plan item 431: 1.4 cells (was 1.2): a tower is the thing worth looking at on the field, not a token on its plot (at
@@ -135,6 +135,10 @@ interface Shot {
   enemy: number;
   /** Plan item 676: landed (the hit is played once); the shot's trail then fades over TRAIL seconds. */
   landed?: boolean;
+  /** Plan item 947: cells a High wind bows the throw downwind (+x) at its middle. */
+  blow?: number;
+  /** Plan item 947: thrown in the Rain (a hive sends half its swarm). */
+  wet?: boolean;
 }
 
 /** Plan item 676: how long a shot's trail lingers after it lands, so a fight reads in a still (puffs: `PUFF`). */
@@ -672,7 +676,10 @@ export class Renderer {
           const spec = e.spec ?? (e.look ? (LOOK_SPEC[e.look] ?? null) : null);
           const life =
             e.look === "hawk" ? 0.16 : e.kind === "silo" ? 0.12 : e.kind === "beehive" ? 0.35 : e.kind === "cannon" ? 0.4 : e.kind === "scarecrow" && spec === 0 ? 0.32 : 0.22;
+          const wx = this.noWeather ? null : weatherOf(game.level);
           this.shots.push({
+            ...(throwBlow(e.kind, wx) ? { blow: throwBlow(e.kind, wx) } : {}),
+            ...(wx === "rain" && e.kind === "beehive" ? { wet: true } : {}),
             kind: e.kind,
             spec,
             ...(e.look ? { look: e.look } : {}),
@@ -1815,6 +1822,17 @@ export class Renderer {
         for (let i = 0; i < 6; i++) this.parts.push(this.particle(p.x, p.y + 0.22, i % 2 ? "#a8875a" : "#8a6a44", "dot", 0.085, 0.6));
       }
       if (lx !== undefined && Math.abs(p.x - lx) > 0.0005) this.facing.set(e.id, p.x > lx ? 1 : -1);
+      // Plan item 947: in Rain a moving vehicle on the lane throws spray up off its back wheels.
+      if (weather === "rain" && !this.reducedMotion && !ENEMIES[e.kind].flying && !(e.stun > 0 || e.held) && this.parts.length < 380 && this.rand() < dt * 12) {
+        const back = this.facing.get(e.id) ?? 1;
+        for (let i = 0; i < 2; i++) {
+          const sp = this.particle(p.x - back * 0.28, p.y + 0.22, "#e4eef8", "dot", 0.07, 0.4);
+          sp.vx = -back * (0.5 + this.rand() * 0.6);
+          sp.vy = -0.9 - this.rand() * 0.6;
+          sp.g = 4;
+          this.parts.push(sp);
+        }
+      }
       this.lastX.set(e.id, p.x);
       const since = this.hitAt.get(e.id) ?? 9;
       this.hitAt.set(e.id, since + dt);
@@ -3590,7 +3608,8 @@ export class Renderer {
     for (const sh of this.shots) {
       sh.age += dt;
       const k = Math.min(1, sh.age / sh.life);
-      const x = sh.x + (sh.toX - sh.x) * k;
+      const blow = sh.blow ?? 0;
+      const x = sh.x + (sh.toX - sh.x) * k + Math.sin(k * Math.PI) * blow;
       // Plan item 19: throws arc with the distance (a lob from across the field climbs high); bolts fly flat.
       const dist = Math.hypot(sh.toX - sh.x, sh.toY - sh.y);
       const loft = sh.kind === "silo" ? 0 : sh.kind === "cannon" || sh.kind === "beehive" ? 0.35 + dist * 0.32 : sh.kind === "scarecrow" && sh.spec === 1 ? 0.15 + dist * 0.08 : 0.25 + dist * 0.22;
@@ -3602,7 +3621,7 @@ export class Renderer {
         const fade = sh.age < sh.life ? 1 : 1 - (sh.age - sh.life) / TRAIL;
         const tail = sh.age < sh.life ? Math.max(0, k - 0.6) : Math.min(1, ((sh.age - sh.life) / TRAIL) * 1.2);
         if (fade > 0 && k > tail) {
-          const at = (q: number): [number, number] => [X(sh.x + (sh.toX - sh.x) * q), Y(sh.y + (sh.toY - sh.y) * q - Math.sin(q * Math.PI) * Math.min(1.6, loft))];
+          const at = (q: number): [number, number] => [X(sh.x + (sh.toX - sh.x) * q + Math.sin(q * Math.PI) * blow), Y(sh.y + (sh.toY - sh.y) * q - Math.sin(q * Math.PI) * Math.min(1.6, loft))];
           ctx.save();
           ctx.lineCap = "round";
           ctx.beginPath();
@@ -3695,7 +3714,7 @@ export class Renderer {
           ctx.fill();
           break;
         case "beehive":
-          for (let i = 0; i < 5; i++) {
+          for (let i = 0; i < swarmSize(sh.wet ? "rain" : null); i++) {
             const bx = x + Math.sin(sh.age * 25 + i * 1.7) * 0.14;
             const by = y + Math.cos(sh.age * 21 + i * 2.1) * 0.14;
             ctx.fillStyle = sh.spec === 0 ? "#d9433a" : sh.look === "pollen" ? "#fff4b8" : "#f2c94c";

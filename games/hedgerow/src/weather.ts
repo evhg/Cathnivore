@@ -14,6 +14,16 @@ export function weatherOf(level: Pick<Level, "twists">): WeatherKind | null {
   return null;
 }
 
+/** The rule where it acts: how far (cells) a High wind bows a tower's throw downwind (+x) at its middle. */
+export function throwBlow(kind: string, weather: WeatherKind | null): number {
+  return weather === "wind" && kind === "scarecrow" ? 0.45 : 0;
+}
+
+/** The rule where it acts: bees in a hive's swarm (Rain halves their damage, so half stay home). */
+export function swarmSize(weather: WeatherKind | null): number {
+  return weather === "rain" ? 3 : 5;
+}
+
 /** How many moving particles each weather keeps alive (none under reduced motion). */
 export const WEATHER_PARTS: Record<WeatherKind, number> = { rain: 220, wind: 72, drought: 64 };
 

@@ -51,7 +51,7 @@ import { CATH_HEAD_Y, buildCath, cathFaceTexture, dressCath, liftCath, buildEnem
 /** Path tier 3 looks that throw like an old specialisation's shot. */
 const LOOK_SPEC: Record<string, 0 | 1> = { crow: 1, hawk: 1, pumpkin: 0, scatter: 1, queen: 0, honey: 1 };
 import { Weather3D } from "./weather3d";
-import { weatherOf } from "../weather";
+import { swarmSize, throwBlow, weatherOf } from "../weather";
 import { buildGround, regionShapes, waterNormalTexture, type Ground, setCloudShadows } from "./terrain";
 import { Crops } from "./crops";
 import { Birds, Debris, Floaters, Motes, Puffs, Sparks, Transients, disposeOwn, sharedGeometry } from "./fx";
@@ -2237,9 +2237,13 @@ export class Renderer3D {
     let spin = 1;
     const pumpkin = kind === "scarecrow" && spec === 0;
     const crow = kind === "scarecrow" && spec === 1;
+    // Plan item 947: the weather's rule where it acts: in Rain a hive sends half its swarm (they do half damage);
+    // in a High wind a Scarecrow's throw is bowed downwind (+x) on its way.
+    const wx = this.weather3d?.kind ?? null;
+    const blow = throwBlow(kind, wx);
     if (kind === "beehive") {
       const g = new THREE.Group();
-      for (let i = 0; i < 5; i++) g.add(new THREE.Mesh(kit.bee, spec === 0 ? kit.beeRed : kit.beeGold));
+      for (let i = 0; i < swarmSize(wx); i++) g.add(new THREE.Mesh(kit.bee, spec === 0 ? kit.beeRed : kit.beeGold));
       obj = g;
       life = 0.35;
       trail = spec === 0 ? "#ff9a6a" : "#ffe27a";
@@ -2314,6 +2318,7 @@ export class Renderer3D {
     this.fx.add(obj, life, (k) => {
       p.lerpVectors(from, to, k);
       p.y += Math.sin(k * Math.PI) * arc;
+      if (blow) p.x += Math.sin(k * Math.PI) * blow;
       if (spin) {
         obj.rotation.x += 0.4 * spin;
         obj.rotation.y += 0.3 * spin;
@@ -2867,6 +2872,15 @@ export class Renderer3D {
     return this.targets.get(tw.id) ?? null;
   }
 
+  /** Plan item 947: in Rain a vehicle on the lane (15% slower there) throws spray up off its back wheels. */
+  private rainSpray(kind: Enemy["kind"], x: number, z: number, heading: number, dt: number): void {
+    if (this.weather3d?.kind !== "rain" || this.reducedMotion || enemyLift(kind) || Math.random() > dt * 12) return;
+    const back = 0.32 * enemyScale(kind);
+    const bx = x - Math.cos(heading) * back;
+    const bz = z + Math.sin(heading) * back;
+    this.sparks.emit(bx, this.height(bx, bz) + 0.06, bz, "#e4eef8", 4, 1, 0.1, 0.45, -3);
+  }
+
   private syncEnemies(game: Game, dt: number, t: number): void {
     const seen = new Set<number>();
     const fleet = isFleet(game.level);
@@ -3001,6 +3015,7 @@ export class Renderer3D {
         }
         // Its property icons (section 2): a row of roundels over the vehicle.
         if (e.pm) this.rungs.addIcons(e.pm, p.x, this.height(p.x, p.y) + enemyLift(e.kind) + 0.95 * enemyScale(e.kind), p.y);
+        if (moving) this.rainSpray(e.kind, p.x, p.y, heading, dt);
         if (e.stun > 0 && Math.random() < dt * 6) this.sparks.emit(p.x, this.height(p.x, p.y) + 0.6, p.y, "#fff6b0", 1, 0.8, 0.1, 0.4, 0);
         if (e.slowed && Math.random() < dt * 2) this.sparks.emit(p.x, this.height(p.x, p.y) + 0.05, p.y, "#7fd06a", 1, 0.5, 0.09, 0.5, 0.5);
         if (e.slowed && e.stun <= 0) {
@@ -3052,6 +3067,7 @@ export class Renderer3D {
         v.heading += step;
         if (dt > 0) turn = step / dt;
       }
+      if (move.lengthSq() > 1e-6 && !(e.stun > 0 || e.held)) this.rainSpray(e.kind, p.x, p.y, v.heading, dt);
       v.last.copy(pos);
       v.obj.position.set(p.x, gy + lift + (lift ? Math.sin(t * 3 + e.id) * 0.04 : 0), p.y);
       // Yaw first, then item 439's lean about the world's x axis (Euler XYZ applies x last).
