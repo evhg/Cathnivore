@@ -47,3 +47,11 @@ describe("item 761: the small-scale face in shared/cath", () => {
     expect(w(cathSvg({ framing: "face", expression: "smirk", small: true }))).not.toBe(w(full.replace("cath-smirk", "cath-smirk cath-small")));
   });
 });
+
+describe("item 910: her ability sets her jaw", () => {
+  it("is determined while she casts, over a cheer, but worry still wins", () => {
+    expect(fieldFace({ ...rest, mood: "cheer", cast: true })).toBe("determined");
+    expect(fieldFace({ ...rest, mood: "cheer", cast: true, perfect: true })).toBe("determined");
+    expect(fieldFace({ ...rest, mood: "worried", cast: true })).toBe("worried");
+  });
+});

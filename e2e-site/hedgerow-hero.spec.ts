@@ -7,6 +7,7 @@ type HG = {
   game(): { events: unknown[]; level: { cols: number; rows: number } } | null
   heroPx(): { h: number; w: number } | null
   heroMood(): string | null
+  heroHop(): number | null
   heroReach(): { range: number; px: number } | null
   cathBox(): Box | null
   place(g: unknown, k: string, c: number, r: number): { ok: boolean }
@@ -81,5 +82,37 @@ for (const level of [27, 34]) {
     })
     await expect.poll(mood, { timeout: 5_000, intervals: [50] }).toBe('plant')
     expect([...seen].filter((m) => m !== 'rest').length).toBeGreaterThanOrEqual(3)
+  })
+}
+
+// Plan item 910: a cleared wave makes her cheer within 250 ms and hop off her boots (two hops in 0.8 s); under reduced
+// motion she cheers without leaving the ground.
+for (const reduce of [false, true]) {
+  test(`a cleared wave: she cheers and ${reduce ? 'stays on the ground (reduced motion)' : 'hops'}`, async ({ page }) => {
+    test.setTimeout(90_000)
+    if (reduce) await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/hedgerow/?sandbox=1&2d')
+    await page.evaluate(() => localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars: {}, seenBefore: { 1: true }, seen: {}, tips: { all: true } })))
+    await page.goto('/hedgerow/?sandbox=1&2d&level=1')
+    await page.waitForFunction(() => !!(window as unknown as Partial<W>).hedgerow?.game(), null, { timeout: 60_000 })
+    await page.waitForTimeout(1500)
+    const r = await page.evaluate(() => new Promise<{ cheer: number; hop: number }>((done) => {
+      const w = window as unknown as W
+      const t0 = performance.now()
+      let cheer = -1, hop = 0
+      w.hedgerow.game()!.events.push({ type: 'cleared', wave: 1, reward: 0 })
+      const tick = () => {
+        const t = performance.now() - t0
+        if (cheer < 0 && w.hedgerow.heroMood() === 'cheer') cheer = t
+        hop = Math.max(hop, w.hedgerow.heroHop() ?? 0)
+        if (t < 1200) requestAnimationFrame(tick)
+        else done({ cheer, hop })
+      }
+      requestAnimationFrame(tick)
+    }))
+    expect(r.cheer).toBeGreaterThanOrEqual(0)
+    expect(r.cheer, 'cheer after the clear, ms').toBeLessThan(250)
+    if (reduce) expect(r.hop).toBe(0)
+    else expect(r.hop).toBeGreaterThan(0.3)
   })
 }

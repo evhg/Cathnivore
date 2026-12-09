@@ -262,6 +262,8 @@ function runOf(level: Level, e: { dist: number; lane?: number | null }): "up" | 
 const HERO_MIN_PX = 72;
 /** Plan item 713: her cast's staged moment, in seconds. */
 const CAST_S = 0.8;
+/** Plan item 910: the cleared wave's two hops, seconds. */
+const HOP_S = 0.8;
 /** Plan item 897: how long her reach ring stands after a tap, in seconds. */
 const REACH_S = 2.2;
 
@@ -363,6 +365,8 @@ export class Renderer {
   private towersSeen = -1;
   /** Her pose for tests and CSS (item 162's moods, plus item 492's crook swing while it lands). */
   heroMood: "rest" | "cheer" | "worried" | "plant" | "swing" = "rest";
+  /** Plan item 910: the cleared wave's hop this frame (0 on the ground, 1 at the top). */
+  heroHop = 0;
   /** Plan item 492: seconds since her last level-up (the rosette's stamp and the leaves run 0.7 s). */
   private levelBeat = 9;
   /** Plan item 492: her footprints as she's moved across the field, each fading out over 1 s (none under reduced
@@ -1860,6 +1864,8 @@ export class Renderer {
     this.levelBeat += dt;
     // Plan item 897: a leak's start (its first 0.6 s) shows over a swing, so she reacts to it at once.
     this.heroMood = this.heroSwung < 0.3 && h.down === 0 && !(this.moodWorry < 0.6 && mood === "worried") ? "swing" : mood;
+    // Plan item 910: a cleared wave: two quick hops in her first 0.8 s of the cheer (none under reduced motion or down).
+    this.heroHop = !this.reducedMotion && h.down === 0 && this.heroMood === "cheer" && this.moodCheer < HOP_S ? Math.abs(Math.sin((Math.PI * 2 * this.moodCheer) / HOP_S)) : 0;
     const walking = Math.hypot(h.tx - h.x, h.ty - h.y) > 0.03 && h.down === 0;
     if (walking && !this.reducedMotion) {
       if (!this.printFrom || Math.hypot(h.x - this.printFrom.x, h.y - this.printFrom.y) > 0.16) {
@@ -1990,6 +1996,7 @@ export class Renderer {
             selected: this.heroSelected,
             mood,
             still: this.reducedMotion,
+            hop: this.heroHop,
           },
           X(h.x),
           Y(h.y + 0.22),
@@ -2002,6 +2009,7 @@ export class Renderer {
               mood: this.cheer > 0 && mood !== "worried" ? "cheer" : mood,
               lowGoodwill: game.goodwill <= game.maxGoodwill / 3 && game.phase === "wave",
               boss: game.enemies.some((e) => isBig(e.kind)),
+              cast: this.heroCast < CAST_S,
               // the last 1.2 s of a no-leak round's 2.5 s cheer
               perfect: this.cheer > 0 && this.cheer < 1.2,
             }))

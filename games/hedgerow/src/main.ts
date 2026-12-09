@@ -934,6 +934,7 @@ if (SANDBOX)
     // Plan item 114: Cath's drawn size in 2D (null in 3D).
     heroPx: () => (renderer as { heroPx?: () => { h: number; w: number } } | null)?.heroPx?.() ?? null,
     heroMood: () => (renderer as { heroMood?: string } | null)?.heroMood ?? null,
+    heroHop: () => (renderer as { heroHop?: number } | null)?.heroHop ?? null,
     /** Plan item 897: her reach ring as drawn last frame (cells, px), null when none. */
     heroReach: () => (renderer as { shownReach?: { range: number; px: number } | null } | null)?.shownReach ?? null,
     // Plan item 162: her face's and hair's brightness in 3D (null in 2D).

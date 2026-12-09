@@ -2746,6 +2746,8 @@ export interface HeroLook {
   mood?: "rest" | "cheer" | "worried" | "plant";
   /** Plan item 713: reduced motion: no idle breathing or sway. */
   still?: boolean;
+  /** Plan item 910: a cleared wave's hop, 0 (on the ground) to 1 (top of the jump). */
+  hop?: number;
 }
 
 /** Plan item 114: Cath is drawn this much bigger than a cell's sprite scale, a head above her towers. */
@@ -2795,6 +2797,8 @@ export function drawHero(ctx: C, look: HeroLook, x: number, y: number, s: number
     return;
   }
   ctx.scale(look.facing, 1);
+  // Plan item 910: a cleared wave lifts her off her boots (twice), her shadow left on the ground.
+  if (look.hop) ctx.translate(0, -look.hop * s * 0.16);
   // Plan item 114: she stoops to plant a new tower (a lean forward from the boots).
   if (look.mood === "plant") ctx.rotate(0.28);
   // Plan item 713: at rest she breathes and shifts her weight from foot to foot (a slow sway from the boots), so she

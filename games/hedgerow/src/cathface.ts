@@ -12,6 +12,8 @@ export interface FaceCue {
   boss: boolean;
   /** The tail of a no-leak round's cheer: she winks at the player. */
   perfect?: boolean;
+  /** Plan item 910: she's casting her ability (Rally, Neighbours, a pie): her jaw set. */
+  cast?: boolean;
 }
 
 /**
@@ -21,6 +23,7 @@ export interface FaceCue {
  */
 export function fieldFace(c: FaceCue): CathExpression {
   if (c.down || c.mood === "worried" || c.lowGoodwill) return "worried";
+  if (c.cast) return "determined";
   if (c.mood === "cheer") return c.perfect ? "wink" : "delighted";
   if (c.boss) return "determined";
   return "smirk";
