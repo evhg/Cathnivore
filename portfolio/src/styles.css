@@ -2096,6 +2096,12 @@ h1 {
   color: var(--text-faint);
 }
 .studio-track[data-lanes="1"] .studio-row::before { content: none; }
+/* Plan item 915: the week's rows are the games: no lane letter, a faint wash of the game's colour along its row */
+/* (12 px rows a pixel apart, so five games take the room two lanes did plus 14 px and the numbers stay above a 900 px fold) */
+.studio-track[data-rows-by="game"] { gap: 1px; --row-pitch: 13px; }
+.studio-track[data-rows-by="game"] .studio-row { height: 12px; background: color-mix(in srgb, var(--game) 9%, transparent); }
+.studio-track[data-rows-by="game"] .studio-row::before { content: none; }
+.studio-track[data-rows-by="game"] .notch { top: 1px; height: 10px; }
 .studio-stage { position: relative; }
 .studio-track {
   position: relative;
@@ -2124,7 +2130,7 @@ h1 {
   position: absolute;
   left: 50%;
   bottom: 100%;
-  height: calc(var(--rows, 2) * 25px - 2px);
+  height: calc(var(--rows, 2) * var(--row-pitch, 25px) - 2px);
   border-left: 1px dashed color-mix(in srgb, var(--text) 10%, transparent);
   translate: 0 -4px;
 }
@@ -2135,7 +2141,7 @@ h1 {
   right: 0;
   bottom: calc(100% + 4px);
   width: 2px;
-  height: calc(var(--rows, 2) * 25px - 2px);
+  height: calc(var(--rows, 2) * var(--row-pitch, 25px) - 2px);
   border-radius: 2px;
   background: linear-gradient(to top, var(--live) 60%, transparent);
 }

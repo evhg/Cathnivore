@@ -150,4 +150,7 @@ test('a quiet day widens the track to the week, marked by day', async ({ page })
   const at = await page.locator('.notch').evaluateAll((ns) => ns.map((n) => parseFloat((n as HTMLElement).style.getPropertyValue('--at'))))
   expect(Math.min(...at)).toBeLessThan(25)
   expect(Math.max(...at)).toBeGreaterThan(95)
+  // a row per game, each session on its game's row
+  await expect(page.locator('[data-studio-track] .studio-row')).toHaveCount(4)
+  for (const g of ['runnel', 'hedgerow', 'cathnivore', 'nightshift']) await expect(page.locator(`.studio-row[data-row-game="${g}"] .notch`)).toHaveCount(1)
 })

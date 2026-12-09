@@ -128,25 +128,37 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
   // Item 766: a day one lane sat out drew an empty second row that read as broken (plan1129a portfolio-D): only the
   // lanes that built get a row, and the key names them.
   const { rows: lanes, guests } = studioRows(sessions)
-  legend.append(el('span', 'studio-key-lanes', lanes.length > 1 ? 'Rows: lane A, lane B' : `Lane ${lanes[0]}${guests.length ? `, ${guests.map((g) => `${g}: lane ${g}`).join(', ')}` : ''}`))
+  // Plan item 915: over a week the rows are the games (a lane per game in its colour), so a busy morning's sessions
+  // spread over their games' rows instead of stacking into one knot on a single row.
+  const gameRows = week ? shown : []
+  legend.append(el('span', 'studio-key-lanes', week ? 'A row per game' : lanes.length > 1 ? 'Rows: lane A, lane B' : `Lane ${lanes[0]}${guests.length ? `, ${guests.map((g) => `${g}: lane ${g}`).join(', ')}` : ''}`))
   head.append(title, legend)
 
   const track = el('div', 'studio-track')
   track.setAttribute('data-studio-track', '')
   // Plan item 798: the hour marks and the 'now' line stand as tall as the rows drawn (a fixed 66 px ran a one-row
   // day's line up into the legend)
-  track.style.setProperty('--rows', String(lanes.length))
+  track.style.setProperty('--rows', String(week ? gameRows.length : lanes.length))
   // Item 805: a day with one lane drew its lone 'A' at the row's start, read as a stray letter (plan1202b portfolio-D);
   // the row letter only tells two rows apart.
-  track.dataset.lanes = String(lanes.length)
+  track.dataset.lanes = String(week ? gameRows.length : lanes.length)
+  if (week) track.dataset.rowsBy = 'game'
   track.setAttribute('role', 'group')
   track.setAttribute('aria-label', `Build sessions ${span}, oldest first`)
   track.dataset.hours = String(hours)
-  for (const lane of lanes) {
-    const row = el('div', 'studio-row')
-    row.dataset.lane = lane
-    track.append(row)
-  }
+  if (week)
+    for (const g of gameRows) {
+      const row = el('div', 'studio-row')
+      row.dataset.rowGame = g
+      row.dataset.game = g
+      track.append(row)
+    }
+  else
+    for (const lane of lanes) {
+      const row = el('div', 'studio-row')
+      row.dataset.lane = lane
+      track.append(row)
+    }
   // Hour marks every three hours, labelled in the viewer's time.
   const ticks = el('div', 'studio-ticks')
   ticks.setAttribute('aria-hidden', 'true')
@@ -191,7 +203,7 @@ export function renderStudio(host: HTMLElement, log: StudioLog, opts: { reduced:
     b.setAttribute('aria-controls', `studio-card-${i}`)
     b.setAttribute('aria-label', notchLabel(s, week ? `${new Date(s.start * 1000).toLocaleDateString([], { weekday: 'short' })} ${clock(s.start)}` : clock(s.start)))
     // (plan1206a: a lane with too few sessions for a row rides the first row, its notch lettered)
-    const own = track.querySelector<HTMLElement>(`.studio-row[data-lane="${s.lane}"]`)
+    const own = track.querySelector<HTMLElement>(week ? `.studio-row[data-row-game="${s.game}"]` : `.studio-row[data-lane="${s.lane}"]`)
     if (!own) {
       b.dataset.guest = ''
       b.append(el('span', 'notch-lane', s.lane))
