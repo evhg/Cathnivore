@@ -1,7 +1,8 @@
 // Plan item 583: a 3D still of every Hedgerow level for its level card (the schematic plate is the fallback).
 // Needs a dist-site preview: npm run build:site && npx vite preview --outDir dist-site --port 4180 &
 //   SITE_URL=http://localhost:4180 node scripts/hedgerow-stills.mjs [first] [last]
-// Writes games/hedgerow/public/stills/level-<id>.webp (400x275); about 13 s a level under SwiftShader.
+// Writes games/hedgerow/public/stills/level-<id>.webp (400x275); about 13 s a level under SwiftShader. Then record
+// the shot levels' fields: npx tsx scripts/hedgerow-stills-manifest.ts <ids> (plan item 923; tests/hedgerow-stills).
 import { chromium } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
 const base = process.env.SITE_URL ?? 'http://localhost:4180'
