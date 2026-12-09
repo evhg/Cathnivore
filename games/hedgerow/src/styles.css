@@ -7353,6 +7353,11 @@ img.act-scene {
 .depot[data-small][data-dock][data-dock][data-dock="bottom"] .depot-board { top: calc(100% + 4px); left: 50%; right: auto; translate: -50% 0; }
 .depot[data-small][data-dock][data-dock][data-dock="under"] .depot-board { top: calc(100% + 2px); left: 50%; right: auto; translate: -50% 0; }
 .depot[data-small][data-dock][data-dock="under"] .depot-board[data-going] { flex-direction: row; gap: 0.25em; align-items: baseline; padding: 1px 6px; }
+/* Plan item 916: a tiny mouth depot's board under it read '336 to go' on one line twice the building's width (P l27):
+   it stacks there, the count a size down over a small 'to go', so the sign stays inside the depot's footprint. */
+.depot[data-small][data-tiny][data-dock][data-dock="under"] .depot-board[data-going] { flex-direction: column; align-items: center; gap: 0; padding: 0 5px 1px; border-top-width: 2px; }
+.depot[data-small][data-tiny][data-dock] .depot-board b { font-size: 1rem; line-height: 1; }
+.depot[data-small][data-tiny][data-dock] .depot-board[data-going] .depot-next { font-size: 0.6875rem; line-height: 1; letter-spacing: 0.04em; }
 .depot[data-small][data-dock][data-dock="over"] .depot-board { left: 50%; right: auto; translate: -50% 0; }
 /* Plan item 901: a roof-docked board mid-round stands on two chrome posts clear of the cornice (bottom 86%, the cornice's
    top at 82%), so the building's own lit front, cornice and LED strip read whole under it (D l27: '312 TO GO' sat on

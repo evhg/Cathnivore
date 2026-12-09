@@ -101,8 +101,8 @@ for (const level of [27, 34]) test(`level ${level}: the depot counter is a white
   for (const d of m) {
     expect(d.count).toBeGreaterThanOrEqual(4.5)
     expect(d.word).toBeGreaterThanOrEqual(4.5)
-    // (a tiny mouth depot's board, P l27, is still about twice its building: item 916's next slice)
-    if (!d.tiny) expect(d.wide).toBeLessThanOrEqual(1.2)
+    // (item 916 slice 2: a tiny mouth depot's board, P l27, stacks on its roof, inside its building's width too)
+    expect(d.wide, d.tiny ? 'tiny depot' : 'depot').toBeLessThanOrEqual(1.2)
     expect(d.band).toBe('solid')
   }
 })
