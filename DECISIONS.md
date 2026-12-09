@@ -393,3 +393,7 @@ Newest at the bottom. At most 5 lines per entry, under 250 lines in all (SPEC 16
 - 2026-12-09 11:21 lane B (939 l1): the 3D 'to go' count was pale because its 120 ms tick faded from .35 and restarted on every leaving vehicle; the tick is now a 2 px move only. The pointer measured whole in frame (2-14 px), left as is.
 - 2026-12-09 11:21 lane B (939 l3): unearned setup pins keep item 650's grey cast in a dashed ring but at 0.8 with a darker pewter filter (0.42 hid the art); earned ones unchanged.
 - 2026-12-09 11:21 lane B (939 l5): the phone List keeps item 876's redaction bar but prints 'WITHHELD' knocked out of it, sized to the word (a bare bar read as a fault; desktop writes the word).
+- 2026-12-09 12:05 lane A (931): 'the whole moment in 1.2 s' is measured from the card opening (the field's 1.8 s harvest before it is the 'field settles' beat); the tally counts up beside the last star rather than after it.
+- 2026-12-09 12:05 lane A (931): kept lane B's D-only postcard: on a phone the sheet's buttons are sticky and only ~76 px is free under them, so a 60%-wide card would scroll the sheet.
+- 2026-12-09 12:30 lane A (934): the daily coach runs under webdriver only with ?coach (as NIGHT SHIFT's tutor does with ?tutor): some sixty Runnel specs seed a save with no daily solved.
+- 2026-12-09 12:30 lane A (934): the first ring goes on the spring when it sits wrong (dailies scramble the spring too), else on the dry tile a wet tile sitting as solved opens onto, so turning it right always lets the water on (unit test over 60 days).
