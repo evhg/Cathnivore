@@ -2302,9 +2302,10 @@ export function buildCath(faceTexture: THREE.Texture | null): THREE.Group {
   mergeUnder(pin, new Set());
   mergeUnder(head, new Set());
   // Plan item 947: her claret umbrella, over her head on her free (left) side; shown on rain levels (dressCath).
+  // Parented only while shown: a hidden child still counts in Box3.setFromObject, which sizes her figure's box
+  // (her line's dock, the tests' probes) on every level.
   const umbrella = cathUmbrella();
-  umbrella.visible = underUmbrella();
-  fig.add(umbrella);
+  if (underUmbrella()) fig.add(umbrella);
   Object.assign(root.userData, {
     umbrella,
     legs,
@@ -2685,7 +2686,11 @@ function cathUmbrella(): THREE.Group {
 export function dressCath(root: THREE.Group): void {
   const o = wornOutfit();
   const umb = root.userData.umbrella as THREE.Object3D | undefined;
-  if (umb) umb.visible = underUmbrella();
+  const fig = root.userData.fig as THREE.Object3D | undefined;
+  if (umb && fig && underUmbrella() !== (umb.parent === fig)) {
+    if (underUmbrella()) fig.add(umb);
+    else fig.remove(umb);
+  }
   const d = root.userData.dress as { id: string; mats: Record<"trousers" | "boots" | "jacket" | "blouse" | "sleeve", THREE.MeshStandardMaterial> } | undefined;
   if (!d || d.id === o.id) return;
   d.id = o.id;
