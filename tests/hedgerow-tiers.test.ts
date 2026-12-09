@@ -63,13 +63,15 @@ describe("tower tiers", () => {
     }
   });
 
-  it("stands a tier 2 on planks and a tier 3 on stone with a gold band", () => {
+  // (plan item 926: the planks and the drum's band take the tower's role colour: a Scarecrow shoots, so red)
+  it("stands a tier 2 on planks and a tier 3 on stone with a band, both in its role's colour", () => {
     const t1 = sprite({ ...base, kind: "scarecrow", tier: 1 });
     const t2 = sprite({ ...base, kind: "scarecrow", tier: 2 });
     const t3 = sprite({ ...base, kind: "scarecrow", tier: 3 });
-    expect(t1).not.toContain("fillStyle=#c08a55");
-    expect(t2).toContain("fillStyle=#c08a55");
+    expect(t1).not.toContain("fillStyle=#8d8a80");
+    expect(t2).toContain("fillStyle=#b8563c");
     expect(t3).toContain("fillStyle=#8d8a80");
-    expect(t3).toContain("strokeStyle=#f2c94c");
+    expect(t3).toContain("strokeStyle=#b8563c");
+    expect(sprite({ ...base, kind: "stall", tier: 3 })).toContain("strokeStyle=#b8902e");
   });
 });

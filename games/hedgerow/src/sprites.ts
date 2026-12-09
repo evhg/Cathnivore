@@ -136,7 +136,8 @@ export function towerTier(look: Pick<TowerLook, "tier" | "path">): 1 | 2 | 3 {
 }
 
 /** How much bigger each tier stands: a seedling, a working tower, a landmark. */
-export const TIER_SCALE = [1, 1.07, 1.15] as const;
+// (plan item 926: a tier-3 tower stands 1.3x a tier-1, so its tier reads from the field; it was 1.15, the pips doing the work)
+export const TIER_SCALE = [1, 1.14, 1.3] as const;
 
 /** Plan item 322: a low mound of turned earth under a tier-1 tower, darker than any plot, with a lit top edge. */
 function drawFooting(ctx: C, x: number, base: number, s: number, role?: TowerRole): void {
