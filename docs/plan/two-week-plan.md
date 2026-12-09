@@ -9028,7 +9028,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Reduced motion: the card fades, nothing shakes. A new e2e-site spec; shots P and D.
 - **Size:** 2
 
-## 953. [ ] NIGHT SHIFT: the Ghost's scope as a staged noir shot *(plan1209i)*
+## 953. [ ] NIGHT SHIFT: the Ghost's scope as a staged noir shot *(plan1209i)* *(lane A, in progress)*
 - **Today** (ns-play-D 1138-1270 x 595-632 sells the Ghost on 'Sniper rifles, bullet-time, wind reading'; ns-street-P 400-443 x 175-215): the aim is a thin four-tick cross and an AIM button; `hud.ts`'s `.hud-scope` is a flat reticle with range and wind text: no lens, no sway, no payoff.
 - **Build:**
   - A real lens: a second zoomed render inside a brass-ringed circle, a vignette, a faint colour fringe and rain beads on the glass; an inked mil reticle with range and wind.
