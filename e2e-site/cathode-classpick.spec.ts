@@ -979,4 +979,10 @@ test('each class kits up with its own weapon in her hand', async ({ page, hasTou
   }
   const voice = await page.locator(hasTouch ? '.cp-sub' : '.cp-line').evaluate((e) => { const s = getComputedStyle(e); return `${s.fontStyle} ${s.fontFamily}` })
   expect(voice).toMatch(/^italic .*Cathode Voice/)
+  // Under reduced motion a pick is a cross-fade: she takes the class's settled pose (held at 0.5), with no draw.
+  type V = { cathodeFront: { scene: () => { vignette: { kind: string; u: number } | null } } }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await pick(page, 'gunslinger', hasTouch)
+  const v = await page.evaluate(() => (window as unknown as V).cathodeFront.scene().vignette)
+  expect(v).toEqual(expect.objectContaining({ kind: 'gunslinger', u: 0.5 }))
 })

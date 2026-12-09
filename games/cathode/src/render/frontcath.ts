@@ -3494,7 +3494,8 @@ float reliefShade( vec2 uv ) {
               armIK(tgt, pole, 0.5 * e * Math.max(draw, 0.4));
               armOn = true;
               gunInHand = draw > 0.2 && e > 0.3 ? "revolver" : null;
-              revSpin = run ? Math.PI * 4 * THREE.MathUtils.smootherstep(cu, 0.36, 0.62) : 0;
+              // Plan item 932: the spin follows the draw at once (0.8-1.5 s; it waited until 1.1-1.9 s).
+              revSpin = run ? Math.PI * 4 * THREE.MathUtils.smootherstep(cu, 0.27, 0.5) : 0;
             }
             break;
           case "wirewitch": {

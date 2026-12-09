@@ -1587,7 +1587,9 @@ export async function openFrontScene(canvas: HTMLCanvasElement, o: FrontSceneOpt
       if (cls && KEY_AT[cls]) keyPosWant.copy(toWorld(...KEY_AT[cls]!));
       const coatHex = cls ? CLASS_COAT[cls] : null;
       coatWant.copy(coatHex != null ? new THREE.Color(coatHex) : coatBase);
-      if (cls) cath.play(cls, instant ? 0.5 : undefined, VIGNETTE_S);
+      // Plan item 932: under reduced motion the kit-up is a cross-fade, not a performance: she takes the class's
+      // settled pose (held, the stance's own blend) under the key's dip, with no draw, spin, rack or lift-off.
+      if (cls) cath.play(cls, instant || reduce ? 0.5 : undefined, VIGNETTE_S);
       // Plan item 180: and she keeps the class's pose once its audition is done (a cut under reduced motion).
       cath.stance(cls, instant || reduce || o.still);
       cath.kit(cls);
