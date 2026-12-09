@@ -1,0 +1,16 @@
+import { chromium } from 'playwright'
+const b = await chromium.launch()
+const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true })
+const level = +(process.argv[2] || 21)
+const tips = { build: true, hero: true, early: true, pie: true, spec: true, neighbours: true, rally: true, move: true }
+const stars = Object.fromEntries(Array.from({ length: level - 1 }, (_, i) => [String(i + 1), 3]))
+await p.goto('http://localhost:4175/hedgerow/?sandbox=1&2d')
+await p.evaluate(([s, t, l]) => localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars: s, seenBefore: { [l]: true }, tips: t })), [stars, tips, level])
+await p.goto(`http://localhost:4175/hedgerow/?sandbox=1&2d&level=${level}`)
+await p.waitForFunction(() => !!window.hedgerow?.game(), null, { timeout: 60000 })
+await p.waitForTimeout(1500)
+const box = async (s) => (await p.locator(s).first().boundingBox())
+for (const s of ['#cath-dock-line', '.controls [data-power]', '#btn-auto', '#btn-send', '.drawer-handle', '#field', 'canvas', '.panel', '.tray-wrap']) console.log(s, JSON.stringify(await box(s).catch(() => null)), await p.locator(s).first().isVisible().catch(()=>0))
+console.log(await p.evaluate(() => document.querySelector('.play')?.hasAttribute('data-grip-convoy')))
+await p.screenshot({ path: process.argv[3] || '/tmp/claude-0/sp/l21.png' })
+await b.close()

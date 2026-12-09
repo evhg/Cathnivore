@@ -2707,6 +2707,10 @@ body {
   .stage {
     grid-column: 2;
     grid-row: 1 / -1;
+    /* The board fits the screen, not the rail: a long almanac page (a three-line line from Cath, a new player's sketch)
+       ran the rail 2 px past 720 and grew the board, which then shrank 12 px under the solve's postcard (runnel-win,
+       E2E red 2026-12-09). The rail may still scroll the page; the field keeps the viewport's height. */
+    max-height: calc(100dvh - max(10px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
     padding: 12px 12px 14px;
     border: 14px solid transparent;
     border-radius: 34px;

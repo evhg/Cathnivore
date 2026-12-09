@@ -2123,7 +2123,9 @@ function gripRoom(p: HTMLElement, on: boolean): void {
   // (2D only: the 3D view chooses its opening frame from the stage's shape, and 24 px less tipped level 27's into a
   // close one; there the strip stands over the field's foot as the round tab did, the off-screen depots' plates at
   // the sides)
-  on &&= !!renderer && !is3D(renderer);
+  // (and only where the strip shows, an upright phone: elsewhere each panel redraw toggled the room and resized the
+  // field for nothing, and the desktop's 2D day light read flat, hedgerow-dayphase)
+  on &&= !!renderer && !is3D(renderer) && matchMedia("(max-width: 520px) and (orientation: portrait)").matches;
   const play = p.closest<HTMLElement>(".play");
   if (!play || play.hasAttribute("data-grip-convoy") === on) return;
   play.toggleAttribute("data-grip-convoy", on);
@@ -2161,8 +2163,9 @@ function drawerHandle(p: HTMLElement): void {
     // Plan item 935: shut, the grip is a strip over the tray carrying the next round's vehicles.
     const convoy = !drawerOpen && game ? gripConvoy(game) : null;
     b.toggleAttribute("data-convoy", !!convoy);
-    // (the panel makes room for it, so the field above refits rather than losing its foot under the strip)
-    gripRoom(p, !!convoy);
+    // (the panel makes room for it, so the field above refits rather than losing its foot under the strip; opened, the
+    // round's ticket rides over the field and the room stays, so the field keeps its size: plan item 10)
+    gripRoom(p, !!convoy || (drawerOpen && !!game && !!game.level.waves[game.wave]));
     b.replaceChildren(...(convoy ? [convoy] : []), label);
     if (convoy) b.setAttribute("aria-label", `${label.textContent}: ${[...convoy.children].map((c) => `${(c as HTMLElement).dataset.count} ${ENEMIES[(c as HTMLElement).dataset.kind as EnemyKind].name}`).join(", ")}. Show the round.`);
     else b.removeAttribute("aria-label");

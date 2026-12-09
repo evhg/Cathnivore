@@ -6621,7 +6621,9 @@ img.act-scene {
     align-items: center;
     /* (72, not 76: at 76 it ran 3 px into the powers' row under the tray, hedgerow-powerdock; the powers' row covers
        what the tray has left below it) */
-    min-height: 72px;
+    /* (plan item 935: the next-round strip's grip sits 3 px lower over the panel, so the line also stops at the dock's
+       foot, which never passes the powers' row: hedgerow-powerdock) */
+    min-height: min(72px, calc(var(--dock-h, 80px) - var(--notch-h, 0px) - 2px));
   }
   /* the tail points left, at her portrait */
   .cath-dock:not([data-desk]):not([data-folded]) .cath-dock-line::after {
