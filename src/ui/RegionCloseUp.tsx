@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from 'react'
 import { REGIONS, regionType } from '../content/map'
 import { PRODUCERS } from '../content/producers'
 import type { GameState, ProducerId, RegionId, RegionType } from '../engine/types'
-import { Buyout, Doubt, GAP_SCALE, GripProps, GroundArt, HEX_R, Outlet, REGION_FILL, TerrainArt, hexPoints } from './Map'
+import { Buyout, Doubt, GAP_SCALE, GripProps, ProducerMini, GroundArt, HEX_R, Outlet, REGION_FILL, TerrainArt, hexPoints } from './Map'
 import { Landmark } from './Landmark'
 import { BOARD_LANDMARKS } from './landmarkSpot'
 import RegionFolk from './RegionFolk'
@@ -19,6 +19,17 @@ const PIECE_ROW: PieceRect[] = [
   { kind: 'badge', x0: -60, y0: 22, x1: 60, y1: 50 },
   { kind: 'badge', x0: -30, y0: -62, x1: 30, y1: 4 },
 ]
+/** Plan item 925: where the producers' stalls stand on the focus hex (tile units, centre of the piece's foot): either
+ *  side of the landmark, then above them. A piece spans about 22 units above its spot and 16 below. */
+const STALL_SPOTS = [
+  { x: -54, y: -6 },
+  { x: 54, y: -6 },
+  { x: -42, y: -52 },
+  { x: 42, y: -52 },
+]
+const STALL_SCALE = 0.95
+/** The boxes they take, which the shoppers keep clear of. */
+const STALL_RECTS: PieceRect[] = STALL_SPOTS.map((p) => ({ kind: 'badge', x0: p.x - 14, y0: p.y - 24, x1: p.x + 14, y1: p.y + 17 }))
 /** Plan item 925: the hex's own width (pointy-top) and height in tile units, plus a margin for its ink. */
 const HALF_W = HEX_R * GAP_SCALE * (Math.sqrt(3) / 2) + 3
 const HALF_H = HEX_R * GAP_SCALE + 3
@@ -111,7 +122,13 @@ export default function RegionCloseUp({ state, region, onClose, actions = [] }: 
             <Landmark kind={BOARD_LANDMARKS[region]} />
             <GripProps stage={gripStage(r)} edge={atTheEdge(r)} />
           </g>
-          <RegionFolk folk={regionFolk(region, PIECE_ROW, marks, control)} control={control} seed={region.length} />
+          <RegionFolk folk={regionFolk(region, [...PIECE_ROW, ...STALL_RECTS.slice(0, stalls.length)], marks, control)} control={control} seed={region.length} />
+          {/* Plan item 925: the producers' own stalls standing on the region, as the board draws them. */}
+          {stalls.slice(0, STALL_SPOTS.length).map((st, i) => (
+            <g key={st.id} className="region-closeup-stall-mini" data-producer={st.id} transform={`translate(${STALL_SPOTS[i]!.x - 13 * STALL_SCALE}, ${STALL_SPOTS[i]!.y})`}>
+              <ProducerMini pid={st.id} n={st.n} scale={STALL_SCALE} countR={0} clip={`${uid}-st-${st.id}`} showInitial={false} py={0} />
+            </g>
+          ))}
           {/* Hollowell's pieces standing on the ground, each about 32 px across on a 320 px hex. */}
           {(() => {
             const row = pieces.flatMap((p) => Array.from({ length: Math.min(p.n, 4) }, (_, i) => ({ key: `${p.key}${i}`, art: p.art })))
