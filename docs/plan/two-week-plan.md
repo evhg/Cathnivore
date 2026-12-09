@@ -8723,7 +8723,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 5. *(done: lit plates and tube signs track their Latin letters 0.07-0.08 em and keep them inside 78-80% of the plate, clear of the rim: the N reads as an N)* ns-street-P (500-700 x 250-285): the NOODLE BAR neon's N reads as an M at phone size; ('FLICK UP: JUMP' closed by inspection: item 854 already sets it on the look hint's shade pool) 'FLICK UP: JUMP' (70-265 x 420-445) sits bare on the lit laundry sign.
 6. *(done: the short pointer rests 56 px inside the atlas's box, in the painted sea, was 24 px on the paper)* cath-campaign-D (712, 460): Cath's pointer ends in empty paper short of the map.
 
-## 929. [ ] Cathnivore: the market's closing night as a designed result screen *(plan1209e)*
+## 929. [ ] Cathnivore: the market's closing night as a designed result screen *(plan1209e)* *(lane A, in progress)*
 - **Today** (cath-game-D 40-295 x 590-690): no shot shows a win or a loss worth coming back for (VISION 'Choreographed moments', 'Characters with presence'). **Measure first:** find today's end screen (the game-over / chapter-close views) and shoot a forced win and loss before building.
 - **Build:** a closing scene at the stall after the last round (or an early loss):
   - The chalkboard tallies Trust and Land round by round, 80 ms a row.
