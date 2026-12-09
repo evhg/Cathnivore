@@ -351,8 +351,10 @@ void main() {
 }`;
 /** The line's width in CSS pixels at a 900 px tall view (1.5 px at D, as the plan asks), scaled with the view. */
 const INK_PX = 1.5;
-/** Plan item 319 slice 102: the line on skin (her face, neck and hands' skin parts): warm sepia, and its width. */
-const INK_SKIN = 0x9a6250;
+/** Plan item 319 slice 102: the line on skin (her face, neck and hands' skin parts): warm sepia, and its width.
+ *  Slice 104: a deeper sepia (#9a6250 -> #6a4032), about the neck's shade under her jaw: where the jaw's hull crossed
+ *  her throat the lighter sepia broke into a dotted pale line, read as a gold chain under her chin at the D title. */
+const INK_SKIN = 0x6a4032;
 const INK_SKIN_W = 0.8;
 /** Plan item 543: the long hair's strand-aligned gloss (times the face key). */
 const HAIR_ANISO = 0.5;
@@ -2036,10 +2038,16 @@ const skinLight =
       // Slice 89: both corners up a touch more (0.0018/0.0056 -> 0.0032/0.0078): still read blank and sombre.
       // Plan item 319 slice 85: determined keeps a trace of her half-smile (her left corner 0.0008 -> 0.0026): level
       // corners read sullen on the Ghost's and Butcher's picks (the bible's default is a confident half-smile).
-      const [lc, rc] = expr === "determined" ? [0.0006, 0.0026] : expr === "wink" ? [0.0028, 0.004] : [0.0032, 0.0078];
+      // Plan item 319 slice 104: determined lifts both corners (0.0006/0.0026 -> 0.0036/0.0054; her right, the corner the
+      // pick's turned head shows, as much as the smirk's) and its lips fuller (y 1.18 ->
+      // 1.3), with a fainter crease: the acceptance critique read the Ghost's pick face as a blank stare (no half-smile).
+      const [lc, rc] = expr === "determined" ? [0.0036, 0.0054] : expr === "wink" ? [0.0028, 0.004] : [0.0032, 0.0078];
       // Plan item 289: a little wider again (1.3 -> 1.42), so the rose mouth carries at title distance.
       // Slice 89: the smirk wider still (1.42 -> 1.56): at title distance the mouth was a dot under the nose.
-      g.scale(expr === "smirk" ? 1.56 : 1.42, expr === "determined" ? 1.18 : 1.45);
+      g.scale(expr === "smirk" ? 1.56 : 1.42, expr === "determined" ? 1.3 : 1.45);
+      // Plan item 319 slice 104: the line between the lips dips at its middle (the upper lip's foot with it), so the
+      // corners turn up from it: with the line nearly straight the lifted corners read as a pout at the title and pick.
+      const dip = expr === "wink" ? 0.0012 : 0.0018;
       g.translate(0, -my);
       // Slice 89: a lighter, glossier rose (#b02a4c -> #c8405e, the upper #86203c -> #a02c48): item 306's skin light
       // is rebuilt from the paint's luminance, so the darker rose drew as a brown smudge (the 11-18 17:10 critique).
@@ -2068,7 +2076,7 @@ const skinLight =
       g.moveTo(-0.0165, my + lc);
       g.bezierCurveTo(-0.009, my + 0.0058, -0.003, my + 0.0072, 0, my + 0.0048);
       g.bezierCurveTo(0.003, my + 0.0072, 0.009, my + 0.0062, 0.0168, my + rc);
-      g.bezierCurveTo(0.008, my + 0.0018, -0.008, my + 0.0012, -0.0165, my + lc);
+      g.bezierCurveTo(0.008, my + 0.0018 - dip, -0.008, my + 0.0012 - dip, -0.0165, my + lc);
       g.closePath();
       g.fill();
       g.strokeStyle = "rgba(255,226,214,0.75)";
@@ -2082,12 +2090,12 @@ const skinLight =
       g.lineWidth = 0.0011;
       g.beginPath();
       g.moveTo(-0.0165, my + lc);
-      g.bezierCurveTo(-0.008, my + 0.0012, 0.008, my + 0.0018, 0.0168, my + rc);
+      g.bezierCurveTo(-0.008, my + 0.0012 - dip, 0.008, my + 0.0018 - dip, 0.0168, my + rc);
       g.stroke();
       // Plan item 319 slice 59: the smirk's lifted corner tucks into a short soft crease that curls up past it (the
       // critique read the lifted corner alone as a blank look; the bible's default is a confident half-smile).
-      if (expr === "smirk" || expr === "wink") {
-        g.strokeStyle = "rgba(94,30,40,0.6)";
+      if (expr === "smirk" || expr === "wink" || expr === "determined") {
+        g.strokeStyle = expr === "determined" ? "rgba(94,30,40,0.4)" : "rgba(94,30,40,0.6)";
         g.lineWidth = 0.0012;
         g.lineCap = "round";
         g.beginPath();
