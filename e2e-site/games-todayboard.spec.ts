@@ -110,3 +110,27 @@ test('the slate holds its lines inside its frame on a 1280 desktop', async ({ pa
   })
   expect(out).toEqual([])
 })
+
+// Plan item 920: each daily on the counter's slate is a ticket that reads today's state from its game's save: to
+// play, played or won; NIGHT SHIFT's carries the List's five mugshot slots, crossed as names fall.
+test("the slate's tickets read each game's state", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/games/')
+  const slate = page.locator('.stall-slate')
+  test.skip(!(await slate.isVisible()), 'the desktop stall')
+  await expect(slate.locator('a[data-state]')).toHaveCount(4)
+  for (const g of ['cathnivore', 'runnel', 'hedgerow', 'nightshift']) await expect(slate.locator(`a[data-game="${g}"]`)).toHaveAttribute('data-state', 'todo')
+  await page.evaluate(() => {
+    const d = new Date().toISOString().slice(0, 10)
+    localStorage.setItem('runnel:v1', JSON.stringify({ results: { [d]: { taps: 31 } } }))
+    localStorage.setItem('cathnivore:daily', JSON.stringify({ results: { [d]: { won: false } } }))
+    localStorage.setItem('cathode.save', JSON.stringify({ jobsDone: ['a', 'b'] }))
+  })
+  await page.reload()
+  await expect(slate.locator('a[data-game="runnel"]')).toHaveAttribute('data-state', 'won')
+  await expect(slate.locator('a[data-game="cathnivore"]')).toHaveAttribute('data-state', 'played')
+  await expect(slate.locator('a[data-game="nightshift"]')).toHaveAttribute('data-state', 'played')
+  await expect(slate.locator('a[data-game="nightshift"] .slate-mugs i')).toHaveCount(5)
+  await expect(slate.locator('a[data-game="nightshift"] .slate-mugs i[data-x]')).toHaveCount(2)
+  await expect(slate.locator('a[data-game="runnel"] .slate-pennant')).toBeVisible()
+})

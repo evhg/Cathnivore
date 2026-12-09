@@ -2035,8 +2035,24 @@ body {
     .slate-week i { width: 7px; height: 7px; }
     .stall-slate a { gap: 6px; padding-right: 0; }
     .stall-slate .slate-icon { width: 22px; height: 22px; }
+    /* (plan item 920: the slots and the pennant need room the 1280 counter hasn't: '2/5 names' and the tick say it) */
+    .stall-slate .slate-mugs, .stall-slate .slate-pennant { display: none; }
   }
   .stall-slate a[data-done] .slate-icon > :not(.slate-tick) { opacity: 0.5; }
+  /* Plan item 920: each daily a chalk ticket: a dashed chalk outline with notched corners, its state picture at the
+     right (a gold pennant once won, the List's five mugshot slots for NIGHT SHIFT, crossed as names fall) */
+  .stall-slate a[data-state] {
+    position: relative;
+    min-width: 0;
+    background: color-mix(in srgb, var(--chalk) 4%, transparent);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--chalk) 34%, transparent);
+    clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  }
+  .stall-slate a[data-state="won"] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gold-hi) 70%, transparent); }
+  .slate-pennant { flex: none; width: 20px; height: 14px; margin-left: auto; fill: var(--gold); }
+  .slate-mugs { display: inline-flex; gap: 3px; margin-left: auto; }
+  .slate-mugs i { position: relative; width: 9px; height: 12px; border-radius: 2px 2px 1px 1px; border: 1.5px solid color-mix(in srgb, var(--chalk) 70%, transparent); }
+  .slate-mugs i[data-x]::after { content: ""; position: absolute; inset: -3px -2px; background: linear-gradient(135deg, transparent 44%, var(--awning-red) 44% 56%, transparent 56%); }
   .stall-slate a:hover .slate-name { text-decoration: underline; text-underline-offset: 3px; }
   .stall-slate a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
   .hero-counter { z-index: var(--z-booth-counter); filter: drop-shadow(0 -2px 6px var(--shadow-art)); }
