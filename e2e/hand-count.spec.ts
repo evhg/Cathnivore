@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { fillSeed } from './setupSeed'
 
-// Plan item 895: on an upright phone the hand says how much of it is in view ('3–5 of 6 · 8 saving') on a plate on
+// Plan item 895: on an upright phone the hand says how much of it is in view ('3–5 of 6 · 8 not yet') on a plate on
 // its top edge, and its arrows reach every hand card in turn: each comes whole into the screen, none rests cut.
 test('the phone hand counts its cards and its arrows reach every one', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'the upright phone hand')

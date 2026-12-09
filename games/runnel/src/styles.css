@@ -7056,3 +7056,7 @@ body[data-coach="3"] .progress-tag {
 .pal-figs .al-week .mw svg .bed-mound { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 1.2; }
 .rail-more-week .mw b,
 .pal-figs .al-week .mw b { font-size: max(12px, var(--fs-label)); }
+/* Item 954: a day ahead fades its bed, not its letter: the row is the streak's only legend (the letters at .55 read
+   about 1.6:1 on the paper). */
+.pal-figs .al-week .mw-ahead { opacity: 1; }
+.pal-figs .al-week .mw-ahead svg { opacity: 0.55; }

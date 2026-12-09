@@ -51,6 +51,7 @@ export function handView(cards: readonly CardSpan[], viewLeft: number, viewRight
 /** The plate's words: '3-5 of 6', '6 of 6', and the deck as '9 saving'. */
 export function handViewLabel(v: HandView): { hand: string; deck: string } {
   const hand = v.first === 0 ? (v.total ? `${v.total} in hand` : '') : v.first === v.last ? `${v.first} of ${v.total}` : `${v.first}–${v.last} of ${v.total}`
-  const deck = v.later ? `${v.later} saving` : ''
+  // (item 954: 'not yet', the desktop deck stub's words for the same pile: it said 'saving')
+  const deck = v.later ? `${v.later} not yet` : ''
   return { hand, deck }
 }
