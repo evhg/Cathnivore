@@ -8921,7 +8921,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P (shut and open) and D unchanged.
 - **Size:** 2
 
-## 944. [ ] Critique bug batch (plan1209g)
+## 944. [ ] Critique bug batch (plan1209g) *(lane B, in progress)*
 1. cath-title-P (335-360 x 220-600): the dotted guide from Cath's bubble to the Campaign sign runs over the board's right column (Salt, River and Shingle hexes and their badges); route it down the gutter or behind the board.
 2. cath-game-D (343-515 x 345-430): Cath's hint reads 'I'd play Satellite Forecast, love. Investing in Satellite Forecast.', the second sentence repeating the first like a leaked label.
 3. runnel-D (32-330 x 565-595): the rail's row labelled 'The month' shows one week of dots and a lone folded-corner glyph at 312-328: the label or the data is wrong, and the band is near empty.
