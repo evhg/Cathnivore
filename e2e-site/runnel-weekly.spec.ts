@@ -14,7 +14,7 @@ test('the Weekly tab plays the big valley: whole board in view, progress kept, a
   const m = await page.evaluate(() => {
     const ts = [...document.querySelectorAll('#board polygon.tile')].map((t) => t.getBoundingClientRect())
     return {
-      scroll: document.scrollingElement!.scrollHeight - innerHeight,
+      scroll: ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight,
       top: Math.min(...ts.map((t) => t.top)),
       bottom: Math.max(...ts.map((t) => t.bottom)),
       left: Math.min(...ts.map((t) => t.left)),

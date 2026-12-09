@@ -27,7 +27,7 @@ test('at 390x844 the daily board runs from under the modes nearly to the almanac
       misses: hexes.filter((h) => !h.hits).length,
       chipInFoot: chip.height > 0 && chip.top >= box('.foot').top,
       plaqueOnBoard: box('.hud').top >= r.top - 1 && box('.hud').bottom <= r.bottom,
-      scroll: document.scrollingElement!.scrollHeight - innerHeight,
+      scroll: ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight,
     }
   })
   expect(m.top).toBeLessThanOrEqual(130)

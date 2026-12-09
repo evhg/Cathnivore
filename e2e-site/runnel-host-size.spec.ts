@@ -15,7 +15,7 @@ for (const [q, min] of [['?lesson', 330], ['?nohelp', 250]] as const) {
     await page.waitForTimeout(1200)
     const m = await page.evaluate(() => {
       const c = document.getElementById('valley-cath')!.getBoundingClientRect()
-      return { h: c.height, say: document.querySelector<HTMLElement>('.app')!.dataset.valleySay, scroll: document.scrollingElement!.scrollHeight - innerHeight }
+      return { h: c.height, say: document.querySelector<HTMLElement>('.app')!.dataset.valleySay, scroll: ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight }
     })
     expect(m.h).toBeGreaterThanOrEqual(min)
     expect(m.say).not.toBe('side')
@@ -33,6 +33,6 @@ test('1280x800 daily: no page scroll', async ({ page }) => {
     await page.goto('/runnel/?nohelp')
     await expect(page.locator('#board polygon.tile').first()).toBeVisible()
     await page.waitForTimeout(1200)
-    expect(await page.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight), `day ${i}`).toBeLessThanOrEqual(0)
+    expect(await page.evaluate(() => ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight), `day ${i}`).toBeLessThanOrEqual(0)
   }
 })

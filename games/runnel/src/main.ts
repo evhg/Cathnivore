@@ -1757,6 +1757,11 @@ function render(): void {
         pal.innerHTML = art.replace(/sk-g/g, 'sk-g-pal').replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')
         pal.title = boardSky(puzzle.seed).label
       }
+      // Plan item 941: and the phone's almanac card, at its full width.
+      const pc = document.getElementById('pc-sky-art')
+      if (pc) pc.innerHTML = art.replace(/sk-g/g, 'sk-g-pc').replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')
+      const pcWords = document.getElementById('pc-sky-label')
+      if (pcWords) pcWords.textContent = boardSky(puzzle.seed).label
     }
   }
   paintValley(puzzle.seed)
@@ -2835,8 +2840,76 @@ function renderRail(): void {
     i.title = `${b.short}${b.plot ? `: ${b.plot.label}` : ''}`
     return i
   })
+  renderPhoneCard(s)
   $<HTMLDivElement>('bea-crops').replaceChildren(...beds)
   $<HTMLDivElement>('bea-crops').classList.remove('bare')
+}
+
+/** Plan item 941: the phone's almanac card under the board (styles.css shows it on an upright phone only): today's date,
+ *  Bea's line, the whole month with its watered days, the week's beds and the streak; a solved daily turns its head to
+ *  the result (time, taps, par and the day's crop). */
+function renderPhoneCard(s: ReturnType<typeof dailyStats>): void {
+  const card = document.getElementById('phone-card')
+  if (!card) return
+  const d = new Date(`${today}T12:00:00Z`)
+  $<HTMLElement>('pc-date').textContent = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+  const won = data.results[today]
+  card.toggleAttribute('data-solved', !!won)
+  const note = $<HTMLParagraphElement>('pc-note')
+  note.textContent = beaNote(arcLabel(today))
+  const result = $<HTMLDivElement>('pc-result')
+  result.hidden = !won
+  if (won) {
+    const plot = weekBeds(today, data.results).find((b) => b.day === today)?.plot
+    const verdict = won.taps < won.par ? 'under par' : won.taps === won.par ? 'on par' : `${won.taps - won.par} over par`
+    const crop = plot ? `a ${String(plot.crop).replace(/([A-Z])/g, ' $1').toLowerCase()}` : ''
+    result.setAttribute('role', 'group')
+    result.setAttribute('aria-label', `Today's field watered in ${formatTime(won.timeMs)}, ${won.taps} taps, par ${won.par}${plot ? `. Planted in Bea's garden: ${crop}` : ''}`)
+    result.innerHTML =
+      `<span class="pc-crop" aria-hidden="true">${plot ? cropSvg(plot.crop, 'ripe') : ''}</span>` +
+      `<p class="pc-won" aria-hidden="true">Watered</p>` +
+      `<p class="pc-nums" aria-hidden="true"><span><b class="num">${formatTime(won.timeMs)}</b> time</span><span><b class="num">${won.taps}</b> taps</span><span><b class="num">${won.par}</b> par</span></p>` +
+      `<p class="pc-verdict" aria-hidden="true">${verdict[0]!.toUpperCase()}${verdict.slice(1)}${plot ? `, and ${crop} planted` : ''}</p>`
+  }
+  // The month, Monday first: every day a cell, today outlined, a solved day filled with water.
+  const y = d.getUTCFullYear()
+  const m = d.getUTCMonth()
+  const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
+  const lead = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7
+  $<HTMLElement>('pc-month').textContent = d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const cal: HTMLElement[] = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((w) => {
+    const b = document.createElement('b')
+    b.textContent = w
+    b.setAttribute('aria-hidden', 'true')
+    return b
+  })
+  for (let i = 0; i < lead; i++) cal.push(document.createElement('span'))
+  let watered = 0
+  for (let n = 1; n <= days; n++) {
+    const day = `${y}-${String(m + 1).padStart(2, '0')}-${String(n).padStart(2, '0')}`
+    const i = document.createElement('i')
+    i.textContent = String(n)
+    i.setAttribute('aria-hidden', 'true')
+    if (data.results[day] !== undefined) { i.className = 'on'; watered++ }
+    if (day === today) i.classList.add('today')
+    else if (day > today) i.classList.add('ahead')
+    cal.push(i)
+  }
+  const calEl = $<HTMLDivElement>('pc-cal')
+  calEl.replaceChildren(...cal)
+  calEl.setAttribute('aria-label', `${d.toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' })}: ${watered} of ${days} days watered${won ? ', today included' : ''}`)
+  // The week as Bea's beds, at a size the eye can read (the strip's are 17 px).
+  const row = weekBeds(today, data.results)
+  const beds = $<HTMLDivElement>('pc-beds')
+  beds.setAttribute('aria-label', `This week: ${row.filter((b) => b.plot).length} of 7 days watered`)
+  beds.innerHTML = row
+    .map((b) => `<i class="mw mw-${b.state}" aria-hidden="true">${b.plot ? cropSvg(b.plot.crop, b.plot.stage) : BARE_BED_SVG}<b>${b.short.slice(0, 3)}</b></i>`)
+    .join('')
+  $<HTMLDivElement>('pc-figs').replaceChildren(
+    railFigure('al-streak', `Current streak: ${s.streak} day${s.streak === 1 ? '' : 's'}`, pressedFlowers(Math.min(1, s.streak), 1), `${s.streak}`, s.streak === 1 ? 'day kept' : 'days kept'),
+    railFigure('al-solved', `Dailies solved: ${s.played}`, CAN_SVG, `${s.played}`, 'watered'),
+    railFigure('al-best', `Best streak: ${s.maxStreak} day${s.maxStreak === 1 ? '' : 's'}`, ROSETTE_SVG, `${s.maxStreak}`, 'best run'),
+  )
 }
 
 function showStats(): void {

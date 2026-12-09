@@ -74,5 +74,5 @@ test('the phone foot carries the week row and the streak', async ({ page }) => {
   expect(box.y + box.height).toBeLessThanOrEqual(vp.height)
   expect(box.x).toBeGreaterThanOrEqual(0)
   expect(box.x + box.width).toBeLessThanOrEqual(vp.width)
-  expect(await page.evaluate(() => document.scrollingElement!.scrollHeight)).toBeLessThanOrEqual(vp.height)
+  expect(await page.evaluate(() => ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')))).toBeLessThanOrEqual(vp.height)
 })

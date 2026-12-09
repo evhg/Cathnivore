@@ -19,6 +19,6 @@ test('the lesson panel is a notebook page', async ({ page }) => {
   await expect(panel.locator('.lc-steps li[data-ticked]')).toHaveCount(1)
   await expect(panel.locator('.lc-steps li').first()).toHaveAttribute('data-ticked', '')
   if (page.viewportSize()!.height >= 880) await expect(panel.locator('.lc-next small')).toContainText(/day$/i)
-  const scrolls = await page.evaluate(() => document.scrollingElement!.scrollHeight > innerHeight + 1)
+  const scrolls = await page.evaluate(() => ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) > innerHeight + 1)
   expect(scrolls).toBe(false)
 })

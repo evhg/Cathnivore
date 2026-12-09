@@ -39,7 +39,7 @@ test('at 1440x900 she hosts from the rail at presence size', async ({ page }) =>
       overFrame: fig.right > stage.left || say.right > stage.left,
       wall: document.querySelectorAll('#valley-cath svg.valley-wall').length,
       sidebarPortrait: getComputedStyle(document.querySelector('.host')!).clipPath.startsWith('inset'),
-      scroll: document.scrollingElement!.scrollHeight - innerHeight,
+      scroll: ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight,
     }
   })
   expect(m.faceH).toBeGreaterThanOrEqual(60)
@@ -118,7 +118,7 @@ test('a long line spans the rail above her, not a word a line', async ({ page })
       headH: Math.round(head.height),
       inRail: say.left >= rail.left - 1 && say.right <= rail.right + 1,
       doodleOnSay: meet(r('#rail-doodle'), say),
-      scroll: document.scrollingElement!.scrollHeight - innerHeight,
+      scroll: ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight,
     }
   })
   expect(m.text).toContain('underperforming')

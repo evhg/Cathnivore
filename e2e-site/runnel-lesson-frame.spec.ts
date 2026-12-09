@@ -36,7 +36,7 @@ test('the lesson board fills its frame, with the lesson card and Cath beside it'
     })
     expect(off).toBeLessThanOrEqual(20)
   }
-  expect(await page.evaluate(() => document.scrollingElement!.scrollHeight <= innerHeight + 1)).toBe(true)
+  expect(await page.evaluate(() => ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) <= innerHeight + 1)).toBe(true)
   if (!hasTouch) {
     await expect(page.locator('.lc-next svg')).toBeVisible()
     // The left column: no blank band over 100 px between its blocks, from the header to the hint.
@@ -60,7 +60,7 @@ test('the lesson column fits a 1280x800 screen without scrolling', async ({ page
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/runnel/?lesson')
   await expect(page.locator('#lesson-card')).toBeVisible()
-  expect(await page.evaluate(() => document.scrollingElement!.scrollHeight <= innerHeight + 1)).toBe(true)
+  expect(await page.evaluate(() => ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) <= innerHeight + 1)).toBe(true)
   const card = (await page.locator('#lesson-card').boundingBox())!
   const foot = (await page.locator('.foot').boundingBox())!
   expect(card.y + card.height).toBeLessThanOrEqual(foot.y + 1)

@@ -24,7 +24,7 @@ for (const q of ['?lesson', '?nohelp'] as const) {
         const box = { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }
         if (box.l < body.r && body.l < box.r && box.t < body.b && body.t < box.b) onTile++
       }
-      return { h: f.height, over: stage.bottom - f.top, onTile, scroll: document.scrollingElement!.scrollHeight - innerHeight }
+      return { h: f.height, over: stage.bottom - f.top, onTile, scroll: ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight }
     })
     expect(m.h).toBeGreaterThanOrEqual(150)
     expect(m.over).toBeGreaterThan(20)

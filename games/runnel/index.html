@@ -213,6 +213,21 @@
       </aside>
       <p class="sr-only" id="announce" aria-live="polite"></p>
     </div>
+    <!-- Plan item 941: on an upright phone today's almanac page is a paper card under the board, scrolled to and never
+         over it: the date, Bea's postcard of the day's sky, her line, the month with its watered days, the week's beds
+         and the streak; a solved day turns it to the result. Hidden wherever the rail shows. -->
+    <section class="pcard" id="phone-card" aria-labelledby="pc-date">
+      <p class="pc-kicker">Bea's almanac</p>
+      <h2 class="pc-date" id="pc-date"></h2>
+      <figure class="pc-sky" id="pc-sky"><span class="pc-sky-art" id="pc-sky-art" aria-hidden="true"></span><figcaption id="pc-sky-label"></figcaption></figure>
+      <div class="pc-result" id="pc-result" hidden></div>
+      <p class="pc-note" id="pc-note"></p>
+      <h3 class="pc-title" id="pc-month"></h3>
+      <div class="pc-cal" id="pc-cal" role="img"></div>
+      <h3 class="pc-title">Bea's beds this week</h3>
+      <div class="pc-beds" id="pc-beds" role="img"></div>
+      <div class="pc-figs" id="pc-figs"></div>
+    </section>
 
     <dialog id="board-sheet" class="sheet board-sheet" aria-labelledby="board-sheet-title">
       <div class="sheet-body">

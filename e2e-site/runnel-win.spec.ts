@@ -66,7 +66,7 @@ test('a solve leaves the board in view under a slim result strip', async ({ page
     return {
       visible: 1 - over / (bd.width * bd.height),
       modal: !!document.querySelector('dialog[open]'),
-      scroll: document.scrollingElement!.scrollHeight - innerHeight,
+      scroll: ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight,
       inView: st.top >= 0 && st.bottom <= innerHeight + 1 && st.left >= -1 && st.right <= innerWidth + 1,
       minFont: Math.min(...sizes),
       cath: document.getElementById('strip-cath')!.getBoundingClientRect().height,
@@ -107,7 +107,7 @@ test('the phone daily shows the spring house and Bea\'s garden around the board'
       // (plan item 661: a garden the board reaches keeps to the clear strip beside the tiles, 72 px+)
       house: house.width > 30 && house.top >= 0, garden: garden.width > (document.querySelector('.bea-garden[data-tight]') ? 70 : 100) && garden.bottom <= innerHeight,
       clearOfBar: garden.bottom <= progress.top + 1 && garden.bottom <= foot.top + 1,
-      scroll: document.scrollingElement!.scrollHeight - innerHeight,
+      scroll: ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight,
     }
   })
   expect(m).toEqual({ house: true, garden: true, clearOfBar: true, scroll: 0 })
@@ -129,7 +129,7 @@ test('the desktop rail ends on Bea\'s garden with no page scroll', async ({ page
   await expect(page.locator('.rail-garden')).toBeVisible()
   expect(rest).toBeLessThanOrEqual((await page.locator('#rail').boundingBox())!.height * 0.75)
   await expect(page.locator('#rail-plots .plot')).toHaveCount(7)
-  expect(await page.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
+  expect(await page.evaluate(() => ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight)).toBeLessThanOrEqual(0)
 })
 
 // Critique 2026-11-03: the `?shotwin` hook read '0 taps, 41 under par'; it plays as a solve on par.
@@ -167,7 +167,7 @@ test('at D a solve\'s line is never under the result strip, and the page does no
           const say = document.getElementById('valley-say')!
           const b = say.getBoundingClientRect()
           const under = !say.hidden && b.width > 0 && b.left < s.right && s.left < b.right && b.top < s.bottom && s.top < b.bottom
-          return { under, scroll: Math.max(0, document.scrollingElement!.scrollHeight - innerHeight) }
+          return { under, scroll: Math.max(0, ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight) }
         }),
       { timeout: 6000 },
     )
@@ -282,7 +282,7 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { 
     await page.waitForTimeout(600)
     const before = await boardBox()
     // (1100x700 scrolls 33 px before any solve, its foot under the rail: the solve must add none)
-    const scroll0 = await page.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight)
+    const scroll0 = await page.evaluate(() => ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight)
     await page.goto('/runnel/?shotwin&nohelp')
     // (plan item 914: the postcard lies on the board, not over the almanac)
     const card = page.locator('#win-strip[data-onboard]')
@@ -306,7 +306,7 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { 
         lowerHalf: s.top >= r('#board').top + r('#board').height * 0.33,
         wide: s.width >= 520,
         tiles: cells.some((c) => meet(s, c as DOMRect)),
-        scrollAdded: document.scrollingElement!.scrollHeight - innerHeight > scroll0,
+        scrollAdded: ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight > scroll0,
       }
     }, scroll0)
     await expect.poll(measure, { timeout: 8000 }).toEqual({ inside: true, clipped: false, cath: false, say: false, garden: false, spring: false, inBoard: true, lowerHalf: true, wide: true, tiles: true, scrollAdded: false })

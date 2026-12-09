@@ -59,5 +59,5 @@ test('the board is farmland under its sky, with the week in the rail and in Bea\
   await expect(page.locator('#rail-week > li')).toHaveCount(7)
   await expect(page.locator('#rail-week > li[data-state="today"]')).toHaveCount(1)
   await expect(page.locator('#bea-crops > i.bed')).toHaveCount(7)
-  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
+  expect(await page.evaluate(() => ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight)).toBeLessThanOrEqual(0)
 })

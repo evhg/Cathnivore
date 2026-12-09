@@ -32,7 +32,7 @@ for (const date of ['2026-11-03', '2026-11-08']) {
     })
     for (const g of gaps) expect(g).toBeLessThanOrEqual(120)
     if (hasTouch) {
-      expect(await page.evaluate(() => document.scrollingElement!.scrollHeight <= innerHeight + 1)).toBe(true)
+      expect(await page.evaluate(() => ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) <= innerHeight + 1)).toBe(true)
       return
     }
     // The day card paints the board's sky beside the daily's name and numbers, on one line.

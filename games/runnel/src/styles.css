@@ -6925,3 +6925,92 @@ body[data-coach="3"] .progress-tag {
 @media (prefers-reduced-motion: reduce) {
   .coach-ring, .lesson-hand[data-hold] { animation: none; }
 }
+
+/* Plan item 941: on an upright phone today's almanac page is a paper card under the board (index.html), scrolled to and
+   never over it: the date in the display face, Bea's postcard of the day's sky at full width, her line, the month with
+   its watered days, the week's beds at a readable size and the streak's figures; a solved day leads with the result.
+   The board's column keeps the first screen: the card starts below it. Hidden wherever the rail shows. */
+.pcard { display: none; }
+@media (max-width: 600px) and (orientation: portrait) {
+  body[data-mode='daily']:not(.in-lesson) .pcard {
+    display: grid;
+    gap: 10px;
+    box-sizing: border-box;
+    width: min(100% - 32px, 420px);
+    margin: 4px auto max(24px, env(safe-area-inset-bottom));
+    padding: 18px 18px 20px;
+    border-radius: 14px;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 27px, color-mix(in srgb, var(--water) 10%, transparent) 27px 28px),
+      var(--paper);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--soil) 22%, transparent), 0 6px 18px color-mix(in srgb, var(--soil) 22%, transparent);
+    color: var(--ink);
+  }
+  /* (the result strip is fixed over the screen's foot: the card's foot scrolls clear of it) */
+  body.has-win-strip[data-mode='daily']:not(.in-lesson) .pcard { margin-bottom: 190px; }
+  .pcard p, .pcard h2, .pcard h3, .pcard figure { margin: 0; }
+  .pc-kicker { font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); }
+  .pc-date { font-family: var(--font-display); font-size: 1.625rem; font-weight: 600; line-height: 1.1; color: var(--soil); }
+  .pc-sky { display: grid; gap: 4px; }
+  .pc-sky-art {
+    display: block;
+    height: 120px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px color-mix(in srgb, var(--soil) 25%, transparent), 0 4px 10px color-mix(in srgb, var(--soil) 25%, transparent);
+    rotate: -1deg;
+  }
+  .pc-sky-art svg { display: block; width: 100%; height: 100%; }
+  .pc-sky figcaption { font-size: 0.875rem; font-style: italic; text-align: center; color: var(--ink); }
+  .pc-note { font-size: 1rem; font-style: italic; line-height: 1.35; color: var(--ink); text-wrap: pretty; }
+  .pc-title { margin-top: 4px; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
+  .pc-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px 2px; justify-items: center; }
+  .pc-cal > b { font-size: 0.875rem; font-weight: 600; text-align: center; color: var(--ink-muted); }
+  .pc-cal > i {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-style: normal;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--soil) 8%, var(--paper));
+  }
+  .pc-cal > i.on { background: var(--water); color: var(--paper); font-weight: 700; }
+  .pc-cal > i.today { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--soil); font-weight: 700; }
+  .pc-cal > i.ahead { background: transparent; color: var(--ink-muted); }
+  .pc-beds { display: flex; justify-content: space-between; }
+  .pc-beds .mw { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 40px; font-style: normal; }
+  .pc-beds .mw svg { width: 36px; height: 36px; }
+  .pc-beds .mw b { font-size: 0.875rem; font-weight: 600; color: var(--ink-muted); }
+  .pc-beds .mw-today b { color: var(--ink); }
+  .pc-beds .mw-today svg .bed-mound { fill: color-mix(in srgb, var(--water) 30%, var(--paper)); }
+  .pc-beds .mw-ahead svg { opacity: 0.55; }
+  .pc-figs { display: flex; justify-content: space-around; gap: 12px; padding-top: 6px; border-top: 1px dashed color-mix(in srgb, var(--soil) 30%, transparent); }
+  .pc-figs > div { display: flex; align-items: center; gap: 6px; }
+  .pc-figs > div > b { font-family: var(--font-display); font-size: 1.5rem; line-height: 1; color: var(--soil); }
+  .pc-figs > div > span:last-child { font-size: 0.875rem; line-height: 1.1; color: var(--ink-muted); max-width: 4.2em; }
+  .pc-figs .al-art svg { display: block; overflow: visible; }
+  .pc-figs .al-streak .al-art svg { width: 20px; height: 26px; }
+  .pc-figs .al-solved .al-art svg, .pc-figs .al-best .al-art svg { width: 30px; height: 26px; }
+  /* A solved day: the result leads, the day's crop drawn large beside it. */
+  .pc-result:not([hidden]) {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    column-gap: 12px;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--water) 10%, var(--paper));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--water) 35%, transparent);
+  }
+  .pc-crop { grid-row: 1 / 4; }
+  .pc-crop svg { display: block; width: 64px; height: 64px; }
+  .pc-won { font-family: var(--font-display); font-size: 1.25rem; color: var(--soil); }
+  .pc-nums { display: flex; gap: 14px; font-size: 0.875rem; color: var(--ink-muted); }
+  .pc-nums b { font-family: var(--font-display); font-size: 1.25rem; color: var(--ink); margin-right: 2px; }
+  .pc-verdict { font-size: 0.875rem; font-weight: 600; color: var(--ink); }
+  .pcard[data-solved] .pc-sky-art { height: 96px; }
+}

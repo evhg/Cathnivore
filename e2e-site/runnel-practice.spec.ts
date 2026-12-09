@@ -24,7 +24,7 @@ test.describe('Runnel Practice on one screen (plan item 39)', () => {
     const r = await page.evaluate(tileBox)
     expect(r.width / 390).toBeGreaterThanOrEqual(0.85)
     // Nothing scrolls sideways or down: the screen holds the whole board and its buttons.
-    const over = await page.evaluate(() => ({ x: document.documentElement.scrollWidth - innerWidth, y: document.documentElement.scrollHeight - innerHeight }))
+    const over = await page.evaluate(() => ({ x: document.documentElement.scrollWidth - innerWidth, y: ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight }))
     expect(over.x).toBeLessThanOrEqual(0)
     expect(over.y).toBeLessThanOrEqual(0)
   })
