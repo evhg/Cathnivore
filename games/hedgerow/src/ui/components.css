@@ -6601,3 +6601,10 @@ body:has(#dlg-pause[open]) .paused-note {
   .banner.call { min-width: 360px; }
   .banner.call .grip-icon { width: 32px; height: 32px; }
 }
+
+/* Plan item 942: the round pill's number ticks over with a wooden spring when a round goes out (the village's motion;
+   Hollowell's call above it is linear). */
+#hud-wave { display: inline-block; }
+#hud-wave.tick { animation: wave-tick 420ms var(--spring); }
+@keyframes wave-tick { 0% { transform: scale(1); } 35% { transform: scale(1.28); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { #hud-wave.tick { animation: none; } }

@@ -1807,8 +1807,15 @@ function updateHud(): void {
   // Fleet levels count the Book's rounds: level 2 runs from round 2 to 13 (shown 1/13 before it starts).
   const w = `${isFleet(g.level) ? waveNo(g, g.wave) : g.wave}/${lastNo(g)}`;
   if (w !== shown.wave) {
+    // Plan item 942: the round pill ticks over with a wooden spring (not on the level's first draw)
+    const ticked = !!shown.wave && !player;
     ui.hudWave.textContent = w;
     shown.wave = w;
+    if (ticked) {
+      ui.hudWave.classList.remove("tick");
+      void ui.hudWave.offsetWidth;
+      ui.hudWave.classList.add("tick");
+    }
   }
   syncControls();
   renderPanel();
@@ -4686,10 +4693,20 @@ function roundCall(g: Game, wave: number): void {
   roundCallTimer = window.setTimeout(() => {
     delete ui.stage.dataset.roundCall;
     if (ui.banner.classList.contains("call")) ui.banner.classList.remove("show");
+    const next = afterCall;
+    afterCall = null;
+    if (next) window.setTimeout(() => banner(next[0], next[1], false, next[2]), 260);
   }, quick ? 300 : 1350);
 }
 
+let afterCall: [string, string, string] | null = null;
 function banner(text: string, sub = "", boss = false, cls = ""): void {
+  // Plan item 942: a toast or a twist's rule waits for a live round call to finish rather than wiping Hollowell's card
+  // (l27's 'Tight budget' rule replaced it 160 ms in)
+  if ((cls === "small" || cls === "rule") && !boss && ui.stage.dataset.roundCall) {
+    afterCall = [text, sub, cls];
+    return;
+  }
   ui.banner.replaceChildren();
   const big = document.createElement("strong");
   big.textContent = text;

@@ -21,13 +21,17 @@ async function open(page: Page, mode: '2d' | '3d', reduced = false) {
 async function call(page: Page) {
   return page.evaluate(
     () =>
-      new Promise<{ seen: number; gone: number; box: number[]; purse: number[]; go: number[]; width: number; clip: string }>((done) => {
+      new Promise<{ seen: number; gone: number; box: number[]; purse: number[]; go: number[]; width: number; clip: string; s0: number; sMax: number }>((done) => {
         const stage = document.querySelector<HTMLElement>('.stage')!
         const hg = (window as unknown as { hedgerow: HG }).hedgerow
         const r = (e: Element | null) => (e ? ((b) => [b.left, b.top, b.right, b.bottom])(e.getBoundingClientRect()) : [0, 0, 0, 0])
         let seen = -1
         let box: number[] = []
         let clip = ''
+        const sh = () => hg.depotShutter3d() ?? 0
+        const s0 = sh()
+        let sMax = s0
+        const sample = setInterval(() => (sMax = Math.max(sMax, sh())), 30)
         const t0 = performance.now()
         const obs = new MutationObserver(() => {
           const t = performance.now() - t0
@@ -38,8 +42,9 @@ async function call(page: Page) {
             setTimeout(() => (box = r(document.querySelector('.banner.call'))), 400)
           } else if (!stage.dataset.roundCall && seen >= 0) {
             obs.disconnect()
+            clearInterval(sample)
             const card = document.querySelector('.banner.call')
-            done({ seen, gone: t, box, purse: r(document.getElementById('hud-marks')), go: r(document.getElementById('btn-send')), width: card ? card.getBoundingClientRect().width : 0, clip })
+            done({ seen, gone: t, box, purse: r(document.getElementById('hud-marks')), go: r(document.getElementById('btn-send')), width: card ? card.getBoundingClientRect().width : 0, clip, s0, sMax })
           }
         })
         obs.observe(stage, { attributes: true, attributeFilter: ['data-round-call'] })
@@ -54,7 +59,6 @@ for (const mode of ['2d', '3d'] as const) {
   test(`level 27 (${mode}): the round is called as Hollowell's dispatch`, async ({ page }) => {
     test.setTimeout(180_000)
     await open(page, mode)
-    const shutter0 = mode === '3d' ? await page.evaluate(() => (window as unknown as { hedgerow: HG }).hedgerow.depotShutter3d()) : null
     const m = await call(page)
     const s = JSON.stringify(m)
     // (headless 3D steps the sim a few frames a second, so the send-to-call time is held in 2D; the call's own
@@ -69,9 +73,8 @@ for (const mode of ['2d', '3d'] as const) {
     expect(meets(m.box, m.purse), s).toBe(false)
     expect(meets(m.box, m.go), s).toBe(false)
     await expect(page.locator('.banner.call .call-head')).toHaveText(/Hollowell/i)
-    if (mode === '3d') {
-      await expect.poll(() => page.evaluate(() => (window as unknown as { hedgerow: HG }).hedgerow.depotShutter3d()), { timeout: 20_000 }).toBeGreaterThan((shutter0 ?? 0) + 0.4)
-    }
+    // the depot's shutter rolls up during the call (sampled through it: it shuts again 2.5 s into the round)
+    if (mode === '3d') expect(m.sMax, s).toBeGreaterThanOrEqual(Math.min(1, m.s0 + 0.4))
   })
 }
 
