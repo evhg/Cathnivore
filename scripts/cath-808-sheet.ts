@@ -6,7 +6,7 @@ import { cathSvg, type CathPoseId, type CathOutfit } from '../shared/cath/cath'
 const out = process.argv[2] ?? 'cath-808.html'
 const css = readFileSync('shared/cath/cath.css', 'utf8')
 const poses: CathPoseId[] = (process.env.POSES?.split(',') as CathPoseId[] | undefined) ?? ['point', 'wave', 'crossed', 'clasped', 'hip', 'cheer']
-const outfits: CathOutfit[] = ['field', 'market', 'trench']
+const outfits: CathOutfit[] = (process.env.OUTFITS?.split(',') as CathOutfit[] | undefined) ?? ['field', 'market', 'trench']
 const cells = outfits
   .flatMap((o) => poses.map((p) => `<figure><div class="f">${cathSvg({ framing: (process.env.FRAMING as never) ?? 'full', pose: p, outfit: o })}</div><figcaption>${o} ${p}</figcaption></figure>`))
   .join('')

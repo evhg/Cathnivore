@@ -136,7 +136,7 @@ const LOWER: Record<CathOutfit, { trousers: string; line: string; boots: string;
   market: { trousers: '#E9CDBE', line: '#8A6A5A', boots: '#7A3A4A' },
   wax: { trousers: '#5B5446', line: '#2C2820', boots: '#2F6B3A' },
   pinny: { trousers: '#6E7C4B', line: '#2E3520', boots: '#6B4A2B' },
-  gown: { trousers: '#5A1829', line: '#2A0A12', boots: '#2A1A1E', skirt: { fill: '#6E1F33', line: '#2A0A12', to: 772 } },
+  gown: { trousers: '#5A1829', line: '#2A0A12', boots: '#2A1A1E', skirt: { fill: '#6E1F33', line: '#2A0A12', to: 798 } },
   trench: { trousers: '#2A2A30', line: '#0E0F12', boots: '#1C1D22' },
 }
 
@@ -209,9 +209,18 @@ function lowerBody(id: string, outfit: CathOutfit, pose: CathPoseId = 'clasped')
   const o = LOWER[outfit]
   const leg = (d: string) => `<path fill="${o.trousers}" stroke="${o.line}" stroke-width="2" stroke-linejoin="round" d="${d}"/>`
   const boot = (d: string) => `<path fill="${o.boots}" stroke="${C.ink}" stroke-width="1.8" stroke-linejoin="round" d="${d}"/>`
+  // Plan item 909 (critique: the gown's skirt a box wider than her bodice): an A-line skirt from under the bodice's hem
+  // (its width there) flaring over the hips to a hem that sways (the back edge a shade behind), with satin folds
+  // falling from the waist and a sheen down the lit side.
   const skirt = o.skirt
-    ? `<path fill="${o.skirt.fill}" stroke="${o.skirt.line}" stroke-width="2" stroke-linejoin="round" d="M118 490 C114 ${490 + (o.skirt.to - 490) * 0.4} ${108 - (o.skirt.to - 490) * 0.05} ${490 + (o.skirt.to - 490) * 0.75} ${104 - (o.skirt.to - 490) * 0.03} ${o.skirt.to} L${296 + (o.skirt.to - 490) * 0.03} ${o.skirt.to} C${292 + (o.skirt.to - 490) * 0.05} ${490 + (o.skirt.to - 490) * 0.75} 286 ${490 + (o.skirt.to - 490) * 0.4} 282 490 Z"/>
-<path fill="none" stroke="${o.skirt.line}" stroke-width="1.2" opacity="0.5" d="M170 500 C166 ${o.skirt.to - 80} 160 ${o.skirt.to - 30} 158 ${o.skirt.to} M232 500 C236 ${o.skirt.to - 80} 240 ${o.skirt.to - 30} 242 ${o.skirt.to}"/>`
+    ? ((to: number) => `<path fill="${o.skirt!.line}" opacity="0.55" d="M140 490 C126 560 108 660 98 ${to - 4} Q150 ${to + 4} 200 ${to - 2} Q250 ${to + 4} 302 ${to - 4} C292 660 274 560 260 490 Z"/>
+<path fill="${o.skirt!.fill}" stroke="${o.skirt!.line}" stroke-width="2" stroke-linejoin="round" d="M134 490 C124 560 108 660 102 ${to - 6} Q101 ${to} 108 ${to + 1} Q154 ${to + 8} 200 ${to + 3} Q246 ${to + 8} 292 ${to + 1} Q299 ${to} 298 ${to - 6} C292 660 276 560 266 490 Z"/>
+<path fill="#3A0E19" opacity="0.4" d="M134 490 C124 560 108 660 102 ${to - 6} Q101 ${to} 108 ${to + 1} Q130 ${to + 5} 150 ${to + 6} C148 660 146 560 152 490 Z"/>
+${brush([168, 500], [160, 640], [150, to + 2], 0.3, 2.4, 0.3, o.skirt!.line, ' opacity="0.6"')}
+${brush([200, 500], [198, 640], [196, to + 2], 0.3, 1.8, 0.3, o.skirt!.line, ' opacity="0.45"')}
+${brush([234, 500], [244, 640], [252, to + 3], 0.3, 2.2, 0.3, o.skirt!.line, ' opacity="0.5"')}
+${brush([254, 504], [270, 620], [280, to - 6], 0.3, 4, 0.3, C.claretLight, ' opacity="0.5"')}
+${brush([214, 506], [222, 620], [226, to - 8], 0.3, 2.4, 0.3, '#C9667F', ' opacity="0.35"')}`)(o.skirt.to)
     : ''
   // Plan item 292: walking, mid-stride: the front leg reaches out to the viewer's left, the back one bends with its
   // heel lifted off the ground.
@@ -1299,7 +1308,7 @@ function hand(kind: HandKind, x: number, y: number, rot: number, cloth: Cloth): 
       `<path fill="${skin}" stroke="${line}" stroke-width="1.3" stroke-linejoin="round" d="M-9 1 C-12.6 1.5 -13.4 6 -11.2 9.6 C-9.6 9 -8.6 6 -8.4 3 Z"/>`,
     ].join('')
   }
-  const grow = fullFigure ? ` translate(0 12) scale(${FULL_HAND}) translate(0 -12)` : ''
+  const grow = fullFigure ? ` translate(0 12) scale(${kind === 'chin' ? 1.15 : FULL_HAND}) translate(0 -12)` : ''
   return `<g transform="translate(${x} ${y}) rotate(${rot})${grow}">${body}</g>`
 }
 
