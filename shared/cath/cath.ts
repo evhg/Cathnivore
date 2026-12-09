@@ -273,6 +273,31 @@ export const FULL_HEAD = 0.72
 export const FULL_SLIM = 0.9
 
 
+/** The x extent of an SVG path's absolute coordinates (every coordinate pair in it). */
+function xExtent(d: string): [number, number] {
+  const xs = [...d.matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)].map((m) => +m[1]!)
+  return [Math.min(...xs), Math.max(...xs)]
+}
+
+/** Plan item 909: the full figure's proportions in viewBox units, from the drawing's own constants: the head (hair crown
+ *  to chin) and the figure (crown to soles), the face's and the shoulders' widths, the pointing hand (wrist to the
+ *  fingertip), a pearl stud's diameter and the leaf pendant's width. */
+export function fullProportions() {
+  const crown = 262 - (262 - 60) * FULL_HEAD
+  const chin = 262 - (262 - 228) * FULL_HEAD
+  const [f0, f1] = xExtent(FACE)
+  const [j0, j1] = xExtent(JACKET)
+  return {
+    head: chin - crown,
+    figure: FULL_SOLES - crown,
+    headWidth: (f1 - f0) * FULL_HEAD,
+    shoulders: (j1 - j0) * FULL_SLIM,
+    pointHand: (12 + 31) * FULL_HAND,
+    pearl: 4.6 * 1.3 * 2 * FULL_HEAD,
+    pendant: 10 * 1.3 * FULL_SLIM,
+  }
+}
+
 export function cathSvg(options: CathOptions = {}): string {
   watchCathLines()
   const expression = options.expression ?? 'smirk'
@@ -295,6 +320,7 @@ export function cathSvg(options: CathOptions = {}): string {
   const slimOpen = framing === 'full' ? `<g transform="matrix(${FULL_SLIM} 0 0 1 ${+(200 * (1 - FULL_SLIM)).toFixed(2)} 0)">` : ''
   const slimClose = framing === 'full' ? '</g>' : ''
   tailoredSleeves = framing === 'full' || framing === 'half'
+  fullFigure = framing === 'full'
   // Plan item 886: standing at full length she holds a contrapposto: her shoulders, head and arms turn STANCE.shoulderTilt
   // about the waist, the coat below it STANCE.hipTilt the other way (the coat is cut in two at the waist, each half
   // clipped a few units past it so no gap opens at its sides).
@@ -774,22 +800,25 @@ L183 250 Z`
 /** Plan item 524: at full length the field blazer carries on to mid-thigh (it stopped at the waist, which left her
  *  legs 60% of her height, a paper doll's): the same body flaring gently past the hips to a hem at 606, split up the
  *  front below the button so the trousers show as she stands. */
+const JACKET_WAIST = 462
 const JACKET_LONG = JACKET.replace(
   `${'C132 440 125 472 123 495'}
 Q122 501 129 501
 L271 501
 Q278 501 277 495
 C275 472 268 440 262 406`,
-  `C130 440 122 478 118 516
-C114 552 110 582 108 598
+  // Plan item 909 (critique: 'a jacket with no shape'): fitted, nipped in to a waist seam at JACKET_WAIST and
+  // flaring over the hips to the hem (it fell straight from the arm to the hem, a box).
+  `C134 426 132 448 132 ${JACKET_WAIST}
+C132 500 116 556 108 598
 Q107 606 115 606
 L192 606
 L200 566
 L208 606
 L285 606
 Q293 606 292 598
-C290 582 286 552 282 516
-C278 478 270 440 262 406`,
+C284 556 268 500 268 ${JACKET_WAIST}
+C268 448 266 426 262 406`,
 )
 
 /** Plan item 808: at full length the market and noir trenches are real trench coats, flaring from the belted waist
@@ -848,8 +877,17 @@ function fieldOutfit(id: string, long = false): string {
     return `M${x(183)} 250 L${x(160)} 268 L${x(168)} 282 L${x(158)} 290 L200 404 Z`
   }
   const stitch = `fill="none" stroke="${C.oliveLight}" stroke-width="0.9" stroke-dasharray="2.2 2" opacity="0.8"`
-  return `<path fill="url(#${id}-olive)" stroke="${C.oliveLine}" stroke-width="2" stroke-linejoin="round" d="M174 258 C173 250 174 243 177 238 C186 245 214 245 223 238 C226 243 227 250 226 258 Z"/>
-<path fill="${C.oliveDeep}" opacity="0.6" d="M177 238 C186 245 214 245 223 238 L224 246 C214 252 186 252 176 246 Z"/>
+  // Plan item 909 (the bible's 'collar up'): at full length the collar stands high round her neck, its points flared
+  // out (the bust's low stand hid behind her smaller head's neck).
+  const collar = long
+    ? `<path class="cath-collar-up" fill="url(#${id}-olive)" stroke="${C.oliveLine}" stroke-width="2" stroke-linejoin="round" d="M172 262 C169 250 166 236 166 222 C178 232 190 236 200 236 C210 236 222 232 234 222 C234 236 231 250 228 262 Z"/>
+<path fill="${C.oliveDeep}" opacity="0.6" d="M168 228 C180 236 190 240 200 240 C210 240 220 236 232 228 L230 240 C220 248 210 250 200 250 C190 250 180 248 170 240 Z"/>
+<path fill="none" stroke="${C.oliveLight}" stroke-width="0.9" stroke-dasharray="2.2 2" opacity="0.8" d="M169 227 C180 237 190 240 200 240 C210 240 220 237 231 227"/>`
+    : `<path fill="url(#${id}-olive)" stroke="${C.oliveLine}" stroke-width="2" stroke-linejoin="round" d="M174 258 C173 250 174 243 177 238 C186 245 214 245 223 238 C226 243 227 250 226 258 Z"/>
+<path fill="${C.oliveDeep}" opacity="0.6" d="M177 238 C186 245 214 245 223 238 L224 246 C214 252 186 252 176 246 Z"/>`
+  // Plan item 909: at full length the leaf pendant drawn 1.3x about its bail, so it reads 4 px+ at 1440x900.
+  const pend = long ? '<g transform="translate(200 274) scale(1.3) translate(-200 -274)">' : '<g>'
+  return `${collar}
 <path fill="url(#${id}-blouse)" stroke="${C.ink}" stroke-width="1.6" stroke-linejoin="round" d="M182 250 C194 256 206 256 218 250 L222 420 L178 420 Z"/>
 ${brush([208, 268], [212, 300], [206, 336], 0.3, 2.6, 0.3, C.white, ' opacity="0.7"')}
 <path fill="${SKIN}" stroke="${C.skinShade}" stroke-width="1" stroke-linejoin="round" d="M181 250 C192 256 208 256 219 250 L200 300 Z"/>
@@ -857,10 +895,10 @@ ${brush([208, 268], [212, 300], [206, 336], 0.3, 2.6, 0.3, C.white, ' opacity="0
 <path fill="${C.skinShade}" opacity="0.7" d="M182 251 L200 300 L190 268 Z"/>
 ${brush([187, 263], [192, 265], [197, 267], 0.2, 1, 0.2, C.skinDeep, ' opacity="0.7"')}${brush([203, 267], [208, 265], [213, 263], 0.2, 1, 0.2, C.skinDeep, ' opacity="0.7"')}
 <path fill="none" stroke="url(#${id}-gold)" stroke-width="1.3" d="M183 254 Q200 296 217 254"/>
-<circle cx="200" cy="274.6" r="1.6" fill="none" stroke="url(#${id}-gold)" stroke-width="1"/>
+${pend}<circle cx="200" cy="274.6" r="1.6" fill="none" stroke="url(#${id}-gold)" stroke-width="1"/>
 <path fill="url(#${id}-leaf)" stroke="${C.leafDeep}" stroke-width="0.9" d="M200 274 C195 279 196 286 200 289 C204 286 205 279 200 274 Z"/>
 <path fill="none" stroke="${C.leafLight}" stroke-width="0.6" d="M200 276 L200 287"/>
-<circle cx="201.6" cy="279" r="0.9" fill="${C.white}" opacity="0.8"/>
+<circle cx="201.6" cy="279" r="0.9" fill="${C.white}" opacity="0.8"/></g>
 ${garment(id, 'jk', long ? JACKET_LONG : JACKET, `url(#${id}-olive)`, C.oliveLine, C.oliveDeep, 'twill')}
 ${brush([140, 300], [146, 360], [134, 500], 0.4, 2.4, 0.4, C.oliveDeep, ' opacity="0.8"')}
 ${brush([260, 300], [254, 360], [266, 500], 0.4, 2.2, 0.4, C.oliveDeep, ' opacity="0.6"')}
@@ -872,6 +910,9 @@ ${brush([224, 424], [228, 460], [222, 500], 0.3, 1.8, 0.3, C.oliveDeep, ' opacit
 ${long
     ? `<path fill="${C.oliveShade}" stroke="${C.oliveLine}" stroke-width="1.3" stroke-linejoin="round" d="M128 520 L170 523 L169 534 L127 531 Z M272 520 L230 523 L231 534 L273 531 Z"/>
 <path fill="none" stroke="${C.oliveLine}" stroke-width="1.4" stroke-linecap="round" d="M200 423 L200 566"/>
+<path class="cath-waist-seam" fill="none" stroke="${C.oliveLine}" stroke-width="1.3" stroke-linecap="round" opacity="0.8" d="M133 ${JACKET_WAIST} Q166 ${JACKET_WAIST + 6} 198 ${JACKET_WAIST + 4} M202 ${JACKET_WAIST + 4} Q234 ${JACKET_WAIST + 6} 267 ${JACKET_WAIST}"/>
+<path ${stitch} d="M134 ${JACKET_WAIST + 4} Q166 ${JACKET_WAIST + 10} 197 ${JACKET_WAIST + 8} M203 ${JACKET_WAIST + 8} Q234 ${JACKET_WAIST + 10} 266 ${JACKET_WAIST + 4}"/>
+<path fill="none" stroke="${C.oliveDeep}" stroke-width="1.2" stroke-linecap="round" opacity="0.55" d="M160 380 Q163 ${JACKET_WAIST - 30} 162 ${JACKET_WAIST + 6} M240 380 Q237 ${JACKET_WAIST - 30} 238 ${JACKET_WAIST + 6}"/>
 <path ${stitch} d="M114 598 L190 598 M210 598 L286 598"/>
 ${brush([200, 470], [199, 520], [200, 560], 0.3, 1.4, 0.3, C.rim, ' opacity="0.4"')}`
     : `<path fill="${C.oliveShade}" stroke="${C.oliveLine}" stroke-width="1.3" stroke-linejoin="round" d="M134 448 L168 452 L167 462 L135 458 Z M266 448 L232 452 L233 462 L265 458 Z"/>`}
@@ -1051,9 +1092,11 @@ ${band(`${id}-scrim`, wrap, -2.5, 1.5, C.white, 0.7)}`
 
 function accessories(id: string, outfit: CathOutfit): string {
   // Pearl studs, and a pasture-green leaf clip in her hair (VISION: "a cute touch").
-  const pearl = (cx: number) => `<circle cx="${cx + 0.8}" cy="181.4" r="4.8" fill="#000" opacity="0.25"/>
-<circle cx="${cx}" cy="180" r="4.6" fill="url(#${id}-pearl)" stroke="#8C7F70" stroke-width="0.9"/>
-<circle cx="${cx - 1.4}" cy="178.4" r="1.4" fill="${C.white}"/>`
+  // Plan item 909: at full length (her head drawn at FULL_HEAD) a pearl is drawn 1.3x, so it still reads 4 px+ at 1440x900.
+  const k = fullFigure ? 1.3 : 1
+  const pearl = (cx: number) => `<circle cx="${cx + 0.8}" cy="181.4" r="${n1(4.8 * k)}" fill="#000" opacity="0.25"/>
+<circle cx="${cx}" cy="180" r="${n1(4.6 * k)}" fill="url(#${id}-pearl)" stroke="#8C7F70" stroke-width="0.9"/>
+<circle cx="${cx - 1.4 * k}" cy="${180 - 1.6 * k}" r="${n1(1.4 * k)}" fill="${C.white}"/>`
   const clip = `<g transform="translate(236 92) rotate(28)">
 <path fill="#000" opacity="0.3" transform="translate(-1.5 2)" d="M0 -12 C-8 -6 -8 6 0 12 C8 6 8 -6 0 -12 Z"/>
 <path fill="url(#${id}-leaf)" stroke="${C.leafDeep}" stroke-width="1.2" d="M0 -12 C-8 -6 -8 6 0 12 C8 6 8 -6 0 -12 Z"/>
@@ -1094,6 +1137,11 @@ const CLOTH: Record<CathOutfit, Cloth> = {
 
 /** Plan item 808: set while a full-length figure draws, so its sleeves taper (cathSvg is synchronous). */
 let tailoredSleeves = false
+/** Plan item 909: set while drawing the full-length figure (hands and pearls drawn larger, the jacket nipped). */
+let fullFigure = false
+/** Plan item 909 (critique: 'tiny hands'): at full length her hands are drawn FULL_HAND as large about the wrist, so a
+ *  hand runs about three-quarters of her face's length (at the bust's scale they were half a real hand's). */
+export const FULL_HAND = 1.4
 
 /** Points along an 'M x y (Q cx cy x y | L x y)+' path, with the indices where each segment ends. */
 function samplePath(d: string, steps = 10): { pts: [number, number][]; joints: number[] } {
@@ -1251,7 +1299,8 @@ function hand(kind: HandKind, x: number, y: number, rot: number, cloth: Cloth): 
       `<path fill="${skin}" stroke="${line}" stroke-width="1.3" stroke-linejoin="round" d="M-9 1 C-12.6 1.5 -13.4 6 -11.2 9.6 C-9.6 9 -8.6 6 -8.4 3 Z"/>`,
     ].join('')
   }
-  return `<g transform="translate(${x} ${y}) rotate(${rot})">${body}</g>`
+  const grow = fullFigure ? ` translate(0 12) scale(${FULL_HAND}) translate(0 -12)` : ''
+  return `<g transform="translate(${x} ${y}) rotate(${rot})${grow}">${body}</g>`
 }
 
 /** Plan item 778: a gallery host's pointer through her fist at (x, y): an ebony rod a little behind the fist and `len`

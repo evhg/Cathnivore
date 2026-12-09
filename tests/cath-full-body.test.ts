@@ -162,3 +162,30 @@ describe('contrapposto (plan item 886)', () => {
     expect(cathSvg({ framing: 'bust' })).not.toContain('class="cath-shoulders"')
   })
 })
+
+// Plan item 909: the full figure drawn to the character bible's proportions. At 1440x900 the campaign's Cath stands
+// about 535 px from crown to soles; her pearls and pendant read 4 px+ there and her pointing hand 24 px+.
+describe('bible proportions (plan item 909)', () => {
+  it('a 14-16% head, shoulders 1.6x its width, hands, pearls and pendant at reading size', async () => {
+    const { fullProportions } = await import('../shared/cath/cath')
+    const p = fullProportions()
+    expect(p.head / p.figure).toBeGreaterThanOrEqual(0.14)
+    expect(p.head / p.figure).toBeLessThanOrEqual(0.16)
+    expect(p.shoulders / p.headWidth).toBeGreaterThanOrEqual(1.6)
+    const px = 535 / p.figure
+    expect(p.pearl * px).toBeGreaterThanOrEqual(4)
+    expect(p.pendant * px).toBeGreaterThanOrEqual(4)
+    expect(p.pointHand * px).toBeGreaterThanOrEqual(24)
+    // the hand runs 0.4x+ her head's height (it was a third)
+    expect(p.pointHand / p.head).toBeGreaterThanOrEqual(0.45)
+  })
+  it('the full figure has a fitted jacket with a waist seam, and big hands; the bust neither', async () => {
+    const { FULL_HAND } = await import('../shared/cath/cath')
+    const full = cathSvg({ framing: 'full', pose: 'point' })
+    expect(full).toContain('cath-waist-seam')
+    expect(full).toContain(`scale(${FULL_HAND})`)
+    const bust = cathSvg({ framing: 'bust', pose: 'point' })
+    expect(bust).not.toContain('cath-waist-seam')
+    expect(bust).not.toContain(`scale(${FULL_HAND})`)
+  })
+})
