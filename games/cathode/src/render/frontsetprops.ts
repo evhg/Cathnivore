@@ -399,8 +399,9 @@ function ghost(k: Kit): string[] {
   // moulded olive shell with a dark rim, its bed of charcoal egg-crate foam with the rifle's shape cut out of it and
   // empty (she carries the rifle), five rounds in their own slots, steel latches down its edge, and the lid swung out
   // toward the lens on its hinge, its own foam facing her. Built in the case's frame (x across, y along, z out of its
-  // face) and placed leaning as before.
-  rifleCase(k, new THREE.Matrix4().compose(new THREE.Vector3(-1.3, 0.56, -1.24), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.2, 0.22)), new THREE.Vector3(1, 1, 1)));
+  // face) and placed leaning as before. (Plan item 977: 0.3 m nearer her, x -1.0 (was -1.3): at 1440x900 it stood behind
+  // the class list's Wirewitch and Fixer rows, 380-470 px, and read through their icons.)
+  rifleCase(k, new THREE.Matrix4().compose(new THREE.Vector3(-1.0, 0.56, -1.24), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.2, 0.22)), new THREE.Vector3(1, 1, 1)));
   // Plan item 767: two more, so the roof reads as a place: a tarped stack of crates at her left and a TV aerial on its
   // mast at her right with a lamp on its crown.
   k.begin("tarp-crates");
