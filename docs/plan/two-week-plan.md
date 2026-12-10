@@ -9101,7 +9101,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - New e2e coach-pointer spec: round 1's arrow and card match the advice; one tap on another card clears both; shots P and D.
 - **Size:** 2
 
-## 959. [ ] Cathnivore title P: today's Daily as a ticket *(plan1210a)*
+## 959. [ ] Cathnivore title P: today's Daily as a ticket *(plan1210a)* *(lane A, in progress)*
 - **Today** (cath-title-P 203-370 x 695-750: 'Daily Market #39 / after the tutorial'; cath-title-D 860-1395 x 760-850 has the number, 'No sale yet' and 'NEXT #40 in 20h 38m'): the phone, the main device, has no status or countdown, so the daily habit is invisible.
 - **Build:**
   - A torn market ticket as tall as the Quick Game tag, a perforated stub: '#39' in figures, its status ('No sale yet' or 'Sold out: 7 of 7'), 'Next in 20h 38m' ticking each minute.
