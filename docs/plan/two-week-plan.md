@@ -9255,7 +9255,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** no tower or prop pixel over a road cell in the 4 shots (script); road to plot contrast 3:1 or more; lorry types told apart at 390 (24 px long or more); stills and key art re-shot; tuning untouched.
 - **Size:** 3
 
-## 975. [ ] Hedgerow 3D phone: frame the whole lane *(plan1210d)*
+## 975. [ ] Hedgerow 3D phone: frame the whole lane *(plan1210d)* *(lane B, in progress)*
 - **Today** (hedge-l27-3d-P): about 120 px of fog and sky under the HUD (100-220); the field cut at both sides and the depot off-frame (an arrow chip stands for it); the CLOSER pill and the '47 TO GO' card on playable tiles. (968 is the road's look; this is the camera.)
 - **Build:** a portrait camera fitting the lane from depot to farmhouse; overlays in reserved margins.
 - **Accept (390x844, 375x667):** depot and the whole path in frame at a round's start on l27 and l34; sky band 40 px or less; a spec finds no HUD rect over a projected placeable tile; shots P and D.
