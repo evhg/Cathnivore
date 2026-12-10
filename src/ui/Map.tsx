@@ -115,6 +115,9 @@ interface Props {
   underNames?: ReactElement
   /** Plan item 671: the region plates wear their short names (`SHORT_NAMES`), for a small board. */
   shortNames?: boolean
+  /** Item 954: Kingsmarket's plate rides the lower part of its hex, out of the middle row, so a small board (the phone
+   *  title's) has room for every region's full name. */
+  centreLow?: boolean
   /** Plan item 141: the action being looked at, as a ghost piece on each region it could play into. */
   ghost?: { regions: RegionId[]; sign: '+' | '-' }
   /** Plan item 402: the region Cath's suggestion plays into: a chalk ring with her green stake (`lit` when the
@@ -923,7 +926,7 @@ export function TerrainArt({ type, id }: { type: RegionType; id: string }) {
   )
 }
 
-export default function Map({ state, enemyTurn, highlight, threat, onSelect, onInspect, inspected, faces, underNames, shortNames, ghost, pick, aim, stamp, featured, aiming, onHoverRegion, showcase, peekPieces }: Props) {
+export default function Map({ state, enemyTurn, highlight, threat, onSelect, onInspect, inspected, faces, underNames, shortNames, centreLow, ghost, pick, aim, stamp, featured, aiming, onHoverRegion, showcase, peekPieces }: Props) {
   const active = state.config.activeRegions
   const layout = placedLayout(state.config.layout ?? 'ring', state.config.placement)
   const fit = layoutFit(layout, active)
@@ -1096,7 +1099,7 @@ export default function Map({ state, enemyTurn, highlight, threat, onSelect, onI
       live = false
     }
     // hexPx: a measured board re-renders each status disc's size and estimated place, so it's fitted again.
-  }, [active.length, hexPx, shortNames])
+  }, [active.length, hexPx, shortNames, centreLow])
 
   // every producer with a stall on the board, in the face this moment gives them (a superset of the stalls drawn)
   const portraitKeys = (() => {
@@ -1650,6 +1653,8 @@ export default function Map({ state, enemyTurn, highlight, threat, onSelect, onI
         const def = REGIONS[id]
         const plate = (shortNames && SHORT_NAMES[id]) || def.name
         const { x, y } = hexCenter(id, layout)
+        // the name's baseline: the hex's upper part, or for item 954's low centre plate its lower part
+        const ny = centreLow && id === 'kingsmarket' ? y + HEX_R * 0.34 : y - HEX_R * 0.62
         return (
           <g key={`name-${id}`} className="region-sign" data-sign={id} pointerEvents="none">
             {/* AAA UI M4 fix: a sentence-case Fraunces plaque, sized to the set name once the face has
@@ -1657,7 +1662,7 @@ export default function Map({ state, enemyTurn, highlight, threat, onSelect, onI
             <rect
               className="region-plaque"
               x={x - plate.length * 4.3 - 8}
-              y={y - HEX_R * 0.62 - 15}
+              y={ny - 15}
               width={plate.length * 8.6 + 16}
               height={21}
               rx={4}
@@ -1665,7 +1670,7 @@ export default function Map({ state, enemyTurn, highlight, threat, onSelect, onI
               stroke="var(--ink)"
               strokeWidth={1.5}
             />
-            <text x={x} data-x={x} y={y - HEX_R * 0.62} textAnchor="middle" className="region-name" data-full={plate} data-short={SHORT_NAMES[id] !== plate ? SHORT_NAMES[id] : undefined}>
+            <text x={x} data-x={x} y={ny} textAnchor="middle" className="region-name" data-full={plate} data-short={SHORT_NAMES[id] !== plate ? SHORT_NAMES[id] : undefined}>
               {plate}
             </text>
             {/* Plan item 550: one status per region on its banner's end: free (a leaf), or how many Hollowell pieces
@@ -1675,7 +1680,7 @@ export default function Map({ state, enemyTurn, highlight, threat, onSelect, onI
               const n = r.outlets + r.buyouts + r.doubt
               const control = regionControl(r)
               const label = `${def.name}: ${control === 'free' ? 'free' : control === 'held' ? 'held by Hollowell' : 'contested'}${control === 'free' ? '' : `, ${n} Hollowell ${n === 1 ? 'piece' : 'pieces'}`}`
-              const cy = y - HEX_R * 0.62 - 4.5
+              const cy = ny - 4.5
               // Plan item 550: at least 28 px across on a desktop and about 23 on a phone, whatever the board's scale
               // (`fitPlaques` flips a disc to its plate's left end where the right would meet the next region's plate).
               const sr = Math.max(13, (11.5 * HEX_R) / Math.max(24, hexPx ?? 72))

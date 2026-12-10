@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test'
 
 // Plan item 671: the phone title is one composition. Cath's face stays clear of the board, the seven regions keep
-// short name plates (no two touching, each inside the board), and on the day's opening the board deals its pieces
-// in over 400 ms or more; reduced motion gets the opening's fade instead.
+// name plates (no two touching, each inside the board), and on the day's opening the board deals its pieces in over
+// 400 ms or more; reduced motion gets the opening's fade instead. Item 954: the plates say the regions' full names, as
+// the game, setup and the D title do (the short 'Moor' and 'Kings' taught a first-timer wrong names): Kingsmarket's
+// plate sits low in its hex, out of the middle row, and Cath's figure covers none of a plate's letters.
 test.beforeEach(async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone', 'the upright phone')
   await page.setViewportSize({ width: 390, height: 844 })
@@ -28,6 +30,16 @@ test('Cath\'s face is clear of the board and all seven regions wear a readable p
       const disc = g.querySelector('.region-status')?.getBoundingClientRect()
       return {
         text: name.textContent,
+        // what's drawn over the name's ends and middle: the board's own parts, never Cath's figure
+        covered: [0.04, 0.5, 0.96].some((f) => {
+          const r = name.getBoundingClientRect()
+          const top = document.elementFromPoint(r.x + r.width * f, r.y + r.height / 2)
+          // (her svg's own box is transparent, and below 80% of its height her coat's hem fades out under a mask
+          // (item 609), still hit-tested: only an opaque, drawn part of her counts)
+          const svg = document.querySelector('.title-cath svg')!.getBoundingClientRect()
+          const y = r.y + r.height / 2
+          return !!top?.closest('.title-cath') && top.tagName.toLowerCase() !== 'svg' && y < svg.y + svg.height * 0.8
+        }),
         shown: getComputedStyle(name).display !== 'none' && name.getBoundingClientRect().width > 0,
         px: parseFloat(getComputedStyle(name).fontSize) * (name.getScreenCTM()?.a ?? 1),
         plate: { x: plate.x, y: plate.y, width: plate.width, height: plate.height },
@@ -35,9 +47,10 @@ test('Cath\'s face is clear of the board and all seven regions wear a readable p
       }
     }),
   )
-  expect(signs.map((s) => s.text).sort()).toEqual(['Brindle', 'Kings', 'Moor', 'Oak', 'River', 'Salt', 'Shingle'])
+  expect(signs.map((s) => s.text).sort()).toEqual(['Brindle Hills', 'Highmoor', 'Kingsmarket', 'Oakvale', 'Rivermead', 'Saltmarsh', 'Shingle Bay'])
   for (const s of signs) {
     expect(s.shown, s.text!).toBe(true)
+    expect(s.covered, `${s.text} under Cath`).toBe(false)
     expect(s.px, s.text!).toBeGreaterThanOrEqual(11.95)
     // inside the board, the status disc too
     for (const b of [s.plate, s.disc].filter(Boolean) as Box[]) {

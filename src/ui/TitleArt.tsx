@@ -68,7 +68,7 @@ export default function TitleArt({ first = false }: { first?: boolean }) {
           {picture ? (
             <TitleBoardPicture state={state}>{movers}</TitleBoardPicture>
           ) : (
-            <Map state={state} shortNames={small} underNames={movers} />
+            <Map state={state} centreLow={small} underNames={movers} />
           )}
         </div>
       </div>
@@ -283,7 +283,8 @@ function TitleBoardPicture({ state, children }: { state: GameState; children: Re
   )
 }
 
-/** Plan item 671: the phone title's layout (the CSS's own 760 px break), following a resize or rotation. */
+/** Plan item 671: the phone title's layout (the CSS's own 760 px break), following a resize or rotation. Item 954: it
+ *  sets Kingsmarket's plate low in its hex (`centreLow`), so every region keeps its full name on the small board. */
 function useNarrow(): boolean {
   const query = '(max-width: 760px)'
   const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia?.(query).matches === true)

@@ -2273,6 +2273,8 @@ html.no-animations .title-beat *, html.no-animations .title-cath[data-beat] .tit
 @media (max-width: 600px) and (min-height: 760px) {
   .title-art.title-table .title-cath,
   .title-screen:has(.title-menu > :nth-child(5)) .title-art.title-table .title-cath { z-index: var(--z-lift); }
+  /* Item 954: the board names its regions in full (Highmoor, not Moor), so her sleeve steps left off the plate */
+  .title-art.title-table .title-cath { translate: -20px 0; }
   /* her half-length figure ends at her coat's hem: it settles into the cloth rather than stopping on a hard line */
   .title-art.title-table .title-cath svg { mask-image: linear-gradient(180deg, var(--ink) 80%, transparent 99%); }
   .title-art.title-table .title-board {
