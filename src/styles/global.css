@@ -5979,6 +5979,127 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
   .setup[data-phone-steps] .setup-producers .pair-panel { display: none; }
 }
 
+/* Plan item 970: the upright phone's Setup as a staged stall. Each step is whole on one screen above Start: step 1's
+   four producers are a 2x2 of portrait cards (the third was cut at the screen's edge in a swiped row), the pair's
+   powers one line each under them; step 2's board fills the width; step 3 is Hollowell's pinned memo (the desktop's
+   card) under a smaller board. The rail says the step showing and the others' picks; Enlarge is a lens in the board's
+   top corner, off the rail's line. Type 14 px or more. */
+@media (max-width: 599.98px) and (orientation: portrait) {
+  .setup[data-phone-steps] .setup-board-zoom { align-items: flex-start; padding: 32px 8px 0; }
+  .setup[data-phone-steps] .setup-board-zoom-chip {
+    display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%;
+    background: var(--paper-hi); box-shadow: 0 0 0 1.5px var(--rule), var(--e2);
+  }
+  .setup[data-phone-steps] .setup-board-zoom-chip svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+
+  /* The rail: the step showing says its question; the others say their pick. */
+  .setup[data-phone-steps] .setup-dot { min-height: 48px; }
+  .setup[data-phone-steps] .setup-dot :is(.setup-dot-word, .setup-dot-pick) { font-size: var(--fs-small); line-height: 1.15; white-space: nowrap; }
+  .setup[data-phone-steps] .setup-dot:not([aria-current='step']) .setup-dot-word { display: none; }
+  .setup[data-phone-steps] .setup-dot[aria-current='step'] .setup-dot-pick { display: none; }
+  .setup[data-phone-steps] .setup-dot-pick { font-weight: 700; color: var(--ink); }
+
+  /* Step 1: the four producers in two rows of two, each a portrait beside the first name, farm and power. */
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-producers .producer-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 4px 0 2px; overflow: visible;
+  }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-producers .producer-grid .producer-card {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-rows: auto; align-content: center; column-gap: 8px; row-gap: 2px;
+    min-height: 0; padding: 6px 8px 6px 6px; border-width: 1.5px; border-top-width: 1.5px; border-left-width: 5px; border-radius: 8px;
+    text-align: start; transform: none;
+  }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-producers .producer-grid .producer-card:has(input:checked) { transform: translateY(-2px); }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-producers .producer-card::after { content: none; }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-producers .producer-card .pc-portrait { grid-column: 1; grid-row: 1 / span 2; align-self: center; border-radius: 6px; }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-producers .producer-card .pc-portrait svg { width: auto; height: 44px; aspect-ratio: 5 / 6; }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-producers .producer-card .pc-trade { display: none; }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-producers .producer-card .pc-short {
+    grid-column: 2; margin: 0; padding: 0; border: 0; background: none; font-size: var(--fs-h3); line-height: 1.1;
+  }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-producers .producer-card .pc-farm { grid-column: 2; font-size: var(--fs-small); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-producers .producer-card .pc-stamp { grid-column: 1 / -1; justify-self: start; max-width: 100%; margin: 4px 0 0; font-size: var(--fs-small); }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-producers .producer-card .pc-stamp[data-long] { letter-spacing: -0.01em; }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-producers .producer-card :is(.pc-ability, .pc-role, .recommended-badge) { display: none; }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-producers .producer-card .pc-pick { top: 4px; right: 4px; width: 22px; height: 22px; line-height: 22px; }
+  .setup[data-phone-steps] .setup-producers-head h2,
+  .setup[data-phone-steps] .setup-producers-head .setup-recommend { font-size: var(--fs-small); }
+  .setup[data-phone-steps] .setup-producers-head .rec-use { display: none; }
+  .setup[data-phone-steps] .setup-producers-head .rec-word { display: inline-block; }
+  .setup[data-phone-steps] .setup-producers-head .rec-word::first-letter { text-transform: uppercase; }
+
+  /* ...and the pair's powers, one line each, in their colour. */
+  .setup[data-phone-steps] .setup-panel > .pair-cards { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .setup[data-phone-steps] .pair-card {
+    position: relative; display: block; min-width: 0; min-height: 32px; padding: 5px 10px 5px 40px; border-radius: 6px;
+    background: color-mix(in srgb, var(--paper-hi) 94%, transparent); box-shadow: inset 3px 0 0 var(--pc, var(--rule)), 0 1px 0 var(--rule);
+    font-size: var(--fs-small); line-height: 1.25; color: var(--ink);
+  }
+  .setup[data-phone-steps] .pair-card-icon { position: absolute; left: 10px; top: 50%; translate: 0 -50%; display: grid; place-items: center; }
+  .setup[data-phone-steps] .pair-card-icon svg { width: 24px; height: 24px; }
+  .setup[data-phone-steps] .pair-card-name { font-weight: 800; }
+  .setup[data-phone-steps] .pair-card-name::after { content: ': '; }
+  .setup[data-phone-steps] .pair-card.is-empty { padding-left: 10px; text-align: center; font-style: italic; }
+
+  /* Step 1's producers keep their height; the thumbnail board above gives way (to its 96 px floor). */
+  .setup[data-phone-steps][data-step='1'] .setup-table.setup-track { flex-shrink: 0; }
+  /* The track holds the step showing only (item 877 did this for step 1), so step 2's board isn't sized by step 3's memo. */
+  .setup[data-phone-steps]:not([data-step='2']) .setup-panel[data-panel='2'],
+  .setup[data-phone-steps]:not([data-step='3']) .setup-panel[data-panel='3'] { height: 0; overflow: visible; }
+  /* (the map names keep one line at 14 px: each tile stacks its thumbnail over its name) */
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-seed .layout-picker .layout-tile {
+    flex-direction: column; justify-content: center; gap: 1px; min-height: 44px; padding: 3px 4px 4px; text-align: center;
+  }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-seed .layout-tile .board-mini { width: 22px; height: 22px; }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-seed .layout-tile .layout-name { line-height: 1.1; white-space: nowrap; }
+  /* Step 3: the level's memo pinned under Hollowell's three slips; the board keeps the rest of the height. */
+  .setup[data-phone-steps] .setup-table[data-setup-table] .difficulty-sheet {
+    position: relative; margin: 12px 4px 4px; padding: 8px 12px 10px; border-radius: 3px; transform: rotate(-0.6deg);
+    background: var(--mat-paper); box-shadow: 0 0 0 1px var(--rule), 0 6px 10px color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .difficulty-sheet::before {
+    content: ''; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--hollowell-highlight), var(--hollowell-lo) 60%, var(--hollowell-ink));
+  }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .difficulty-sheet .memo-head {
+    display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 4px; padding-bottom: 3px; border-bottom: 2px solid var(--hollowell);
+    font-size: var(--fs-small); font-weight: 800; letter-spacing: 0.05em; line-height: 1.1; text-transform: uppercase; white-space: nowrap; color: var(--hollowell-ink);
+  }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .difficulty-sheet .memo-stamp {
+    display: inline-block; padding: 1px 6px; border: 2px solid var(--short-ink-shelf); border-radius: 3px; color: var(--short-ink-shelf);
+    font-size: var(--fs-small); letter-spacing: 0.1em; transform: rotate(-6deg);
+  }
+  /* (the picked slip above wears the level's stamp; the memo names it in its head instead of a second stamp) */
+  .setup[data-phone-steps] .setup-table[data-setup-table] .difficulty-sheet .memo-head .memo-stamp { padding: 0; border: 0; transform: none; letter-spacing: 0.05em; }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .difficulty-sheet .difficulty-line { display: none; }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .difficulty-sheet dl { display: grid; grid-template-columns: auto 1fr; grid-auto-flow: row; column-gap: 10px; row-gap: 2px; margin: 0; }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .difficulty-sheet dl > div { display: contents; }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .difficulty-sheet :is(dt, dd) { font-size: var(--fs-small); line-height: 1.3; white-space: normal; overflow: visible; }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .difficulty-sheet dt { font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .difficulty-sheet dd { margin: 0; font-family: var(--font-voice); font-style: italic; color: var(--ink); }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .difficulty-sheet .is-changed dd { font-weight: 700; color: var(--hollowell-ink); }
+  .setup[data-phone-steps] .setup-table[data-setup-table] .difficulty-sheet .is-changed::before { content: none; }
+  .setup[data-phone-steps] .setup-dot .setup-dot-n,
+  .setup[data-phone-steps] .setup-event-pennant,
+  .setup[data-phone-steps] .setup-table[data-setup-table] .producer-card .pc-pick,
+  .setup[data-phone-steps] .setup-start .open-sign-kicker,
+  .setup[data-phone-steps] .setup-seed .setup-advanced,
+  .setup[data-phone-steps] .setup-table[data-setup-table] .setup-seed .layout-tile .layout-name,
+  .setup[data-phone-steps] .mode-name small,
+  .setup[data-phone-steps] .setup-table[data-setup-table] .memo-slip > :is(.memo-slip-head, .memo-slip-stamp),
+  .setup[data-phone-steps] .setup-panel .settings-card > h2,
+  .setup[data-phone-steps] .setup-panel .settings-card > div > h2 { font-size: var(--fs-small); }
+}
+/* A short phone (375x667): step 2's board takes the map row's height (the three names below pick the map, and Cath
+   says its name and blurb), so it keeps 300 px of width. */
+@media (max-width: 599.98px) and (orientation: portrait) and (max-height: 799px) {
+  .setup[data-phone-steps] .setup-panel > .pair-cards { display: none; }
+}
+@media (max-width: 599.98px) and (orientation: portrait) and (max-height: 740px) {
+  .setup[data-phone-steps] .setup-seed .map-stage { display: none; }
+  .setup[data-phone-steps] .setup-header-stand { height: 104px; }
+  .setup[data-phone-steps] .setup-dot { min-height: 44px; gap: 0; }
+}
+
 /* Plan item 882: on a tall desktop step 3's column ended 188 px above the cloth's foot (1440x900): the tin lists the
    market's three weeks under its pins, what each makes cheaper, this week's in the pin's red. */
 @media (min-width: 1280px) and (min-height: 861px) {

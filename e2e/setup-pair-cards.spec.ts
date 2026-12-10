@@ -26,9 +26,25 @@ test('setup pair cards at 1440x900', async ({ page }, testInfo) => {
   await expect(page.locator('.setup-cath-says .says-hello')).toHaveCount(0, { timeout: 4000 })
 })
 
-test('setup pair cards: hidden on a short desktop and a phone', async ({ page }, testInfo) => {
+// Plan item 970: a phone of 800 px or more shows them on step 1, one line each under the four producers; a shorter
+// phone (375x667) leaves them to the cards' power stamps.
+test('setup pair cards: on a tall phone, step 1 lists one per picked producer', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone', 'phone layout')
+  await page.goto('/')
+  await page.getByText('Quick Game').click()
+  const cards = page.locator('[data-pair-cards] .pair-card')
+  await expect(cards).toHaveCount(2)
+  await expect(cards.first()).toBeVisible()
+  await expect(cards.first()).toContainText("Mara's Injunction")
+  const start = await page.locator('.setup-start').boundingBox()
+  const last = await cards.last().boundingBox()
+  expect(last!.y + last!.height).toBeLessThanOrEqual(start!.y)
+})
+
+test('setup pair cards: hidden on a short desktop and a short phone', async ({ page }, testInfo) => {
   if (testInfo.project.name === 'desktop-chromium') await page.setViewportSize({ width: 1280, height: 800 })
-  else test.skip(testInfo.project.name !== 'phone', 'desktop or phone')
+  else if (testInfo.project.name === 'phone') await page.setViewportSize({ width: 375, height: 667 })
+  else test.skip(true, 'desktop or phone')
   await page.goto('/')
   await page.getByText('Quick Game').click()
   await expect(page.getByRole('heading', { name: 'Quick Game' })).toBeVisible()

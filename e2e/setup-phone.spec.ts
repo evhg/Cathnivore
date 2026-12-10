@@ -51,11 +51,11 @@ test('the phone Setup is three steps on one screen: every control whole and clea
 
   const steps: Array<Array<[Locator, string]>> = [
     [
-      // Plan item 877: the producers are a swiped row of portrait cards; each is brought into view in its row.
+      // Plan item 970 (was 877's swiped row): the four producers are a 2x2 of cards, all on the screen.
       ...(await page.locator('.producer-card').all()).map((c, i) => [c, `producer ${i + 1}`] as [Locator, string]),
       ...(await page.locator('.setup-mode label').all()).map((c, i) => [c, `mode ${i + 1}`] as [Locator, string]),
       [page.getByRole('button', { name: 'Use recommended pair' }), 'recommended'],
-      ...(await page.locator('.producer-card[data-seat] .pc-ability').all()).map((c, i) => [c, `ability ${i + 1}`] as [Locator, string]),
+      ...(await page.locator('[data-pair-cards] .pair-card').all()).map((c, i) => [c, `power ${i + 1}`] as [Locator, string]),
     ],
     [
       ...(await page.locator('.layout-tile').all()).map((c, i) => [c, `map ${i + 1}`] as [Locator, string]),
@@ -65,25 +65,25 @@ test('the phone Setup is three steps on one screen: every control whole and clea
     ],
     (await page.locator('.setup-difficulty label').all()).map((c, i) => [c, `difficulty ${i + 1}`] as [Locator, string]),
   ]
-  expect(steps.flat().length).toBe(4 + 2 + 1 + 2 + 3 + 3 + 3)
+  expect(steps.flat().length).toBe(4 + 2 + 1 + 2 + 3 + 3 + 3) // 2: the pair's power lines
   for (const [i, controls] of steps.entries()) {
     await showStep(page, i)
     for (const [el, what] of controls) {
-      if (/producer|ability/.test(what)) await el.evaluate((e) => e.closest('.producer-card')!.scrollIntoView({ inline: 'nearest', block: 'nearest' }))
       await clearOfStart(page, el, `step ${i + 1}: ${what}`)
     }
     await clearOfStart(page, page.getByRole('button', { name: 'Start' }), 'Start')
     expect(await page.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
   }
 
-  // Plan item 877 (it retires item 572's tap-to-read stamps on a phone): each card writes out its power's rule under
-  // its stamp, whole, and Cath's line on the pair sits in her bubble.
+  // Plan item 970 (after 877): each card carries its power's stamp, whole; the picked pair's powers are one line each
+  // under the four (their full rules are in the checkbox's name), and Cath's line on the pair sits in her bubble.
   await showStep(page, 0)
   await expect(page.locator('.pair-panel')).toBeHidden()
   const ines = page.locator('.producer-card[data-producer="ines"]')
   await expect(ines.locator('.pc-stamp')).toContainText('Second Opinion')
-  await expect(ines.locator('.pc-ability')).toHaveText('Remove 1 Doubt from a region with your Stall, at no cost.')
-  for (const a of await page.locator('.producer-card .pc-ability').all()) expect(await a.evaluate((el) => el.scrollHeight <= el.clientHeight + 1 && parseFloat(getComputedStyle(el).fontSize) >= 13)).toBe(true)
+  await expect(page.getByRole('checkbox', { name: /Remove 1 Doubt from a region with your Stall, at no cost/ })).toHaveCount(1)
+  await expect(page.locator('[data-pair-cards] .pair-card').first()).toContainText("Ines's Second Opinion")
+  for (const a of await page.locator('.producer-card .pc-stamp').all()) expect(await a.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && parseFloat(getComputedStyle(el).fontSize) >= 14)).toBe(true)
   await expect(page.locator('.setup-cath-line')).toContainText('Doubt cleared')
 
   // Step 2: one large board between the arrows (plan item 502: the opening table you'll play); the arrows and the

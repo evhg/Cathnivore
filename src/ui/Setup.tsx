@@ -203,8 +203,11 @@ export default function Setup({ onStart }: Props) {
       <section className="settings-card setup-producers">
         <div className="setup-producers-head">
           <h2>Producers (pick 2)</h2>
-          <button type="button" className="setup-recommend" onClick={() => { setProducers([...RECOMMENDED_PAIR]); playPower([...RECOMMENDED_PAIR]) }}>
-            Use recommended pair
+          <button type="button" className="setup-recommend" aria-label="Use recommended pair" onClick={() => { setProducers([...RECOMMENDED_PAIR]); playPower([...RECOMMENDED_PAIR]) }}>
+            {/* (item 970: a phone's heading row at 14 px keeps the word alone) */}
+            <span className="rec-use">Use </span>
+            <span className="rec-word">recommended</span>
+            <span className="rec-use"> pair</span>
           </button>
         </div>
         <div className="producer-grid">
@@ -234,7 +237,9 @@ export default function Setup({ onStart }: Props) {
               <span className="pc-role">{PRODUCERS[id].roleName}</span>
               {/* Plan item 851: the card names their trade and farm under the name (at D; on a phone's step 1 too, item 877). */}
               <span className="pc-farm">
-                {PRODUCERS[id].roleName.split(', ')[0]} · {REGIONS[PRODUCERS[id].home].name}
+                {/* (item 970: a phone's 2x2 card names the farm alone; the trade is on the stamp's power) */}
+                <span className="pc-trade">{PRODUCERS[id].roleName.split(', ')[0]} · </span>
+                {REGIONS[PRODUCERS[id].home].name}
               </span>
               {/* Plan item 328: at D the power is an ink stamp with its own picture (the hand's role card art). */}
               {/* Plan item 593: a two-word power ('Second Opinion') set a size down so it keeps one line like the others. */}
@@ -382,6 +387,11 @@ export default function Setup({ onStart }: Props) {
       </main>
     )
 
+  const stepPicks = [
+    producers.length === 2 ? producers.map((id) => shortName(PRODUCERS[id].name)).join(' & ') : producers.length ? `${shortName(PRODUCERS[producers[0]!].name)} & ?` : 'Pick two',
+    LAYOUTS[layout].name,
+    capitalise(difficulty),
+  ]
   const stepLine = step === 1 ? MAP_LINE[layout] : step === 2 ? DIFFICULTY_LINE[difficulty] : null
   return (
     <main className="setup" data-phone-steps data-step={step + 1}>
@@ -425,6 +435,11 @@ export default function Setup({ onStart }: Props) {
           <button key={w} type="button" className="setup-dot" aria-current={step === i ? 'step' : undefined} onClick={() => goStep(i)}>
             <span className="setup-dot-n" aria-hidden="true">{i + 1}</span>
             <span className="setup-dot-word">{w}</span>
+            {/* Plan item 970: the rail shows the picks made so far: the step showing says its question, the others their pick. */}
+            <span className="setup-dot-pick" data-setup-pick={i + 1}>
+              <span className="sr-only">: </span>
+              {stepPicks[i]}
+            </span>
           </button>
         ))}
       </nav>
@@ -437,7 +452,9 @@ export default function Setup({ onStart }: Props) {
             <span className="sr-only">Market event: </span>
             <b>{marketEvent.name}</b>
             <span className="setup-event-rule">
-              {marketEvent.cheap.map(capitalise).join(' & ')} Improvements: 1 Mark off<span className="sr-only"> this week</span>
+              {/* (item 970: at 14 px the pennant names the kinds alone; "Improvements" is read out) */}
+              {marketEvent.cheap.map(capitalise).join(' & ')}
+              <span className="sr-only"> Improvements</span>: 1 Mark off<span className="sr-only"> this week</span>
             </span>
           </p>
         )}
@@ -446,7 +463,13 @@ export default function Setup({ onStart }: Props) {
             stage; a tap opens it full screen, where they read at 12 px or more. */}
         {!rail && (
           <button type="button" className="setup-board-zoom" aria-label="See the board full size" onClick={() => setBoardZoom(true)}>
-            <span className="setup-board-zoom-chip" aria-hidden="true">Enlarge</span>
+            {/* Plan item 970: a lens in the board's top corner (the word chip sat on the step rail's line). */}
+            <span className="setup-board-zoom-chip" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <circle cx="10" cy="10" r="6.5" />
+                <path d="M15 15l5.5 5.5M7 10h6M10 7v6" />
+              </svg>
+            </span>
           </button>
         )}
       </div>
@@ -474,6 +497,8 @@ export default function Setup({ onStart }: Props) {
         <section className="setup-panel" data-panel="1" aria-label={`Step 1 of 3: ${STEP_WORDS[0]}`}>
           {modeSection}
           {producersSection}
+          {/* Plan item 970: the picked pair's powers in one line each, under the four producers. */}
+          <PairCards producers={producers} />
           <NextStep words={STEP_WORDS[1]} onClick={() => goStep(1)} />
         </section>
         <section className="setup-panel" data-panel="2" aria-label={`Step 2 of 3: ${STEP_WORDS[1]}`}>
