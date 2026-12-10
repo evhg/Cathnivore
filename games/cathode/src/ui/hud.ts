@@ -11,8 +11,8 @@ import { applyMotionPref, loadPrefs, savePrefs, type DamageFx, type Intensity, t
 import { showCredits } from "./credits";
 import { DamageRing, type HurtSource, type NadeMark } from "./dmgring";
 import { weaponArtSvg } from "./weaponart";
-import { cathSvg } from "../../../../shared/cath/cath";
 import type { CathBarkFace } from "../sim/cathbarks";
+import { cathFaceFile, cathFaceImg, type BakedFace } from "./cathface";
 import type { WeaponClass } from "../sim/types";
 
 export interface HudState {
@@ -142,7 +142,7 @@ export class Hud {
   private cathFaceNow = "";
   private cathBase: CathBarkFace = "determined";
   private cathTimer = 0;
-  private cathFaces = new Map<string, string>();
+  private cathFaces = new Map<BakedFace, HTMLImageElement>();
   private ammo: HTMLElement;
   private mag: HTMLElement;
   private reserve: HTMLElement;
@@ -224,6 +224,8 @@ export class Hud {
     this.cathChip = el("div", "hud-cath", vit);
     this.cathPic = el("span", "hud-cath-pic", this.cathChip);
     this.cathPic.setAttribute("aria-hidden", "true");
+    // Plan item 957: every baked face fetched now, so a bark's face is in memory when it comes.
+    for (const f of ["smirk", "determined", "wink"] as const) this.cathFaces.set(f, cathFaceImg(f));
     this.cathLine = el("p", "hud-cath-line", this.cathChip);
     this.cathLine.setAttribute("aria-live", "polite");
     this.setCathFace("determined");
@@ -1292,16 +1294,19 @@ export class Hud {
     }, 1500 + line.length * 45);
   }
 
-  /** Plan item 922: her face in the chip (each expression drawn once, then reused). */
+  /** Plan item 922: her face in the chip. Plan item 957: the 3D sculpt's face, baked (public/cath-face, from
+   *  scripts/cathode-face-atlas.mjs), one image per face, all fetched when the HUD is built so a bark's face swaps
+   *  at once; until the sculpt paints worried and delighted they show her nearest baked look. */
   private setCathFace(face: CathBarkFace): void {
     if (face === this.cathFaceNow) return;
     this.cathFaceNow = face;
-    let svg = this.cathFaces.get(face);
-    if (!svg) {
-      svg = cathSvg({ framing: "face", outfit: "trench", expression: face, small: true });
-      this.cathFaces.set(face, svg);
+    const baked = cathFaceFile(face);
+    let img = this.cathFaces.get(baked);
+    if (!img) {
+      img = cathFaceImg(baked);
+      this.cathFaces.set(baked, img);
     }
-    this.cathPic.innerHTML = svg;
+    this.cathPic.replaceChildren(img);
     this.cathChip.dataset.face = face;
   }
 

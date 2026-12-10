@@ -26,6 +26,10 @@ export interface BookingLook {
 // placard across its foot (at 78 px tall the placard sat over her mouth), and the Gunslinger's brim still fits.
 const AIM_Y = 1.53;
 const LENS = { x: 0.16, y: 1.6, z: 1.38, fov: 23 };
+/** Plan item 957: the face atlas's lens: her head and the top of her collar, square, aimed between her eyes and chin. */
+export const FACE_LENS = { x: 0.09, y: 1.685, z: 0.86, aim: 1.65, fov: 22 };
+/** Plan item 957: the atlas's rim, the street's neon red-pink (linear RGB). */
+export const FACE_RIM: [number, number, number] = [0.62, 0.1, 0.19];
 /** How long her pose is run in before the shot (s at 30 fps): long enough for the stance's blend to finish. */
 const SETTLE_STEPS = 24;
 
@@ -107,6 +111,46 @@ export class BookingRoom {
     const mask = new Uint8Array(w * h);
     for (let i = 0; i < w * h; i++) mask[i] = px[i * 4 + 3]! > 8 ? 1 : 0;
     return mask;
+  }
+
+  /**
+   * Plan item 957: her head in close-up, `size` px square, for the face atlas (scripts/cathode-face-atlas.mjs): the
+   * booking key on her right cheek, a street-neon rim behind, a clear background; as an image URL (WebP).
+   */
+  face(expression: FaceExpression, size: number, rim: [number, number, number] = FACE_RIM): string {
+    this.dress("ghost", { coat: null, key: rim, expression });
+    this.cath.kit(null);
+    const cam = new THREE.PerspectiveCamera(FACE_LENS.fov, 1, 0.05, 20);
+    cam.position.set(FACE_LENS.x, FACE_LENS.y, FACE_LENS.z);
+    cam.lookAt(0, FACE_LENS.aim, 0);
+    cam.updateMatrixWorld(true);
+    this.cath.setRim(this.rim.position.clone().normalize().transformDirection(cam.matrixWorldInverse));
+    const target = new THREE.WebGLRenderTarget(size, size, { samples: 4 });
+    target.texture.colorSpace = THREE.SRGBColorSpace;
+    const px = new Uint8Array(size * size * 4);
+    const { renderer } = this;
+    const prevTarget = renderer.getRenderTarget();
+    const prevClear = renderer.getClearColor(new THREE.Color());
+    const prevAlpha = renderer.getClearAlpha();
+    try {
+      renderer.setClearColor(0x000000, 0);
+      renderer.setRenderTarget(target);
+      renderer.clear();
+      renderer.render(this.scene, cam);
+      renderer.readRenderTargetPixels(target, 0, 0, size, size, px);
+    } finally {
+      renderer.setRenderTarget(prevTarget);
+      renderer.setClearColor(prevClear, prevAlpha);
+      target.dispose();
+    }
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    const g = c.getContext("2d")!;
+    const img = g.createImageData(size, size);
+    const row = size * 4;
+    for (let y = 0; y < size; y++) img.data.set(px.subarray((size - 1 - y) * row, (size - y) * row), y * row);
+    g.putImageData(img, 0, 0);
+    return c.toDataURL("image/webp", 0.86);
   }
 
   private dress(cls: string, look: BookingLook): void {

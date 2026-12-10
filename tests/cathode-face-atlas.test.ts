@@ -1,0 +1,26 @@
+// Plan item 957: NIGHT SHIFT's HUD shows the 3D sculpt's baked faces, not the shared 2D cartoon face.
+import { readFileSync, statSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { cathFaceFile } from '../games/cathode/src/ui/cathface'
+
+const FACES = ['smirk', 'determined', 'worried', 'wink', 'delighted'] as const
+
+describe('NIGHT SHIFT face atlas (plan item 957)', () => {
+  it("the HUD doesn't draw the shared 2D Cath", () => {
+    for (const f of ['hud.ts', 'cathface.ts']) expect(readFileSync(`games/cathode/src/ui/${f}`, 'utf8')).not.toMatch(/shared\/cath\//)
+  })
+  it('every bark face has a baked file at 256 and 128 px, the atlas under 120 KiB', () => {
+    let total = 0
+    for (const face of FACES)
+      for (const size of [256, 128]) {
+        const st = statSync(`games/cathode/public/cath-face/${cathFaceFile(face)}-${size}.webp`)
+        expect(st.size).toBeGreaterThan(1000)
+      }
+    for (const face of new Set(FACES.map(cathFaceFile))) for (const size of [256, 128]) total += statSync(`games/cathode/public/cath-face/${face}-${size}.webp`).size
+    expect(total).toBeLessThan(120 * 1024)
+  })
+  it('the baked files are WebP', () => {
+    const b = readFileSync('games/cathode/public/cath-face/smirk-256.webp')
+    expect(b.subarray(8, 12).toString()).toBe('WEBP')
+  })
+})

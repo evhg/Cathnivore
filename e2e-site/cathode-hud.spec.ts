@@ -358,7 +358,13 @@ test.describe('NIGHT SHIFT HUD (plan item 29)', () => {
     expect(parseFloat(await obj.evaluate((e) => getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(13)
     // Her face is on the HUD at rest, quiet.
     const chip = page.locator('.hud-cath')
-    await expect(chip.locator('.hud-cath-pic svg')).toHaveCount(1)
+    // Plan item 957: the 3D sculpt's baked face (an image, loaded), not the shared 2D cartoon; 48 px+ on a landscape
+    // phone, 64 at D.
+    const face = chip.locator('.hud-cath-pic img.hud-cath-face')
+    await expect(face).toHaveCount(1)
+    await expect(chip.locator('.hud-cath-pic svg')).toHaveCount(0)
+    await expect.poll(() => face.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth), { timeout: 30_000 }).toBe(256)
+    expect((await chip.locator('.hud-cath-pic').boundingBox())!.width).toBeGreaterThanOrEqual(hasTouch ? 48 : 64)
     await expect(chip).not.toHaveClass(/is-speaking/)
     // A bark: the ring lights, her face changes, the line reads beside her, then it goes.
     // Read in the same task as the call: under SwiftShader a frame can block the main thread past the bark's 2 s,
@@ -366,9 +372,10 @@ test.describe('NIGHT SHIFT HUD (plan item 29)', () => {
     const spoken = await page.evaluate(() => {
       ;(window as unknown as { cathode: C }).cathode.hud.cathSpeak('Stay down.', 'smirk', 2000)
       const c = document.querySelector<HTMLElement>('.hud-cath')!
-      return { line: c.classList.contains('has-line'), face: c.dataset.face, text: c.querySelector('.hud-cath-line')?.textContent }
+      return { line: c.classList.contains('has-line'), face: c.dataset.face, text: c.querySelector('.hud-cath-line')?.textContent, img: c.querySelector<HTMLImageElement>('.hud-cath-face')?.dataset.face }
     })
-    expect(spoken).toEqual({ line: true, face: 'smirk', text: 'Stay down.' })
+    // (the face swaps in the same task as the bark: the images were fetched with the HUD)
+    expect(spoken).toEqual({ line: true, face: 'smirk', text: 'Stay down.', img: 'smirk' })
     await expect(chip).not.toHaveClass(/is-speaking/, { timeout: 10_000 })
     await expect(chip).toHaveAttribute('data-face', 'determined')
     // The weapon card: the Pin says what it is in the rounds' place; a gun shows its rounds (and on a desktop its art).

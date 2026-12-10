@@ -1349,6 +1349,13 @@ async function boot(): Promise<void> {
     $("coldopen").classList.remove("is-boot");
     built();
   };
+  if (shot && params.has("bakeface")) {
+    skipBoot();
+    $("hud").hidden = true;
+    const { openFaceBake } = await import("./game/facebake");
+    openFaceBake($<HTMLCanvasElement>("view"));
+    return;
+  }
   if (turntable) {
     skipBoot();
     show("screen-game");

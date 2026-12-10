@@ -146,8 +146,8 @@
 .hud-cath-pic {
   flex: none;
   display: block;
-  width: calc(var(--u) * 84);
-  height: calc(var(--u) * 84);
+  width: calc(var(--u) * 88);
+  height: calc(var(--u) * 88);
   border-radius: 50%;
   overflow: hidden;
   border: calc(var(--u) * 2.5) solid rgb(var(--ink-rgb) / .34);
@@ -155,7 +155,7 @@
   box-shadow: 0 0 0 calc(var(--u) * 1.5) rgb(var(--shade-rgb) / .7), 0 calc(var(--u) * 6) calc(var(--u) * 18) rgb(var(--shade-rgb) / .6);
   transition: border-color var(--d-2) var(--ease-out), box-shadow var(--d-2) var(--ease-out);
 }
-.hud-cath-pic > svg { display: block; width: 100%; height: 100%; }
+.hud-cath-pic > svg, .hud-cath-pic > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hud-cath.is-speaking .hud-cath-pic {
   border-color: var(--blood-hot);
   box-shadow: 0 0 0 calc(var(--u) * 1.5) rgb(var(--shade-rgb) / .7), 0 0 calc(var(--u) * 16) rgb(var(--blood-rgb) / .45);
