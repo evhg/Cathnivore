@@ -38,6 +38,7 @@ import { AUTOMATIC, confirmSound, hardHit, hitClass, hitStopMs, type HitEvent } 
 import { reduceMotionOn } from "../prefs";
 import { KillCam } from "./killcam";
 import { KillCamRules } from "../sim/killcam";
+import { Breath, SCOPE, headshotBeat, swayAt } from "../sim/scope";
 import { Orbs, TD, Takedown, targetScript } from "./takedown";
 import { archGeometry } from "./models/enforcer";
 import { TAKEDOWN, TAKEDOWN_VARIANTS, blowsInOrder, pickTakedownVariant, syncPoint, takedownEligible, takedownRewards, variantById, type Rect, type TakedownApproach, type TakedownVariantId } from "../sim/takedown";
@@ -338,6 +339,8 @@ export interface Session {
   deaths?: number;
   /** C17 e2e: starts a last-man orbit on the nearest live enemy. */
   killcamTest?: () => boolean;
+  /** Plan item 953: scoped headshot beats played this session (tests). */
+  scopeBeats?: number;
   /** Plan item 673: puts a raindrop on the lens now; returns the live drop count. */
   lensDrop?: () => number;
   /** C17 (S5.3): the kill-cam's state and the world's sim scale this frame. */
@@ -1849,6 +1852,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
   let wasAlt = false;
   let charScreen: { close(): void; refresh(): void } | null = null;
   let swayT = 0;
+  const scopeBreath = new Breath(progress.stats.attributes.nerve);
   let drama = 0;
   let dead = false;
   let jobDone = false;
@@ -2187,12 +2191,16 @@ export async function startSession(o: SessionOptions): Promise<Session> {
       world.camera.position.y -= swLook.drop;
       world.camera.rotation.z += (trauma.reducedMotion ? 0 : calm ? 0.4 : 1) * swLook.roll;
     }
-    // Scope sway: a slow figure-of-eight; held breath (Focus while scoped) all but stills it.
+    // Scope sway: a slow figure-of-eight. Plan item 953: she holds her breath (Sprint on a keyboard, or Focus) to
+    // still it, longer and steadier with Nerve (sim/scope.ts); let it run out and she gasps.
+    scopeBreath.setNerve(progress.stats.attributes.nerve);
+    scopeBreath.update(o.shot ? 0 : realDt, (!input.isTouch && intent.sprint && player.speed < 3) || focusing, arsenal.scopedIn);
     if (arsenal.scopedIn) {
       swayT += realDt;
-      const amp = (vitals.tier === "critical" || vitals.tier === "bleeding" ? 1.6 : 1) * (calm ? 0.4 : 1) * 0.0045 * progress.stats.swayMultiplier * run.sway * (focusing ? 0.12 : 1) * (1 + player.speed * 0.4);
-      world.camera.rotation.x += Math.sin(swayT * 0.9) * amp;
-      world.camera.rotation.y += Math.sin(swayT * 0.45) * amp * 1.4;
+      const amp = (vitals.tier === "critical" || vitals.tier === "bleeding" ? 1.6 : 1) * (calm ? 0.4 : 1) * SCOPE.amp * progress.stats.swayMultiplier * run.sway * scopeBreath.mul * (1 + player.speed * 0.4);
+      const [sp, sy] = swayAt(swayT, amp);
+      world.camera.rotation.x += sp;
+      world.camera.rotation.y += sy;
     }
     // Recoil's camera share (S2.3 `recoilAt`): the springing 70% of each kick, on top of her own aim.
     const [recP, recY] = arsenal.camRecoil.update(o.shot ? 0 : realDt);
@@ -2746,6 +2754,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
       weaponClass: arsenal.weapon.weaponClass,
       spread: (arsenal.aiming ? 0 : 10) * spreadMul,
       scoped: arsenal.scopedIn,
+      breath: { share: scopeBreath.share, held: scopeBreath.holding, gasp: scopeBreath.gasp > 0, key: input.isTouch || !arsenal.scopedIn ? null : keyLabel(codesFor(loadPrefs().binds, "sprint")[0] ?? "ShiftLeft") },
       threats: threats(),
       scopeRange: Math.min(ahead ? ahead.dist : 800, groundT ?? 800),
       wind: world.wind.x,
@@ -4212,9 +4221,31 @@ export async function startSession(o: SessionOptions): Promise<Session> {
   // drainEvents (same frame, after killcam.start) to see whether a kill-cam took the moment. The kill's trauma
   // and rumble come from killConfirm on the lethal hit; this adds only the slow motion.
   let lastKillPending = false;
+  // Plan item 953: a scoped headshot kill is the Ghost's payoff: the world at 0.35 for 0.8 s (sim/scope.ts), or under
+  // reduced motion the lens dims and comes back. It is a cinematic moment too, so it shares the kill-cams' cooldown
+  // (owner, 2026-11-02) and gives way to a kill-cam or the last-man slow motion that took the same kill.
+  let scopeBeatPending: string | null = null;
   combat.bus.on("kill", (k) => {
     if (k.last) lastKillPending = true;
+    if (k.headshot && k.weaponCls === "sniper" && arsenal.scopedIn) scopeBeatPending = k.targetUid;
   });
+  const scopeBeat = () => {
+    const uid = scopeBeatPending;
+    if (!uid) return;
+    scopeBeatPending = null;
+    const now = performance.now();
+    if (killcam.active || timescale.active("lastEnemy") || kcRules.cooldownLeft(now) > 0) return;
+    const b = headshotBeat(trauma.reducedMotion);
+    if (b.kind === "slow") {
+      timescale.push("scopeBeat", b.scale, b.ms, 0, b.rampOutMs, "focus");
+      // The round's trail, eye to head, hanging in the slowed air.
+      const e = enemies.find((x) => String(x.id) === uid);
+      if (e) world.fx.tracer(eye.clone().addScaledVector(fwd, 1.2), e.body.joints.head);
+    }
+    hud.scopeBeat(b.kind);
+    kcRules.commit(now);
+    s.scopeBeats = (s.scopeBeats ?? 0) + 1;
+  };
   const lastEnemySlowmo = () => {
     if (!lastKillPending) return;
     lastKillPending = false;
@@ -4317,6 +4348,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     drainDeaths();
     judgeKillCams();
     lastEnemySlowmo();
+    scopeBeat();
     const severNow = combat.kills.some((k) => k.severed.length > 0);
     for (const k of combat.kills) {
       onKill(k);

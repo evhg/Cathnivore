@@ -831,30 +831,68 @@
   box-shadow: inset 0 0 calc(var(--u) * 213.3) rgb(var(--cyan-rgb) / .35);
 }
 
-/* ---- scope: a radial mask, ink mil ticks, cyan readouts ---- */
+/* ---- scope (plan item 953): a lens in a worn brass ring, black beyond it ----
+   The lens is min(80vh, 80vw) across (the touch spec keeps the controls outside min(40vh, 40vw) of the centre). The
+   glass carries the vignette, the cheap glass's red/blue fringe at the rim and a few rain beads; the reticle is inked
+   (a fine cross, heavy duplex posts from the rim, holdover ticks below) with a faint pale halo so it reads on a dark
+   street; the held breath is an arc just inside the ring. */
 .hud-scope {
+  --lens: min(80vh, 80vw);
+  --ring: calc(var(--u) * 20);
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 50%, transparent 0 min(40vh, 40vw), rgb(var(--black-rgb) / .96) calc(min(40vh, 40vw) + calc(var(--u) * 2.7)));
+  background: radial-gradient(circle at 50% 50%, transparent 0 calc(var(--lens) / 2 + var(--ring) - calc(var(--u) * 1)), rgb(var(--black-rgb) / .97) calc(var(--lens) / 2 + var(--ring)));
 }
-.hud-reticle {
+.hud-lens {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(80vh, 80vw);
-  height: min(80vh, 80vw);
+  width: var(--lens);
+  height: var(--lens);
   transform: translate(-50%, -50%);
   border-radius: 50%;
+}
+.hud-lens-glass,
+.hud-reticle,
+.hud-breath,
+.hud-lens-ring { position: absolute; border-radius: 50%; pointer-events: none; }
+.hud-lens-glass {
+  inset: 0;
   background:
-    linear-gradient(var(--shade) 0 0) center / 1px 100% no-repeat,
-    linear-gradient(var(--shade) 0 0) center / 100% 1px no-repeat;
-  box-shadow: inset 0 0 calc(var(--u) * 80) rgb(var(--black-rgb) / .7);
+    /* rain beads: each a dark-topped drop with a bright lower lip, the street refracted through it */
+    radial-gradient(circle at 21% 30%, rgb(var(--white-rgb) / .42) 0 calc(var(--u) * 3.1), rgb(var(--black-rgb) / .36) calc(var(--u) * 6.2), rgb(var(--white-rgb) / .14) calc(var(--u) * 13.0), transparent calc(var(--u) * 15.1)),
+    radial-gradient(circle at 74% 18%, rgb(var(--white-rgb) / .4) 0 calc(var(--u) * 2.6), rgb(var(--black-rgb) / .32) calc(var(--u) * 5.2), rgb(var(--white-rgb) / .12) calc(var(--u) * 9.9), transparent calc(var(--u) * 12.0)),
+    radial-gradient(circle at 83% 64%, rgb(var(--white-rgb) / .42) 0 calc(var(--u) * 3.6), rgb(var(--black-rgb) / .26) calc(var(--u) * 7.3), rgb(var(--white-rgb) / .14) calc(var(--u) * 16.6), transparent calc(var(--u) * 19.2)),
+    radial-gradient(circle at 30% 80%, rgb(var(--white-rgb) / .36) 0 calc(var(--u) * 2.6), rgb(var(--black-rgb) / .22) calc(var(--u) * 5.2), rgb(var(--white-rgb) / .1) calc(var(--u) * 8.8), transparent calc(var(--u) * 10.9)),
+    radial-gradient(circle at 12% 56%, rgb(var(--white-rgb) / .32) 0 calc(var(--u) * 2.1), rgb(var(--black-rgb) / .2) calc(var(--u) * 4.2), rgb(var(--white-rgb) / .1) calc(var(--u) * 7.3), transparent calc(var(--u) * 8.8)),
+    radial-gradient(circle at 60% 88%, rgb(var(--white-rgb) / .32) 0 calc(var(--u) * 2.1), rgb(var(--black-rgb) / .2) calc(var(--u) * 4.2), rgb(var(--white-rgb) / .1) calc(var(--u) * 7.8), transparent calc(var(--u) * 9.4)),
+    /* the vignette: the glass falls off toward the rim */
+    radial-gradient(circle at 50% 50%, transparent 0 58%, rgb(var(--black-rgb) / .28) 82%, rgb(var(--black-rgb) / .78) 100%);
+  /* the fringe: red on one side of the rim, blue on the other, as cheap glass splits a bright street */
+  box-shadow:
+    inset calc(var(--u) * 4) calc(var(--u) * -1) calc(var(--u) * 7) rgb(var(--fringe-r-rgb) / .5),
+    inset calc(var(--u) * -4) calc(var(--u) * 1) calc(var(--u) * 7) rgb(var(--fringe-b-rgb) / .5);
+}
+.hud-reticle {
+  inset: 0;
+  filter: drop-shadow(0 0 calc(var(--u) * 1.2) rgb(var(--white-rgb) / .38));
+  background:
+    /* the centre: a small lit dot, the one accent */
+    radial-gradient(circle at 50% 50%, var(--blood-hot) 0 calc(var(--u) * 2), transparent calc(var(--u) * 2.6)),
+    /* the duplex posts, heavy from the rim to 30% of the way in */
+    linear-gradient(var(--shade) 0 0) left center / 30% calc(var(--u) * 7) no-repeat,
+    linear-gradient(var(--shade) 0 0) right center / 30% calc(var(--u) * 7) no-repeat,
+    linear-gradient(var(--shade) 0 0) center top / calc(var(--u) * 7) 30% no-repeat,
+    linear-gradient(var(--shade) 0 0) center bottom / calc(var(--u) * 7) 30% no-repeat,
+    /* the fine cross */
+    linear-gradient(var(--shade) 0 0) center / calc(var(--u) * 1.4) 100% no-repeat,
+    linear-gradient(var(--shade) 0 0) center / 100% calc(var(--u) * 1.4) no-repeat;
 }
 .hud-mil {
   position: absolute;
   left: 50%;
   width: calc(var(--u) * 18.7);
-  height: 1px;
+  height: calc(var(--u) * 1.6);
   margin-left: calc(var(--u) * -9.3);
   background: var(--shade);
 }
@@ -863,19 +901,70 @@
 .hud-mil[data-mil="3"] { top: 62%; width: calc(var(--u) * 16); margin-left: calc(var(--u) * -8); }
 .hud-mil[data-mil="4"] { top: 66%; width: calc(var(--u) * 24); margin-left: calc(var(--u) * -12); }
 .hud-mil[data-mil="5"] { top: 70%; width: calc(var(--u) * 16); margin-left: calc(var(--u) * -8); }
+/* the ring: worn brass, lit from above left: a dark lip where it meets the glass, a bright bevel, a dark outer edge */
+.hud-lens-ring {
+  inset: calc(var(--ring) * -1);
+  padding: var(--ring);
+  background:
+    radial-gradient(circle closest-side,
+      transparent calc(100% - var(--ring)),
+      rgb(var(--black-rgb) / .85) calc(100% - var(--ring)) calc(100% - var(--ring) + calc(var(--u) * 3)),
+      rgb(var(--black-rgb) / .2) calc(100% - var(--ring) + calc(var(--u) * 6)),
+      transparent calc(100% - var(--ring) + calc(var(--u) * 8)),
+      transparent calc(100% - calc(var(--u) * 9)),
+      rgb(var(--white-rgb) / .3) calc(100% - calc(var(--u) * 7)),
+      transparent calc(100% - calc(var(--u) * 5)),
+      rgb(var(--black-rgb) / .7) 100%),
+    conic-gradient(from 300deg, var(--brass-hi), var(--brass) 12%, var(--brass-lo) 36%, var(--brass) 52%, var(--brass-lo) 74%, var(--brass) 88%, var(--brass-hi));
+  mask: linear-gradient(var(--shade) 0 0) content-box, linear-gradient(var(--shade) 0 0);
+  mask-composite: exclude;
+}
+.hud-root.is-scoped .hud-wp,
+.hud-root.is-scoped .hud-teach { display: none; }
+/* the breath: a fine arc just inside the ring that empties as she holds it, and is gone when it is full */
+.hud-breath {
+  inset: calc(var(--u) * 6);
+  --breath: 1;
+  opacity: 0;
+  background: conic-gradient(from 210deg, rgb(var(--white-rgb) / .78) 0 calc(var(--breath) * 120deg), rgb(var(--white-rgb) / .12) 0 120deg, transparent 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - calc(var(--u) * 3)), var(--shade) calc(100% - calc(var(--u) * 2.4)));
+}
+.hud-scope[data-breath="held"] .hud-breath,
+.hud-scope[data-breath="back"] .hud-breath { opacity: 1; }
+.hud-scope[data-breath="gasp"] .hud-breath { opacity: 1; background: rgb(var(--fringe-r-rgb) / .5); }
 .hud-scope-range,
-.hud-scope-wind {
+.hud-scope-wind,
+.hud-scope-hint {
   position: absolute;
-  left: calc(50% + min(26vh, 26vw));
   font: 600 var(--fs-2)/1 var(--font-ui);
   letter-spacing: .04em;
   text-transform: uppercase;
   color: var(--cyan);
   font-stretch: var(--wdth-label);
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 calc(var(--u) * 3) rgb(var(--black-rgb) / .9);
 }
-.hud-scope-range { top: calc(50% + min(24vh, 24vw)); }
-.hud-scope-wind { top: calc(50% + min(24vh, 24vw) + 1.4em); }
+.hud-scope-range,
+.hud-scope-wind { left: 68%; }
+.hud-scope-range { top: 76%; }
+.hud-scope-wind { top: calc(76% + 1.4em); }
+.hud-scope-hint {
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: .35em .7em;
+  border-radius: 1em;
+  background: rgb(var(--shade-rgb) / .62);
+}
+.hud-scope-hint:empty { display: none; }
+.hud-scope[data-breath="gasp"] .hud-scope-hint { color: var(--blood-hot); }
+/* the reduced-motion headshot: the lens dims and comes back (no slow motion) */
+.hud-scope.is-beat-fade .hud-lens-glass { animation: hud-lens-fade .6s ease-out; }
+@keyframes hud-lens-fade {
+  0% { background-color: rgb(var(--black-rgb) / .55); }
+  100% { background-color: transparent; }
+}
 
 /* ---- kill feed: mono data lines on a fading plate, top right ---- */
 .hud-feed {

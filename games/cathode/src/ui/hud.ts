@@ -48,6 +48,8 @@ export interface HudState {
   /** Range in metres under the scope reticle, and wind (m/s, + is left to right). */
   scopeRange: number;
   wind: number;
+  /** Plan item 953: the held breath while scoped: the share left, held now, out of it, and the key that holds it. */
+  breath?: { share: number; held: boolean; gasp: boolean; key: string | null };
   objective: string;
   /** The case the objective belongs to ("The Drowned Market"); shown as the note's eyebrow. */
   caseName?: string;
@@ -149,6 +151,8 @@ export class Hud {
   private scope: HTMLElement;
   private scopeRange: HTMLElement;
   private scopeWind: HTMLElement;
+  private breathArc: HTMLElement;
+  private scopeHint: HTMLElement;
   private threats: HTMLElement;
   private feed: HTMLElement;
   private objective: HTMLElement;
@@ -351,16 +355,32 @@ export class Hud {
     el("span", "hud-target-name", this.target);
     this.targetFill = el("i", "hud-target-fill", el("b", "hud-target-bar", this.target));
     this.dmg = new DamageRing(this.root, (e, k, v) => this.prop(e as HTMLElement, k, v));
+    // Plan item 953: the scope as a lens: the glass (vignette, a colour fringe, rain beads), an inked duplex
+    // reticle, the held breath as an arc inside a worn brass ring, and the range and wind inked on the glass.
     this.scope = el("div", "hud-scope", this.root);
-    const ret = el("div", "hud-reticle", this.scope);
+    const lens = el("div", "hud-lens", this.scope);
+    el("div", "hud-lens-glass", lens);
+    const ret = el("div", "hud-reticle", lens);
     for (const m of [1, 2, 3, 4, 5]) {
       const t = el("span", "hud-mil", ret);
       t.dataset.mil = String(m);
     }
-    this.scopeRange = el("p", "hud-scope-range num", this.scope);
-    this.scopeWind = el("p", "hud-scope-wind num", this.scope);
+    this.breathArc = el("div", "hud-breath", lens);
+    el("div", "hud-lens-ring", lens);
+    this.scopeRange = el("p", "hud-scope-range num", lens);
+    this.scopeWind = el("p", "hud-scope-wind num", lens);
+    this.scopeHint = el("p", "hud-scope-hint", lens);
     this.feed = el("div", "hud-feed", tr);
     this.banner = el("div", "hud-banner", this.root);
+  }
+
+  /** Plan item 953: a scoped headshot: the lens marks the slow beat, or under reduced motion dims and comes back. */
+  scopeBeat(kind: "slow" | "fade"): void {
+    const c = kind === "fade" ? "is-beat-fade" : "is-beat-slow";
+    this.scope.classList.remove(c);
+    void this.scope.offsetWidth;
+    this.scope.classList.add(c);
+    this.scope.dataset.beat = kind;
   }
 
   /** Sets a custom property only when its value changed. */
@@ -527,9 +547,16 @@ export class Hud {
       document.documentElement.classList.toggle("hud-aiming", busy);
     }
     this.show(this.scope, s.scoped);
+    // Plan item 953: through the glass, the street is the subject: the waypoint chips and the lesson slip step out.
+    if (this.root.classList.contains("is-scoped") !== s.scoped) this.root.classList.toggle("is-scoped", s.scoped);
     if (s.scoped) {
       this.text(this.scopeRange, `Rng ${Math.round(s.scopeRange)} m`);
       this.text(this.scopeWind, `Wnd ${s.wind > 0 ? "→" : "←"}${Math.abs(s.wind).toFixed(1)}`);
+      const b = s.breath;
+      set(this.breathArc, "--breath", (b?.share ?? 1).toFixed(3));
+      const st = !b ? "" : b.gasp ? "gasp" : b.held ? "held" : b.share < 0.999 ? "back" : "";
+      if (this.scope.dataset.breath !== st) this.scope.dataset.breath = st;
+      this.text(this.scopeHint, b?.gasp ? "Out of breath" : b?.key ? `${b.key.replace(/ [LR]$/, "")} · Hold breath` : "");
     }
     // The objective: a case note that wipes in whenever it changes.
     if (s.caseName && this.objective.dataset.case !== `Case · ${s.caseName}`) this.objective.dataset.case = `Case · ${s.caseName}`;

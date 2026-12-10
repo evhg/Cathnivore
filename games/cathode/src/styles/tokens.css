@@ -59,6 +59,12 @@
   --card-ink-2: #4a443b;
   --card-rule: rgb(29 26 22 / .18);
   --stamp-red: #b3122b;
+  /* Plan item 953: the Widowmaker's scope: a worn brass ring, and the cheap glass's red/blue fringe at its edge. */
+  --brass: #a8834c;
+  --brass-hi: #ecd5a0;
+  --brass-lo: #33240f;
+  --fringe-r-rgb: 255 72 56;
+  --fringe-b-rgb: 64 148 255;
   /* plan item 762: the survey sheet's water, blue-black ink, and the paper showing through its ripples */
   --map-water: #1d2a36;
   --map-ripple: #8fa3b3;
