@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-10 03:22 UTC
+Planning: lane B, 2026-12-10 03:22 UTC (done 03:45: items 955-960)
 
 
 
@@ -9048,3 +9048,75 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 5. *(closed 2026-12-09 lane A by measurement: l27 2D at 1440x900 the depot (a `mouthDepot`, 74 px) stands 805-879 in a canvas ending at 888, plinth and kerb posts whole, 9 px of grass under it; shot scratchpad c954)* hedge-l27-2d-D (525-595 x 815-890): the HOLLOWELL depot is cut by the field frame's foot at y about 888, its '158 TO GO' plate on the roof.
 6. *(fixed 2026-12-10 lane B: on a near side (not the side the road comes in from), theme.ts depotSpots first tries a lot flush to the canvas edge under or beside the road's own margin, kept only if a forecourt joins it to the road; such a long, narrow forecourt draws as a tarmac drive with a dashed centre line (`data-drive`), not the loading bay's hatching. At 390x844 l34's lower depot stands at x 8 with a drive up to the lane's lead-in; 11 phone placements change the same way (3, 14, 33, 34, 38, 56, 64, 66, 82, 83, 87), D none. Unit hedgerow-depot-lot; e2e-site depot specs P+D; probe scripts/hedgerow-954-depot.mjs, shots scratchpad d954)* *(lane A note, 23:35: at 390x844 the lower depot is 31,579 74x74; the lane enters from the left at y about 513 with no left margin on a phone, so depotSpots (theme.ts) falls to the near 'bottom' side and `marginRoads` gives no road to join, hence no yard. Options: a yard from the depot's top to the gate's row along the field's left edge, or `mouthDepot` when the entry side has no room)* hedge-l34-2d-P (33-102 x 592-650, plate 109-174 x 594-638): the lower depot stands on open grass about 70 px under the lane it feeds (the road leaves at y 500-520); at D it stands by its road.
 7. *(fixed 2026-12-09 lane B: on the landscape phone the chip stands 6 units off the vitals block's end (was 28), level with the bar, so it reads as the block's own; cathode-hud 922 P+D pass)* ns-street-P (247-300 x 55-108): Cath's portrait chip floats 15 px off the vitals block (10-230 x 45-95) over a lit building, a stray decal, not part of the HUD.
+
+## 955. [ ] Hedgerow: Hollowell's man on the field *(plan1210a)*
+- **Today** (hedge-l27-2d-P at 2x 385-490 x 1190-1340; -D 520-595 x 770-890; -3d-D 40-205 x 405-530): each depot is a sign and a counter. Our side has Cath, the farmers, a dog and a girl; Hollowell has nobody on the field. Pell, Crisp and Vane are drawn in `cast.ts` but appear only in the story panels. VISION's warm paper vs glossy plastic contrast is missing from the field itself.
+- **Build:**
+  - Pell (cast.ts look: cool rim, glossy suit, earpiece, clipboard) stands at a depot's gate on every level, in 2D and in 3D (low-poly, plastic sheen); the act's villain takes his place on a boss level.
+  - Poses driven by engine events: smug at a leak, cross at a wreck, megaphone at the round call, checks his watch while the player builds, slumps at the win. Reduced motion: pose swaps fade.
+  - His lines on a white glossy plate in sans (item 942's dispatch card style), in the corner opposite Cath's, never at the same moment as hers.
+- **Accept:**
+  - 60 CSS px tall or more at P 2D, 90 at D; never over the lane, a counter, a depot board or the gate queue (a box test over levels 1-50 at P and D).
+  - A pose follows its event within 300 ms; plate text 12 px or more at AA.
+  - Draw calls within +10 of today at P l13 (3D).
+  - New e2e-site hedgerow-rival spec, P and D, 2D and 3D; shots.
+- **Size:** 2
+
+## 956. [ ] Runnel: Hollowell's surveyor and the week's stakes *(plan1210a)*
+- **Today** (runnel-D: Cath's bubble 15-340 x 633-690 says 'Somebody from Hollowell called this land underperforming'; the valley 375-1425 x 10-890 shows nothing of it; runnel-P the same): the week's stakes are only the week row.
+- **Build:**
+  - A glossy surveyor with a theodolite on the valley's verge, and orange survey stakes with flags on the valley plots: one for each day of the week not yet solved.
+  - A solved daily: Bea pulls a stake (a 600-900 ms beat after the bloom), and it becomes a plant marker in her garden.
+  - Five or more days solved by Sunday: the surveyor folds his tripod and his white van drives off (1.2 s). A week left short leaves a SOLD board on the next week's valley until a practice solve clears it.
+  - Derived from the existing week record (no new save field; if one is needed, a migration and its test).
+- **Accept:**
+  - Stakes = 7 minus the week's solved days (unit).
+  - Surveyor 70 px tall or more at D, 40 at P, never over a hex, Bea's garden or the HUD card (e2e boxes).
+  - Flags 3:1 or better against the valley, light and dark; reduced motion fades only.
+  - New e2e-site runnel-surveyor spec P+D; shots.
+- **Size:** 2
+
+## 957. [ ] NIGHT SHIFT: one Cath, a noir cameo set from the 3D sculpt *(plan1210a)*
+- **Today** (ns-street-P at 2x 470-570 x 100-205): the play HUD's portrait chip is the flat, thick-outlined Cathnivore face, frowning, while the title, the class pick and the case board show the lit 3D sculpt: two styles of the heroine in one flow.
+- **Build:**
+  - Bake the title's Cath head (`buildFrontCath`) into an expression atlas at build time (a new script): determined, smirk, worried, wince, wink, lit with the street key and a red or neon rim, inked edges; 128 and 256 px WebP.
+  - The HUD chip, the barks' faces, the pause card, the debrief stills and the case board's Cath note use the atlas.
+  - keyart-fresh re-bakes it when the sculpt changes.
+- **Accept:**
+  - No use of the shared 2D Cath face under `games/cathode/src/ui` (a grep test).
+  - The chip 48 CSS px or more on a landscape phone, 64 at D; its face changes within 150 ms of a bark.
+  - The atlas under 120 KiB; cathode-hud's 922 test extended (L, D); shots.
+- **Size:** 2
+
+## 958. [ ] Cathnivore: Cath's advice drawn on the table *(plan1210a)*
+- **Today** (cath-game-D: Cath's bubble 345-515 x 228-435 says 'I'd play Supply in Brindle Hills, love'; the Supply card 1000-1160 x 735-865 and Brindle Hills 525-770 x 265-500): her pick's lift and 2 px ring exist (item 936 slice 1), but nothing ties her sentence to the board's region; on the phone the strip shows a producer's banter and no advice.
+- **Build:**
+  - Her advice as data (card and region) from the existing coach logic.
+  - A chalk-dashed arrow (SVG) from the picked card to the region, whose hex gets a soft pulsing ring (1.2 s loop; a fade under reduced motion); both clear on any player action.
+  - Hovering (D) or tapping (P) her line previews the play: the piece's ghost on the region and the Trust/Land change.
+  - Settings: 'Cath's hints' (on by default in chapters 1-2 and Quick Game).
+- **Accept:**
+  - The arrow ends inside the region's hex box; the ring 3:1 or better against the hex at 1440x900 and 390x844.
+  - Unit: the advice's card and region are the arrow's ends.
+  - New e2e coach-pointer spec: round 1's arrow and card match the advice; one tap on another card clears both; shots P and D.
+- **Size:** 2
+
+## 959. [ ] Cathnivore title P: today's Daily as a ticket *(plan1210a)*
+- **Today** (cath-title-P 203-370 x 695-750: 'Daily Market #39 / after the tutorial'; cath-title-D 860-1395 x 760-850 has the number, 'No sale yet' and 'NEXT #40 in 20h 38m'): the phone, the main device, has no status or countdown, so the daily habit is invisible.
+- **Build:**
+  - A torn market ticket as tall as the Quick Game tag, a perforated stub: '#39' in figures, its status ('No sale yet' or 'Sold out: 7 of 7'), 'Next in 20h 38m' ticking each minute.
+  - Before the tutorial is done it reads 'after Chapter 1', desaturated, not hidden; a won pennant pins to its stub.
+- **Accept:**
+  - At 390x844 the ticket inside 182-370 x 690-760, clear of Quick Game; text 12 px or more, figures 22 px or more; 4.5:1 light and dark.
+  - The countdown matches D's to the minute (one shared formatter, unit-tested); e2e title spec P; shots light and dark.
+- **Size:** 1
+
+## 960. [ ] Critique bug batch (plan1210a) *(lane B, in progress)*
+1. runnel-solved-P (18-125 x 722-812): the daily peek's crop stamp (item 950) lies over the result's text: 'ery field is watered.', '14' for '2:14', 'N PAR'. The text must start right of the stamp.
+2. runnel-P (walker 15-35 x 190-255, bust 30-115 x 595-735) and runnel-D (405-432 x 200-292, rail bust 195-320 x 720-895): two Caths on one screen (item 122's one Cath): hide the walker while the host bust shows, or make them one figure.
+3. hedge-l27-2d-D (1066-1412 x 128-330): the shop's role chips ('Shoots', 'Splash', 'Slows', 'Earns') read about 11 px; row 2's chip covers the Grain Silo's base (1066-1115 x 218-232).
+4. ns-street-P (2x 480-545 x 340-470): one passer-by draws as a translucent pale-blue ghost beside opaque walkers (a stuck LOD fade or the wet-mirror layer?), at the player's first sight of the street.
+5. cath-game-P (95-385 x 465-515): a producer's speech bubble covers the foot of Oakvale and Shingle Bay (the stall and the pier).
+6. cath-title-P (about 315-360 x 355-395): Saltmarsh's count badge is clipped under the MUM postcard; the board picture's region names read about 11 px.
+7. cath-setup-D (360-690 x 465-680): the setup board's region names are about 9-10 px serif on cream.
+8. cath-game-D (40-300 x 515-690): round 1's left rail is a blank band under 'Opening balance 10 Trust · 10 Land' and a dark box holding only '10 rounds to tally' (item 918 said it was filled): fill it or give the room to the board.
