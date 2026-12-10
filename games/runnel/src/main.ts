@@ -20,7 +20,7 @@ import { boardSky, skyArt } from './sky'
 import { lightVars, sceneLight, valleyLayers } from './valley'
 import { weekBeds, weekStrip } from './weekstrip'
 import { SPOTS, featureSvg, firstSpot, propSvg, valleyProps, weekFeatures } from './weekvalley'
-import { soldSvg, stakesSvg, surveyWeek, surveyorSvg, vanSvg, type SurveyWeek } from './survey'
+import { markerSvg, soldSvg, stakesSvg, surveyWeek, surveyorSvg, vanSvg, type SurveyWeek } from './survey'
 import { FOLK, FOLK_SPOTS, WALK_POSES, WALK_STOPS, folkStart, folkSvg, walkerHeight, walkStop } from './valleyfolk'
 import {
   arcLabel,
@@ -2900,6 +2900,8 @@ function renderRail(): void {
     // Plan item 896: today's solved bed is the day's reward, so the scene draws it ripe (its fruit showing, as the
     // panel's 'Bea's garden: a pumpkin' names it), not the week clock's 'growing' vine, which read as clutter at hero size
     i.innerHTML = b.plot ? cropSvg(b.plot.crop, b.day === today ? 'ripe' : b.plot.stage) : `<svg viewBox="0 0 28 28" aria-hidden="true"><ellipse class="bed-mound" cx="14" cy="22" rx="12" ry="5"/>${b.state === 'today' ? '<path class="bed-marker" d="M14 21V8"/><rect class="bed-packet" x="9" y="4" width="10" height="8" rx="1"/><g class="bed-sprout"><path class="bed-stem" d="M14 21V11"/><path class="bed-leaf" d="M14 16c-4 0-6-3-6-6 4 0 6 3 6 6zM14 13c4 0 6-3 6-6-4 0-6 3-6 6z"/></g>' : ''}</svg>`
+    // Plan item 956: each solved bed of the week carries the survey stake Bea pulled that day, now its plant marker
+    if (b.plot && b.state === 'solved') i.insertAdjacentHTML('beforeend', `<span class="bed-stake">${markerSvg()}</span>`)
     i.title = `${b.short}${b.plot ? `: ${b.plot.label}` : ''}`
     return i
   })

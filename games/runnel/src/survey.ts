@@ -108,3 +108,16 @@ export function vanSvg(): string {
     '</svg>'
   )
 }
+
+/** Plan item 956: a pulled survey stake, now Bea's plant marker: the same post with its orange flag swapped for a green
+ *  seed tag (Hollowell's stripe left on it), 12 x 24, its foot at the bottom. */
+export function markerSvg(): string {
+  return (
+    '<svg viewBox="0 0 12 24" aria-hidden="true">' +
+    '<path d="M6 23V7" stroke="#8a5a32" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<rect x="1.5" y="2" width="9" height="7" rx="1.2" fill="#6f9a45" stroke="#2b2f36" stroke-width=".8"/>' +
+    `<path d="M1.5 7.2h9" stroke="${ORANGE}" stroke-width="1.2"/>` +
+    '<path d="M3.5 4.4h5" stroke="#f6f1e4" stroke-width=".9" stroke-linecap="round"/>' +
+    '</svg>'
+  )
+}
