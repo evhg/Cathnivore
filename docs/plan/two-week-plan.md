@@ -9249,13 +9249,13 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept (390x844, 375x667):** no HUD, Cath or bubble box intersects the board frame before or after the first tap; board 370 px wide or more; nothing scrolls; shots P and D.
 - **Size:** 1
 
-## 974. [ ] Hedgerow 2D: one coherent field *(plan1210d)*
+## 974. [ ] Hedgerow 2D: one coherent field *(plan1210d)* *(lane B, in progress)*
 - **Today** (hedge-l27-2d, hedge-l34-2d P/D): three projections on one board (lorries top-down, towers side-on about 2 tiles tall, houses 3/4); the plots under a grey low-contrast wash; the beehive and stall overhang the l34 road corner and hide lorries there (P 100-240 x 1000-1130; D 320-460 x 770-870).
 - **Build:** every field sprite in one elevated 3/4 view and one ink weight; lorries 3/4 facing their way; tower art inside its tile, overhanging only upward; weather a tint that keeps contrast.
 - **Accept:** no tower or prop pixel over a road cell in the 4 shots (script); road to plot contrast 3:1 or more; lorry types told apart at 390 (24 px long or more); stills and key art re-shot; tuning untouched.
 - **Size:** 3
 
-## 975. [ ] Hedgerow 3D phone: frame the whole lane *(plan1210d)* *(lane B, in progress)*
+## 975. [x] Hedgerow 3D phone: frame the whole lane *(plan1210d)* *(closed by decision 2026-12-10 lane B, measured (scripts/hedgerow-975-frame.mjs, round start after the field guide): the Closer pill covers no placeable plot (l27, l34 at 390x844 and 375x667); the off-frame depot's compact plate covers 2-5 plots at the edge (969 l5 keeps it off the lane and its vehicles, which are worse to cover). The depot off-frame and the band over the field are earlier choices this item would undo: item 890 keeps an upright phone's field filling the width (stepping back for a side depot cost the field a fifth of the frame) and points at it with the plate; item 591 steps back so a far-edge depot stands whole (l34: a 150 px band of hills over the field, the depot whole at the top left). A portrait field this size can't show a side depot without that cost; reopen only with a different camera idea (a yawed lane-first frame), not a step back)*
 - **Today** (hedge-l27-3d-P): about 120 px of fog and sky under the HUD (100-220); the field cut at both sides and the depot off-frame (an arrow chip stands for it); the CLOSER pill and the '47 TO GO' card on playable tiles. (968 is the road's look; this is the camera.)
 - **Build:** a portrait camera fitting the lane from depot to farmhouse; overlays in reserved margins.
 - **Accept (390x844, 375x667):** depot and the whole path in frame at a round's start on l27 and l34; sky band 40 px or less; a spec finds no HUD rect over a projected placeable tile; shots P and D.
