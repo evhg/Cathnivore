@@ -9145,7 +9145,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - A spec counts the types present.
 - **Size:** 2
 
-## 963. [ ] Runnel: the solve runs as water, and the desktop win card leaves the board clear *(plan1210b)*
+## 963. [ ] Runnel: the solve runs as water, and the desktop win card leaves the board clear *(plan1210b)* *(lane B, in progress)*
 - **Today** (runnel-solved-D 540-1175 x 600-835): the win card covers the board's bottom third, so the payoff (every field watered) is hidden, and the 'Bea's garden' tag sits half under it (1085-1185 x 822-840). **Measure first:** what the solve already animates (the bloom, item 956's stake pull).
 - **Build:**
   - On a solve the water runs out from the spring along the network, tile by tile (about 60 ms a tile), each field blooming as it arrives.
