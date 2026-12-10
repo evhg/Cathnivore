@@ -2177,6 +2177,9 @@ body:has(.front-credits.is-in) .front-back { opacity: 0; pointer-events: none; t
       linear-gradient(90deg, transparent, rgb(var(--shade-rgb) / .84) calc(var(--u) * 12), rgb(var(--shade-rgb) / .84) calc(100% - var(--u) * 12), transparent),
       linear-gradient(180deg, transparent, rgb(var(--shade-rgb) / .3) 30% 70%, transparent);
     border-radius: calc(var(--u) * 6);
+    /* Plan item 965 (line 3): and a shade under the letters themselves, so where the band's ends feather over a lit
+       sign the words still hold their edge */
+    text-shadow: 0 0 calc(var(--u) * 6) rgb(var(--shade-rgb) / .95), 0 calc(var(--u) * 1) calc(var(--u) * 2) rgb(var(--shade-rgb) / .9);
   }
   .is-poster .title-col > .menu { rotate: -1.2deg; }
   /* row one: the first action (Continue with a case open, else New Case) and the pull; row two: the rest, small */
