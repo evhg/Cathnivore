@@ -9088,7 +9088,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - The atlas under 120 KiB; cathode-hud's 922 test extended (L, D); shots.
 - **Size:** 2
 
-## 958. [ ] Cathnivore: Cath's advice drawn on the table *(plan1210a)*
+## 958. [ ] Cathnivore: Cath's advice drawn on the table *(plan1210a)* *(lane A, in progress)*
 - **Today** (cath-game-D: Cath's bubble 345-515 x 228-435 says 'I'd play Supply in Brindle Hills, love'; the Supply card 1000-1160 x 735-865 and Brindle Hills 525-770 x 265-500): her pick's lift and 2 px ring exist (item 936 slice 1), but nothing ties her sentence to the board's region; on the phone the strip shows a producer's banter and no advice.
 - **Build:**
   - Her advice as data (card and region) from the existing coach logic.
