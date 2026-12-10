@@ -9231,7 +9231,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept (390x844 and 375x667):** step 2's board 300 px wide or more; no control on the stepper line; each step whole above the Start bar, no horizontal scroll, no card cut; Start visible; text 14 px or more, AA. Shots P and D (D unchanged).
 - **Size:** 2
 
-## 971. [ ] Cathnivore desktop game: nothing sits on the table *(plan1210d)*
+## 971. [ ] Cathnivore desktop game: nothing sits on the table *(plan1210d)* *(lane A, in progress)*
 - **Today** (cath-game-D): the hand row (735-885) covers Oakvale's and Shingle Bay's lower edges; the raised card hides the end of the advice arrow; Hollowell's memo (1135-1335 x 15-245) overlaps Saltmarsh; Mara and Tomas (1150-1400 x 560-720) sit on Shingle Bay's border.
 - **Build:** the hand fans in its own band under the board; memo and Hollowell dock in the right rail; the producers sit at the table's edge beside the board.
 - **Accept (1440x900, 1280x800):** a spec finds no hex polygon intersecting a card, the memo, a portrait or a producer box (a lifted card may); the board 880 px wide or more at 1440; shots P and D.
