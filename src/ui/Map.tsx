@@ -18,7 +18,7 @@ import Portrait from './portraits/Portrait'
 import PiecePeek from './PiecePeek'
 import { doubtLabel } from './doubtPeek'
 import type { ProducerFace } from './portraits/producerFaces'
-import type { Flight } from './boardroom'
+import { flightStaggerMs, type Flight } from './boardroom'
 import type { Faction, GameState, ProducerId, RegionId, RegionType } from '../engine/types'
 
 // SPEC 10.1's Settings screen has a "colour-blind patterns" toggle; Stalls are otherwise the one piece
@@ -1913,7 +1913,7 @@ function EnemyTurnLayer({ view, layout, fit }: { view: EnemyTurnView; layout: La
           ['--ym' as string]: `${ym}px`,
           ['--x1' as string]: `${x1}px`,
           ['--y1' as string]: `${y1}px`,
-          ['--delay' as string]: `${i * 260}ms`,
+          ['--delay' as string]: `${Math.round(i * flightStaggerMs(view.flights.length))}ms`,
         }
         return (
           <g key={`${view.step}-${i}`} className={`flight flight-${flight.faction}`} data-flight={flight.piece} data-to={flight.to}>

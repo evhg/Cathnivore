@@ -76,3 +76,45 @@ export function pendingMidSceneTrigger(
 export function eventRegion(event: GameEvent): RegionId | undefined {
   return 'region' in event ? (event.region as RegionId) : undefined
 }
+
+/**
+ * Plan item 966: Hollowell's turn plays one beat per memo move, not one per piece. A beat is a run of consecutive
+ * events of the same move (every piece an Expand places, Candor's Doubt among them, lands on one beat); an Agenda
+ * headline, a liberation and a Rift split each keep a beat of their own. `last` is the beat's last event index,
+ * so the board stages everything up to it when the beat plays.
+ */
+export type BeatKind = 'agenda' | 'squeeze' | 'expand' | 'scout' | 'liberated' | 'riftSplit' | 'other'
+export interface TurnBeat {
+  kind: BeatKind
+  first: number
+  last: number
+}
+const MOVE_KINDS: ReadonlySet<string> = new Set(['squeeze', 'expand', 'scout'])
+export function turnBeats(events: readonly GameEvent[]): TurnBeat[] {
+  const beats: TurnBeat[] = []
+  events.forEach((e, i) => {
+    const kind: BeatKind = ['agenda', 'squeeze', 'expand', 'scout', 'liberated', 'riftSplit'].includes(e.type) ? (e.type as BeatKind) : 'other'
+    const prev = beats[beats.length - 1]
+    if (prev && prev.kind === kind && MOVE_KINDS.has(kind)) prev.last = i
+    else if (prev && kind === 'other') prev.last = i
+    else beats.push({ kind, first: i, last: i })
+  })
+  return beats
+}
+
+const MOVE_NAME: Record<string, string> = { squeeze: 'Squeeze', expand: 'Expand', scout: 'Scout' }
+
+/** One line for a beat: a single event keeps its caption; a move over several pieces names each region once. */
+export function beatCaption(events: readonly GameEvent[], beat: TurnBeat): string {
+  const own = events.slice(beat.first, beat.last + 1).filter((e) => captionFor(e))
+  if (own.length <= 1 || !MOVE_NAME[beat.kind]) return own[0] ? captionFor(own[0]) : ''
+  const byRegion = new Map<string, string[]>()
+  for (const e of own) {
+    const caption = captionFor(e)
+    const at = caption.indexOf(': ')
+    const name = 'region' in e ? REGIONS[e.region as RegionId].name : ''
+    const what = at === -1 ? caption : caption.slice(at + 2).replace(/\.$/, '')
+    byRegion.set(name, [...(byRegion.get(name) ?? []), what])
+  }
+  return `${MOVE_NAME[beat.kind]}: ${[...byRegion].map(([name, what]) => `${name} ${what.join(', ')}`).join('; ')}.`
+}

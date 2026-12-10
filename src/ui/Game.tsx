@@ -48,7 +48,7 @@ import { SCHEMES_BY_ID } from '../content/schemes'
 import { canUndo, popUndo, pushUndo, type UndoEntry } from './undo'
 import { enemyTurnEvents, pendingMidSceneTrigger } from './enemyTurnLog'
 import EnemyTurnPlayback from './EnemyTurnPlayback'
-import { EXECS, execFor, flightsFor, stagedRegions, stripDock } from './boardroom'
+import { EXECS, execFor, flightStaggerMs, flightsFor, stagedCounters, stagedRegions, stripDock } from './boardroom'
 import Figure from './portraits/Figure'
 import LogSheet from './LogSheet'
 import RailBook from './RailBook'
@@ -597,7 +597,10 @@ function pressureIconTypes(card: GameState['squeeze']): RegionType[] {
 // `validate()` (engine/api.ts) checks state against — the single source of truth for "full" on each
 // gauge, so it can never silently drift from what the rules actually allow.
 // Plan item 92: when a flown enemy piece lands on its hex (global.css `.flight-land` starts at 640 ms).
-const FLIGHT_LAND_MS = 640
+const FLIGHT_LAND_MS = 500
+function flightLandMs(n: number): number {
+  return FLIGHT_LAND_MS + flightStaggerMs(n) * (n - 1)
+}
 const TRUST_MAX = 15
 const RIFT_MAX = 6
 
@@ -1012,8 +1015,6 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
     setHarvestHeld(null)
   }, [])
   const landHarvest = useCallback((unit: ResourceKind) => setHarvestHeld((h) => (h ? { ...h, [unit]: Math.max(0, h[unit] - 1) } : h)), [])
-  const trustTick = useHudTick(state.publicTrust)
-  const lostLandTick = useHudTick(state.lostLandPool)
   const riftTick = useHudTick(state.rift)
   const realResources = state.producers[state.activeProducer]?.resources
   const activeResources = realResources && harvestHeld ? { produce: realResources.produce - harvestHeld.produce, marks: realResources.marks - harvestHeld.marks, goodwill: realResources.goodwill - harvestHeld.goodwill } : realResources
@@ -1718,9 +1719,36 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
   const [enemyTurnBefore, setEnemyTurnBefore] = useState<GameState['regions'] | undefined>()
   const [enemyStepRegion, setEnemyStepRegion] = useState<RegionId | undefined>()
   // Plan item 11: the step being played, so the map can fly its pieces out of the HQs.
-  const [enemyStep, setEnemyStep] = useState<{ event: GameEvent | undefined; step: number } | undefined>()
+  const [enemyStep, setEnemyStep] = useState<{ events: GameEvent[]; step: number } | undefined>()
   // Plan item 92: the last step whose change has reached the map (a flown piece lands 640 ms into its step).
   const [enemyLanded, setEnemyLanded] = useState(-1)
+  // Plan item 966: the Trust jar and the Land deeds tick down on their Squeeze's own beat, not before the turn plays.
+  const [enemyCountersBefore, setEnemyCountersBefore] = useState<{ publicTrust: number; lostLandPool: number } | undefined>()
+  const counters =
+    pendingEnemyTurn.length > 0 && enemyCountersBefore
+      ? (() => {
+          const c = stagedCounters(state, pendingEnemyTurn, enemyLanded + 1)
+          return { publicTrust: Math.min(c.publicTrust, enemyCountersBefore.publicTrust), lostLandPool: Math.min(c.lostLandPool, enemyCountersBefore.lostLandPool) }
+        })()
+      : state
+  const trustTick = useHudTick(counters.publicTrust)
+  const lostLandTick = useHudTick(counters.lostLandPool)
+  // The beat a counter last fell on, for its red '-n' chip.
+  const [counterDrop, setCounterDrop] = useState<{ trust: number; land: number; key: number } | null>(null)
+  const shownTrust = counters.publicTrust
+  const shownLand = counters.lostLandPool
+  const dropRef = useRef({ trust: shownTrust, land: shownLand })
+  useEffect(() => {
+    const was = dropRef.current
+    dropRef.current = { trust: shownTrust, land: shownLand }
+    if (pendingEnemyTurn.length === 0) return
+    const trust = was.trust - shownTrust
+    const land = was.land - shownLand
+    if (trust > 0 || land > 0) setCounterDrop({ trust, land, key: Date.now() })
+  }, [shownTrust, shownLand, pendingEnemyTurn.length])
+  useEffect(() => {
+    if (pendingEnemyTurn.length === 0) setCounterDrop(null)
+  }, [pendingEnemyTurn.length])
   const landTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(landTimerRef.current), [])
   const [showLog, setShowLog] = useState(false)
@@ -2064,6 +2092,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
     setState(next)
     if (events.length > 0) {
       setEnemyTurnBefore(from.regions)
+      setEnemyCountersBefore({ publicTrust: from.publicTrust, lostLandPool: from.lostLandPool })
       setEnemyStep(undefined)
       setEnemyLanded(-1)
       setPendingEnemyTurn(events)
@@ -3609,16 +3638,20 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       {pendingEnemyTurn.length > 0 ? (
         <EnemyTurnPlayback
           events={pendingEnemyTurn}
-          onStep={(region, event, step) => {
+          onStep={(region, beat, step) => {
+            // Plan item 966: a beat is a whole memo move, its events `first`..`last` of the turn.
+            const beatEvents = beat ? pendingEnemyTurn.slice(beat.first, beat.last + 1) : []
+            const event = beatEvents[0]
             setEnemyStepRegion(region)
-            setEnemyStep({ event, step })
-            // The step before has landed by now; this one lands with its flight (at once if nothing flies).
+            setEnemyStep({ events: beatEvents, step })
+            // Everything before this beat has landed by now; this one lands with its flights (at once if nothing flies).
             clearTimeout(landTimerRef.current)
-            setEnemyLanded(step - 1)
-            if (event && flightsFor(event).length > 0) landTimerRef.current = setTimeout(() => setEnemyLanded((l) => Math.max(l, step)), FLIGHT_LAND_MS)
-            else setEnemyLanded(step)
-            const cue = event && eventCue(event)
-            if (cue) playCues([cue])
+            setEnemyLanded(beat ? beat.first - 1 : pendingEnemyTurn.length - 1)
+            const flights = beatEvents.flatMap(flightsFor).length
+            if (beat && flights > 0) landTimerRef.current = setTimeout(() => setEnemyLanded((l) => Math.max(l, beat.last)), flightLandMs(flights))
+            else if (beat) setEnemyLanded(beat.last)
+            const cues = [...new Set(beatEvents.map(eventCue).filter((c): c is NonNullable<typeof c> => !!c))]
+            if (cues.length) playCues(cues)
             // Plan item 945: Pell at the table acts each of his beats as it plays.
             const pose = pellBeatPose(event)
             if (pose) pellReact(pose)
@@ -4084,23 +4117,33 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
             </span>
           </span>
         </div>
-        <div className="board-cell" data-tutorial="trust" data-meter="trust" role="group" aria-label={`Public Trust ${state.publicTrust} of ${TRUST_MAX}`}>
+        <div className="board-cell" data-tutorial="trust" data-meter="trust" role="group" aria-label={`Public Trust ${counters.publicTrust} of ${TRUST_MAX}`}>
           <Tooltip term="Public Trust">
             <span className="board-head">
-              <BoardObject kind="jar" value={state.publicTrust} max={TRUST_MAX} preview={previewState?.publicTrust} />
+              <BoardObject kind="jar" value={counters.publicTrust} max={TRUST_MAX} preview={previewState?.publicTrust} />
               <span className="board-label">Trust</span>
-              <span key={trustTick} className={trustTick > 0 ? 'num board-num hud-tick' : 'num board-num'}>{state.publicTrust}</span>
+              <span key={trustTick} className={trustTick > 0 ? 'num board-num hud-tick' : 'num board-num'}>{counters.publicTrust}</span>
+              {counterDrop && counterDrop.trust > 0 ? (
+                <span key={counterDrop.key} className="board-drop" data-counter-drop="trust" aria-hidden="true">
+                  −{counterDrop.trust}
+                </span>
+              ) : null}
             </span>
           </Tooltip>
         </div>
-        <div className={state.lostLandPool <= 3 ? 'board-cell board-cell--danger' : 'board-cell'} data-meter="land" role="group" aria-label={`Land left ${state.lostLandPool} of ${lostLandStartingPool(state)}`}>
+        <div className={counters.lostLandPool <= 3 ? 'board-cell board-cell--danger' : 'board-cell'} data-meter="land" role="group" aria-label={`Land left ${counters.lostLandPool} of ${lostLandStartingPool(state)}`}>
           <Tooltip term="Lost Land">
             <span className="board-head">
-              <BoardObject kind="deeds" value={state.lostLandPool} max={lostLandStartingPool(state)} preview={previewState?.lostLandPool} />
+              <BoardObject kind="deeds" value={counters.lostLandPool} max={lostLandStartingPool(state)} preview={previewState?.lostLandPool} />
               {/* Critique 2026-11-03: the pool counts land still left to lose (a full bar is good), so the label says
                   so; "Lost Land" over a full bar read as ten regions lost. The tooltip keeps the rules term. */}
-              <span className="board-label">{state.lostLandPool <= 3 ? `Last ${state.lostLandPool}` : <>Land<span className="board-label-more"> left</span></>}</span>
-              <span key={lostLandTick} className={lostLandTick > 0 ? 'num board-num hud-tick' : 'num board-num'}>{state.lostLandPool}</span>
+              <span className="board-label">{counters.lostLandPool <= 3 ? `Last ${counters.lostLandPool}` : <>Land<span className="board-label-more"> left</span></>}</span>
+              <span key={lostLandTick} className={lostLandTick > 0 ? 'num board-num hud-tick' : 'num board-num'}>{counters.lostLandPool}</span>
+              {counterDrop && counterDrop.land > 0 ? (
+                <span key={counterDrop.key} className="board-drop" data-counter-drop="land" aria-hidden="true">
+                  −{counterDrop.land}
+                </span>
+              ) : null}
             </span>
           </Tooltip>
         </div>
@@ -4463,7 +4506,8 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
             {state.rift === 3 ? 'The Rift widens' : 'The Rift splits open'}
           </div>
         )}
-        {roundTick > 0 && (
+        {/* Plan item 966: the new round's bunting waits for Hollowell's round end, so it never covers a beat's hex. */}
+        {roundTick > 0 && pendingEnemyTurn.length === 0 && (
           <div key={roundTick} className="round-banner" aria-hidden="true">
             {state.pressureDeck.length === 0 ? `Final round ${state.round}` : `Round ${state.round}`}
             <span className="round-banner-sub">
@@ -4521,9 +4565,9 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
             pendingEnemyTurn.length > 0 && enemyStep
               ? {
                   step: enemyStep.step,
-                  flights: enemyStep.event ? flightsFor(enemyStep.event) : [],
+                  flights: enemyStep.events.flatMap(flightsFor),
                   hqSide: stripDock(enemyStepRegion) === 'top' ? 'bottom' : 'top',
-                  active: enemyStep.event ? (execFor(enemyStep.event) === 'vane' ? 'candor' : execFor(enemyStep.event) === 'pell' ? 'hollowell' : undefined) : undefined,
+                  active: enemyStep.events[0] ? (execFor(enemyStep.events[0]) === 'vane' ? 'candor' : execFor(enemyStep.events[0]) === 'pell' ? 'hollowell' : undefined) : undefined,
                 }
               : undefined
           }

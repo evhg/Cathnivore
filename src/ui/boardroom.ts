@@ -243,3 +243,28 @@ export function stagedRegions(
   }
   return out
 }
+
+/**
+ * Plan item 966: the Trust jar and the Land deeds as they stand after the first `shown` steps of an enemy turn, so
+ * a Squeeze's loss ticks down on its own beat rather than before the turn plays. Rewinds the losses of the
+ * Squeezes not yet shown from the turn's end state.
+ */
+export function stagedCounters(
+  after: { publicTrust: number; lostLandPool: number },
+  events: readonly GameEvent[],
+  shown: number,
+): { publicTrust: number; lostLandPool: number } {
+  let { publicTrust, lostLandPool } = after
+  for (let i = Math.max(0, shown); i < events.length; i++) {
+    const e = events[i]!
+    if (e.type !== 'squeeze') continue
+    publicTrust += e.trustLoss
+    if (e.lostLand) lostLandPool += 1
+  }
+  return { publicTrust, lostLandPool }
+}
+
+/** Plan item 966: a beat's flights leave the HQs this many ms apart, all of them within 300 ms. */
+export function flightStaggerMs(n: number): number {
+  return n > 1 ? Math.min(100, 300 / (n - 1)) : 0
+}
