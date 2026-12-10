@@ -6655,9 +6655,10 @@ html.no-animations .producer-line { animation-name: producer-line-fade; }
      1440: 7 px off the chip). It goes up into the card's top right corner, the stage set just left of it, so the head
      and the chips each have their own clear line. */
   .game.game[data-table-cath] .plan-strip[data-corp] .plan-strip-item:has(.plan-strip-target-full[data-long]) > .tooltip-trigger {
-    top: 3px; bottom: auto; right: 5px; translate: none; scale: .8; transform-origin: 100% 0;
+    /* (full size, 26 px: at .8 it was 21, under the other rows' and item 951's 24 px floor) */
+    top: 3px; bottom: auto; right: 5px; translate: none;
   }
-  .game.game[data-table-cath] .plan-strip[data-corp] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-dateline { right: 33px; top: 3px; }
+  .game.game[data-table-cath] .plan-strip[data-corp] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) .plan-strip-dateline { right: 35px; top: 3px; }
   .game.game[data-table-cath] .plan-strip[data-corp] .plan-strip-item > button:first-child:has(.plan-strip-target-full[data-long]) { padding-top: 18px; }
 }
 @keyframes plaque-quote {
