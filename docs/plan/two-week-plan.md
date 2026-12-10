@@ -9177,7 +9177,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 4. hedge-l27-3d-D (745-800 x 240-410) and P (2x 600-660 x 560-740): the 3D Cath stands about three lorries tall, taller than the windmill's base, over the duck pond.
 5. Cathnivore D, some deals: the held last hand card's right edge slides under the draw pile (item 936's note; `scripts/cath-936-pile.mjs` reads the clearance).
 
-## 966. [ ] Cathnivore: Hollowell's round end, staged at the table *(plan1210c)*
+## 966. [ ] Cathnivore: Hollowell's round end, staged at the table *(plan1210c)* *(lane A, in progress)*
 - **Today** (cath-game-P 10-318 x 66-108: three flat chips 'Squeeze Empty', 'Expand +1 Brindle Hills', 'Scout Empty' in 12 px, Pell a 55x90 avatar at 325-380 x 60-150; cath-game-D the memo list at 1135-1335 x 20-245): the players' side is choreographed, Hollowell's turn reads as a ledger. **Measure first:** what the round end already plays (item 127's Squeeze moment, the enemy turn's playback for Agenda off, item 862's reactions).
 - **Build:**
   - At a round's end, one beat per memo move in order: Pell steps forward (phone: an 88x140 half-length at the top right; desk: he lifts the memo), each line stamped 'DONE' in chrome.
