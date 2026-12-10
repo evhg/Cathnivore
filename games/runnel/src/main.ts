@@ -415,7 +415,9 @@ function gardenMoment(fields: Array<{ index: number; depth: number; ms: number }
     reveal(false)
     return
   }
-  timers.push(window.setTimeout(() => reveal(false), Math.min(CARD_BY_MS, lastLit + 950)))
+  // (1.4 s at the soonest, item 801's 1.2 s floor with room for the tap's own work: a shallow daily, 2026-12-10's,
+  // lights its last field by 300 ms and its result rose 1.16-1.19 s after the tap returned)
+  timers.push(window.setTimeout(() => reveal(false), Math.min(CARD_BY_MS, Math.max(1400, lastLit + 950))))
 }
 
 type SolveRecord = { fields: Array<{ index: number; depth: number; ms: number }>; cardMs: number; skipped: boolean }
