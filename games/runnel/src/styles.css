@@ -4682,6 +4682,15 @@ body[data-mode='practice'] #week-slot {
   .valley-feature.valley-prop { width: 24px; height: 24px; }
 }
 
+/* Plan item 956: Hollowell's surveyor (70 px+ at D, 40+ on a phone) and his row of stakes (a 2:1 strip, flags at the
+   valley's grain). */
+.valley-feature.valley-survey { width: 76px; height: 76px; }
+.valley-feature.valley-stakes { width: 72px; height: 36px; }
+@media (max-width: 1099.98px) {
+  .valley-feature.valley-survey { width: 44px; height: 44px; }
+  .valley-feature.valley-stakes { width: 48px; height: 24px; }
+}
+
 /* Plan item 151: the valley's people. Each paces its spot (--range either side), the sheep graze, the cart's wheel
    turns; water on a field sets the farmer hoeing, and a solve makes everyone hop. */
 .valley-folk {
@@ -5326,6 +5335,11 @@ body[data-mode='sunday'] .rail > .cal-title:first-of-type {
 .stage[data-tile-e] .spring-sign { left: calc(14% - var(--sh) * .58); top: calc(17.2% + 4px); }
 [data-tile-e] .valley-feature { width: calc(var(--tile-e) * .8); height: calc(var(--tile-e) * .8); }
 [data-tile-e] .valley-feature.valley-prop { width: calc(var(--tile-e) * .24); height: calc(var(--tile-e) * .24); }
+[data-tile-e] .valley-feature.valley-survey { width: max(44px, calc(var(--tile-e) * .9)); height: max(44px, calc(var(--tile-e) * .9)); }
+@media (min-width: 1100px) {
+  [data-tile-e] .valley-feature.valley-survey { width: max(76px, calc(var(--tile-e) * 1.1)); height: max(76px, calc(var(--tile-e) * 1.1)); }
+}
+[data-tile-e] .valley-feature.valley-stakes { width: max(48px, calc(var(--tile-e) * .8)); height: max(24px, calc(var(--tile-e) * .4)); }
 @media (max-width: 600px) and (orientation: portrait) and (min-height: 700px) {
   .stage[data-tile-e] { --sh: clamp(42px, calc(var(--tile-e) * 1.2), 60px); }
   .stage[data-tile-e] .spring-house { left: calc(66px - var(--sh)); top: calc(52px - var(--sh) * .8); }

@@ -20,6 +20,7 @@ import { boardSky, skyArt } from './sky'
 import { lightVars, sceneLight, valleyLayers } from './valley'
 import { weekBeds, weekStrip } from './weekstrip'
 import { SPOTS, featureSvg, firstSpot, propSvg, valleyProps, weekFeatures } from './weekvalley'
+import { stakesSvg, surveyWeek, surveyorSvg } from './survey'
 import { FOLK, FOLK_SPOTS, WALK_POSES, WALK_STOPS, folkStart, folkSvg, walkerHeight, walkStop } from './valleyfolk'
 import {
   arcLabel,
@@ -459,7 +460,10 @@ function placeWeekValley(): void {
   // the spots the week's keeps leave free.
   const seed = document.getElementById('valley-paint')?.dataset.seed ?? today
   const props = valleyProps(seed, Math.max(2, 5 - feats.length))
-  const key = feats.map((f) => `${f.day}:${f.kind}`).join('|') + `|${props.join(',')}`
+  // Plan item 956: Hollowell's surveyor at his theodolite and a stake for each day of the week not yet solved (a daily's
+  // valley only); five solved days and he has packed up.
+  const survey = mode === 'daily' ? surveyWeek(today, data.results) : null
+  const key = feats.map((f) => `${f.day}:${f.kind}`).join('|') + `|${props.join(',')}|${survey ? `${survey.stakes}:${survey.gone}` : '-'}`
   if (key !== keepsKey) {
     keepsKey = key
     layer.replaceChildren(
@@ -471,6 +475,27 @@ function placeWeekValley(): void {
         el.innerHTML = featureSvg(f.kind)
         return el
       }),
+      ...(survey && !survey.gone
+        ? [(() => {
+            const el = document.createElement('span')
+            el.className = 'valley-feature valley-survey'
+            el.dataset.survey = 'surveyor'
+            el.dataset.day = `${today}:surveyor`
+            el.innerHTML = surveyorSvg()
+            return el
+          })()]
+        : []),
+      ...(survey && survey.stakes > 0
+        ? [(() => {
+            const el = document.createElement('span')
+            el.className = 'valley-feature valley-stakes'
+            el.dataset.survey = 'stakes'
+            el.dataset.stakes = String(survey.stakes)
+            el.dataset.day = `${today}:stakes`
+            el.innerHTML = stakesSvg(survey.stakes)
+            return el
+          })()]
+        : []),
       ...props.map((k, i) => {
         const el = document.createElement('span')
         el.className = 'valley-feature valley-prop'
@@ -493,21 +518,36 @@ function placeWeekValley(): void {
   // layout per keep, ~250 ms on a phone each time a board opened).
   const els = [...layer.querySelectorAll<HTMLElement>('.valley-feature')]
   const sizes = els.map((el) => el.offsetWidth || 48)
+  // (a strip, item 956's stakes, is half as tall as it is wide)
+  const tall = els.map((el, i) => el.offsetHeight || sizes[i]!)
+  // (item 956: the stakes may also stand on the surveyor's own plot, beside him, when the valley's spots are full)
+  let surveyAt: readonly [number, number, number] | null = null
+  // (and off Cath's dock, her line and the HUD card: the phone's host stands in the valley's foot)
+  const hostBlocks = els.some((el) => el.dataset.survey)
+    ? [...document.querySelectorAll<Element>('.host, #host-face, #host-line, .hud, .progress-tag')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0)
+    : []
   for (const [n, el] of els.entries()) {
     const size = sizes[n]!
     let placed = false
     const start = firstSpot(el.dataset.day ?? '')
-    for (let k = 0; k < SPOTS.length && !placed; k++) {
-      const [px, py] = SPOTS[(start + k) % SPOTS.length]!
+    const spots = [...SPOTS.slice(start), ...SPOTS.slice(0, start)]
+    if (el.dataset.survey === 'stakes' && surveyAt) {
+      const [sx, sy, sw] = surveyAt
+      const dx = ((sw / 2 + size / 2 + 4) / st.width) * 100
+      spots.push([sx - dx, sy], [sx + dx, sy])
+    }
+    for (let k = 0; k < spots.length && !placed; k++) {
+      const [px, py] = spots[k]!
       // Plan item 259: an everyday prop stands on the fields, not on the hill crest against the sky.
       if (el.classList.contains('valley-prop') && py < 30) continue
       const x = st.left + (st.width * px) / 100, y = st.top + (st.height * py) / 100
-      const box = new DOMRect(x - size / 2, y - size, size, size)
+      const box = new DOMRect(x - size / 2, y - tall[n]!, size, tall[n]!)
       const meets = (r: DOMRect) => r.left < box.right && box.left < r.right && r.top < box.bottom && box.top < r.bottom
-      if (blocks.some(meets) || taken.some(meets)) continue
+      if (blocks.some(meets) || taken.some(meets) || (el.dataset.survey && hostBlocks.some(meets))) continue
       taken.push(box)
       el.style.setProperty('--vx', `${px}%`)
       el.style.setProperty('--vy', `${py}%`)
+      if (el.dataset.survey === 'surveyor') surveyAt = [px, py, size]
       placed = true
     }
     el.hidden = !placed
