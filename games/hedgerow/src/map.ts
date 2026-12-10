@@ -2622,7 +2622,9 @@ function levelCard(data: SaveData, play: (lv: Level) => void): LevelCard {
       const mood = briefExpression(lv);
       say.dataset.expression = mood;
       face.innerHTML = cathSvg({ framing: "face", expression: mood });
-      fig.innerHTML = cathSvg({ framing: "half", expression: mood, pose: mood === "worried" ? "crossed" : mood === "determined" ? "hip" : "clasped" });
+      // Plan item 961: she presents the level, palm up (a hand on her hip when determined, clasped otherwise, before);
+      // before a boss or a stacked level her arms stay crossed.
+      fig.innerHTML = cathSvg({ framing: "half", expression: mood, pose: mood === "worried" ? "crossed" : "present" });
       foes.innerHTML = top
         .map(
           ([k]) =>

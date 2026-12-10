@@ -222,3 +222,19 @@ describe('tapered limbs and a tied waist (plan item 961)', () => {
     expect(cathSvg({ framing: 'bust' })).not.toContain('class="cath-belt"')
   })
 })
+
+// Plan item 961: three poses for the full figure: pointing, waving and presenting (an open hand held out at her waist,
+// palm up, past her coat's edge), each its own drawing.
+describe('the presenting pose (plan item 961)', () => {
+  it('is a pose of its own, at full and half length', () => {
+    for (const framing of ['full', 'half'] as const) {
+      const s = cathSvg({ framing, pose: 'present' })
+      expect(s).toContain('cath-pose-present')
+      expect(s.replace(/cath\d+/g, '')).not.toBe(cathSvg({ framing, pose: 'wave' }).replace(/cath\d+/g, '').replace('cath-pose-wave', 'cath-pose-present').replace('data-pose="wave"', 'data-pose="present"'))
+    }
+  })
+  it('holds its sleeve out past the coat at waist height, not raised like the wave', () => {
+    const s = cathSvg({ framing: 'full', pose: 'present' })
+    expect(s).toContain('M266 300 Q292 352 316 370')
+  })
+})

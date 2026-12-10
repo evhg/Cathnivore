@@ -21,8 +21,8 @@ export type CathExpression = 'smirk' | 'delighted' | 'determined' | 'worried' | 
 export type CathOutfit = 'field' | 'market' | 'wax' | 'pinny' | 'gown' | 'trench'
 export type CathFraming = 'face' | 'bust' | 'half' | 'full'
 /** Her arms (plan item 23). 'clasped' is the classic hands-at-the-waist pose; each screen picks its own. */
-export type CathPoseId = 'clasped' | 'wave' | 'point' | 'basket' | 'cheer' | 'thinking' | 'crossed' | 'walk' | 'can' | 'flag' | 'hip' | 'packet'
-export const CATH_POSES: readonly CathPoseId[] = ['clasped', 'wave', 'point', 'basket', 'cheer', 'thinking', 'crossed', 'can', 'flag', 'hip', 'packet']
+export type CathPoseId = 'clasped' | 'wave' | 'point' | 'basket' | 'cheer' | 'thinking' | 'crossed' | 'walk' | 'can' | 'flag' | 'hip' | 'packet' | 'present'
+export const CATH_POSES: readonly CathPoseId[] = ['clasped', 'wave', 'point', 'basket', 'cheer', 'thinking', 'crossed', 'can', 'flag', 'hip', 'packet', 'present']
 
 export interface CathOptions {
   expression?: CathExpression
@@ -1448,6 +1448,12 @@ function poseLayer(pose: CathPoseId, outfit: CathOutfit, layer: 'back' | 'front'
         hand('rest', 193, y + 9, 80, cl)
       )
     }
+    case 'present':
+      // Plan item 961: presenting, a host's gesture: her left arm (the viewer's right) opens out from the elbow at her
+      // waist, palm up and fingers out toward the thing she shows; the other hand in her pocket.
+      return layer === 'back'
+        ? restLeft + sleeve('M266 300 Q292 352 316 370', 24, cl, 'M309 366 Q313 368 317 371') + hand('open', 331, 372, 70, cl)
+        : ''
     case 'wave':
       // Her left hand (viewer's right) raised in a hello, palm out; the other hand relaxed at her side.
       return layer === 'back'
