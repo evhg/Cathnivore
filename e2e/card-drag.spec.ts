@@ -147,9 +147,14 @@ test("a Supply card over its hex marks Hollowell's stack that will lose a piece"
   test.skip((await card.count()) === 0, 'no Supply card on this seed')
   await card.scrollIntoViewIfNeeded()
   const from = (await card.boundingBox())!
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  // The fanned hand laps each card under the next: press where this card is on top (its middle can be the next card's).
+  const fx = await card.evaluate((c, b) => {
+    for (const f of [0.5, 0.35, 0.2, 0.1]) if (c.contains(document.elementFromPoint(b.x + b.width * f, b.y + b.height / 2))) return b.x + b.width * f
+    return b.x + b.width / 2
+  }, from)
+  await page.mouse.move(fx, from.y + from.height / 2)
   await page.mouse.down()
-  await page.mouse.move(from.x + from.width / 2 + 20, from.y - 30, { steps: 4 })
+  await page.mouse.move(fx + 20, from.y - 30, { steps: 4 })
   const target = page.locator('.region-hex.glow').first()
   const t = (await target.locator('polygon').first().boundingBox())!
   await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2, { steps: 8 })
