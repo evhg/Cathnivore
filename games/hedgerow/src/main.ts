@@ -220,7 +220,7 @@ import { moodCue, pellLine, type PellCue } from "./pellLines";
 import { holdsKnockout, KNOCKOUT_MS, renderStep } from "./knockout";
 import { doorstepCleared, doorstepLeak, doorstepRound, doorstepShown, doorstepSwept, newDoorstep, saleBoard, type Doorstep } from "./doorstep";
 import { dayLamps, dayPhase } from "./sunlight";
-import { boardDock, boxesMeet, depotSpots, lastCrayon, mouthDepot, pellSpot, PHONE_DEPOT, setWonLevels, slotBoxes, type Box2 } from "./theme";
+import { boardDock, boxesMeet, depotSpots, lastCrayon, mouthDepot, pellSize, pellSpot, PHONE_DEPOT, setWonLevels, slotBoxes, type Box2 } from "./theme";
 import { KITS, xpFor } from "./hero";
 import { OUTFITS, dressForWeather, isUnlocked as outfitUnlocked, outfitFor, shareOutfit, wear, wornOutfit } from "./wardrobe";
 import { actScene, postcardMarks, renderMap } from "./map";
@@ -6495,6 +6495,7 @@ function syncDepots(g: Game): void {
     if (key3 === depotKey && layer0) {
       const els = layer0.querySelectorAll<HTMLElement>(".depot-3d");
       reps.forEach((d, i) => els[i] && place(els[i], d));
+      placePell3d(layer0, canvas3, stage3, hudFoot);
       return;
     }
     depotKey = key3;
@@ -6519,6 +6520,7 @@ function syncDepots(g: Game): void {
         return el;
       }),
     );
+    placePell3d(layer3, canvas3, stage3, hudFoot);
     return;
   }
   const r = renderer as Renderer;
@@ -6726,6 +6728,40 @@ function syncDepots(g: Game): void {
     layer.append(el);
   }
   if (at) r.depotBoxes.push(at);
+}
+/** Plan item 955 (3D): Pell stands at his lectern on the first in-frame depot's roof, where the rep leaned out (on the
+ *  building, so never on a road or the convoy queue; a first try beside it stood him among the lorries), under the top
+ *  bar and inside the canvas; the rep gives way to him there. */
+function placePell3d(layer: HTMLElement, canvas3: DOMRect, stage3: DOMRect, hudFoot: number): void {
+  const r3 = renderer as unknown as { depotRects(): Array<{ x: number; y: number; w: number; h: number; roofX: number; roofY: number }> };
+  const { w, h } = pellSize({ width: canvas3.width, height: canvas3.height, cell: 1, offX: 0, offY: 0 });
+  let at: { x: number; y: number; lane: number } | null = null;
+  for (const [lane, d] of r3.depotRects().entries()) {
+    const x = d.roofX - w / 2, y = d.roofY - h * 0.92;
+    if (x < 8 || x + w > canvas3.width - 8 || y < hudFoot - canvas3.top + 4 || y + h > canvas3.height - 8) continue;
+    at = { x, y, lane };
+    break;
+  }
+  for (const rep of layer.querySelectorAll<HTMLElement>(".depot-3d")) rep.toggleAttribute("data-pell", !!at && rep.dataset.depot === String(at.lane));
+  let el = layer.querySelector<HTMLElement>(".field-pell");
+  if (!at) {
+    el?.remove();
+    pellBox = null;
+    return;
+  }
+  if (!el || el.dataset.pellMood !== depotMood) {
+    el?.remove();
+    el = document.createElement("div");
+    el.className = "field-pell field-pell-3d";
+    el.dataset.pellMood = depotMood;
+    el.innerHTML = `<span class="field-pell-man">${castSvg("pell", "half")}</span>${lecternSvg()}${pellPropsSvg()}`;
+    layer.append(el);
+  }
+  el.style.setProperty("--x", `${Math.round(canvas3.left - stage3.left + at.x)}px`);
+  el.style.setProperty("--y", `${Math.round(canvas3.top - stage3.top + at.y)}px`);
+  el.style.setProperty("--w", `${w}px`);
+  el.style.setProperty("--h", `${h}px`);
+  pellBox = { x: at.x, y: at.y, w, h };
 }
 /** Plan item 955: Pell's box this layout (canvas CSS px), so the queue's tags keep off him too. */
 let pellBox: Box2 | null = null;

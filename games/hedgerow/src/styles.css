@@ -7629,3 +7629,5 @@ img.act-scene {
   .field-pell-line { animation-name: pell-fade; }
 }
 @keyframes pell-fade { from { opacity: 0; } }
+/* (3D: he stands on the depot's roof in the rep's place) */
+.depot-3d[data-pell] .depot-rep { display: none; }
