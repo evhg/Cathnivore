@@ -59,9 +59,9 @@ for (const [tag, vp] of [['P', { width: 390, height: 844 }], ['D', { width: 1440
     await page.waitForTimeout(Number(process.env.AT ?? 420))
     await page.screenshot({ path: `${out}/${tag}-beat${i}.png` })
     console.log(tag, 'beat', i, JSON.stringify(await page.evaluate(() => {
-      const svg = document.querySelector('.game svg.map')
+      const svg = document.querySelector('.game svg.map'); if (!svg) return null
       const ids = (svg?.getAttribute('data-beat-zoom') ?? '').split(',').filter(Boolean)
-      return { zoom: getComputedStyle(svg).scale, hexes: ids.map((id) => { const r = svg.querySelector(`.region-hex[data-region="${id}"] polygon`)?.getBoundingClientRect(); return r ? `${id} ${r.x | 0},${r.y | 0} ${r.width | 0}x${r.height | 0}` : id }) }
+      return { zoom: getComputedStyle(svg).scale, vars: ['--zoom-s','--zoom-dx','--zoom-x'].map((v) => svg.style.getPropertyValue(v)).join(' '), tr: getComputedStyle(svg).transitionDuration, beat: document.querySelector('.enemy-turn-playback')?.getAttribute('data-beat'), hexes: ids.map((id) => { const r = svg.querySelector(`.region-hex[data-region="${id}"] polygon`)?.getBoundingClientRect(); return r ? `${id} ${r.x | 0},${r.y | 0} ${r.width | 0}x${r.height | 0}` : id }) }
     })))
   }
   await page.waitForTimeout(3000)

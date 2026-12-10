@@ -4168,7 +4168,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       </header>
 
       {/* Plan item 20: on desktop Cath's aside and tomorrow's papers share one row, so the board gets the height. */}
-      <div className={tableCath ? 'table-head with-table-cath' : 'table-head'} data-hollowell-stage={deskTableCath && tableCath ? 'desk' : undefined} data-desk-wing={deskTableCath && deskWing ? '' : undefined}>
+      <div className={tableCath ? 'table-head with-table-cath' : 'table-head'} data-hollowell-stage={deskTableCath && tableCath ? 'desk' : undefined} data-desk-wing={deskTableCath && deskWing ? '' : undefined} data-hollowell-turn={pendingEnemyTurn.length > 0 ? '' : undefined}>
       {!tableCath && <CathCompanion expression={cathReaction.expression} line={cathReaction.line} />}
 
       {!guided && tutorialSteps && tutorialIndex < tutorialSteps.length && (
@@ -4227,7 +4227,8 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       >
         {/* Plan item 945: Pell at half length at the board's top right, answering Cath's figure at the bottom left; his
             pose follows the table (pellBeat), and the clipboard he holds out is his plan. */}
-        <span className="papers-placard-bust" data-pell-pose={pellBeat ?? rivalMood(cathReaction.expression)} aria-hidden="true">
+        {/* Plan item 966: on Hollowell's round end he steps forward over the board's corner (88x140), back after it. */}
+        <span className="papers-placard-bust" data-pell-pose={pellBeat ?? rivalMood(cathReaction.expression)} data-forward={pendingEnemyTurn.length > 0 || undefined} aria-hidden="true">
           <ExecPortrait mood={pellBeat ?? rivalMood(cathReaction.expression)} crop="half" />
           <span className="papers-placard-name">G. Pell</span>
         </span>

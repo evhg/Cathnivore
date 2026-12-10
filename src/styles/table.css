@@ -4965,6 +4965,22 @@ html.no-animations .table-cath-line { animation: none; }
     filter: drop-shadow(0 3px 3px color-mix(in srgb, var(--corp-slate) 35%, transparent));
   }
 
+  /* Plan item 966: on Hollowell's round end Pell steps forward from the corner to 94x140 (his top right corner held,
+     so he grows down and in over the board), and steps back when the turn is done. Reduced motion: he stays put. */
+  .papers-placard-bust {
+    transform-origin: 100% 0;
+    transition: scale var(--dur-moment) var(--ease-settle), translate var(--dur-moment) var(--ease-settle), filter var(--dur-moment) linear;
+  }
+  .papers-placard-bust[data-forward] {
+    scale: 1.49;
+    translate: 2px 2px;
+    filter: drop-shadow(0 6px 6px color-mix(in srgb, var(--corp-slate) 45%, transparent));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .papers-placard-bust { transition: none; }
+    .papers-placard-bust[data-forward] { scale: none; translate: none; }
+  }
+
   .papers-placard-bust svg.exec-portrait {
     display: block;
     width: 100%;
@@ -7665,6 +7681,17 @@ html.no-animations .folk-walk, html.no-animations .folk-walk .folk-face[data-dir
     height: 27px;
     pointer-events: none;
     filter: drop-shadow(0 2px 2px rgb(var(--shadow-ink) / .35));
+  }
+  /* Plan item 966: on his round end he lifts the memo to read it out: the sheet, his hands and the clip rise 10 px
+     and tilt toward the table, and he leans up in his window; they settle back when the turn is done. Reduced
+     motion: still. */
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] :is(.plan-strip, .rival-hands, .rival-frame svg.exec-portrait) {
+    transition: translate var(--dur-moment) var(--ease-settle), rotate var(--dur-moment) var(--ease-settle);
+  }
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"][data-hollowell-turn] :is(.plan-strip, .rival-hands) { translate: 0 -10px; rotate: -1.2deg; }
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"][data-hollowell-turn] .rival-frame svg.exec-portrait { translate: 0 -6px; }
+  @media (prefers-reduced-motion: reduce) {
+    .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"][data-hollowell-turn] :is(.plan-strip, .rival-hands, .rival-frame svg.exec-portrait) { translate: none; rotate: none; }
   }
   .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip[data-corp]::after {
     content: '';

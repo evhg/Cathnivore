@@ -170,6 +170,22 @@ test('on a phone each beat pans the board in on its hex, 200 px wide or more, an
   await expect.poll(() => svg.evaluate((el) => getComputedStyle(el).scale)).toMatch(/^(none|1)$/)
 })
 
+test('on a phone Pell steps forward from the corner for the round end, 88x140 or more, and back after it', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone', 'P: the half-length Pell on the clipboard')
+  await start(page)
+  const bust = page.locator('.papers-placard-bust')
+  const size = () => bust.evaluate((el) => { const r = el.getBoundingClientRect(); return { w: r.width, h: r.height } })
+  const before = await size()
+  expect(before.h).toBeLessThan(100)
+  await playToRoundEnd(page)
+  await expect(bust).toHaveAttribute('data-forward')
+  await expect.poll(async () => (await size()).h).toBeGreaterThanOrEqual(140)
+  expect((await size()).w).toBeGreaterThanOrEqual(88)
+  await page.locator('.enemy-turn-playback').click()
+  await expect(bust).not.toHaveAttribute('data-forward')
+  await expect.poll(async () => (await size()).h).toBeLessThan(100)
+})
+
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
   test('the phone board stays still through the beats', async ({ page }, testInfo) => {
@@ -178,5 +194,7 @@ test.describe('reduced motion', () => {
     await playToRoundEnd(page)
     await expect(page.locator('.game svg.map')).toHaveAttribute('data-beat-zoom', /\w/, { timeout: 4_000 })
     expect(await page.locator('.game svg.map').evaluate((el) => getComputedStyle(el).scale)).toBe('none')
+    // and Pell stays in his corner
+    expect(await page.locator('.papers-placard-bust').evaluate((el) => getComputedStyle(el).scale)).toBe('none')
   })
 })
