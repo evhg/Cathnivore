@@ -54,7 +54,8 @@ test('an action button has its own "?" tooltip, separate from taking the action'
   await page.getByRole('button', { name: 'Start' }).click()
   await page.locator('.game').waitFor()
 
-  const graftItem = page.locator('.action-item', { hasText: 'Graft' })
+  // By its own "?" (an Invest card can read 'Grafts +1 Mark', so a text match on 'Graft' finds two cards).
+  const graftItem = page.locator('.action-item').filter({ has: page.getByRole('button', { name: 'What is Graft?' }) })
   const info = graftItem.locator('.tooltip-trigger-button')
   await expect(info).toBeVisible()
   await info.dispatchEvent('click')
