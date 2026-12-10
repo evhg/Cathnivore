@@ -6725,3 +6725,6 @@ body:has(#dlg-pause[open]) .paused-note {
   box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 40%, transparent);
   pointer-events: none;
 }
+/* Plan item 952: under a boss's launch card the field dims a step, the card the only thing lit (1.6 s) */
+.stage canvas { transition: filter 300ms linear; }
+.stage[data-boss-intro] canvas { filter: brightness(0.72) saturate(0.85); }

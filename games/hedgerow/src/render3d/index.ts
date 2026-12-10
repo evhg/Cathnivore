@@ -2063,6 +2063,8 @@ export class Renderer3D {
           break;
         }
         case "wave":
+          // Plan item 952: a boss's round lands with a jolt under its launch card (none under reduced motion)
+          if ((game.level.waves[e.wave - 1] ?? []).some((gr) => isBig(gr.enemy))) this.kick(0.4);
           if (e.early) this.floaters.add(`Early! +${e.early}`, new THREE.Vector3(game.hero.x, 1.4, game.hero.y), "#ffe27a", 1.1);
           break;
         case "bossPhase":
