@@ -1078,6 +1078,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
   const [tipTurnRaw, setTipTurn] = useState(false)
   /** Plan item 958: the tip a tap on her brought back to a table-first phone's dock (keyed by the move she means). */
   const [dockTipKey, setDockTipKey] = useState<string | null>(null)
+  const tipPointerRef = useRef('')
   const tableCathRef = useRef<HTMLElement>(null)
   const [cathCramped, setCathCramped] = useState(false)
   useEffect(() => {
@@ -3550,9 +3551,13 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
         onPointerLeave: (e: React.PointerEvent) => {
           if (e.pointerType === 'mouse') setPreviewKeys(null)
         },
+        onPointerDown: (e: React.PointerEvent) => {
+          tipPointerRef.current = e.pointerType
+        },
         onClick: (e: React.MouseEvent) => {
           e.stopPropagation()
-          setPreviewKeys(tipPreviewing ? null : tipKeys)
+          // A mouse is already previewing it by hovering: its click keeps the preview; a tap toggles it.
+          setPreviewKeys(tipPreviewing && tipPointerRef.current !== 'mouse' ? null : tipKeys)
         },
       }
     : {}

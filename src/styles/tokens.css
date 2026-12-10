@@ -13,6 +13,9 @@
   --ink-muted: #6E625A;
   --pasture: #5B7F3A;
   --pasture-deep: #466A2B;
+  /* plan item 958: Cath's chalk on the board (her ring, its ripple, her arrow) and its halo; 3:1+ on every hex fill */
+  --cath-chalk: var(--pasture-deep);
+  --cath-chalk-halo: var(--paper-on-fixed-fill);
   --soil: #6B4A2B;
   --wheat: #D9B45A;
   --sea: #3E6E7E;
@@ -279,7 +282,11 @@
     --sea: #6FA3B3;
     --clay: #D0705A;
 
-    --region-pasture: #3E4A30;
+    --cath-chalk: #CBE3A8;
+    --cath-chalk-halo: #1E1A17;
+    --cath-chalk: #CBE3A8;
+  --cath-chalk-halo: #1E1A17;
+  --region-pasture: #3E4A30;
     --region-crop: #574A2A;
     --region-coast: #2F474C;
     --region-capital: #52432F;

@@ -1122,7 +1122,7 @@ html.no-animations .coach-tap { animation: none; }
 /* Plan item 958: the card she names is chalk-underlined like her arrow, and her tip is a thing to point at: hovering
    it (D) or a tap (P) previews the play on the board and the ledger. */
 .suggest-line [data-pick-name] {
-  text-decoration: underline dashed var(--pasture-deep);
+  text-decoration: underline dashed var(--gain-ink);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
@@ -1132,7 +1132,7 @@ html.no-animations .coach-tap { animation: none; }
   pointer-events: auto;
 }
 :is(.table-cath-suggest, .cath-dock-tip)[data-previewing] [data-pick-name] {
-  background: color-mix(in srgb, var(--pasture-deep) 16%, transparent);
+  background: color-mix(in srgb, var(--gain-ink) 16%, transparent);
   border-radius: var(--r-xs);
 }
 
@@ -1190,12 +1190,12 @@ html.no-animations .meter > i.ghost-loss {
    while the suggested card is under the pointer or keyboard focus. */
 .map .cath-pick-ring {
   fill: none;
-  stroke: var(--pasture-deep);
+  stroke: var(--cath-chalk);
   stroke-width: 4;
   stroke-dasharray: 10 7;
   stroke-linecap: round;
   paint-order: stroke;
-  filter: drop-shadow(0 0 1.5px var(--paper-on-fixed-fill)) drop-shadow(0 0 1.5px var(--paper-on-fixed-fill));
+  filter: drop-shadow(0 0 1.5px var(--cath-chalk-halo)) drop-shadow(0 0 1.5px var(--cath-chalk-halo));
   opacity: .75;
   transition: opacity 200ms ease-out, stroke-width 200ms ease-out;
 }
@@ -1207,7 +1207,7 @@ html.no-animations .meter > i.ghost-loss {
    fade in place under reduced motion. */
 .map .cath-pick-pulse {
   fill: none;
-  stroke: var(--pasture-deep);
+  stroke: var(--cath-chalk);
   stroke-width: 3;
   transform-box: fill-box;
   transform-origin: center;
@@ -1242,18 +1242,18 @@ html.no-animations .meter > i.ghost-loss {
   stroke-linejoin: round;
 }
 .cath-arrow-halo {
-  stroke: var(--paper-on-fixed-fill);
+  stroke: var(--cath-chalk-halo);
   stroke-width: 8.5;
   opacity: 0.92;
 }
 .cath-arrow-line {
-  stroke: var(--pasture-deep);
+  stroke: var(--cath-chalk);
   stroke-width: 4.5;
   stroke-dasharray: 10 7;
   animation: cath-arrow-in 420ms ease-out both;
 }
 .cath-arrow-head {
-  stroke: var(--pasture-deep);
+  stroke: var(--cath-chalk);
   stroke-width: 4.5;
   animation: cath-arrow-in 420ms 200ms ease-out both;
 }

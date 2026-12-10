@@ -122,8 +122,8 @@ export default function Settings({ onClose, onReplayTutorial }: Props) {
             onChange={(e) => update({ suggestions: e.target.checked })}
           />
           <span className="settings-named">
-            Cath&rsquo;s suggestions
-            <small>She marks the move she&rsquo;d play, on Easy and Normal</small>
+            Cath&rsquo;s hints
+            <small>She chalks the move she&rsquo;d play from its card to the board, on Easy and Normal</small>
           </span>
         </label>
         </div>
