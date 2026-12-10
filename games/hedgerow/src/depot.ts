@@ -131,3 +131,17 @@ export function nearSides(start: readonly [number, number], cols: number, rows: 
 export function repMood(leaksAtStart: number, leaksAtEnd: number): RepMood {
   return leaksAtEnd > leaksAtStart ? "gleeful" : "rattled";
 }
+
+/** Plan item 955: Pell's lectern, glossy white plastic with Hollowell's orange band, in a 60 x 40 box (it hides his
+ *  half-length figure's waist). */
+export function lecternSvg(): string {
+  return (
+    `<svg class="field-pell-lectern" viewBox="0 0 60 40" aria-hidden="true">` +
+    `<ellipse cx="30" cy="38.5" rx="26" ry="2" fill="rgba(30,30,40,0.28)"/>` +
+    `<path d="M8 4h44l-4 34H12z" fill="#f4f6f8" stroke="#2b2f36" stroke-width="1.6" stroke-linejoin="round"/>` +
+    `<path d="M9.6 12h40.8l-.6 6H10.2z" fill="#f26a1b"/>` +
+    `<path d="M12 6h6l-3 30h-2z" fill="#fff" opacity=".85"/>` +
+    `<path d="M4 4h52" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>` +
+    `</svg>`
+  );
+}

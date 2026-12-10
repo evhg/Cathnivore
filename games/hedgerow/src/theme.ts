@@ -2408,3 +2408,54 @@ export function boardDock(
   };
   return tries.reduce((best, t) => (cost(t.box) < cost(best.box) ? t : best), tries[0]!);
 }
+
+/** Plan item 955: Pell's figure (with his lectern) in canvas px: 64 px tall on an upright phone, 96 at D. */
+export function pellSize(L: Layout): { w: number; h: number } {
+  const h = L.width < 600 && L.height > L.width ? 64 : 96;
+  return { w: Math.round(h * 0.62), h };
+}
+
+/**
+ * Plan item 955: where Hollowell's man stands, beside a depot (lane 0's first): to its right (past its rep), its left,
+ * under it or over it, feet on the depot's base where he stands beside it; inside the canvas by 8 px and never on the
+ * field, a lane's lead-in road, a depot, a forecourt or anything in `avoid` (the docked boards). Null where none fits.
+ */
+export function pellSpot(level: Level, L: Layout, lots: ReadonlyArray<Box2 & { lane: number; rep?: number; yard?: Box2 | null }>, avoid: readonly Box2[]): Box2 | null {
+  const { w, h } = pellSize(L);
+  const s = L.cell;
+  const field: Box2 = { x: L.offX, y: L.offY, w: level.cols * s, h: level.rows * s };
+  const roads = marginRoads(level, L);
+  const blocks: Box2[] = [field, ...roads, ...avoid, ...lots.flatMap((o) => [{ ...o, w: o.w * (o.rep ?? 1) }, ...(o.yard ? [o.yard] : [])])];
+  const order = [...lots].sort((a, b) => a.lane - b.lane);
+  for (const lot of order) {
+    const right = lot.x + lot.w * (lot.rep ?? 1) + 4;
+    const tries: Box2[] = [
+      { x: right, y: lot.y + lot.h - h, w, h },
+      { x: lot.x - w - 4, y: lot.y + lot.h - h, w, h },
+      { x: lot.x + lot.w / 2 - w / 2, y: lot.y + lot.h + 4, w, h },
+      { x: lot.x + lot.w / 2 - w / 2, y: lot.y - h - 4, w, h },
+    ];
+    for (const b of tries) {
+      if (b.x < 8 || b.y < 8 || b.x + b.w > L.width - 8 || b.y + b.h > L.height - 8) continue;
+      if (blocks.some((o) => meets(b, o, 2))) continue;
+      return b;
+    }
+  }
+  // (none beside one: the free place in the margins nearest a depot, within three of his heights of it; a phone's
+  // field fills its width, so he stands further along the top or foot strip)
+  let best: Box2 | null = null;
+  let bestD = Infinity;
+  for (const lot of order) {
+    const cx = lot.x + lot.w / 2, cy = lot.y + lot.h / 2;
+    for (let y = 8; y + h <= L.height - 8; y += 6)
+      for (let x = 8; x + w <= L.width - 8; x += 6) {
+        const d = Math.hypot(x + w / 2 - cx, y + h / 2 - cy);
+        if (d >= bestD || d > h * 3) continue;
+        const b = { x, y, w, h };
+        if (blocks.some((o) => meets(b, o, 2))) continue;
+        best = b;
+        bestD = d;
+      }
+  }
+  return best;
+}

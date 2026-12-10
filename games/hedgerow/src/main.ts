@@ -215,11 +215,11 @@ import { ROLE_BASE, towerRole as fieldRole } from "./towerRole";
 import { leakDebrief } from "./debrief";
 import { cheer, panic } from "./farmfolk";
 import { ringLayout } from "./buildring";
-import { depotSvg, jettySvg, repMood, repSvg, type RepMood } from "./depot";
+import { depotSvg, jettySvg, lecternSvg, repMood, repSvg, type RepMood } from "./depot";
 import { holdsKnockout, KNOCKOUT_MS, renderStep } from "./knockout";
 import { doorstepCleared, doorstepLeak, doorstepRound, doorstepShown, doorstepSwept, newDoorstep, saleBoard, type Doorstep } from "./doorstep";
 import { dayLamps, dayPhase } from "./sunlight";
-import { boardDock, boxesMeet, depotSpots, lastCrayon, mouthDepot, PHONE_DEPOT, setWonLevels, slotBoxes, type Box2 } from "./theme";
+import { boardDock, boxesMeet, depotSpots, lastCrayon, mouthDepot, pellSpot, PHONE_DEPOT, setWonLevels, slotBoxes, type Box2 } from "./theme";
 import { KITS, xpFor } from "./hero";
 import { OUTFITS, dressForWeather, isUnlocked as outfitUnlocked, outfitFor, shareOutfit, wear, wornOutfit } from "./wardrobe";
 import { actScene, postcardMarks, renderMap } from "./map";
@@ -6571,6 +6571,7 @@ function syncDepots(g: Game): void {
   r.depotBoxes = spots.map((sp) => ({ x: sp.x + stage.left - canvas.left, y: sp.y + stage.top - canvas.top, w: sp.size * (sp.size < 72 ? 1.28 : 1), h: sp.size }));
   // Plan item 838: and a phone board docked beside its building (the chips and tags keep off it too).
   r.depotBoxes.push(...dockedBoards);
+  if (pellBox) r.depotBoxes.push(pellBox);
   // Toggled in place, not rebuilt: rebuilding the depots' SVG in the round's call frame delayed that frame.
   if (layer0) for (const el of layer0.querySelectorAll<HTMLElement>(".depot")) el.toggleAttribute("data-showdown", standOut);
   // (The counts are written in place below, not keyed: a rebuild per vehicle leaving would redo the SVG each spawn.)
@@ -6706,7 +6707,27 @@ function syncDepots(g: Game): void {
     if (dock.align) el.dataset.dockAlign = dock.align;
     dockedBoards.push(dock.box);
   }
+  // Plan item 955: Hollowell's man on the field. Pell stands at his glossy lectern beside a depot (theme.ts pellSpot:
+  // off the field, the roads, the depots, their forecourts and boards), with the rep's mood: smug, gleeful at a leak,
+  // rattled at a wreck.
+  const lots = spots.map((sp) => ({ ...lotOf(sp), lane: sp.lane, rep: sp.size < 72 ? 1.28 : 1, yard: sp.yard ? { x: lotOf(sp).x + sp.yard.x, y: lotOf(sp).y + sp.yard.y, w: sp.yard.w, h: sp.yard.h } : null }));
+  const at = pellSpot(L, layout2, lots, dockedBoards);
+  pellBox = at;
+  if (at) {
+    const el = document.createElement("div");
+    el.className = "field-pell";
+    el.dataset.pellMood = depotMood;
+    el.style.setProperty("--x", `${Math.round(at.x + cdx)}px`);
+    el.style.setProperty("--y", `${Math.round(at.y + cdy)}px`);
+    el.style.setProperty("--w", `${at.w}px`);
+    el.style.setProperty("--h", `${at.h}px`);
+    el.innerHTML = `<span class="field-pell-man">${castSvg("pell", "half")}</span>${lecternSvg()}`;
+    layer.append(el);
+  }
+  if (at) r.depotBoxes.push(at);
 }
+/** Plan item 955: Pell's box this layout (canvas CSS px), so the queue's tags keep off him too. */
+let pellBox: Box2 | null = null;
 /** Plan item 838: the phone boards docked beside their depots this layout, in the canvas's CSS px. */
 let dockedBoards: Box2[] = [];
 

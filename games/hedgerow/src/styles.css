@@ -7577,3 +7577,23 @@ img.act-scene {
   font-variant-numeric: tabular-nums;
 }
 .depot:not([data-small]) .depot-board .depot-next { color: var(--corp); }
+
+/* Plan item 955: Hollowell's man on the field: Pell, half-length behind his glossy lectern, beside a depot (main.ts
+   syncDepots, theme.ts pellSpot). His mood is the rep's: smug at rest, gleeful at a leak, rattled at a wreck. */
+.field-pell {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--corp-ink) 30%, transparent));
+}
+.field-pell-man { position: absolute; left: 6%; right: 6%; top: 0; height: 78%; }
+.field-pell-man svg { display: block; width: 100%; height: 100%; }
+.field-pell-lectern { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 42%; }
+.field-pell[data-pell-mood="gleeful"] .field-pell-man { animation: rep-gloat 600ms ease-in-out 3 alternate; }
+.field-pell[data-pell-mood="rattled"] .field-pell-man { animation: rep-shake 120ms linear 6 alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .field-pell-man { animation: none !important; }
+}
