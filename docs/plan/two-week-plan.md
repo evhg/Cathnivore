@@ -9076,7 +9076,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - New e2e-site runnel-surveyor spec P+D; shots.
 - **Size:** 2
 
-## 957. [ ] NIGHT SHIFT: one Cath, a noir cameo set from the 3D sculpt *(plan1210a)*
+## 957. [ ] NIGHT SHIFT: one Cath, a noir cameo set from the 3D sculpt *(plan1210a)* *(lane A, in progress)*
 - **Today** (ns-street-P at 2x 470-570 x 100-205): the play HUD's portrait chip is the flat, thick-outlined Cathnivore face, frowning, while the title, the class pick and the case board show the lit 3D sculpt: two styles of the heroine in one flow.
 - **Build:**
   - Bake the title's Cath head (`buildFrontCath`) into an expression atlas at build time (a new script): determined, smirk, worried, wince, wink, lit with the street key and a red or neon rim, inked edges; 128 and 256 px WebP.
@@ -9111,7 +9111,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - The countdown matches D's to the minute (one shared formatter, unit-tested); e2e title spec P; shots light and dark.
 - **Size:** 1
 
-## 960. [ ] Critique bug batch (plan1210a) *(handed back 2026-12-10 05:30 by lane A: lines 5 and 8 fixed; 4 open)* *(handed back 2026-12-10 03:58 by lane B: lines 1, 6, 7 fixed, 2 by decision, 3 by measurement; 4, 5, 8 open)*
+## 960. [ ] Critique bug batch (plan1210a) *(lane A, in progress: line 4)* *(handed back 2026-12-10 05:30 by lane A: lines 5 and 8 fixed; 4 open)* *(handed back 2026-12-10 03:58 by lane B: lines 1, 6, 7 fixed, 2 by decision, 3 by measurement; 4, 5, 8 open)*
 1. *(fixed 2026-12-10 lane B: the stamp is 80 px in a 92 px column and names the crop without its article ('strawberry', the aria-label keeps 'a'); the headline steps to --fs-small so it holds one line and the peek its 140 px (129); text from x 120, the stamp to 101; probe scripts/runnel-960-stamp.mjs; runnel-win, -phone-card, -revive P+D)* runnel-solved-P (18-125 x 722-812): the daily peek's crop stamp (item 950) lies over the result's text: 'ery field is watered.', '14' for '2:14', 'N PAR'. The text must start right of the stamp.
 2. *(kept by decision 2026-12-10 lane B: DECISIONS 2026-12-07 (item 906) made the valley walker a small figure in the landscape beside the host, who stays her voice; runnel-one-cath counts the host ids)* runnel-P (walker 15-35 x 190-255, bust 30-115 x 595-735) and runnel-D (405-432 x 200-292, rail bust 195-320 x 720-895): two Caths on one screen (item 122's one Cath): hide the walker while the host bust shows, or make them one figure.
 3. *(closed 2026-12-10 lane B by measurement: the role chips compute 13 px (`.tray-role-word`), the 11 px read was the shot's scale; the chip on the picture's foot is item 935's design)* hedge-l27-2d-D (1066-1412 x 128-330): the shop's role chips ('Shoots', 'Splash', 'Slows', 'Earns') read about 11 px; row 2's chip covers the Grain Silo's base (1066-1115 x 218-232).
