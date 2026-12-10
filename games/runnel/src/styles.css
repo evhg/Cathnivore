@@ -7167,3 +7167,12 @@ body[data-coach="3"] .progress-tag {
   .win-strip[data-peek][data-daily] #strip-share { min-height: 44px; padding-inline: 12px; }
   .win-strip[data-peek][data-daily] .strip-more { grid-column: 3; grid-row: 1; align-self: end; min-height: 36px; }
 }
+
+/* Plan item 963: at D, once the win card has landed on the board, the tiles settle up above it (main.ts placeOnBoard
+   sets --card-room: the card's height and a gap, as padding at the board's foot); 400 ms, none under reduced motion */
+@media (min-width: 1100px) and (min-height: 640px) {
+  .stage[data-card-room] .board { box-sizing: border-box; padding-bottom: var(--card-room); transition: padding-bottom 400ms ease-in-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-card-room] .board { transition: none; }
+}

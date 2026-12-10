@@ -307,11 +307,17 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { 
         wide: s.width >= 520,
         tiles: cells.some((c) => meet(s, c as DOMRect)),
         scrollAdded: ((c) => { if (!c) return document.scrollingElement!.scrollHeight; c.style.display = 'none'; const h = document.scrollingElement!.scrollHeight; c.style.removeProperty('display'); return h })(document.getElementById('phone-card')) - innerHeight > scroll0,
+        // plan item 963: where the card lands at the board's foot, the tiles settle up above it and no tile is under it
+        settled: document.querySelector('.stage')!.hasAttribute('data-card-room'),
       }
     }, scroll0)
-    await expect.poll(measure, { timeout: 8000 }).toEqual({ inside: true, clipped: false, cath: false, say: false, garden: false, spring: false, inBoard: true, lowerHalf: true, wide: true, tiles: true, scrollAdded: false })
+    await expect.poll(async () => { const m = await measure(); return { ...m, tiles: m.tiles === !m.settled, settled: undefined } }, { timeout: 8000 }).toEqual({ inside: true, clipped: false, cath: false, say: false, garden: false, spring: false, inBoard: true, lowerHalf: true, wide: true, tiles: true, scrollAdded: false, settled: undefined })
     const after = await boardBox()
-    for (let i = 0; i < 4; i++) expect(Math.abs(after[i]! - before[i]!), `board edge ${i} moved`).toBeLessThanOrEqual(2)
+    // (item 819: the board keeps its box; item 963: settled above the card, its tiles keep their top and centre)
+    if ((await measure()).settled) {
+      expect(Math.abs(after[1]! - before[1]!), 'board top moved').toBeLessThanOrEqual(12)
+      expect(Math.abs((after[0]! + after[2]!) / 2 - (before[0]! + before[2]!) / 2), 'board centre moved').toBeLessThanOrEqual(4)
+    } else for (let i = 0; i < 4; i++) expect(Math.abs(after[i]! - before[i]!), `board edge ${i} moved`).toBeLessThanOrEqual(2)
     expect(Math.min((await page.locator('#strip-plant svg').boundingBox())!.width, (await page.locator('#strip-plant svg').boundingBox())!.height)).toBeGreaterThanOrEqual(80)
     for (const b of await page.locator('#win-strip .strip-actions .btn:visible').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   })

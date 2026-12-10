@@ -2293,7 +2293,10 @@ function placeOnBoard(svg: DOMRect): boolean {
   const lo = Math.max(svg.left, 8) + 8
   const hi = Math.min(svg.right, innerWidth - 8) - 8
   const full = Math.min(640, hi - lo, Math.max(ONBOARD_MIN, t.right - t.left - 96))
-  if (full < ONBOARD_MIN) return false
+  // (plan item 963: once the tiles have settled up above the card it keeps its first place: re-sized to the smaller
+  // tiles it narrowed, grew taller and rose back over them)
+  const held = ui.board.closest<HTMLElement>('.stage')?.hasAttribute('data-card-room') ? Number(strip.root.dataset.held) || 0 : 0
+  if (!held && full < ONBOARD_MIN) return false
   strip.root.setAttribute('data-onboard', '')
   document.body.classList.add('has-onboard')
   strip.root.removeAttribute('data-postcard')
@@ -2334,7 +2337,7 @@ function placeOnBoard(svg: DOMRect): boolean {
   // (its foot at the board's own foot, past the tiles' lowest row, never past the window's foot: plan item 928, at 4% inside
   // the lowest row it hid the finished board's last two rows at 1440x900)
   let bottom = Math.min(innerHeight - 12, svg.bottom - 6)
-  let width = full
+  let width = held || full
   let room = fit(width, bottom)
   // too narrow there: it stands above the garden's top, else Cath's head, else both (the lowest place with the room)
   const base = bottom
@@ -2343,17 +2346,44 @@ function placeOnBoard(svg: DOMRect): boolean {
     bottom = Math.min(base, b)
     room = fit(width, bottom)
   }
-  width = Math.max(ONBOARD_MIN, Math.min(full, room.r - room.l))
+  width = held || Math.max(ONBOARD_MIN, Math.min(full, room.r - room.l))
   room = fit(width, bottom)
   let left = Math.max(room.l, Math.min((t.left + t.right) / 2 - width / 2, room.r - width))
   left = Math.max(lo, Math.min(left, hi - width))
   // (plan item 928: hung to the board's foot it met Bea's garden sign: it stops above the sign where they'd meet)
   const sign = document.querySelector<HTMLElement>('.bea-garden .farm-sign')?.getBoundingClientRect()
+  // (plan item 963: with the tiles settled up above it the card keeps the board's foot and ends short of the sign, where
+  // that leaves it 520 px; stepping up over the tiles again would undo the room)
+  if (held && sign && sign.width > 0 && left < sign.left && left + width > sign.left && sign.left - 14 - left >= ONBOARD_MIN) {
+    width = Math.floor(sign.left - 14 - left)
+    room = fit(width, bottom)
+  }
   if (sign && sign.width > 0 && left < sign.right && left + width > sign.left && across(sign, bottom - room.h, room.h)) bottom = Math.max(bottom - 60, sign.top - 8)
   if (spring && spring.width > 0 && left < spring.right && left + width > spring.left && across(spring, bottom - room.h, room.h)) bottom = Math.min(innerHeight - 12, spring.bottom + 12 + room.h)
   strip.root.style.setProperty('--strip-x', `${Math.round(left + width / 2)}px`)
   strip.root.style.setProperty('--strip-bottom', `${Math.round(innerHeight - bottom)}px`)
   document.body.style.setProperty('--strip-h', '0px')
+  // Plan item 963: once the card has landed (the bloom played on the whole board), the board's tiles settle up above
+  // it: the board keeps its box and takes the card's height (and a hand's gap) as padding at its foot, so the finished
+  // board shows whole (the card covered 15 of 37 tiles at 1440x900). The valley re-places round the smaller board.
+  // (taken once per card, at its first landing and only at the board's foot, so the re-placing can't feed back into
+  // more room; at most 38% of the board's height (1440x900 asks 36%): at 1280x800 the card already stands above the garden, mid-board)
+  const stage = ui.board.closest<HTMLElement>('.stage')
+  // (24 px over its height: a hand's gap under the tiles, and room for a line more once it narrows off Bea's sign)
+  const roomFor = Math.round(svg.bottom - (bottom - strip.root.offsetHeight) + 24)
+  const atFoot = bottom >= svg.bottom - 40 && roomFor <= svg.height * 0.38
+  // (and it grows, never shrinks, as the card's own height settles after landing: fonts and the plant, item 694)
+  const had = stage ? parseFloat(stage.style.getPropertyValue('--card-room')) || 0 : 0
+  if (stage && atFoot && roomFor > had + 1) {
+    if (!had) strip.root.dataset.held = String(Math.round(width))
+    stage.style.setProperty('--card-room', `${roomFor}px`)
+    stage.toggleAttribute('data-card-room', true)
+    // (the valley round the smaller board, and the card once more at the board's foot, clear of Bea's sign)
+    window.setTimeout(() => {
+      scheduleValleyPlace()
+      if (!strip.root.hidden) placeStrip()
+    }, 420)
+  }
   return true
 }
 // Plan item 694: the card's own height settles after it lands (its fonts and plant), and the stage keeps that height
@@ -2373,6 +2403,11 @@ function hideStrip(): void {
   strip.root.removeAttribute('data-onboard')
   strip.root.removeAttribute('data-tight')
   document.body.classList.remove('has-win-strip', 'has-postcard', 'has-dock-top', 'has-onboard')
+  // (plan item 963: the board takes its full height again)
+  const stage = ui.board.closest<HTMLElement>('.stage')
+  stage?.removeAttribute('data-card-room')
+  stage?.style.removeProperty('--card-room')
+  delete strip.root.dataset.held
   placeValleySay()
   scheduleValleyPlace()
 }
