@@ -4704,6 +4704,14 @@ function syncBossTicker(g: Game): void {
   const name = `${c.kicker} \u00b7 ${c.name}`;
   const el = bossTickerEl;
   el.hidden = false;
+  // (on a phone's 3D field the 'Closer' pill stands at the top right: the ticker stops short of it)
+  const fit = !ui.fieldFit.hidden ? ui.fieldFit.getBoundingClientRect() : null;
+  const sb = ui.stage.getBoundingClientRect();
+  const avoid = fit && fit.width && fit.top < sb.top + 120 ? Math.round(sb.right - fit.left + 8) : 0;
+  if (el.dataset.avoid !== String(avoid)) {
+    el.dataset.avoid = String(avoid);
+    el.style.setProperty("--bt-avoid", `${avoid}px`);
+  }
   const nm = el.querySelector<HTMLElement>(".bt-name")!;
   if (nm.textContent !== name) nm.textContent = name;
   const p = el.querySelector<HTMLElement>(".bt-price b")!;

@@ -6728,3 +6728,5 @@ body:has(#dlg-pause[open]) .paused-note {
 /* Plan item 952: under a boss's launch card the field dims a step, the card the only thing lit (1.6 s) */
 .stage canvas { transition: filter 300ms linear; }
 .stage[data-boss-intro] canvas { filter: brightness(0.72) saturate(0.85); }
+/* (beside the 3D phone's 'Closer' pill the ticker sits left, stopping 8 px short of it) */
+.boss-ticker:not([data-avoid="0"]) { left: 10px; width: calc(100% - 20px - var(--bt-avoid, 0px)); translate: none; }
