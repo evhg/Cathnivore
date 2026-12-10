@@ -9215,7 +9215,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Stills and key art re-shot; shots P and D.
 - **Size:** 2
 
-## 969. [ ] Critique bug batch (plan1210c) *(handed back 2026-12-10 13:45 by lane B: lines 2 and 4 fixed, 8 closed by measurement; 1, 3, 5, 6, 7 open)*
+## 969. [ ] Critique bug batch (plan1210c) *(lane B, in progress)* *(handed back 2026-12-10 13:45 by lane B: lines 2 and 4 fixed, 8 closed by measurement; 1, 3, 5, 6, 7 open)*
 1. cath-title-P (96-205 x 360-378): the board picture clips 'Highmoor' to 'ghmoor' at its frame (the picture, item 760: inset the label or pad the picture and re-shoot it).
 2. *(fixed 2026-12-10 lane B: the bar was Cath's chalk advice arrow (item 958) crossing the plate; CathArrow.tsx masks it under `.hand-count` as under the name plates; e2e coach-pointer, hand-count, cath-pick P+D)* cath-game-P (90-300 x 613-635): the hand pager reads '4–▮ of 6 · 9 not yet': a green bar glyph inside the range where a figure or dash should be.
 3. cath-game-D (memo 1240-1330 x 100-250): 'STAGE I' alone on its line butts the 'i' (1300-1330 x 102-128); Scout's pips (1272-1305 x 232-242) half under Pell's cuffs (1240-1335 x 230-250); Scout's text leaves 'end' alone on a line.
