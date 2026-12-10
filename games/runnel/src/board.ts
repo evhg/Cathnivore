@@ -260,12 +260,13 @@ export class Board {
   }
 
   /** Plan item 847: the solve's water runs out field by field in graph distance from the spring (`flow.depth`), each
-   *  step short enough that the farthest field lights by ~420 ms, whatever the board's size. Returns each field's
+   *  step short enough that the farthest field lights by ~420 ms, whatever the board's size, and never over 60 ms a
+   *  field (item 914's bloom: a shallow board ran 70-110 ms steps). Returns each field's
    *  light time (ms after the solve), which main.ts records for the e2e and times the garden's vignette by. */
   celebrate(): Array<{ index: number; depth: number; ms: number }> {
     const flow = computeFlow(this.puzzle.cells)
     const deepest = Math.max(1, ...flow.depth.values())
-    const step = Math.floor(Math.min(110, Math.max(20, LIGHT_SPAN_MS / deepest)))
+    const step = Math.floor(Math.min(60, Math.max(20, LIGHT_SPAN_MS / deepest)))
     this.svg.style.setProperty('--step', `${step}ms`)
     const fields: Array<{ index: number; depth: number; ms: number }> = []
     this.puzzle.cells.forEach((c, i) => {

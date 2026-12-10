@@ -21,6 +21,8 @@ const hue = (c: string): number => {
 }
 
 test('a solved board greens the valley over', async ({ page }) => {
+  // (a fixed day: on some dailies every plot's field is already watered one tap from the solve, item 567)
+  await page.clock.setFixedTime(new Date('2026-12-09T10:00:00Z'))
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addInitScript(() => localStorage.setItem('runnel:v1', JSON.stringify({ version: 1, lessonDone: true, results: {} })))
   await page.goto('/runnel/?shotsolve')
@@ -32,6 +34,7 @@ test('a solved board greens the valley over', async ({ page }) => {
         els.map((e) => ({
           kind: e.classList.contains('vl-f-crop') ? 'crop' : e.classList.contains('vl-f-fallow') ? 'fallow' : /vl-f-(wheat|rapeseed|mustard|lavender|phacelia|kale)\b/.test(e.getAttribute('class') ?? '') ? 'kept' : 'other',
           fill: getComputedStyle(e).fill,
+          wet: e.hasAttribute('data-wet'),
         })),
       )
   const before = await fills()
@@ -42,8 +45,11 @@ test('a solved board greens the valley over', async ({ page }) => {
   await page.waitForTimeout(800)
   const after = await fills()
   expect(before.some((f) => f.kind === 'kept'), 'a poster crop or stubble on the board').toBe(true)
+  expect(before.some((f) => !f.wet && (f.kind === 'fallow' || f.kind === 'crop')), 'a dry plot to green').toBe(true)
   for (const [i, { kind, fill }] of after.entries()) {
     const was = before[i]!.fill
+    // (a plot whose field is already watered in play is green before the solve: item 567)
+    if (before[i]!.wet) continue
     const shift = Math.abs(hue(fill) - hue(was))
     if (kind === 'crop') {
       expect(light(was) - light(fill), `crop ${i}: ${was} -> ${fill}`).toBeGreaterThanOrEqual(0.15)
