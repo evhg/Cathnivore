@@ -8446,3 +8446,5 @@ html.no-animations .cath-dock[data-table-first] .cath-dock-line { animation: non
   .action-tray .actions .action-item > button:first-child:has(.action-pick-what) .action-pick-region { display: none; }
   .action-tray .actions .action-item > button:first-child:has(.action-pick-what) .action-pick-region-short { display: inline; }
 }
+/* Plan item 969 line 3: the memo's move lines wrap evenly ('Turns up at / round end', not a lone 'end') */
+.game.game[data-table-cath] .plan-strip :is(.plan-strip-target, .plan-strip-effect) { text-wrap: balance; }
