@@ -3212,6 +3212,8 @@ html.no-animations .table-cath-line { animation: none; }
    lifts out of the fan on hover or focus. What can't be played yet stays in the Actions column as priced strips. */
 .table-hand { display: none; }
 .action-pick { display: none; }
+/* Plan item 936: a one-region Role's '−1 Doubt' head shows only where its card has the room (the phone tray, below) */
+.action-pick-what, .action-pick-region-short { display: none; }
 /* Plan item 936: a card's effect in words ('Earn 1 Produce, 1 Mark') shows only on the hand's and tray's card faces,
    styled as the pick line; its own class, so the phone tray's `:has(.action-pick)` window rules don't shrink the art. */
 .action-effect { display: none; }
@@ -3968,6 +3970,8 @@ html.no-animations .table-cath-line { animation: none; }
   }
   /* Plan item 936: the effect line reads 13 px at least, in full ink (4.5:1 on the card's paper) */
   .action-tray .actions .action-item > button:first-child .action-effect-verb { display: none; }
+  /* Plan item 936: a one-region Role says what it does there: '−1 Doubt in Brindle Hills', the head in full ink */
+  .action-tray .actions .action-item > button:first-child .action-pick-what { display: inline; color: var(--ink); }
   /* Plan item 936: on a phone Sell's 1-2-3 coins hold its second line and 'Sell for 1 Mark' runs 2-12 px past a
      360-390 px card's name row, so Sell keeps its gain chip there (the table hand says it in words) */
   .action-tray .actions .action-sell > button:first-child .action-effect { display: none; }
@@ -8394,4 +8398,11 @@ html.no-animations .cath-dock[data-table-first] .cath-dock-line { animation: non
   .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-plaque-tab { gap: 3px; padding-inline: 3px; letter-spacing: 0; }
   /* the 10 px pips stand in their own grid column, so the line beside them needs no reserve of its own */
   .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip-target-full { padding-right: 0; }
+}
+
+@media (max-width: 374.98px) {
+  /* Plan item 936: on the narrowest phones (360) a one-region Role's region goes by its first word ('No Expand in
+     Brindle'), so its line keeps two lines (three ran past the card's foot) */
+  .action-tray .actions .action-item > button:first-child:has(.action-pick-what) .action-pick-region { display: none; }
+  .action-tray .actions .action-item > button:first-child:has(.action-pick-what) .action-pick-region-short { display: inline; }
 }

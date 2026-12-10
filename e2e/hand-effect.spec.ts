@@ -61,7 +61,7 @@ for (const vp of [{ name: 'P', width: 390, height: 844 }, { name: 'D', width: 14
         const f = el.closest('button')!.getBoundingClientRect()
         return { size: parseFloat(cs.fontSize), color: cs.color, opacity: cs.opacity, bg, inside: r.left >= f.left - 0.5 && r.right <= f.right + 0.5 && r.bottom <= f.bottom + 0.5 }
       })
-      expect(m.size).toBeGreaterThanOrEqual(13)
+      expect(m.size, `${kind} ${words}`).toBeGreaterThanOrEqual(13)
       expect(m.inside).toBe(true)
       // the colour mixes toward the paper (color-mix), so read its alpha over the card's ground
       const a = Number((m.color.match(/[\d.]+/g) ?? [])[3] ?? 1)
@@ -106,5 +106,30 @@ for (const width of [360, 390]) {
       expect(m.overI, JSON.stringify(m)).toBe(false)
     }
     expect(gains).toBeGreaterThanOrEqual(1)
+  })
+}
+
+// Plan item 936: a one-region Role card on a phone says what it does there ('No Expand in Brindle Hills'), the head
+// matching its producer's rules text, and the line ends inside the card (two lines, 'Brindle' alone at 360).
+for (const width of [360, 390]) {
+  test(`a one-region Role says what it does there at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await start(page)
+    const card = page.locator('.action-tray .actions > .action-item:has(.action-pick-what)').first()
+    await expect(card).toHaveCount(1)
+    await card.evaluate((e) => e.scrollIntoView({ inline: 'center', block: 'nearest' }))
+    await page.waitForTimeout(400)
+    const m = await card.evaluate((it) => {
+      const f = it.querySelector(':scope > button:first-child')!, pk = it.querySelector<HTMLElement>('.action-pick')!
+      return { line: pk.innerText.replace(/\s+/g, ' ').trim(), aria: f.getAttribute('aria-label') ?? '', fs: parseFloat(getComputedStyle(pk).fontSize),
+        past: pk.getBoundingClientRect().bottom - f.getBoundingClientRect().bottom, over: f.scrollHeight - f.clientHeight }
+    })
+    expect(m.line).toMatch(/^(No Expand|Free Stall|−1 Doubt) in \w+/)
+    if (width < 375) expect(m.line).toMatch(/ in \S+$/)
+    const region = m.line.split(' in ')[1]!
+    expect(m.aria).toContain(region)
+    expect(m.fs).toBeGreaterThanOrEqual(12)
+    expect(m.past).toBeLessThanOrEqual(-4)
+    expect(m.over).toBeLessThanOrEqual(0)
   })
 }

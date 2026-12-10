@@ -3089,6 +3089,9 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
               // taller, and the tray dealt dense).
               const gist = pick && !short && !single ? pickGist(firstAction, state, false) : undefined
               const pickLine = gist ?? (single ? `in ${REGIONS[group.entries[0]!.region].name}` : 'Pick a region')
+              // Plan item 936: a one-region Role says what it does there ('−1 Doubt in Brindle Hills'); the head shows
+              // where the card has a second line's room (the phone tray), the desktop hand keeps 'in Brindle Hills'.
+              const pickWhat = pick && single && roleText ? pickGist(firstAction, state, true) : undefined
               const face = pick ? text.replace(/( in)?…$/, '') : text
               const aria = full.aria ?? (pick || short || roleText || cardText || full.text.startsWith('Scheme: ') ? full.text : undefined)
               return (
@@ -3184,7 +3187,15 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
                     {pick && (
                       <>
                         <span className="action-more" aria-hidden="true">…</span>
-                        <span className="action-pick" aria-hidden="true">{pickLine}</span>
+                        <span className="action-pick" aria-hidden="true">
+                          {pickWhat ? (
+                            <>
+                              <span className="action-pick-what">{pickWhat} </span>
+                              in <span className="action-pick-region">{REGIONS[group.entries[0]!.region].name}</span>
+                              <span className="action-pick-region-short">{REGIONS[group.entries[0]!.region].name.split(' ')[0]}</span>
+                            </>
+                          ) : pickLine}
+                        </span>
                       </>
                     )}
                   </span>

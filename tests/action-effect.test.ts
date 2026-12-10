@@ -99,7 +99,7 @@ describe('pickGist', () => {
         const g = pickGist({ kind: 'role', targetRegion: 'oakvale' }, state, single)
         if (!regional) { expect(g).toBeUndefined(); continue }
         expect(g, PRODUCERS[id].roleAbility).toBeDefined()
-        expect(g!.length).toBeLessThanOrEqual(20)
+        expect(g!.length).toBeLessThanOrEqual(single ? 10 : 20)
         const key = /Expand/.test(g!) ? 'Expand' : /Doubt/.test(g!) ? 'Doubt' : /Stall/.test(g!) ? 'Stall' : '?'
         expect(PRODUCERS[id].roleAbility).toContain(key)
       }

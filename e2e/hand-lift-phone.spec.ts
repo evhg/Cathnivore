@@ -22,10 +22,12 @@ test('a held phone hand card is lifted to read, and its Play key plays it', asyn
     const lift = page.getByTestId('hand-lift')
     await expect(lift).toHaveAttribute('data-ready', '', { timeout: 3000 })
     await page.mouse.up()
-    const m = await lift.evaluate((e) => {
-      const r = e.querySelector('.hand-lift-card')!.getBoundingClientRect()
+    const m = await lift.evaluate(async (e) => {
       const anim = e.getAnimations()[0]
       const t = anim?.effect?.getTiming()
+      // measured once the rise is done (read mid-rise it was 123 px wide at 360, about 1 run in 5)
+      await Promise.all(e.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => undefined)))
+      const r = e.querySelector('.hand-lift-card')!.getBoundingClientRect()
       return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: r.width, ms: Number(t?.duration ?? 0) }
     })
     expect(m.w, `${width}: lifted width`).toBeGreaterThanOrEqual(160)

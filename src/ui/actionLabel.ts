@@ -294,17 +294,17 @@ export function actionEffect(action: Action, state: GameState): string | undefin
 
 /**
  * Plan item 936: the effect line of a desktop hand card that still needs its region (it was the instruction 'Pick a
- * region'): Open Stall's '+1 Stall, you pick', a Role's ability in words (from `roleAbility`; `single`, 'Expand
- * skips it', is for a card that names its one region elsewhere: the hand keeps 'in Brindle Hills' there for now).
+ * region'): Open Stall's '+1 Stall, you pick', a Role's ability in words (from `roleAbility`). `single` is the head
+ * of a one-region Role's line, '<what> in <Region>' ('−1 Doubt in Brindle Hills', 'No Expand in Oakvale').
  * 20 characters or fewer, so it keeps one line on a 135 px card at 13 px. Undefined for any other card.
  */
 export function pickGist(action: Action, state: GameState, single: boolean): string | undefined {
   if (action.kind === 'openStall') return single ? undefined : '+1 Stall, you pick'
   if (action.kind !== 'role') return undefined
   const ability = PRODUCERS[state.activeProducer].roleAbility
-  if (/Expand skips it/.test(ability)) return single ? 'Expand skips it' : 'Expand skips 1 pick'
-  if (/^Open a Stall for free/.test(ability)) return single ? 'A free Stall' : 'Free Stall, you pick'
-  if (/^Remove 1 Doubt .* at no cost/.test(ability)) return single ? '−1 Doubt, free' : '−1 Doubt, you pick'
+  if (/Expand skips it/.test(ability)) return single ? 'No Expand' : 'Expand skips 1 pick'
+  if (/^Open a Stall for free/.test(ability)) return single ? 'Free Stall' : 'Free Stall, you pick'
+  if (/^Remove 1 Doubt .* at no cost/.test(ability)) return single ? '−1 Doubt' : '−1 Doubt, you pick'
   return undefined
 }
 
