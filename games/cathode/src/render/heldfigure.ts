@@ -23,6 +23,11 @@ function layout(g: THREE.BufferGeometry): string {
   return `${g.index ? "i" : "n"}:${Object.keys(g.attributes).sort().map((k) => `${k}${g.attributes[k]!.itemSize}`).join(",")}`;
 }
 
+/** frontcath's face material (its program key ends "-relief") or one marked `userData.bakeWhole`. */
+function readsOwnPositions(m: THREE.Material): boolean {
+  return m.userData.bakeWhole === true || /-relief$/.test(m.customProgramCacheKey?.() ?? "");
+}
+
 /**
  * Bakes `root`'s visible meshes, as posed now, into a new group in `root`'s frame (place it with root's position,
  * rotation and scale: her title group is scaled): one mesh per material (and
@@ -41,7 +46,10 @@ export function bakeHeldFigure(root: THREE.Object3D): HeldFigure {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh || (mesh as THREE.SkinnedMesh).isSkinnedMesh) return;
     m.multiplyMatrices(toRoot, mesh.matrixWorld);
-    if (Array.isArray(mesh.material) || mesh.geometry.morphAttributes.position) {
+    // A material whose shader reads the part's own vertex positions keeps its part whole too: merged, its positions
+    // would be the figure's, not the head's. Her face (frontcath's relief material, the skull's smooth normal from
+    // its own vertices) is one; `userData.bakeWhole` marks any other.
+    if (Array.isArray(mesh.material) || mesh.geometry.morphAttributes.position || readsOwnPositions(mesh.material)) {
       const copy = new THREE.Mesh(mesh.geometry, mesh.material);
       copy.applyMatrix4(m);
       copy.renderOrder = mesh.renderOrder;

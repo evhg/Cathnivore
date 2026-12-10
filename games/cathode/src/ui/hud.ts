@@ -1617,6 +1617,22 @@ export class Hud {
         true,
       );
 
+      // Plan item 948: the takedown cutaway to her, on every takedown, the first of each job, or off.
+      choice<"on" | "first" | "off">(
+        "Cutaways",
+        [
+          ["on", "On"],
+          ["first", "First takedown"],
+          ["off", "Off"],
+        ],
+        prefs.cutaways,
+        (v) => {
+          savePrefs({ ...loadPrefs(), cutaways: v });
+          window.dispatchEvent(new Event("cathode:prefs"));
+        },
+        true,
+      );
+
       const toggle = (name: string, key: "bigSubs" | "calmCamera" | "colourSafe" | "holdToggle" | "invertY" | "heartbeat", apply?: (on: boolean) => void) => {
         const row = el("div", "hud-set", set);
         el("span", "hud-set-name", row).textContent = name;

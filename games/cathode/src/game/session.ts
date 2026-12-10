@@ -93,6 +93,7 @@ import { mountUpright } from "../ui/upright";
 import { openWardrobe } from "../ui/wardrobe";
 import { armDress } from "./armdress";
 import { buildFrontCath, type FrontCath } from "../render/frontcath";
+import { CUTAWAY, cutawayPhase, cutawaySide, wantCutaway, type CutawaySetting } from "../sim/cutaway";
 import { bakeHeldFigure, type HeldFigure } from "../render/heldfigure";
 import { dressGun, drawnSlots, modelForClass } from "./gunparts";
 import { exportCode, makeSave } from "../sim/save";
@@ -358,6 +359,8 @@ export interface Session {
   hurtCath?: (amount: number, from: { x: number; y: number; z: number } | null, kind?: HurtKind) => void;
   /** C11: the takedown director (tests read `active`, `lockMs`, `target`, `variant`). */
   takedown?: Takedown;
+  /** Plan item 948: the takedown cutaway now (null when none): real ms since the cut, the lens's side, how far home, her figure's draw calls. */
+  cutaway?: () => { active: boolean; t: number; side: number; k: number; calls: number; shown: number; returnMs: number };
   /** Debug: what a round from `from` to `to` would do with the gun in hand. */
   traceShot?: (from: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }) => ReturnType<Combat["traceShot"]>;
 }
@@ -636,7 +639,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
   let lastSimScale = 1;
   // The bullet follow is decided at the trigger pull, from predict() (S5.3: only a round it sees kill).
   combat.killcamGate = (pred) => {
-    if (o.shot || killcam.active || td.active || dead || secondWind.active) return false;
+    if (o.shot || killcam.active || td.active || cut || dead || secondWind.active) return false;
     const k = {
       now: performance.now(),
       last: encounterCleared(pred.enemy, enemies),
@@ -2120,13 +2123,17 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     }
     time += dt;
 
-    // C11: a takedown owns the frame until it ends (input locked).
-    if (td.active) {
+    // C11: a takedown owns the frame until it ends (input locked); plan item 948: so does its cutaway, until home.
+    if (td.active || cut) {
       takedownFrame(realDt, dt);
       wasFire = intent.fire;
       render();
       requestAnimationFrame(frame);
       return;
+    }
+    if (cutBackPending) {
+      cutBackPending = false;
+      cutBackMs = realDt * 1000;
     }
 
     if (killcam.active) {
@@ -3482,6 +3489,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     arsenal.rig.root.visible = false;
     // (A screenshot stage's frame is frozen: the stage steps the sequence itself.)
     const bodyMs = td.update(o.shot ? 0 : realDt * 1000);
+    cutawayStep(realDt * 1000);
     takedownEvents(e, realDt);
     // Everyone else in slowed time; him on the sequence's own clock.
     for (const x of enemies) {
@@ -3504,49 +3512,136 @@ export async function startSession(o: SessionOptions): Promise<Session> {
   /** C11 review: the pair framed from her left, 2.4 m off (the `-x` stages). */
   let tdSideView: Enemy | null = null;
   /**
-   * Plan item 948 (staged only, for measuring): `takedown-<ms>-c` stands her title model, baked in her class stance
-   * (render/heldfigure.ts: one draw per material, no shadow), where she stands, and frames her from a low three-quarter
-   * view; her first-person arms hide. The cutaway's draw-call and framing frame before it plays in the game.
+   * Plan item 948: the takedown cutaway. On the lethal blow the camera cuts from her eyes to a low three-quarter
+   * view of Cath herself: her title model, baked in her class stance (render/heldfigure.ts: one draw per material,
+   * no shadow), standing where she is, facing him as he goes down. It holds, then eases home to first person
+   * (sim/cutaway.ts); input stays locked until it is home. `takedown-<ms>-c` stages the same frame.
    */
-  let cutaway: { fig: FrontCath; held: HeldFigure } | null = null;
-  const endCutaway = () => {
-    if (!cutaway) return;
-    cutaway.held.group.removeFromParent();
-    cutaway.held.dispose();
-    cutaway.fig.dispose();
-    cutaway = null;
-    td.rig.group.visible = true;
-  };
-  const stageCutaway = (target: Enemy) => {
-    endCutaway();
+  let heldCath: { fig: FrontCath; held: HeldFigure } | null = null;
+  /** The live cutaway: real ms since the cut, the lens's side, and the man it is about. */
+  let cut: { t: number; side: 1 | -1; reduced: boolean } | null = null;
+  let cutsThisJob = 0;
+  /** Real ms from the camera reaching home to the first frame that reads her input again (-1 until one has). */
+  let cutBackMs = -1;
+  let cutBackPending = false;
+  let cutSetting: CutawaySetting = loadPrefs().cutaways;
+  window.addEventListener("cathode:prefs", () => (cutSetting = loadPrefs().cutaways), lifeOpt);
+  /** Her baked figure, built once a session (hidden until a cutaway stands it in the street). */
+  const cathFigure = (): HeldFigure => {
+    if (heldCath) return heldCath.held;
     const fig = buildFrontCath(o.quality === "phone");
     fig.kit(cls ?? "ghost");
     fig.stance(cls ?? "ghost", true);
     fig.update(1 / 60, 10, { x: 0, z: 0 });
     const held = bakeHeldFigure(fig.group);
-    const to = target.body.joints.neck.clone().sub(player.pos).setY(0);
-    held.group.position.set(player.pos.x, ground(player.pos.x, player.pos.z), player.pos.z);
-    held.group.rotation.y = Math.atan2(to.x, to.z);
     held.group.scale.copy(fig.group.scale);
+    held.group.visible = false;
     world.scene.add(held.group);
-    td.rig.group.visible = false;
-    cutaway = { fig, held };
+    heldCath = { fig, held };
+    return held;
   };
+  /** The loot and objective beams the cutaway hides (a shaft between the lens and her washes her out). */
+  let cutBeams: THREE.Object3D[] = [];
+  /** Hides her figure and gives the first-person view back (the gun up once the takedown is over too). */
+  const endCutaway = () => {
+    if (heldCath) heldCath.held.group.visible = false;
+    for (const b of cutBeams) b.visible = true;
+    cutBeams = [];
+    const was = !!cut;
+    cut = null;
+    if (td.active) td.rig.group.visible = true;
+    else if (was) {
+      world.viewScene.visible = true;
+      arsenal.rig.root.visible = true;
+      if (o.shot) arsenal.settle();
+      else arsenal.redraw();
+    }
+  };
+  /** The lens for her figure as it stands: `side` +1 her left, `creep` 0..1 of the push in. */
+  const cutLens = (g: THREE.Object3D, side: number, creep: number, out: THREE.Vector3): THREE.Vector3 => {
+    const face = vCutF.set(Math.sin(g.rotation.y), 0, Math.cos(g.rotation.y));
+    const left = vCutL.set(face.z, 0, -face.x).multiplyScalar(side);
+    const k = 1 - (CUTAWAY.creepM * creep) / Math.hypot(CUTAWAY.frontM, CUTAWAY.sideM);
+    return out.copy(g.position).addScaledVector(face, CUTAWAY.frontM * k).addScaledVector(left, CUTAWAY.sideM * k).add(vCutU.set(0, CUTAWAY.lensUpM, 0));
+  };
+  const vCutF = new THREE.Vector3();
+  const vCutL = new THREE.Vector3();
+  const vCutU = new THREE.Vector3();
+  /** Stands her figure where she is, facing `target`, and picks the lens's side by a clear line and the light. */
+  const placeCutaway = (target: Enemy): 1 | -1 => {
+    const held = cathFigure();
+    const g = held.group;
+    const to = target.body.joints.neck.clone().sub(player.pos).setY(0);
+    g.position.set(player.pos.x, ground(player.pos.x, player.pos.z), player.pos.z);
+    g.rotation.y = Math.atan2(to.x, to.z);
+    g.visible = true;
+    g.updateMatrixWorld(true);
+    cutBeams = [];
+    world.scene.traverseVisible((x) => {
+      if (x.name === "beacon-beam") cutBeams.push(x);
+    });
+    const chest = g.position.clone().add(new THREE.Vector3(0, CUTAWAY.lookUpM, 0));
+    const lensL = cutLens(g, 1, 0, new THREE.Vector3());
+    const lensR = cutLens(g, -1, 0, new THREE.Vector3());
+    const free = (lens: THREE.Vector3) => {
+      const d = lens.clone().sub(chest);
+      const len = d.length();
+      return rays.cast(chest, d.normalize(), len, { thin: false })?.dist ?? null;
+    };
+    const need = Math.hypot(CUTAWAY.frontM, CUTAWAY.sideM, CUTAWAY.lensUpM - CUTAWAY.lookUpM) - 0.05;
+    // A lamp's light column anywhere on the line washes her out (the street's shafts stand in the lamps' light):
+    // the brightest of four points from the lens toward her.
+    const lit = (lens: THREE.Vector3) => Math.max(...[0, 0.25, 0.5, 0.75].map((t) => world.lightAt(lens.clone().lerp(chest, t))));
+    return cutawaySide(need, { left: free(lensL), right: free(lensR) }, { left: lit(lensL), right: lit(lensR) });
+  };
+  /** The lethal blow: cut to her, if the setting wants it this time. */
+  const beginCutaway = (target: Enemy) => {
+    if (!wantCutaway(cutSetting, cutsThisJob)) return;
+    cutsThisJob++;
+    cut = { t: 0, side: placeCutaway(target), reduced: reduceMotionOn() };
+    td.rig.group.visible = false;
+  };
+  /** A staged cutaway frame (`takedown-<ms>-c`): her figure and the lens, held. */
+  const stageCutaway = (target: Enemy) => {
+    endCutaway();
+    cut = { t: 0, side: placeCutaway(target), reduced: true };
+    td.rig.group.visible = false;
+  };
+  /** Advances a live cutaway by real ms; ends it once the camera is home. */
+  function cutawayStep(realMs: number): void {
+    if (!cut || o.shot) return;
+    cut.t += realMs;
+    if (cutawayPhase(cut.t, cut.reduced).done) {
+      endCutaway();
+      cutBackPending = true;
+    }
+  }
+  /** Places the camera on her (over first person, which the frame has already set): eased home at the end. */
   function cutawayView(): void {
-    if (!cutaway) return;
+    if (!cut || !heldCath) return;
     // (the director shows her arms again on every step: the cutaway hides them each frame)
     td.rig.group.visible = false;
-    const g = cutaway.held.group;
-    // Low, from her front-left three-quarter: 2.6 m off, the lens at her hip, looking up at her chest.
-    const face = new THREE.Vector3(Math.sin(g.rotation.y), 0, Math.cos(g.rotation.y));
-    const left = new THREE.Vector3(face.z, 0, -face.x);
-    const at = g.position.clone().add(new THREE.Vector3(0, 1.05, 0));
-    world.camera.position.copy(g.position).addScaledVector(face, 1.9).addScaledVector(left, 1.8).add(new THREE.Vector3(0, 0.75, 0));
+    const ph = cutawayPhase(cut.t, cut.reduced);
+    const g = heldCath.held.group;
+    const fpPos = world.camera.position.clone();
+    const fpQuat = world.camera.quaternion.clone();
+    const fpFov = world.camera.fov;
+    const at = g.position.clone().add(new THREE.Vector3(0, CUTAWAY.lookUpM, 0));
+    world.camera.position.copy(cutLens(g, cut.side, ph.creep, new THREE.Vector3()));
     world.camera.lookAt(at);
-    world.camera.fov = 50;
+    world.camera.fov = CUTAWAY.fov;
+    if (ph.k > 0) {
+      world.camera.position.lerp(fpPos, ph.k);
+      world.camera.quaternion.slerp(fpQuat, ph.k);
+      world.camera.fov = THREE.MathUtils.lerp(CUTAWAY.fov, fpFov, ph.k);
+    }
+    // Her figure stays in shot until the lens is nearly home, then she is gone (she is the lens again).
+    g.visible = ph.k < 0.85;
+    for (const b of cutBeams) b.visible = ph.k >= 0.85;
     world.camera.updateProjectionMatrix();
     world.camera.updateMatrixWorld();
-    hud.cinema(0);
+    // The HUD steps back while the lens is on her (the takedown's cinema mode, no bars), and returns on the way home.
+    hud.cinema(ph.k < 0.6 ? 0.002 : 0);
   }
   function sideView(): void {
     if (!tdSideView) return;
@@ -3575,7 +3670,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     world.camera.updateMatrixWorld();
     hud.cinema(td.active ? Math.max(0.002, td.bars()) : 0);
     if (tdSideView) sideView();
-    if (cutaway) cutawayView();
+    if (cut) cutawayView();
     world.camera.getWorldPosition(eye);
     world.camera.getWorldDirection(fwd);
   }
@@ -3620,6 +3715,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
         combat.bus.emit("takedownImpact", { t: combat.clock, targetUid: String(e?.id ?? "") });
       } else if (ev.kind === "lethal" && e) {
         e.lethal();
+        if (!o.shot) beginCutaway(e);
         const garrotte = arsenal.weapon.id === "catsCradle";
         combat.takedownKill(e, garrotte ? arsenal.weapon : arsenal.held[0]!.def, 0.8, tdUnseen);
       } else if (ev.kind === "lay") audio?.takedownLay();
@@ -3633,13 +3729,16 @@ export async function startSession(o: SessionOptions): Promise<Session> {
   function endTakedown(e: Enemy | null): void {
     timescale.release("takedown");
     hud.cinema(0);
-    world.viewScene.visible = true;
-    arsenal.rig.root.visible = true;
     tdLightsOff();
     for (const f of tdAfter.splice(0)) f();
-    // The gun comes back up with its draw (a staged frame has no time: it is simply up).
-    if (o.shot) arsenal.settle();
-    else arsenal.redraw();
+    // The gun comes back up with its draw (a staged frame has no time: it is simply up); after a cutaway, once
+    // the camera is home (endCutaway).
+    if (!cut) {
+      world.viewScene.visible = true;
+      arsenal.rig.root.visible = true;
+      if (o.shot) arsenal.settle();
+      else arsenal.redraw();
+    }
     if (!e) return;
     combat.bus.emit("takedownEnd", { t: combat.clock, targetUid: String(e.id) });
     // S6.1: a takedown gives back 15% of Flesh; S5.2: the orbs pop from the body.
@@ -4388,7 +4487,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
       // Judged first and committed only when the camera really plays: a takedown, a revive or a death that would
       // have earned one counts toward a multi-kill but never starts the cooldown.
       const shot = kcRules.wouldTrigger(kk);
-      if (!shot || o.shot || killcam.active || k.takedown || td.active || dead || secondWind.active || secondWind.phase === "revived") {
+      if (!shot || o.shot || killcam.active || k.takedown || td.active || cut || dead || secondWind.active || secondWind.phase === "revived") {
         kcRules.note(kk);
         continue;
       }
@@ -4592,6 +4691,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     showCover(false);
     pickups.clear();
     orbs.clear();
+    endCutaway();
     if (td.active) {
       td.finish();
       timescale.release("takedown");
@@ -5084,6 +5184,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     showCover(false);
     pickups.clear();
     orbs.clear();
+    endCutaway();
     if (td.active) {
       td.finish();
       timescale.release("takedown");
@@ -5581,6 +5682,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     showCover(false);
     pickups.clear();
     orbs.clear();
+    endCutaway();
     if (td.active) {
       td.finish();
       timescale.release("takedown");
@@ -6444,6 +6546,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     const id = (m[1] === "front" ? "frontCollar" : m[1] ?? "behindWrap") as TakedownVariantId;
     const v = TAKEDOWN_VARIANTS.find((x) => x.id === id);
     if (!v) return `unknown takedown ${id}`;
+    endCutaway();
     if (td.active) td.finish();
     tdLightsOff();
     timescale.release("takedown");
@@ -6733,6 +6836,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     arsenal.restock();
     pickups.clear();
     orbs.clear();
+    endCutaway();
     if (td.active) {
       td.finish();
       timescale.release("takedown");
@@ -7566,6 +7670,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
   };
   s.traceShot = (from, to) => combat.traceShot(new THREE.Vector3(from.x, from.y, from.z), new THREE.Vector3(to.x, to.y, to.z), arsenal.weapon, build());
   s.takedown = td;
+  s.cutaway = () => ({ active: !!cut, t: cut?.t ?? 0, side: cut?.side ?? 0, k: cut ? cutawayPhase(cut.t, cut.reduced).k : 1, calls: heldCath?.held.calls ?? 0, shown: cutsThisJob, returnMs: cutBackMs });
   // window.cathode.combat (S0): replay HitEvents through the bus exactly as combat emits them, and trace a shot.
   combat.held = () => ({ w: arsenal.weapon, build: build() });
   combat.replay = (events) => {
@@ -7598,7 +7703,15 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     prebuilt.group.position.set(player.pos.x, ground(player.pos.x, player.pos.z), player.pos.z);
     world.scene.add(prebuilt.group);
   }
+  // Plan item 948: her cutaway figure too (baked once a session), so the first lethal blow doesn't build or compile.
+  let cutWarm: HeldFigure | null = null;
+  if (cutSetting !== "off" && !o.warm) {
+    cutWarm = cathFigure();
+    cutWarm.group.position.set(player.pos.x, ground(player.pos.x, player.pos.z), player.pos.z);
+    cutWarm.group.visible = true;
+  }
   if (!o.warm) await world.warm?.();
+  if (cutWarm) cutWarm.group.visible = false;
   if (prebuilt) {
     prebuilt.group.visible = false;
     world.scene.remove(prebuilt.group);

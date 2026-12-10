@@ -228,6 +228,9 @@ export class Beacon {
     );
     this.beam.position.y = floor;
     this.beam.renderOrder = 2;
+    // (Plan item 948: the takedown cutaway finds and hides beams by name; a shaft standing between its lens and Cath
+    // washed her out.)
+    this.beam.name = "beacon-beam";
     this.group.add(this.beam);
     // The ring on the wet ground under the case: 0.9 m across, so it marks the spot without reading as a spawn pad.
     this.ring = new THREE.Mesh(

@@ -104,4 +104,24 @@ describe("NIGHT SHIFT held figure (plan item 948)", () => {
       held.dispose();
     }
   }, 30_000);
+  it("keeps her face's skull whole: its shader reads the head's own vertex positions", () => {
+    for (const phone of [true, false]) {
+      const c = posed(phone, "ghost");
+      let src: THREE.BufferGeometry | null = null;
+      c.group.traverseVisible((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh && /-relief$/.test((m.material as THREE.Material).customProgramCacheKey?.() ?? "")) src = m.geometry;
+      });
+      expect(src).not.toBeNull();
+      const held = bakeHeldFigure(c.group);
+      let kept = 0;
+      held.group.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh && m.geometry === src) kept++;
+      });
+      // The same geometry, unmerged, its pose in the mesh's matrix (so `position` stays the head's).
+      expect(kept).toBe(1);
+      held.dispose();
+    }
+  }, 30_000);
 });

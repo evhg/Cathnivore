@@ -38,6 +38,8 @@ export interface Prefs {
   heartbeat: boolean;
   /** C17 (S5.3): kill cams On, Last enemy only (the default) or Off. */
   killCams: "on" | "last" | "off";
+  /** Plan item 948: the takedown cutaway to Cath herself, on every takedown (the default), the first of a job, or off. */
+  cutaways: "on" | "first" | "off";
 }
 
 export type DamageFx = "full" | "reduced" | "minimal";
@@ -58,7 +60,7 @@ export function damageFxLevels(fx: DamageFx): { grade: number; ca: number; lens:
 }
 
 const KEY = "cathode:prefs:v1";
-const DEFAULTS: Prefs = { adult: false, intensity: "full", quality: "auto", volume: 1, bigSubs: false, calmCamera: false, colourSafe: false, holdToggle: false, lookScale: 1, invertY: false, crossScale: 1, hudScale: 1, binds: {}, reduceMotion: null, damageFx: "full", heartbeat: true, killCams: "last" };
+const DEFAULTS: Prefs = { adult: false, intensity: "full", quality: "auto", volume: 1, bigSubs: false, calmCamera: false, colourSafe: false, holdToggle: false, lookScale: 1, invertY: false, crossScale: 1, hudScale: 1, binds: {}, reduceMotion: null, damageFx: "full", heartbeat: true, killCams: "last", cutaways: "on" };
 
 export function loadPrefs(): Prefs {
   try {
@@ -83,6 +85,7 @@ export function loadPrefs(): Prefs {
       damageFx: p.damageFx === "reduced" || p.damageFx === "minimal" ? p.damageFx : "full",
       heartbeat: p.heartbeat !== false,
       killCams: p.killCams === "on" || p.killCams === "off" ? p.killCams : "last",
+      cutaways: p.cutaways === "first" || p.cutaways === "off" ? p.cutaways : "on",
     };
   } catch {
     return { ...DEFAULTS };
