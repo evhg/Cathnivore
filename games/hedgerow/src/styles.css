@@ -7631,3 +7631,8 @@ img.act-scene {
 @keyframes pell-fade { from { opacity: 0; } }
 /* (3D: he stands on the depot's roof in the rep's place) */
 .depot-3d[data-pell] .depot-rep { display: none; }
+/* Plan item 955: beaten, he slumps behind his lectern (head down, a grey cast), over 600 ms; a fade under reduced motion */
+.field-pell[data-pell-pose="slump"] .field-pell-man { translate: 0 14%; rotate: 4deg; filter: saturate(.5) brightness(.9); transform-origin: 50% 100%; transition: translate 600ms ease-in, rotate 600ms ease-in, filter 600ms; }
+@media (prefers-reduced-motion: reduce) {
+  .field-pell[data-pell-pose="slump"] .field-pell-man { transition: filter 300ms; }
+}

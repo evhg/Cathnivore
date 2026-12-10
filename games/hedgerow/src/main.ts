@@ -216,7 +216,9 @@ import { leakDebrief } from "./debrief";
 import { cheer, panic } from "./farmfolk";
 import { ringLayout } from "./buildring";
 import { depotSvg, jettySvg, lecternSvg, pellPropsSvg, repMood, repSvg, type RepMood } from "./depot";
-import { moodCue, pellLine, type PellCue } from "./pellLines";
+import { fieldSpeaker, moodCue, pellLine, type CorpSpeaker, type PellCue } from "./pellLines";
+/** Plan item 955: the Hollowell speaker's name, for the screen reader's line. */
+const SPEAKER_NAME: Record<CorpSpeaker, string> = { pell: "Pell", crisp: "Crisp", vane: "Vane" };
 import { holdsKnockout, KNOCKOUT_MS, renderStep } from "./knockout";
 import { doorstepCleared, doorstepLeak, doorstepRound, doorstepShown, doorstepSwept, newDoorstep, saleBoard, type Doorstep } from "./doorstep";
 import { dayLamps, dayPhase } from "./sunlight";
@@ -6436,6 +6438,18 @@ let depotLevel = -1;
 function syncDepots(g: Game): void {
   const layer0 = document.getElementById("depots");
   const show = !!renderer && g.phase !== "won" && g.phase !== "lost";
+  // Plan item 955: at a win the depots go but Hollowell's speaker stays a moment, slumped at the lectern.
+  const slumped = g.phase === "won" ? layer0?.querySelector<HTMLElement>(".field-pell") : null;
+  if (!show && slumped) {
+    if (slumped.dataset.pellPose !== "slump") {
+      for (const el of layer0!.querySelectorAll(":scope > :not(.field-pell)")) el.remove();
+      slumped.dataset.pellPose = "slump";
+      slumped.querySelector(".field-pell-line")?.toggleAttribute("hidden", true);
+    }
+    depotKey = "";
+    if (renderer && !is3D(renderer)) { (renderer as Renderer).depotLanes.clear(); (renderer as Renderer).depotBoxes = []; }
+    return;
+  }
   if (!show) {
     layer0?.remove();
     depotKey = "";
@@ -6724,7 +6738,8 @@ function syncDepots(g: Game): void {
     el.style.setProperty("--y", `${Math.round(at.y + cdy)}px`);
     el.style.setProperty("--w", `${at.w}px`);
     el.style.setProperty("--h", `${at.h}px`);
-    el.innerHTML = `<span class="field-pell-man">${castSvg("pell", "half")}</span>${lecternSvg()}${pellPropsSvg()}`;
+    el.dataset.speaker = fieldSpeaker(game?.level.id ?? 0);
+    el.innerHTML = `<span class="field-pell-man">${castSvg(fieldSpeaker(game?.level.id ?? 0), "half")}</span>${lecternSvg()}${pellPropsSvg(fieldSpeaker(game?.level.id ?? 0))}`;
     layer.append(el);
   }
   if (at) r.depotBoxes.push(at);
@@ -6749,12 +6764,13 @@ function placePell3d(layer: HTMLElement, canvas3: DOMRect, stage3: DOMRect, hudF
     pellBox = null;
     return;
   }
-  if (!el || el.dataset.pellMood !== depotMood) {
+  if (!el || el.dataset.pellMood !== depotMood || el.dataset.speaker !== fieldSpeaker(game?.level.id ?? 0)) {
     el?.remove();
     el = document.createElement("div");
     el.className = "field-pell field-pell-3d";
     el.dataset.pellMood = depotMood;
-    el.innerHTML = `<span class="field-pell-man">${castSvg("pell", "half")}</span>${lecternSvg()}${pellPropsSvg()}`;
+    el.dataset.speaker = fieldSpeaker(game?.level.id ?? 0);
+    el.innerHTML = `<span class="field-pell-man">${castSvg(fieldSpeaker(game?.level.id ?? 0), "half")}</span>${lecternSvg()}${pellPropsSvg(fieldSpeaker(game?.level.id ?? 0))}`;
     layer.append(el);
   }
   el.style.setProperty("--x", `${Math.round(canvas3.left - stage3.left + at.x)}px`);
@@ -6781,7 +6797,7 @@ function syncPell(g: Game): void {
   pellCallSeen = call;
   cue = moodCue(pellMoodSeen, depotMood) ?? cue;
   pellMoodSeen = depotMood;
-  if (!el) return;
+  if (!el || g.phase === "won") return;
   const pose = call ? "megaphone" : g.phase === "build" || betweenRounds(g) ? "watch" : "";
   if ((el.dataset.pellPose ?? "") !== pose) {
     if (pose) el.dataset.pellPose = pose;
@@ -6807,7 +6823,7 @@ function syncPell(g: Game): void {
   const lb = line.getBoundingClientRect(), sb = ui.stage.getBoundingClientRect();
   const dx = lb.left < sb.left + 6 ? sb.left + 6 - lb.left : lb.right > sb.right - 6 ? sb.right - 6 - lb.right : 0;
   if (dx) line.style.setProperty("--line-dx", `${Math.round(dx)}px`);
-  say(`Pell: ${line.textContent}`);
+  say(`${SPEAKER_NAME[(el.dataset.speaker as CorpSpeaker | undefined) ?? "pell"]}: ${line.textContent}`);
   clearTimeout(pellTimer);
   pellTimer = window.setTimeout(() => {
     const l = document.querySelector<HTMLElement>("#depots .field-pell-line");

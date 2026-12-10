@@ -148,13 +148,15 @@ export function lecternSvg(): string {
 
 /** Plan item 955: Pell's props over his figure, shown by pose: a chrome megaphone (the round call) and a gold watch held
  *  up (the build), in a 60 x 96 box matching his figure's. */
-export function pellPropsSvg(): string {
+export function pellPropsSvg(who: "pell" | "crisp" | "vane" = "pell"): string {
+  // (his sleeve in his own cloth: Pell's navy pinstripe, Crisp's camel coat, Vane's white)
+  const sleeve = { pell: "#1f2a44", crisp: "#8a6a44", vane: "#e8ecf0" }[who];
   return (
     `<svg class="field-pell-props" viewBox="0 0 60 96" aria-hidden="true">` +
     `<g class="pell-megaphone"><path d="M40 30l14-8v22l-14-8z" fill="#e9eef3" stroke="#2b2f36" stroke-width="1.4" stroke-linejoin="round"/>` +
     `<rect x="35" y="31" width="6" height="8" rx="1.5" fill="#f26a1b" stroke="#2b2f36" stroke-width="1.2"/>` +
     `<path d="M57 26q4 7 0 14M60 22q6 11 0 22" fill="none" stroke="#f26a1b" stroke-width="1.4" stroke-linecap="round"/></g>` +
-    `<g class="pell-watch"><path d="M14 54 20 38" stroke="#1f2a44" stroke-width="5" stroke-linecap="round"/>` +
+    `<g class="pell-watch"><path d="M14 54 20 38" stroke="#2b2f36" stroke-width="6.4" stroke-linecap="round"/><path d="M14 54 20 38" stroke="${sleeve}" stroke-width="4.6" stroke-linecap="round"/>` +
     `<circle cx="20.5" cy="36.5" r="4" fill="#f4e2a0" stroke="#8a6a1c" stroke-width="1.3"/><path d="M20.5 34.5v2l1.4 1" stroke="#2b2f36" stroke-width=".9" fill="none"/></g>` +
     `</svg>`
   );
