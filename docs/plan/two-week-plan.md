@@ -9243,7 +9243,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each map card's layout 90 px wide or more; selection shown by shape as well as colour; no line wrapping a lone short fragment; all keyboard selectable (e2e); shots P and D.
 - **Size:** 2
 
-## 973. [ ] Runnel phone: the HUD and Cath's tip off the board *(plan1210d)*
+## 973. [ ] Runnel phone: the HUD and Cath's tip off the board *(plan1210d)* *(lane B, in progress)*
 - **Today** (runnel-P): the Daily/time/taps/par panel (175-375 x 118-190) sits on the board's top-right scenery; Cath's tip (125-375 x 615-730) covers the field and garden; Cath overlaps the board's lower-left corner. (Item 880 docked the coaching by measurement; the critic still sees it on the field at 390x844.)
 - **Build:** a slim HUD band above the board; Cath and her tip in a strip under it that shrinks after the first tap.
 - **Accept (390x844, 375x667):** no HUD, Cath or bubble box intersects the board frame before or after the first tap; board 370 px wide or more; nothing scrolls; shots P and D.
