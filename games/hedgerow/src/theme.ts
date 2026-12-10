@@ -608,23 +608,23 @@ function paintOneLane(
   // luminance, under the beds' own; the dark earth edge above still outlines it against bright beds): the act's dirt
   // lifted most of the way to a sun-bleached gravel, and the ruts shallow grooves of the act's own dirt, not troughs.
   const gravel = (hex: string, k: number) => mixHex(hex, GRAVEL, k);
-  ctx.strokeStyle = gravel(theme.dirt[0], 0.35);
+  ctx.strokeStyle = gravel(theme.dirt[0], 0.5);
   ctx.lineWidth = s * 0.84;
   strokePath(ctx, pts);
-  ctx.strokeStyle = gravel(theme.dirt[1], 0.62);
+  ctx.strokeStyle = gravel(theme.dirt[1], 0.8);
   ctx.lineWidth = s * 0.76;
   strokePath(ctx, pts);
   // Two wheel ruts worn into the track: a shallow groove with a lit far edge, a paler crown between them.
-  ctx.strokeStyle = gravel(theme.dirt[2], 0.42);
-  ctx.globalAlpha = 0.7;
+  ctx.strokeStyle = gravel(theme.dirt[2], 0.62);
+  ctx.globalAlpha = 0.6;
   ctx.lineWidth = s * 0.54;
   strokePath(ctx, pts);
-  ctx.globalAlpha = 0.25;
+  ctx.globalAlpha = 0.18;
   ctx.strokeStyle = theme.dirt[0];
   ctx.lineWidth = s * 0.5;
   strokePath(ctx, pts);
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = gravel(theme.dirt[1], 0.7);
+  ctx.strokeStyle = gravel(theme.dirt[1], 0.86);
   ctx.lineWidth = s * 0.4;
   strokePath(ctx, pts);
   ctx.strokeStyle = "rgba(110,140,60,0.22)";
