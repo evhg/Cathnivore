@@ -118,8 +118,10 @@ const C = {
 const LEG_K_VB = 1.18
 const VIEWBOX: Record<CathFraming, string> = {
   face: '122 52 156 188',
-  bust: '80 36 240 288',
-  half: '40 20 320 480',
+  // Plan item 961: both start lower, since the head is drawn HEAD_SCALE about the collar (the crown at 80 and 84); the half
+  // also closes in 0.85x (same 2:3), so her face keeps its size (the desk's Cath reads at 70 px+).
+  bust: '80 56 240 288',
+  half: '64 54 272 408',
   // Plan item 85: head to boots, standing on the ground (a contact shadow under her feet).
   // Plan item 292: longer legs (45%+ of her height, about 7.5 heads) standing with a weight shift.
   // Plan item 524: legs stretched by LEG_K; the top trimmed to 50, since the smaller head leaves only the flag above it.
@@ -281,6 +283,9 @@ let uid = 0
 /** Plan item 442: the full-length figure's head scale (about the collar at 200, 262). Plan item 961: 0.72 -> 0.67, so
  *  she stands 7.2 heads tall (a head 13.9% of her height) with the waist and limbs drawn to carry it. */
 export const FULL_HEAD = 0.67
+/** Plan item 961: the head's scale about the collar per framing. The bust and half keep a larger face than the full
+ *  figure's (they are read at 40-120 px), but no longer the chibi's 1:1 head on the shoulders. */
+export const HEAD_SCALE: Record<CathFraming, number> = { face: 1, bust: 0.9, half: 0.88, full: FULL_HEAD }
 /** Plan item 524: the full figure's coat and arms, narrowed about x 200. */
 export const FULL_SLIM = 0.9
 
@@ -325,8 +330,11 @@ export function cathSvg(options: CathOptions = {}): string {
   // Plan items 442 and 524: at full length her head (and the hair round it) is drawn at FULL_HEAD about the collar, so
   // with the longer legs she stands about 7.5 heads tall (it was 1:4.9, a chibi's, then six heads); the bust and half framings keep the big,
   // readable face. An outer group, so the head's own CSS tilt and the hair's sway still apply.
-  const headOpen = framing === 'full' ? `<g transform="translate(200 262) scale(${FULL_HEAD}) translate(-200 -262)">` : ''
-  const headClose = framing === 'full' ? '</g>' : ''
+  // Plan item 961: the bust and half framings draw her head a step smaller too (HEAD_SCALE), so the title's and the
+  // setup's Cath share the full figure's proportions (a head that big on those shoulders read as another artist's chibi).
+  const headK = HEAD_SCALE[framing]
+  const headOpen = headK !== 1 ? `<g transform="translate(200 262) scale(${headK}) translate(-200 -262)">` : ''
+  const headClose = headK !== 1 ? '</g>' : ''
   // Plan item 524: with the smaller head the bust's shoulders read as a linebacker's, so at full length the coat and
   // arms are drawn FULL_SLIM as wide about her centre line.
   const slimOpen = framing === 'full' ? `<g transform="matrix(${FULL_SLIM} 0 0 1 ${+(200 * (1 - FULL_SLIM)).toFixed(2)} 0)">` : ''
@@ -813,7 +821,14 @@ L183 250 Z`
  *  legs 60% of her height, a paper doll's): the same body flaring gently past the hips to a hem at 606, split up the
  *  front below the button so the trousers show as she stands. */
 const JACKET_WAIST = 462
-const JACKET_LONG = JACKET.replace(
+/** Plan item 961: at full length the coat's sides over the upper arm are cut 3-5 units closer (it bowed out past the
+ *  shoulder like a puffed sleeve; the waist-up framings keep the fuller cut, read at icon size). */
+function slimSides(d: string): string {
+  return d
+    .replace('C160 256 134 262 121 280\nC111 296 109 322 111 350\nC112 372 120 390 138 406', 'C160 256 136 262 124 280\nC116 296 114 322 116 350\nC118 372 124 390 138 406')
+    .replace('C280 390 288 372 289 350\nC291 322 289 296 279 280\nC266 262 240 256 217 250', 'C276 390 282 372 284 350\nC286 322 284 296 276 280\nC264 262 240 256 217 250')
+}
+const JACKET_LONG = slimSides(JACKET).replace(
   `${'C132 440 125 472 123 495'}
 Q122 501 129 501
 L271 501
@@ -837,7 +852,7 @@ C260 446 264 426 262 406`,
  *  to a hem just above the knee, the front panel lapped over from the belt down and kicked open at the hem (they were
  *  a waist jacket over a boxed skirt; an opening from the belt read as culottes). */
 const TRENCH_HEM = 688
-const TRENCH_LONG = JACKET.replace(
+const TRENCH_LONG = slimSides(JACKET).replace(
   `${'C132 440 125 472 123 495'}
 Q122 501 129 501
 L271 501
@@ -1232,7 +1247,9 @@ function sleeve(d: string, w: number, cloth: Cloth, cuff: string): string {
     // Plan item 808 (critique: 'a stick pointing arm', tube arms): at full length a sleeve is cut, not a tube: full
     // at the shoulder, narrowing to the wrist, with drag folds across the elbow's bend and a cuff fitted to the wrist.
     const { pts, joints } = samplePath(d)
-    const w0 = w * 1.12, w1 = w * 0.8
+    // Plan item 961: at full length the shoulder end is cut closer (1.0 not 1.12): with the slimmer coat the fuller
+    // sleeve read as a puffed upper arm.
+    const w0 = w * (fullFigure ? 1 : 1.12), w1 = w * 0.8
     const elbow = joints.length > 1 ? joints[0] : undefined
     const outline = taperOutline(pts, w0, w1, 0, 0, elbow)
     const folds = joints.slice(0, -1).map((j) => {

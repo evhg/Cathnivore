@@ -39,6 +39,22 @@ describe('Cath full-body figure (plan item 292)', () => {
     expect(cathSvg({ framing: 'full' })).toContain(`scale(${FULL_HEAD})`)
     expect(cathSvg({ framing: 'half' })).not.toContain(`scale(${FULL_HEAD})`)
   })
+  // Plan item 961: the bust and half draw her head a step smaller about the collar, between the face's 1 and the full
+  // figure's, and their viewBoxes still hold the crown with the same room above it as before.
+  it('the bust and half share the full figure\'s proportions, a step larger', async () => {
+    const { HEAD_SCALE, FULL_HEAD } = await import('../shared/cath/cath')
+    for (const f of ['bust', 'half'] as const) {
+      const k = HEAD_SCALE[f]
+      expect(k).toBeLessThan(1)
+      expect(k).toBeGreaterThan(FULL_HEAD)
+      const svg = cathSvg({ framing: f })
+      expect(svg).toContain(`scale(${k})`)
+      const [, y] = svg.match(/viewBox="([^"]+)"/)![1]!.split(' ').map(Number) as [number, number]
+      const crown = 262 - (262 - 60) * k
+      expect(crown - y).toBeGreaterThanOrEqual(20)
+      expect(crown - y).toBeLessThanOrEqual(50)
+    }
+  })
   it('her soles stand inside the full viewBox', async () => {
     const { FULL_SOLES } = await import('../shared/cath/cath')
     expect(FULL_SOLES + 12).toBeLessThanOrEqual(top + h)
