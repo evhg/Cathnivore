@@ -6730,3 +6730,8 @@ body:has(#dlg-pause[open]) .paused-note {
 .stage[data-boss-intro] canvas { filter: brightness(0.72) saturate(0.85); }
 /* (beside the 3D phone's 'Closer' pill the ticker sits left, stopping 8 px short of it) */
 .boss-ticker:not([data-avoid="0"]) { left: 10px; width: calc(100% - 20px - var(--bt-avoid, 0px)); translate: none; }
+
+/* Plan item 969 line 5: a depot's off-frame chip is compact: its count and word, no town tag (the brand's orange band
+   says whose it is), so on a phone it stands on the frame's edge (about 100 px, was 205 with HOLLOWELL), not across
+   the lane beside it. */
+.gate-plate[data-off] .gate-plate-town { display: none; }

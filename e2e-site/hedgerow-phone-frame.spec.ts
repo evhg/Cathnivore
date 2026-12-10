@@ -33,13 +33,14 @@ for (const level of [27, 34]) {
       expect(p, `lane ${lane}'s count`).toBeTruthy()
       const side = (d.box[0] + d.box[2]) / 2 < 0 ? 'left' : 'right'
       expect(p!.off, JSON.stringify(d)).toBe(side)
-      // At that edge, whole on screen, and level with the depot (within the plate's own height plus a little).
+      // At that edge, whole on screen, and level with the depot (within 120 px: plan item 969 line 5 lets the chip step
+      // up to 112 px along the edge to clear the lane and its vehicles, which run beside the depot).
       expect(p!.r.left).toBeGreaterThanOrEqual(0)
       expect(p!.r.right).toBeLessThanOrEqual(vp.width)
       if (side === 'left') expect(p!.r.left).toBeLessThan(40)
       else expect(vp.width - p!.r.right).toBeLessThan(40)
       const cy = (d.box[1] + d.box[3]) / 2 + (f.top ?? 0)
-      expect(Math.abs(p!.r.top + p!.r.height / 2 - cy), `${JSON.stringify(p!.r)} vs ${cy}`).toBeLessThan(p!.r.height + 30)
+      expect(Math.abs(p!.r.top + p!.r.height / 2 - cy), `${JSON.stringify(p!.r)} vs ${cy}`).toBeLessThan(120)
     })
   })
 }

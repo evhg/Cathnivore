@@ -10,6 +10,7 @@ await p.evaluate((s) => localStorage.setItem('hedgerow:v1', s), seed(level))
 await p.goto(`http://localhost:4180/hedgerow/?sandbox=1&level=${level}`)
 await p.waitForFunction(() => !!window.hedgerow?.game(), null, { timeout: 90000 })
 await p.waitForTimeout(12000)
+if (process.env.WAVE) { await p.evaluate(() => window.hedgerow.sendWave(window.hedgerow.game())); await p.waitForTimeout(1500); const ok = p.getByRole("button", { name: "Got it" }); if (await ok.isVisible().catch(() => false)) await ok.click(); await p.waitForTimeout(+process.env.WAVE) }
 console.log(JSON.stringify(await p.evaluate(() => {
   const r = (e) => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom].map(Math.round) }
   const c = document.getElementById('canvas').getBoundingClientRect()

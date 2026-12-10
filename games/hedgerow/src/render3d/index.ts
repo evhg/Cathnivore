@@ -21,6 +21,7 @@ import {
   setPiece,
   charmed,
   enemyPoint,
+  pathLength,
   betweenRounds,
   headingAt,
   waveSpawns,
@@ -39,6 +40,7 @@ import {
   type Enemy,
   type EnemyKind,
   type Game,
+  type Level,
   type GameEvent,
   type Tower,
   type TowerKind,
@@ -333,6 +335,8 @@ export class Renderer3D {
   /** Plan item 59: the growing field. */
   private crops: Crops | null = null;
   private levelId = -1;
+  /** Plan item 969 line 5: the level drawn (its lanes, for keeping the depots' edge chips off the road). */
+  private level: Level | null = null;
   private towers = new Map<number, TowerView>();
   private enemies = new Map<number, EnemyView>();
   /** Plan item 857: each vehicle's wear stage as last drawn, and which path drew it (tests). */
@@ -631,6 +635,7 @@ export class Renderer3D {
 
   private buildLevel(game: Game): void {
     this.levelId = game.level.id;
+    this.level = game.level;
     // Free the last level's ground (its cached, shared materials stay for the next one).
     this.door?.dispose();
     this.door = null;
@@ -4409,8 +4414,7 @@ export class Renderer3D {
         const pw = el.offsetWidth;
         const ph = el.offsetHeight;
         const x = off.side === "left" ? PLATE_EDGE + 4 : w - pw - PLATE_EDGE - 4;
-        let y = Math.max(PLATE_EDGE, Math.min(h - ph - PLATE_EDGE, off.y - ph / 2));
-        for (const p of shown.plates) if (x < p.x + p.w && x + pw > p.x && y < p.y + p.h && y + ph > p.y) y = Math.min(h - ph - PLATE_EDGE, p.y + p.h + 6);
+        const y = this.edgeY(x, pw, ph, off.y, w, h, shown.plates);
         el.dataset.off = off.side;
         el.style.opacity = String(k);
         el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
@@ -4799,6 +4803,40 @@ export class Renderer3D {
     return { side: cx < 0 ? "left" : "right", y: Math.max(0, Math.min(h, cy)) };
   }
 
+  /**
+   * Plan item 969 line 5: the y on the frame's edge for a depot's off-frame chip: level with the depot if it is clear
+   * there, else the nearest spot up or down the edge clear of the lane's road and its drawn vehicles (and of `taken`),
+   * else the nearest clear of the vehicles alone. (A phone's l27 chip lay over the convoy lane and its lorries.)
+   */
+  private edgeY(x: number, pw: number, ph: number, y0: number, w: number, h: number, taken: Rect[] = []): number {
+    const lv = this.level;
+    const road: Array<{ x: number; y: number }> = [];
+    if (lv) {
+      for (const lane of lv.path2 ? [0, 1] : [0]) {
+        const len = pathLength(lane ? lv.path2! : lv.path);
+        for (let d = 0; d <= len; d += 0.35) {
+          const p = enemyPoint(lv, { dist: d, ...(lane ? { lane: 1 as const } : {}) });
+          const v = this.v1.set(p.x, this.height(p.x, p.y), p.y).project(this.camera);
+          road.push({ x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h });
+        }
+      }
+    }
+    const cars = this.rungs?.drawnBoxes(this.camera, w, h) ?? [];
+    // (a road point within 12 px of the chip is the road under it: the lane is about a cell, 25-40 px, wide on a phone)
+    const onRoad = (y: number) => road.some((q) => q.x > x - 12 && q.x < x + pw + 12 && q.y > y - 12 && q.y < y + ph + 12);
+    const onCar = (y: number) => cars.some((c) => c.x < x + pw && c.x + c.w > x && c.y < y + ph && c.y + c.h > y);
+    const onTaken = (y: number) => taken.some((t) => t.x < x + pw && t.x + t.w > x && t.y < y + ph + 6 && t.y + t.h + 6 > y);
+    const clamp = (y: number) => Math.max(PLATE_EDGE, Math.min(h - ph - PLATE_EDGE, y));
+    const tries: number[] = [];
+    // (no further than 112 px from its depot's level, so it still points at it: e2e hedgerow-phone-frame)
+    for (let k = 0; k <= 112; k += 8) tries.push(clamp(y0 - ph / 2 + k), clamp(y0 - ph / 2 - k));
+    return (
+      tries.find((y) => !onRoad(y) && !onCar(y) && !onTaken(y)) ??
+      tries.find((y) => !onCar(y) && !onTaken(y)) ??
+      clamp(y0 - ph / 2)
+    );
+  }
+
   /** Plan item 157: the depots by the gates as boxes on the canvas (CSS px), and their world footprint (x, z). */
   /** Plan item 198: the act's biome in 3D ('saltmarsh', or 'farm' where none is built yet). */
   get biome(): string {
@@ -5013,9 +5051,9 @@ export class Renderer3D {
       if (off) {
         const pw = el.offsetWidth;
         const ph = el.offsetHeight;
-        const x = off.side === "left" ? PLATE_EDGE + 4 : w - pw - PLATE_EDGE - 4;
-        const y = Math.max(PLATE_EDGE, Math.min(h - ph - PLATE_EDGE, off.y - ph / 2));
         el.dataset.off = off.side;
+        const x = off.side === "left" ? PLATE_EDGE + 4 : w - pw - PLATE_EDGE - 4;
+        const y = this.edgeY(x, pw, ph, off.y, w, h);
         el.toggleAttribute("data-on-depot", false);
         el.toggleAttribute("data-under", false);
         el.style.opacity = "1";
