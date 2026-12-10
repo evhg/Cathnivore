@@ -1,5 +1,5 @@
 diff --git a/games/hedgerow/src/render3d/lanes.ts b/games/hedgerow/src/render3d/lanes.ts
-index 550eac5d..6e1a03cc 100644
+index 550eac5d..c1d5bd4a 100644
 --- a/games/hedgerow/src/render3d/lanes.ts
 +++ b/games/hedgerow/src/render3d/lanes.ts
 @@ -331,8 +331,12 @@ const PAINT: Paint[] = [
@@ -13,7 +13,7 @@ index 550eac5d..6e1a03cc 100644
 + * soil's value: the path the game is about was the hardest thing to see). */
 +export const LANE_LIFT = "#b4a486";
 +/** The most a lifted road's mean sRGB luma may be (a pale gravel, under the bloom when sunlit). */
-+export const LANE_LUMA = 0.66;
++export const LANE_LUMA = 0.5;
  
  function laneTexture(act: number): THREE.Texture {
    let t = texCache.get(act);
