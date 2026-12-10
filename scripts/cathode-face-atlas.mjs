@@ -3,6 +3,7 @@
 // Usage: npm run build:site && npx vite preview --outDir dist-site --port 4180 & node scripts/cathode-face-atlas.mjs
 import { chromium } from '@playwright/test'
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { FACE_ATLAS_MANIFEST, faceAtlasHash } from './keyart-sources.mjs'
 
 const base = process.env.SITE_URL ?? 'http://localhost:4180'
 const out = 'games/cathode/public/cath-face'
@@ -22,4 +23,5 @@ for (const [name, url] of Object.entries(faces)) {
   console.log(`${name}.webp ${(buf.length / 1024).toFixed(1)} KiB`)
 }
 console.log(`atlas ${(total / 1024).toFixed(1)} KiB`)
+writeFileSync(FACE_ATLAS_MANIFEST, JSON.stringify({ hash: faceAtlasHash() }, null, 2) + '\n')
 await browser.close()

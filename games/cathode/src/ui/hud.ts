@@ -225,7 +225,7 @@ export class Hud {
     this.cathPic = el("span", "hud-cath-pic", this.cathChip);
     this.cathPic.setAttribute("aria-hidden", "true");
     // Plan item 957: every baked face fetched now, so a bark's face is in memory when it comes.
-    for (const f of ["smirk", "determined", "wink"] as const) this.cathFaces.set(f, cathFaceImg(f));
+    for (const f of ["smirk", "determined", "wink", "worried", "delighted"] as const) this.cathFaces.set(f, cathFaceImg(f));
     this.cathLine = el("p", "hud-cath-line", this.cathChip);
     this.cathLine.setAttribute("aria-live", "polite");
     this.setCathFace("determined");
@@ -1296,7 +1296,7 @@ export class Hud {
 
   /** Plan item 922: her face in the chip. Plan item 957: the 3D sculpt's face, baked (public/cath-face, from
    *  scripts/cathode-face-atlas.mjs), one image per face, all fetched when the HUD is built so a bark's face swaps
-   *  at once; until the sculpt paints worried and delighted they show her nearest baked look. */
+   *  at once. */
   private setCathFace(face: CathBarkFace): void {
     if (face === this.cathFaceNow) return;
     this.cathFaceNow = face;

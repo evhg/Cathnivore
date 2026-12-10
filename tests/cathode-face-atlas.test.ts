@@ -2,6 +2,8 @@
 import { readFileSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { cathFaceFile } from '../games/cathode/src/ui/cathface'
+// @ts-expect-error: a plain ES module shared with the Node script
+import { FACE_ATLAS_MANIFEST, faceAtlasHash } from '../scripts/keyart-sources.mjs'
 
 const FACES = ['smirk', 'determined', 'worried', 'wink', 'delighted'] as const
 
@@ -18,6 +20,10 @@ describe('NIGHT SHIFT face atlas (plan item 957)', () => {
       }
     for (const face of new Set(FACES.map(cathFaceFile))) for (const size of [256, 128]) total += statSync(`games/cathode/public/cath-face/${face}-${size}.webp`).size
     expect(total).toBeLessThan(120 * 1024)
+  })
+  it('the atlas was baked after the sculpt last changed', () => {
+    const m = JSON.parse(readFileSync(FACE_ATLAS_MANIFEST, 'utf8')) as { hash: string }
+    expect(m.hash, 're-bake: build:site, preview on :4180, node scripts/cathode-face-atlas.mjs').toBe(faceAtlasHash())
   })
   it('the baked files are WebP', () => {
     const b = readFileSync('games/cathode/public/cath-face/smirk-256.webp')

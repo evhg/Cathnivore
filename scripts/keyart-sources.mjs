@@ -56,3 +56,16 @@ export function titleBoardHash(root = '.') {
   }
   return h.digest('hex').slice(0, 16)
 }
+
+// Plan item 957: NIGHT SHIFT's HUD faces (games/cathode/public/cath-face/) are baked from the sculpt by
+// scripts/cathode-face-atlas.mjs, which records this hash; tests/cathode-face-atlas.test.ts fails when they go stale.
+export const FACE_ATLAS_MANIFEST = 'games/cathode/public/cath-face/atlas.json'
+export const FACE_ATLAS_SOURCES = ['render/frontcath.ts', 'render/bookingphoto.ts', 'game/facebake.ts'].map((f) => `games/cathode/src/${f}`)
+export function faceAtlasHash(root = '.') {
+  const h = createHash('sha256')
+  for (const f of FACE_ATLAS_SOURCES) {
+    h.update(f)
+    h.update(readFileSync(`${root}/${f}`, 'utf8').replace(/\r\n/g, '\n'))
+  }
+  return h.digest('hex').slice(0, 16)
+}

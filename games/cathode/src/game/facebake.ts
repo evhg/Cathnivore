@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { BookingRoom } from "../render/bookingphoto";
 import type { FaceExpression } from "../render/frontcath";
 
-export const BAKED_FACES: readonly FaceExpression[] = ["smirk", "determined", "wink"];
+export const BAKED_FACES: readonly FaceExpression[] = ["smirk", "determined", "wink", "worried", "delighted"];
 export const FACE_SIZES = [256, 128] as const;
 
 export function openFaceBake(canvas: HTMLCanvasElement): void {

@@ -3,13 +3,12 @@
 // 2D cartoon face.
 import type { CathBarkFace } from "../sim/cathbarks";
 
-/** The faces the sculpt paints and the atlas holds (game/facebake.ts BAKED_FACES). */
-export type BakedFace = "smirk" | "determined" | "wink";
+/** The faces the sculpt paints and the atlas holds (game/facebake.ts BAKED_FACES): every bark face. */
+export type BakedFace = CathBarkFace;
 
-/** A bark's face to its atlas file: worried and delighted wait on the sculpt (item 957 slice 2), so they show her
- *  nearest baked look. */
+/** A bark's face to its atlas file (one each since slice 2). */
 export function cathFaceFile(face: CathBarkFace): BakedFace {
-  return face === "worried" ? "determined" : face === "delighted" ? "smirk" : face;
+  return face;
 }
 
 export function cathFaceUrl(face: BakedFace, size: 128 | 256 = 256): string {
