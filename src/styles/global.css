@@ -5891,6 +5891,12 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
   .setup[data-phone-steps] .setup-board-stage svg.map[data-compact] .region-name { font-size: 21.5px; }
 }
 
+/* Plan item 960 line 7: at a desktop the Setup's opening preview draws the board at about 0.74, so its 14-unit region
+   names read 10.4 px; at 17 units they read 12.5 px (Map's fitPlaques sizes their plaques and shortens a tight one). */
+@media (min-width: 600px) {
+  .setup .opening-preview svg.map .region-name { font-size: 17px; }
+}
+
 /* Plan item 929: the market's closing night. The stall's slate tallies Trust and Land round by round (a chalked row
    every 80 ms from 300 ms), the regions you freed light up on the final board, and the result plays at the stall: a
    win strings bunting and slaps a SOLD sign over Hollowell's badge, a loss has Hollowell turn the stall's sign. The
