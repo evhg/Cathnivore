@@ -136,6 +136,13 @@ uniform sampler2D uNoise;
 uniform float uTime;
 uniform float uRain;
 uniform float uLightning;
+#ifdef CATHODE_KNEE
+// Plan item 809: a soft knee over the brightest light on the street's people (luminance past CATHODE_KNEE rolls off).
+vec3 cathodeKnee( vec3 c ) {
+  float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+  return l > CATHODE_KNEE ? c * ( CATHODE_KNEE + ( l - CATHODE_KNEE ) / ( 1.0 + ( l - CATHODE_KNEE ) / CATHODE_KNEE ) ) / l : c;
+}
+#endif
 vec3 cathodeVolume( vec3 p ) {
   vec3 uvw = ( p - uVolMin ) * uVolInvSize;
   return texture( uVolume, uvw ).rgb;
@@ -210,8 +217,7 @@ const VOLUME_LIGHT = /* glsl */ `
   vol *= cShape;
   // Plan item 809: a soft knee over the brightest light (a stall's lamp at a metre), so a coat under it keeps its
   // colour: unkneed, the lit side ran past white in the tonemap and every coat there read the same cream.
-  float cVolL = dot( vol, vec3( 0.2126, 0.7152, 0.0722 ) );
-  vol *= cVolL > CATHODE_KNEE ? ( CATHODE_KNEE + ( cVolL - CATHODE_KNEE ) / ( 1.0 + ( cVolL - CATHODE_KNEE ) / CATHODE_KNEE ) ) / cVolL : 1.0;
+  vol = cathodeKnee( vol );
   #endif
   irradiance += vol * CATHODE_VOL_SCALE;
   #ifdef CATHODE_RIM
@@ -219,6 +225,12 @@ const VOLUME_LIGHT = /* glsl */ `
   float cRim = pow( 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 ), 3.5 );
   vec3 cRimVol = cathodeVolume( vFogWorld + vec3( 0.0, 0.9, 0.0 ) + cWorldN * 0.8 ) * uVolGain;
   #ifdef CATHODE_SHAPE
+  // Plan item 960 (line 4): the rim and wrap take item 809's knee too. Unkneed, a passer-by under the laundry's lamp
+  // took its full light as a flat edge and wash: a pale-blue, white-haloed figure that read as a translucent ghost
+  // beside the shaded walkers at the player's first sight of the street.
+  // (kneed at half the people's knee, and half in the cloth's colour: a white edge round a lit coat against a lit shop
+  // window was what read as see-through)
+  cRimVol = cathodeKnee( cRimVol * 2.0 ) * 0.5 * mix( vec3( 1.0 ), min( diffuseColor.rgb * 2.5, vec3( 1.0 ) ), 0.5 );
   cRim *= cShape;
   // (the key's lit side takes a share of the light above it as a wrap, so the split survives fog and the far ramp)
   // (plan item 809: the wrap is light falling on the cloth, so it takes the cloth's colour: added flat in the lamp's
@@ -234,7 +246,7 @@ const VOLUME_LIGHT = /* glsl */ `
   float cFar = smoothstep( 9.0, 22.0, length( vViewPosition ) );
   vec3 cFarVol = cathodeVolume( vFogWorld + vec3( 0.0, 0.9, 0.0 ) + cWorldN * 0.8 ) * uVolGain;
   #ifdef CATHODE_SHAPE
-  cFarVol *= cShape;
+  cFarVol = cathodeKnee( cFarVol * cShape );
   #endif
   totalEmissiveRadiance += ( cFarVol * 0.8 + vec3( 0.022, 0.026, 0.034 ) ) * cFar * CATHODE_FAR;
   #endif
