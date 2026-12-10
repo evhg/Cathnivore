@@ -23,12 +23,25 @@ for (const level of levels.length ? levels : [27]) {
     await page.waitForFunction(() => !!window.hedgerow?.game(), null, { timeout: 90_000 })
     await page.waitForFunction(() => window.hedgerow.camSettled?.() ?? true, null, { timeout: 90_000 })
     await page.addStyleTag({ content: '#intro { display: none !important; }' })
+    await page.evaluate(() => window.hedgerow.noCloudShadows3d?.())
     await page.waitForTimeout(2500)
     const cells = await page.evaluate(() => {
       const h = window.hedgerow
       const g = h.game()
       const L = g.level
-      const lane = [...L.path, ...(L.path2 ?? [])]
+      // every lane cell: `path` lists the corners only
+      const lane = []
+      for (const way of [L.path, L.path2 ?? []])
+        for (let i = 1; i < way.length; i++) {
+          let [c, r] = way[i - 1]
+          const [bc, br] = way[i]
+          lane.push([c, r])
+          while (c !== bc || r !== br) {
+            c += Math.sign(bc - c)
+            r += Math.sign(br - r)
+            lane.push([c, r])
+          }
+        }
       const key = (c, r) => `${c},${r}`
       const on = new Set(lane.map(([c, r]) => key(c, r)))
       const cv = document.getElementById('canvas').getBoundingClientRect()
@@ -50,8 +63,7 @@ for (const level of levels.length ? levels : [27]) {
       const cell = a && b ? Math.hypot(b.x - a.x, b.y - a.y) : 30
       return { road, plots, cell }
     })
-    const png = await page.screenshot({ path: `${out}/l${level}-${name}.png` })
-    const res = await page.evaluate(async ({ b64, cells }) => {
+    const measure = (png) => page.evaluate(async ({ b64, cells }) => {
       const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob())
       const cv = new OffscreenCanvas(img.width, img.height)
       const x = cv.getContext('2d')
@@ -76,7 +88,12 @@ for (const level of levels.length ? levels : [27]) {
       }
       return { road: med(cells.road), plots: med(cells.plots), nRoad: cells.road.length, nPlots: cells.plots.length }
     }, { b64: png.toString('base64'), cells })
-    console.log(`l${level} ${name}: road ${res.road?.toFixed(3)} (${res.nRoad}) plots ${res.plots?.toFixed(3)} (${res.nPlots}) ratio ${(res.road / res.plots).toFixed(2)}`)
+    const res = await measure(await page.screenshot({ path: `${out}/l${level}-${name}.png` }))
+    // The bloom's haze: the plots' median with the bloom pass off (the pale road once bloomed over the phone's frame).
+    await page.evaluate(() => { window.hedgerow3d.bloom.enabled = false })
+    await page.waitForTimeout(1500)
+    const flat = await measure(await page.screenshot())
+    console.log(`l${level} ${name}: road ${res.road?.toFixed(3)} (${res.nRoad}) plots ${res.plots?.toFixed(3)} (${res.nPlots}) ratio ${(res.road / res.plots).toFixed(2)} haze ${(res.plots / flat.plots).toFixed(2)}`)
     await ctx.close()
   }
 }
