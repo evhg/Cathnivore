@@ -9191,7 +9191,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - New e2e hollowell-round-end spec (`data-beat` order, counter timing, skip); shots P and D mid-beat and after.
 - **Size:** 3
 
-## 967. [ ] Cathnivore campaign P: the six chapters as a postcard deck *(plan1210c)*
+## 967. [ ] Cathnivore campaign P: the six chapters as a postcard deck *(plan1210c)* *(lane B, in progress)*
 - **Today** (cath-campaign-P 12-380 x 555-610): six 58x52 tiles whose art can't be read, a 30 px number disc on each, five with the same red dot; only chapter 1 gets a card (18-372 x 617-820). The desk shows all six as cards with sealed envelopes; the phone loses that story.
 - **Build:**
   - A horizontal scroll-snap deck of postcards (about 300x230, a 300x120 art panel): the chapter number as a postage stamp, the title, the goal line, the stars and Start.
