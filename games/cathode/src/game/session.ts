@@ -3540,7 +3540,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     heldCath = { fig, held };
     return held;
   };
-  /** The loot and objective beams the cutaway hides (a shaft between the lens and her washes her out). */
+  /** The loot, objective and lamp beams the cutaway hides (a shaft between the lens and her, or around the lens, washes her out). */
   let cutBeams: THREE.Object3D[] = [];
   /** Hides her figure and gives the first-person view back (the gun up once the takedown is over too). */
   const endCutaway = () => {
@@ -3577,8 +3577,9 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     g.visible = true;
     g.updateMatrixWorld(true);
     cutBeams = [];
-    world.scene.traverseVisible((x) => {
-      if (x.name === "beacon-beam") cutBeams.push(x);
+    // (All of them, shown or not: a beam fades in by her distance, so one out now may come up mid-cutaway.)
+    world.scene.traverse((x) => {
+      if (x.name === "beacon-beam" || x.name === "lamp-beam") cutBeams.push(x);
     });
     const chest = g.position.clone().add(new THREE.Vector3(0, CUTAWAY.lookUpM, 0));
     const lensL = cutLens(g, 1, 0, new THREE.Vector3());
@@ -3596,7 +3597,9 @@ export async function startSession(o: SessionOptions): Promise<Session> {
   };
   /** The lethal blow: cut to her, if the setting wants it this time. */
   const beginCutaway = (target: Enemy) => {
-    if (!wantCutaway(cutSetting, cutsThisJob)) return;
+    // (Not on phone quality yet: live at 844x390 full resolution her baked figure drew as a white column hazing the
+    // frame, scratchpad p948/d live-L; the staged half-resolution frame was fine. Plan item 948 has it open.)
+    if (o.quality === "phone" || !wantCutaway(cutSetting, cutsThisJob)) return;
     cutsThisJob++;
     cut = { t: 0, side: placeCutaway(target), reduced: reduceMotionOn() };
     td.rig.group.visible = false;

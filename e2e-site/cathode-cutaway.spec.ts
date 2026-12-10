@@ -2,7 +2,7 @@ import { expect, test } from './own-gpu'
 
 // Plan item 948: a takedown's lethal blow cuts to Cath herself (her title model in her class stance), from a low
 // three-quarter, for under 1.8 s, then eases home to first person; input is hers again on the next frame. The
-// setting persists, and 'off' means none.
+// setting persists, and 'off' means none. (High quality: on phone quality it is off for now, see session.ts.)
 
 type V3 = { x: number; y: number; z: number; set(x: number, y: number, z: number): void; distanceTo(o: V3): number; clone(): V3; project(c: unknown): V3; applyMatrix4(m: unknown): V3; fromBufferAttribute(a: unknown, i: number): V3 }
 type E = { alive: boolean; position: V3; motion: { yaw: number } }
@@ -21,7 +21,7 @@ type C = {
 async function boot(page: import('@playwright/test').Page, cutaways: string): Promise<void> {
   await page.setViewportSize({ width: 844, height: 390 })
   await page.goto('/nightshift/')
-  await page.evaluate((c) => localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full', quality: 'phone', cutaways: c })), cutaways)
+  await page.evaluate((c) => localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full', quality: 'high', cutaways: c })), cutaways)
   await page.goto('/nightshift/?play&class=ghost&rs=0.5')
   await page.waitForFunction(() => ((window as unknown as { cathode?: { job?: unknown; stats: { frames: number } } }).cathode?.job ? 1 : 0) && (window as unknown as { cathode: { stats: { frames: number } } }).cathode.stats.frames >= 3, null, { timeout: 200_000 })
   // Behind the guard under the lamp, 1.3 m off, looking at his back.

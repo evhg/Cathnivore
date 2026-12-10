@@ -302,6 +302,8 @@ class Lamp {
         new THREE.MeshBasicMaterial({ color: 0xffb070, map: beamTexture(), transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
       );
       beam.position.y = 3.2 - 3.1 / 2;
+      // (Plan item 948: the takedown cutaway hides it; its lens stood inside the cone, the frame a white haze.)
+      beam.name = "lamp-beam";
       this.beam = beam;
       this.group.add(beam);
     }
