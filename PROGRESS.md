@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (10:51 12-10): **964 done** (Bea's slate as a Trust/Land race) + **965 done** (critique bug batch). Open: 319, 948, 961-963.
+- Lane A (11:51 12-10): **961** (Cath's full figure to the bible), in progress. Open: 319, 948, 962, 963.
 - Lane B (11:21 12-10): **963** slice 1 (at D the solved board settles up above the win card: 1440x900 no tile under it), handed back (1280/1100 and the last 4 tiles at 1600/1920 left). Open: 319, 948, 961, 962, 963, 965 (lane A).
 
 ## Blocked
