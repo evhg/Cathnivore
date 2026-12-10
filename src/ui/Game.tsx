@@ -41,7 +41,7 @@ import { PlanArrows } from './PlanArrows'
 import { usePlanArming } from './usePlanArming'
 import { ArtSceneContext, RoleProducerContext } from './icons/artScene'
 import { GraftArt, InvestArt, OpenStallArt, RebutArt, RoleArt, SchemeArt, SellArt, SupplyArt } from './icons/ActionArt'
-import { actionCardLabel, actionCost, actionEffect, actionGain, actionLabel, actionFamily, actionGroupKey, actionGroupLabel, actionTermFor, actionTermForKind, cathPickName, familyOptionLabel, improvementGist, regionOf, schemeGist } from './actionLabel'
+import { actionCardLabel, actionCost, actionEffect, actionGain, actionLabel, actionFamily, actionGroupKey, actionGroupLabel, actionTermFor, actionTermForKind, cathPickName, familyOptionLabel, improvementGist, pickGist, regionOf, schemeGist } from './actionLabel'
 import { investCost, schemeCost, supplyOutletCostPerOutlet, supplyBuyoutCost, rebutCost } from '../engine/actions'
 import { IMPROVEMENTS, IMPROVEMENTS_BY_ID } from '../content/improvements'
 import { SCHEMES_BY_ID } from '../content/schemes'
@@ -3078,7 +3078,11 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
               // Plan item 160: a group that still needs a region ends in '…' in the column; the desktop hand's card
               // says so in words instead ('Pick a region' on its own line), so the card never reads as cut.
               const pick = !short && (!single || !!roleText) && /…$/.test(text)
-              const pickLine = single ? `in ${REGIONS[group.entries[0]!.region].name}` : 'Pick a region'
+              // Plan item 936: a card with a choice of regions says what it does ('+1 Stall, you pick', a Role's ability);
+              // a one-region Role keeps its region on the line (naming it on the name line as well made the face a line
+              // taller, and the tray dealt dense).
+              const gist = pick && !short && !single ? pickGist(firstAction, state, false) : undefined
+              const pickLine = gist ?? (single ? `in ${REGIONS[group.entries[0]!.region].name}` : 'Pick a region')
               const face = pick ? text.replace(/( in)?…$/, '') : text
               const aria = full.aria ?? (pick || short || roleText || cardText || full.text.startsWith('Scheme: ') ? full.text : undefined)
               return (

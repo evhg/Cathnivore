@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { createGame } from '../src/engine/state'
 import { ALL_REGION_IDS } from '../src/content/map'
 import { applyActionEffect } from '../src/engine/actions'
-import { actionEffect, actionGain, actionLabel, improvementGist, schemeGist } from '../src/ui/actionLabel'
+import { actionEffect, actionGain, actionLabel, improvementGist, pickGist, schemeGist } from '../src/ui/actionLabel'
+import { ALL_PRODUCER_IDS, PRODUCERS } from '../src/content/producers'
 import { SCHEMES } from '../src/content/schemes'
 import { IMPROVEMENTS } from '../src/content/improvements'
 import type { Action, GameState } from '../src/engine/types'
@@ -79,6 +80,29 @@ describe('schemeGist', () => {
       // its numbers are the rules text's ('2' may be written 'two' there)
       for (const n of gist!.match(/\d+/g) ?? []) expect(card.text.replace(/\btwo\b/g, '2')).toContain(n)
       for (const w of gist!.match(/Produce|Marks?|Goodwill|Rift|Outlets?|Buyouts?|Doubt|Stall|Pressure|Agenda|Squeeze|Expand|Trust/g) ?? []) expect(card.text).toContain(w)
+    })
+  }
+})
+
+// Plan item 936: a region card's second line says what it does, not 'Pick a region'; every region-targeted Role has
+// one, short enough for one line on a 135 px card, and it says what the Role's rules text says.
+describe('pickGist', () => {
+  const base = createGame({ producers: ['mara', 'tomas'], difficulty: 'normal', activeRegions: ALL_REGION_IDS }, 7)
+  it('gives Open Stall an effect line', () => {
+    expect(pickGist({ kind: 'openStall', region: 'oakvale' } as Action, base, false)).toBe('+1 Stall, you pick')
+  })
+  for (const id of ALL_PRODUCER_IDS) {
+    it(`words ${PRODUCERS[id].roleName}'s ability`, () => {
+      const state = { ...base, activeProducer: id }
+      const regional = /region/.test(PRODUCERS[id].roleAbility)
+      for (const single of [true, false]) {
+        const g = pickGist({ kind: 'role', targetRegion: 'oakvale' }, state, single)
+        if (!regional) { expect(g).toBeUndefined(); continue }
+        expect(g, PRODUCERS[id].roleAbility).toBeDefined()
+        expect(g!.length).toBeLessThanOrEqual(20)
+        const key = /Expand/.test(g!) ? 'Expand' : /Doubt/.test(g!) ? 'Doubt' : /Stall/.test(g!) ? 'Stall' : '?'
+        expect(PRODUCERS[id].roleAbility).toContain(key)
+      }
     })
   }
 })
