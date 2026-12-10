@@ -9215,12 +9215,12 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Stills and key art re-shot; shots P and D.
 - **Size:** 2
 
-## 969. [ ] Critique bug batch (plan1210c) *(lane B, in progress)*
+## 969. [ ] Critique bug batch (plan1210c) *(handed back 2026-12-10 13:45 by lane B: lines 2 and 4 fixed, 8 closed by measurement; 1, 3, 5, 6, 7 open)*
 1. cath-title-P (96-205 x 360-378): the board picture clips 'Highmoor' to 'ghmoor' at its frame (the picture, item 760: inset the label or pad the picture and re-shoot it).
-2. cath-game-P (90-300 x 613-635): the hand pager reads '4–▮ of 6 · 9 not yet': a green bar glyph inside the range where a figure or dash should be.
+2. *(fixed 2026-12-10 lane B: the bar was Cath's chalk advice arrow (item 958) crossing the plate; CathArrow.tsx masks it under `.hand-count` as under the name plates; e2e coach-pointer, hand-count, cath-pick P+D)* cath-game-P (90-300 x 613-635): the hand pager reads '4–▮ of 6 · 9 not yet': a green bar glyph inside the range where a figure or dash should be.
 3. cath-game-D (memo 1240-1330 x 100-250): 'STAGE I' alone on its line butts the 'i' (1300-1330 x 102-128); Scout's pips (1272-1305 x 232-242) half under Pell's cuffs (1240-1335 x 230-250); Scout's text leaves 'end' alone on a line.
-4. cath-game-D (chalkboard 40-300 x 545-725): 'free 5 to win' about 9 px, 'dashes: the pace so far' about 8 px and faint, 'WIN' and the axis figures about 9 px on the slate: 12 px or more and 4.5:1 (item 964's race).
+4. *(fixed 2026-12-10 lane B at 1440x900: the slate's words and figures 9.6 units, 12.3 px on screen (were 8.3-9); 1280x800 draws the slate at 1.11, 10.7 px, and the T/L/H marker letters stay badge-sized: left; probe scripts/cath-969-slate.mjs)* cath-game-D (chalkboard 40-300 x 545-725): 'free 5 to win' about 9 px, 'dashes: the pace so far' about 8 px and faint, 'WIN' and the axis figures about 9 px on the slate: 12 px or more and 4.5:1 (item 964's race).
 5. hedge-l27-3d-P@2x (0-235 x 905-995): the '51 TO GO' depot sign lies over the convoy lane and its lorries (45-280 x 880-930), its pointer clipped at x 0.
 6. ns-title-P@2x (32-745 x 1172-1186): the poster's progress strip runs across Cath's coat at mid-thigh, like a render glitch: below her, on the edition card's top edge.
 7. ns-play-D (137-440 x 236-248, every class row): 'RANGE / NOISE' captions about 10-11 px; 'THE UNSEEN SNIPER' (58-180 x 674-686) and the title's 'GAMES' link (ns-title-D 75-118 x 48-59) about 11 px: 12 px or more in `var(--u)`.
-8. runnel-P (22-130 x 766-780): the week strip's letters about 9 px (runnel-D 135-300 x 581-593 about 11) and runnel-D's "Cath's Week · Solve 3 dailies" pill (85-278 x 182-196) about 11 px: 12 px or more.
+8. *(closed 2026-12-10 lane B by measurement: the phone week letters compute 13 px, the D rail's and plots' 14 px, both week chips 13 px; the critic's 9-11 px was read off the shot)* runnel-P (22-130 x 766-780): the week strip's letters about 9 px (runnel-D 135-300 x 581-593 about 11) and runnel-D's "Cath's Week · Solve 3 dailies" pill (85-278 x 182-196) about 11 px: 12 px or more.
