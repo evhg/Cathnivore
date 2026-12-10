@@ -2051,7 +2051,8 @@ body {
   .stall-slate a[data-state="won"] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gold-hi) 70%, transparent); }
   .slate-pennant { flex: none; width: 20px; height: 14px; margin-left: auto; fill: var(--gold); }
   .slate-mugs { display: inline-flex; gap: 3px; margin-left: auto; }
-  .slate-mugs i { position: relative; width: 9px; height: 12px; border-radius: 2px 2px 1px 1px; border: 1.5px solid color-mix(in srgb, var(--chalk) 70%, transparent); }
+  /* (plan item 977: each slot a chalked head and shoulders, a mugshot: as bare outlined squares they read as missing glyphs) */
+  .slate-mugs i { position: relative; width: 11px; height: 13px; border-radius: 2px 2px 1px 1px; border: 0; border-bottom: 1.5px solid color-mix(in srgb, var(--chalk) 55%, transparent); background: var(--mug-face); --mug-face: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--chalk) 72%, transparent) 0 22%, transparent 24%), radial-gradient(ellipse 46% 36% at 50% 100%, color-mix(in srgb, var(--chalk) 72%, transparent) 0 96%, transparent 100%); }
   .slate-mugs i[data-x]::after { content: ""; position: absolute; inset: -3px -2px; background: linear-gradient(135deg, transparent 44%, var(--awning-red) 44% 56%, transparent 56%); }
   .stall-slate a:hover .slate-name { text-decoration: underline; text-underline-offset: 3px; }
   .stall-slate a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
@@ -2319,7 +2320,7 @@ body {
 .today-tag[data-state="won"] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gold-hi) 70%, transparent); }
 .tag-pennant { position: absolute; top: 4px; right: 5px; width: 14px; height: 10px; fill: var(--gold); }
 .tag-mugs { display: inline-flex; gap: 2px; }
-.tag-mugs i { position: relative; width: 7px; height: 9px; border-radius: 2px 2px 1px 1px; border: 1.5px solid color-mix(in srgb, var(--chalk) 70%, transparent); }
+.tag-mugs i { position: relative; width: 8px; height: 10px; border-radius: 2px 2px 1px 1px; border: 0; border-bottom: 1.5px solid color-mix(in srgb, var(--chalk) 55%, transparent); background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--chalk) 72%, transparent) 0 22%, transparent 24%), radial-gradient(ellipse 46% 36% at 50% 100%, color-mix(in srgb, var(--chalk) 72%, transparent) 0 96%, transparent 100%); }
 .tag-mugs i[data-x]::after { content: ""; position: absolute; inset: -3px -2px; background: linear-gradient(135deg, transparent 44%, var(--awning-red) 44% 56%, transparent 56%); }
 .today-dots { display: inline-flex; gap: 3px; }
 .today-dots i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--chalk) 70%, transparent); }
@@ -2445,6 +2446,12 @@ body {
   .hero-game :is(.hero-game-status) { color: var(--gold-ink); }
   /* Runnel's Cath stands at the poster's left, so its tag hangs at the right */
   .hero-game-runnel .hero-game-status { left: auto; right: 12px; rotate: 3deg; }
+  /* (plan item 977: Cathnivore's Cath holds her basket out to the poster's left, so its tag ends 16 px short of her
+     hand: a tighter tag from the poster's edge, the words on one line at 1280 and up, two short lines below that) */
+  .hero-game-cathnivore .hero-game-status { left: 6px; max-width: calc(100% - 112px); padding: 4px 8px 5px 16px; }
+}
+@media (min-width: 900px) and (max-width: 1279.98px) and (min-aspect-ratio: 1/1) {
+  .hero-game-cathnivore .hero-game-status { white-space: normal; line-height: 1.2; top: calc(var(--art-h) - 56px); }
 }
 
 /* Plan item 648: the collection's name, three words on one line: sized to the slate (P about 34 px, D about 42 px, inside the slate's 440 px column). */
