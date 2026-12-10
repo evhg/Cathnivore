@@ -20,7 +20,8 @@ test.describe('NIGHT SHIFT upright (plan item 44)', () => {
     // Plan item 957: her cameo is the 3D sculpt's baked smirk (512 px), 160 px or more, loaded.
     const face = screen.locator('.up-cath img.up-cath-face')
     await expect(face).toBeVisible()
-    await expect.poll(() => face.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBe(512)
+    // On CI's 2-core runner the file queues behind the job's textures and models (it failed twice at the 5 s default).
+    await expect.poll(() => face.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth), { timeout: 60_000 }).toBe(512)
     expect((await screen.locator('.up-cath-cameo').boundingBox())!.width).toBeGreaterThanOrEqual(160)
     await expect(screen.locator('.up-cath svg')).toHaveCount(0)
     await expect(screen.locator('.up-turn svg')).toBeVisible()
