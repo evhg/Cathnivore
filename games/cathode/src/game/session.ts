@@ -93,6 +93,7 @@ import { mountUpright } from "../ui/upright";
 import { openWardrobe } from "../ui/wardrobe";
 import { armDress } from "./armdress";
 import { buildFrontCath, type FrontCath } from "../render/frontcath";
+import { bakeHeldFigure, type HeldFigure } from "../render/heldfigure";
 import { dressGun, drawnSlots, modelForClass } from "./gunparts";
 import { exportCode, makeSave } from "../sim/save";
 import { levelUpToast } from "../ui/levelup";
@@ -3502,6 +3503,51 @@ export async function startSession(o: SessionOptions): Promise<Session> {
 
   /** C11 review: the pair framed from her left, 2.4 m off (the `-x` stages). */
   let tdSideView: Enemy | null = null;
+  /**
+   * Plan item 948 (staged only, for measuring): `takedown-<ms>-c` stands her title model, baked in her class stance
+   * (render/heldfigure.ts: one draw per material, no shadow), where she stands, and frames her from a low three-quarter
+   * view; her first-person arms hide. The cutaway's draw-call and framing frame before it plays in the game.
+   */
+  let cutaway: { fig: FrontCath; held: HeldFigure } | null = null;
+  const endCutaway = () => {
+    if (!cutaway) return;
+    cutaway.held.group.removeFromParent();
+    cutaway.held.dispose();
+    cutaway.fig.dispose();
+    cutaway = null;
+    td.rig.group.visible = true;
+  };
+  const stageCutaway = (target: Enemy) => {
+    endCutaway();
+    const fig = buildFrontCath(o.quality === "phone");
+    fig.kit(cls ?? "ghost");
+    fig.stance(cls ?? "ghost", true);
+    fig.update(1 / 60, 10, { x: 0, z: 0 });
+    const held = bakeHeldFigure(fig.group);
+    const to = target.body.joints.neck.clone().sub(player.pos).setY(0);
+    held.group.position.set(player.pos.x, ground(player.pos.x, player.pos.z), player.pos.z);
+    held.group.rotation.y = Math.atan2(to.x, to.z);
+    held.group.scale.copy(fig.group.scale);
+    world.scene.add(held.group);
+    td.rig.group.visible = false;
+    cutaway = { fig, held };
+  };
+  function cutawayView(): void {
+    if (!cutaway) return;
+    // (the director shows her arms again on every step: the cutaway hides them each frame)
+    td.rig.group.visible = false;
+    const g = cutaway.held.group;
+    // Low, from her front-left three-quarter: 2.6 m off, the lens at her hip, looking up at her chest.
+    const face = new THREE.Vector3(Math.sin(g.rotation.y), 0, Math.cos(g.rotation.y));
+    const left = new THREE.Vector3(face.z, 0, -face.x);
+    const at = g.position.clone().add(new THREE.Vector3(0, 1.05, 0));
+    world.camera.position.copy(g.position).addScaledVector(face, 1.9).addScaledVector(left, 1.8).add(new THREE.Vector3(0, 0.75, 0));
+    world.camera.lookAt(at);
+    world.camera.fov = 50;
+    world.camera.updateProjectionMatrix();
+    world.camera.updateMatrixWorld();
+    hud.cinema(0);
+  }
   function sideView(): void {
     if (!tdSideView) return;
     const n = tdSideView.body.joints.neck;
@@ -3529,6 +3575,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     world.camera.updateMatrixWorld();
     hud.cinema(td.active ? Math.max(0.002, td.bars()) : 0);
     if (tdSideView) sideView();
+    if (cutaway) cutawayView();
     world.camera.getWorldPosition(eye);
     world.camera.getWorldDirection(fwd);
   }
@@ -6382,6 +6429,8 @@ export async function startSession(o: SessionOptions): Promise<Session> {
    */
   const c11Stage = (name: string): string => {
     // A trailing "-x" frames the pair from the side, 2.4 m off (a review view of the choreography, not a game shot).
+    const cView = name.endsWith("-c");
+    if (cView) name = name.slice(0, -2);
     const xView = name.endsWith("-x");
     if (xView) name = name.slice(0, -2);
     // `takedown-tell`: the moment before, the guard eligible and the world chip over his helmet (no press).
@@ -6513,6 +6562,10 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     takedownCamera(0);
     tdSideView = xView ? g : null;
     if (xView) sideView();
+    if (cView) {
+      stageCutaway(g);
+      cutawayView();
+    }
     world.camera.updateMatrixWorld();
     const J = g.body.joints;
     const onScreen = (p: THREE.Vector3) => {
@@ -6569,6 +6622,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     if (kcWas) kcEnd();
     stageQuiet = false;
     tdSideView = null;
+    endCutaway();
     tdAfter.length = 0;
     endReview();
     restarting = false;
