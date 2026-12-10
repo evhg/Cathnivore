@@ -9062,7 +9062,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - New e2e-site hedgerow-rival spec, P and D, 2D and 3D; shots.
 - **Size:** 2
 
-## 956. [ ] Runnel: Hollowell's surveyor and the week's stakes *(plan1210a)*
+## 956. [ ] Runnel: Hollowell's surveyor and the week's stakes *(plan1210a)* *(lane B, in progress)*
 - **Today** (runnel-D: Cath's bubble 15-340 x 633-690 says 'Somebody from Hollowell called this land underperforming'; the valley 375-1425 x 10-890 shows nothing of it; runnel-P the same): the week's stakes are only the week row.
 - **Build:**
   - A glossy surveyor with a theodolite on the valley's verge, and orange survey stakes with flags on the valley plots: one for each day of the week not yet solved.
