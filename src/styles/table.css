@@ -3529,6 +3529,11 @@ html.no-animations .table-cath-line { animation: none; }
   }
   .game-layout .table-hand:not([data-rows]) .action-item.action-item:not(.action-family):is(:hover, :has(:focus-visible)) { --art-h: 72px; }
   .game-layout .table-hand:not([data-rows]) .action-item.action-item:not(.action-family):has(> button[data-tight]):is(:hover, :has(:focus-visible)) { --art-h: 64px; }
+  /* Plan item 936: an Invest or Scheme card whose ability line gave way at rest (data-terse: every one in a one-row hand
+     of eight at 1440x900) says it when picked up: the held card's picture stays short and its face 26 px taller, so
+     a two-line name and a two-line ability both fit under it ('Buy Market Day Banner / +1 Goodwill per 2 Community') */
+  .game-layout .table-hand:not([data-rows]) .action-item.action-item[data-terse]:not(.action-family):is(:hover, :has(:focus-visible)) { --art-h: 44px; height: 152px; }
+  .game-layout .table-hand:not([data-rows]) .action-item.action-item[data-terse]:not(.action-family):is(:hover, :has(:focus-visible)) .action-effect-ability { display: block; line-height: 1.2; }
   /* Plan item 701: the hovered or keyboard-focused card is picked up out of the hand and held up to read: it
      straightens, rises from its foot to about 230 px tall (the 126 px face at 1.8x, so the art and the print grow
      together and nothing reflows) over 180 ms, and drops back when the pointer leaves. Scaled from the card's
