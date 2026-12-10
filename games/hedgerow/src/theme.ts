@@ -570,6 +570,14 @@ function paintLane(
   if (level.path2) paintOneLane(ctx, lanePoints(level, L, true), L, theme, rand);
 }
 
+/** Plan item 974: sun-bleached gravel, what the 2D track's dirt lifts towards. */
+const GRAVEL = "#f4ecd8";
+/** `a` mixed `k` of the way to `b` (#rrggbb). */
+function mixHex(a: string, b: string, k: number): string {
+  const p = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  return `#${[0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * k).toString(16).padStart(2, "0")).join("")}`;
+}
+
 function paintOneLane(
   ctx: CanvasRenderingContext2D,
   pts: Array<[number, number]>,
@@ -596,24 +604,28 @@ function paintOneLane(
   ctx.strokeStyle = "rgba(46,34,18,0.62)";
   ctx.lineWidth = s * 0.9;
   strokePath(ctx, pts);
-  ctx.strokeStyle = theme.dirt[0];
+  // Plan item 974: the track is pale packed gravel, the lightest thing on the field (its mean was 1.2-2.3x the plots'
+  // luminance, under the beds' own; the dark earth edge above still outlines it against bright beds): the act's dirt
+  // lifted most of the way to a sun-bleached gravel, and the ruts shallow grooves of the act's own dirt, not troughs.
+  const gravel = (hex: string, k: number) => mixHex(hex, GRAVEL, k);
+  ctx.strokeStyle = gravel(theme.dirt[0], 0.35);
   ctx.lineWidth = s * 0.84;
   strokePath(ctx, pts);
-  ctx.strokeStyle = theme.dirt[1];
+  ctx.strokeStyle = gravel(theme.dirt[1], 0.62);
   ctx.lineWidth = s * 0.76;
   strokePath(ctx, pts);
-  // Two wheel ruts worn into the track: a dark trough with a lit far edge, a grassy crown between them.
-  ctx.strokeStyle = theme.dirt[2];
-  ctx.globalAlpha = 0.9;
+  // Two wheel ruts worn into the track: a shallow groove with a lit far edge, a paler crown between them.
+  ctx.strokeStyle = gravel(theme.dirt[2], 0.42);
+  ctx.globalAlpha = 0.7;
   ctx.lineWidth = s * 0.54;
   strokePath(ctx, pts);
-  ctx.globalAlpha = 0.35;
+  ctx.globalAlpha = 0.25;
   ctx.strokeStyle = theme.dirt[0];
   ctx.lineWidth = s * 0.5;
   strokePath(ctx, pts);
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = theme.dirt[1];
-  ctx.lineWidth = s * 0.38;
+  ctx.strokeStyle = gravel(theme.dirt[1], 0.7);
+  ctx.lineWidth = s * 0.4;
   strokePath(ctx, pts);
   ctx.strokeStyle = "rgba(110,140,60,0.22)";
   ctx.lineWidth = s * 0.12;
