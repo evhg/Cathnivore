@@ -10,7 +10,7 @@ type C = {
   job?: unknown
   world: { camera: { fov: number } }
   input: { forced: Record<string, boolean> }
-  arsenal: { owned: Set<string>; equipId(id: string): void; holdAim: boolean; scopedIn: boolean }
+  arsenal: { owned: Set<string>; equipId(id: string): void; holdAim: boolean; scopedIn: boolean; anim: { aim: number } }
   combat: { bus: { emit(ev: string, data: unknown): void }; clock: number }
   killcamState(): { scale: number }
   scopeBeats?: number
@@ -51,7 +51,10 @@ test.describe("NIGHT SHIFT: the Ghost's scope (plan item 953)", () => {
     test.setTimeout(500_000)
     await page.setViewportSize(hasTouch ? { width: 844, height: 390 } : { width: 1440, height: 900 })
     const unscoped = await scopeIn(page)
-    await page.waitForTimeout(1500)
+    // scopedIn is true from 85% of the raise; the zoom eases with it, so read the lens once the raise is home
+    // (a fixed wait read 3.5x on a loaded CI runner while the raise was still easing).
+    await page.waitForFunction(() => (window as unknown as W).cathode.arsenal.anim.aim > 0.995, null, { timeout: 200_000 })
+    await page.waitForTimeout(500)
     const r = await page.evaluate(() => {
       const lens = document.querySelector('.hud-lens')!.getBoundingClientRect()
       const ring = document.querySelector('.hud-lens-ring')!.getBoundingClientRect()
