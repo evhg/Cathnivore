@@ -2890,6 +2890,7 @@ section.map-wrap.map-wrap[data-zoom] > :not(svg.map, .sheet-overlay) { opacity: 
 .rival {
   display: none;
 }
+.rival-hands { display: none; }
 
 @media (min-width: 1024px) {
   .table-head {
@@ -7623,6 +7624,36 @@ html.no-animations .folk-walk, html.no-animations .folk-walk .folk-face[data-dir
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--corp-plaque-hi) 35%, transparent);
   }
   .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .rival-plate { top: auto; bottom: 8px; translate: -50% 0; }
+  /* Plan item 951: he holds the memo up. His hands rise out of the window's top-left and grip the sheet's foot, the
+     thumbs over its orange rail (clear of the Scout row's pips above it); a chrome clip holds the letterhead. */
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .rival-hands {
+    position: absolute;
+    z-index: var(--z-raised);
+    top: -20px;
+    left: -16px;
+    display: block;
+    width: 100px;
+    /* (cut at the wing's top rim: his arms come from behind the desk, not down over his own head) */
+    height: 27px;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgb(var(--shadow-ink) / .35));
+  }
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip[data-corp]::after {
+    content: '';
+    position: absolute;
+    z-index: var(--z-raised);
+    top: -27px;
+    left: calc(50% - 30px);
+    width: 60px;
+    height: 10px;
+    border-radius: 3px 3px 5px 5px;
+    background:
+      radial-gradient(circle at 8px 5px, var(--corp-plaque-rim) 0 1.5px, transparent 2px),
+      radial-gradient(circle at 52px 5px, var(--corp-plaque-rim) 0 1.5px, transparent 2px),
+      linear-gradient(180deg, var(--corp-plaque-hi), var(--corp-chrome) 70%, var(--corp-plaque-rim));
+    box-shadow: 0 1px 2px rgb(var(--shadow-ink) / .4);
+    pointer-events: none;
+  }
 
   /* a changed plan slides its memo in (Game.tsx keys each memo by its card) */
   .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip-item { animation: memo-slide-in 250ms var(--ease-settle) both; }

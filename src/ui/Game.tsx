@@ -373,6 +373,35 @@ function Rival({ mood }: { mood: PellPose }) {
         <HollowellLogo size={11} />
         Hollowell
       </span>
+      {/* Plan item 951: at a tall desktop's desk he holds the memo up from his window: two hands in suit cuffs grip
+          its foot, thumbs over the sheet (table.css shows them on the desk stage only). */}
+      <svg className="rival-hands" viewBox="0 0 100 27" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="rival-hands-suit" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#40577e" />
+            <stop offset=".6" stopColor="#25344f" />
+            <stop offset="1" stopColor="#161f33" />
+          </linearGradient>
+          <linearGradient id="rival-hands-skin" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#f6d6c4" />
+            <stop offset="1" stopColor="#d9a891" />
+          </linearGradient>
+        </defs>
+        {[0, 1].map((i) => (
+          <g key={i} transform={i ? 'translate(100 -3) scale(-1.5 1.5)' : 'translate(0 -3) scale(1.5)'}>
+            {/* the sleeve rising out of the window, the shirt cuff with its link, then the hand on the sheet's foot */}
+            <path d="M1 44l1-23q0-2 2-2h10q2 0 2 2l1 23Z" fill="url(#rival-hands-suit)" />
+            <path d="M3 22q1-1 2-1h8q1 0 2 1" fill="none" stroke="#7d95bd" strokeWidth=".8" opacity=".7" />
+            <path d="M2 20.5h14l-.3-4.5H2.3Z" fill="#f5f8fc" />
+            <circle cx="12.5" cy="18.2" r="1" fill="#ff8a3a" />
+            <path d="M2.6 16q-1.6-8 1-12.6q5.2-3 10.4 0q2.4 4.6 1 12.6Z" fill="url(#rival-hands-skin)" />
+            <path d="M5.4 4.6v5M8.8 3.6v6M12.2 4.6v5" fill="none" stroke="#c08b76" strokeWidth=".7" strokeLinecap="round" opacity=".7" />
+            {/* the thumb, pressed on the sheet and pointing in, short of the pips */}
+            <path d="M13.6 10q2.6-3.4 4.4-3.6q1.6 0 1.1 1.7q-1 1.5-2.6 2.6q-1.4 1-2.6 2.3Z" fill="url(#rival-hands-skin)" stroke="#c08b76" strokeWidth=".5" />
+            <path d="M16.9 7q1.1-.3 1.7.3" fill="none" stroke="#fff" strokeWidth=".7" strokeLinecap="round" opacity=".7" />
+          </g>
+        ))}
+      </svg>
     </aside>
   )
 }
