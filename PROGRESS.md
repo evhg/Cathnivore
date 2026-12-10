@@ -4,7 +4,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 
 ## Now
 - Lane A (22:51 12-10): **971 done** (slices 1-2: the 1440 board shifted left clear of the memo and producers; a producer's bubble re-placed off the other's face; e2e/table-clear at 1440 and 1280; the 880 px board cut). Open: 319, 948, 968, 974.
-- Lane B (23:21 12-10): **974 slice 2**: the 2D gravel track paler still (road over plots 1.9-2.7:1, was 1.2-2.3 before slice 1); no separate grey wash exists; handed back (sprite projection and 3:1 on the mean open). Open: 319, 948, 968 (lane A), 974.
+- Lane B (23:21 12-10): **974 slice 2**: the 2D gravel track paler still (road over plots 1.9-2.7:1, was 1.2-2.3 before slice 1); no separate grey wash exists; handed back (sprite projection and 3:1 on the mean open). Open: 319, 948, 968, 974.
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
