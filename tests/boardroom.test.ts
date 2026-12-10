@@ -52,11 +52,11 @@ describe('boardroom barks', () => {
 // Plan item 11, slice 2: pieces fly out of the HQ of the corporation that owns them.
 describe('boardroom flights', () => {
   it('sends an Expand piece from its own HQ to its hex', () => {
-    expect(flightsFor({ type: 'expand', region: 'highmoor', piece: 'doubt' })).toEqual([{ faction: 'candor', piece: 'doubt', to: 'highmoor' }])
-    expect(flightsFor({ type: 'expand', region: 'oakvale', piece: 'buyout' })).toEqual([{ faction: 'hollowell', piece: 'buyout', to: 'oakvale' }])
+    expect(flightsFor({ type: 'expand', region: 'highmoor', piece: 'doubt' })).toEqual([{ faction: 'candor', piece: 'doubt', to: 'highmoor', move: 'expand' }])
+    expect(flightsFor({ type: 'expand', region: 'oakvale', piece: 'buyout' })).toEqual([{ faction: 'hollowell', piece: 'buyout', to: 'oakvale', move: 'expand' }])
   })
   it('sends a Scout Outlet from Hollowell, and its Doubt from Candor', () => {
-    expect(flightsFor({ type: 'scout', region: 'rivermead', doubtAdded: false })).toEqual([{ faction: 'hollowell', piece: 'outlet', to: 'rivermead' }])
+    expect(flightsFor({ type: 'scout', region: 'rivermead', doubtAdded: false })).toEqual([{ faction: 'hollowell', piece: 'outlet', to: 'rivermead', move: 'scout' }])
     expect(flightsFor({ type: 'scout', region: 'rivermead', doubtAdded: true }).map((f) => f.faction)).toEqual(['hollowell', 'candor'])
   })
   it('flies nothing for a Squeeze or an Agenda card', () => {

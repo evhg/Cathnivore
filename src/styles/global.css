@@ -2602,6 +2602,88 @@ html.no-animations .setup .difficulty-sheet { animation: none; }
     transform: scale(1.6);
   }
 }
+/* Plan item 966: an Expand's piece rises out of the HQ, hangs over its hex and drops onto it hard (an ease-in, no
+   overshoot or squash); a Scout's flies in level along a drone's long-dashed line. */
+.flight-expand .flight-piece {
+  animation-name: flight-drop;
+}
+@keyframes flight-drop {
+  0% {
+    transform: translate(var(--x0), var(--y0)) scale(1.3);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  10% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate(var(--x1), calc(var(--y1) - 64px)) scale(2.5);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+  72% {
+    transform: translate(var(--x1), var(--y1)) scale(1.9);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x1), var(--y1)) scale(1.9);
+    opacity: 0;
+  }
+}
+.flight-scout .flight-trail {
+  stroke-dasharray: 9 6;
+  stroke-width: 2.5;
+}
+.flight-scout .flight-piece {
+  animation-name: flight-drone;
+  animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
+}
+@keyframes flight-drone {
+  0% {
+    transform: translate(var(--x0), var(--y0)) scale(1.8);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  72% {
+    transform: translate(var(--x1), var(--y1)) scale(1.9);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x1), var(--y1)) scale(1.9);
+    opacity: 0;
+  }
+}
+/* Plan item 966: a Squeeze's beat: a cellophane sheen sweeps the board once, left to right. */
+.squeeze-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-map-fx);
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(105deg, transparent 40%, color-mix(in srgb, var(--paper-on-fixed-fill) 42%, transparent) 47%, color-mix(in srgb, var(--paper-on-fixed-fill) 8%, transparent) 50%, color-mix(in srgb, var(--paper-on-fixed-fill) 34%, transparent) 53%, transparent 60%) no-repeat,
+    color-mix(in srgb, var(--hollowell) 4%, transparent);
+  background-size: 260% 100%, auto;
+  animation: squeeze-sheen 650ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes squeeze-sheen {
+  0% { background-position: 130% 0, 0 0; opacity: 0; }
+  15% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { background-position: -30% 0, 0 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flight-expand .flight-piece,
+  .flight-scout .flight-piece {
+    animation: flight-fade 600ms linear var(--delay) both;
+  }
+  .squeeze-sheen {
+    background: color-mix(in srgb, var(--paper-on-fixed-fill) 30%, transparent);
+    animation: squeeze-sheen-fade 600ms linear both;
+  }
+  @keyframes squeeze-sheen-fade { 0%, 100% { opacity: 0; } 40% { opacity: 1; } }
+}
 @media (prefers-reduced-motion: reduce) {
   /* Fades only: the piece appears on its hex and fades out, the trail fades, no ring, no lift. */
   .flight-piece {
@@ -3887,7 +3969,7 @@ html.no-animations .setup > button.setup-start[data-opening] .shutter { transfor
   .setup .setup-table .layout-picker .layout-tile {
     padding: 8px 8px 10px; border: 0; border-radius: 3px;
     background:
-      linear-gradient(90deg, transparent 32.8%, color-mix(in srgb, var(--ink) 9%, transparent) 33.3%, transparent 34%, transparent 65.8%, color-mix(in srgb, var(--paper-hi) 60%, transparent) 66.3%, transparent 67%),
+      linear-gradient(90deg, transparent 32.8%, color-mix(in srgb, var(--ink) 9%, transparent) 33.3%, transparent 34%, transparent 65.8%, color-mix(in srgb, var(--paper-on-fixed-fill) 60%, transparent) 66.3%, transparent 67%),
       linear-gradient(90deg, color-mix(in srgb, var(--ink) 4%, transparent) 0 33.3%, transparent 33.3% 66.6%, color-mix(in srgb, var(--ink) 3%, transparent) 66.6%),
       var(--mat-paper);
     /* Plan item 266: a hairline edge, so an unpicked map reads as a card on the gingham, not a pale patch of it */
@@ -4005,7 +4087,7 @@ html.no-animations .setup > button.setup-start[data-opening] .shutter { transfor
     grid-area: pins; align-self: start; display: block; margin: 18px 4px 0; padding: 10px 10px 12px; border-radius: 14px;
     border: 3px solid color-mix(in srgb, var(--ink) 28%, var(--paper-hi));
     background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 6%, var(--paper-hi)), color-mix(in srgb, var(--ink) 14%, var(--paper-hi)));
-    box-shadow: inset 0 2px 0 color-mix(in srgb, var(--paper-hi) 70%, transparent), 0 8px 14px color-mix(in srgb, var(--ink) 16%, transparent);
+    box-shadow: inset 0 2px 0 color-mix(in srgb, var(--paper-on-fixed-fill) 70%, transparent), 0 8px 14px color-mix(in srgb, var(--ink) 16%, transparent);
     transform: rotate(1deg);
   }
   .setup .pin-tin-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 4px 8px; font-size: var(--fs-label); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--soil); }
@@ -4479,7 +4561,7 @@ html.no-animations .setup .setup-table .producer-card[data-seat] .pc-pick { anim
   .setup[data-phone-steps] .setup-panel > .pin-tin {
     display: block; padding: 10px 12px 12px; border-radius: 12px;
     background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 5%, var(--paper-hi)), color-mix(in srgb, var(--ink) 12%, var(--paper-hi)));
-    box-shadow: inset 0 2px 0 color-mix(in srgb, var(--paper-hi) 70%, transparent), 0 6px 12px color-mix(in srgb, var(--ink) 14%, transparent);
+    box-shadow: inset 0 2px 0 color-mix(in srgb, var(--paper-on-fixed-fill) 70%, transparent), 0 6px 12px color-mix(in srgb, var(--ink) 14%, transparent);
     transform: rotate(-0.6deg);
   }
   .setup[data-phone-steps] .pin-tin-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 8px; font-size: var(--fs-label); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--soil); }
@@ -4918,7 +5000,7 @@ html.no-animations .setup[data-phone-steps] .setup-board-stage .opening-preview 
     border: 0; border-radius: 2px; --lay: 0deg;
     background:
       linear-gradient(90deg,
-        color-mix(in srgb, var(--ink) 10%, transparent) 0 33.3%, color-mix(in srgb, var(--paper-hi) 60%, transparent) 33.3% 33.6%,
+        color-mix(in srgb, var(--ink) 10%, transparent) 0 33.3%, color-mix(in srgb, var(--paper-on-fixed-fill) 60%, transparent) 33.3% 33.6%,
         transparent 33.6% 66.6%, color-mix(in srgb, var(--ink) 10%, transparent) 66.6% 66.9%, color-mix(in srgb, var(--ink) 8%, transparent) 66.9%),
       var(--mat-paper);
     box-shadow: 0 0 0 1px var(--rule), 0 2px 3px color-mix(in srgb, var(--ink) 14%, transparent);
@@ -5098,7 +5180,7 @@ html.no-animations .setup[data-phone-steps] .setup-board-stage .opening-preview 
     position: relative; justify-content: flex-start; gap: 6px; min-height: 48px; padding: 4px 6px; border: 0; border-radius: 2px; text-align: start;
     background:
       linear-gradient(90deg,
-        color-mix(in srgb, var(--ink) 10%, transparent) 0 33.3%, color-mix(in srgb, var(--paper-hi) 60%, transparent) 33.3% 33.6%,
+        color-mix(in srgb, var(--ink) 10%, transparent) 0 33.3%, color-mix(in srgb, var(--paper-on-fixed-fill) 60%, transparent) 33.3% 33.6%,
         transparent 33.6% 66.6%, color-mix(in srgb, var(--ink) 10%, transparent) 66.6% 66.9%, color-mix(in srgb, var(--ink) 8%, transparent) 66.9%),
       var(--mat-paper);
     box-shadow: 0 0 0 1px var(--rule), 0 2px 3px color-mix(in srgb, var(--ink) 14%, transparent);

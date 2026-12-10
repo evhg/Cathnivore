@@ -1903,7 +1903,8 @@ function EnemyTurnLayer({ view, layout, fit }: { view: EnemyTurnView; layout: La
         // The arc's peak sits above the midpoint; the trail is a quadratic through that same peak.
         const xm = (x0 + x1) / 2
         // Kept inside the viewBox (top at -238) so the peak of the arc is never clipped.
-        const ym = Math.max(Math.min(y0, y1) - 46, -200)
+        // A Scout's drone flies nearly straight; an Expand's piece arcs high and drops.
+        const ym = flight.move === 'scout' ? (y0 + y1) / 2 - 10 : Math.max(Math.min(y0, y1) - 46, -200)
         const cx = 2 * xm - (x0 + x1) / 2
         const cy = 2 * ym - (y0 + y1) / 2
         const vars = {
@@ -1916,7 +1917,7 @@ function EnemyTurnLayer({ view, layout, fit }: { view: EnemyTurnView; layout: La
           ['--delay' as string]: `${Math.round(i * flightStaggerMs(view.flights.length))}ms`,
         }
         return (
-          <g key={`${view.step}-${i}`} className={`flight flight-${flight.faction}`} data-flight={flight.piece} data-to={flight.to}>
+          <g key={`${view.step}-${i}`} className={`flight flight-${flight.faction} flight-${flight.move}`} data-flight={flight.piece} data-move={flight.move} data-to={flight.to}>
             <path className="flight-trail" d={`M ${x0},${y0} Q ${cx},${cy} ${x1},${y1}`} style={vars} />
             <circle className="flight-land" cx={x1} cy={y1} r={16} style={vars} />
             <g className="flight-piece" style={vars}>

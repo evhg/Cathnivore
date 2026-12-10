@@ -165,17 +165,19 @@ export interface Flight {
   faction: Faction
   piece: 'outlet' | 'buyout' | 'doubt'
   to: RegionId
+  /** Plan item 966: an Expand's piece drops onto its hex; a Scout's flies in on a drone's straight dashed line. */
+  move: 'expand' | 'scout'
 }
 
 /** The pieces a step sends out of the HQs: an Expand's piece, a Scout's Outlet (and its Doubt). */
 export function flightsFor(event: GameEvent): Flight[] {
   switch (event.type) {
     case 'expand':
-      return [{ faction: event.piece === 'doubt' ? 'candor' : 'hollowell', piece: event.piece, to: event.region }]
+      return [{ faction: event.piece === 'doubt' ? 'candor' : 'hollowell', piece: event.piece, to: event.region, move: 'expand' }]
     case 'scout':
       return [
-        { faction: 'hollowell', piece: 'outlet', to: event.region },
-        ...(event.doubtAdded ? [{ faction: 'candor' as const, piece: 'doubt' as const, to: event.region }] : []),
+        { faction: 'hollowell', piece: 'outlet', to: event.region, move: 'scout' },
+        ...(event.doubtAdded ? [{ faction: 'candor' as const, piece: 'doubt' as const, to: event.region, move: 'scout' as const }] : []),
       ]
     default:
       return []

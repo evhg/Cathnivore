@@ -46,7 +46,7 @@ import { investCost, schemeCost, supplyOutletCostPerOutlet, supplyBuyoutCost, re
 import { IMPROVEMENTS, IMPROVEMENTS_BY_ID } from '../content/improvements'
 import { SCHEMES_BY_ID } from '../content/schemes'
 import { canUndo, popUndo, pushUndo, type UndoEntry } from './undo'
-import { enemyTurnEvents, pendingMidSceneTrigger } from './enemyTurnLog'
+import { enemyTurnEvents, pendingMidSceneTrigger, type TurnBeat } from './enemyTurnLog'
 import EnemyTurnPlayback from './EnemyTurnPlayback'
 import { EXECS, execFor, flightStaggerMs, flightsFor, stagedCounters, stagedRegions, stripDock } from './boardroom'
 import Figure from './portraits/Figure'
@@ -1719,7 +1719,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
   const [enemyTurnBefore, setEnemyTurnBefore] = useState<GameState['regions'] | undefined>()
   const [enemyStepRegion, setEnemyStepRegion] = useState<RegionId | undefined>()
   // Plan item 11: the step being played, so the map can fly its pieces out of the HQs.
-  const [enemyStep, setEnemyStep] = useState<{ events: GameEvent[]; step: number } | undefined>()
+  const [enemyStep, setEnemyStep] = useState<{ events: GameEvent[]; step: number; kind?: TurnBeat['kind'] } | undefined>()
   // Plan item 92: the last step whose change has reached the map (a flown piece lands 640 ms into its step).
   const [enemyLanded, setEnemyLanded] = useState(-1)
   // Plan item 966: the Trust jar and the Land deeds tick down on their Squeeze's own beat, not before the turn plays.
@@ -3643,7 +3643,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
             const beatEvents = beat ? pendingEnemyTurn.slice(beat.first, beat.last + 1) : []
             const event = beatEvents[0]
             setEnemyStepRegion(region)
-            setEnemyStep({ events: beatEvents, step })
+            setEnemyStep({ events: beatEvents, step, kind: beat?.kind })
             // Everything before this beat has landed by now; this one lands with its flights (at once if nothing flies).
             clearTimeout(landTimerRef.current)
             setEnemyLanded(beat ? beat.first - 1 : pendingEnemyTurn.length - 1)
@@ -4421,6 +4421,8 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
           `.game` (data-table-cath), not found by `:has()`: those two `:has()` rules restyled the whole page (3,000+ nodes)
           on every DOM change under them, six times per move. Same conditions as the old selectors. */}
       <section className="map-wrap" data-light={lightFor(state.round)} data-zoom={closeUp && state.config.activeRegions.includes(closeUp) ? '' : undefined}>
+        {/* Plan item 966: a Squeeze's beat sweeps a shrink-wrap sheen across the board. */}
+        {pendingEnemyTurn.length > 0 && enemyStep?.kind === 'squeeze' ? <div key={`sheen-${enemyStep.step}`} className="squeeze-sheen" data-sheen="" aria-hidden="true" /> : null}
         {/* Plan item 28: as the round turns, the new light sweeps across the table once. */}
         {roundTick > 0 && <div key={`sweep-${roundTick}`} className="table-sweep" aria-hidden="true" />}
         {/* Plan item 276: on an upright phone her reaction pops in over the board's lower-left corner (about 140 px tall)

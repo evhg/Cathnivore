@@ -56,7 +56,7 @@ for (const [tag, vp] of [['P', { width: 390, height: 844 }], ['D', { width: 1440
   await toRoundEnd()
   for (let i = 0; i < 5; i++) {
     await page.locator(`.enemy-turn-playback[data-beat-index="${i}"]`).waitFor().catch(() => {})
-    await page.waitForTimeout(420)
+    await page.waitForTimeout(Number(process.env.AT ?? 420))
     await page.screenshot({ path: `${out}/${tag}-beat${i}.png` })
   }
   await page.waitForTimeout(3000)
