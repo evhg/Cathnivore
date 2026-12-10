@@ -970,17 +970,21 @@ export default function CampaignScreen({
           // Plan item 386: a swipe through the phone's carousel opens the card it settles on.
           if (!phone) return
           const list = e.currentTarget
-          const i = Math.round(list.scrollLeft / Math.max(1, list.clientWidth))
+          // (plan item 967: a card is narrower than the list, the next one peeking, so a step is a card's width)
+          const step = Math.max(1, (list.firstElementChild as HTMLElement | null)?.offsetWidth ?? list.clientWidth)
+          const i = Math.round(list.scrollLeft / step)
           const id = chapters[Math.max(0, Math.min(chapters.length - 1, i))]!.id
-          if (id !== open && Math.abs(list.scrollLeft - i * list.clientWidth) < 4) setPicked(id)
+          if (id !== open && Math.abs(list.scrollLeft - i * step) < 4) setPicked(id)
         }}
         onKeyDown={(e) => {
-          // Plan item 373: the arrow keys step between the chapters (Enter or Space then starts the focused one).
-          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+          // Plan item 373: the arrow keys step between the chapters (Enter or Space then starts the focused one);
+          // plan item 967: on a phone's deck left and right do too.
+          const back = e.key === 'ArrowUp' || (phone && e.key === 'ArrowLeft')
+          if (!back && e.key !== 'ArrowDown' && !(phone && e.key === 'ArrowRight')) return
           const cards = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('.cmp-card')]
           const at = cards.indexOf(document.activeElement as HTMLButtonElement)
           if (at < 0) return
-          const to = cards[Math.max(0, Math.min(cards.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))]
+          const to = cards[Math.max(0, Math.min(cards.length - 1, at + (back ? -1 : 1)))]
           if (to && to !== cards[at]) {
             e.preventDefault()
             to.focus()

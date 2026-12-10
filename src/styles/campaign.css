@@ -2413,3 +2413,15 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
 /* (at night the held glass is half strength: so are its shards) */
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .cmp-glass { opacity: 0.5; } }
 :root[data-theme='dark'] .cmp-glass { opacity: 0.5; }
+
+/* Plan item 967 slice 1: on a phone the chapters are a deck. Each card is the list's width less 20 px, so the next
+   one peeks about 36 px at the right edge; a swipe steps by a card's width. */
+@media (max-width: 600px) {
+  .campaign-screen > .cmp-path > .cmp-stop { flex: 0 0 calc(100% - 20px); }
+  .campaign-screen > .cmp-path > .cmp-stop:last-child { margin-right: 12px; }
+}
+/* (a short phone, an SE: the card keeps the full width, its Play on the first screen; the tabs and the swipe stay) */
+@media (max-width: 600px) and (max-height: 740px) {
+  .campaign-screen > .cmp-path > .cmp-stop { flex-basis: 100%; }
+  .campaign-screen > .cmp-path > .cmp-stop:last-child { margin-right: 0; }
+}
