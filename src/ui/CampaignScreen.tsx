@@ -523,7 +523,7 @@ function ProgressBunting({ chapters, completed, chosen, onPoint }: { chapters: C
   )
 }
 
-function ChapterVignette({ chapter, state, mini = false }: { chapter: Chapter; state: 'locked' | 'current' | 'done'; mini?: boolean }) {
+function ChapterVignette({ chapter, state, mini = false, slice = false }: { chapter: Chapter; state: 'locked' | 'current' | 'done'; mini?: boolean; slice?: boolean }) {
   const locked = state === 'locked'
   const producer = chapter.producers[0]
   const regions = vignetteRegions(chapter)
@@ -537,7 +537,7 @@ function ChapterVignette({ chapter, state, mini = false }: { chapter: Chapter; s
     <svg
       className={(locked ? 'cmp-vignette is-sealed' : state === 'done' ? 'cmp-vignette is-won' : 'cmp-vignette') + (mini ? ' is-mini' : '')}
       viewBox={`0 0 ${VIG_W} ${VIG_H}`}
-      preserveAspectRatio={mini ? `${scene?.crop ?? 'xMidYMax'} slice` : undefined}
+      preserveAspectRatio={mini || slice ? `${scene?.crop ?? 'xMidYMax'} slice` : undefined}
       data-regions={regions.join(' ')}
       data-chapter-art={mini ? undefined : state}
       data-chapter={chapter.id}
@@ -928,41 +928,8 @@ export default function CampaignScreen({
         onPoint={phone ? undefined : point}
         overlay={wide && !departing && ticket ? ticket : undefined}
       />
-      {/* Plan item 386: on a phone a row of six chapter tabs opens each chapter in the sheet below. */}
-      {phone && (
-        <nav className="cmp-tabs" aria-label="Chapters">
-          {chapters.map((c, i) => {
-            const st = stateOf(i)
-            return (
-              <button
-                key={c.id}
-                type="button"
-                className={`cmp-tab cmp-tab-${st}${open === c.id ? ' is-open' : ''}`}
-                data-chapter={c.id}
-                aria-current={open === c.id ? 'true' : undefined}
-                // The tab's name is its number and state; the chapter's title is its description (so a search for a
-                // chapter's title finds its card, the button that starts it).
-                aria-label={`Chapter ${i + 1}${st === 'done' ? ', won' : st === 'locked' ? ', not yet open' : ''}`}
-                title={c.title}
-                onClick={() => pick(c.id)}
-              >
-                {/* Plan item 415: each tab is a print of its chapter's own scene (dusk for a locked one), the number
-                    on a medallion at its foot, so the six read as six places, not six chips. */}
-                <ChapterVignette chapter={c} state={st} mini />
-                <span className="cmp-tab-num" aria-hidden="true">
-                  {st === 'done' ? (
-                    <svg viewBox="-8 -8 16 16">
-                      <path d="M-4.5 0.5 L-1.2 3.8 L4.8 -3.2" />
-                    </svg>
-                  ) : (
-                    i + 1
-                  )}
-                </span>
-              </button>
-            )
-          })}
-        </nav>
-      )}
+      {/* Plan item 386: on a phone a row of six chapter tabs opened each chapter in the sheet below. Plan item 967: the
+          deck took their place (its cards carry the prints, a swipe or a map stop picks one), so the row is gone. */}
       <ol
         className="chapter-list cmp-path"
         ref={listRef}
@@ -1062,7 +1029,8 @@ export default function CampaignScreen({
                   )}
                 </span>
                 <span className="cmp-art">
-                  <ChapterVignette chapter={chapter} state={state} />
+                  {/* Plan item 967: on a phone the print runs across the postcard's top, cropped to fill it. */}
+                  <ChapterVignette chapter={chapter} state={state} slice={phone} />
                   <MiniMap chapter={chapter} />
                 </span>
               </button>

@@ -57,7 +57,8 @@ test('the six chapter prints are six different scenes', async ({ page }, testInf
   await page.getByRole('button', { name: /Campaign/ }).first().click()
   await page.getByRole('heading', { name: 'Campaign' }).waitFor()
   const phone = testInfo.project.name === 'phone'
-  const prints = page.locator(phone ? '.cmp-tab .cmp-vignette' : '.cmp-card .cmp-vignette')
+  // (plan item 967: the phone's tab row is gone; its deck's postcards carry the prints, as the desk's cards do)
+  const prints = page.locator('.cmp-card .cmp-vignette')
   await expect(prints).toHaveCount(6)
   const shots: Buffer[] = []
   for (const p of await prints.all()) {
@@ -69,7 +70,7 @@ test('the six chapter prints are six different scenes', async ({ page }, testInf
   // Plan item 435: six compositions, not one scene recoloured: on a 16x12 greyscale thumbnail (structure, not colour)
   // no two prints correlate above 0.7. At P the tab's number and lock badge are hidden for this (they are the tab's,
   // not the print's).
-  if (phone) await page.addStyleTag({ content: '.cmp-tab-num, .cmp-tab::after, .cmp-tab::before { visibility: hidden !important; }' })
+  if (phone) await page.addStyleTag({ content: '.cmp-chapter-no, .cmp-minimap { visibility: hidden !important; }' })
   const greys: number[][] = []
   for (const p of await prints.all()) greys.push(await grey(page, await p.screenshot({ animations: 'disabled' })))
   for (let i = 0; i < 6; i++)

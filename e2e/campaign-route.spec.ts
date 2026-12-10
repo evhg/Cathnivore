@@ -12,7 +12,8 @@ async function open(page: Page) {
 }
 
 async function choose(page: Page, phone: boolean, n: number) {
-  if (phone) await page.locator('.cmp-tab').nth(n).click()
+  // (plan item 967: on a phone a map stop picks the chapter, the deck's tab row having gone)
+  if (phone) await page.locator('.cmp-pin').nth(n).locator('.cmp-pin-hit').click({ force: true })
   else await page.locator('.cmp-path > .cmp-stop').nth(n).locator('.cmp-card').hover()
 }
 

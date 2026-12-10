@@ -54,7 +54,7 @@ for (const [w, h] of [[390, 844], [375, 667]] as const) {
     await page.getByRole('button', { name: 'Campaign' }).click()
     const open = page.locator('.cmp-stop.is-open')
     await expect(open).toHaveAttribute('data-chapter', 'word-of-mouth')
-    await expect(page.locator('.cmp-tab.is-open')).toHaveAttribute('data-chapter', 'word-of-mouth')
+    await expect(page.locator('.cmp-pin.is-picked')).toHaveAttribute('data-chapter', 'word-of-mouth')
     const cta = (await open.locator('.cmp-cta').boundingBox())!
     expect(cta.y).toBeGreaterThanOrEqual(0)
     expect(cta.y + cta.height).toBeLessThanOrEqual(h)
@@ -63,17 +63,19 @@ for (const [w, h] of [[390, 844], [375, 667]] as const) {
     // One Cath: the presenter in the header, and a leaf pin (not a figure) on the map.
     await expect(page.locator('.cmp-header-cath')).toHaveCount(1)
     await expect(page.locator('.cmp-map-cath .cmp-leaf-pin')).toHaveCount(1)
-    // Hit targets: six tabs and six stops, 44 px or more.
-    const tabs = page.locator('.cmp-tab')
-    await expect(tabs).toHaveCount(6)
-    for (const b of await tabs.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect))) {
-      expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44)
+    // Hit targets: six postcards 280 px or more across (plan item 967: the deck took the tab row's place) and six
+    // stops, 44 px or more.
+    await expect(page.locator('.cmp-tab')).toHaveCount(0)
+    const cards = page.locator('.cmp-path > .cmp-stop > .cmp-card')
+    await expect(cards).toHaveCount(6)
+    for (const b of await cards.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect))) {
+      expect(b.width).toBeGreaterThanOrEqual(280)
     }
     for (const b of await page.locator('.cmp-pin-hit').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect))) {
       expect(b.width).toBeGreaterThanOrEqual(44)
     }
-    // A tab opens its chapter; a stop on the map opens another; Cath speaks about the open one.
-    await tabs.nth(4).click()
+    // A stop opens its chapter (plan item 967: the tab row is gone); a stop on the map opens another; Cath speaks about the open one.
+    await page.locator('.cmp-pin').nth(4).locator('.cmp-pin-hit').click({ force: true })
     await expect(open).toHaveAttribute('data-chapter', 'friends-in-low-places')
     await expect(page.locator('.cmp-cath')).toHaveAttribute('data-chapter', 'friends-in-low-places')
     await page.locator('.cmp-pin').nth(0).click()

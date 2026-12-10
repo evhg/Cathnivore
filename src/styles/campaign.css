@@ -2425,3 +2425,56 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
   .campaign-screen > .cmp-path > .cmp-stop { flex-basis: 100%; }
   .campaign-screen > .cmp-path > .cmp-stop:last-child { margin-right: 0; }
 }
+
+/* Plan item 967 slice 2: the tab row is gone on a phone (the deck carries the six prints), so each postcard opens on
+   its print across the top, 110 px or more tall (cropped to fill, its ground kept), then its number, title and goal,
+   then its cast, seals and Play. */
+@media (max-width: 600px) {
+  .campaign-screen > .cmp-path > .cmp-stop > .cmp-card.cmp-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "art" "head" "foot";
+    row-gap: 3px;
+    padding-top: 6px;
+    padding-bottom: 4px;
+  }
+  .campaign-screen > .cmp-path > .cmp-stop > .cmp-replays { margin-top: 0; }
+  .campaign-screen > .cmp-path > .cmp-stop .cmp-card .cmp-art { grid-area: art; align-self: stretch; justify-self: stretch; }
+  .campaign-screen > .cmp-path > .cmp-stop .cmp-card .cmp-art .cmp-vignette { display: block; width: 100%; height: 110px; }
+  .campaign-screen > .cmp-path > .cmp-stop .cmp-card .cmp-art .cmp-minimap { top: 6px; right: 6px; }
+  /* the chapter's number is the postcard's stamp, pinned on the print's top left: a perforated paper edge, tilted */
+  .campaign-screen > .cmp-path > .cmp-stop > .cmp-card { position: relative; }
+  .campaign-screen > .cmp-path > .cmp-stop.cmp-stop { padding-bottom: 0; }
+  /* the seals pressed into the print's lower right, so Play shares the cast's row */
+  .campaign-screen > .cmp-path > .cmp-stop > .cmp-card > .cmp-card-foot.cmp-card-foot { position: static; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; }
+  .campaign-screen > .cmp-path > .cmp-stop > .cmp-card > .cmp-card-foot .cmp-cta { margin: 0 0 0 auto; }
+  .campaign-screen > .cmp-path > .cmp-stop > .cmp-card > .cmp-card-foot .cmp-seals {
+    position: absolute;
+    z-index: var(--z-raised);
+    top: 82px;
+    right: 22px;
+    margin: 0;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    box-shadow: 0 2px 4px rgb(var(--shadow-ink) / .25);
+  }
+  .campaign-screen > .cmp-path > .cmp-stop > .cmp-card > .cmp-card-text { position: static; }
+  .campaign-screen > .cmp-path > .cmp-stop .cmp-card .cmp-chapter-no {
+    position: absolute;
+    z-index: var(--z-raised);
+    top: 12px;
+    left: 14px;
+    padding: 4px 7px;
+    border: 2px dotted color-mix(in srgb, var(--clay) 55%, var(--paper));
+    border-radius: 3px;
+    background: var(--paper);
+    box-shadow: 0 0 0 3px var(--paper), 0 3px 5px 2px rgb(var(--shadow-ink) / .25);
+    color: var(--clay);
+    rotate: -4deg;
+  }
+}
+/* (a short phone, an SE: the print keeps the card's width at 64 px tall, so Play stays on the first screen) */
+@media (max-width: 600px) and (max-height: 740px) {
+  .campaign-screen > .cmp-path > .cmp-stop .cmp-card .cmp-art .cmp-vignette { height: 64px; }
+  .campaign-screen > .cmp-path > .cmp-stop > .cmp-card > .cmp-card-foot .cmp-seals { top: 38px; }
+}
