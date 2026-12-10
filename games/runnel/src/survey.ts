@@ -57,17 +57,20 @@ export function surveyorSvg(): string {
 }
 
 /** A row of `n` survey stakes, each with its orange flag, drawn to a 48 x 24 box (feet along the bottom). */
-export function stakesSvg(n: number): string {
-  const xs = Array.from({ length: n }, (_, i) => 4 + ((40 / Math.max(1, n - 1)) * i || 20 * (n === 1 ? 1 : 0)))
+export function stakesSvg(n: number, pulled = false): string {
+  // (pulled: one more stake at the row's end, in a group main.ts animates up and away: the day just solved)
+  const all = n + (pulled ? 1 : 0)
+  const xs = Array.from({ length: all }, (_, i) => 4 + ((40 / Math.max(1, all - 1)) * i || 20 * (all === 1 ? 1 : 0)))
   return (
     '<svg viewBox="0 0 48 24" aria-hidden="true">' +
     (n > 1 ? `<path d="M${xs[0]} 17.5 ${xs[n - 1]} 17.5" stroke="${ORANGE}" stroke-width=".8" stroke-dasharray="1.6 1.2"/>` : '') +
     xs
-      .map(
-        (x, i) =>
+      .map((x, i) => {
+        const stake =
           `<path d="M${x} 23V7" stroke="#8a5a32" stroke-width="1.6" stroke-linecap="round"/>` +
-          `<path d="M${x} ${7 + (i % 2)}l6 2.2-6 2.2z" fill="${ORANGE}" stroke="${INK}" stroke-width=".7"/>`,
-      )
+          `<path d="M${x} ${7 + (i % 2)}l6 2.2-6 2.2z" fill="${ORANGE}" stroke="${INK}" stroke-width=".7"/>`
+        return pulled && i === all - 1 ? `<g class="stake-pulled">${stake}</g>` : stake
+      })
       .join('') +
     '</svg>'
   )

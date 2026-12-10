@@ -20,7 +20,7 @@ import { boardSky, skyArt } from './sky'
 import { lightVars, sceneLight, valleyLayers } from './valley'
 import { weekBeds, weekStrip } from './weekstrip'
 import { SPOTS, featureSvg, firstSpot, propSvg, valleyProps, weekFeatures } from './weekvalley'
-import { stakesSvg, surveyWeek, surveyorSvg } from './survey'
+import { stakesSvg, surveyWeek, surveyorSvg, type SurveyWeek } from './survey'
 import { FOLK, FOLK_SPOTS, WALK_POSES, WALK_STOPS, folkStart, folkSvg, walkerHeight, walkStop } from './valleyfolk'
 import {
   arcLabel,
@@ -444,6 +444,7 @@ function paintValley(daily: string): void {
 /** Plan item 142: the valley keeps the week. Each daily solved since Monday stands as a feature in the valley's margins
  *  (a missed day is a fallow plot), each at the first spot from its own that meets no tile, Cath or the garden. */
 let keepsKey = ''
+let surveySeen: SurveyWeek | null = null
 function placeWeekValley(): void {
   const stage = document.querySelector<HTMLElement>('.stage')
   if (!stage) return
@@ -463,6 +464,10 @@ function placeWeekValley(): void {
   // Plan item 956: Hollowell's surveyor at his theodolite and a stake for each day of the week not yet solved (a daily's
   // valley only); five solved days and he has packed up.
   const survey = mode === 'daily' ? surveyWeek(today, data.results) : null
+  // (a solve seen here pulls one stake, and the fifth sends him off: the last count this page drew)
+  const pulled = !!survey && surveySeen !== null && survey.stakes < surveySeen.stakes
+  const leaving = !!survey && surveySeen !== null && survey.gone && !surveySeen.gone
+  if (survey) surveySeen = survey
   const key = feats.map((f) => `${f.day}:${f.kind}`).join('|') + `|${props.join(',')}|${survey ? `${survey.stakes}:${survey.gone}` : '-'}`
   if (key !== keepsKey) {
     keepsKey = key
@@ -475,24 +480,25 @@ function placeWeekValley(): void {
         el.innerHTML = featureSvg(f.kind)
         return el
       }),
-      ...(survey && !survey.gone
+      ...(survey && (!survey.gone || leaving)
         ? [(() => {
             const el = document.createElement('span')
             el.className = 'valley-feature valley-survey'
             el.dataset.survey = 'surveyor'
+            if (leaving) el.dataset.leaving = ''
             el.dataset.day = `${today}:surveyor`
             el.innerHTML = surveyorSvg()
             return el
           })()]
         : []),
-      ...(survey && survey.stakes > 0
+      ...(survey && (survey.stakes > 0 || pulled)
         ? [(() => {
             const el = document.createElement('span')
             el.className = 'valley-feature valley-stakes'
             el.dataset.survey = 'stakes'
             el.dataset.stakes = String(survey.stakes)
             el.dataset.day = `${today}:stakes`
-            el.innerHTML = stakesSvg(survey.stakes)
+            el.innerHTML = stakesSvg(survey.stakes, pulled)
             return el
           })()]
         : []),

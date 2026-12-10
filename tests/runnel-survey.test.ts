@@ -23,5 +23,8 @@ describe('runnel survey (item 956)', () => {
   it('draws one flag per stake and the surveyor', () => {
     for (let n = 1; n <= 7; n++) expect(stakesSvg(n).match(/fill="#f26a1b"/g)?.length).toBe(n)
     expect(surveyorSvg()).toMatch(/^<svg viewBox="0 0 48 48"/)
+    // the day just solved: one more, pulled
+    expect(stakesSvg(3, true).match(/fill="#f26a1b"/g)?.length).toBe(4)
+    expect(stakesSvg(3, true).match(/stake-pulled/g)?.length).toBe(1)
   })
 })

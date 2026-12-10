@@ -1,0 +1,16 @@
+// Plan item 956 probe: a daily solve pulls one survey stake (needs dist-site on :4180). node scripts/runnel-956-pull.mjs <out.png> [w h]
+import { chromium } from 'playwright'
+const [out, w = 1440, h = 900] = process.argv.slice(2)
+const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH })
+const p = await b.newPage({ viewport: { width: +w, height: +h } })
+await p.addInitScript(() => localStorage.setItem('runnel:v1', JSON.stringify({ version: 1, lessonDone: true, results: {} })))
+await p.goto('http://localhost:4180/runnel/?nohelp&shotsolve'); await p.waitForTimeout(3000)
+const read = () => p.evaluate(() => ({ stakes: document.querySelector('[data-survey="stakes"]')?.dataset.stakes, pulled: document.querySelectorAll('.stake-pulled').length, hidden: document.querySelector('[data-survey="stakes"]')?.hidden }))
+console.log('before', JSON.stringify(await read()))
+await p.locator('[data-last]').click()
+await p.waitForTimeout(1200)
+console.log('mid', JSON.stringify(await read()))
+await p.screenshot({ path: out })
+await p.waitForTimeout(1500)
+console.log('after', JSON.stringify(await read()))
+await b.close()

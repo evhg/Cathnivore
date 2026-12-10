@@ -4686,6 +4686,16 @@ body[data-mode='practice'] #week-slot {
    valley's grain). */
 .valley-feature.valley-survey { width: 76px; height: 76px; }
 .valley-feature.valley-stakes { width: 72px; height: 36px; }
+/* a solve pulls one stake (after the bloom, 0.9 s in) and the fifth solve sends him off: he fades out over 1.2 s */
+.valley-stakes .stake-pulled { animation: stake-pull 700ms 900ms ease-out both; transform-box: fill-box; transform-origin: 50% 100%; }
+.valley-survey[data-leaving] { animation: survey-leave 1200ms 1000ms ease-in both; }
+@keyframes stake-pull { 40% { translate: 0 -6px; rotate: -8deg; } to { translate: 0 -14px; rotate: -14deg; opacity: 0; } }
+@keyframes survey-leave { to { translate: 24px 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .valley-stakes .stake-pulled { animation-name: survey-fade; }
+  .valley-survey[data-leaving] { animation-name: survey-fade; }
+}
+@keyframes survey-fade { to { opacity: 0; } }
 /* on the night valley a pale rim keeps his navy suit and the dark tripod off the grass */
 @media (prefers-color-scheme: dark) {
   .valley-feature:is(.valley-survey, .valley-stakes) {
