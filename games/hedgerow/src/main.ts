@@ -215,7 +215,8 @@ import { ROLE_BASE, towerRole as fieldRole } from "./towerRole";
 import { leakDebrief } from "./debrief";
 import { cheer, panic } from "./farmfolk";
 import { ringLayout } from "./buildring";
-import { depotSvg, jettySvg, lecternSvg, repMood, repSvg, type RepMood } from "./depot";
+import { depotSvg, jettySvg, lecternSvg, pellPropsSvg, repMood, repSvg, type RepMood } from "./depot";
+import { moodCue, pellLine, type PellCue } from "./pellLines";
 import { holdsKnockout, KNOCKOUT_MS, renderStep } from "./knockout";
 import { doorstepCleared, doorstepLeak, doorstepRound, doorstepShown, doorstepSwept, newDoorstep, saleBoard, type Doorstep } from "./doorstep";
 import { dayLamps, dayPhase } from "./sunlight";
@@ -6721,13 +6722,62 @@ function syncDepots(g: Game): void {
     el.style.setProperty("--y", `${Math.round(at.y + cdy)}px`);
     el.style.setProperty("--w", `${at.w}px`);
     el.style.setProperty("--h", `${at.h}px`);
-    el.innerHTML = `<span class="field-pell-man">${castSvg("pell", "half")}</span>${lecternSvg()}`;
+    el.innerHTML = `<span class="field-pell-man">${castSvg("pell", "half")}</span>${lecternSvg()}${pellPropsSvg()}`;
     layer.append(el);
   }
   if (at) r.depotBoxes.push(at);
 }
 /** Plan item 955: Pell's box this layout (canvas CSS px), so the queue's tags keep off him too. */
 let pellBox: Box2 | null = null;
+
+// Plan item 955 slice 2: his poses and lines. The megaphone through the round call, his watch while the player builds;
+// a line on his glossy plate at the round call, a leak (the rep turns gleeful) or a wreck (rattled), never while
+// Cath's bark or tip shows (her voice first), at most one every 4 s.
+let pellCallSeen = "";
+let pellMoodSeen: RepMood = "smug";
+let pellN = 0;
+let pellSaidAt = -Infinity;
+let pellTimer = 0;
+function syncPell(g: Game): void {
+  const el = document.querySelector<HTMLElement>("#depots .field-pell");
+  const call = ui.stage.dataset.roundCall ?? "";
+  let cue: PellCue | null = call && call !== pellCallSeen ? "call" : null;
+  pellCallSeen = call;
+  cue = moodCue(pellMoodSeen, depotMood) ?? cue;
+  pellMoodSeen = depotMood;
+  if (!el) return;
+  const pose = call ? "megaphone" : g.phase === "build" || betweenRounds(g) ? "watch" : "";
+  if ((el.dataset.pellPose ?? "") !== pose) {
+    if (pose) el.dataset.pellPose = pose;
+    else delete el.dataset.pellPose;
+  }
+  const now = performance.now();
+  // (her voice first: a bark or tip that comes up while he speaks hides his line)
+  const herVoice = !ui.cathBark.hidden || !ui.bubble.hidden;
+  if (herVoice) el.querySelector<HTMLElement>(".field-pell-line:not([hidden])")?.toggleAttribute("hidden", true);
+  if (!cue || player || now - pellSaidAt < 4000 || herVoice) return;
+  pellSaidAt = now;
+  let line = el.querySelector<HTMLElement>(".field-pell-line");
+  if (!line) {
+    line = document.createElement("span");
+    line.className = "field-pell-line";
+    el.append(line);
+  }
+  line.textContent = pellLine(cue, pellN++);
+  line.dataset.cue = cue;
+  line.style.removeProperty("--line-dx");
+  line.hidden = false;
+  // (kept inside the stage: shifted back in from an edge)
+  const lb = line.getBoundingClientRect(), sb = ui.stage.getBoundingClientRect();
+  const dx = lb.left < sb.left + 6 ? sb.left + 6 - lb.left : lb.right > sb.right - 6 ? sb.right - 6 - lb.right : 0;
+  if (dx) line.style.setProperty("--line-dx", `${Math.round(dx)}px`);
+  say(`Pell: ${line.textContent}`);
+  clearTimeout(pellTimer);
+  pellTimer = window.setTimeout(() => {
+    const l = document.querySelector<HTMLElement>("#depots .field-pell-line");
+    if (l) l.hidden = true;
+  }, 2400);
+}
 /** Plan item 838: the phone boards docked beside their depots this layout, in the canvas's CSS px. */
 let dockedBoards: Box2[] = [];
 
@@ -6881,6 +6931,7 @@ function frame(now: number): void {
   // Plan item 492: her run level (a resumed run starts where it was).
   if (ui.stage.dataset.heroLevel !== String(g.hero.level)) ui.stage.dataset.heroLevel = String(g.hero.level);
   syncDepots(g);
+  syncPell(g);
   if (g.phase === "won" && doorstep.parcels) doorstepSwept(doorstep);
   syncDoorstep(g);
   syncDay(g);
