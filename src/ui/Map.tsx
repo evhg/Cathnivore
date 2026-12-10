@@ -1952,6 +1952,13 @@ function namePx(t: SVGTextElement, units = false): number {
  *  phone's middle row: Brindle Hills, Kingsmarket and Rivermead at 390 px, a disc at half size and Rivermead's under
  *  the frame), a name in the tight row gives way to its short one (`SHORT_NAMES`, as the phone title's), one at a time. */
 function fitPlaques(svg: SVGSVGElement) {
+  // Plan item 965: the row's gap keeps its on-screen floor only where the full names still fit (compact or not); on a
+  // narrower board the names win over the extra air (item 714: the owner read 'Kings' as a bug).
+  fitPlaquesWith(svg, 8)
+  if (svg.querySelector('.region-name[data-shortened]')) fitPlaquesWith(svg, 0)
+}
+
+function fitPlaquesWith(svg: SVGSVGElement, gapPx: number) {
   const names = Array.from(svg.querySelectorAll<SVGTextElement>('.region-name'))
   const setName = (t: SVGTextElement, v: string | null) => {
     // the React-owned text node keeps its identity (React compares props, never the DOM)
@@ -1967,7 +1974,7 @@ function fitPlaques(svg: SVGSVGElement) {
   // phone game read 'Brindle' and 'Kings' while the cards said 'Brindle Hills').
   let compact = 0
   for (let tries = 0; tries < 4 + COMPACT_STEPS.length; tries++) {
-    const tight = fitPlaquesOnce(svg)
+    const tight = fitPlaquesOnce(svg, gapPx)
     if (!tight) return
     const fullRow = names.some((t) => tight.includes(t.closest('.region-sign')!) && t.getAttribute('data-short') && !t.hasAttribute('data-shortened'))
     if (fullRow && compact >= 0 && compact < COMPACT_STEPS.length) {
@@ -2001,7 +2008,7 @@ function fitPlaques(svg: SVGSVGElement) {
 
 /** Places the plates and discs once; returns the signs of a row too tight for them (a disc shrunk, or a sign pressed
  *  past the board's edge), or null when every sign fits. */
-function fitPlaquesOnce(svg: SVGSVGElement): Element[] | null {
+function fitPlaquesOnce(svg: SVGSVGElement, gapPx = 0): Element[] | null {
   let tight: Element[] | null = null
   const signs: Array<{ sign: Element; text: SVGTextElement; plate: SVGRectElement; status: SVGGElement | null; cx: number; w: number }> = []
   const plates: Array<{ x0: number; x1: number; y0: number; y1: number; sign: Element; disc: number }> = []
@@ -2027,8 +2034,6 @@ function fitPlaquesOnce(svg: SVGSVGElement): Element[] | null {
     plates.push({ x0: cx - w / 2 - 8, x1: cx + w / 2 + 8, y0, y1: y0 + Number(plate.getAttribute('height')), sign, disc })
     signs.push({ sign, text, plate, status, cx, w })
   }
-  // Plan item 602: 5 units (was 3): on a phone the middle row read as one run of plates, a disc 2 px off the next name
-  const GAP = 5
   // The board's left edge in its own units (the svg's box, wider than the viewBox where the board is height-bound): a
   // disc moved to a plaque's left end must not leave the board, nor one on its right end.
   const screen = svg.getScreenCTM?.()
@@ -2054,6 +2059,10 @@ function fitPlaquesOnce(svg: SVGSVGElement): Element[] | null {
   // Plan item 667: the phone board runs the screen's full width, so its right edge bounds a sign as the left does
   // (a Delta sign ran 3 px off the screen).
   const edge1 = ctm && ctm.a > 0 && box.width > 0 ? (box.right - ctm.e) / ctm.a : Infinity
+  // Plan item 602: 5 units (was 3): on a phone the middle row read as one run of plates, a disc 2 px off the next name.
+  // Plan item 965: with an on-screen floor (8 px, where the names allow), as item 837's clearance has: 5 units were 4 px on the phone game's
+  // board, so 'Kingsmarket' butted into Brindle Hills' disc and Rivermead's disc sat 4 px off the frame.
+  const GAP = ctm && ctm.a > 0 && gapPx > 0 ? Math.max(5, gapPx / ctm.a) : 5
   // Plan item 578: the disc's rim stands 4 units clear of the name's last letter (it met the 'r' of Highmoor at D).
   const DISC_CLEAR = 4
   // Plan item 837 (cath-setup-P: 'Saltmarsh' ran into its '2'): 4 units are 2 px on a phone's Setup board, so the

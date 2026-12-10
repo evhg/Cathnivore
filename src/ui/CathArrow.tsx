@@ -12,12 +12,16 @@ import { cathArrowPath, type CathArrowPath } from './cathArrow'
 const CARD = '[data-hand-card][data-suggested]'
 /** Speech on the table (hers, a producer's): the chalk passes under it, never through its words. */
 const SPEECH = '.voice, .producer-line'
+/** The board's name plates and their status discs (plan item 965): the chalk passes under them too, so a name it
+ *  crosses ('Oakvale') and its badge stay whole. */
+const PLATES = '.map .region-plaque, .map .region-status-disc'
 
 interface Hole {
   x: number
   y: number
   w: number
   h: number
+  r: number
 }
 
 export function CathArrow({ region, tick }: { region: RegionId | undefined; tick: string }) {
@@ -38,10 +42,12 @@ export function CathArrow({ region, tick }: { region: RegionId | undefined; tick
       if (c.right < 0 || c.left > window.innerWidth || c.bottom < 0 || c.top > window.innerHeight) return setPath(null)
       const next = cathArrowPath(c, g)
       setPath((prev) => (prev && next && prev.d === next.d ? prev : next))
-      const found = [...document.querySelectorAll(SPEECH)]
-        .map((e) => e.getBoundingClientRect())
-        .filter((b) => b.width > 0 && b.height > 0)
-        .map((b) => ({ x: Math.round(b.left - 6), y: Math.round(b.top - 6), w: Math.round(b.width + 12), h: Math.round(b.height + 12) }))
+      const hole = (sel: string, pad: number) =>
+        [...document.querySelectorAll(sel)]
+          .map((e) => e.getBoundingClientRect())
+          .filter((b) => b.width > 0 && b.height > 0)
+          .map((b) => ({ x: Math.round(b.left - pad), y: Math.round(b.top - pad), w: Math.round(b.width + pad * 2), h: Math.round(b.height + pad * 2), r: pad * 2 }))
+      const found = [...hole(SPEECH, 6), ...hole(PLATES, 3)]
       setHoles((prev) => (JSON.stringify(prev) === JSON.stringify(found) ? prev : found))
     }
     measure()
@@ -73,7 +79,7 @@ export function CathArrow({ region, tick }: { region: RegionId | undefined; tick
         <mask id="cath-arrow-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
           <rect x="0" y="0" width="100%" height="100%" fill="white" />
           {holes.map((h, i) => (
-            <rect key={i} x={h.x} y={h.y} width={h.w} height={h.h} rx="12" fill="black" />
+            <rect key={i} x={h.x} y={h.y} width={h.w} height={h.h} rx={h.r} fill="black" />
           ))}
         </mask>
       )}
