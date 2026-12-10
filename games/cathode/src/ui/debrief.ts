@@ -10,9 +10,11 @@ import {
   debriefGrade,
   debriefScore,
   GRADE_WORD,
+  type DebriefGrade,
   type DebriefLedger,
 } from "../sim/debrief";
 import { BUST_FOR_CASE, mugshotSvg } from "./busts";
+import { cathCameo, type BakedFace } from "./cathface";
 import { button, cssVar, el, reducedMotion, trapTab } from "./dom";
 
 export interface DebriefStill {
@@ -31,6 +33,9 @@ export interface DebriefInfo {
 }
 
 const COUNT_MS = 1400;
+
+/** Plan item 957: her face over each grade's line (sim/debrief.ts cathLine). */
+const DEBRIEF_FACE: Record<DebriefGrade, BakedFace> = { S: "delighted", A: "smirk", B: "determined", C: "worried", D: "worried" };
 
 /** Opens the debrief over `parent`. Returns a close function; `onClose` runs once it's gone. */
 export function openDebrief(parent: Element, info: DebriefInfo, onClose: () => void = () => {}): () => void {
@@ -117,7 +122,10 @@ export function openDebrief(parent: Element, info: DebriefInfo, onClose: () => v
     el("small", "", k, "In the wardrobe at the office.");
   }
   const lines = el("div", "debrief-lines", foot);
-  el("p", "debrief-cath", lines, cathLine(grade));
+  // Plan item 957: her line beside her face, the 3D sculpt's (the atlas), set on the grade.
+  const said = el("div", "debrief-said", lines);
+  el("span", "debrief-cath-cameo", said).append(cathCameo(DEBRIEF_FACE[grade], 128, "debrief-cath-face"));
+  el("p", "debrief-cath", said, cathLine(grade));
   const bea = beaText(l);
   if (bea) el("p", "debrief-bea", lines, bea);
 

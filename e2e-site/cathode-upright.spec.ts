@@ -17,7 +17,12 @@ test.describe('NIGHT SHIFT upright (plan item 44)', () => {
 
     const screen = page.locator('.rotate.upright')
     await expect(screen).toBeVisible()
-    await expect(screen.locator('.up-cath svg')).toBeVisible()
+    // Plan item 957: her cameo is the 3D sculpt's baked smirk (512 px), 160 px or more, loaded.
+    const face = screen.locator('.up-cath img.up-cath-face')
+    await expect(face).toBeVisible()
+    await expect.poll(() => face.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBe(512)
+    expect((await screen.locator('.up-cath-cameo').boundingBox())!.width).toBeGreaterThanOrEqual(160)
+    await expect(screen.locator('.up-cath svg')).toHaveCount(0)
     await expect(screen.locator('.up-turn svg')).toBeVisible()
     await expect(screen.locator('a.up-back')).toHaveAttribute('href', './')
     // The keys sit whole on the screen, with tap-sized targets.

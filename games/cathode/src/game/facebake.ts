@@ -7,6 +7,8 @@ import type { FaceExpression } from "../render/frontcath";
 
 export const BAKED_FACES: readonly FaceExpression[] = ["smirk", "determined", "wink", "worried", "delighted"];
 export const FACE_SIZES = [256, 128] as const;
+/** Slice 3: the upright screen's cameo, about 200 CSS px on a 2-3x phone, needs her smirk sharper than 256. */
+export const FACE_LARGE: readonly FaceExpression[] = ["smirk"];
 
 export function openFaceBake(canvas: HTMLCanvasElement): void {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -15,6 +17,7 @@ export function openFaceBake(canvas: HTMLCanvasElement): void {
   const room = new BookingRoom(renderer, false);
   const out: Record<string, string> = {};
   for (const face of BAKED_FACES) for (const size of FACE_SIZES) out[`${face}-${size}`] = room.face(face, size);
+  for (const face of FACE_LARGE) out[`${face}-512`] = room.face(face, 512);
   room.dispose();
   (window as unknown as { cathodeFaces: Record<string, string> }).cathodeFaces = out;
 }

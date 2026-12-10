@@ -2,9 +2,7 @@
 // pauseView's `portrait`), so instead of a dead-end card this is a screen of its own: Cath at half length over the
 // blurred street, a phone that turns on its side, one line, and the three things in her office that work upright
 // (the case board, the wardrobe, the gun bench), with Back to the title.
-import { cathSvg } from "../../../../shared/cath/cath";
-import { chosenOutfit } from "../../../../shared/cath/wardrobe";
-import { chosenPin } from "../../../../shared/cath/pins";
+import { cathCameo } from "./cathface";
 import { button, el } from "./dom";
 
 export type UprightStation = "board" | "wardrobe" | "bench";
@@ -46,7 +44,8 @@ export function mountUpright(root: HTMLElement, actions: UprightActions): () => 
 
   const cath = el("div", "up-cath", root);
   cath.setAttribute("aria-hidden", "true");
-  cath.innerHTML = cathSvg({ framing: "half", expression: "smirk", pose: "point", outfit: chosenOutfit(), pin: chosenPin() });
+  // Plan item 957: the 3D sculpt's smirk in a cameo under a neon rim, not the shared 2D cartoon.
+  el("span", "up-cath-cameo", cath).append(cathCameo("smirk", 512, "up-cath-face"));
 
   const copy = el("div", "up-copy", root);
   const turn = el("div", "up-turn", copy);

@@ -762,8 +762,8 @@ test('each class shows her booking photo, 48 px or more', async ({ page, hasTouc
   await page.goto('/nightshift/?front=classpick&shot&t=8&class=ghost&rs=0.5')
   const mugs = page.locator(hasTouch ? '.cp-dot .cp-dot-mug' : '.cp-opt > .cp-opt-mug')
   await expect(mugs).toHaveCount(5, { timeout: 120_000 })
-  // (the 2D bust, or item 588's 3D still once the street can shoot it)
-  const sizes = await mugs.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), !!e.querySelector('svg, img.cp-mug-photo')] }))
+  // (item 957's baked face, or item 588's 3D still once the street can shoot it; never both)
+  const sizes = await mugs.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), e.querySelectorAll('img.cp-mug-face, img.cp-mug-photo').length === 1 && !e.querySelector('svg')] }))
   for (const [w, h, art] of sizes) {
     expect(Math.min(w as number, h as number), JSON.stringify(sizes)).toBeGreaterThanOrEqual(48)
     expect(art).toBe(true)

@@ -2,7 +2,6 @@
 // Open /ui-lab.html?screen=classpick|character|levelup&char=fresh|mid|eligible|dual&tab=skills.
 // Not part of the shipped build (vite builds only index.html).
 
-import "../../../../shared/cath/cath.css";
 import "../../../../shared/ui/base.css";
 import "../styles/fonts.css";
 import "../styles/tokens.css";
@@ -16,6 +15,10 @@ import type { ClassId } from "../sim/types";
 import { openCharacter, type CharacterTab } from "./character";
 import { openClassPick } from "./classpick";
 import { levelUpToast } from "./levelup";
+import { openCaseBoard } from "./caseboard";
+import { openDebrief } from "./debrief";
+import { mountUpright } from "./upright";
+import { emptyLedger } from "../sim/debrief";
 
 const params = new URLSearchParams(location.search);
 const host = document.getElementById("lab")!;
@@ -101,6 +104,24 @@ if (screen === "classpick") {
   openClassPick(host, (picked) => {
     host.textContent = `Picked ${picked}`;
   }, cls);
+} else if (screen === "caseboard") {
+  // Plan item 957: ?screen=caseboard&jobs=crispLead,crispBoss (none: the teaser; all: every name closed).
+  const jobs = params.get("jobs") ?? "crispLead,crispBoss";
+  const all = ["crispLead", "crispBoss", "vaneLead", "vaneBoss", "pellLead", "pellBoss", "boardLead", "boardBoss", "vaultLead", "vaultBoss"];
+  openCaseBoard(host, jobs === "all" ? all : jobs ? jobs.split(",") : []);
+} else if (screen === "debrief") {
+  // Plan item 957: ?screen=debrief&grade=clean|loud.
+  const loud = params.get("grade") === "loud";
+  const ledger = { ...emptyLedger(), kills: 6, headshots: loud ? 0 : 4, takedowns: loud ? 0 : 2, spotted: loud, damageTaken: loud ? 80 : 0, restarts: loud ? 2 : 0, seconds: 300 };
+  openDebrief(host, { caseId: "vaneBoss", title: "The clinic", district: "Clinic", ledger, stills: [], keepsake: null });
+} else if (screen === "upright") {
+  const r = document.createElement("div");
+  r.className = "rotate";
+  const g = document.createElement("div");
+  g.className = "game";
+  g.append(r);
+  document.body.append(g);
+  mountUpright(r, { open: (_id, done) => done() });
 } else if (screen === "levelup") {
   // Screenshots call window.labLevelUp() and capture mid-flight; a click replays it by hand.
   const fire = () => void levelUpToast(host, 12, { attributes: 5, skills: 1 });

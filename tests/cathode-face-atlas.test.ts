@@ -1,5 +1,5 @@
 // Plan item 957: NIGHT SHIFT's HUD shows the 3D sculpt's baked faces, not the shared 2D cartoon face.
-import { readFileSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { cathFaceFile } from '../games/cathode/src/ui/cathface'
 // @ts-expect-error: a plain ES module shared with the Node script
@@ -11,6 +11,15 @@ describe('NIGHT SHIFT face atlas (plan item 957)', () => {
   it("the HUD doesn't draw the shared 2D Cath", () => {
     for (const f of ['hud.ts', 'cathface.ts']) expect(readFileSync(`games/cathode/src/ui/${f}`, 'utf8')).not.toMatch(/shared\/cath\//)
   })
+  it("no screen under ui/ draws the shared 2D Cath face or scene (slice 3: case board, debrief, upright, class pick)", () => {
+    for (const f of readdirSync('games/cathode/src/ui').filter((n) => n.endsWith('.ts'))) {
+      const src = readFileSync(`games/cathode/src/ui/${f}`, 'utf8')
+      expect(src, f).not.toMatch(/shared\/cath\/(cath|scene|cath\.css)["']/)
+    }
+  })
+  it("the upright screen's cameo has a sharp 512 px smirk", () => {
+    expect(statSync('games/cathode/public/cath-face/smirk-512.webp').size).toBeGreaterThan(4000)
+  })
   it('every bark face has a baked file at 256 and 128 px, the atlas under 120 KiB', () => {
     let total = 0
     for (const face of FACES)
@@ -19,6 +28,7 @@ describe('NIGHT SHIFT face atlas (plan item 957)', () => {
         expect(st.size).toBeGreaterThan(1000)
       }
     for (const face of new Set(FACES.map(cathFaceFile))) for (const size of [256, 128]) total += statSync(`games/cathode/public/cath-face/${face}-${size}.webp`).size
+    total += statSync('games/cathode/public/cath-face/smirk-512.webp').size
     expect(total).toBeLessThan(120 * 1024)
   })
   it('the atlas was baked after the sculpt last changed', () => {

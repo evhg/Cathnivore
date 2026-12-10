@@ -1,8 +1,8 @@
-import { cathSceneSvg } from "../../../../shared/cath/scene";
 import { intelLine, talksHeld } from "../sim/talk";
 import { caseBoard, type CaseEntry } from "../sim/casefile";
 import { MODS, activeMods, broadcastLadder, deckBests } from "../sim/newgameplus";
 import { BUST_FOR_CASE, BUST_NAMES, mugshotSvg } from "./busts";
+import { cathCameo } from "./cathface";
 import { button, cssVar, el, svg } from "./dom";
 
 // Plan item 12: the case board is a cork wall. The List runs across the top as polaroids (Bea's surveillance
@@ -81,7 +81,9 @@ export function openCaseBoard(parent: Element, jobsDone: readonly string[], onCl
   const head = el("header", "case-head", card);
   const scene = el("div", "case-cath", head);
   scene.setAttribute("aria-hidden", "true");
-  scene.innerHTML = cathSceneSvg(allClosed ? "perfect" : "thinking");
+  // Plan item 957: her note is the 3D sculpt's face (the atlas), set on the case's mood: determined while names
+  // are left, delighted once every one is crossed off.
+  scene.append(cathCameo(allClosed ? "delighted" : "determined", 128, "case-cath-face"));
   const titles = el("div", "case-titles", head);
   el("h2", "", titles, "Case board");
   el(
