@@ -4704,6 +4704,10 @@ body[data-mode='practice'] #week-slot {
   .valley-survey[data-leaving] { animation-name: survey-fade; }
 }
 @keyframes survey-fade { to { opacity: 0; } }
+/* (by day the brand orange flags sit near the grass's own luminance, 1.3-1.7:1: a near-white halo gives their edge 3:1+) */
+.valley-feature:is(.valley-stakes, .valley-sold) {
+  filter: drop-shadow(0 0 1px var(--flower)) drop-shadow(0 0 1px var(--flower));
+}
 /* on the night valley a pale rim keeps his navy suit and the dark tripod off the grass */
 @media (prefers-color-scheme: dark) {
   .valley-feature:is(.valley-survey, .valley-stakes) {
