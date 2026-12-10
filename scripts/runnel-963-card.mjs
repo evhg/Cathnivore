@@ -7,7 +7,7 @@ const p = await b.newPage({ viewport: { width: +w, height: +h } })
 await p.addInitScript(() => localStorage.setItem('runnel:v1', JSON.stringify({ version: 1, lessonDone: true, results: {} })))
 await p.goto('http://localhost:4180/runnel/?nohelp&shotsolve'); await p.waitForTimeout(2500)
 await p.locator('[data-last]').click()
-await p.waitForTimeout(3500)
+await p.waitForTimeout(5000)
 console.log(JSON.stringify(await p.evaluate(() => {
   const r = (q) => [q.left, q.top, q.right, q.bottom].map(Math.round)
   const card = document.getElementById('win-strip').getBoundingClientRect()

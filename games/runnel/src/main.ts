@@ -2286,6 +2286,29 @@ window.addEventListener('resize', placeStrip)
  *  row, moved left of Bea's garden (and right of Cath in the valley) when it would meet them, and down off the spring
  *  house. False when the board has no 520 px of room for it (the card then docks in the rail as item 819's did). */
 const ONBOARD_MIN = 520
+/** Plan item 963: after the tiles settle, the card's top is measured against them; any overlap left (the card's height
+ *  and place settle late: the plant, the fonts, Bea's sign coming back) grows the room by it, a few times at most. */
+function settleCheck(tries: number): void {
+  const stage = ui.board.closest<HTMLElement>('.stage')
+  if (!stage?.hasAttribute('data-card-room') || strip.root.hidden || !strip.root.hasAttribute('data-onboard')) return
+  window.setTimeout(() => {
+    const tiles = [...document.querySelectorAll<SVGPolygonElement>('#board polygon.tile')].map((e) => e.getBoundingClientRect())
+    const card = strip.root.getBoundingClientRect()
+    const under = tiles.filter((t) => t.right > card.left + 1 && t.left < card.right - 1 && t.bottom > card.top + 1)
+    if (!under.length) return
+    const over = Math.max(...under.map((t) => t.bottom)) - card.top + 10
+    const svg = ui.board.getBoundingClientRect()
+    const had = parseFloat(stage.style.getPropertyValue('--card-room')) || 0
+    const next = Math.min(svg.height * 0.42, had + over)
+    if (next <= had + 1) return
+    stage.style.setProperty('--card-room', `${Math.round(next)}px`)
+    window.setTimeout(() => {
+      scheduleValleyPlace()
+      if (!strip.root.hidden) placeStrip()
+      if (tries > 1) settleCheck(tries - 1)
+    }, 420)
+  }, 120)
+}
 function placeOnBoard(svg: DOMRect): boolean {
   const ps = [...document.querySelectorAll<SVGPolygonElement>('#board polygon.tile')].map((e) => e.getBoundingClientRect())
   if (!ps.length || !svg.width) return false
@@ -2382,6 +2405,7 @@ function placeOnBoard(svg: DOMRect): boolean {
     window.setTimeout(() => {
       scheduleValleyPlace()
       if (!strip.root.hidden) placeStrip()
+      settleCheck(3)
     }, 420)
   }
   return true
