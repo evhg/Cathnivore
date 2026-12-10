@@ -9088,7 +9088,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - The atlas under 120 KiB; cathode-hud's 922 test extended (L, D); shots.
 - **Size:** 2
 
-## 958. [ ] Cathnivore: Cath's advice drawn on the table *(plan1210a)* *(lane A, in progress)*
+## 958. [x] Cathnivore: Cath's advice drawn on the table *(plan1210a)* *(done 2026-12-10 04:25 lane A, 68716660, 477b159b, 84cf8995: a chalk-dashed arrow (`CathArrow`, geometry in `cathArrow.ts`) from the card she'd play to item 402's ring on its hex, measured from the DOM, under speech bubbles; the ring ripples 1.2 s (a fade under reduced motion); arming another card or dragging clears both. Hovering her tip (D) or a tap (P) previews the play (ghost piece, ledger change). On an upright phone her tip speaks from the dock after her line; on a table-first phone a tap on her brings it back once her line has folded. `--cath-chalk` tokens: 3.4:1+ light, 6.2:1+ dark on every region fill (unit). Settings 'Cath's hints' stays one switch, on wherever tips already show (Easy/Normal, not Hard, the Daily or the guided tutorial); chapters 3-6 keep it on, by decision. e2e coach-pointer (new), cath-pick P+D; shots scratchpad s958)*
 - **Today** (cath-game-D: Cath's bubble 345-515 x 228-435 says 'I'd play Supply in Brindle Hills, love'; the Supply card 1000-1160 x 735-865 and Brindle Hills 525-770 x 265-500): her pick's lift and 2 px ring exist (item 936 slice 1), but nothing ties her sentence to the board's region; on the phone the strip shows a producer's banter and no advice.
 - **Build:**
   - Her advice as data (card and region) from the existing coach logic.
