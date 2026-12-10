@@ -9157,7 +9157,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D, mid-run and after.
 - **Size:** 1-2
 
-## 964. [ ] Cathnivore D: the rail's chalkboard as a live Trust and Land race *(plan1210b)* *(lane A, in progress)*
+## 964. [x] Cathnivore D: the rail's chalkboard as a live Trust and Land race *(plan1210b)* *(done 2026-12-10 lane A, 35574a09: the slate is a race: Trust and Land chalk lines with a marker each (320 ms), pace projections to the finish or crossed at 0, a loss line over a danger band, a goal lane of star slots, Hollowell's lane with its van and crosses; round 1 97% of 10x6 cells drawn (was ~20%); chalk text >= 4.5:1 (spec); unit beaRace; shots D light/dark, phone Log sheet)*
 - **Today** (cath-game-D 40-295 x 560-735): a large dark slate reads only '10 rounds to tally' in round 1. It is the biggest dead area on the game screen.
 - **Build:**
   - A chalk track for rounds 1-10, with Trust and Land markers that move each round and a lane for Hollowell's threat.
@@ -9170,7 +9170,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - A unit test covers the markers' positions; shots at D (P unchanged).
 - **Size:** 1
 
-## 965. [ ] Critique bug batch (plan1210b)
+## 965. [ ] Critique bug batch (plan1210b) *(lane A, in progress)*
 1. cath-game-P (70-110 x 358-375) and D (820-860 x 475-505): Cath's advice arrow (item 958) runs over 'Oakvale' (it reads 'Dakvale') and over Oakvale's number badge.
 2. cath-game-P (140-385 x 248-268): 'Kingsmarket' butts into 'Brindle Hills', and 'Rivermead' is clipped at the board's right edge.
 3. ns-title-P (2x 420-740 x 310-345): '5 NAMES LEFT' runs into the HOLLOWELL sign's letters behind it; it needs a scrim or a shadow.
