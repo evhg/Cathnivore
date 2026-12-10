@@ -36,6 +36,14 @@ for (const k of sizes) {
   })
   console.log(k, JSON.stringify({ unscoped, ...info }))
   await page.screenshot({ path: `${out}/${tag}-${k}.png`, timeout: 300_000 })
+  if (process.env.STILL) {
+    // A scoped headshot as combat's bus tells it: the beat, then the halftone still the debrief keeps.
+    await page.evaluate(() => { const c = window.cathode; c.combat.bus.emit('kill', { t: c.combat.clock, targetUid: 'none', headshot: true, weaponCls: 'sniper', last: false }) })
+    await page.waitForFunction(() => window.cathode.visitStills().some((x) => x.caption.includes('glass')), null, { timeout: 120_000 })
+    const src = await page.evaluate(() => window.cathode.visitStills().find((x) => x.caption.includes('glass')).src)
+    const { writeFileSync } = await import('node:fs')
+    writeFileSync(`${out}/${tag}-${k}-still.jpg`, Buffer.from(src.split(',')[1], 'base64'))
+  }
   await ctx.close()
 }
 await browser.close()

@@ -115,7 +115,7 @@ import { cargoCrate, concretePillar } from "./coverprops";
 import { loadCover } from "./ai/coverload";
 import { BARK_LINES } from "./ai/squad";
 import { SECOND_WIND, SecondWind, weaponDt, type SecondWindLook } from "../sim/secondwind";
-import { beginVisit, grabFrame, keepStill, wantsStill } from "./debriefledger";
+import { beginVisit, grabFrame, grabHalftone, keepStill, wantsStill } from "./debriefledger";
 import { CLOSING_CASES, debriefGrade, debriefScore, stillScore } from "../sim/debrief";
 import { LAST_CASE_KEY, type LastCase } from "../sim/frontpage";
 import { openDebrief } from "../ui/debrief";
@@ -339,6 +339,8 @@ export interface Session {
   deaths?: number;
   /** C17 e2e: starts a last-man orbit on the nearest live enemy. */
   killcamTest?: () => boolean;
+  /** The visit's kept stills so far, best first (tests and probes). */
+  visitStills?: () => Array<{ caption: string; src: string }>;
   /** Plan item 953: scoped headshot beats played this session (tests). */
   scopeBeats?: number;
   /** Plan item 673: puts a raindrop on the lens now; returns the live drop count. */
@@ -1406,7 +1408,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
   /** Plan item 17: this visit's ledger for the morning-after debrief (a checkpoint restart keeps it). */
   const visit = beginVisit(o.district ?? "market", !!o.warm, progress.character, vitals.maxTotal);
   /** Kills waiting for their still: the frame ~250 ms after the kill, once the body has started to go. */
-  const stillQ: Array<{ at: number; score: number; caption: string }> = [];
+  const stillQ: Array<{ at: number; score: number; caption: string; uid?: string; halftone?: boolean }> = [];
   const mods = activeMods(progress.jobsDone);
   vitals.noRegen = mods.includes("noregen");
   if (mods.includes("fog") && world.scene.fog instanceof THREE.FogExp2) world.scene.fog.density *= MOD_EFFECTS.fogDensity(mods);
@@ -3018,6 +3020,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
   s.showDebrief = showDebrief;
   s.finishCase = () => vaneBoss?.finish();
   s.grabStill = (caption: string, score: number) => stillQ.push({ at: performance.now(), score, caption });
+  s.visitStills = () => visit.stills.map(({ caption, src }) => ({ caption, src }));
   /**
    * Plan item 16: the gun on the bench. At rest it's her first worn gun with its parts; the bench screen lays
    * whichever gun she picks and turns the camera down onto it (`benchCam`), with the panel beside it.
@@ -4244,6 +4247,11 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     }
     hud.scopeBeat(b.kind);
     kcRules.commit(now);
+    // The frame, frozen as a halftone still for the debrief: it takes the kill's own still (or queues one), printed
+    // as the paper would, and ranks above an ordinary kill's.
+    const q = stillQ.find((x) => x.uid === uid);
+    if (q) Object.assign(q, { halftone: true, score: q.score + SCOPE.stillBonus, caption: `${q.caption} · Through the glass` });
+    else if (!o.shot) stillQ.push({ at: now + 120, score: 30 + SCOPE.stillBonus, caption: "Headshot · Through the glass", uid, halftone: true });
     s.scopeBeats = (s.scopeBeats ?? 0) + 1;
   };
   const lastEnemySlowmo = () => {
@@ -4315,7 +4323,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
       const sc = stillScore({ headshot: k.headshot, takedown: k.takedown, distance: k.distance, severed: k.severed.length > 0 });
       if (!o.shot && wantsStill(visit, sc)) {
         const how = k.takedown ? "Takedown" : k.headshot ? "Headshot" : k.severed.length ? "Dismembered" : "Down";
-        stillQ.push({ at: performance.now() + 250, score: sc, caption: k.takedown ? how : `${how} · ${Math.round(k.distance)} m` });
+        stillQ.push({ at: performance.now() + 250, score: sc, caption: k.takedown ? how : `${how} · ${Math.round(k.distance)} m`, uid: String(k.enemy.id) });
       }
       const last = !k.takedown ? encounterCleared(k.enemy, enemies) : !enemies.some((x) => x !== k.enemy && x.alive && x.state === "combat");
       const kk = {
@@ -4499,7 +4507,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
       // Plan item 17: the kill's still, from the frame just drawn (same task, so the drawing buffer is intact).
       if (stillQ.length && performance.now() >= stillQ[0]!.at && !killcam.active) {
         const q = stillQ.shift()!;
-        const src = grabFrame(o.canvas);
+        const src = q.halftone ? grabHalftone(o.canvas) : grabFrame(o.canvas);
         if (src) keepStill(visit, { score: q.score, src, caption: q.caption });
       }
     }

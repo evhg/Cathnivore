@@ -19,6 +19,8 @@ export const SCOPE = {
   refill: 0.5,
   /** A scoped headshot kill: the world at 0.35 for 0.8 s (ramp out 150 ms), once per the kill-cams' cooldown. */
   beat: { scale: 0.35, ms: 800, rampOutMs: 150 },
+  /** The halftone still of a scoped headshot ranks this much above the kill's own score in the debrief's three. */
+  stillBonus: 15,
   /** Reduced motion: no slow motion, the lens dims to this much and back over this long. */
   fade: { dim: 0.55, ms: 600 },
 } as const;

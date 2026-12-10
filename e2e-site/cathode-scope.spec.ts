@@ -2,7 +2,8 @@ import { expect, test, type Page } from './own-gpu'
 
 // Plan item 953: the Ghost's scope as a staged noir shot. Scoped in with the Widowmaker the lens is 70% or more of
 // the screen's short side, the street is magnified 4x or more, holding the breath shows its arc, and a scoped
-// headshot kill drops time to 0.4 or less (under reduced motion: no slow motion, the lens fades).
+// headshot kill drops time to 0.4 or less and keeps a halftone still for the debrief (under reduced motion: no slow
+// motion, the lens fades).
 
 type C = {
   stats: { frames: number }
@@ -13,6 +14,7 @@ type C = {
   combat: { bus: { emit(ev: string, data: unknown): void }; clock: number }
   killcamState(): { scale: number }
   scopeBeats?: number
+  visitStills(): Array<{ caption: string; src: string }>
 }
 type W = { cathode: C }
 
@@ -83,6 +85,10 @@ test.describe("NIGHT SHIFT: the Ghost's scope (plan item 953)", () => {
     await page.waitForFunction(() => ((window as unknown as W).cathode.scopeBeats ?? 0) >= 1, null, { timeout: 60_000 })
     await expect.poll(() => page.evaluate(() => (window as unknown as W).cathode.killcamState().scale), { timeout: 20_000, intervals: [50] }).toBeLessThanOrEqual(0.4)
     await expect.poll(() => page.evaluate(() => (window as unknown as W).cathode.killcamState().scale), { timeout: 30_000 }).toBe(1)
+    // The frame, kept as a halftone still for the debrief.
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as W).cathode.visitStills().find((x) => x.caption.includes('Through the glass'))?.src.slice(0, 15) ?? ''), { timeout: 30_000 })
+      .toBe('data:image/jpeg')
   })
 
   test('reduced motion: a headshot fades the lens, no slow motion', async ({ page, hasTouch }) => {
