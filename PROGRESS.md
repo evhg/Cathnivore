@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (00:51 12-10): **954 line 2 fixed** (phone title board names all regions in full; picture re-shot); **936** slices 2e03f51b, 2454318e (Invest and Scheme ability lines at D), handed back. Open: 319, 936, 948, 951, 954 (6).
+- Lane A (00:51 12-10): **954 line 2 fixed** (phone title board names all regions in full; picture re-shot); **936** slices 2e03f51b, 2454318e (Invest and Scheme ability lines at D), handed back. Full `npm run check` green (unit 3,236 on the committed code, fuzz, build, font budget). Open: 319, 936, 948, 951, 954 (6).
 - Lane B (00:21 12-10): the red E2E on 561ed7d5 (games-cath 'card Caths host their cards', D) passes 8/8 locally: a CI flake. **952 done** (slices 3-4: the defeat's 'Trading suspended' and seed packets, the arrival's jolt and dimmed field, the ticker clear of the phone's Closer pill). 954 line 3 kept by design. Open: 319, 936, 948, 951, 953 (lane A), 954 (2, 6).
 
 ## Blocked
