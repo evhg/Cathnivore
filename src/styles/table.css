@@ -8096,6 +8096,8 @@ html.no-animations .actions-sheet .rail-book .round-ledger-roll { animation: non
 .bea-ghost[data-line="trust"] { fill: color-mix(in srgb, var(--pasture) 22%, transparent); }
 .bea-ghost[data-line="land"] { fill: color-mix(in srgb, var(--clay) 22%, transparent); }
 .bea-note { fill: var(--chalk); font: italic 500 9px var(--font-voice); letter-spacing: 0.02em; }
+.bea-chalk { fill: color-mix(in srgb, var(--chalk) 85%, transparent); font: italic 500 8px var(--font-voice); letter-spacing: 0.02em; }
+.bea-chalk.bea-round-no { fill: var(--chalk); font: 600 6.5px var(--font-text); letter-spacing: 0; }
 .bea-doodle { fill: none; stroke: color-mix(in srgb, var(--chalk) 80%, transparent); stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; }
 .bea-words { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .bea-key { display: flex; gap: var(--sp-3); margin: 0; font: 700 var(--fs-label)/1.2 var(--font-text); }
@@ -8122,6 +8124,10 @@ html.no-animations .bea-page * { animation: none; }
   .actions-sheet .rail-book .round-ledger[data-empty] .round-ledger-roll { flex: 0 0 auto; }
   .actions-sheet .rail-book .round-ledger[data-empty] .bea-page { flex: 1 1 auto; min-height: 0; justify-content: center; }
   .actions-sheet .rail-book .round-ledger[data-empty] .bea-page-art { flex: 0 1 auto; height: clamp(52px, 16vh, 144px); }
+  /* Plan item 960 (line 8): round 1's slate takes the page's spare room, up to its 200:140 shape (BeaPage reads the
+     box and draws the board that tall), so the rail is no longer a blank band over a letterboxed board */
+  .actions-sheet .rail-book .round-ledger[data-empty] .bea-page { container-type: inline-size; }
+  .actions-sheet .rail-book .round-ledger[data-empty] .bea-page-art { flex: 1 1 auto; height: auto; min-height: 52px; max-height: 70cqi; }
 }
 
 /* Plan item 895: the phone hand's count plate, '‹ 3–5 of 6 · 9 saving ›' (HandCount.tsx): a paper tab on the hand's
@@ -8295,6 +8301,17 @@ html.no-animations .hand-lift[data-ready], html.no-animations .hand-lift-veil { 
     transform-origin: 70% 100%;
   }
   .producer-line.producer-line[data-placed="bench"]::after { left: auto; right: 72px; top: auto; bottom: -8px; rotate: 45deg; }
+  /* Plan item 960 (line 5): over the bench it lay on the board's foot (Oakvale's stall, Shingle Bay's pier); it hangs
+     beside the speaker instead, over the counter's middle (the goods, for its 3.5 s), its tail pointing at them */
+  .producer-line.producer-line[data-placed="bench"] {
+    right: var(--pl-right, calc(100% + 8px));
+    top: -8px;
+    bottom: auto;
+    max-width: min(240px, calc(100vw - var(--pl-right, 130px) - 88px));
+    padding: 6px 10px;
+    transform-origin: 100% 30%;
+  }
+  .producer-line.producer-line[data-placed="bench"]::after { right: -6px; top: 22px; bottom: auto; rotate: -45deg; }
   .cath-dock[data-table-first]:has(.producer-line[data-placed="bench"]) .cath-dock-line { opacity: 0; }
   /* the hand keeps item 443's height; the frame takes the goods row's (board top, counter at the frame's foot) */
   .game[data-table-first] .game-scroll { flex: 1 1 auto; }

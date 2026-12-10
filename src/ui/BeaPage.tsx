@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { GameState, RegionId } from "../engine/types";
 import { REGIONS } from "../content/map";
 import { beaGoods, beaPage } from "./beaPage";
@@ -9,11 +9,12 @@ import { beaGoods, beaPage } from "./beaPage";
 // keyed by round, so only a round's new bars chalk in (360 ms; a fade under reduced motion).
 
 const W = 200;
-const H = 80;
+/** the slate's usual height; round 1's sketch grows it to fill the rail's spare room (plan item 960) */
+const H0 = 80;
+const H_MAX = 140;
 const X0 = 8;
 const X1 = 192;
 const Y0 = 16;
-const Y1 = 70;
 /** each bar's width (two a column; 10 columns fit the 184-unit board) */
 const BAR = 6;
 
@@ -55,10 +56,31 @@ export default function BeaPage({
   // a column per round of the game, centred in its slot
   const col = (round: number) =>
     X0 + ((round - 0.5) / Math.max(1, model.rounds)) * (X1 - X0);
+  const played = model.points.length - 1;
+  // Plan item 960 (line 8): on round 1 the page has the rail's spare room, and a 200x80 slate in it was a band of
+  // blank rail over a letterboxed board. The empty board takes the art box's own shape instead (80 to 140 units
+  // tall): its ghost bars, the round-in-play box and the rounds-to-come dots stand taller; from round 2 it is 80.
+  const art = useRef<HTMLDivElement>(null);
+  const [tall, setTall] = useState(H0);
+  const sketch = played === 0 && !state.result;
+  useLayoutEffect(() => {
+    const el = art.current;
+    if (!sketch || !el || typeof ResizeObserver === "undefined") return setTall(H0);
+    const fit = () => {
+      const r = el.getBoundingClientRect();
+      setTall(r.width > 0 && r.height > 0 ? Math.round(Math.max(H0, Math.min(H_MAX, (W * r.height) / r.width))) : H0);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [sketch]);
+  const H = sketch ? tall : H0;
+  // (a tall slate lifts its rule for the rounds' numbers under it)
+  const Y1 = H >= 110 ? H - 15 : H - 10;
   // bars stand on the board's rule from 0, so a slipped count is a shorter bar beside last round's
   const y = (v: number) =>
     Y1 - (Math.max(0, v) / Math.max(1, model.top)) * (Y1 - Y0);
-  const played = model.points.length - 1;
   const lines = [
     {
       key: "trust",
@@ -75,7 +97,7 @@ export default function BeaPage({
   const goods = beaGoods(state);
   return (
     <figure className="bea-page" data-bea-page="" data-rounds={played}>
-      <div className="bea-page-art">
+      <div className="bea-page-art" ref={art} data-slate-h={H}>
         <svg
           className="bea-chart"
           data-board=""
@@ -167,7 +189,7 @@ export default function BeaPage({
           {/* Plan item 918: round 1's board is a sketch, not an empty slate: the opening balance as two dashed ghost
               bars in the round in play's box (where its bars will stand), Bea's chalk note of the rounds ahead, and her
               doodle of a stall in the board's far corner. Gone once a round is chalked. */}
-          {played === 0 && !state.result && (
+          {sketch && (
             <g className="bea-sketch" data-sketch="">
               {lines.map((l, k) => {
                 const top = y(Math.max(0, l.value(model.points[0]!)));
@@ -194,6 +216,32 @@ export default function BeaPage({
               >
                 {model.rounds} rounds to tally →
               </text>
+              {/* a tall slate (the rail's spare room, item 960) has room for her how-to and the rounds' numbers */}
+              {H >= 110 && (
+                <>
+                  <text
+                    className="bea-chalk bea-chalk-how"
+                    data-sketch="how"
+                    x={(col(2) + col(Math.max(2, model.rounds - 2))) / 2}
+                    y={(Y0 + Y1) / 2 + 10}
+                    textAnchor="middle"
+                  >
+                    a Trust and a Land bar each
+                  </text>
+                  {[1, model.rounds].map((r) => (
+                    <text
+                      key={r}
+                      className="bea-chalk bea-round-no"
+                      data-sketch="round"
+                      x={col(r)}
+                      y={H - 6}
+                      textAnchor="middle"
+                    >
+                      {r}
+                    </text>
+                  ))}
+                </>
+              )}
               <path
                 className="bea-doodle"
                 data-sketch="doodle"

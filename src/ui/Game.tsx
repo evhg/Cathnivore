@@ -4807,6 +4807,10 @@ function ProducerLineBubble({ reply }: { reply: ProducerReply & { n: number } })
       if (el.closest('.cath-dock[data-table-first]')) {
         el.dataset.placed = 'bench'
         el.dataset.tail = 'near'
+        // Plan item 960 (line 5): it hangs beside the speaker's bust, over the counter, its tail at them (over the bench
+        // it lay on the board's foot); measured from the bench's right edge, since a second bust may stand before them
+        const lead = el.closest('.counter-bench')?.querySelector('[data-lead]')?.getBoundingClientRect()
+        if (lead) el.style.setProperty('--pl-right', `${Math.max(0, at.right - lead.left) + 8}px`)
         return
       }
       const dockLine = el.closest('.cath-dock')?.querySelector('.cath-dock-line')
