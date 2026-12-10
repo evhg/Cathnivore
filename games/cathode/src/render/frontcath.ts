@@ -261,7 +261,7 @@ const FRINGE_SHADE = { drop: 0.017, width: 0.012, alpha: 0.26 };
 /** Plan item 872: the face's own key (view space: from her right, a little above, half toward the lens), and its split:
  * the shade side's light, the lit side's, and where along n.l the turn starts and ends. */
 const FACE_KEY = "-0.8, 0.1, 0.5";
-const FACE_SPLIT = ["0.24", "1.1", "-0.05", "0.8"] as const;
+const FACE_SPLIT = ["0.42", "1.1", "-0.05", "0.8"] as const;
 /** Plan item 872: the rain's cool rim on the far cheek's edge (linear RGB, added). */
 const FACE_RAIN_RIM = "vec3( 0.05, 0.09, 0.15 )";
 /** Plan item 872: the painted ink (liner, lashes, pupil: albedo luminance under 0.1) a step deeper, and deeper again in
@@ -269,7 +269,7 @@ const FACE_RAIN_RIM = "vec3( 0.05, 0.09, 0.15 )";
 const FACE_INK = "0.78";
 /** Plan item 872: how far the split's normal leans to the skull's smooth ellipsoid (vEllN, set on the face material): the
  * phone's coarser skull turned the split into a hard seam down the chin. */
-const FACE_SMOOTH = "0.6";
+const FACE_SMOOTH = "0.85";
 
 /** Merges non-indexed copies of geometries that share position and normal attributes. */
 function mergeGeos(list: THREE.BufferGeometry[]): THREE.BufferGeometry {
@@ -1911,6 +1911,18 @@ const skinLight =
         g.fillStyle = "#ece0d6";
         g.fill();
         g.clip();
+        // Plan item 319 slice 106: the inner corner is flesh (the caruncle), not white. The whites reached to 8 mm of
+        // the centre line, so in the title's three-quarter view the far eye's inner corner showed beside the bridge as
+        // a pale grey dot on her nose (the sclera's lift caught it; the 12-10 critique's 'dots on the centre line').
+        {
+          const cx = ex - hw * sx;
+          const car = g.createRadialGradient(cx, ey, 0, cx, ey, hw * 0.55);
+          car.addColorStop(0, "rgba(196,124,114,1)");
+          car.addColorStop(0.55, "rgba(214,160,146,0.9)");
+          car.addColorStop(1, "rgba(214,160,146,0)");
+          g.fillStyle = car;
+          g.fillRect(cx - hw, ey - hh * 2, hw * 2, hh * 4);
+        }
         const ix = ex - 0.0005 * E * sx;
         // A hazel iris: a warm amber ring round the pupil, darkening to a limbal ring at the edge.
         // Plan item 260: a larger iris, less white round it (the bible's "large bright eyes" are the iris).
