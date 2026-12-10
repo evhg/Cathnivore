@@ -4685,7 +4685,8 @@ const bossPhases = new Map<number, number>();
 function syncBossTicker(g: Game): void {
   const boss = g.phase === "wave" ? g.enemies.filter((e) => isBig(e.kind)).sort((a, b) => b.dist - a.dist)[0] : undefined;
   if (!boss) {
-    if (bossTickerEl) bossTickerEl.hidden = true;
+    // (held a beat after the boss falls: 'trading suspended', bossDefeat)
+    if (bossTickerEl && !bossTickerEl.hasAttribute("data-suspended")) bossTickerEl.hidden = true;
     if (g.phase !== "wave") bossPhases.clear();
     return;
   }
@@ -4719,6 +4720,54 @@ function syncBossTicker(g: Game): void {
   } else if (!bossPhases.has(id)) {
     bossPhases.set(id, phase);
     el.dataset.phase = String(phase);
+  }
+}
+
+/**
+ * Plan item 952: the boss's defeat on the ticker: the price drops to 0.0 and 'Trading suspended' holds for 1.8 s, and a
+ * handful of seed packets burst from it and fly to the purse (the village's motion: an arc with a little overshoot).
+ * Reduced motion: the ticker's word alone.
+ */
+function bossDefeat(): void {
+  const el = bossTickerEl;
+  if (!el) return;
+  el.hidden = false;
+  el.setAttribute("data-suspended", "");
+  el.style.setProperty("--f", "0");
+  el.dataset.price = "0.0";
+  el.querySelector<HTMLElement>(".bt-price b")!.textContent = "HWL 0.0";
+  const nm = el.querySelector<HTMLElement>(".bt-name")!;
+  nm.textContent = "Trading suspended";
+  window.setTimeout(() => {
+    el.removeAttribute("data-suspended");
+    el.hidden = true;
+  }, 1800);
+  if (REDUCED) return;
+  const from = el.getBoundingClientRect();
+  const to = ui.hudMarks.getBoundingClientRect();
+  const hues = ["#c2513a", "#3f7fa3", "#b8902e", "#5b8a3a", "#7b58a8"];
+  for (let i = 0; i < 10; i++) {
+    const p = document.createElement("i");
+    p.className = "seed-packet";
+    p.setAttribute("aria-hidden", "true");
+    p.style.setProperty("--c", hues[i % hues.length]!);
+    const x0 = from.left + from.width * (0.2 + 0.6 * (i / 9));
+    const y0 = from.bottom;
+    p.style.setProperty("--x", `${x0}px`);
+    p.style.setProperty("--y", `${y0}px`);
+    document.body.append(p);
+    const dx = to.left + to.width / 2 - x0;
+    const dy = to.top + to.height / 2 - y0;
+    const lift = 40 + (i % 3) * 18;
+    const a = p.animate(
+      [
+        { transform: "translate(0, 0) rotate(0deg) scale(1)", opacity: 1 },
+        { transform: `translate(${dx * 0.4}px, ${-lift}px) rotate(${(i % 2 ? 1 : -1) * 160}deg) scale(1.1)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${dx}px, ${dy}px) rotate(${(i % 2 ? 1 : -1) * 320}deg) scale(0.5)`, opacity: 0.2 },
+      ],
+      { duration: 900 + i * 40, delay: i * 45, easing: "cubic-bezier(0.3, 0.9, 0.4, 1.1)", fill: "forwards" },
+    );
+    a.onfinish = () => p.remove();
   }
 }
 
@@ -6158,6 +6207,7 @@ function onEvents(g: Game, evs: GameEvent[]): void {
           banner(`${ENEMIES[ev.kind].name} is beaten`, "The lane is quiet again", true, "hero");
           say(`That's the last of ${ENEMIES[ev.kind].name}. Tea, everyone?`);
           if (!REDUCED) slowUntil = performance.now() + 900;
+          bossDefeat();
         }
         break;
       case "leak":

@@ -6709,3 +6709,19 @@ body:has(#dlg-pause[open]) .paused-note {
 .boss-ticker[data-phase="1"], .boss-ticker[data-phase="2"] { animation: bt-shed 420ms linear; }
 @keyframes bt-shed { 0%, 40% { box-shadow: 0 0 0 3px var(--corp-brand), 0 6px 14px color-mix(in srgb, var(--corp-ink) 30%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .boss-ticker[data-phase] { animation: none; } .boss-ticker .bt-fill { transition: none; } }
+/* Plan item 952: the boss is beaten: Hollowell's ticker reads 'Trading suspended' at 0.0, in its ink on the plastic */
+.boss-ticker[data-suspended] .bt-name { color: var(--corp-brand); }
+.boss-ticker[data-suspended] .bt-price i { visibility: hidden; }
+/* the seed packets that burst from it into the purse: small paper envelopes in the role colours */
+.seed-packet {
+  position: fixed;
+  left: var(--x);
+  top: var(--y);
+  z-index: var(--z-banner);
+  width: 10px;
+  height: 13px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, var(--paper-hi) 0 30%, var(--c, var(--clay)) 30%);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 40%, transparent);
+  pointer-events: none;
+}

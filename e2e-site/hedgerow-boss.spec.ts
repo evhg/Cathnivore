@@ -56,4 +56,22 @@ test('level 40: the Mega-Dozer arrives on its launch card', async ({ page }) => 
     await page.waitForTimeout(300)
   }
   await expect(ticker.locator('.bt-name')).toContainText(/Mega-Dozer/i)
+  // beaten: the ticker reads 'Trading suspended' at 0.0, seed packets fly to the purse, and both are gone in 3 s
+  // (a new vehicle's field-guide page can hold the round: Escape lets it go)
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Escape')
+  await page.evaluate(() => {
+    const e = (window as unknown as { hedgerow: { game(): { enemies: Array<{ kind: string; hp: number }> } } }).hedgerow.game().enemies.find((x) => x.kind === 'megadozer')
+    if (e) e.hp = 0
+  })
+  // (a boss can hold the lane in a duel with Cath, or a guide page the round: Escape until it falls, as a player taps on)
+  for (let i = 0; i < 12 && !(await page.locator('.boss-ticker[data-suspended]').count()); i++) {
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(500)
+  }
+  await expect(page.locator('.boss-ticker[data-suspended]')).toHaveCount(1, { timeout: 5000 })
+  await expect(ticker.locator('.bt-name')).toHaveText('Trading suspended')
+  await expect(ticker).toHaveAttribute('data-price', '0.0')
+  expect(await page.locator('.seed-packet').count()).toBeGreaterThan(0)
+  await expect(ticker).toBeHidden({ timeout: 3000 })
+  await expect(page.locator('.seed-packet')).toHaveCount(0, { timeout: 3000 })
 })
