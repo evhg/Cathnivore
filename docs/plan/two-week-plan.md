@@ -9268,7 +9268,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Size:** 1
 
 ## 977. [ ] Critique bug batch *(plan1210d)* *(lane B, in progress)*
-1. runnel-solved-P: Bea (300-375 x 505-590) overlaps the rightmost hexes; the '12/12 fields' pill (283-368 x ~600) lands on her feet.
+1. *(fixed 2026-12-10 lane B: the full water bar fades once every field is watered at every size, as at D since item 650: it stood on her feet (590-606 vs 594); her drawn head clears the hexes, her raised hand meets the last hex's rim; probe scripts/runnel-977-bea.mjs; runnel-valley/-reach/-coach/-win/-surveyor P+D)* runnel-solved-P: Bea (300-375 x 505-590) overlaps the rightmost hexes; the '12/12 fields' pill (283-368 x ~600) lands on her feet.
 2. cath-game-P: Pell's portrait (322-380 x 60-125) clips the right end of the Scout plan card.
 3. games-D: after NIGHT SHIFT's '0/5 names' five empty squares (757-815 x 423) read as missing glyphs: drawn pips or a label.
 4. games-D: Cathnivore's tilted ticket '6 chapters · Solo or co-op' (125-300 x 760-785) runs over Cath's basket and hand.

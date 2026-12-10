@@ -5821,10 +5821,10 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 .rail:has(.rail-more[open]) :is(.al-sky, .al-note) { display: none; }
 /* Plan item 650: at D, once every field is watered, the watering bar has said its piece (the result says the rest):
    it fades out of the valley instead of hanging full under the board (its box stays, so nothing moves). */
-@media (min-width: 1100px) and (min-height: 640px) {
-  .progress-tag { transition: opacity 400ms ease 600ms; }
-  .progress-tag:has(.progress-fill.done) { opacity: 0; }
-}
+/* (plan item 977: and on a phone too: full, it stood on Bea's feet as she ran out, 126-368 x 590-606 at 390x844, her
+   feet at 594; the postcard says every field is watered) */
+.progress-tag { transition: opacity 400ms ease 600ms; }
+.progress-tag:has(.progress-fill.done) { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .progress-tag { transition: none; } }
 /* (and 'The month' tab: its name on one line, centred with the summary beside it) */
 .rail-more-tab { align-items: center; }
