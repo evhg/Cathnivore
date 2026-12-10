@@ -8108,13 +8108,14 @@ html.no-animations .actions-sheet .rail-book .round-ledger-roll { animation: non
 .bea-grid { fill: none; stroke: color-mix(in srgb, var(--chalk) 24%, transparent); stroke-width: 0.6; }
 .bea-grid-round { stroke: color-mix(in srgb, var(--chalk) 20%, transparent); stroke-dasharray: 1 2; }
 .bea-flag { fill: color-mix(in srgb, var(--chalk) 85%, transparent); }
-.bea-axis { fill: color-mix(in srgb, var(--chalk) 88%, transparent); font: 600 7px var(--font-text); }
+/* (plan item 969 line 4: the slate's words and figures 9.6 units, 12 px+ on the rail at D's 1.28; were 6.5-7) */
+.bea-axis { fill: color-mix(in srgb, var(--chalk) 92%, transparent); font: 600 9.6px var(--font-text); }
 .bea-danger { fill: color-mix(in srgb, var(--clay) 20%, transparent); }
 .bea-loss { fill: none; stroke: color-mix(in srgb, var(--clay) 55%, var(--chalk)); stroke-width: 1.1; stroke-dasharray: 3 2; }
 .bea-finish { fill: none; stroke: color-mix(in srgb, var(--chalk) 45%, transparent); stroke-width: 0.8; stroke-dasharray: 1 1.6; }
-.bea-lane-label { fill: var(--chalk); font: 700 6.5px var(--font-text); letter-spacing: 0.06em; }
+.bea-lane-label { fill: var(--chalk); font: 700 9.6px var(--font-text); letter-spacing: 0.04em; }
 .bea-slot { fill: none; stroke: color-mix(in srgb, var(--chalk) 60%, transparent); stroke-width: 0.8; stroke-dasharray: 1.4 1; }
-.bea-goal-words { font-size: 7px; }
+.bea-goal-words { font-size: 9.6px; }
 .bea-proj path { fill: none; stroke-width: 1.1; stroke-dasharray: 2 2.4; stroke-linecap: round; opacity: 0.6; }
 .bea-proj[data-line="trust"] path { stroke: color-mix(in srgb, var(--pasture) 55%, var(--chalk)); }
 .bea-proj[data-line="land"] path { stroke: color-mix(in srgb, var(--clay) 55%, var(--chalk)); }
@@ -8136,9 +8137,9 @@ html.no-animations .actions-sheet .rail-book .round-ledger-roll { animation: non
 .bea-now { fill: color-mix(in srgb, var(--chalk) 8%, transparent); stroke: color-mix(in srgb, var(--chalk) 80%, transparent); stroke-width: 0.8; stroke-dasharray: 2 1.5; }
 .bea-todo { fill: none; stroke: color-mix(in srgb, var(--chalk) 55%, transparent); stroke-width: 1; stroke-linecap: round; }
 .bea-sketch { animation: bea-fade 600ms linear both; }
-.bea-note { fill: var(--chalk); font: italic 500 9px var(--font-voice); letter-spacing: 0.02em; }
-.bea-chalk { fill: color-mix(in srgb, var(--chalk) 88%, transparent); font: italic 500 7px var(--font-voice); letter-spacing: 0.02em; }
-.bea-chalk.bea-round-no { fill: var(--chalk); font: 600 6.5px var(--font-text); letter-spacing: 0; }
+.bea-note { fill: var(--chalk); font: italic 500 9.4px var(--font-voice); letter-spacing: -0.01em; }
+.bea-chalk { fill: color-mix(in srgb, var(--chalk) 92%, transparent); font: italic 500 9.6px var(--font-voice); letter-spacing: 0.02em; }
+.bea-chalk.bea-round-no { fill: var(--chalk); font: 600 9.6px var(--font-text); letter-spacing: 0; }
 .bea-words { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 /* Plan item 964: Bea's line is chalk on a strip of the slate under the board */
 .bea-foot .bea-words {
