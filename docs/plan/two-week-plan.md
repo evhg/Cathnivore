@@ -9203,7 +9203,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - New e2e campaign-deck-phone spec (swipe, keys, locked state); shots P light and dark.
 - **Size:** 2
 
-## 968. [ ] Hedgerow 3D: a road you can read at a glance *(plan1210c)*
+## 968. [ ] Hedgerow 3D: a road you can read at a glance *(plan1210c)* *(lane A, in progress)*
 - **Today** (hedge-l27-3d-P@2x lane 40-110 x 560-900 and 400-700 x 700-1000; hedge-l27-3d-D 230-700 x 380-700): the convoy lane is dark brown, the value of the soil plots beside it: the path the game is about is the hardest thing to see. The 2D field reads because its road is pale gravel.
 - **Build:**
   - A pale gravel and packed-earth road material with two wheel ruts, and a grass verge edge along both sides.
