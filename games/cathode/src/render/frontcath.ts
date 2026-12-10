@@ -1592,7 +1592,9 @@ const skinLight =
         // far side at the D title.
         // Slice 99: the tip rounder (the critique read a pointed wedge): over the last stretch (k 0.7-1) the taper
         // backs off by up to 0.12, so the chin ends in a small U; the jaw above keeps its width.
-        x *= 1 - 0.56 * (1.25 * Math.pow(k, 1.1) - 0.25 * k * k * k - 0.12 * THREE.MathUtils.smoothstep(k, 0.7, 1));
+        // Slice 107: the back-off larger and from mid-jaw (0.12 over k 0.7-1 -> 0.2 over 0.5-1): the 12-10 critique still
+        // read the jaw as a sharp V, two straight lines from the ear to a point; now the lower jaw bows out into the chin.
+        x *= 1 - 0.56 * (1.25 * Math.pow(k, 1.1) - 0.25 * k * k * k - 0.2 * THREE.MathUtils.smoothstep(k, 0.5, 1));
         // Slice 40: the jaw line rises from the chin toward the ear: the lower head's sides and back lift (up to 0.11
         // at the side, none at the chin's front), so its underside slopes up and back instead of lying as one flat
         // shelf whose edge met the cheek in a corner.
@@ -2135,12 +2137,14 @@ const skinLight =
         g.stroke();
       }
       // The gloss on the lower lip.
-      blob(0.003, my - 0.0032, 0.0066, 0.0019, "rgba(255,236,240,A)", 0.95);
+      // Plan item 319 slice 107: a rose sheen (was near-white at 0.95), and the glint below a thin streak (3.6x1.2 ->
+      // 2.2x0.55 mm) on the lip's upper fullness: at the P title the white oval read as a tooth under her lip.
+      blob(0.003, my - 0.0028, 0.0068, 0.0017, "rgba(255,196,208,A)", 0.7);
       // Plan item 752: the gloss's hot core, a catch-light-white texel (#fffaf4, which the face's shader keys as a
       // specular point) so the lower lip holds one wet glint under the key instead of a matte rose.
       g.fillStyle = "#fffaf4";
       g.beginPath();
-      g.ellipse(0.0036, my - 0.0031, 0.0036, 0.0012, -0.08, 0, Math.PI * 2);
+      g.ellipse(0.0034, my - 0.0026, 0.0022, 0.00055, -0.08, 0, Math.PI * 2);
       g.fill();
       g.restore();
     }

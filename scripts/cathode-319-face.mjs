@@ -14,7 +14,7 @@ for (const [sz, vp] of Object.entries(sizes)) {
   for (const v of views) {
     const url = v === 'pick' ? `${base}/nightshift/?front=classpick&shot&t=8&class=${process.env.CLASS || 'ghost'}` : `${base}/nightshift/?shot&t=8`
     await p.goto(url)
-    await p.waitForFunction(() => window.cathodeFront?.ready === true, null, { timeout: 150_000 })
+    await p.waitForFunction(() => window.cathodeFront?.ready === true && !!window.cathodeFront.scene(), null, { timeout: 400_000 })
     if (v === 'title') await p.evaluate(() => window.cathodeFront.scene().setTime?.(8))
     await p.waitForTimeout(Number(process.env.WAIT || 8000))
     const f = await p.evaluate(() => window.cathodeFront.scene().faceBox())
