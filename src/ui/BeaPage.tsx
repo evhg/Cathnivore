@@ -189,7 +189,8 @@ export default function BeaPage({
               className="bea-marker"
               data-line={m.line}
               data-value={m.value}
-              style={{ transform: `translate(${m.x}px, ${m.y}px)` }}
+              // (custom properties, not a transform: the CSP suite allows only those in a style attribute)
+              style={{ '--mx': `${m.x}px`, '--my': `${m.y}px` } as React.CSSProperties}
             >
               <circle r={4.8} />
               <text y={2.1} textAnchor="middle">
@@ -227,7 +228,7 @@ export default function BeaPage({
               </g>
             );
           })}
-          <g className="bea-van" style={{ transform: `translate(${race.hollowellX}px, ${race.laneY}px)` }}>
+          <g className="bea-van" style={{ '--mx': `${race.hollowellX}px`, '--my': `${race.laneY}px` } as React.CSSProperties}>
             <title>{`Hollowell: round ${Math.min(model.rounds, played + 1)} of ${model.rounds}`}</title>
             <path d="M-5.5 -4.5h7.5l3 3v3.5h-10.5z" />
             <circle cx={-3} cy={2} r={1.4} />

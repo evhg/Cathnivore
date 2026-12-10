@@ -8122,7 +8122,7 @@ html.no-animations .actions-sheet .rail-book .round-ledger-roll { animation: non
 .bea-seg { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 1; animation: bea-draw 360ms var(--ease-settle) both; }
 .bea-seg[data-line="trust"] { stroke: color-mix(in srgb, var(--pasture) 62%, var(--chalk)); }
 .bea-seg[data-line="land"] { stroke: color-mix(in srgb, var(--clay) 62%, var(--chalk)); }
-.bea-marker, .bea-van { transition: transform 320ms var(--ease-settle); }
+.bea-marker, .bea-van { transform: translate(var(--mx, 0px), var(--my, 0px)); transition: transform 320ms var(--ease-settle); }
 .bea-marker circle { stroke: var(--chalk); stroke-width: 0.8; }
 .bea-marker[data-line="trust"] circle { fill: color-mix(in srgb, var(--pasture) 75%, var(--ink-on-fixed-fill)); }
 .bea-marker[data-line="land"] circle { fill: color-mix(in srgb, var(--clay) 75%, var(--ink-on-fixed-fill)); }
