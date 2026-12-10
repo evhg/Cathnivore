@@ -290,6 +290,18 @@ export default function Setup({ onStart }: Props) {
               <BoardMiniature id={id} />
               <span className="layout-name">{LAYOUTS[id].name}</span>
               <span className="layout-blurb">{LAYOUTS[id].blurb}</span>
+              {/* Plan item 972: at D each map is a postcard: its board's silhouette, its name and what's on it, the
+                  chosen one lifted and franked with the market's postmark. */}
+              <span className="layout-facts" aria-hidden="true">
+                {layoutFacts(id).map((f) => (
+                  <span key={f}>{f}</span>
+                ))}
+              </span>
+              <svg className="layout-postmark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+                <circle cx="20" cy="20" r="16" />
+                <circle cx="20" cy="20" r="11.5" />
+                <path d="M13.5 20.5l4.5 4.5 8.5-9.5" />
+              </svg>
             </label>
           ))}
         </div>
@@ -514,6 +526,13 @@ export default function Setup({ onStart }: Props) {
       {startButton}
     </main>
   )
+}
+
+/** Plan item 972: what a map's postcard says under its name: its regions (the capital counted), and its bridges. */
+function layoutFacts(id: LayoutId): string[] {
+  const l = LAYOUTS[id]
+  const bridges = l.bridges?.length ?? 0
+  return [`${Object.keys(l.hexes).length}\u00a0regions`, ...(bridges ? [`${bridges}\u00a0bridges`] : [])]
 }
 
 /** Plan item 507: whether a region is on a map (a producer's power plays over their home on the opening board). */
