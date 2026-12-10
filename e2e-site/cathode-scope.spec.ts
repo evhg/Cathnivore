@@ -81,8 +81,12 @@ test.describe("NIGHT SHIFT: the Ghost's scope (plan item 953)", () => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await scopeIn(page)
     const hold = await page.evaluateHandle(() => setInterval(() => ((window as unknown as W).cathode.input.forced = { sprint: true }), 30))
-    await page.waitForFunction(() => document.querySelector<HTMLElement>('.hud-scope')?.dataset.breath === 'held', null, { timeout: 60_000 })
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.hud-breath')!).opacity)).toBe('1')
+    // Held, the arc shows: read in the one check (a separate read raced the HUD's next frame on CI, 2026-12-10).
+    await page.waitForFunction(() => {
+      const scope = document.querySelector<HTMLElement>('.hud-scope')
+      const arc = scope?.querySelector('.hud-breath')
+      return scope?.dataset.breath === 'held' && !!arc && getComputedStyle(arc).opacity === '1'
+    }, null, { timeout: 60_000 })
     await page.evaluate((h) => clearInterval(h as unknown as number), hold)
     await headshot(page)
     await page.waitForFunction(() => ((window as unknown as W).cathode.scopeBeats ?? 0) >= 1, null, { timeout: 60_000 })
