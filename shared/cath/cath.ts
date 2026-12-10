@@ -243,8 +243,10 @@ ${walkBootFinish()}</g><g transform="${LEG_STRETCH}">${leg(back)}${legShade(id +
   // Plan item 808 (critique: 'tube legs'): each trouser leg narrows from the hip to the knee and falls straight to a
   // hem that breaks over the boot; the legs part below the crotch, the relaxed leg's knee turns in with folds at the
   // bend, and each boot has a pointed toe and a block heel with the arch lifted between them.
-  const right = 'M143 490 L200 490 L200 512 C197 560 194 610 190 688 C188 740 190 790 192 826 Q183 833 174 830 Q163 834 155 828 C153 790 149 740 149 688 C147 610 143 560 143 490 Z'
-  const left = 'M200 490 L257 490 C257 560 254 610 251 688 C250 740 249 790 248 832 Q239 839 230 836 Q219 840 210 834 C211 790 212 740 210 688 C208 610 205 560 200 512 Z'
+  // Plan item 961 (critique: 'long tube legs'): a slim tailored trouser that narrows to the knee, eases over the calf
+  // and narrows again to the hem, so no leg is one straight shape.
+  const right = 'M143 490 L200 490 L200 512 C197 560 194 610 188 688 C192 730 192 790 192 826 Q183 833 174 830 Q163 834 155 828 C154 790 148 730 153 688 C147 610 143 560 143 490 Z'
+  const left = 'M200 490 L257 490 C257 560 254 610 248 688 C252 730 250 790 248 832 Q239 839 230 836 Q219 840 210 834 C210 790 207 730 212 688 C208 610 205 560 200 512 Z'
   // Plan item 886 (critique: 'a mannequin, straight parallel legs'): a contrapposto. The weight leg (the viewer's left)
   // slants in from its raised hip so the foot stands under her head; the free leg relaxes, its knee bent in toward the
   // other and its foot out (STANCE). The free leg is drawn twice, thigh and shin, each clipped a little past the knee.
@@ -276,8 +278,9 @@ ${bootFinish(o.boots, 'free')}</g>
 
 let uid = 0
 
-/** Plan item 442: the full-length figure's head scale (about the collar at 200, 262). */
-export const FULL_HEAD = 0.72
+/** Plan item 442: the full-length figure's head scale (about the collar at 200, 262). Plan item 961: 0.72 -> 0.67, so
+ *  she stands 7.2 heads tall (a head 13.9% of her height) with the waist and limbs drawn to carry it. */
+export const FULL_HEAD = 0.67
 /** Plan item 524: the full figure's coat and arms, narrowed about x 200. */
 export const FULL_SLIM = 0.9
 
@@ -818,16 +821,16 @@ Q278 501 277 495
 C275 472 268 440 262 406`,
   // Plan item 909 (critique: 'a jacket with no shape'): fitted, nipped in to a waist seam at JACKET_WAIST and
   // flaring over the hips to the hem (it fell straight from the arm to the hem, a box).
-  `C134 426 132 448 132 ${JACKET_WAIST}
-C132 500 116 556 108 598
+  `C136 426 140 446 140 ${JACKET_WAIST}
+C140 500 116 556 108 598
 Q107 606 115 606
 L192 606
 L200 566
 L208 606
 L285 606
 Q293 606 292 598
-C284 556 268 500 268 ${JACKET_WAIST}
-C268 448 266 426 262 406`,
+C284 556 260 500 260 ${JACKET_WAIST}
+C260 446 264 426 262 406`,
 )
 
 /** Plan item 808: at full length the market and noir trenches are real trench coats, flaring from the belted waist
@@ -878,6 +881,20 @@ ${band(`${id}-${key}sh`, d, 34, 0, shadow, 0.5)}
 ${band(`${id}-${key}rim`, d, -3, 2, C.rim, 0.55)}`
 }
 
+/** Plan item 961 (critique: 'a coat with no waist'): at full length the field coat ties at the waist with a belt of its
+ *  own cloth, knotted on her free side with two tails, so the waist reads at a glance over the coat's flare. */
+function fieldBelt(): string {
+  const W = JACKET_WAIST
+  return `<path class="cath-belt" fill="${C.olive}" stroke="${C.oliveLine}" stroke-width="1.4" stroke-linejoin="round" d="M140 ${W - 5} Q170 ${W + 1} 200 ${W - 1} Q230 ${W + 1} 260 ${W - 5} L260 ${W + 7} Q230 ${W + 13} 200 ${W + 11} Q170 ${W + 13} 140 ${W + 7} Z"/>
+<path fill="${C.oliveDeep}" opacity="0.5" d="M140 ${W + 3} Q170 ${W + 9} 200 ${W + 7} Q230 ${W + 9} 260 ${W + 3} L260 ${W + 7} Q230 ${W + 13} 200 ${W + 11} Q170 ${W + 13} 140 ${W + 7} Z"/>
+<path fill="${C.olive}" stroke="${C.oliveLine}" stroke-width="1.3" stroke-linejoin="round" d="M226 ${W + 6} C224 ${W + 22} 222 ${W + 38} 219 ${W + 52} L227 ${W + 53} C230 ${W + 38} 232 ${W + 22} 233 ${W + 6} Z"/>
+<path fill="${C.oliveShade}" stroke="${C.oliveLine}" stroke-width="1.3" stroke-linejoin="round" d="M234 ${W + 6} C238 ${W + 20} 242 ${W + 32} 247 ${W + 44} L240 ${W + 47} C236 ${W + 34} 232 ${W + 22} 229 ${W + 8} Z"/>
+<path fill="${C.olive}" stroke="${C.oliveLine}" stroke-width="1.4" stroke-linejoin="round" d="M222 ${W - 3} Q231 ${W - 6} 239 ${W - 2} Q241 ${W + 4} 238 ${W + 10} Q229 ${W + 13} 222 ${W + 9} Q220 ${W + 3} 222 ${W - 3} Z"/>
+<path fill="none" stroke="${C.oliveLine}" stroke-width="1" stroke-linecap="round" opacity="0.7" d="M226 ${W - 1} Q229 ${W + 4} 226 ${W + 9} M235 ${W - 1} Q233 ${W + 4} 235 ${W + 9}"/>
+<path fill="none" stroke="${C.oliveLight}" stroke-width="0.9" stroke-dasharray="2.2 2" opacity="0.7" d="M142 ${W - 2} Q170 ${W + 4} 200 ${W + 2} Q214 ${W + 3} 220 ${W + 1}"/>
+<path fill="none" stroke="${C.rim}" stroke-width="1.2" stroke-linecap="round" opacity="0.35" d="M242 ${W - 3} Q251 ${W - 3} 258 ${W - 5}"/>`
+}
+
 function fieldOutfit(id: string, long = false): string {
   // A tailored olive blazer (sloped shoulders, nipped waist, notched lapels, one button) over a cream silk
   // blouse, with a fine gold chain and a small leaf pendant. The collar stands up behind her neck.
@@ -919,8 +936,8 @@ ${brush([224, 424], [228, 460], [222, 500], 0.3, 1.8, 0.3, C.oliveDeep, ' opacit
 ${long
     ? `<path fill="${C.oliveShade}" stroke="${C.oliveLine}" stroke-width="1.3" stroke-linejoin="round" d="M128 520 L170 523 L169 534 L127 531 Z M272 520 L230 523 L231 534 L273 531 Z"/>
 <path fill="none" stroke="${C.oliveLine}" stroke-width="1.4" stroke-linecap="round" d="M200 423 L200 566"/>
-<path class="cath-waist-seam" fill="none" stroke="${C.oliveLine}" stroke-width="1.3" stroke-linecap="round" opacity="0.8" d="M133 ${JACKET_WAIST} Q166 ${JACKET_WAIST + 6} 198 ${JACKET_WAIST + 4} M202 ${JACKET_WAIST + 4} Q234 ${JACKET_WAIST + 6} 267 ${JACKET_WAIST}"/>
-<path ${stitch} d="M134 ${JACKET_WAIST + 4} Q166 ${JACKET_WAIST + 10} 197 ${JACKET_WAIST + 8} M203 ${JACKET_WAIST + 8} Q234 ${JACKET_WAIST + 10} 266 ${JACKET_WAIST + 4}"/>
+<path class="cath-waist-seam" fill="none" stroke="${C.oliveLine}" stroke-width="1.3" stroke-linecap="round" opacity="0.8" d="M141 ${JACKET_WAIST} Q170 ${JACKET_WAIST + 6} 198 ${JACKET_WAIST + 4} M202 ${JACKET_WAIST + 4} Q230 ${JACKET_WAIST + 6} 259 ${JACKET_WAIST}"/>
+${fieldBelt()}
 <path fill="none" stroke="${C.oliveDeep}" stroke-width="1.2" stroke-linecap="round" opacity="0.55" d="M160 380 Q163 ${JACKET_WAIST - 30} 162 ${JACKET_WAIST + 6} M240 380 Q237 ${JACKET_WAIST - 30} 238 ${JACKET_WAIST + 6}"/>
 <path ${stitch} d="M114 598 L190 598 M210 598 L286 598"/>
 ${brush([200, 470], [199, 520], [200, 560], 0.3, 1.4, 0.3, C.rim, ' opacity="0.4"')}`
@@ -1178,13 +1195,30 @@ function samplePath(d: string, steps = 10): { pts: [number, number][]; joints: n
   return { pts, joints }
 }
 
-/** Plan item 808: a sleeve's outline as a filled shape, `w0` wide at the shoulder narrowing to `w1` at the wrist. */
-function taperOutline(pts: readonly [number, number][], w0: number, w1: number, dx = 0, dy = 0): string {
+/** Plan item 961: a sleeve's width along its path, as a fraction of its shoulder width `w0` at index k of n: full over
+ *  the upper arm, taken in at the elbow (index `elbow`), easing out over the forearm and narrowing to the wrist (`w1`
+ *  as a fraction). With no elbow (a one-segment sleeve) it narrows straight from shoulder to wrist. */
+export function sleeveProfile(k: number, n: number, elbow: number | undefined, w1: number): number {
+  const t = k / Math.max(1, n - 1)
+  if (elbow === undefined || elbow <= 0 || elbow >= n - 1) return 1 + (w1 - 1) * t
+  const e = elbow / (n - 1)
+  const atElbow = 0.74, forearm = Math.max(w1, 0.8)
+  if (t <= e) {
+    const u = t / e // the upper arm: full, a slight swell, then in to the elbow
+    return 1 + 0.06 * Math.sin(Math.PI * u * 0.8) + (atElbow - 1) * u * u
+  }
+  const u = (t - e) / (1 - e) // the forearm: out from the elbow, then down to the wrist
+  return u < 0.35 ? atElbow + (forearm - atElbow) * (u / 0.35) : forearm + (w1 - forearm) * ((u - 0.35) / 0.65)
+}
+
+/** Plan item 808: a sleeve's outline as a filled shape, `w0` wide at the shoulder narrowing to `w1` at the wrist. Plan
+ *  item 961: taken in at the elbow (`elbow`, a point index) and easing out over the forearm. */
+function taperOutline(pts: readonly [number, number][], w0: number, w1: number, dx = 0, dy = 0, elbow?: number): string {
   const n = pts.length
   const side = (sgn: number) => pts.map(([px, py], k) => {
     const [ax, ay] = pts[Math.max(0, k - 1)]!, [bx, by] = pts[Math.min(n - 1, k + 1)]!
     const len = Math.hypot(bx - ax, by - ay) || 1
-    const hw = (w0 + ((w1 - w0) * k) / Math.max(1, n - 1)) / 2
+    const hw = (w0 * sleeveProfile(k, n, elbow, w1 / w0)) / 2
     return `${n1(px + dx - ((by - ay) / len) * hw * sgn)} ${n1(py + dy + ((bx - ax) / len) * hw * sgn)}`
   })
   const a = side(1), b = side(-1).reverse()
@@ -1199,19 +1233,20 @@ function sleeve(d: string, w: number, cloth: Cloth, cuff: string): string {
     // at the shoulder, narrowing to the wrist, with drag folds across the elbow's bend and a cuff fitted to the wrist.
     const { pts, joints } = samplePath(d)
     const w0 = w * 1.12, w1 = w * 0.8
-    const outline = taperOutline(pts, w0, w1)
+    const elbow = joints.length > 1 ? joints[0] : undefined
+    const outline = taperOutline(pts, w0, w1, 0, 0, elbow)
     const folds = joints.slice(0, -1).map((j) => {
       const [px, py] = pts[j]!, [ax, ay] = pts[Math.max(0, j - 2)]!, [bx, by] = pts[Math.min(pts.length - 1, j + 2)]!
       const len = Math.hypot(bx - ax, by - ay) || 1
       const [ux, uy] = [(bx - ax) / len, (by - ay) / len], [nx, ny] = [-uy, ux]
-      const hw = (w0 + ((w1 - w0) * j) / (pts.length - 1)) / 2 - 2
+      const hw = (w0 * sleeveProfile(j, pts.length, elbow, w1 / w0)) / 2 - 2
       const arc = (o: number) => `M${n1(px + ux * o + nx * hw)} ${n1(py + uy * o + ny * hw)} Q${n1(px + ux * (o + 4))} ${n1(py + uy * (o + 4))} ${n1(px + ux * o - nx * hw * 0.5)} ${n1(py + uy * o - ny * hw * 0.5)}`
       return `<path class="cath-sleeve-fold" fill="none" stroke="${cloth.line}" stroke-width="1.2" stroke-linecap="round" opacity="0.5" d="${arc(-3)} ${arc(4)}"/>`
     }).join('')
     // Outline first, then the cloth over it, so the inside of a sharp elbow (where the outline folds over itself)
     // shows no stray seam.
     return `<path fill="${cloth.line}" stroke="${cloth.line}" stroke-width="4" stroke-linejoin="round" d="${outline}"/><path fill="${cloth.fill}" d="${outline}"/>
-<path fill="${cloth.shade}" opacity="0.45" d="${taperOutline(pts, w0 * 0.42, w1 * 0.42, -w * 0.22, w * 0.12)}"/>
+<path fill="${cloth.shade}" opacity="0.45" d="${taperOutline(pts, w0 * 0.42, w1 * 0.42, -w * 0.22, w * 0.12, elbow)}"/>
 <path ${cap} stroke="${C.rim}" stroke-width="${n1(w * 0.1)}" opacity="0.16" transform="translate(${n1(w * 0.26)} ${n1(-w * 0.12)})" d="${d}"/>${folds}
 <path ${cap} stroke="${cloth.line}" stroke-width="${n1(w1 + 5)}" d="${cuff}"/>
 <path ${cap} stroke="${cloth.cuff}" stroke-width="${n1(w1 + 1)}" d="${cuff}"/>`

@@ -33,9 +33,9 @@ describe('Cath full-body figure (plan item 292)', () => {
     const crown = 262 - (262 - 60) * FULL_HEAD
     const chin = 262 - (262 - 228) * FULL_HEAD
     const r = (chin - crown) / (FULL_SOLES - crown)
-    // Plan item 808: 1:6.5 to 1:7 heads.
-    expect(r).toBeGreaterThanOrEqual(1 / 7)
-    expect(r).toBeLessThanOrEqual(1 / 6.5)
+    // Plan item 808: 1:6.5 to 1:7 heads. Plan item 961: 13-14% of her height (the character bible's 7.5 heads, about).
+    expect(r).toBeGreaterThanOrEqual(0.13)
+    expect(r).toBeLessThanOrEqual(0.14)
     expect(cathSvg({ framing: 'full' })).toContain(`scale(${FULL_HEAD})`)
     expect(cathSvg({ framing: 'half' })).not.toContain(`scale(${FULL_HEAD})`)
   })
@@ -166,11 +166,11 @@ describe('contrapposto (plan item 886)', () => {
 // Plan item 909: the full figure drawn to the character bible's proportions. At 1440x900 the campaign's Cath stands
 // about 535 px from crown to soles; her pearls and pendant read 4 px+ there and her pointing hand 24 px+.
 describe('bible proportions (plan item 909)', () => {
-  it('a 14-16% head, shoulders 1.6x its width, hands, pearls and pendant at reading size', async () => {
+  it('a 13-14% head (plan item 961), shoulders 1.6x its width, hands, pearls and pendant at reading size', async () => {
     const { fullProportions } = await import('../shared/cath/cath')
     const p = fullProportions()
-    expect(p.head / p.figure).toBeGreaterThanOrEqual(0.14)
-    expect(p.head / p.figure).toBeLessThanOrEqual(0.16)
+    expect(p.head / p.figure).toBeGreaterThanOrEqual(0.13)
+    expect(p.head / p.figure).toBeLessThanOrEqual(0.14)
     expect(p.shoulders / p.headWidth).toBeGreaterThanOrEqual(1.6)
     const px = 535 / p.figure
     expect(p.pearl * px).toBeGreaterThanOrEqual(4)
@@ -187,5 +187,38 @@ describe('bible proportions (plan item 909)', () => {
     const bust = cathSvg({ framing: 'bust', pose: 'point' })
     expect(bust).not.toContain('cath-waist-seam')
     expect(bust).not.toContain(`scale(${FULL_HAND})`)
+  })
+})
+
+// Plan item 961 (critique: 'doll-proportioned: a small head, long tube legs and rigid arms'): her limbs taper at the
+// elbow and the knee, so none is one straight shape, and the field coat ties at the waist.
+describe('tapered limbs and a tied waist (plan item 961)', () => {
+  it('a sleeve narrows to the elbow, eases out over the forearm and narrows to the wrist', async () => {
+    const { sleeveProfile } = await import('../shared/cath/cath')
+    const n = 21, elbow = 10
+    const w = Array.from({ length: n }, (_, k) => sleeveProfile(k, n, elbow, 0.71))
+    expect(w[elbow]!).toBeLessThan(w[0]!)
+    expect(w[elbow]!).toBeLessThan(Math.max(...w.slice(elbow + 1, elbow + 6)))
+    expect(w[n - 1]!).toBeLessThan(Math.max(...w.slice(elbow + 1)))
+    // the upper arm swells a little before the elbow (not a straight taper)
+    expect(Math.max(...w.slice(1, elbow))).toBeGreaterThan(w[0]!)
+  })
+  it('each trouser leg is narrower at the knee than at the calf below it', () => {
+    const s = cathSvg({ framing: 'full' })
+    const legs = [...new Set([...s.matchAll(/<path fill="#AE8A5C" stroke="#5E4428" stroke-width="2" stroke-linejoin="round" d="([^"]+)"/g)].map((m) => m[1]!))]
+    expect(legs.length).toBe(2)
+    for (const d of legs) {
+      const nums = d.match(/-?[\d.]+/g)!.map(Number)
+      const at = (y: number) => {
+        const xs: number[] = []
+        for (let i = 0; i + 1 < nums.length; i += 2) if (nums[i + 1] === y) xs.push(nums[i]!)
+        return Math.max(...xs) - Math.min(...xs)
+      }
+      expect(at(688)).toBeLessThan(at(730))
+    }
+  })
+  it('the field coat ties at the waist at full length; the bust has no belt', () => {
+    expect(cathSvg({ framing: 'full' })).toContain('class="cath-belt"')
+    expect(cathSvg({ framing: 'bust' })).not.toContain('class="cath-belt"')
   })
 })
