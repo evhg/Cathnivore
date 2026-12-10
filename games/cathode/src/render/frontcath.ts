@@ -14,8 +14,8 @@ import { LAYER_NO_REFLECT } from "./reflection";
 import { buildGunDisplay } from "../game/viewmodel";
 
 /** Plan item 140: the painted face's expressions (the title's smirk, the class pick's). */
-/** Plan item 957: worried and delighted for the HUD's baked faces (the barks' moods). */
-export type FaceExpression = "smirk" | "determined" | "wink" | "worried" | "delighted";
+/** Plan item 957: worried, delighted and wince for the HUD's baked faces (the barks' moods; wince when she's hit). */
+export type FaceExpression = "smirk" | "determined" | "wink" | "worried" | "delighted" | "wince";
 /** Plan item 422: what her posing hand holds on the pick (each class's signature gun). */
 export type HeldProp = "rifle" | "shotgun" | "revolver" | "smg" | "launcher";
 
@@ -1893,7 +1893,8 @@ const skinLight =
         // (critique, 11-12 08:35), not the bible's knowing smirk.
         // Plan item 727: the determined look narrows her eyes (0.84 -> 0.74), a set, focused gaze: with the brows alone it
         // changed 1.1% of the title head's pixels against the smirk and read as the same face.
-        const lidK = expr === "determined" ? 0.74 : expr === "worried" ? 0.92 : expr === "delighted" ? 0.8 : 0.84;
+        // Plan item 957: the wince screws both eyes nearly shut (0.4), the lids pressed, not closed.
+        const lidK = expr === "determined" ? 0.74 : expr === "worried" ? 0.92 : expr === "delighted" ? 0.8 : expr === "wince" ? 0.4 : 0.84;
         const squash = () => {
           g.translate(0, ey);
           g.scale(1, lidK);
@@ -2012,8 +2013,9 @@ const skinLight =
         // Plan item 727: determined sets both brows lower (0.0022) and draws their inner heads down further (-0.0034 ->
         // -0.0058), so the knit reads at title distance.
         // Plan item 957: worried lifts both brows' inner heads (the tails stay), delighted lifts both brows a little.
-        const by = 0.0315 + raise - (expr === "wink" && sx > 0 ? 0.0018 : 0) - (expr === "determined" ? 0.0022 : 0) + (expr === "worried" ? 0.0012 : expr === "delighted" ? 0.0024 : 0);
-        const inner = expr === "determined" ? -0.0058 : expr === "worried" ? 0.0056 : expr === "delighted" ? 0.001 : 0;
+        // The wince sets both brows low (0.0028) and knits their inner heads hard down (-0.0066).
+        const by = 0.0315 + raise - (expr === "wink" && sx > 0 ? 0.0018 : 0) - (expr === "determined" ? 0.0022 : expr === "wince" ? 0.0028 : 0) + (expr === "worried" ? 0.0012 : expr === "delighted" ? 0.0024 : 0);
+        const inner = expr === "determined" ? -0.0058 : expr === "worried" ? 0.0056 : expr === "delighted" ? 0.001 : expr === "wince" ? -0.0066 : 0;
         // Plan item 205: a fuller, darker brow, so it holds as a stroke at title distance.
         // Plan item 275: fuller at the head, tapering to the tail, peaking two-thirds out.
         // Plan item 319 slice 9: a dark warm brown, not near-black, and a fifth slimmer at the head (the critique
@@ -2047,13 +2049,14 @@ const skinLight =
       // pick's turned head shows, as much as the smirk's) and its lips fuller (y 1.18 ->
       // 1.3), with a fainter crease: the acceptance critique read the Ghost's pick face as a blank stare (no half-smile).
       // Plan item 957: worried turns both corners down; delighted lifts both high.
-      const [lc, rc] = expr === "determined" ? [0.0036, 0.0054] : expr === "wink" ? [0.0028, 0.004] : expr === "worried" ? [-0.0018, -0.0008] : expr === "delighted" ? [0.0102, 0.0114] : [0.0032, 0.0078];
+      // The wince pulls them back and down, her right lower (a grimace through set teeth).
+      const [lc, rc] = expr === "determined" ? [0.0036, 0.0054] : expr === "wink" ? [0.0028, 0.004] : expr === "worried" ? [-0.0018, -0.0008] : expr === "delighted" ? [0.0102, 0.0114] : expr === "wince" ? [-0.0024, 0.0004] : [0.0032, 0.0078];
       // Plan item 289: a little wider again (1.3 -> 1.42), so the rose mouth carries at title distance.
       // Slice 89: the smirk wider still (1.42 -> 1.56): at title distance the mouth was a dot under the nose.
-      g.scale(expr === "smirk" ? 1.56 : expr === "delighted" ? 1.62 : expr === "worried" ? 1.3 : 1.42, expr === "determined" || expr === "worried" ? 1.3 : expr === "delighted" ? 1.5 : 1.45);
+      g.scale(expr === "smirk" ? 1.56 : expr === "delighted" ? 1.62 : expr === "worried" ? 1.3 : expr === "wince" ? 1.58 : 1.42, expr === "determined" || expr === "worried" ? 1.3 : expr === "delighted" ? 1.5 : expr === "wince" ? 1.12 : 1.45);
       // Plan item 319 slice 104: the line between the lips dips at its middle (the upper lip's foot with it), so the
       // corners turn up from it: with the line nearly straight the lifted corners read as a pout at the title and pick.
-      const dip = expr === "wink" ? 0.0012 : expr === "worried" ? 0.0006 : expr === "delighted" ? 0.0034 : 0.0018;
+      const dip = expr === "wink" ? 0.0012 : expr === "worried" || expr === "wince" ? 0.0006 : expr === "delighted" ? 0.0034 : 0.0018;
       g.translate(0, -my);
       // Slice 89: a lighter, glossier rose (#b02a4c -> #c8405e, the upper #86203c -> #a02c48): item 306's skin light
       // is rebuilt from the paint's luminance, so the darker rose drew as a brown smudge (the 11-18 17:10 critique).
@@ -2107,6 +2110,16 @@ const skinLight =
         g.beginPath();
         g.moveTo(0.0158, my + rc - 0.0006);
         g.quadraticCurveTo(0.0196, my + rc + 0.0004, 0.0204, my + rc + 0.0034);
+        g.stroke();
+      }
+      // Plan item 957: the wince shows her set teeth, an ivory band along the lips' line.
+      if (expr === "wince") {
+        g.strokeStyle = "#efe4da";
+        g.lineWidth = 0.0034;
+        g.lineCap = "round";
+        g.beginPath();
+        g.moveTo(-0.0118, my + lc * 0.7 + 0.0004);
+        g.bezierCurveTo(-0.006, my + 0.0008 - dip, 0.006, my + 0.0012 - dip, 0.012, my + rc * 0.7 + 0.0004);
         g.stroke();
       }
       // The gloss on the lower lip.

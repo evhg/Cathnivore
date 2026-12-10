@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { BookingRoom } from "../render/bookingphoto";
 import type { FaceExpression } from "../render/frontcath";
 
-export const BAKED_FACES: readonly FaceExpression[] = ["smirk", "determined", "wink", "worried", "delighted"];
+export const BAKED_FACES: readonly FaceExpression[] = ["smirk", "determined", "wink", "worried", "delighted", "wince"];
 export const FACE_SIZES = [256, 128] as const;
 /** Slice 3: the upright screen's cameo, about 200 CSS px on a 2-3x phone, needs her smirk sharper than 256. */
 export const FACE_LARGE: readonly FaceExpression[] = ["smirk"];

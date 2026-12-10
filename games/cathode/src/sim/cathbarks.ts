@@ -7,7 +7,7 @@
 export type CathBarkKind = "kill" | "headshot" | "reload" | "dry" | "hurt" | "pickup";
 
 /** Her face in the chip while she says it (the shared art's expressions). */
-export type CathBarkFace = "smirk" | "determined" | "worried" | "wink" | "delighted";
+export type CathBarkFace = "smirk" | "determined" | "worried" | "wink" | "delighted" | "wince";
 
 export interface CathBarkDef {
   lines: readonly string[];
@@ -23,7 +23,7 @@ export const CATH_BARKS: Readonly<Record<CathBarkKind, CathBarkDef>> = {
   headshot: { lines: ["Clean.", "Lights out.", "Mind your head."], face: "wink", chance: 0.6, coolMs: 16000 },
   reload: { lines: ["Reloading.", "Fresh mag.", "Topping up."], face: "determined", chance: 0.5, coolMs: 20000 },
   dry: { lines: ["Empty. Reload.", "Click. Reload, Cath."], face: "worried", chance: 1, coolMs: 12000 },
-  hurt: { lines: ["That stung.", "Get to cover.", "Keep moving.", "Breathe, Cath."], face: "worried", chance: 1, coolMs: 15000 },
+  hurt: { lines: ["That stung.", "Get to cover.", "Keep moving.", "Breathe, Cath."], face: "wince", chance: 1, coolMs: 15000 },
   pickup: { lines: ["Now we’re talking.", "I’ll take that.", "Finders keepers."], face: "delighted", chance: 1, coolMs: 4000 },
 };
 

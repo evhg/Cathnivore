@@ -12,7 +12,7 @@ import { showCredits } from "./credits";
 import { DamageRing, type HurtSource, type NadeMark } from "./dmgring";
 import { weaponArtSvg } from "./weaponart";
 import type { CathBarkFace } from "../sim/cathbarks";
-import { cathFaceFile, cathFaceImg, type BakedFace } from "./cathface";
+import { cathCameo, cathFaceFile, cathFaceImg, type BakedFace } from "./cathface";
 import type { WeaponClass } from "../sim/types";
 
 export interface HudState {
@@ -225,7 +225,7 @@ export class Hud {
     this.cathPic = el("span", "hud-cath-pic", this.cathChip);
     this.cathPic.setAttribute("aria-hidden", "true");
     // Plan item 957: every baked face fetched now, so a bark's face is in memory when it comes.
-    for (const f of ["smirk", "determined", "wink", "worried", "delighted"] as const) this.cathFaces.set(f, cathFaceImg(f));
+    for (const f of ["smirk", "determined", "wink", "worried", "delighted", "wince"] as const) this.cathFaces.set(f, cathFaceImg(f));
     this.cathLine = el("p", "hud-cath-line", this.cathChip);
     this.cathLine.setAttribute("aria-live", "polite");
     this.setCathFace("determined");
@@ -1413,6 +1413,7 @@ export class Hud {
   /** C14 (S9.7): the case note's lines, read each time the pause opens. */
   caseNote: (() => { objective: string; district: string; time: string; names: number }) | null = null;
   private noteObjective?: HTMLElement;
+  private noteFace?: HTMLElement;
   private noteFacts?: HTMLElement;
   private pauseBackFn?: () => boolean;
   /** Escape in the pause: a page goes back a level (true); on the menu itself it returns false (resume). */
@@ -1516,7 +1517,11 @@ export class Hud {
       // The case note (S9.7), set straight on the darkened street (C13T: no pinned card).
       const note = el("aside", "hud-pm-note", this.pause);
       note.setAttribute("aria-label", "The case");
-      el("p", "hud-pm-note-h", note).textContent = "The case";
+      // Plan item 957: her face heads the note, the sculpt's (the atlas), as the chip wears it when the pause opens.
+      const noteHead = el("div", "hud-pm-note-head", note);
+      this.noteFace = el("span", "hud-pm-note-cath", noteHead);
+      this.noteFace.setAttribute("aria-hidden", "true");
+      el("p", "hud-pm-note-h", noteHead).textContent = "The case";
       this.noteObjective = el("p", "hud-pm-note-obj", note);
       this.noteFacts = el("dl", "hud-pm-note-facts", note);
 
@@ -1776,6 +1781,10 @@ export class Hud {
       card.dataset.view = "menu";
       for (const pg of card.querySelectorAll(".hud-pm-page")) pg.classList.remove("is-on");
       if (this.pauseTitle) this.pauseTitle.textContent = "Pause";
+      if (this.noteFace) {
+        const face = (this.cathFaceNow || this.cathBase) as BakedFace;
+        if (this.noteFace.firstElementChild?.getAttribute("data-face") !== face) this.noteFace.replaceChildren(cathCameo(face, 128, "hud-pm-note-face"));
+      }
       const n = this.caseNote?.();
       if (n && this.noteObjective && this.noteFacts) {
         this.noteObjective.textContent = n.objective;

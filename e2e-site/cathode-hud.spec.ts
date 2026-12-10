@@ -378,6 +378,14 @@ test.describe('NIGHT SHIFT HUD (plan item 29)', () => {
     expect(spoken).toEqual({ line: true, face: 'smirk', text: 'Stay down.', img: 'smirk' })
     await expect(chip).not.toHaveClass(/is-speaking/, { timeout: 10_000 })
     await expect(chip).toHaveAttribute('data-face', 'determined')
+    // Plan item 957 slice 4: a hit's bark wears her wince (baked, loaded), swapped in the same task.
+    const hurt = await page.evaluate(() => {
+      ;(window as unknown as { cathode: C }).cathode.hud.cathSpeak('That stung.', 'wince', 2000)
+      const i = document.querySelector<HTMLImageElement>('.hud-cath .hud-cath-face')!
+      return { face: i.dataset.face, loaded: i.complete && i.naturalWidth }
+    })
+    expect(hurt).toEqual({ face: 'wince', loaded: 256 })
+    await expect(chip).not.toHaveClass(/is-speaking/, { timeout: 10_000 })
     // The weapon card: the Pin says what it is in the rounds' place; a gun shows its rounds (and on a desktop its art).
     await expect(page.locator('.hud-melee')).toBeVisible()
     await page.evaluate(() => {

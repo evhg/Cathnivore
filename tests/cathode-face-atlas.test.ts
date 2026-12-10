@@ -5,7 +5,7 @@ import { cathFaceFile } from '../games/cathode/src/ui/cathface'
 // @ts-expect-error: a plain ES module shared with the Node script
 import { FACE_ATLAS_MANIFEST, faceAtlasHash } from '../scripts/keyart-sources.mjs'
 
-const FACES = ['smirk', 'determined', 'worried', 'wink', 'delighted'] as const
+const FACES = ['smirk', 'determined', 'worried', 'wink', 'delighted', 'wince'] as const
 
 describe('NIGHT SHIFT face atlas (plan item 957)', () => {
   it("the HUD doesn't draw the shared 2D Cath", () => {

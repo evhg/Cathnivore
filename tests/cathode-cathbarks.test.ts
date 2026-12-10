@@ -11,7 +11,7 @@ describe("plan item 922: Cath's barks", () => {
   });
   it("keeps a gap between any two barks and a cooldown per kind", () => {
     const p = new CathBarkPacer(() => 0);
-    expect(p.say("hurt", 0)?.face).toBe("worried");
+    expect(p.say("hurt", 0)?.face).toBe("wince");
     expect(p.say("pickup", CATH_BARK_GAP_MS - 1)).toBeNull();
     expect(p.say("pickup", CATH_BARK_GAP_MS)?.kind).toBe("pickup");
     expect(p.say("hurt", CATH_BARK_GAP_MS * 2)).toBeNull();
