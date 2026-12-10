@@ -20,7 +20,7 @@ import { boardSky, skyArt } from './sky'
 import { lightVars, sceneLight, valleyLayers } from './valley'
 import { weekBeds, weekStrip } from './weekstrip'
 import { SPOTS, featureSvg, firstSpot, propSvg, valleyProps, weekFeatures } from './weekvalley'
-import { stakesSvg, surveyWeek, surveyorSvg, type SurveyWeek } from './survey'
+import { soldSvg, stakesSvg, surveyWeek, surveyorSvg, vanSvg, type SurveyWeek } from './survey'
 import { FOLK, FOLK_SPOTS, WALK_POSES, WALK_STOPS, folkStart, folkSvg, walkerHeight, walkStop } from './valleyfolk'
 import {
   arcLabel,
@@ -468,7 +468,7 @@ function placeWeekValley(): void {
   const pulled = !!survey && surveySeen !== null && survey.stakes < surveySeen.stakes
   const leaving = !!survey && surveySeen !== null && survey.gone && !surveySeen.gone
   if (survey) surveySeen = survey
-  const key = feats.map((f) => `${f.day}:${f.kind}`).join('|') + `|${props.join(',')}|${survey ? `${survey.stakes}:${survey.gone}` : '-'}`
+  const key = feats.map((f) => `${f.day}:${f.kind}`).join('|') + `|${props.join(',')}|${survey ? `${survey.stakes}:${survey.gone}:${survey.sold}` : '-'}`
   if (key !== keepsKey) {
     keepsKey = key
     layer.replaceChildren(
@@ -487,7 +487,8 @@ function placeWeekValley(): void {
             el.dataset.survey = 'surveyor'
             if (leaving) el.dataset.leaving = ''
             el.dataset.day = `${today}:surveyor`
-            el.innerHTML = surveyorSvg()
+            // (leaving, his white van waits beside him and drives off as he goes)
+            el.innerHTML = surveyorSvg() + (leaving ? `<span class="survey-van">${vanSvg()}</span>` : '')
             return el
           })()]
         : []),
@@ -499,6 +500,16 @@ function placeWeekValley(): void {
             el.dataset.stakes = String(survey.stakes)
             el.dataset.day = `${today}:stakes`
             el.innerHTML = stakesSvg(survey.stakes, pulled)
+            return el
+          })()]
+        : []),
+      ...(survey?.sold
+        ? [(() => {
+            const el = document.createElement('span')
+            el.className = 'valley-feature valley-sold'
+            el.dataset.survey = 'sold'
+            el.dataset.day = `${today}:sold`
+            el.innerHTML = soldSvg()
             return el
           })()]
         : []),
@@ -537,10 +548,10 @@ function placeWeekValley(): void {
     let placed = false
     const start = firstSpot(el.dataset.day ?? '')
     const spots = [...SPOTS.slice(start), ...SPOTS.slice(0, start)]
-    if (el.dataset.survey === 'stakes' && surveyAt) {
+    if ((el.dataset.survey === 'stakes' || el.dataset.survey === 'sold') && surveyAt) {
       const [sx, sy, sw] = surveyAt
       const dx = ((sw / 2 + size / 2 + 4) / st.width) * 100
-      spots.push([sx - dx, sy], [sx + dx, sy])
+      spots.push([sx - dx, sy], [sx + dx, sy], [sx - dx * 2, sy], [sx + dx * 2, sy])
     }
     for (let k = 0; k < spots.length && !placed; k++) {
       const [px, py] = spots[k]!
@@ -549,6 +560,8 @@ function placeWeekValley(): void {
       const x = st.left + (st.width * px) / 100, y = st.top + (st.height * py) / 100
       const box = new DOMRect(x - size / 2, y - tall[n]!, size, tall[n]!)
       const meets = (r: DOMRect) => r.left < box.right && box.left < r.right && r.top < box.bottom && box.top < r.bottom
+      // (inside the valley: the spots beside the surveyor can reach past its edge)
+      if (box.left < st.left + 2 || box.right > st.right - 2 || box.top < st.top) continue
       if (blocks.some(meets) || taken.some(meets) || (el.dataset.survey && hostBlocks.some(meets))) continue
       taken.push(box)
       el.style.setProperty('--vx', `${px}%`)

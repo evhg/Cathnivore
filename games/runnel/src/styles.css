@@ -4686,6 +4686,14 @@ body[data-mode='practice'] #week-slot {
    valley's grain). */
 .valley-feature.valley-survey { width: 76px; height: 76px; }
 .valley-feature.valley-stakes { width: 72px; height: 36px; }
+/* a short week's SOLD board (item 956), and his white van, which drives off with him */
+.valley-feature.valley-sold { width: 56px; height: 56px; }
+.valley-survey .survey-van { position: absolute; left: -70%; bottom: 0; width: 78%; height: 39%; animation: survey-van-go 1200ms 1000ms ease-in both; }
+.valley-survey .survey-van svg { display: block; width: 100%; height: 100%; }
+@keyframes survey-van-go { to { translate: 220% 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .valley-survey .survey-van { animation-name: survey-fade; }
+}
 /* a solve pulls one stake (after the bloom, 0.9 s in) and the fifth solve sends him off: he fades out over 1.2 s */
 .valley-stakes .stake-pulled { animation: stake-pull 700ms 900ms ease-out both; transform-box: fill-box; transform-origin: 50% 100%; }
 .valley-survey[data-leaving] { animation: survey-leave 1200ms 1000ms ease-in both; }
@@ -5355,6 +5363,7 @@ body[data-mode='sunday'] .rail > .cal-title:first-of-type {
 @media (min-width: 1100px) {
   [data-tile-e] .valley-feature.valley-survey { width: max(76px, calc(var(--tile-e) * 1.1)); height: max(76px, calc(var(--tile-e) * 1.1)); }
 }
+[data-tile-e] .valley-feature.valley-sold { width: max(40px, calc(var(--tile-e) * .8)); height: max(40px, calc(var(--tile-e) * .8)); }
 [data-tile-e] .valley-feature.valley-stakes { width: max(48px, calc(var(--tile-e) * .8)); height: max(24px, calc(var(--tile-e) * .4)); }
 @media (max-width: 600px) and (orientation: portrait) and (min-height: 700px) {
   .stage[data-tile-e] { --sh: clamp(42px, calc(var(--tile-e) * 1.2), 60px); }

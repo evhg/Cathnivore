@@ -16,11 +16,17 @@ export interface SurveyWeek {
   solved: number
   /** Whether the surveyor has packed up (SURVEY_HOLD days solved). */
   gone: boolean
+  /** A SOLD board stands in the valley: last week was played but ended short of SURVEY_HOLD, and nothing is solved
+   *  yet this week (this week's first solve takes it down). */
+  sold: boolean
 }
+
+const weekBefore = (day: string): string => new Date(Date.parse(`${day}T00:00:00Z`) - 7 * 86_400_000).toISOString().slice(0, 10)
 
 export function surveyWeek(today: string, results: Record<string, DailyResult>): SurveyWeek {
   const solved = weekDays(today, results).filter((d) => d.state === 'solved').length
-  return { stakes: 7 - solved, solved, gone: solved >= SURVEY_HOLD }
+  const last = weekDays(weekBefore(today), results).filter((d) => d.state === 'solved').length
+  return { stakes: 7 - solved, solved, gone: solved >= SURVEY_HOLD, sold: solved === 0 && last > 0 && last < SURVEY_HOLD }
 }
 
 const INK = '#2b2f36'
@@ -72,6 +78,33 @@ export function stakesSvg(n: number, pulled = false): string {
         return pulled && i === all - 1 ? `<g class="stake-pulled">${stake}</g>` : stake
       })
       .join('') +
+    '</svg>'
+  )
+}
+
+/** The SOLD board Hollowell stakes on a short week's valley: an estate agent's post and its orange board, 48 x 48. */
+export function soldSvg(): string {
+  return (
+    '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+    '<ellipse cx="14" cy="46" rx="8" ry="1.6" fill="#2a2018" opacity=".22"/>' +
+    `<path d="M12 46V6h4v40z" fill="${GLOSS}" stroke="${INK}" stroke-width="1.2"/>` +
+    `<path d="M16 9h26v4H16z" fill="${GLOSS}" stroke="${INK}" stroke-width="1.1"/>` +
+    `<path d="M20 13v3M38 13v3" stroke="${INK}" stroke-width="1"/>` +
+    `<rect x="17" y="16" width="25" height="15" rx="1.5" fill="${ORANGE}" stroke="${INK}" stroke-width="1.2"/>` +
+    '<text x="29.5" y="27.2" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="9" fill="#fff">SOLD</text>' +
+    '</svg>'
+  )
+}
+
+/** His white van (the surveyor's, driving off when five days are solved), 48 x 24, facing right. */
+export function vanSvg(): string {
+  return (
+    '<svg viewBox="0 0 48 24" aria-hidden="true">' +
+    '<ellipse cx="24" cy="22.5" rx="20" ry="1.5" fill="#2a2018" opacity=".22"/>' +
+    `<path d="M3 19V6c0-1.2 1-2 2-2h24l10 6 6 2v7z" fill="${GLOSS}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>` +
+    `<path d="M30 6l7 5h-7z" fill="#9fd3ee" stroke="${INK}" stroke-width=".9"/>` +
+    `<path d="M3 13h42" stroke="${ORANGE}" stroke-width="2"/>` +
+    `<circle cx="12" cy="19.5" r="3" fill="${INK}"/><circle cx="36" cy="19.5" r="3" fill="${INK}"/>` +
     '</svg>'
   )
 }

@@ -9,6 +9,8 @@ const today = new Date().toISOString().slice(0, 10)
 const dow = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7
 const results = {}
 for (let i = 0; i < Math.min(+solvedN, dow); i++) results[new Date(Date.parse(`${today}T00:00:00Z`) - (dow - i) * 864e5).toISOString().slice(0, 10)] = { taps: 20, par: 20, ms: 60000 }
+// (LAST=n: n days of last week solved too, for the SOLD board)
+for (let i = 0; i < +(process.env.LAST ?? 0); i++) results[new Date(Date.parse(`${today}T00:00:00Z`) - (dow + 7 - i) * 864e5).toISOString().slice(0, 10)] = { taps: 20, par: 20, ms: 60000 }
 await p.addInitScript((r) => localStorage.setItem('runnel:v1', JSON.stringify({ version: 1, lessonDone: true, results: r })), results)
 await p.goto('http://localhost:4180/runnel/?nohelp'); await p.waitForTimeout(4000)
 console.log(JSON.stringify(await p.evaluate(() => {
