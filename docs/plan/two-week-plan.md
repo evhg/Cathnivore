@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane A, 2026-12-10 10:25 UTC
+Planning: lane A, 2026-12-10 10:25 UTC (done 10:40: items 961-965)
 
 
 
@@ -9120,3 +9120,59 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 6. *(fixed 2026-12-10 lane B: on a phone title Bea's drawing is 52 px and pinned 18 px lower, under Saltmarsh's badge (it covered its right half), still inside the board and 12 px+ off the edge (item 84's spec); the picture's names were made full by 954 line 2; probe scripts/cath-960-title-bea.mjs; e2e title-* P+D)* cath-title-P (about 315-360 x 355-395): Saltmarsh's count badge is clipped under the MUM postcard; the board picture's region names read about 11 px.
 7. *(fixed 2026-12-10 lane B: the desktop opening preview's names are 17 units at the board's 0.74 scale, 12.5 px (were 10.4); probe scripts/cath-960-setup-names.mjs; e2e setup-* P+D)* cath-setup-D (360-690 x 465-680): the setup board's region names are about 9-10 px serif on cream.
 8. *(fixed 2026-12-10 lane A: round 1's slate grows to the art box (to 70cqi; BeaPage draws 80-140 units tall from a ResizeObserver, 80 from round 2), the blank band at 1440x900 56 -> 18 px; a tall slate chalks 'a Trust and a Land bar each' and rounds 1 and 10 under the dots. 1920x1080 still has ~100 px spare above and below (the slate is width-bound); probe scripts/cath-960-rail.mjs)* *(lane B note: the blank band is item 889's `justify-content: center` on the empty ledger's Bea page (table.css ~8123) centring a 144 px-max tally in the rail's spare room; fix with the art growing or the page starting at the top, against item 889/918's specs)* cath-game-D (40-300 x 515-690): round 1's left rail is a blank band under 'Opening balance 10 Trust · 10 Land' and a dark box holding only '10 rounds to tally' (item 918 said it was filled): fill it or give the room to the board.
+
+## 961. [ ] All games: Cath's full figure drawn to the character bible *(plan1210b)*
+- **Today** (portfolio-D 1210-1335 x 190-670; cath-campaign-D 770-910 x 350-880): the full-length Cath is stiff and doll-proportioned: a small head, long tube legs and rigid arms. The busts (cath-title-D, cath-setup-D) read as another artist's work (VISION's character bible).
+- **Build:**
+  - Redraw her full figure in `shared/cath/` at about 7.5 heads tall, with a hip-shifted stance and a tailored jacket with a waist.
+  - Draw three poses (pointing, presenting, waving).
+  - Use them on the portfolio hero, Cathnivore's campaign screen and Hedgerow's briefing.
+- **Accept:**
+  - Her head is 13-14% of the figure's height (a unit test measures the SVG).
+  - Her limbs taper at the elbow and knee; none is a single straight shape.
+  - Shots P and D of the portfolio and campaign, before and after; keyart-fresh passes after a re-shoot.
+- **Size:** 2
+
+## 962. [ ] NIGHT SHIFT: a street crowd with real silhouettes *(plan1210b)*
+- **Today** (ns-street-P 2x 470-700 x 380-550 and 1180-1300 x 370-500): the passers-by are grey, blocky capsule figures, breaking the rain-lit street (VISION's NIGHT SHIFT look).
+- **Build:**
+  - Make 4-6 passer-by types from the jointed-body kit (umbrella, trench, vendor, couple).
+  - Give each its own palette and a walk or idle cycle.
+  - Use LODs or instancing so the far ones stay cheap.
+- **Accept:**
+  - The street shot shows 4 or more distinct silhouettes at P and D.
+  - Phone firefight-12 draw calls rise by 20 or fewer (`scripts/cathode-perf.mjs`, run alone).
+  - A spec counts the types present.
+- **Size:** 2
+
+## 963. [ ] Runnel: the solve runs as water, and the desktop win card leaves the board clear *(plan1210b)*
+- **Today** (runnel-solved-D 540-1175 x 600-835): the win card covers the board's bottom third, so the payoff (every field watered) is hidden, and the 'Bea's garden' tag sits half under it (1085-1185 x 822-840). **Measure first:** what the solve already animates (the bloom, item 956's stake pull).
+- **Build:**
+  - On a solve the water runs out from the spring along the network, tile by tile (about 60 ms a tile), each field blooming as it arrives.
+  - At D the card then docks beside the board, not over it.
+  - Under reduced motion, one fade.
+- **Accept:**
+  - The run takes 1.4 s or less on the daily board.
+  - At D the card covers no tile and the garden tag shows whole (a spec compares the boxes).
+  - Shots P and D, mid-run and after.
+- **Size:** 1-2
+
+## 964. [ ] Cathnivore D: the rail's chalkboard as a live Trust and Land race *(plan1210b)*
+- **Today** (cath-game-D 40-295 x 560-735): a large dark slate reads only '10 rounds to tally' in round 1. It is the biggest dead area on the game screen.
+- **Build:**
+  - A chalk track for rounds 1-10, with Trust and Land markers that move each round and a lane for Hollowell's threat.
+  - From round 1 it shows the win and loss lines and a faint projection.
+  - Cath's line under it becomes a small chalk caption.
+- **Accept:**
+  - In round 1, 60% or more of the slate carries drawn content.
+  - The markers move in 250-400 ms.
+  - Its text reads at 4.5:1 or better.
+  - A unit test covers the markers' positions; shots at D (P unchanged).
+- **Size:** 1
+
+## 965. [ ] Critique bug batch (plan1210b)
+1. cath-game-P (70-110 x 358-375) and D (820-860 x 475-505): Cath's advice arrow (item 958) runs over 'Oakvale' (it reads 'Dakvale') and over Oakvale's number badge.
+2. cath-game-P (140-385 x 248-268): 'Kingsmarket' butts into 'Brindle Hills', and 'Rivermead' is clipped at the board's right edge.
+3. ns-title-P (2x 420-740 x 310-345): '5 NAMES LEFT' runs into the HOLLOWELL sign's letters behind it; it needs a scrim or a shadow.
+4. hedge-l27-3d-D (745-800 x 240-410) and P (2x 600-660 x 560-740): the 3D Cath stands about three lorries tall, taller than the windmill's base, over the duck pond.
+5. Cathnivore D, some deals: the held last hand card's right edge slides under the draw pile (item 936's note; `scripts/cath-936-pile.mjs` reads the clearance).
