@@ -3981,7 +3981,10 @@ html.no-animations .table-cath-line { animation: none; }
   .action-tray .actions .action-item > button:first-child .action-name:has(+ .action-effect-ability:not([data-long])) :is(.action-verb, .action-prefix) { display: none; }
   /* (a line longer than the face holds under a two-line name gives way, and 'Buy' comes back: Game.tsx's data-long) */
   .action-tray .actions .action-item > button:first-child .action-effect-ability[data-long] { display: none; }
-  .action-tray .actions .action-item > button:first-child .action-effect { font-size: max(var(--fs-label), .8125rem); color: color-mix(in srgb, currentColor 86%, transparent); }
+  /* (and so does one the card still can't hold once its picture has stepped down: Game.tsx's data-shed) */
+  .action-tray .actions .action-item > button[data-shed]:first-child .action-effect-ability { display: none; }
+  /* (and the region line, 'in Brindle Hills', '+1 Stall, you pick': 13 px in the same ink, was 12 px at 72%) */
+  .action-tray .actions .action-item > button:first-child :is(.action-effect, .action-pick) { font-size: max(var(--fs-label), .8125rem); color: color-mix(in srgb, currentColor 86%, transparent); }
 }
 
 /* Plan item 166: on the table's fanned hand the leaf sits on the card's top edge, centred, so it never hangs

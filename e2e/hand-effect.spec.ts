@@ -94,7 +94,8 @@ for (const width of [360, 390]) {
         const hit = (a?: DOMRect, b?: DOMRect) => !!a && !!b && b.width > 0 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3
         const svgs = [...ch.querySelectorAll('svg')].map((s) => s.getBoundingClientRect().width)
         const cs = getComputedStyle(ch)
-        return { label: it.textContent?.slice(0, 30), svgs, fs: parseFloat(cs.fontSize), gain: ch.classList.contains('action-gain'), free: ch.classList.contains('action-free'), dashed: cs.borderTopStyle === 'dashed',
+        const f = it.querySelector(':scope > button:first-child')!
+        return { label: it.textContent?.slice(0, 30), over: f.scrollHeight - f.clientHeight, svgs, fs: parseFloat(cs.fontSize), gain: ch.classList.contains('action-gain'), free: ch.classList.contains('action-free'), dashed: cs.borderTopStyle === 'dashed',
           overName: hit(box(ch), box(it.querySelector('.action-name'))), overI: hit(box(ch), box(it.querySelector('.tooltip-info'))) }
       })
       for (const w of m.svgs) expect(w).toBeGreaterThanOrEqual(19.5)
@@ -102,6 +103,8 @@ for (const width of [360, 390]) {
       if (!m.free) expect(m.dashed, JSON.stringify(m)).toBe(m.gain)
       if (m.gain) gains++
       expect(m.overName).toBe(false)
+      // nothing on the face runs past its foot (a too-full card sheds its ability line: data-shed)
+      expect(m.over, m.label).toBeLessThanOrEqual(1)
       if (process.env.SHOT_936) await c.screenshot({ path: `${process.env.SHOT_936}-${width}-${k}.png` })
       expect(m.overI, JSON.stringify(m)).toBe(false)
     }

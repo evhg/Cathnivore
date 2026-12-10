@@ -1800,12 +1800,19 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
     tightKeyRef.current = key
     const wasTight = buttons.filter((b) => b.hasAttribute('data-tight'))
     for (const b of buttons) b.removeAttribute('data-tight')
+    if (!isDesktop) for (const b of buttons) b.removeAttribute('data-shed')
     const tight = buttons.filter((b) => {
       if (isDesktop) return [...b.children].some((c) => c instanceof HTMLElement && c.offsetTop + c.offsetHeight > b.clientHeight - 2)
       const bottom = b.getBoundingClientRect().bottom
       return b.scrollHeight > b.clientHeight + 1 || [...b.children].some((c) => c.getBoundingClientRect().bottom > bottom + 1)
     })
     for (const b of tight) b.setAttribute('data-tight', '')
+    // Plan item 936: a phone card still too full with its picture stepped down (at 360 'Seed Library / Grafts +1 Mark'
+    // ran 9 px past the card's foot) sheds its ability line; its 'i' and spoken name keep it. Read after every write.
+    if (!isDesktop) {
+      const shed = tight.filter((b) => b.querySelector('.action-effect-ability') && b.scrollHeight > b.clientHeight + 1)
+      for (const b of shed) b.setAttribute('data-shed', '')
+    }
     if (isDesktop && (dealFailRef.current || tight.length !== wasTight.length || tight.some((b) => !wasTight.includes(b)))) refanRef.current?.()
   })
   // Plan item 141: on a phone the card strip scrolls sideways, so after each move the card Cath suggests is
