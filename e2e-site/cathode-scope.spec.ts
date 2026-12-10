@@ -87,7 +87,11 @@ test.describe("NIGHT SHIFT: the Ghost's scope (plan item 953)", () => {
     await headshot(page)
     await page.waitForFunction(() => ((window as unknown as W).cathode.scopeBeats ?? 0) >= 1, null, { timeout: 60_000 })
     await expect.poll(() => page.evaluate(() => (window as unknown as W).cathode.killcamState().scale), { timeout: 20_000, intervals: [50] }).toBeLessThanOrEqual(0.4)
-    await expect.poll(() => page.evaluate(() => (window as unknown as W).cathode.killcamState().scale), { timeout: 30_000 }).toBe(1)
+    // The beat is 0.8 s held and 0.15 s out in real time, and a frame advances it by 50 ms at most, so under
+    // SwiftShader it takes about 19 frames: judge the return in frames (a slow runner drew under 1 fps here).
+    const slowAt = await page.evaluate(() => (window as unknown as W).cathode.stats.frames)
+    await page.waitForFunction(() => (window as unknown as W).cathode.killcamState().scale === 1, null, { timeout: 200_000 })
+    expect(await page.evaluate(() => (window as unknown as W).cathode.stats.frames) - slowAt).toBeLessThanOrEqual(40)
     // The frame, kept as a halftone still for the debrief.
     await expect
       .poll(() => page.evaluate(() => (window as unknown as W).cathode.visitStills().find((x) => x.caption.includes('Through the glass'))?.src.slice(0, 15) ?? ''), { timeout: 30_000 })
