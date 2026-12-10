@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test'
 
 // Plan item 150: each chapter card is a painted scene of its regions with its producer at a stall; a won chapter's
-// scene is coloured in (the co-op's bunting and the sun's rays), a locked one waits at dusk under a wax seal (item 279).
+// scene is coloured in (the co-op's bunting and the sun's rays), a locked one waits at dusk under a wax seal (item 279;
+// on a phone's postcard the seal is on the card's back, item 967).
 test('chapter scenes: the producer at a stall, bunting once won, sealed while locked', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.setItem('cathnivore:campaign:v1', JSON.stringify({ version: 1, completed: ['fresh-meat'], tutorialDone: true })))
@@ -16,7 +17,8 @@ test('chapter scenes: the producer at a stall, bunting once won, sealed while lo
       shapes: e.querySelectorAll('path, rect, circle, ellipse, polygon').length,
       stall: e.querySelectorAll('.cmp-vig-stall').length,
       bunting: e.querySelectorAll('.cmp-vig-bunting .cmp-vig-flag').length,
-      sealed: e.classList.contains('is-sealed') && !!e.querySelector('.cmp-vig-seal'),
+      // (plan item 967: a phone's postcard crops its print below the flap, so the seal is pressed on the card's back)
+      sealed: e.classList.contains('is-sealed') && !!(e.querySelector('.cmp-vig-seal') ?? e.closest('.cmp-card')?.querySelector('.cmp-sealed-wax')),
     })),
   )
   expect(states.length).toBe(6)

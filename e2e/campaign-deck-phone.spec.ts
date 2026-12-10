@@ -44,6 +44,20 @@ test('the phone campaign is a deck of postcards that a swipe and the arrow keys 
   })
   await expect(open).toHaveAttribute('data-chapter', 'growing-season', { timeout: 1_000 })
   await expect(page.locator('.cmp-pin.is-picked')).toHaveAttribute('data-chapter', 'growing-season', { timeout: 250 })
+  // ... and lights its home region and draws the road to its stop
+  await expect(page.locator('.cmp-map-svg [data-region="oakvale"]')).toHaveAttribute('data-lit', 'true')
+  await expect(page.locator('.cmp-map-route')).toHaveAttribute('data-to', 'growing-season')
+  // a sealed postcard's back carries the co-op's seal and Cath's teaser
+  const back = open.locator('.cmp-sealed-back')
+  await expect(back.locator('.cmp-sealed-wax')).toBeVisible()
+  await expect(back.locator('.cmp-teaser')).toContainText('wellies')
+  await expect(back.locator('.cmp-sealed-when')).toHaveText(/chapter 2/i)
+  const wax = await back.locator('.cmp-sealed-wax').boundingBox()
+  expect(wax!.width).toBeGreaterThanOrEqual(40)
+
+  // the last card is narrower than a step, so the deck's end opens it (it stopped 8 px short and never did)
+  await page.locator('.cmp-path').evaluate((list) => list.scrollTo({ left: list.scrollWidth, behavior: 'instant' as ScrollBehavior }))
+  await expect(open).toHaveAttribute('data-chapter', 'kingsmarket', { timeout: 1_000 })
 
   // the arrow keys step the focus along the deck
   const cards = page.locator('.cmp-path > .cmp-stop > .cmp-card')

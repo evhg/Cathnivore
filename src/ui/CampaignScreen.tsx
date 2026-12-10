@@ -15,7 +15,7 @@ import { fitWand } from '../../shared/cath/aim'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DEPART_MS, DEPART_STILL_MS, departFrame, departureOn } from './departure'
 import { playCues } from '../platform/sound'
-import { campaignFace, campaignLine } from '../content/campaignLines'
+import { campaignFace, campaignLine, SEALED_TEASERS } from '../content/campaignLines'
 import { buntingFlags, chaptersWon } from './campaignBunting'
 
 // SPEC 10.1 campaign screen, drawn as a journey across Marrow (ROADMAP 9): each chapter is a stop on a
@@ -523,6 +523,46 @@ function ProgressBunting({ chapters, completed, chosen, onPoint }: { chapters: C
   )
 }
 
+/** The co-op's wax seal: a twelve-point blob of wax, a rim and a leaf, centred on 0 0 (about 28 units across). */
+function CoopSeal() {
+  return (
+    <>
+      <path
+        className="cmp-vseal-wax"
+        d={Array.from({ length: 12 }, (_, k) => {
+          const a = (k / 12) * Math.PI * 2
+          const r = k % 2 ? 12.5 : 14
+          return `${k ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`
+        }).join(' ') + ' Z'}
+      />
+      <circle className="cmp-vseal-rim" r={9.5} />
+      <path className="cmp-vseal-leaf" d="M-5 4 C-5 -3 0 -7 6 -6 C6 0 2 5 -5 4 Z M-5 4 L3 -3" />
+      <path className="cmp-vseal-shine" d="M-9 -6 A11 11 0 0 1 -3 -10.5" />
+    </>
+  )
+}
+
+/** Plan item 967: a sealed postcard's back on a phone's deck: the co-op's seal pressed under its title, Cath's teaser
+ *  in her hand beside it, and when it opens. */
+function SealedBack({ chapter, after }: { chapter: Chapter; after: number }) {
+  const teaser = SEALED_TEASERS[chapter.id]
+  return (
+    <span className="cmp-sealed-back" data-sealed-back={chapter.id}>
+      <svg className="cmp-sealed-wax" viewBox="-16 -16 32 32" aria-hidden="true" focusable="false">
+        <CoopSeal />
+      </svg>
+      <span className="cmp-sealed-words">
+        {teaser && (
+          <span className="cmp-teaser">
+            {teaser} <span className="cmp-teaser-sign">Cath</span>
+          </span>
+        )}
+        <span className="cmp-sealed-when">Opens when chapter {after} is won</span>
+      </span>
+    </span>
+  )
+}
+
 function ChapterVignette({ chapter, state, mini = false, slice = false }: { chapter: Chapter; state: 'locked' | 'current' | 'done'; mini?: boolean; slice?: boolean }) {
   const locked = state === 'locked'
   const producer = chapter.producers[0]
@@ -635,20 +675,12 @@ function ChapterVignette({ chapter, state, mini = false, slice = false }: { chap
           landmarks and stall in silhouette, a seal pressed with a leaf at its heart. */}
       {/* Item 435: the locked chapter is a letter not yet opened: the envelope's flap folds down over the scene to the
           co-op's seal at its point (plan item 696: the seal 26 px across on the rail's 108 px print, was 19). */}
-      {locked && <path className="cmp-vig-flap" d={`M1 1 L${VIG_W / 2} 34 L${VIG_W - 1} 1 Z`} />}
-      {locked && (
+      {/* (plan item 967: a phone's postcard crops the print to a band below the flap's point, so its seal goes on the
+          envelope's back under the title instead, `SealedBack`) */}
+      {locked && !slice && <path className="cmp-vig-flap" d={`M1 1 L${VIG_W / 2} 34 L${VIG_W - 1} 1 Z`} />}
+      {locked && !slice && (
         <g className="cmp-vig-seal" transform={`translate(${VIG_W / 2} 33) scale(1.15)`}>
-          <path
-            className="cmp-vseal-wax"
-            d={Array.from({ length: 12 }, (_, k) => {
-              const a = (k / 12) * Math.PI * 2
-              const r = k % 2 ? 12.5 : 14
-              return `${k ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`
-            }).join(' ') + ' Z'}
-          />
-          <circle className="cmp-vseal-rim" r={9.5} />
-          <path className="cmp-vseal-leaf" d="M-5 4 C-5 -3 0 -7 6 -6 C6 0 2 5 -5 4 Z M-5 4 L3 -3" />
-          <path className="cmp-vseal-shine" d="M-9 -6 A11 11 0 0 1 -3 -10.5" />
+          <CoopSeal />
         </g>
       )}
       <rect className="cmp-vig-frame" x={0.75} y={0.75} width={VIG_W - 1.5} height={VIG_H - 1.5} rx={9} />
@@ -939,9 +971,11 @@ export default function CampaignScreen({
           const list = e.currentTarget
           // (plan item 967: a card is narrower than the list, the next one peeking, so a step is a card's width)
           const step = Math.max(1, (list.firstElementChild as HTMLElement | null)?.offsetWidth ?? list.clientWidth)
-          const i = Math.round(list.scrollLeft / step)
+          // (the last card is narrower than a step, so the list's end stops short of its step: the end is the last card)
+          const end = list.scrollLeft >= list.scrollWidth - list.clientWidth - 2
+          const i = end ? chapters.length - 1 : Math.round(list.scrollLeft / step)
           const id = chapters[Math.max(0, Math.min(chapters.length - 1, i))]!.id
-          if (id !== open && Math.abs(list.scrollLeft - i * step) < 4) setPicked(id)
+          if (id !== open && (end || Math.abs(list.scrollLeft - i * step) < 4)) setPicked(id)
         }}
         onKeyDown={(e) => {
           // Plan item 373: the arrow keys step between the chapters (Enter or Space then starts the focused one);
@@ -1005,6 +1039,7 @@ export default function CampaignScreen({
                     <span className="sr-only">{isDone ? ' (completed)' : locked ? ' (locked)' : ''}</span>
                   </strong>
                   <span className="chapter-goal" title={chapter.goalDescription}>{(locked && chapter.goalShort) || chapter.goalDescription}</span>
+                  {phone && locked && <SealedBack chapter={chapter} after={i} />}
                 </span>
                 <span className="cmp-card-foot">
                   <span className="cmp-cast" aria-hidden="true">

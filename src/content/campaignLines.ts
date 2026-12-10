@@ -17,6 +17,18 @@ export const CAMPAIGN_LINES: Record<string, CampaignLine> = {
   kingsmarket: { line: 'Five regions and the Kingsmarket. This is the one they will write about.', expression: 'delighted' },
 }
 
+/**
+ * Plan item 967: on a phone's deck a sealed chapter's postcard is an envelope's back, and Cath has written one line on
+ * it under the co-op's seal: a teaser for what's inside, never its goal (the card already says that).
+ */
+export const SEALED_TEASERS: Record<string, string> = {
+  'word-of-mouth': 'Gossip runs faster than any cart. Make sure it runs our way.',
+  'growing-season': 'Bring your wellies. The weather has opinions.',
+  'the-plan': 'Pell has a clipboard. I have a friend. Guess who wins.',
+  'friends-in-low-places': 'The suits drink in the capital. We drink at the docks.',
+  kingsmarket: 'The big one. No peeking, love.',
+}
+
 /** Her line once every chapter is done. */
 export const CAMPAIGN_DONE_LINE: CampaignLine = { line: 'Every stall in Marrow is ours. Play any of it again. I will put the kettle on.', expression: 'delighted' }
 

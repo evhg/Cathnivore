@@ -1,0 +1,13 @@
+import { chromium } from 'playwright'
+const [out, idx = 2, dark] = process.argv.slice(2)
+const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH })
+const p = await b.newPage({ viewport: { width: +(process.env.W ?? 390), height: +(process.env.H ?? 844) }, hasTouch: true, isMobile: true, colorScheme: dark ? 'dark' : 'light' })
+await p.goto('http://localhost:4173/cathnivore/'); await p.waitForTimeout(1200)
+await p.getByText('Campaign', { exact: false }).first().click()
+await p.waitForTimeout(1500)
+const t0 = Date.now()
+await p.evaluate((i) => { const l = document.querySelector('.cmp-path'); l.scrollTo({ left: l.children[i].offsetLeft - l.children[0].offsetLeft, behavior: 'instant' }) }, +idx)
+await p.waitForTimeout(1200)
+console.log(JSON.stringify(await p.evaluate(() => ({ lit: [...document.querySelectorAll('[data-lit="true"]')].map((e) => e.dataset.region), route: !!document.querySelector('.cmp-map-route, [class*="route"] path'), open: document.querySelector('.cmp-stop.is-open')?.dataset.chapter, line: document.querySelector('.cmp-cath-line')?.textContent, back: document.querySelector('.cmp-stop.is-open .cmp-card')?.innerText }))))
+await p.screenshot({ path: out })
+await b.close()
