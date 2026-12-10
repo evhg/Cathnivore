@@ -4860,6 +4860,94 @@ function ShareResultButton({ text, withUrl = true }: { text: string; withUrl?: b
   )
 }
 
+/** Plan item 971: a desktop producer bubble's spot when where it was placed covers another face (the other producer's
+ *  head); null when it is clear. Searched by lifting it, sliding it and widening it, clear of the faces, the portraits,
+ *  the memo and the region plates, scored by how much of it lies over a hex (sampled against the polygons' real
+ *  outlines), then by how far it sits from its speaker. */
+function clearOfFaces(el: HTMLElement, at: DOMRect, map: DOMRect, left0: number, width0: number): { left: number; width: number; dy: number } | null {
+  const box = (r: DOMRect | Box) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom })
+  const union = (els: Element[]) => {
+    const rs = els.map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0)
+    return rs.length ? { left: Math.min(...rs.map((r) => r.left)), top: Math.min(...rs.map((r) => r.top)), right: Math.max(...rs.map((r) => r.right)), bottom: Math.max(...rs.map((r) => r.bottom)) } : null
+  }
+  const hard: Box[] = []
+  const own = el.parentElement
+  for (const p of document.querySelectorAll('.table-producers-desk .table-producer')) {
+    // the speaker's own head is left out: item 780's bubble may brush its top as it hangs over them
+    if (p === own) continue
+    const head = union([...p.querySelectorAll('.fig-head, .fig-hair-back')])
+    if (head) hard.push(head)
+  }
+  // only a face under it moves it: items 780 and 814 already placed it against the plates and the desk wing
+  const faces = hard.length
+  for (const s of ['[data-desk-wing] .rival', '.table-head .rival', '.map-wrap .region-plaque', '.table-head .plan-strip']) {
+    for (const e of document.querySelectorAll(s)) {
+      const r = e.getBoundingClientRect()
+      if (r.width > 0 && r.height > 0) hard.push(box(r))
+    }
+  }
+  const height = () => el.offsetHeight
+  const dy0 = parseFloat(el.style.getPropertyValue('--pl-dy') || '0')
+  // its foot is the fixed edge (bottom-anchored over its speaker): a wider bubble is shorter and its top comes down
+  const foot0 = at.top + el.offsetTop + el.offsetHeight - dy0
+  const meetsHard = (b: Box) => hard.some((o) => meets(b, o, 4))
+  const first = { left: left0, top: foot0 + dy0 - height(), right: left0 + width0, bottom: foot0 + dy0 }
+  if (!hard.slice(0, faces).some((o) => meets(first, o, 4))) return null
+  // Without Hollowell's desk wing the bubble never meets a hex's box (items 489, 632); only beside the wing may it lie
+  // over a hex's outer corner (item 780).
+  const wing = document.querySelector('[data-desk-wing] .rival')
+  // the hexes' outlines in screen space, for a point-in-polygon count
+  const polys: { x: number; y: number }[][] = []
+  const pboxes: Box[] = []
+  for (const hex of document.querySelectorAll('svg.map .region-hex')) {
+    // its outline: the hex's first polygon (the rest are its scenery)
+    const pg = hex.querySelector('polygon')
+    const m = pg?.getScreenCTM()
+    if (!pg || !m) continue
+    const poly = [...pg.points].map((pt) => ({ x: m.a * pt.x + m.c * pt.y + m.e, y: m.b * pt.x + m.d * pt.y + m.f }))
+    polys.push(poly)
+    pboxes.push({ left: Math.min(...poly.map((q) => q.x)), top: Math.min(...poly.map((q) => q.y)), right: Math.max(...poly.map((q) => q.x)), bottom: Math.max(...poly.map((q) => q.y)) })
+  }
+  // 10 px more: the rim's stroke reaches about 6 px past the polygon, and the speaker's lean tips the bubble a few px
+  if (!wing) hard.push(...pboxes.map((b) => ({ left: b.left - 10, top: b.top - 10, right: b.right + 10, bottom: b.bottom + 10 })))
+  const inside = (x: number, y: number) =>
+    polys.some((poly, k) => {
+      const pb = pboxes[k]!
+      if (x < pb.left || x > pb.right || y < pb.top || y > pb.bottom) return false
+      let c = false
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const a = poly[i]!, b = poly[j]!
+        if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) c = !c
+      }
+      return c
+    })
+  const seat = own?.getBoundingClientRect()
+  let best: { left: number; width: number; dy: number; score: number } | null = null
+  for (const width of [...new Set([width0, 200, 240, 280])]) {
+    el.style.setProperty('--pl-w', `${width}px`)
+    const h = height()
+    for (let dy = 40; dy >= -360; dy -= 8) {
+      const top = foot0 + dy - h
+      if (top < map.top + 4 || top + h > map.bottom - 4) continue
+      for (let left = map.left + 8; left + width <= map.right - 8; left += 12) {
+        const b = { left, top, right: left + width, bottom: top + h }
+        // near its speaker: the tail must read as theirs (a bubble slid off over Cath read as hers)
+        const cx = left + width / 2
+        if (seat && (cx < seat.left - 140 || cx > seat.right + 140)) continue
+        const base = (seat ? Math.abs(cx - (seat.left + seat.right) / 2) * 0.15 + Math.max(0, seat.top - (top + h)) * 0.15 : 0) + Math.abs(width - width0) * 0.05
+        if ((best && base >= best.score) || meetsHard(b)) continue
+        let over = 0
+        if (pboxes.some((pb) => meets(b, pb, 0)))
+          for (let x = left + 4; x < b.right; x += 12) for (let y = top + 4; y < b.bottom; y += 12) if (inside(x, y)) over++
+        const score = over * 3 + base
+        if (!best || score < best.score) best = { left, width, dy, score }
+      }
+    }
+  }
+  el.style.setProperty('--pl-w', `${width0}px`)
+  return best && { left: best.left, width: best.width, dy: best.dy }
+}
+
 /** Plan item 489: a producer's reply, a small speech bubble from their seat (aria-hidden: Cath's line is the table's
  *  announced voice; this is colour). Placed once it mounts: at a desktop table above their head, slid right clear of
  *  every hex and inside the map; on an upright phone over Cath's settled dock line, its tail at their busts. */
@@ -4965,6 +5053,18 @@ function ProducerLineBubble({ reply }: { reply: ProducerReply & { n: number } })
       }
       // Item 553: the tail points down at whoever is speaking, wherever the slide left the bubble (it sat fixed at the
       // bubble's right, so a slid bubble pointed at the other producer).
+      // Plan item 971: never over the other producer's face. With the board moved left the pair may stand with the
+      // speaker behind and left of the other one, and the slid bubble then landed on the other one's head: look for the
+      // nearest spot (lifted, slid, or wider) clear of every face, Hollowell's portrait and the region plates, with as
+      // little of it over a hex as can be.
+      const spot = clearOfFaces(el, at, map, left, width)
+      if (spot) {
+        left = spot.left
+        width = spot.width
+        el.style.setProperty('--pl-left', `${left - at.left}px`)
+        el.style.setProperty('--pl-w', `${width}px`)
+        el.style.setProperty('--pl-dy', `${spot.dy}px`)
+      }
       const seat = el.parentElement?.getBoundingClientRect()
       if (seat) el.style.setProperty('--pl-tail', `${Math.min(Math.max(seat.left + seat.width / 2 - left - 7, 14), width - 28)}px`)
       el.dataset.placed = 'map'

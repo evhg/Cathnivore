@@ -8506,3 +8506,11 @@ html.no-animations .cath-dock[data-table-first] .cath-dock-line { animation: non
   .board-drop { animation: board-drop-fade 1200ms linear both; }
   @keyframes board-drop-fade { 0%, 100% { opacity: 0; } 15%, 75% { opacity: 1; } }
 }
+
+/* Plan item 971: nothing sits on the board. On a big desktop the hexes (sized by height) ran right up to the right-hand
+   stack: Hollowell's memo over Saltmarsh's rim, Mara's crook on Shingle Bay's side. The board's picture keeps its size
+   and moves left into the room beside Cath (the svg's padding narrows its viewport, so the height-fitted board centres
+   further left); the producers are seated after it (Game.tsx's standProducers), so they stand clear of it. */
+@media (min-width: 1400px) and (min-height: 860px) {
+  .game.game[data-table-cath] .map-wrap svg.map { padding-right: var(--board-shift, 48px); box-sizing: border-box; }
+}
