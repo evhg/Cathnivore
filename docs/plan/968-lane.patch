@@ -1,5 +1,5 @@
 diff --git a/games/hedgerow/src/render3d/lanes.ts b/games/hedgerow/src/render3d/lanes.ts
-index 550eac5d..c1d5bd4a 100644
+index 550eac5d..da886c3c 100644
 --- a/games/hedgerow/src/render3d/lanes.ts
 +++ b/games/hedgerow/src/render3d/lanes.ts
 @@ -331,8 +331,12 @@ const PAINT: Paint[] = [
@@ -13,7 +13,7 @@ index 550eac5d..c1d5bd4a 100644
 + * soil's value: the path the game is about was the hardest thing to see). */
 +export const LANE_LIFT = "#b4a486";
 +/** The most a lifted road's mean sRGB luma may be (a pale gravel, under the bloom when sunlit). */
-+export const LANE_LUMA = 0.5;
++export const LANE_LUMA = 0.8;
  
  function laneTexture(act: number): THREE.Texture {
    let t = texCache.get(act);
@@ -50,3 +50,25 @@ index 550eac5d..c1d5bd4a 100644
    // Fade the sides into the verge: an alpha ramp across the lane.
    const st = laneStyle(act);
    ctx.globalCompositeOperation = "destination-in";
+diff --git a/games/hedgerow/src/render3d/terrain.ts b/games/hedgerow/src/render3d/terrain.ts
+index 4bf3f9c2..abf00585 100644
+--- a/games/hedgerow/src/render3d/terrain.ts
++++ b/games/hedgerow/src/render3d/terrain.ts
+@@ -703,7 +703,7 @@ export const FARMHOUSE_3D_SCALE = 1.6;
+ 
+ /** Plan item 486: how an upright phone's lane ribbon is toned per act, apart from its beds (darker where the beds are
+  *  light; lighter where they are dark earth). */
+-const PHONE_LANE: Record<number, number> = { 2: 0.55, 3: 5.4 };
++const PHONE_LANE: Record<number, number> = {};
+ /** Plan item 735: an upright phone's bed tint per act (else 1.2): the flat 1.2 left act 1's top-down beds 21% darker
+  *  than D's and act 3/4's 21-67% lighter and paler (milky); now within 5% of D at levels 1, 12, 27 and 12% at 34
+  *  (plots the canvas shows, not under the HUD; e2e hedgerow-3dframe 'read as light'). Act 2 1.6 (2026-11-27): the
+@@ -1323,7 +1323,7 @@ export function buildGround(level: Level, opts: { phone?: boolean; wet?: boolean
+     // Plan item 486: on a phone the lane's ribbon (its textured surface, drawn first of the see-through things) a shade
+     // darker, apart from the beds.
+     // Rivermead's beds are dark tilled earth, as dark as its lane: there the lane goes the other way, a pale packed track.
+-    if (phone && m instanceof THREE.Mesh && m.renderOrder === -1) (m.material as THREE.MeshStandardMaterial).color.multiplyScalar(PHONE_LANE[act] ?? 0.62);
++    if (phone && m instanceof THREE.Mesh && m.renderOrder === -1) (m.material as THREE.MeshStandardMaterial).color.multiplyScalar(PHONE_LANE[act] ?? 1);
+     // Plan item 947: on a rain level the lane is soaked: darker and glossy, so it catches the grey sky's sheen.
+     if (opts.wet && m instanceof THREE.Mesh && m.renderOrder === -1) {
+       const mat = m.material as THREE.MeshStandardMaterial;
