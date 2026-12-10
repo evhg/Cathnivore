@@ -28,6 +28,11 @@ export interface BeaPageModel {
   rounds: number
   goods: number
   caption: string
+  /** Plan item 964: the win line, as the regions liberated now (the race's goal lane) and how many the game needs. */
+  freed: RegionId[]
+  goal: number
+  /** Plan item 964: Hollowell's threat lane, the rounds in which a field was lost. */
+  lostRounds: number[]
 }
 
 const GOODS_MAX = 6
@@ -50,7 +55,87 @@ export function beaPage(state: GameState, seed: number): BeaPageModel {
     rounds: Math.max(points.length - 1, state.round + state.pressureDeck.length),
     goods,
     caption: beaCaption(points, stamps, !!state.result?.won),
+    freed: (Object.keys(state.regions) as RegionId[]).filter((r) => state.regions[r].liberated),
+    goal: state.config.winCondition?.regionsRequired ?? 5,
+    lostRounds: points.filter((p, i) => i > 0 && p.land < points[i - 1]!.land).map((p) => p.round),
   }
+}
+
+/** Plan item 964: the slate's race, in its viewBox units (200 wide, `h` tall). */
+export interface BeaRace {
+  /** x of a round's end (round 0 is the opening, at the track's left; `rounds` its finish) */
+  x: (round: number) => number
+  /** y of a count, from the loss line (0) up to the model's top */
+  y: (value: number) => number
+  /** the chart's top and its loss line (a count of 0 loses the game) */
+  top: number
+  zero: number
+  /** the goal lane's and Hollowell's lane's centre lines */
+  goalY: number
+  laneY: number
+  /** the rounds' numbers' row, on a tall slate only */
+  numbersY: number | null
+  /** each line's marker, where its newest count stands; spread apart when the two would overlap */
+  markers: { line: 'trust' | 'land'; x: number; y: number; value: number }[]
+  /** each line's faint projection: its pace so far carried on to the finish, or to the loss line if it gets there first */
+  projection: { line: 'trust' | 'land'; x1: number; y1: number; x2: number; y2: number; fails: boolean }[]
+  /** Hollowell's marker on its lane: the round now in play (it reaches the finish as the deck runs out) */
+  hollowellX: number
+}
+
+export const RACE_W = 200
+export const RACE_XL = 28
+export const RACE_XR = 186
+const MARKER_GAP = 9
+
+export function beaRace(m: BeaPageModel, h: number): BeaRace {
+  const goalY = 9
+  // (a tall slate, round 1's, keeps a row under Hollowell's lane for the rounds' numbers)
+  const laneY = h >= 96 ? h - 16 : h - 8
+  const top = 26
+  const zero = laneY - 11
+  const n = Math.max(1, m.rounds)
+  const x = (r: number) => RACE_XL + (Math.max(0, Math.min(n, r)) / n) * (RACE_XR - RACE_XL)
+  const y = (v: number) => zero - (Math.max(0, v) / Math.max(1, m.top)) * (zero - top)
+  const last = m.points.at(-1)!
+  const first = m.points[0]!
+  const played = m.points.length - 1
+  const lines = ['trust', 'land'] as const
+  const markers = lines.map((line) => ({ line, x: x(last.round), y: y(last[line]), value: last[line] }))
+  const [a, b] = markers as [(typeof markers)[0], (typeof markers)[0]]
+  if (Math.abs(a.y - b.y) < MARKER_GAP) {
+    const mid = (a.y + b.y) / 2
+    // Trust sits above when it is the higher count (or level), so the markers keep the lines' order
+    const up = a.value >= b.value ? a : b
+    const down = up === a ? b : a
+    up.y = mid - MARKER_GAP / 2
+    down.y = mid + MARKER_GAP / 2
+    // (kept clear of the goal lane above and Hollowell's lane below)
+    if (up.y < top - 2) {
+      up.y = top - 2
+      down.y = up.y + MARKER_GAP
+    }
+    if (down.y > zero + 2) {
+      down.y = zero + 2
+      up.y = down.y - MARKER_GAP
+    }
+  }
+  const projection = lines.map((line) => {
+    const v = last[line]
+    // the pace so far (none yet in round 1: the line as it stands, carried to the finish)
+    const pace = played > 0 ? (v - first[line]) / played : 0
+    const left = Math.max(0, n - last.round)
+    let end = last.round + left
+    let to = v + pace * left
+    let fails = false
+    if (to <= 0 && pace < 0) {
+      end = last.round + v / -pace
+      to = 0
+      fails = true
+    }
+    return { line, x1: x(last.round), y1: y(v), x2: x(end), y2: y(Math.min(m.top, to)), fails }
+  })
+  return { x, y, top, zero, goalY, laneY, numbersY: h >= 96 ? h - 5 : null, markers, projection, hollowellX: x(Math.min(n, played)) }
 }
 
 /** The stall's goods: one per Stall the producers hold on the map, up to six (read live, every move). */

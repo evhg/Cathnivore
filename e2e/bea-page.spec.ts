@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { fillSeed } from './setupSeed'
 
-// Plan item 889: Bea's crayon page fills in as the game runs (plan item 903: its chart a chalk tally board) (it replaced the ledger's wireframe stall and its
+// Plan item 889 (item 964: its board a race): Bea's crayon page fills in as the game runs (plan item 903: its chart a chalk tally board) (it replaced the ledger's wireframe stall and its
 // 'Takings to come' note). After round 3 each line has a point per round's end (4+ with the opening), the caption is
 // 14 px+ and AA on the page, no placeholder text is left, and a round's bars chalk in within 400 ms (a fade under
 // reduced motion). D shows it at the ledger's foot; the phone opens its Log sheet on it.
@@ -76,9 +76,14 @@ test('Bea fills in her page as the rounds go', async ({ page }, testInfo) => {
   await expect(bea).toHaveAttribute('data-rounds', /^[3-9]$/)
   const played = Number(await bea.getAttribute('data-rounds'))
   expect(await bea.locator('.bea-sketch').count(), 'round 1 sketch gone once a round is chalked').toBe(0)
-  // (plan item 903: a chalk column per round played, a Trust bar and a Land bar each, and a column per round of the game)
+  // (plan item 964: a lane column per round of the game, a chalk segment per round played on each line, and a marker
+  // per line at its newest count, which the key under the board reads too)
   expect(await bea.locator('.bea-col[data-state="played"]').count(), 'played columns').toBe(played)
-  for (const line of ['trust', 'land']) expect(await bea.locator(`.bea-col[data-state="played"] .bea-bar[data-line="${line}"]`).count(), `${line} bars`).toBe(played)
+  for (const line of ['trust', 'land']) {
+    expect(await bea.locator(`.bea-seg[data-line="${line}"]`).count(), `${line} segments`).toBe(played)
+    const value = await bea.locator(`.bea-marker[data-line="${line}"]`).getAttribute('data-value')
+    await expect(bea.locator(`.bea-end[data-line="${line}"]`)).toHaveText(new RegExp(`^${value} `))
+  }
   expect(await bea.locator('.bea-col').count()).toBeGreaterThanOrEqual(10)
   const cap = await readCaption(page, `${root} .bea-caption`)
   expect(cap.text).toMatch(new RegExp(`^(Round ${played}: |We won!)`))
@@ -87,17 +92,26 @@ test('Bea fills in her page as the rounds go', async ({ page }, testInfo) => {
   expect(await page.locator('body').innerText()).not.toMatch(/to come/i)
   // the lines' key is type, 12 px+, not SVG text that shrinks with the chart
   for (const size of await bea.locator('.bea-end').evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)))) expect(size).toBeGreaterThanOrEqual(12)
-  // A round's bars chalk in within 400 ms (plan item 903).
-  const ms = await bea.locator('.bea-col[data-state="played"] .bea-bar').last().evaluate((e) => {
+  // A round's segments chalk on within 400 ms, and the markers (and Hollowell's van) move in 250-400 ms (plan item 964).
+  const ms = await bea.locator('.bea-seg').last().evaluate((e) => {
     const s = getComputedStyle(e)
     return { name: s.animationName, dur: parseFloat(s.animationDuration) * (s.animationDuration.endsWith('ms') ? 1 : 1000) }
   })
-  expect(ms.name).toBe('bea-chalk')
+  expect(ms.name).toBe('bea-draw')
   expect(ms.dur).toBeGreaterThanOrEqual(200)
   expect(ms.dur).toBeLessThanOrEqual(400)
-  // Under reduced motion the bars fade in instead.
+  for (const sel of ['.bea-marker', '.bea-van']) {
+    const t = await bea.locator(sel).first().evaluate((e) => {
+      const s = getComputedStyle(e)
+      return { prop: s.transitionProperty, dur: parseFloat(s.transitionDuration) * (s.transitionDuration.endsWith('ms') ? 1 : 1000) }
+    })
+    expect(t.prop, sel).toContain('transform')
+    expect(t.dur, sel).toBeGreaterThanOrEqual(250)
+    expect(t.dur, sel).toBeLessThanOrEqual(400)
+  }
+  // Under reduced motion the segments fade in instead.
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  expect(await bea.locator('.bea-bar').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('bea-fade')
+  expect(await bea.locator('.bea-seg').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('bea-fade')
 })
 
 test('round 1 opens on a blank page in Bea’s voice, not a placeholder (1440x900)', async ({ page }, testInfo) => {
@@ -119,18 +133,61 @@ test('round 1 opens on a blank page in Bea’s voice, not a placeholder (1440x90
     page: document.querySelector('.actions-sheet .bea-page')!.getBoundingClientRect().top,
   }))
   expect(r.page).toBeGreaterThanOrEqual(r.line)
-  // Plan item 903: round 1 is a chalk board ready to fill, not bare axes: a column per round of the game (10 in 260 px
-  // or less), round 1 boxed under a chalk arrow, the rest a chalk dot each.
+  // Plan item 903: round 1 is a chalk board ready to fill: a lane column per round of the game (10 in 260 px or less),
+  // round 1 boxed, the rest to come.
   await expect(bea.locator('.bea-col[data-state="now"][data-round="1"] .bea-now')).toHaveCount(1)
   expect(await bea.locator('.bea-col[data-state="todo"]').count()).toBe(9)
   expect(await bea.locator('.bea-slate').count()).toBe(1)
   const board = await bea.locator('.bea-chart').boundingBox()
   expect(board!.width).toBeLessThanOrEqual(268)
   expect(board!.width).toBeGreaterThanOrEqual(200)
-  // Plan item 918: round 1's slate is a sketch: ghost bars at the opening balance, Bea's note, her stall doodle; and the
-  // rail's blocks keep a rhythm (no gap of plain page over 48 px between the opening line, the page and its caption).
-  expect(await bea.locator('.bea-sketch [data-sketch]').count()).toBeGreaterThanOrEqual(3)
-  await expect(bea.locator('.bea-note')).toContainText('rounds to tally')
+  // Plan item 964: from round 1 the race shows its goal lane (a star slot per region needed), the loss line, both
+  // markers and their projections, Hollowell's van, and Bea's chalk note.
+  await expect(bea.locator('.bea-goal .bea-slot')).toHaveCount(5)
+  await expect(bea.locator('.bea-loss')).toHaveCount(1)
+  await expect(bea.locator('.bea-marker')).toHaveCount(2)
+  await expect(bea.locator('.bea-proj path')).toHaveCount(2)
+  await expect(bea.locator('.bea-van')).toHaveCount(1)
+  await expect(bea.locator('.bea-note')).toContainText('10 rounds')
+  // ...so 60% or more of the slate carries drawn content: on a 10x6 grid of cells, a cell counts when a drawn
+  // element (the slate itself, its chalk rules and the danger band left out) crosses it.
+  const share = await bea.locator('.bea-chart').evaluate((svg) => {
+    const box = svg.getBoundingClientRect()
+    const rects = [...svg.querySelectorAll('*')]
+      .filter((e) => e instanceof SVGGraphicsElement && !(e instanceof SVGGElement) && !e.matches('.bea-slate, .bea-grid, .bea-danger, title'))
+      .map((e) => e.getBoundingClientRect())
+      .filter((r) => r.width + r.height > 0)
+    let cells = 0
+    for (let i = 0; i < 10; i++)
+      for (let j = 0; j < 6; j++) {
+        const l = box.left + (i / 10) * box.width
+        const t = box.top + (j / 6) * box.height
+        if (rects.some((q) => q.right >= l && q.left <= l + box.width / 10 && q.bottom >= t && q.top <= t + box.height / 6)) cells++
+      }
+    return cells / 60
+  })
+  expect(share, 'round 1 slate drawn share').toBeGreaterThanOrEqual(0.6)
+  // Its words read at 4.5:1 or better on the slate.
+  const ratios = await bea.locator('.bea-chart').evaluate((svg) => {
+    const rgb = (c: string) => {
+      const n = (c.replace(/^color\(srgb/, '').match(/[\d.]+/g) ?? []).slice(0, 4).map(Number)
+      return c.startsWith('color(') ? [...n.slice(0, 3).map((v) => v * 255), n[3] ?? 1] : [n[0]!, n[1]!, n[2]!, n[3] ?? 1]
+    }
+    const lum = ([r, g, b]: number[]) => {
+      const f = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      return 0.2126 * f(r!) + 0.7152 * f(g!) + 0.0722 * f(b!)
+    }
+    const slate = rgb(getComputedStyle(svg.querySelector('.bea-slate')!).fill)
+    return [...svg.querySelectorAll('text')].map((t) => {
+      const c = rgb(getComputedStyle(t).fill)
+      // a translucent chalk is blended onto the slate (or the marker's own disc for its letter)
+      const under = t.closest('.bea-marker, .bea-hw') ? rgb(getComputedStyle(t.parentElement!.querySelector('circle, rect')!).fill) : slate
+      const mix = c.slice(0, 3).map((v, i) => v * c[3]! + under[i]! * (1 - c[3]!))
+      const [a, b] = [lum(mix), lum(under)]
+      return { text: t.textContent, ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) }
+    })
+  })
+  for (const r of ratios) expect(r.ratio, r.text ?? '').toBeGreaterThanOrEqual(4.5)
   const gaps = await page.evaluate(() => {
     const top = (s: string) => document.querySelector(s)!.getBoundingClientRect()
     const line = top('.actions-sheet .receipt[data-kind="opening"]').bottom
@@ -138,5 +195,6 @@ test('round 1 opens on a blank page in Bea’s voice, not a placeholder (1440x90
     const words = top('.actions-sheet .bea-page .bea-foot')
     return [art.top - line, words.top - art.bottom]
   })
+  for (const g of gaps) expect(g).toBeGreaterThanOrEqual(-1)
   for (const g of gaps) expect(g).toBeLessThanOrEqual(48)
 })
