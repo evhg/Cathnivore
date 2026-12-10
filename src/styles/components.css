@@ -1186,6 +1186,67 @@ html.no-animations .meter > i.ghost-loss {
 .map .cath-pick-post { stroke: var(--wood-lo); stroke-width: 3; stroke-linecap: round; }
 .map .cath-pick-leaf { fill: var(--pasture-deep); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
 @media (prefers-reduced-motion: reduce) { .map .cath-pick-ring { transition: none; } }
+/* Plan item 958: a soft ripple out of her ring, 1.2 s a beat, so the eye finds the region her arrow points at; a plain
+   fade in place under reduced motion. */
+.map .cath-pick-pulse {
+  fill: none;
+  stroke: var(--pasture-deep);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cath-pick-pulse 1.2s ease-out infinite;
+}
+@keyframes cath-pick-pulse {
+  from { transform: scale(0.82); opacity: 0.7; }
+  to { transform: scale(1.22); opacity: 0; }
+}
+@keyframes cath-pick-fade {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map .cath-pick-pulse { animation-name: cath-pick-fade; animation-timing-function: ease-in-out; }
+}
+
+/* Plan item 958: Cath's tip chalked on the table: her green dash on a paper halo (item 402's ring, drawn out to the
+   card she'd play), drawn in over 420 ms; under reduced motion it is simply there. */
+.cath-arrow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: var(--z-tooltip);
+  overflow: visible;
+}
+.cath-arrow path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cath-arrow-halo {
+  stroke: var(--paper-on-fixed-fill);
+  stroke-width: 8.5;
+  opacity: 0.92;
+}
+.cath-arrow-line {
+  stroke: var(--pasture-deep);
+  stroke-width: 4.5;
+  stroke-dasharray: 10 7;
+  animation: cath-arrow-in 420ms ease-out both;
+}
+.cath-arrow-head {
+  stroke: var(--pasture-deep);
+  stroke-width: 4.5;
+  animation: cath-arrow-in 420ms 200ms ease-out both;
+}
+@keyframes cath-arrow-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cath-arrow-line, .cath-arrow-head { animation: none; }
+}
 
 .map .ghost-piece circle {
   fill: color-mix(in srgb, var(--paper) 70%, transparent);

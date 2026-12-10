@@ -70,6 +70,7 @@ import CathArt from './CathArt'
 import { SCREEN_POSE } from '../../shared/cath/screenposes'
 import CathCompanion, { CathDock } from './CathCompanion'
 import Tooltip from './Tooltip'
+import { CathArrow } from './CathArrow'
 import { CATH_REACTION_EXPRESSION, CATH_REACTION_POSE, cathLine, cathLineForRegion, type CathReaction } from '../content/cathCompanionLines'
 import type { CathExpression, CathPoseId } from '../../shared/cath/cath'
 import { WIN_LINE, LOSS_LINE, LOSS_REASON_LABEL } from '../content/endLines'
@@ -4317,6 +4318,11 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       <Rival mood={pellBeat ?? rivalMood(cathReaction.expression)} />
       {/* Plan item 814: at a desktop table the move you look at draws its line to its targets on the board. */}
       {deskTableCath && <PlanArrows slot={planThreat?.slot ?? null} regions={planThreat?.regions ?? []} stripRef={planStripRef} />}
+      {/* Plan item 958: her tip drawn on the table: a chalk arrow from the card she'd play to her ring on its region. */}
+      <CathArrow
+        region={cathPickRegion && !selectedGroup && !drag ? cathPickRegion : undefined}
+        tick={`${suggested ? actionKeys[suggested.index] : ''}|${actions.length}|${isDesktop ? 'd' : 'p'}`}
+      />
       </div>
 
       {/* Gate 7 (2026-11-29): the close-up's lean-in is marked on the frame itself, and the hand-over of Cath's table on

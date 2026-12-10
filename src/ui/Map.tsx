@@ -1600,6 +1600,7 @@ export default function Map({ state, enemyTurn, highlight, threat, onSelect, onI
         const { x, y } = hexCenter(pick.region, layout)
         return (
           <g className="cath-pick" data-cath-pick={pick.region} data-lit={pick.lit ? '' : undefined} pointerEvents="none" aria-hidden="true" transform={`translate(${x} ${y})`}>
+            <circle className="cath-pick-pulse" r={HEX_R * 0.7} />
             <circle className="cath-pick-ring" r={HEX_R * 0.7} />
             <g className="cath-pick-stake" transform={`translate(${HEX_R * 0.5} ${HEX_R * 0.42})`}>
               <path className="cath-pick-post" d="M0 0V-24" />
