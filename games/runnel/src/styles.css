@@ -4686,6 +4686,12 @@ body[data-mode='practice'] #week-slot {
    valley's grain). */
 .valley-feature.valley-survey { width: 76px; height: 76px; }
 .valley-feature.valley-stakes { width: 72px; height: 36px; }
+/* on the night valley a pale rim keeps his navy suit and the dark tripod off the grass */
+@media (prefers-color-scheme: dark) {
+  .valley-feature:is(.valley-survey, .valley-stakes) {
+    filter: drop-shadow(0 0 1px color-mix(in srgb, var(--ink) 70%, transparent)) drop-shadow(0 0 1px color-mix(in srgb, var(--ink) 45%, transparent));
+  }
+}
 @media (max-width: 1099.98px) {
   .valley-feature.valley-survey { width: 44px; height: 44px; }
   .valley-feature.valley-stakes { width: 48px; height: 24px; }

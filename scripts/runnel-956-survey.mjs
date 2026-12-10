@@ -4,7 +4,7 @@ import { chromium } from 'playwright'
 const [out, w = 1440, h = 900, solvedN = 0] = process.argv.slice(2)
 const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH })
 const phone = +w < 600
-const p = await b.newPage({ viewport: { width: +w, height: +h }, ...(phone ? { hasTouch: true, isMobile: true } : {}) })
+const p = await b.newPage({ viewport: { width: +w, height: +h }, colorScheme: process.env.DARK ? 'dark' : 'light', ...(phone ? { hasTouch: true, isMobile: true } : {}) })
 const today = new Date().toISOString().slice(0, 10)
 const dow = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7
 const results = {}
