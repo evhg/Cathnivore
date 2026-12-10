@@ -274,9 +274,11 @@ const HERO_REACH_X = 1.3;
 // wide frame at D, the weakest figure on the farm; the hero reads a size up from the folk.
 // Plan item 821: 1.29x again (1.32 -> 1.7, about 1.8x a farmer): beside the sidebar's 2D Cath she read as a thin doll
 // with a face a few pixels across; the hero stands a clear head over the folk, short of item 346's 1.9 giant.
-export const CATH_3D_SCALE = 1.7;
-/** Plan item 459: her extra size on a phone's canvas (under 600 px wide). */
-const CATH_PHONE_GROW = 1.25;
+// Plan item 965 (line 4): 1.5 (1.7 -> 1.5, about 1.5x a farmer, 1.77 world): at 1.7 she stood 2.01 world at D, 2.52 on a
+// phone with item 459's grow, taller than the mast and the windmill's body, 'three lorries tall' over l27's duck pond.
+export const CATH_3D_SCALE = 1.5;
+/** Plan item 459: her extra size on a phone's canvas (under 600 px wide). Plan item 965: 1.25 -> 1.1. */
+const CATH_PHONE_GROW = 1.1;
 /** Plan item 485: the dusk the day's light runs toward (key, sky fill, ground bounce, the frame's sky and horizon). */
 const DUSK_SUN = new THREE.Color("#ff965c");
 const DUSK_FILL = new THREE.Color("#e8a888");
