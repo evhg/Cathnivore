@@ -506,7 +506,9 @@ export class Renderer3D {
     this.floaters = new Floaters(overlay);
     // Plan item 691: callouts ('Bridge up!' over the windmill) rise clear of the towers.
     // Plan item 806: and off the convoys' badges and column chips (threat labels outrank a reward).
-    this.floaters.avoid = () => [...this.towerRects(), ...this.threatBoxes];
+    // 2026-12-10: and off the depots' count boards ('168 TO GO'), which stand over the field: a phone's '+14' rose
+    // behind one and read 2.8:1 (hedgerow-patchwork, l34 P).
+    this.floaters.avoid = () => [...this.towerRects(), ...this.threatBoxes, ...this.countBoards()];
     this.overlayEl = overlay;
     // Plan item 469: the composer draws into a multisampled target (the renderer's own antialias does nothing once
     // a composer renders the scene, so every hedge, kerb and roof edge stair-stepped and the phone frame read soft).
@@ -1636,6 +1638,15 @@ export class Renderer3D {
   }
 
   /** Plan item 691: each built tower's screen box (CSS px on the canvas), for the callouts to keep off. */
+  /** The depots' count boards and the gate plates on screen, in the canvas's frame. */
+  countBoards(): Rect[] {
+    const cv = this.canvas.getBoundingClientRect();
+    const root = this.canvas.closest("#stage") ?? document;
+    return [...root.querySelectorAll<HTMLElement>(".depot-board, .gate-plate:not([hidden])")]
+      .map((e) => e.getBoundingClientRect())
+      .filter((r) => r.width > 0)
+      .map((r) => ({ x: r.left - cv.left, y: r.top - cv.top, w: r.width, h: r.height }));
+  }
   towerRects(): Rect[] {
     const out: Rect[] = [];
     for (const [, v] of this.towers) {
@@ -4191,6 +4202,7 @@ export class Renderer3D {
   private syncTowerMarks(game: Game, dt: number): void {
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
+    let boards: Rect[] | null = null;
     for (const [id, m] of this.towerMarks) {
       m.quiet += dt;
       const tw = game.towers.find((x) => x.id === id);
@@ -4230,6 +4242,21 @@ export class Renderer3D {
         py = (-v.y * 0.5 + 0.5) * h - rise;
       }
       px = Math.max(PLATE_EDGE + lw / 2, Math.min(w - PLATE_EDGE - lw / 2, px));
+      // 2026-12-10: a tower beside a depot put its '+N' under the depot's count board ('+10' behind '174 TO GO' at
+      // 2.9:1, l34 P): it steps beside the tower, else under it, clear of the boards.
+      if (lean && m.own) {
+        const own = m.own;
+        const meetsBoard = (x: number, y: number) => (boards ??= this.countBoards()).some((t) => x - lw / 2 < t.x + t.w + 2 && x + lw / 2 > t.x - 2 && y - lh < t.y + t.h + 2 && y > t.y - 2);
+        if (meetsBoard(px, py)) {
+          const spots: Array<[number, number]> = [
+            [own.x + own.w + 4 + lw / 2, own.y + lh + 4 - rise],
+            [own.x - 4 - lw / 2, own.y + lh + 4 - rise],
+            [own.x + own.w / 2, own.y + own.h + lh + 4 - rise],
+          ];
+          const ok = spots.find(([x, y]) => x - lw / 2 >= PLATE_EDGE && x + lw / 2 <= w - PLATE_EDGE && y - lh >= PLATE_EDGE && y <= h - PLATE_EDGE && !meetsBoard(x, y));
+          if (ok) [px, py] = ok;
+        }
+      }
       m.box = { x: px - lw / 2, y: py - lh, w: lw, h: lh };
       // Plan item 806: threat > reward: a badge that meets it (4 px of air) hides it (its coins went to the purse).
       const box = m.box;
