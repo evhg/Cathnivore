@@ -7176,3 +7176,23 @@ body[data-coach="3"] .progress-tag {
 @media (prefers-reduced-motion: reduce) {
   .stage[data-card-room] .board { transition: none; }
 }
+
+/* Plan item 973: on a short upright phone (375x667) the board was a 268 px plate under four stacked rows (the modes,
+   Cath's Week, the HUD's three lines, Cath's two-line tip): it takes the room back. As on a tall phone (item 835)
+   Cath's Week rides the almanac strip; the HUD's par sluice sits beside the numbers, not under them; Cath's tip is a
+   40 px row. */
+@media (max-width: 600px) and (orientation: portrait) and (max-height: 699.98px) {
+  body:not(.in-lesson) #week-slot { display: none; }
+  body:not(.in-lesson) .pal-week { display: flex; justify-content: center; }
+  body:not(.in-lesson) .pal-week .week-chip { font-size: var(--fs-label); }
+  body:not(.in-lesson):not([data-mode='daily']) .pal-week { display: none; }
+  body:not(.in-lesson) .foot { row-gap: 4px; }
+  body:not(.in-lesson) .app > .hud { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 12px; row-gap: 0; }
+  body:not(.in-lesson) .app > .hud .hud-title { grid-column: 1 / -1; justify-self: center; }
+  body:not(.in-lesson) .app > .hud .hud-stats { gap: 8px; }
+  body:not(.in-lesson) .app > .hud .par-gauge { width: 142px; }
+  body:not(.in-lesson) .app > .hud .pg-word { min-width: 0; }
+  body:not(.in-lesson) .app > .host { min-height: 0; }
+  body:not(.in-lesson) .app > .host .host-face { width: 40px; height: 48px; }
+  body:not(.in-lesson) .app > .host .host-line { font-size: var(--fs-small); line-height: 1.25; }
+}
