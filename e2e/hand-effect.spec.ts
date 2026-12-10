@@ -136,3 +136,28 @@ for (const width of [360, 390]) {
     expect(m.over).toBeLessThanOrEqual(0)
   })
 }
+
+// Plan item 936: at D the one-region Role keeps 'in Brindle Hills' at rest (the head would make the face a line
+// taller) and says what it does there once picked up: hovered or focused, 'No Expand in Brindle Hills', 13 px or
+// larger, inside the held card.
+test('a one-region Role held in the desktop hand says what it does there', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await start(page)
+  const card = page.locator('.table-hand .action-item:has(.action-pick-what)').first()
+  await expect(card).toHaveCount(1)
+  const read = () =>
+    card.evaluate((it) => {
+      const f = it.querySelector(':scope > button:first-child')!, pk = it.querySelector<HTMLElement>('.action-pick')!
+      return { line: pk.innerText.replace(/\s+/g, ' ').trim(), fs: parseFloat(getComputedStyle(pk).fontSize),
+        past: pk.getBoundingClientRect().bottom - f.getBoundingClientRect().bottom }
+    })
+  expect((await read()).line).toMatch(/^in \w+/)
+  await card.locator('button').first().focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  await expect.poll(async () => (await read()).line).toMatch(/^(No Expand|Free Stall|−1 Doubt) in \w+/)
+  await page.waitForTimeout(400)
+  const m = await read()
+  expect(m.fs).toBeGreaterThanOrEqual(13)
+  expect(m.past).toBeLessThanOrEqual(0)
+})

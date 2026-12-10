@@ -3537,6 +3537,12 @@ html.no-animations .table-cath-line { animation: none; }
      a two-line name and a two-line ability both fit under it ('Buy Market Day Banner / +1 Goodwill per 2 Community') */
   .game-layout .table-hand:not([data-rows]) .action-item.action-item[data-terse]:not(.action-family):is(:hover, :has(:focus-visible)) { --art-h: 44px; height: 152px; }
   .game-layout .table-hand:not([data-rows]) .action-item.action-item[data-terse]:not(.action-family):is(:hover, :has(:focus-visible)) .action-effect-ability { display: block; line-height: 1.2; }
+  /* Plan item 936: a one-region Role says what it does there once held ('No Expand in Brindle'): at rest the head made
+     the face a line taller; held, the region goes by its first word so the line stays one line (a second line reflowed
+     the held card, which slid under the pointer and held itself). */
+  .game-layout .table-hand:not([data-rows]) .action-item.action-item:is(:hover, :has(:focus-visible)) :is(.action-pick-what, .action-pick-region-short) { display: inline; }
+  .game-layout .table-hand:not([data-rows]) .action-item.action-item:is(:hover, :has(:focus-visible)) .action-pick-what { color: var(--ink); }
+  .game-layout .table-hand:not([data-rows]) .action-item.action-item:is(:hover, :has(:focus-visible)) .action-pick-what ~ .action-pick-region { display: none; }
   /* Plan item 701: the hovered or keyboard-focused card is picked up out of the hand and held up to read: it
      straightens, rises from its foot to about 230 px tall (the 126 px face at 1.8x, so the art and the print grow
      together and nothing reflows) over 180 ms, and drops back when the pointer leaves. Scaled from the card's
