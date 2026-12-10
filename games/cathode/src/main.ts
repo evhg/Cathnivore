@@ -4,7 +4,6 @@
 
 // The 2D Cath art (character sheet, level-up) needs its stylesheet; the front door itself has no 2D Cath (S9.1).
 import { LAST_DISTRICT_KEY, resumeDistrict } from "./game/zones";
-import "../../../shared/cath/cath.css";
 import "../../../shared/ui/base.css";
 import "./styles/fonts.css";
 import "./styles/tokens.css";

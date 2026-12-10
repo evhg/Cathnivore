@@ -11,9 +11,11 @@ describe('NIGHT SHIFT face atlas (plan item 957)', () => {
   it("the HUD doesn't draw the shared 2D Cath", () => {
     for (const f of ['hud.ts', 'cathface.ts']) expect(readFileSync(`games/cathode/src/ui/${f}`, 'utf8')).not.toMatch(/shared\/cath\//)
   })
-  it("no screen under ui/ draws the shared 2D Cath face or scene (slice 3: case board, debrief, upright, class pick)", () => {
-    for (const f of readdirSync('games/cathode/src/ui').filter((n) => n.endsWith('.ts'))) {
-      const src = readFileSync(`games/cathode/src/ui/${f}`, 'utf8')
+  it("nothing in NIGHT SHIFT draws the shared 2D Cath face or scene, or loads its CSS (slices 3-4)", () => {
+    const files = (readdirSync('games/cathode/src', { recursive: true }) as string[]).filter((n) => n.endsWith('.ts'))
+    expect(files.length).toBeGreaterThan(50)
+    for (const f of files) {
+      const src = readFileSync(`games/cathode/src/${f}`, 'utf8')
       expect(src, f).not.toMatch(/shared\/cath\/(cath|scene|cath\.css)["']/)
     }
   })
