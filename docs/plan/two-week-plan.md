@@ -9225,7 +9225,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 7. *(closed 2026-12-10 lane B by measurement: no NIGHT SHIFT title or class-pick text under 12.5 px at D; probe scripts/cathode-969-type.mjs)* ns-play-D (137-440 x 236-248, every class row): 'RANGE / NOISE' captions about 10-11 px; 'THE UNSEEN SNIPER' (58-180 x 674-686) and the title's 'GAMES' link (ns-title-D 75-118 x 48-59) about 11 px: 12 px or more in `var(--u)`.
 8. *(closed 2026-12-10 lane B by measurement: the phone week letters compute 13 px, the D rail's and plots' 14 px, both week chips 13 px; the critic's 9-11 px was read off the shot)* runnel-P (22-130 x 766-780): the week strip's letters about 9 px (runnel-D 135-300 x 581-593 about 11) and runnel-D's "Cath's Week · Solve 3 dailies" pill (85-278 x 182-196) about 11 px: 12 px or more.
 
-## 970. [ ] Cathnivore phone setup: a staged stall, the board leading *(plan1210d)* *(lane A, in progress)*
+## 970. [x] Cathnivore phone setup: a staged stall, the board leading *(plan1210d)* *(done 2026-12-10 19:15 lane A: 2x2 producers with the pair's powers under them, step 2's board 366 px at 390x844 and 304 at 375x667, step 3 Hollowell's memo, rail shows the picks, Enlarge a lens off the rail, text 14 px+; e2e setup-staged. Shots scratchpad s970)*
 - **Today** (cath-setup-P): the most form-like screen left. The board preview is about 115 px wide (130-245 x 205-290); the 'Enlarge' pill sits on the rope stepper's line; the producer cards scroll sideways with the third cut at x 330; steps 2 and 3 have nothing in the first screen; the weather is a bare text line.
 - **Build:** three steps paged one at a time, the current step big: step 2's board fills the width, step 3 uses the desktop's Hollowell memo card; the stepper shows the picks made so far.
 - **Accept (390x844 and 375x667):** step 2's board 300 px wide or more; no control on the stepper line; each step whole above the Start bar, no horizontal scroll, no card cut; Start visible; text 14 px or more, AA. Shots P and D (D unchanged).
@@ -9237,7 +9237,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept (1440x900, 1280x800):** a spec finds no hex polygon intersecting a card, the memo, a portrait or a producer box (a lifted card may); the board 880 px wide or more at 1440; shots P and D.
 - **Size:** 2
 
-## 972. [ ] Cathnivore desktop setup: illustrated choices, not form tiles *(plan1210d)*
+## 972. [ ] Cathnivore desktop setup: illustrated choices, not form tiles *(plan1210d)* *(lane A, in progress)*
 - **Today** (cath-setup-D): 'You and an AI' / 'Two at the table' and The Ring / The Long Coast / The Delta (105-300 x 425-665) are grey radio tiles with faint mini-hexes; under Cath's pins a run of 13 px lines repeats the pins as text, '1 Mark off' wrapping alone.
 - **Build:** the mode as drawn place settings; each map a postcard with its real board silhouette and region count, the chosen one lifted and stamped; the pins' detail on hover/focus, the text list gone.
 - **Accept:** each map card's layout 90 px wide or more; selection shown by shape as well as colour; no line wrapping a lone short fragment; all keyboard selectable (e2e); shots P and D.
