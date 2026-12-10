@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (09:51 12-10): red E2E fix (tooltip Graft locator); **936** (desktop one-region Role line, acceptance spec, close).
+- Lane A (09:51 12-10): red E2E fix (tooltip Graft locator); **936 done** (held desktop Role line, cath-names-card spec). Open: 319, 948, 956.
 - Lane B (09:21 12-10): **955 done** (slice 4: the level's own Hollowell speaker at the lectern, the slump at the win). Open: 319, 936 (lane A), 948, 956.
 
 ## Blocked
