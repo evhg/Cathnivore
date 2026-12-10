@@ -1,8 +1,11 @@
 import { test, expect, type Page } from '@playwright/test'
 import { fillSeed } from './setupSeed'
+import { IMPROVEMENTS } from '../src/content/improvements'
+import { improvementGist } from '../src/ui/actionLabel'
 
 // Plan item 936: Sell's and Graft's cards say in words what they pay ('Sell for 1 Mark' at D, 'Graft / Earn 1 Produce,
-// 1 Mark'), 13 px or larger at 4.5:1 on the card, matching the play's own rules text (its accessible name).
+// 1 Mark'), 13 px or larger at 4.5:1 on the card, matching the play's own rules text (its accessible name). At D an
+// Invest card says its Improvement's ability under its name ('Buy Tide Tables / Rebuts cost 1 less'), from its rules.
 async function start(page: Page) {
   await page.addInitScript(() => localStorage.setItem('cathnivore:campaign:v1', JSON.stringify({ version: 1, completed: [], playedAny: true })))
   await page.goto('/')
@@ -27,8 +30,16 @@ for (const vp of [{ name: 'P', width: 390, height: 844 }, { name: 'D', width: 14
     await start(page)
     const hand = vp.name === 'P' ? '.action-tray' : '.table-hand'
     // (on a phone Sell's line doesn't fit beside its name or over its coins: its gain chip says it there)
-    for (const kind of vp.name === 'P' ? (['graft'] as const) : (['sell', 'graft'] as const)) {
-      const card = page.locator(kind === 'sell' ? `${hand} .action-sell[data-hand-card]` : `${hand} [data-hand-card]:has(> button[aria-label^="Graft:"])`).first()
+    for (const kind of vp.name === 'P' ? (['graft'] as const) : (['sell', 'graft', 'invest'] as const)) {
+      const card = page
+        .locator(
+          kind === 'sell'
+            ? `${hand} .action-sell[data-hand-card]`
+            : kind === 'invest'
+              ? `${hand} [data-hand-card]:not([data-terse]):not([data-dense]):has(> button[aria-label^="Invest: buy"]:not(:disabled))`
+              : `${hand} [data-hand-card]:has(> button[aria-label^="Graft:"])`,
+        )
+        .first()
       await card.scrollIntoViewIfNeeded()
       const face = card.locator('> button').first()
       const effect = face.locator('.action-effect')
@@ -37,6 +48,10 @@ for (const vp of [{ name: 'P', width: 390, height: 844 }, { name: 'D', width: 14
       const words = (await effect.textContent())!.trim()
       // the line names the payout the rules text gives
       if (kind === 'sell') expect(label.endsWith(words)).toBe(true)
+      else if (kind === 'invest') {
+        const card = IMPROVEMENTS.find((c) => label.startsWith(`Invest: buy ${c.name} (`))!
+        expect(words).toBe(improvementGist(card.text))
+      }
       else for (const [, n, what] of words.matchAll(/(\d+) (Produce|Marks?)/g)) expect(label).toContain(`+${n} ${what}`)
       const m = await effect.evaluate((el) => {
         const cs = getComputedStyle(el)

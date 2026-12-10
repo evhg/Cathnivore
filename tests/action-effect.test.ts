@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { createGame } from '../src/engine/state'
 import { ALL_REGION_IDS } from '../src/content/map'
 import { applyActionEffect } from '../src/engine/actions'
-import { actionEffect, actionGain, actionLabel } from '../src/ui/actionLabel'
+import { actionEffect, actionGain, actionLabel, improvementGist } from '../src/ui/actionLabel'
+import { IMPROVEMENTS } from '../src/content/improvements'
 import type { Action, GameState } from '../src/engine/types'
 
 // Plan item 936: Sell's and Graft's cards say what the play gives, in words and chips, and the engine pays exactly
@@ -44,5 +45,26 @@ describe('actionEffect', () => {
     expect(actionLabel({ kind: 'graft' }, state)).toBe('Graft: +1 Produce, +1 Mark')
     expect(actionLabel({ kind: 'sell', count: 2 }, state)).toBe('Sell 2 Produce for 2 Marks')
     expect(actionEffect({ kind: 'graft' }, state)).toBe('Earn 1 Produce, 1 Mark')
+  })
+})
+
+// Plan item 936: an Invest card's face says its Improvement's ability in one short line, built from the rules text:
+// every card has one, it fits a card's line, and every number and resource it names is in the rules text.
+describe('improvementGist', () => {
+  for (const card of IMPROVEMENTS) {
+    it(`${card.name}: '${improvementGist(card.text) ?? '-'}'`, () => {
+      const gist = improvementGist(card.text)
+      expect(gist, card.text).toBeDefined()
+      expect(gist!.length).toBeLessThanOrEqual(28)
+      for (const n of gist!.match(/\d+/g) ?? []) expect(card.text).toContain(n)
+      for (const w of gist!.match(/Produce|Marks?|Goodwill|Rift|Rebut|Schemes?|Sells?|Grafts?|Supply|Buyouts?|Invest|Pasture|Coast|Crop|Community|Science|Shingle/g) ?? [])
+        expect(card.text.replace(/Improvements/, 'Invest')).toContain(w.replace(/^(Sell|Graft|Rebut)s$/, '$1').replace(/^Buyout$/, 'Buyouts'))
+    })
+  }
+  it('names production as production, a one-off as now', () => {
+    expect(improvementGist('+1 Mark production.')).toBe('+1 Mark production')
+    expect(improvementGist('+1 Produce production and +1 Mark production.')).toBe('+1 Produce +1 Mark')
+    expect(improvementGist('Immediately gain 3 Marks.')).toBe('3 Marks now')
+    expect(improvementGist('Something new the phrasing does not know.')).toBeUndefined()
   })
 })

@@ -291,3 +291,45 @@ export function actionEffect(action: Action, state: GameState): string | undefin
   if (action.kind === 'sell') return `${action.count} Produce for ${gainWords(g)}`
   return `Earn ${gainWords(g)}`
 }
+
+/**
+ * Plan item 936: an Improvement's ability as one short line for its card's face ('+1 Mark production', 'Rebut 1
+ * Goodwill less'), built from its rules text (`text`, itself checked against `onBuy` in tests/rules-text.test.ts), so
+ * the face can never say something the rules don't. Undefined when no phrasing fits; tests/action-effect.test.ts
+ * requires one for every card, 22 characters or fewer.
+ */
+export function improvementGist(text: string): string | undefined {
+  const parts: string[] = []
+  const production: string[] = []
+  for (const raw of text.split(/(?<=\.)\s+/)) {
+    const s = raw.replace(/\.$/, '')
+    let m: RegExpExecArray | null
+    if ((m = /^\+(\d) (\w+) production for every 2 (\w+) tags you have, including this one$/.exec(s))) {
+      parts.push(`+${m[1]} ${m[2]} per 2 ${m[3]}`)
+    } else if ((m = /^\+(\d) (\w+) production(?: and \+(\d) (\w+) production)?$/.exec(s))) {
+      production.push(`+${m[1]} ${m[2]}`)
+      if (m[3]) production.push(`+${m[3]} ${m[4]}`)
+    } else if ((m = /^Immediately gain (\d) (\w+)(?: and (\d) (\w+))?$/.exec(s))) {
+      parts.push(`${m[1]} ${m[2]}${m[3] ? `, ${m[3]} ${m[4]}` : ''} now`)
+    } else if ((m = /^Rift \+(\d)$/.exec(s))) {
+      parts.push(`Rift +${m[1]}`)
+    } else if ((m = /^Supply in (\w+) regions costs 1 less Produce per Outlet \(minimum 1\)$/.exec(s))) {
+      parts.push(`${m[1]} Supply −1`)
+    } else if ((m = /^(Rebut|Schemes) costs? 1 less Goodwill \(minimum 1\)$/.exec(s))) {
+      parts.push(`${m[1] === 'Rebut' ? 'Rebuts' : m[1]} cost 1 less`)
+    } else if (/^Supply Buyouts cost 1 less Produce \(minimum 2\)$/.test(s)) {
+      parts.push('Buyouts cost 1 less')
+    } else if (/^Improvements cost 1 Mark less \(minimum 1\)$/.test(s)) {
+      parts.push('Invest costs 1 less')
+    } else if ((m = /^Whenever you (Sell|Graft), gain 1 extra (\w+)$/.exec(s))) {
+      parts.push(`${m[1]}s +1 ${m[2]}`)
+    } else if (/^When you Rebut, you may remove 1 extra Doubt for free$/.test(s)) {
+      parts.push('Rebut +1 Doubt')
+    } else if ((m = /^At Harvest, also gain 1 (\w+) if you have a Stall in (\w+)[\w ]*$/.exec(s))) {
+      parts.push(`${m[2]} bonus`)
+    } else return undefined
+  }
+  if (production.length === 1 && parts.length === 0) return `${production[0]} production`
+  const line = [production.join(' '), ...parts].filter(Boolean).join(', ')
+  return line || undefined
+}

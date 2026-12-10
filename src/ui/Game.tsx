@@ -41,7 +41,7 @@ import { PlanArrows } from './PlanArrows'
 import { usePlanArming } from './usePlanArming'
 import { ArtSceneContext, RoleProducerContext } from './icons/artScene'
 import { GraftArt, InvestArt, OpenStallArt, RebutArt, RoleArt, SchemeArt, SellArt, SupplyArt } from './icons/ActionArt'
-import { actionCardLabel, actionCost, actionEffect, actionGain, actionLabel, actionFamily, actionGroupKey, actionGroupLabel, actionTermFor, actionTermForKind, cathPickName, familyOptionLabel, regionOf } from './actionLabel'
+import { actionCardLabel, actionCost, actionEffect, actionGain, actionLabel, actionFamily, actionGroupKey, actionGroupLabel, actionTermFor, actionTermForKind, cathPickName, familyOptionLabel, improvementGist, regionOf } from './actionLabel'
 import { investCost, schemeCost, supplyOutletCostPerOutlet, supplyBuyoutCost, rebutCost } from '../engine/actions'
 import { IMPROVEMENTS, IMPROVEMENTS_BY_ID } from '../content/improvements'
 import { SCHEMES_BY_ID } from '../content/schemes'
@@ -813,6 +813,7 @@ function ActionButton({
   }
   const cost = actionCost(action, state)
   const { text, aria } = chipLabel(actionLabel(action, state), !!cost)
+  const gist = action.kind === 'invest' ? improvementGist(IMPROVEMENTS_BY_ID.get(action.improvementId)?.text ?? '') : undefined
   return (
     <button aria-label={aria ?? (action.kind === 'scheme' ? text : undefined)} data-tutorial={tutorialTarget ? 'action' : undefined} onClick={onClick}>
       <span className="action-label">
@@ -821,7 +822,21 @@ function ActionButton({
         ) : (
           Icon && <Icon size={18} />
         )}
-        {action.kind === 'role' ? roleCardText(action, state) : <BuyVerb text={text} />}
+        {action.kind === 'role' ? (
+          roleCardText(action, state)
+        ) : gist ? (
+          // Plan item 936: 'Buy Tide Tables' one name line (it wraps only when long), its ability under it in words
+          <span className="action-name">
+            <BuyVerb text={text} />
+          </span>
+        ) : (
+          <BuyVerb text={text} />
+        )}
+        {gist && (
+          <span className="action-effect action-effect-invest" aria-hidden="true">
+            {gist}
+          </span>
+        )}
       </span>
       {action.kind === 'role' ? ROLE_FREE_CHIP : <ActionCostChip cost={cost} was={action.kind === 'invest' ? eventWasPrice(state, action.improvementId) : undefined} />}
     </button>
@@ -1310,7 +1325,13 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       return !!face && face.scrollHeight > face.clientHeight + 1
     }
     const widen = () => {
-      for (const c of cards) { delete c.dataset.wide; delete c.dataset.dense; c.style.setProperty('--lap', '0px') }
+      for (const c of cards) { delete c.dataset.wide; delete c.dataset.dense; delete c.dataset.terse; c.style.setProperty('--lap', '0px') }
+      // Plan item 936: an Invest card's ability line is the first thing a full face gives up (`data-terse`), before
+      // the card is dealt wider or its name set tighter (a long name, or a row's short cards)
+      for (const c of cards)
+        if (overflows(c) && c.querySelector('.action-effect-invest')) {
+          c.dataset.terse = ''
+        }
       for (const c of cards) if (overflows(c)) c.dataset.wide = ''
       // Item 218: a name that runs three lines under the picture window can still spill from a wide card; set it tighter.
       for (const c of cards) if (c.dataset.wide !== undefined && overflows(c)) c.dataset.dense = ''
