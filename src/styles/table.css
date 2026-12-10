@@ -3971,9 +3971,12 @@ html.no-animations .table-cath-line { animation: none; }
   /* Plan item 936: on a phone Sell's 1-2-3 coins hold its second line and 'Sell for 1 Mark' runs 2-12 px past a
      360-390 px card's name row, so Sell keeps its gain chip there (the table hand says it in words) */
   .action-tray .actions .action-sell > button:first-child .action-effect { display: none; }
-  /* Plan item 936: the phone tray's Invest cards keep their art over a name and price (hand-art-clear's floors); the
-     ability reads on the card's 'i' sheet there */
-  .action-tray .actions .action-item > button:first-child .action-effect-ability { display: none; }
+  /* Plan item 936: the phone tray's Invest and Scheme cards say their ability under the name ('Roadside Stand /
+     +1 Produce production'), the name without its 'Buy' or 'Scheme:' as at D (the price chip says it's bought); the
+     art keeps hand-art-clear's floors. */
+  .action-tray .actions .action-item > button:first-child .action-name:has(+ .action-effect-ability:not([data-long])) :is(.action-verb, .action-prefix) { display: none; }
+  /* (a line longer than the face holds under a two-line name gives way, and 'Buy' comes back: Game.tsx's data-long) */
+  .action-tray .actions .action-item > button:first-child .action-effect-ability[data-long] { display: none; }
   .action-tray .actions .action-item > button:first-child .action-effect { font-size: max(var(--fs-label), .8125rem); color: color-mix(in srgb, currentColor 86%, transparent); }
 }
 

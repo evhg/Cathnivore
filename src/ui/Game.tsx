@@ -868,7 +868,8 @@ function ActionButton({
           <BuyVerb text={text} />
         )}
         {gist && (
-          <span className="action-effect action-effect-ability" aria-hidden="true">
+          // (data-long: more than a phone card's face holds under a two-line name; the phone keeps 'Buy' and the price)
+          <span className="action-effect action-effect-ability" aria-hidden="true" data-long={gist.length > 15 || text.replace(/^(Buy|Scheme:) /, '').length > 18 ? '' : undefined}>
             {gist}
           </span>
         )}
