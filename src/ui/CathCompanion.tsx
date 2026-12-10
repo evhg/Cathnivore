@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 import type { CathExpression, CathPoseId } from '../../shared/cath/cath'
 import CathArt from './CathArt'
 
@@ -46,7 +46,10 @@ const TALK_FOLD_MS = 4000
 function talkFadeOn(search: string, webdriver: boolean): boolean {
   return !webdriver || new URLSearchParams(search).has('talkfade')
 }
-export function CathDock({ expression, line, children, beat, figure, pose, tableFirst }: { expression: CathExpression; line: string; children?: ReactNode; beat?: { mood: string; n: number }; figure?: boolean; pose?: CathPoseId | null; tableFirst?: boolean }) {
+// Plan item 958: with `tip` her line is her tip (the move she'd play, item 141), queued after her line as item 535 does
+// at a short desktop table; `tipProps` let a tap on it preview the play instead of folding the bubble.
+// `onShowTip`: a tap on her folded dock asks for her tip in place of the line she already said (a table-first phone).
+export function CathDock({ expression, line, children, beat, figure, pose, tableFirst, tip, tipProps, onShowTip }: { expression: CathExpression; line: string; children?: ReactNode; beat?: { mood: string; n: number }; figure?: boolean; pose?: CathPoseId | null; tableFirst?: boolean; tip?: ReactNode; tipProps?: HTMLAttributes<HTMLElement> & { 'data-previewing'?: string }; onShowTip?: () => void }) {
   const [folded, setFolded] = useState<string | null>(null)
   const isFolded = folded === line
   useEffect(() => {
@@ -59,9 +62,12 @@ export function CathDock({ expression, line, children, beat, figure, pose, table
       <button
         type="button"
         className="cath-dock-btn"
-        aria-label={isFolded ? 'Show Cath’s line' : 'Fold Cath’s line away'}
+        aria-label={isFolded ? (onShowTip ? 'Show Cath’s tip' : 'Show Cath’s line') : 'Fold Cath’s line away'}
         aria-pressed={isFolded}
-        onClick={() => setFolded(isFolded ? null : line)}
+        onClick={() => {
+          if (isFolded && onShowTip) onShowTip()
+          setFolded(isFolded ? null : line)
+        }}
       >
         {/* Plan item 436: keyed on the beat, so each reaction replays her bust's beat (table.css) */}
         {/* Plan item 798: on a figure phone the dock figure strikes the reaction's pose itself (item 276's pop over the
@@ -74,9 +80,15 @@ export function CathDock({ expression, line, children, beat, figure, pose, table
           )}
         </span>
       </button>
-      <p className="cath-dock-line voice" role="status" aria-live="polite" key={line} onClick={() => setFolded(line)}>
-        {line}
-      </p>
+      {tip ? (
+        <p className="cath-dock-line cath-dock-tip voice suggest-line" data-testid="suggest-line" role="status" aria-live="polite" key={line} {...tipProps}>
+          {tip}
+        </p>
+      ) : (
+        <p className="cath-dock-line voice" role="status" aria-live="polite" key={line} onClick={() => setFolded(line)}>
+          {line}
+        </p>
+      )}
       {children}
     </section>
   )

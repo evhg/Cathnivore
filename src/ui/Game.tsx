@@ -1076,6 +1076,8 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
   const bubbleSuggest = useMedia(TABLE_CATH_TALL_QUERY)
   // Plan item 535: a shorter desktop table queues her tip after her line in the one bubble (see the bubble below).
   const [tipTurnRaw, setTipTurn] = useState(false)
+  /** Plan item 958: the tip a tap on her brought back to a table-first phone's dock (keyed by the move she means). */
+  const [dockTipKey, setDockTipKey] = useState<string | null>(null)
   const tableCathRef = useRef<HTMLElement>(null)
   const [cathCramped, setCathCramped] = useState(false)
   useEffect(() => {
@@ -1085,7 +1087,8 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
     ro.observe(el)
     return () => ro.disconnect()
   }, [deskTableCath])
-  const tipQueue = deskTableCath && (!bubbleSuggest || cathCramped)
+  // Plan item 958: an upright phone queues her tip into the dock's bubble the same way (the card strip has no room for it).
+  const tipQueue = (deskTableCath && (!bubbleSuggest || cathCramped)) || phoneTableCath
   useEffect(() => {
     setTipTurn(false)
     if (!tipQueue) return
@@ -3534,11 +3537,34 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
               </span>
             </>
   ) : null
+  // Plan item 958: her tip line previews the play she means: hovering it (D) or a tap on it (P) puts the piece's ghost
+  // on the region and the move's change on the ledger, as looking at the card does. A second tap puts it away.
+  const tipKeys = suggested ? [actionKeys[suggested.index]!] : []
+  const tipPreviewing = !!suggested && previewKeys?.length === 1 && previewKeys[0] === tipKeys[0]
+  const tipPreviewProps = suggested
+    ? {
+        'data-previewing': tipPreviewing ? '' : undefined,
+        onPointerEnter: (e: React.PointerEvent) => {
+          if (e.pointerType === 'mouse') setPreviewKeys(tipKeys)
+        },
+        onPointerLeave: (e: React.PointerEvent) => {
+          if (e.pointerType === 'mouse') setPreviewKeys(null)
+        },
+        onClick: (e: React.MouseEvent) => {
+          e.stopPropagation()
+          setPreviewKeys(tipPreviewing ? null : tipKeys)
+        },
+      }
+    : {}
   const suggestLine = suggestBody && (
             <p className="suggest-line voice" data-testid="suggest-line">
               {suggestBody}
             </p>
   )
+  // Plan item 958: on an upright phone her tip speaks from the dock's bubble, after her line. On a table-first phone her
+  // line folds itself away (item 940), and a tap on her then brings back her tip rather than the line she has said.
+  const tipKey = suggested ? actionKeys[suggested.index]! : ''
+  const phoneTip = phoneTableCath && suggestBody && (phoneTableFirst ? dockTipKey === tipKey : tipTurn) ? suggestBody : null
   const actionsPanel = (
     <div className="actions-well">
       <section
@@ -3686,7 +3712,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       ) : (
         <>
           {/* Plan item 535: with Cath at the table her tips are said only from her bubble (one voice). */}
-          {!handOnTable && suggestLine}
+          {!handOnTable && !phoneTip && suggestLine}
           {/* Plan item 320: on a phone too each playable card's picture is its painted window, full-bleed over the face's top half. */}
           {!handOnTable && (isDesktop ? playableCards : <ArtSceneContext.Provider value="wide">{playableCards}</ArtSceneContext.Provider>)}
           {/* Plan item 83: what this turn can play comes first; what it can't afford yet follows as priced strips. */}
@@ -4368,7 +4394,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
             <p className="table-cath-line voice" aria-live="polite" key={cathReaction.line + (tipTurn ? '|tip' : '')} data-hushed={producerLine ? '' : undefined} data-tip-turn={tipTurn || undefined}>
               {tipTurn && suggestBody ? null : cathReaction.line}
               {((bubbleSuggest && !cathCramped) || tipTurn) && suggestBody && (
-                <span className="suggest-line table-cath-suggest" data-testid="suggest-line">
+                <span className="suggest-line table-cath-suggest" data-testid="suggest-line" {...tipPreviewProps}>
                   {suggestBody}
                 </span>
               )}
@@ -4529,7 +4555,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
         {/* Plan item 519: on an upright phone the counter (her bust, her line, the producers) is the board's near edge, inside
             its frame, so the table takes 55% of the screen and she reacts at it, not below it. */}
         {phoneTableCath && (
-          <CathDock figure={phoneCathFigure} tableFirst={phoneTableFirst} pose={cathPose} expression={cathReaction.expression} line={cathReaction.line} beat={{ mood: cathBeat.kind === 'idle' ? 'idle' : CATH_REACTION_EXPRESSION[cathBeat.kind], n: cathBeat.n }}>
+          <CathDock figure={phoneCathFigure} tableFirst={phoneTableFirst} pose={cathPose} expression={cathReaction.expression} line={phoneTip ? `tip|${tipKey}` : cathReaction.line} tip={phoneTip} tipProps={tipPreviewProps} onShowTip={phoneTableFirst && suggestBody && !phoneTip ? () => setDockTipKey(tipKey) : undefined} beat={{ mood: cathBeat.kind === 'idle' ? 'idle' : CATH_REACTION_EXPRESSION[cathBeat.kind], n: cathBeat.n }}>
             {/* Plan item 387: on an upright phone the producers sit at the counter's right end, opposite Cath, off the
                 board: 72 px busts side by side with a name plate in their colour; whoever's turn it is sits up, lit, the
                 other back in the counter's shade. A tap opens the Farm. (They were medallions pinned on the board's edge.) */}

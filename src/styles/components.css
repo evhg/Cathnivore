@@ -1119,6 +1119,23 @@ html.no-animations .coach-tap { animation: none; }
   color: var(--gain-ink);
 }
 
+/* Plan item 958: the card she names is chalk-underlined like her arrow, and her tip is a thing to point at: hovering
+   it (D) or a tap (P) previews the play on the board and the ledger. */
+.suggest-line [data-pick-name] {
+  text-decoration: underline dashed var(--pasture-deep);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+:is(.table-cath-suggest, .cath-dock-tip) {
+  cursor: pointer;
+  /* the desktop table's Cath lets the board's clicks through her column; her tip takes the pointer */
+  pointer-events: auto;
+}
+:is(.table-cath-suggest, .cath-dock-tip)[data-previewing] [data-pick-name] {
+  background: color-mix(in srgb, var(--pasture-deep) 16%, transparent);
+  border-radius: var(--r-xs);
+}
+
 /* Plan item 141: the action under the pointer or focus shows its change on the meters and the ledger. */
 .meter > i.ghost-gain {
   background: color-mix(in srgb, var(--pasture-deep) 35%, transparent);
