@@ -9133,7 +9133,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D of the portfolio and campaign, before and after; keyart-fresh passes after a re-shoot.
 - **Size:** 2
 
-## 962. [ ] NIGHT SHIFT: a street crowd with real silhouettes *(plan1210b)* *(lane A, in progress)*
+## 962. [ ] NIGHT SHIFT: a street crowd with real silhouettes *(plan1210b)* *(handed back 2026-12-10 13:40 by lane A after slice 1, measuring: the market street already carries the item's types (umbrella walkers incl. a shared umbrella, long/jacket/cape coats, hats, hoods, beanies, cooks and fishmongers at the stalls, shoppers, riders, a child beside a parent; walk cycles, umbrella and smoking arms); ns-street-P (2x) shows the critique's figures as coloured coats with hats and umbrellas, not capsules. Unit tests/cathode-crowd-types.test.ts pins 6+ looks and 8+ silhouettes on the phone and high streets. Shots scratchpad n962. **Left:** a D street shot (plan-shots' D job landed on the case board under load: shoot it alone); arms are one straight tube (an elbow would read better at mid distance; same instanced draw, +2 instances a person); then close (no draw calls added so far))*
 - **Today** (ns-street-P 2x 470-700 x 380-550 and 1180-1300 x 370-500): the passers-by are grey, blocky capsule figures, breaking the rain-lit street (VISION's NIGHT SHIFT look).
 - **Build:**
   - Make 4-6 passer-by types from the jointed-body kit (umbrella, trench, vendor, couple).
