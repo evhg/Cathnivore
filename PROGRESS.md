@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (09:51 12-10): red E2E fix (tooltip's Graft locator) + **936 done** + planning (961-965, plan1210b). Open: 319, 948, 961-965.
+- Lane A (10:51 12-10): **964** (rail chalkboard as a Trust and Land race), in progress.
 - Lane B (10:21 12-10): **956 done** (slice 5: the pulled stake becomes Bea's plant marker). Open: 319, 948; lane A planned 961-965 at 10:25.
 
 ## Blocked

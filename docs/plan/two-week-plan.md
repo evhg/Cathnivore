@@ -9157,7 +9157,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - Shots P and D, mid-run and after.
 - **Size:** 1-2
 
-## 964. [ ] Cathnivore D: the rail's chalkboard as a live Trust and Land race *(plan1210b)*
+## 964. [ ] Cathnivore D: the rail's chalkboard as a live Trust and Land race *(plan1210b)* *(lane A, in progress)*
 - **Today** (cath-game-D 40-295 x 560-735): a large dark slate reads only '10 rounds to tally' in round 1. It is the biggest dead area on the game screen.
 - **Build:**
   - A chalk track for rounds 1-10, with Trust and Land markers that move each round and a lane for Hollowell's threat.
