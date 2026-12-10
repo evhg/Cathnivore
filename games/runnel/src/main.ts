@@ -2064,7 +2064,7 @@ function showStrip(isDaily: boolean, streak: number): void {
     const crop = cropFor(playDay)
     const gold = game.taps <= puzzle.par
     planted.toggleAttribute('data-gold', gold)
-    planted.innerHTML = `${cropSvg(crop, 'ripe')}<span class="sp-cap"><span class="sp-verb">Planted in </span><span class="sp-where">Bea's garden: </span><b>a ${crop}</b></span>`
+    planted.innerHTML = `${cropSvg(crop, 'ripe')}<span class="sp-cap"><span class="sp-verb">Planted in </span><span class="sp-where">Bea's garden: </span><b><span class="sp-art">a </span>${crop}</b></span>`
     planted.setAttribute('aria-label', `Planted in Bea's garden: a ${crop}${gold ? ', with a gold star' : ''}`)
   }
   strip.next.textContent = ui.btnNext.textContent

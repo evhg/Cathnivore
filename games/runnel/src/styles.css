@@ -7065,9 +7065,13 @@ body[data-coach="3"] .progress-tag {
    name under it) where Cath's portrait stood (she waves from the valley above), the day's figures beside it, and Share
    as the primary key over 'More' (which still opens her line, 'Your card' and Play practice). */
 @media (max-width: 600px) and (orientation: portrait) {
-  .win-strip[data-peek][data-daily] { grid-template-columns: 76px minmax(0, 1fr) auto; }
+  /* (item 960 line 1: the column holds the stamp's 80 px from its 10 px inset: 'a strawberry' ran it 107 px wide
+     over the text) */
+  .win-strip[data-peek][data-daily] { grid-template-columns: 92px minmax(0, 1fr) auto; }
   .win-strip[data-peek][data-daily] .strip-cath { display: none; }
   .win-strip[data-peek][data-daily] .strip-text { grid-column: 2; grid-row: 1; }
+  /* (item 960 line 1: one line beside the wider stamp column, so the peek keeps its 140 px) */
+  .win-strip[data-peek][data-daily] #strip-title { font-size: var(--fs-small); }
   /* (out of the text's flow, centred in the card's first column, so the peek keeps its 140 px) */
   .win-strip[data-peek] .strip-plant:not([hidden]) {
     position: absolute;
@@ -7086,6 +7090,8 @@ body[data-coach="3"] .progress-tag {
     box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 18%, transparent);
     rotate: 2deg;
     text-align: center;
+    box-sizing: border-box;
+    width: 80px;
   }
   .win-strip[data-peek] .strip-plant svg { width: 64px; height: 64px; }
   /* (the stamp names the crop alone, 'a potato': 'Bea's garden' three lines deep ran the peek past its 140 px; the
@@ -7094,6 +7100,8 @@ body[data-coach="3"] .progress-tag {
   .win-strip[data-peek] .strip-plant .sp-where { display: none; }
   .win-strip[data-peek] .strip-plant .sp-verb { display: none; }
   .win-strip[data-peek] .strip-plant .sp-cap b { white-space: nowrap; }
+  /* (and without its article, 'strawberry': the longest crops fit the stamp) */
+  .win-strip[data-peek] .strip-plant .sp-art { display: none; }
   .win-strip[data-peek][data-daily] .strip-actions {
     display: flex;
     grid-column: 3;
@@ -7102,6 +7110,6 @@ body[data-coach="3"] .progress-tag {
     margin: 0;
   }
   .win-strip[data-peek][data-daily] .strip-actions > :not(#strip-share) { display: none; }
-  .win-strip[data-peek][data-daily] #strip-share { min-height: 44px; padding-inline: 18px; }
+  .win-strip[data-peek][data-daily] #strip-share { min-height: 44px; padding-inline: 12px; }
   .win-strip[data-peek][data-daily] .strip-more { grid-column: 3; grid-row: 1; align-self: end; min-height: 36px; }
 }
