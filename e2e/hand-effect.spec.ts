@@ -71,3 +71,40 @@ for (const vp of [{ name: 'P', width: 390, height: 844 }, { name: 'D', width: 14
     }
   })
 }
+
+// Plan item 936: on a phone the tray's cost and gain chips carry 20 px resource glyphs and 15 px figures (were 13 and
+// 13), gains on their dashed ground and prices on a solid tag, and no chip lies over its card's name or 'i'.
+// SHOT_936=<path prefix> shoots each card.
+for (const width of [360, 390]) {
+  test(`the phone tray's chips read at a glance at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await start(page)
+    const items = page.locator('.action-tray .actions > .action-item:has(> button:first-child:not(:disabled) .action-cost)')
+    const n = await items.count()
+    expect(n).toBeGreaterThanOrEqual(3)
+    let gains = 0
+    for (let k = 0; k < n; k++) {
+      const c = items.nth(k)
+      await c.evaluate((e) => e.scrollIntoView({ inline: 'center', block: 'nearest' }))
+      await page.waitForTimeout(300)
+      const m = await c.evaluate((it) => {
+        const ch = it.querySelector('.action-cost')!
+        const box = (e: Element | null | undefined) => e?.getBoundingClientRect()
+        // boxes overlapping by more than 3 px each way (a round 'i' over a pill's end grazes its box corner, not the pill)
+        const hit = (a?: DOMRect, b?: DOMRect) => !!a && !!b && b.width > 0 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3
+        const svgs = [...ch.querySelectorAll('svg')].map((s) => s.getBoundingClientRect().width)
+        const cs = getComputedStyle(ch)
+        return { label: it.textContent?.slice(0, 30), svgs, fs: parseFloat(cs.fontSize), gain: ch.classList.contains('action-gain'), free: ch.classList.contains('action-free'), dashed: cs.borderTopStyle === 'dashed',
+          overName: hit(box(ch), box(it.querySelector('.action-name'))), overI: hit(box(ch), box(it.querySelector('.tooltip-info'))) }
+      })
+      for (const w of m.svgs) expect(w).toBeGreaterThanOrEqual(19.5)
+      expect(m.fs).toBeGreaterThanOrEqual(15)
+      if (!m.free) expect(m.dashed, JSON.stringify(m)).toBe(m.gain)
+      if (m.gain) gains++
+      expect(m.overName).toBe(false)
+      if (process.env.SHOT_936) await c.screenshot({ path: `${process.env.SHOT_936}-${width}-${k}.png` })
+      expect(m.overI, JSON.stringify(m)).toBe(false)
+    }
+    expect(gains).toBeGreaterThanOrEqual(1)
+  })
+}

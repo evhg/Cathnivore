@@ -5556,8 +5556,14 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear; 
   .action-tray .actions .action-item:has(svg.action-art[data-scene]) > .tooltip-trigger > .tooltip-trigger-button.tooltip-info::after { inset: -10px; }
   .action-tray .actions .action-item:has(svg.action-art[data-scene]) > .suggest-leaf { top: 5px; left: 26px; right: auto; padding: 2px; }
   .action-tray .actions .action-item:has(svg.action-art[data-scene]) > .suggest-leaf svg { width: 12px; height: 12px; }
-  .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost { height: 20px; gap: 2px; padding: 0 6px 0 4px; font-size: .8125rem; }
-  .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost svg { width: 13px; height: 13px; }
+  /* Plan item 936: the phone's chips read at a glance: 20 px resource glyphs and 15 px figures (were 13 and 13, the
+     cost and gain glyph pairs looked alike at that size); 26 px tall, as the desktop hand's chips (item 8336's rule). */
+  .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost { height: 26px; gap: 2px; padding: 0 6px 0 4px; font-size: .9375rem; }
+  .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost svg { width: 20px; height: 20px; }
+  /* At 20 px glyphs Graft's two gains ran to the card's edge at 360 and Sell's '-> m 1' met its 'i': Graft's pair
+     packs tight, and Sell drops the arrow (the dashed green gain ground already says 'you get'). */
+  .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost.action-gain-graft { gap: 0; padding-inline: 4px 3px; letter-spacing: -.02em; }
+  .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-gain > .action-gain-arrow { display: none; }
   /* Plan item 455: Graft's two-value chip stands taller than a price chip, so it rides 6 px higher on the window's
      foot (its foot met the card's name by 5 px). */
   .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost.action-gain-graft { top: calc(var(--art-h) - 4px); }
@@ -5573,7 +5579,7 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear; 
       linear-gradient(180deg, var(--paper-hi), color-mix(in srgb, var(--wheat) 30%, var(--paper-hi)));
     clip-path: polygon(6px 0, 100% 0, 100% 100%, 6px 100%, 0 50%);
   }
-  .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost[data-event-tag] svg { width: 12px; height: 12px; }
+  .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost[data-event-tag] svg { width: 20px; height: 20px; }
   .action-tray .actions .action-item > button:first-child:not(:disabled):has(svg.action-art[data-scene]) .action-cost[data-event-tag] .action-cost-was { font-size: .75em; }
   /* a tight card's window is 44-48 px: its 'i' is a 20 px dot tucked 2 px nearer the corner (its target stays 44 px
      and still starts below the count plate) */
