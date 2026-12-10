@@ -96,6 +96,10 @@ export interface EnemyTurnView {
   flights: Flight[]
   hqSide: 'top' | 'bottom'
   active?: Faction
+  /** Plan item 966: on a phone the board pans in on the regions this beat plays on (their hex 200 px wide or more). */
+  focus?: RegionId[]
+  /** The beat's length, so a beat over regions too far apart to share the frame pans from one to the next. */
+  focusMs?: number
 }
 
 interface Props {
@@ -1066,7 +1070,20 @@ export default function Map({ state, enemyTurn, highlight, threat, onSelect, onI
   // centre, 220 ms ease-out; a fade under reduced motion), so the tap reads as leaning over the table, not a popup.
   // The origin is worked from the svg's own (untransformed) box and the viewBox's 'meet' fit, so a second region
   // opened while zoomed still finds its centre.
-  const zoomCenter = inspected && active.includes(inspected) ? hexCenter(inspected, layout) : null
+  // Plan item 966: with no region open, the enemy beat's regions take the zoom (see the layout effect below).
+  const beatFocus = !inspected ? (enemyTurn?.focus ?? []).filter((r) => active.includes(r)) : []
+  const beatKey = beatFocus.join(',')
+  // A beat whose regions don't fit the zoomed board together pans from one to the next across the beat.
+  const [focusPart, setFocusPart] = useState(0)
+  const focusMs = enemyTurn?.focusMs ?? 0
+  useEffect(() => {
+    setFocusPart(0)
+    const n = beatKey ? beatKey.split(',').length : 0
+    if (n < 2 || !focusMs) return
+    const timer = setInterval(() => setFocusPart((p) => Math.min(p + 1, n - 1)), focusMs / n)
+    return () => clearInterval(timer)
+  }, [beatKey, focusMs, enemyTurn?.step])
+  const zoomCenter = inspected && active.includes(inspected) ? hexCenter(inspected, layout) : beatFocus.length ? hexCenter(beatFocus[0]!, layout) : null
   const zoomX = zoomCenter ? zoomCenter.x * fit.k + fit.tx : 0
   const zoomY = zoomCenter ? zoomCenter.y * fit.k + fit.ty : 0
   useLayoutEffect(() => {
@@ -1082,13 +1099,37 @@ export default function Map({ state, enemyTurn, highlight, threat, onSelect, onI
     const oy = (h - vh * s) / 2 + (zoomY + SIZE - 12) * s
     svg.style.setProperty('--zoom-x', `${Math.round(ox)}px`)
     svg.style.setProperty('--zoom-y', `${Math.round(oy)}px`)
+    if (beatKey) {
+      // Plan item 966: an enemy beat draws its hex in to 200 px wide or more (a pointy-top hex is sqrt(3) R across),
+      // centred in the board's own box (worked from the untransformed size, so a beat after a beat still finds it).
+      // Its regions share the frame when they fit in it together; else it shows them one after another.
+      const hexW = Math.sqrt(3) * HEX_R * fit.k * s
+      const hexH = 2 * HEX_R * fit.k * s
+      const z = Math.min(2.4, Math.max(1, 214 / hexW))
+      const px = beatKey.split(',').map((r) => {
+        const c = hexCenter(r as RegionId, layout)
+        return { x: (w - vw * s) / 2 + (c.x * fit.k + fit.tx + SIZE) * s, y: (h - vh * s) / 2 + (c.y * fit.k + fit.ty + SIZE - 12) * s }
+      })
+      const xs = px.map((p) => p.x)
+      const ys = px.map((p) => p.y)
+      const together = Math.max(...xs) - Math.min(...xs) + hexW <= w / z && Math.max(...ys) - Math.min(...ys) + hexH <= h / z
+      const at = together
+        ? { x: xs.reduce((a, b) => a + b, 0) / xs.length, y: ys.reduce((a, b) => a + b, 0) / ys.length }
+        : px[Math.min(focusPart, px.length - 1)]!
+      svg.style.setProperty('--zoom-x', `${Math.round(at.x)}px`)
+      svg.style.setProperty('--zoom-y', `${Math.round(at.y)}px`)
+      svg.style.setProperty('--zoom-s', z.toFixed(3))
+      svg.style.setProperty('--zoom-dx', `${Math.round(w / 2 - at.x)}px`)
+      svg.style.setProperty('--zoom-dy', `${Math.round(h / 2 - at.y)}px`)
+      return
+    }
     // The region slides to the middle of the band the close-up's sheet leaves open at the top (under a quarter of the
     // screen down), so it stays in view above the sheet. The box is read as the zoom's transition starts, still
     // unzoomed (the sheet's scrim covers the board, so a second region can't be opened before this one closes).
     const box = svg.getBoundingClientRect()
     svg.style.setProperty('--zoom-dx', `${Math.round(window.innerWidth / 2 - (box.left + ox))}px`)
     svg.style.setProperty('--zoom-dy', `${Math.round(window.innerHeight * 0.23 - (box.top + oy))}px`)
-  }, [zoomCenter, zoomX, zoomY])
+  }, [zoomCenter, zoomX, zoomY, beatKey, focusPart, fit.k, fit.tx, fit.ty, layout])
   useEffect(() => {
     const svg = svgRef.current
     if (!svg) return
@@ -1108,7 +1149,8 @@ export default function Map({ state, enemyTurn, highlight, threat, onSelect, onI
     return [...seen].sort().map((pid): [ProducerId, ProducerFace | undefined] => [pid, faces?.[pid]])
   })()
   const svgProps = {
-    'data-zoom': zoomCenter ? inspected ?? undefined : undefined,
+    'data-zoom': zoomCenter && !beatKey ? inspected ?? undefined : undefined,
+    'data-beat-zoom': beatKey || undefined,
     'data-aiming': aiming ? '' : undefined,
     'data-round': state.round,
     'data-moment': moment,

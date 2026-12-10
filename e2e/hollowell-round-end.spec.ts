@@ -142,3 +142,41 @@ test('each done memo line is stamped DONE on the desk', async ({ page }, testInf
   await expect(page.locator('.boardroom-ledger li.done .ledger-stamp')).toHaveCount(n, { timeout: 5_000 })
   await expect(page.locator('.boardroom-ledger li.now .ledger-stamp')).toHaveCount(0)
 })
+
+test('on a phone each beat pans the board in on its hex, 200 px wide or more, and eases back after', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone', 'P: the desk keeps the whole board')
+  await start(page)
+  await playToRoundEnd(page)
+  const svg = page.locator('.game svg.map')
+  // Round 1's memo always places pieces (an Expand or a Scout): some beat focuses a region.
+  await expect(svg).toHaveAttribute('data-beat-zoom', /\w/, { timeout: 4_000 })
+  // Measured once the 320 ms pan has settled, still inside the 750 ms beat.
+  await page.waitForTimeout(400)
+  const m = await page.evaluate(() => {
+    const map = document.querySelector('.game svg.map')!
+    const ids = (map.getAttribute('data-beat-zoom') ?? '').split(',')
+    const box = map.getBoundingClientRect()
+    const wrap = map.closest('.map-wrap')!.getBoundingClientRect()
+    const hexes = ids.map((id) => map.querySelector(`.region-hex[data-region="${id}"] polygon`)!.getBoundingClientRect())
+    // the hex in view: the one whose centre is inside the board's frame
+    const shown = hexes.filter((r) => r.left + r.width / 2 > wrap.left && r.left + r.width / 2 < wrap.right && r.top + r.height / 2 > wrap.top && r.top + r.height / 2 < wrap.bottom)
+    return { widths: shown.map((r) => r.width), scaled: box.width > wrap.width }
+  })
+  expect(m.scaled).toBe(true)
+  expect(m.widths.length).toBeGreaterThan(0)
+  for (const w of m.widths) expect(w).toBeGreaterThanOrEqual(200)
+  await page.locator('.enemy-turn-playback').click()
+  await expect(svg).not.toHaveAttribute('data-beat-zoom', /./)
+  await expect.poll(() => svg.evaluate((el) => getComputedStyle(el).scale)).toMatch(/^(none|1)$/)
+})
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' })
+  test('the phone board stays still through the beats', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'phone', 'P')
+    await start(page)
+    await playToRoundEnd(page)
+    await expect(page.locator('.game svg.map')).toHaveAttribute('data-beat-zoom', /\w/, { timeout: 4_000 })
+    expect(await page.locator('.game svg.map').evaluate((el) => getComputedStyle(el).scale)).toBe('none')
+  })
+})

@@ -2310,9 +2310,14 @@ section.map-wrap.map-wrap[data-zoom] { overflow: clip; }
 section.map-wrap.map-wrap[data-zoom] > :not(svg.map, .sheet-overlay) { opacity: 0; transition: opacity 160ms linear; }
 /* the close-up's scrim lets the leaned-in board read above the sheet: no blur, a lighter wash */
 .sheet-overlay.region-closeup-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--scrim) 45%, transparent); }
+/* Plan item 966: on a phone each enemy beat pans the board in on its regions (Map.tsx sets --zoom-s so the hex is
+   200 px wide or more, and slides their centre to the board's middle); the frame clips it, its chrome stays. */
+.game .map-wrap svg.map.map[data-beat-zoom][data-beat-zoom] { scale: var(--zoom-s, 1); translate: var(--zoom-dx, 0) var(--zoom-dy, 0); transition-duration: 320ms; }
+section.map-wrap.map-wrap[data-beat-zoom] { overflow: clip; }
 @media (prefers-reduced-motion: reduce) {
   .map-wrap svg.map { transition: none; }
-  .game .map-wrap svg.map.map[data-zoom][data-zoom] { scale: none; translate: none; }
+  .game .map-wrap svg.map.map[data-zoom][data-zoom],
+  .game .map-wrap svg.map.map[data-beat-zoom][data-beat-zoom] { scale: none; translate: none; }
 }
 .table-prop {
   position: absolute;

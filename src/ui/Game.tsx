@@ -29,7 +29,7 @@ import { goalCard, investGoal, schemeGoal } from './shelfGoal'
 import { playHapticsFor } from '../platform/haptics'
 import { playCues, playSoundsFor, setScoreMode, setScoreRound, soundRound } from '../platform/sound'
 import { eventCue } from '../platform/sound/cues'
-import { loadSettings, AI_SPEED_DELAY_MS, TEAMMATE_PICK_MS } from '../platform/settings'
+import { loadSettings, ENEMY_STEP_MS, AI_SPEED_DELAY_MS, TEAMMATE_PICK_MS } from '../platform/settings'
 import { flyCardToHex, pickExpression, pickRegion } from './teammatePick'
 import BuyFlight from './BuyFlight'
 import { liftEnabled, liftPlayedCard, liftTarget } from './playLift'
@@ -46,7 +46,7 @@ import { investCost, schemeCost, supplyOutletCostPerOutlet, supplyBuyoutCost, re
 import { IMPROVEMENTS, IMPROVEMENTS_BY_ID } from '../content/improvements'
 import { SCHEMES_BY_ID } from '../content/schemes'
 import { canUndo, popUndo, pushUndo, type UndoEntry } from './undo'
-import { enemyTurnEvents, pendingMidSceneTrigger, type TurnBeat } from './enemyTurnLog'
+import { enemyTurnEvents, eventRegion, pendingMidSceneTrigger, type TurnBeat } from './enemyTurnLog'
 import EnemyTurnPlayback from './EnemyTurnPlayback'
 import { EXECS, execFor, flightStaggerMs, flightsFor, stagedCounters, stagedRegions, stripDock } from './boardroom'
 import Figure from './portraits/Figure'
@@ -1749,6 +1749,11 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
   useEffect(() => {
     if (pendingEnemyTurn.length === 0) setCounterDrop(null)
   }, [pendingEnemyTurn.length])
+  // Plan item 966: on a phone the board pans in on each enemy beat's regions (a beat with none, the Agenda, eases back).
+  const beatFocus =
+    !isDesktop && pendingEnemyTurn.length > 0 && enemyStep
+      ? [...new Set(enemyStep.events.map(eventRegion).filter((r): r is RegionId => !!r))]
+      : undefined
   const landTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(landTimerRef.current), [])
   const [showLog, setShowLog] = useState(false)
@@ -4420,7 +4425,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       {/* Gate 7 (2026-11-29): the close-up's lean-in is marked on the frame itself, and the hand-over of Cath's table on
           `.game` (data-table-cath), not found by `:has()`: those two `:has()` rules restyled the whole page (3,000+ nodes)
           on every DOM change under them, six times per move. Same conditions as the old selectors. */}
-      <section className="map-wrap" data-light={lightFor(state.round)} data-zoom={closeUp && state.config.activeRegions.includes(closeUp) ? '' : undefined}>
+      <section className="map-wrap" data-light={lightFor(state.round)} data-zoom={closeUp && state.config.activeRegions.includes(closeUp) ? '' : undefined} data-beat-zoom={beatFocus?.length ? '' : undefined}>
         {/* Plan item 966: a Squeeze's beat sweeps a shrink-wrap sheen across the board. */}
         {pendingEnemyTurn.length > 0 && enemyStep?.kind === 'squeeze' ? <div key={`sheen-${enemyStep.step}`} className="squeeze-sheen" data-sheen="" aria-hidden="true" /> : null}
         {/* Plan item 28: as the round turns, the new light sweeps across the table once. */}
@@ -4570,6 +4575,8 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
                   flights: enemyStep.events.flatMap(flightsFor),
                   hqSide: stripDock(enemyStepRegion) === 'top' ? 'bottom' : 'top',
                   active: enemyStep.events[0] ? (execFor(enemyStep.events[0]) === 'vane' ? 'candor' : execFor(enemyStep.events[0]) === 'pell' ? 'hollowell' : undefined) : undefined,
+                  focus: beatFocus,
+                  focusMs: ENEMY_STEP_MS[loadSettings().aiSpeed],
                 }
               : undefined
           }
