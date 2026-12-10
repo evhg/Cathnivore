@@ -46,9 +46,19 @@ async function call(page: Page) {
             setTimeout(() => (box = r(document.querySelector('.banner.call'))), 400)
           } else if (!stage.dataset.roundCall && seen >= 0) {
             obs.disconnect()
-            clearInterval(sample)
             const card = document.querySelector('.banner.call')
-            done({ seen, gone: t, box, purse: r(document.getElementById('hud-marks')), go: r(document.getElementById('btn-send')), width: card ? card.getBoundingClientRect().width : 0, clip, s0, sMax, probe })
+            const out = { seen, gone: t, box, purse: r(document.getElementById('hud-marks')), go: r(document.getElementById('btn-send')), width: card ? card.getBoundingClientRect().width : 0, clip, s0, sMax, probe }
+            // (the shutter is judged in the round's own time, not the wall's: it opens over 0.6 s of play, and a
+            // frame steps at most 0.1 s, so at CI's 1 fps phone 3D the call's 2 s of wall time drew 2-3 frames and
+            // the shutter stood 0.33-0.5 up: e2e red on e7ebc0f71. Sampled on until the round's clock passes 0.8 s.)
+            const clock = () => (hg.game() as { waveClock?: number }).waveClock ?? 9
+            const until = performance.now() + 30_000
+            const wait = setInterval(() => {
+              if (clock() < 0.8 && performance.now() < until) return
+              clearInterval(wait)
+              clearInterval(sample)
+              done({ ...out, sMax })
+            }, 30)
           }
         })
         obs.observe(stage, { attributes: true, attributeFilter: ['data-round-call'] })
