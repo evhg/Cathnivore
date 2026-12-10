@@ -10,7 +10,7 @@ type HG = {
   spawn(kind: string, dist: number): void
   freeze(): void
   camSettled(): boolean
-  renderer(): { rungBoxes(): Box[] }
+  renderer(): { rungBoxes(): Box[]; cathScreenBox(): Omit<Box, 'kind'> | null }
 }
 const gap = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b))
 
@@ -23,7 +23,8 @@ test('level 27: the 3D convoy kinds stand apart in hue', async ({ page }) => {
   await page.goto('/hedgerow/?sandbox=1&level=27')
   await page.waitForFunction(() => !!(window as unknown as { hedgerow?: HG }).hedgerow?.game(), null, { timeout: 90_000 })
   await expect.poll(() => page.evaluate(() => (window as unknown as { hedgerow: HG }).hedgerow.camSettled()), { timeout: 90_000 }).toBe(true)
-  await page.addStyleTag({ content: '#intro { display: none !important; }' })
+  // The gate queue's name tag is a label, not a body: it once landed on a van and read as its hue (190, 2026-12-10).
+  await page.addStyleTag({ content: '#intro, .queue-name { display: none !important; }' })
   await page.evaluate(() => {
     const h = (window as unknown as { hedgerow: HG }).hedgerow
     const g = h.game()
@@ -38,10 +39,14 @@ test('level 27: the 3D convoy kinds stand apart in hue', async ({ page }) => {
   await page.waitForTimeout(1500)
   const info = await page.evaluate(() => {
     const c = document.getElementById('canvas')!.getBoundingClientRect()
-    const all = (window as unknown as { hedgerow: HG }).hedgerow.renderer().rungBoxes()
+    const r = (window as unknown as { hedgerow: HG }).hedgerow.renderer()
+    const all = r.rungBoxes()
+    const cb = r.cathScreenBox()
+    const her = cb ? { kind: 'cath', x: cb.x - c.x, y: cb.y - c.y, w: cb.w, h: cb.h } : null
     const meet = (a: Omit<Box, 'kind'>, b: Box) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
-    // a vehicle whose middle another covers is skipped: its pixels are a neighbour's
-    const solo = all.filter((a) => a.x >= 0 && a.y >= 0 && a.x + a.w <= c.width && a.y + a.h <= c.height && all.every((b) => b === a || meet({ x: a.x + a.w / 4, y: a.y + a.h / 4, w: a.w / 2, h: a.h / 2 }, b) < a.w * a.h * 0.04))
+    // a vehicle whose middle another (or Cath, standing in front) covers is skipped: its pixels are a neighbour's
+    const cover = her ? [...all, her] : all
+    const solo = all.filter((a) => a.x >= 0 && a.y >= 0 && a.x + a.w <= c.width && a.y + a.h <= c.height && cover.every((b) => b === a || meet({ x: a.x + a.w / 4, y: a.y + a.h / 4, w: a.w / 2, h: a.h / 2 }, b) < a.w * a.h * 0.04))
     return { cx: c.x, cy: c.y, solo }
   })
   const png = await page.screenshot()
