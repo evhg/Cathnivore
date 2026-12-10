@@ -9170,7 +9170,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
   - A unit test covers the markers' positions; shots at D (P unchanged).
 - **Size:** 1
 
-## 965. [ ] Critique bug batch (plan1210b) *(lane A, in progress)*
+## 965. [x] Critique bug batch (plan1210b) *(done 2026-12-10 lane A, 69f72f9c..eebef381: 1 the arrow passes under plates and discs; 2 the plate row keeps an 8 px gap where full names fit (P 390 gaps 3.9/4.3 -> 8.5/10.2 px, Rivermead 8 px off the frame); 3 a text shadow under the subline (not reproduced on today's live frame: the band holds); 4 Hedgerow 3D Cath 1.7 -> 1.5, phone grow 1.25 -> 1.1 (l27 D 2.01 -> 1.77 world, P 2.52 -> 1.95); 5 measured clear, 15-26 px at 1280-1536, seeds 1-8, rest and held)*
 1. cath-game-P (70-110 x 358-375) and D (820-860 x 475-505): Cath's advice arrow (item 958) runs over 'Oakvale' (it reads 'Dakvale') and over Oakvale's number badge.
 2. cath-game-P (140-385 x 248-268): 'Kingsmarket' butts into 'Brindle Hills', and 'Rivermead' is clipped at the board's right edge.
 3. ns-title-P (2x 420-740 x 310-345): '5 NAMES LEFT' runs into the HOLLOWELL sign's letters behind it; it needs a scrim or a shadow.
