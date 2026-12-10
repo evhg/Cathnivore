@@ -12,6 +12,8 @@ import { cathArrowPath, type CathArrowPath } from './cathArrow'
 const CARD = '[data-hand-card][data-suggested]'
 /** Speech on the table (hers, a producer's): the chalk passes under it, never through its words. */
 const SPEECH = '.voice, .producer-line'
+/** The phone hand's count plate (plan item 969 line 2): the chalk crossed its range ('4–▮ of 6'), so it passes under it. */
+const LABELS = '.hand-count'
 /** The board's name plates and their status discs (plan item 965): the chalk passes under them too, so a name it
  *  crosses ('Oakvale') and its badge stay whole. */
 const PLATES = '.map .region-plaque, .map .region-status-disc'
@@ -47,7 +49,7 @@ export function CathArrow({ region, tick }: { region: RegionId | undefined; tick
           .map((e) => e.getBoundingClientRect())
           .filter((b) => b.width > 0 && b.height > 0)
           .map((b) => ({ x: Math.round(b.left - pad), y: Math.round(b.top - pad), w: Math.round(b.width + pad * 2), h: Math.round(b.height + pad * 2), r: pad * 2 }))
-      const found = [...hole(SPEECH, 6), ...hole(PLATES, 3)]
+      const found = [...hole(SPEECH, 6), ...hole(PLATES, 3), ...hole(LABELS, 3)]
       setHoles((prev) => (JSON.stringify(prev) === JSON.stringify(found) ? prev : found))
     }
     measure()
