@@ -361,10 +361,14 @@ test.describe('NIGHT SHIFT HUD (plan item 29)', () => {
     await expect(chip.locator('.hud-cath-pic svg')).toHaveCount(1)
     await expect(chip).not.toHaveClass(/is-speaking/)
     // A bark: the ring lights, her face changes, the line reads beside her, then it goes.
-    await page.evaluate(() => (window as unknown as { cathode: C }).cathode.hud.cathSpeak('Stay down.', 'smirk', 2000))
-    await expect(chip).toHaveClass(/has-line/)
-    await expect(chip).toHaveAttribute('data-face', 'smirk')
-    await expect(chip.locator('.hud-cath-line')).toHaveText('Stay down.')
+    // Read in the same task as the call: under SwiftShader a frame can block the main thread past the bark's 2 s,
+    // so separate polls could land after it has already gone.
+    const spoken = await page.evaluate(() => {
+      ;(window as unknown as { cathode: C }).cathode.hud.cathSpeak('Stay down.', 'smirk', 2000)
+      const c = document.querySelector<HTMLElement>('.hud-cath')!
+      return { line: c.classList.contains('has-line'), face: c.dataset.face, text: c.querySelector('.hud-cath-line')?.textContent }
+    })
+    expect(spoken).toEqual({ line: true, face: 'smirk', text: 'Stay down.' })
     await expect(chip).not.toHaveClass(/is-speaking/, { timeout: 10_000 })
     await expect(chip).toHaveAttribute('data-face', 'determined')
     // The weapon card: the Pin says what it is in the rounds' place; a gun shows its rounds (and on a desktop its art).
