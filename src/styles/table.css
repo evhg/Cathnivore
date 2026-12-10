@@ -3302,10 +3302,10 @@ html.no-animations .table-cath-line { animation: none; }
   .game-layout .table-hand .action-sell[data-dense] .action-effect { display: none; }
   /* Plan item 936: an Invest card's ability in words under its name ('+1 Mark production'); a dense hand keeps the
      name and price alone */
-  .game-layout .table-hand .action-item:is([data-dense], [data-terse]) .action-effect-invest { display: none; }
+  .game-layout .table-hand .action-item:is([data-dense], [data-terse]) .action-effect-ability { display: none; }
   /* with its ability shown, the card is the Improvement itself, under its price ('Roadside Stand / +1 Produce
      production'); 'Buy' comes back on a terse face (the name and price alone) */
-  .game-layout .table-hand .action-item:not([data-dense], [data-terse]) .action-name:has(+ .action-effect-invest) .action-verb { display: none; }
+  .game-layout .table-hand .action-item:not([data-dense], [data-terse]) .action-name:has(+ .action-effect-ability) :is(.action-verb, .action-prefix) { display: none; }
   /* Plan item 565: on a wide table the hand's captions read about 12 px in the fanned, tilted cards (the critique);
      the name a step up (15 px) and its region line 14 px, once the cards are wide enough to hold them */
   @media (min-width: 1400px) and (min-height: 860px) {
@@ -3967,7 +3967,7 @@ html.no-animations .table-cath-line { animation: none; }
   .action-tray .actions .action-sell > button:first-child .action-effect { display: none; }
   /* Plan item 936: the phone tray's Invest cards keep their art over a name and price (hand-art-clear's floors); the
      ability reads on the card's 'i' sheet there */
-  .action-tray .actions .action-item > button:first-child .action-effect-invest { display: none; }
+  .action-tray .actions .action-item > button:first-child .action-effect-ability { display: none; }
   .action-tray .actions .action-item > button:first-child .action-effect { font-size: max(var(--fs-label), .8125rem); color: color-mix(in srgb, currentColor 86%, transparent); }
 }
 

@@ -41,7 +41,7 @@ import { PlanArrows } from './PlanArrows'
 import { usePlanArming } from './usePlanArming'
 import { ArtSceneContext, RoleProducerContext } from './icons/artScene'
 import { GraftArt, InvestArt, OpenStallArt, RebutArt, RoleArt, SchemeArt, SellArt, SupplyArt } from './icons/ActionArt'
-import { actionCardLabel, actionCost, actionEffect, actionGain, actionLabel, actionFamily, actionGroupKey, actionGroupLabel, actionTermFor, actionTermForKind, cathPickName, familyOptionLabel, improvementGist, regionOf } from './actionLabel'
+import { actionCardLabel, actionCost, actionEffect, actionGain, actionLabel, actionFamily, actionGroupKey, actionGroupLabel, actionTermFor, actionTermForKind, cathPickName, familyOptionLabel, improvementGist, regionOf, schemeGist } from './actionLabel'
 import { investCost, schemeCost, supplyOutletCostPerOutlet, supplyBuyoutCost, rebutCost } from '../engine/actions'
 import { IMPROVEMENTS, IMPROVEMENTS_BY_ID } from '../content/improvements'
 import { SCHEMES_BY_ID } from '../content/schemes'
@@ -813,7 +813,13 @@ function ActionButton({
   }
   const cost = actionCost(action, state)
   const { text, aria } = chipLabel(actionLabel(action, state), !!cost)
-  const gist = action.kind === 'invest' ? improvementGist(IMPROVEMENTS_BY_ID.get(action.improvementId)?.text ?? '') : undefined
+  // Plan item 936: an Invest or Scheme card's ability in words, under its name
+  const gist =
+    action.kind === 'invest'
+      ? improvementGist(IMPROVEMENTS_BY_ID.get(action.improvementId)?.text ?? '')
+      : action.kind === 'scheme'
+        ? schemeGist(SCHEMES_BY_ID.get(action.schemeId)?.text ?? '')
+        : undefined
   return (
     <button aria-label={aria ?? (action.kind === 'scheme' ? text : undefined)} data-tutorial={tutorialTarget ? 'action' : undefined} onClick={onClick}>
       <span className="action-label">
@@ -833,7 +839,7 @@ function ActionButton({
           <BuyVerb text={text} />
         )}
         {gist && (
-          <span className="action-effect action-effect-invest" aria-hidden="true">
+          <span className="action-effect action-effect-ability" aria-hidden="true">
             {gist}
           </span>
         )}
@@ -1329,7 +1335,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       // Plan item 936: an Invest card's ability line is the first thing a full face gives up (`data-terse`), before
       // the card is dealt wider or its name set tighter (a long name, or a row's short cards)
       for (const c of cards)
-        if (overflows(c) && c.querySelector('.action-effect-invest')) {
+        if (overflows(c) && c.querySelector('.action-effect-ability')) {
           c.dataset.terse = ''
         }
       for (const c of cards) if (overflows(c)) c.dataset.wide = ''

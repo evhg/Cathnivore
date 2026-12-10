@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { createGame } from '../src/engine/state'
 import { ALL_REGION_IDS } from '../src/content/map'
 import { applyActionEffect } from '../src/engine/actions'
-import { actionEffect, actionGain, actionLabel, improvementGist } from '../src/ui/actionLabel'
+import { actionEffect, actionGain, actionLabel, improvementGist, schemeGist } from '../src/ui/actionLabel'
+import { SCHEMES } from '../src/content/schemes'
 import { IMPROVEMENTS } from '../src/content/improvements'
 import type { Action, GameState } from '../src/engine/types'
 
@@ -67,4 +68,17 @@ describe('improvementGist', () => {
     expect(improvementGist('Immediately gain 3 Marks.')).toBe('3 Marks now')
     expect(improvementGist('Something new the phrasing does not know.')).toBeUndefined()
   })
+})
+
+describe('schemeGist', () => {
+  for (const card of SCHEMES) {
+    it(`${card.name}: '${schemeGist(card.text) ?? '-'}'`, () => {
+      const gist = schemeGist(card.text)
+      expect(gist, card.text).toBeDefined()
+      expect(gist!.length).toBeLessThanOrEqual(28)
+      // its numbers are the rules text's ('2' may be written 'two' there)
+      for (const n of gist!.match(/\d+/g) ?? []) expect(card.text.replace(/\btwo\b/g, '2')).toContain(n)
+      for (const w of gist!.match(/Produce|Marks?|Goodwill|Rift|Outlets?|Buyouts?|Doubt|Stall|Pressure|Agenda|Squeeze|Expand|Trust/g) ?? []) expect(card.text).toContain(w)
+    })
+  }
 })

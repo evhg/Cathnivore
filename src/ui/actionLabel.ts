@@ -333,3 +333,45 @@ export function improvementGist(text: string): string | undefined {
   const line = [production.join(' '), ...parts].filter(Boolean).join(', ')
   return line || undefined
 }
+
+/**
+ * Plan item 936: a Scheme's effect as one short line for its card's face ('Remove 2 Outlets', 'Rift +2'), built from its
+ * rules text as `improvementGist` is; undefined when no phrasing fits (tests/action-effect.test.ts needs one for every
+ * scheme).
+ */
+export function schemeGist(text: string): string | undefined {
+  const parts: string[] = []
+  for (const raw of text.split(/(?<=\.)\s+/)) {
+    const s = raw.replace(/\.$/, '')
+    let m: RegExpExecArray | null
+    if (s === '(Irreversible.)' || s === '(Irreversible)') continue
+    if ((m = /^Remove (\d) (\w+)(?: and (\d) (\w+))? from (?:a|any) region with (?:your )?a? ?Stall(?: \(whichever it has\))?$/.exec(s))) {
+      parts.push(`Remove ${m[1]} ${m[2]}${m[3] ? `, ${m[3]} ${m[4]}` : ''}`)
+    } else if ((m = /^Remove (\d) (\w+) anywhere$/.exec(s))) {
+      parts.push(`remove ${m[1]} ${m[2]}`)
+    } else if ((m = /^Rift \+(\d)$/.exec(s))) {
+      parts.push(`Rift +${m[1]}`)
+    } else if ((m = /^Gain (\d) (\w+)(?: and (\d) (\w+))?$/.exec(s))) {
+      parts.push(`Gain ${m[1]} ${m[2]}${m[3] ? `, ${m[3]} ${m[4]}` : ''}`)
+    } else if (/production/.test(s)) {
+      const g = improvementGist(`${s}.`)
+      if (!g) return undefined
+      parts.push(g)
+    } else if ((m = /^Look at the top (two )?(Pressure|Agenda) cards?$/.exec(s))) {
+      parts.push(`Peek at ${m[1] ? '2 ' : ''}${m[2]}`)
+    } else if (/^You may put it at the bottom of its stage$/.test(s) && parts.length) {
+      parts[parts.length - 1] = parts[parts.length - 1]!.replace(/^Peek at (\w+)$/, 'Peek, may bury $1')
+    } else if ((m = /^Choose a region(?: with your Stall)?$/.exec(s))) {
+      continue
+    } else if ((m = /^(Squeeze|Expand) skips it this round$/.exec(s))) {
+      parts.push(`${m[1]} skips a region`)
+    } else if (/^Open a Stall for free in any region bordering a liberated region$/.test(s)) {
+      parts.push('Free Stall by a free region')
+    } else if (/^If it has no Doubt, Public Trust \+2; otherwise remove all Doubt there$/.test(s)) {
+      parts.push('Trust +2, or clear Doubt')
+    } else if (/^Swap the top two cards of the Agenda deck$/.test(s)) {
+      parts.push('Swap 2 Agenda cards')
+    } else return undefined
+  }
+  return parts.join(', ') || undefined
+}
