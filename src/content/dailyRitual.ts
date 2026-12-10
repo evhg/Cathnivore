@@ -69,3 +69,25 @@ export function countdownText(ms: number): string {
   const h = Math.floor(m / 60)
   return h > 0 ? `${h}h ${m % 60}m` : `${m}m`
 }
+
+/**
+ * Plan item 959: the phone title's Daily ticket. Today's number for its stub, today's status ('No sale yet', or the
+ * result as D's board stamps it), whether a won pennant pins to the stub, and the countdown to the next Daily in the
+ * words D's face-down card uses (one formatter, so the two read the same minute).
+ */
+export interface DailyTicket {
+  number: number
+  status: string
+  won: boolean
+  next: string
+}
+
+export function dailyTicket(now: Date, rec: DailyRecord): DailyTicket {
+  const today = rec.results[dailyDateKey(now)]
+  return {
+    number: dailyMarket(now).number,
+    status: today ? `${today.won ? 'Sold' : 'Held'} · ${today.regions}/5 regions` : 'No sale yet',
+    won: !!today?.won,
+    next: `Next in ${countdownText(dailyRitual(now, rec).nextInMs)}`,
+  }
+}

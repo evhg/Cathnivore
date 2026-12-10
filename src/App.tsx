@@ -44,7 +44,7 @@ import { SCENES as FRIENDS_IN_LOW_PLACES_SCENES } from './content/story/friends-
 import { SCENES as KINGSMARKET_SCENES } from './content/story/kingsmarket'
 import type { GameConfig, GameState } from './engine/types'
 import { dailyMarket, dailyRecord, dailyStreak } from './content/daily'
-import { countdownText, dailyRitual } from './content/dailyRitual'
+import { dailyTicket } from './content/dailyRitual'
 import { LAYOUTS } from './content/layouts'
 import { PRODUCERS } from './content/producers'
 import { MARKET_EVENTS } from './engine/marketEvent'
@@ -575,7 +575,14 @@ function Screens() {
 /** Plan item 15: today's Daily Market on the title, with the day's map, pair and event, and the streak. */
 function DailyButton({ onStart, first }: { onStart(config: GameConfig, seed: number, mode: Mode): void; first?: boolean }) {
   const [daily] = useState(() => dailyMarket(new Date()))
+  // Plan item 959: the phone's ticket counts down to the next Daily, ticking as D's board does (every 30 s).
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(new Date()), 30_000)
+    return () => window.clearInterval(t)
+  }, [])
   const rec = dailyRecord()
+  const ticket = dailyTicket(now, rec)
   const played = rec.results[daily.date]
   const streak = dailyStreak(daily.date, rec)
   const pair = daily.producers.map((id) => PRODUCERS[id].name.replace(/^Dr /, '').split(' ')[0]).join(' & ')
@@ -591,7 +598,7 @@ function DailyButton({ onStart, first }: { onStart(config: GameConfig, seed: num
         )}
       </span>
       {/* Plan item 938: before any game is finished the Daily is a soft tag that waits for the tutorial. */}
-      {first ? <span className="title-cta-after">after the tutorial</span> : <small>
+      {first ? <span className="title-cta-after">after Chapter 1</span> : <small>
         {/* Plan item 296: each '·' binds to the word before it, so a wrap never opens a line on a lone dot. Plan item
             385: on a phone the tag keeps the map's name and gives its status and countdown (the desktop's ritual slip
             says those); the pair and event stay for screen readers. */}
@@ -608,12 +615,27 @@ function DailyButton({ onStart, first }: { onStart(config: GameConfig, seed: num
             <span className="title-daily-event-name">{MARKET_EVENTS[daily.marketEvent].name}</span>
           </span>
         </span>
+        {/* Plan item 959: a phone's ticket line, today's status and the next Daily's countdown (D's board says both) */}
         <span className="title-daily-when">
-          {played ? (played.won ? 'Won · new in\u00a0' : 'Played · new in\u00a0') : 'Open · '}
-          {countdownText(dailyRitual(new Date(), rec).nextInMs).replace(' ', '\u00a0')}
-          {played ? '' : '\u00a0left'}
+          <span className="title-daily-status">
+            {ticket.status.replace(/ regions$/, '')}
+            {/* a 360 px phone keeps the line to one: 'Sold · 4/5' */}
+            {ticket.status.endsWith(' regions') && <span className="title-daily-regions"> regions</span>}
+          </span>
+          <span className="title-daily-next">{ticket.next.replace(/ (?=\d+m$)/, '\u00a0')}</span>
         </span>
       </small>}
+      {/* Plan item 959: on a phone the tag is a market ticket: today's number on its torn stub, a pennant pinned
+          to it once today's Daily is won. Last in the DOM, so the button still reads 'Daily Market #39' first. */}
+      <span className="title-daily-stub" aria-hidden="true" data-won={ticket.won || undefined}>
+        <span className="title-daily-stub-no">#{daily.number}</span>
+        {ticket.won && (
+          <svg className="title-daily-pennant" viewBox="0 0 16 20" width="16" height="20" focusable="false">
+            <path className="title-daily-pin" d="M8 1.5v3" />
+            <path d="M2 4.5h12L8 18.5z" />
+          </svg>
+        )}
+      </span>
     </button>
   )
 }

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 // Plan item 938: a first visit (no game finished) points into Chapter 1. Campaign is the one hero, 1.25x Quick
 // Game's area or more, stamped 'Start here: Chapter 1, the tutorial' (13 px or more); Cath's bubble grows a tail that
-// ends within 40 px of it; Quick Game and the Daily say 'after the tutorial'. A played save gets the normal menu.
+// ends within 40 px of it; Quick Game says 'after the tutorial', the Daily 'after Chapter 1' (item 959). A played save gets the normal menu.
 const PLAYED = JSON.stringify({ version: 1, completed: [], playedAny: true })
 
 async function menu(page: Page) {
@@ -40,7 +40,7 @@ test('a fresh save points into Chapter 1; a played one gets the normal menu', as
   expect((m.campaign!.w * m.campaign!.h) / (m.quick!.w * m.quick!.h)).toBeGreaterThanOrEqual(1.25)
   expect(m.after).toEqual([
     ['Quick', 'after the tutorial', 13],
-    ['Daily', 'after the tutorial', 13],
+    ['Daily', 'after Chapter 1', 13],
   ])
   expect(m.line).toContain('Chapter 1')
   // the tail's tip: its distance to the Campaign sign's box is 40 px or less

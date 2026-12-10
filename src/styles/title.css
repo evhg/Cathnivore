@@ -2423,3 +2423,74 @@ html.no-animations .title-beat *, html.no-animations .title-cath[data-beat] .tit
 }
 @keyframes title-pointer-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes title-pointer-walk { to { stroke-dashoffset: -16; } }
+
+/* Plan item 959: on a phone the Daily's tag is a torn market ticket. Today's number in figures on a perforated stub
+   (a won pennant pinned to it), and beside it the name, the day's map and event, and a ticket line: today's status
+   and the next Daily's countdown, as D's chalk board says them. Before the tutorial it reads 'after Chapter 1', its
+   stub greyed, not hidden. The tag is paper on both themes, so its words use the fixed inks. */
+.title-daily-stub { display: none; }
+@media (max-width: 600px) {
+  .title-menu > .title-daily.title-cta:not(.primary) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 10px;
+    row-gap: 2px;
+    justify-items: start;
+    align-items: start;
+    padding: 0 10px 0 0;
+    text-align: left;
+    background: var(--paper-on-fixed-fill);
+  }
+  .title-menu > .title-daily > .title-daily-name { grid-column: 2; grid-row: 2; }
+  .title-menu > .title-daily > :is(small, .title-cta-after) { grid-column: 2; grid-row: 3; margin-top: 0; }
+  .title-menu .title-daily .title-daily-no { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .title-menu .title-daily .title-daily-streak { color: color-mix(in srgb, var(--gain-ink) 45%, var(--ink-on-fixed-fill)); }
+  .title-daily-stub {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 58px;
+    padding: 0 9px 0 15px;
+    background:
+      radial-gradient(circle, color-mix(in srgb, var(--wood-lo) 55%, transparent) 0 1.4px, transparent 1.9px) right center / 4px 7px repeat-y,
+      color-mix(in srgb, var(--clay) 20%, var(--paper-on-fixed-fill));
+    color: var(--ink-on-fixed-fill);
+  }
+  .title-daily-stub-no {
+    font: 700 1.5rem / 1 var(--font-display, serif);
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .title-daily-pennant { position: absolute; top: 0; right: 6px; width: 15px; height: 19px; overflow: visible; }
+  .title-daily-pennant path { fill: var(--clay); stroke: var(--ink-on-fixed-fill); stroke-width: 0.8; stroke-linejoin: round; }
+  .title-daily-pennant .title-daily-pin { fill: none; stroke-width: 1.6; stroke-linecap: round; }
+  .title-menu .title-daily small > .title-daily-when { flex-basis: 100%; margin-top: 1px; color: var(--ink-on-fixed-fill); font-weight: 600; }
+  .title-menu .title-daily small > .title-daily-when::before { content: none; }
+  .title-daily-status::after { content: '\00a0·'; margin-right: 0.35em; font-weight: 500; }
+  /* before the tutorial: the ticket is there, greyed, its stub untinted */
+  .title-menu[data-first] > .title-daily .title-daily-stub {
+    background:
+      radial-gradient(circle, color-mix(in srgb, var(--wood-lo) 40%, transparent) 0 1.4px, transparent 1.9px) right center / 4px 7px repeat-y,
+      color-mix(in srgb, var(--ink-on-fixed-fill) 10%, var(--paper-on-fixed-fill));
+    color: color-mix(in srgb, var(--ink-on-fixed-fill) 80%, var(--paper-on-fixed-fill));
+  }
+  .title-screen .title-menu[data-first] > .title-daily.title-cta:not(.primary) { padding-block: 0; padding-right: 8px; column-gap: 8px; }
+  .title-screen .title-menu[data-first] .title-daily .title-daily-name { font-size: 0.9375rem; }
+  .title-screen .title-menu[data-first] .title-daily-stub { min-width: 50px; padding: 0 7px 0 13px; }
+  .title-screen .title-menu[data-first] .title-daily-stub-no { font-size: 1.375rem; }
+  .title-screen .title-menu[data-first] .title-daily .title-cta-after { white-space: nowrap; }
+  /* the half-width ticket needs its stub's room: Quick Game gives up a little (its word still fits on one line) */
+  .title-screen .title-menu[data-first] { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+}
+/* a 360 px phone: the first visit's stub prints its number up the perforation, and the ticket line drops 'regions' */
+@media (max-width: 380px) {
+  .title-screen .title-menu[data-first] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .title-screen .title-menu[data-first] .title-daily-stub { min-width: 0; padding: 0 5px 0 9px; }
+  .title-screen .title-menu[data-first] .title-daily-stub-no { writing-mode: vertical-rl; rotate: 180deg; }
+  .title-daily-regions { display: none; }
+}

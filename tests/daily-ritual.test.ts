@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countdownText, dailyRitual, MAX_PENNANTS } from '../src/content/dailyRitual'
+import { countdownText, dailyRitual, dailyTicket, MAX_PENNANTS } from '../src/content/dailyRitual'
 import type { DailyRecord, DailyResult } from '../src/content/daily'
 
 const now = new Date('2026-11-05T18:30:00Z')
@@ -53,5 +53,23 @@ describe('the Daily Market ritual (plan item 133)', () => {
     expect(r.nextInMs).toBe(5.5 * 3_600_000)
     expect(countdownText(r.nextInMs)).toBe('5h 30m')
     expect(countdownText(59_000)).toBe('1m')
+  })
+})
+
+describe("the phone title's Daily ticket (plan item 959)", () => {
+  it("counts down to the same minute as D's face-down card, every minute of the day", () => {
+    for (let m = 0; m < 24 * 60; m += 7) {
+      const t = new Date(Date.parse('2026-12-10T00:00:00Z') + m * 60_000 + 17_000)
+      expect(dailyTicket(t, { results: {} }).next).toBe(`Next in ${countdownText(dailyRitual(t, { results: {} }).nextInMs)}`)
+    }
+    expect(dailyTicket(new Date('2026-12-10T03:22:00Z'), { results: {} }).next).toBe('Next in 20h 38m')
+    expect(dailyTicket(new Date('2026-12-10T23:30:30Z'), { results: {} }).next).toBe('Next in 30m')
+  })
+  it("says today's status: no sale yet, or the result as the board stamps it, and pins a pennant only on a win", () => {
+    const open = dailyTicket(now, rec([[1, won]]))
+    expect(open).toMatchObject({ status: 'No sale yet', won: false })
+    expect(open.number).toBe(dailyRitual(now, rec([[1, won]])).next - 1)
+    expect(dailyTicket(now, rec([[0, won]]))).toMatchObject({ status: 'Sold · 5/5 regions', won: true })
+    expect(dailyTicket(now, rec([[0, lost]]))).toMatchObject({ status: 'Held · 3/5 regions', won: false })
   })
 })
