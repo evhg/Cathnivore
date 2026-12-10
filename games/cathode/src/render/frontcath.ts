@@ -719,7 +719,10 @@ export function buildFrontCath(phone: boolean): FrontCath {
     // so the face is modelled by the mesh's planes rather than lit as one smooth oval.
     // Plan item 319: a softer step (0.4-0.62 -> 0.3-0.68) on the denser skull, whose finer curves the hard step cut
     // into dark bands beside the mouth. Slice 9: wider again (0.1-0.85): the step still drew the jaw as a polygon.
-    const planes = glint > 0 ? " * ( 0.45 + 0.55 * smoothstep( 0.1, 0.85, dot( normal, uKeyDir ) ) )" : "";
+    // Plan item 319 slice 105: the steps follow the skull's smooth ellipsoid as much as item 872's split does
+    // (`FACE_SMOOTH`): on the raw normal the nose and chin ridges cut the phone title's frontal face into a lit half
+    // and a shaded half down the centre line (the 12-10 critique: 'a hard light/dark edge down the nose').
+    const planes = glint > 0 ? ` * ( 0.45 + 0.55 * smoothstep( 0.1, 0.85, dot( normalize( mix( normal, normalize( vEllN ), ${FACE_SMOOTH} ) ), uKeyDir ) ) )` : "";
     // Plan item 319 slice 13: on the face the key wraps further round (a skin's soft light: 0.5 + 0.5 * n.l, power 1.2),
     // so the cheek and jaw turned from it fall to a warm half-light instead of nothing, which drew a dirty brown band
     // down the far cheek in three-quarter view. The rest of her keeps the narrower wrap.
