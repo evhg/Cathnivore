@@ -617,38 +617,47 @@ function MapStage({ layout, onPick }: { layout: LayoutId; onPick(id: LayoutId): 
 function PinTin({ week }: { week: MarketEventId }) {
   const earned = earnedPins()
   const pins = Object.keys(PINS) as CathPin[]
+  // Plan item 972: the pin under the pointer or focus explains itself in one note under the ribbon (this week's when
+  // none is); it replaces item 882's list of all three weeks, which repeated the pins as 13 px lines.
+  const [peek, setPeek] = useState<CathPin | null>(null)
+  const shown = peek ?? pins.find((p) => PINS[p].event === week) ?? pins[0]!
+  const ev = MARKET_EVENTS[PINS[shown].event as MarketEventId]
+  const cheap = ev.cheap.map((t) => t[0]!.toUpperCase() + t.slice(1)).join(' & ')
   return (
-    <div className="pin-tin" role="group" aria-label="Cath's market pins">
+    <div className="pin-tin" role="group" aria-label="Cath's market pins" data-peeking={peek ? true : undefined} onMouseLeave={() => setPeek(null)}>
       <p className="pin-tin-head" aria-hidden="true">
         Cath's pins <span>{earned.length} of {pins.length}</span>
       </p>
       <ul>
         {pins.map((pin) => {
-          const ev = PINS[pin].event as MarketEventId
+          const pev = PINS[pin].event as MarketEventId
           const has = earned.includes(pin)
           return (
-            <li key={pin} data-pin={pin} data-earned={has || undefined} data-week={ev === week || undefined}>
+            <li
+              key={pin}
+              data-pin={pin}
+              data-earned={has || undefined}
+              data-week={pev === week || undefined}
+              data-peek={pin === shown || undefined}
+              tabIndex={0}
+              onMouseEnter={() => setPeek(pin)}
+              onFocus={() => setPeek(pin)}
+              onBlur={() => setPeek(null)}
+            >
               <svg viewBox="-16 -16 32 32" aria-hidden="true" dangerouslySetInnerHTML={{ __html: pinSvg(pin) }} />
               <span className="pin-name">{PINS[pin].name}</span>
-              <span className="pin-when">{has ? 'Earned' : ev === week ? 'This week' : MARKET_EVENTS[ev].name}</span>
+              <span className="pin-when">{has ? 'Earned' : pev === week ? 'This week' : MARKET_EVENTS[pev].name}</span>
             </li>
           )
         })}
       </ul>
-      {/* Plan item 882: the market's three weeks under the pins, what each makes cheaper (a tall desktop only: step
-          3's column had a 188 px empty band under the tin at 1440x900) */}
-      <div className="pin-weeks">
-        {pins.map((pin) => {
-          const ev = MARKET_EVENTS[PINS[pin].event as MarketEventId]
-          return (
-            <p key={pin} data-week={ev.id === week || undefined}>
-              <b>{ev.name}{ev.id === week ? ', this week' : ''}</b>
-              <span>{ev.cheap.map((t) => t[0]!.toUpperCase() + t.slice(1)).join(' & ')}: 1 Mark off</span>
-            </p>
-          )
-        })}
-        <p className="pin-weeks-foot">Win in a week to earn its pin.</p>
-      </div>
+      <p className="pin-detail" aria-live="polite" data-week={ev.id === week || undefined}>
+        <b>{PINS[shown].name}</b>
+        <span>
+          {earned.includes(shown) ? `Earned in a ${ev.name} week. ` : `Win a game in a ${ev.name} week${ev.id === week ? ' (this one)' : ''} to earn it. `}
+          That week {cheap} Improvements cost 1 Mark less.
+        </span>
+      </p>
     </div>
   )
 }

@@ -272,7 +272,6 @@ for (const [w, h] of [[390, 844], [360, 780]] as const) {
       expect(px.length, layout).toBeGreaterThan(5)
       expect(Math.min(...px), `${layout} names`).toBeGreaterThanOrEqual(11)
     }
-    expect(parseFloat(await page.locator('.pin-weeks').first().evaluate((e) => getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(12)
     await ctx.close()
   })
 }

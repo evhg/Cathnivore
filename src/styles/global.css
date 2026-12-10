@@ -4081,7 +4081,6 @@ html.no-animations .setup > button.setup-start[data-opening] .shutter { transfor
 }
 /* Plan item 204 slice 2: Cath's pin tin between the flyer and the place cards (D only). */
 .setup .pin-tin { display: none; }
-.setup .pin-weeks { display: none; }
 @media (min-width: 1100px) {
   .setup > .pin-tin {
     grid-area: pins; align-self: start; display: block; margin: 18px 4px 0; padding: 10px 10px 12px; border-radius: 14px;
@@ -6100,15 +6099,36 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
   .setup[data-phone-steps] .setup-dot { min-height: 44px; gap: 0; }
 }
 
-/* Plan item 882: on a tall desktop step 3's column ended 188 px above the cloth's foot (1440x900): the tin lists the
-   market's three weeks under its pins, what each makes cheaper, this week's in the pin's red. */
+/* Plan item 972 (was item 882's list of the market's three weeks, 13 px lines repeating the pins): on a tall desktop the
+   pins are 72 px badges on a wider ribbon and the pin under the pointer or focus (this week's when none is) explains
+   itself in one note card under them, filling the column's foot. Shorter desktops show the note only while a pin is
+   pointed at or focused, floated over the memo above the ribbon. */
+.setup .pin-detail { display: none; }
+@media (min-width: 1100px) {
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin { position: relative; }
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin li { cursor: help; border-radius: 6px; }
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin li:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin li[data-peek] svg { translate: 0 -2px; }
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin[data-peeking] .pin-detail {
+    display: grid; position: absolute; z-index: var(--z-raised); left: 0; right: 0; bottom: calc(100% + 6px);
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .pin-detail {
+    gap: 2px; margin: 0; padding: 8px 12px; border-radius: 4px; background: var(--paper-hi); color: var(--ink);
+    font-size: var(--fs-caption); line-height: 1.35; text-wrap: pretty;
+    box-shadow: 0 1px 0 var(--rule), 0 4px 10px rgb(var(--shadow-ink) / .16);
+  }
+  .setup[data-steps] .setup-table[data-setup-table] .pin-detail b { font-size: var(--fs-small); font-weight: 800; }
+  .setup[data-steps] .setup-table[data-setup-table] .pin-detail[data-week] b { color: var(--short-ink-shelf); }
+}
 @media (min-width: 1280px) and (min-height: 861px) {
-  .setup[data-steps] .pin-tin .pin-weeks { display: grid; gap: 6px; margin: 12px 4px 0; padding: 8px 0 0; border-top: 1px dashed var(--rule); }
-  .setup[data-steps] .pin-weeks p { margin: 0; text-wrap: pretty; font-size: var(--fs-caption); line-height: 1.3; color: var(--ink); }
-  .setup[data-steps] .pin-weeks b { font-weight: 700; }
-  .setup[data-steps] .pin-weeks b::after { content: ": "; }
-  .setup[data-steps] .pin-weeks p[data-week] b { color: var(--short-ink-shelf); }
-  .setup[data-steps] .pin-weeks .pin-weeks-foot { font-style: italic; }
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin svg { width: 72px; height: 72px; }
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin ul::before { top: 24px; height: 26px; }
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin li { gap: 4px; }
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin .pin-when { font-size: var(--fs-small); }
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin .pin-detail,
+  .setup[data-steps] .setup-table[data-setup-table] .pin-tin[data-peeking] .pin-detail {
+    display: grid; position: static; margin: 14px 0 0; padding: 10px 14px; transform: rotate(0.6deg);
+  }
 }
 
 /* Plan item 972: at D the Setup's choices are drawn things, not form tiles. Each map is a postcard: its board's
