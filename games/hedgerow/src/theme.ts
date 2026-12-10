@@ -1368,8 +1368,19 @@ export function depotSpots(level: Level, L: Layout, sizes: readonly number[]): D
       const across = side === "left" || side === "right";
       const beside = across ? [gy - half - gap - dsz, gy + half + gap] : [gx - half - gap - dsz, gx + half + gap];
       // On the side its road comes in from it stands beside the road; on a near side (item 246) where it stood.
-      const tries = entrySide([gc, gr], level.cols, level.rows).includes(side) ? [...beside, across ? y : x] : [across ? y : x, ...beside];
-      for (const t of tries) {
+      const onEntry = entrySide([gc, gr], level.cols, level.rows).includes(side);
+      const tries = onEntry ? [...beside, across ? y : x] : [across ? y : x, ...beside];
+      // Plan item 954 line 6: on a near side, a lot flush to the canvas edge under (or beside) the road's own margin is
+      // tried first, kept only if a forecourt joins it to the road (an upright phone's l34 lower depot stood on open
+      // grass a cell under the lane it feeds: the lane comes in from the left through a margin too thin for it).
+      const own = roads.find((r) => r.lane === i);
+      const flush: number | null = onEntry || !own ? null
+        : !across && own.dx !== 0 ? (own.dx < 0 ? 8 : L.width - dsz - 8)
+        : across && own.dy !== 0 ? (own.dy < 0 ? 8 : L.height - dsz - 8)
+        : null;
+      if (flush !== null) tries.unshift(flush);
+      for (const [k, t] of tries.entries()) {
+        const needYard = flush !== null && k === 0;
         const bx = Math.max(8, Math.min(L.width - dsz - 8, across ? x : t));
         const by = Math.max(8, Math.min(L.height - dsz - 8, across ? t : y));
         const box: Box2 = { x: bx, y: by, w: dsz, h: dsz };
@@ -1400,6 +1411,7 @@ export function depotSpots(level: Level, L: Layout, sizes: readonly number[]): D
           // (No yard where the gap is too wide to read as one lot: more than the building's own size.)
           if (yard && (Math.max(yard.w, yard.h) > dsz * 1.6 || meets(yard, field))) yard = null;
         }
+        if (needYard && !yard) continue;
         spots.push({ lane: i, x: bx, y: by, size: dsz, side, jetty: isJettySide(level, side), yard });
         break;
       }

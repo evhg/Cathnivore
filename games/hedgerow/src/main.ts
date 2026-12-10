@@ -6631,8 +6631,11 @@ function syncDepots(g: Game): void {
       // reduced motion), then the convoy takes over on the lane.
       const lead = doorOpen ? (L.waves[g.wave - 1] ?? []).find((gr) => ((gr as { lane?: number }).lane ? 1 : 0) === sp.lane)?.enemy ?? L.waves[g.wave - 1]?.[0]?.enemy : undefined;
       // Plan item 795: the forecourt joining the building to its road (behind the building, so the door stands on it).
-      const yard = sp.yard ? `<span class="depot-yard"></span>` : "";
+      const yard = sp.yard ? `<span class="depot-yard"${sp.yard.w > sp.yard.h ? " data-across" : ""}></span>` : "";
       el.toggleAttribute("data-yard", !!sp.yard);
+      // Plan item 954 line 6: a forecourt longer than it is wide (a phone's near-side depot, joined up to the road in a
+      // thin margin) is a drive, not a loading bay: the bay's hatching on it read as a dark slab.
+      el.toggleAttribute("data-drive", !!sp.yard && Math.max(sp.yard.w, sp.yard.h) > Math.min(sp.yard.w, sp.yard.h) * 1.4);
       if (sp.yard) {
         el.style.setProperty("--yard-x", `${Math.round(sp.yard.x)}px`);
         el.style.setProperty("--yard-y", `${Math.round(sp.yard.y)}px`);
