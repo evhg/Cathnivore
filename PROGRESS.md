@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (12:51 12-11): red CI fixed (cutaway-cost's 12-build test given its siblings' 30 s cap); **974 slices 4-5** (towers ghost over the road while a vehicle passes; beds deeper, road 2.6-3.4:1), handed back. Open: 319, 974, 982, 983.
+- Lane A (13:51 12-11): **974 slice 6** (edge gates lead their road out through their own edge, not down a column of plots: l62, l12, l45...), handed back. Open: 319, 974, 982, 983.
 - Lane B (14:21 12-11): **red E2E fix** (e86b973: 3dframe l27 P after the marsh dim; phone act-2 beds 0.86) and **982 slice 5** (2D margins: 300 px between kin, a building once per margin). Open: 319, 974 (lane A), 982, 983.
 
 ## Blocked
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 13:51 lane A:** 974 slice 6 (2 code commits + key art). unit tests/hedgerow* (100 files) + new hedgerow-gateout, keyart-fresh after re-shoot; tsc -b, eslint; e2e-site hedgerow-depot*, -doorstep, -gatequeue, -margins, -overroad P+D (67 passed; sweep l4 P fixed and rerun). Shots scratchpad lead (before/after/after2 l4, l12, l21, l45, l62 P+D). No full check.
 - **2026-12-11 14:21 lane B:** red E2E fix + 982 slice 5 (2 code commits). e2e hedgerow-3dframe luminance P, margins/bark/crayon P+D; unit hedgerow-margins.
 - **2026-12-11 12:51 lane A:** red CI fix, 974 slices 4-5 (3 code commits + 2 key art). unit cathode-cutaway-cost, keyart-fresh, hedgerow-stills; tsc -b, eslint; e2e-site hedgerow-overroad (new), -vehicles, -convoy, -wear, -dayphase, -grade, -patchwork, -weather, -field*, -plots P+D (patchwork 3D l34 failed beside another worker, passed alone). Shots scratchpad oh-before/oh-after2, h974b, h974c, road2. Full `npm run check` green (400 files, 3306 tests, fuzz, build, font budget).
 - **2026-12-11 13:21 lane B:** red E2E fix (1 code commit). e2e hedgerow-late-labels P+D; unit stills, landmarks, levels-2.
