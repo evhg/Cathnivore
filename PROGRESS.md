@@ -4,7 +4,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 
 ## Now
 - Lane A (12:51 12-11): red CI fixed (cutaway-cost's 12-build test given its siblings' 30 s cap); **974 slices 4-5** (towers ghost over the road while a vehicle passes; beds deeper, road 2.6-3.4:1), handed back. Open: 319, 974, 982, 983.
-- Lane B (13:21 12-11): **red E2E fix** (56f7d0d, hedgerow-late-labels D): 982's l34 ford reverted (with 974's overhang ghost, no tower covered a vehicle in the spec's scenario); late-labels P+D pass; stills 34, 35 re-shot. Open: 319, 974 (lane A), 982, 983.
+- Lane B (14:21 12-11): **red E2E fix** (e86b973: 3dframe l27 P after the marsh dim; phone act-2 beds 0.86) and **982 slice 5** (2D margins: 300 px between kin, a building once per margin). Open: 319, 974 (lane A), 982, 983.
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 14:21 lane B:** red E2E fix + 982 slice 5 (2 code commits). e2e hedgerow-3dframe luminance P, margins/bark/crayon P+D; unit hedgerow-margins.
 - **2026-12-11 12:51 lane A:** red CI fix, 974 slices 4-5 (3 code commits + 2 key art). unit cathode-cutaway-cost, keyart-fresh, hedgerow-stills; tsc -b, eslint; e2e-site hedgerow-overroad (new), -vehicles, -convoy, -wear, -dayphase, -grade, -patchwork, -weather, -field*, -plots P+D (patchwork 3D l34 failed beside another worker, passed alone). Shots scratchpad oh-before/oh-after2, h974b, h974c, road2. Full `npm run check` green (400 files, 3306 tests, fuzz, build, font budget).
 - **2026-12-11 13:21 lane B:** red E2E fix (1 code commit). e2e hedgerow-late-labels P+D; unit stills, landmarks, levels-2.
 - **2026-12-11 11:51 lane A:** 980 slices 3-6 + close, 974 slice 3 (5 code commits). Unit cathode-* view model set (16 files), keyart-fresh, hedgerow sprite tests; tsc -b, eslint; cathode-perf alone (phone 222/253 of 260, desktop 397/900); e2e-site cathode-phone-viewmodel P+D, hedgerow-vehicles/convoy*/fleet-classes/wear P+D (fleet-read 3D 40 px timed out locally). Shots scratchpad v980b, h974. Hedgerow key art re-shot. Full `npm run check`: units 399/400 files, 3305/3306 tests, the one red keyart-fresh (art edited after its shot; re-shot in f9b89220, passes); fuzz and build left to CI.
@@ -46,4 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-11 07:51 lane A:** 978 slices 3-4 + close, 979 slices 1-2 (4 code commits). e2e phone-hand-*, hand-count, hand-lift-phone, card-art, phone-counter, tutorial* P (--retries=0, 31 passed; dock 4/4 repeated); e2e-site runnel-bea/-garden/-greened/-valley*/-walker/-win* P+D (83 passed, one load-timing fail passed alone); e2e setup-* D (43 passed); unit hand-fan, runnel-walker, keyart-fresh, ui-css-lint; tsc -b, eslint. Shots scratchpad c978, r979, s979. Full `npm run check` green (398 files, 3301 tests, fuzz, build, font budget).
 - **2026-12-11 06:51 lane A:** 978 slices 1-2 (3 code commits). e2e phone-hand-dock/-whole/-targets/-held, card-art, hand-count, hand-lift-phone, phone-counter, tutorial P (--retries=0, pass); region-status and desktop hand-names-clear fail locally with or without the change (CI green on them); unit hand-fan (new), hand-count, ui-css-lint; tsc -b, eslint. Shots scratchpad b978. No full check.
 - **2026-12-11 07:21 lane B:** 983 slice 1 (1 code commit). e2e hedgerow-map*, -labels P (42).
-- **2026-12-11 06:21 lane B:** 978 tried (no code landed; probes cath-978-card, cath-978-fantry).
