@@ -1025,6 +1025,8 @@ if (SANDBOX)
     people3d: () => (renderer && is3D(renderer) ? renderer.people3d() : null),
     faceToCamera: () => (renderer && is3D(renderer) ? renderer.faceToCamera() : null),
     depotShutter3d: () => (renderer && is3D(renderer) ? renderer.depotShutter() : null),
+    // Plan item 968: the lane chevrons' glow (0 resting, 1 at a round's call) and how many stand.
+    chevrons3d: () => (renderer && is3D(renderer) ? renderer.chevronState() : null),
     // Plan item 391: the depots' doors in either view: 'open' while a round's convoy leaves, else 'shut'.
     depotDoors: () =>
       renderer && is3D(renderer) ? (renderer.depotShutter() > 0.5 ? "open" : "shut") : document.querySelector(".depot[data-door-open]") ? "open" : "shut",

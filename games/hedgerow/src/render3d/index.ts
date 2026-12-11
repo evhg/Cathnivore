@@ -54,7 +54,7 @@ import { CATH_HEAD_Y, buildCath, cathFaceTexture, dressCath, liftCath, buildEnem
 const LOOK_SPEC: Record<string, 0 | 1> = { crow: 1, hawk: 1, pumpkin: 0, scatter: 1, queen: 0, honey: 1 };
 import { Weather3D } from "./weather3d";
 import { swarmSize, throwBlow, weatherOf } from "../weather";
-import { buildGround, regionShapes, waterNormalTexture, type Ground, setCloudShadows } from "./terrain";
+import { buildGround, CHEVRON_LIT, CHEVRON_REST, regionShapes, waterNormalTexture, type Ground, setCloudShadows } from "./terrain";
 import { Crops } from "./crops";
 import { Birds, Debris, Floaters, Motes, Puffs, Sparks, Transients, disposeOwn, sharedGeometry } from "./fx";
 import { PUFF, fireTint } from "../firetint";
@@ -2588,6 +2588,7 @@ export class Renderer3D {
     if (this.openFramePending && this.depotKey === `${game.level.id}:${this.canvas.clientWidth}x${this.canvas.clientHeight}`) this.fitOpenFrame();
     this.settleFar(game);
     this.syncDepotShutters(game, dt);
+    this.syncChevrons(game);
     this.syncQueue(game);
     if (game.phase !== "wave" && this.debrisLying) {
       this.debris.clearStaying();
@@ -4763,6 +4764,21 @@ export class Renderer3D {
       const arm = d.userData.barrier as THREE.Object3D | undefined;
       if (arm) arm.rotation.x = -k * 1.35;
     }
+  }
+  /** Plan item 968: the lane's chevrons glow for 1.2 s as a round is called (the round's own clock: up in 0.15 s, held,
+   *  then out over its last 0.5 s), else rest faint. Under reduced motion the same light, as a fade. */
+  chevronGlow = 0;
+  chevronState(): { glow: number; count: number; opacity: number } {
+    const m = this.ground?.group.userData.chevrons as THREE.InstancedMesh | undefined;
+    return { glow: this.chevronGlow, count: m?.count ?? 0, opacity: m ? (m.material as THREE.MeshBasicMaterial).opacity : 0 }
+  }
+  private syncChevrons(game: Game): void {
+    const m = this.ground?.group.userData.chevrons as THREE.InstancedMesh | undefined;
+    if (!m) return;
+    const t = game.phase === "wave" ? game.waveClock : 9;
+    const k = t < 0.15 ? t / 0.15 : t < 0.7 ? 1 : t < 1.2 ? 1 - (t - 0.7) / 0.5 : 0;
+    this.chevronGlow = k;
+    (m.material as THREE.MeshBasicMaterial).opacity = CHEVRON_REST + (CHEVRON_LIT - CHEVRON_REST) * k;
   }
   /** Plan item 179 (tests): how far the depots' shutters are up (0 shut, 1 open). */
   depotShutter(): number {

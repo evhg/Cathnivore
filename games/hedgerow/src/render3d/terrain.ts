@@ -701,6 +701,10 @@ function fieldGround(act: number, c: THREE.Color, x: number, y: number, seed: nu
 /** Plan item 346: the farmhouse model's scale on the field (1.33 units tall, a little over a farmer). */
 export const FARMHOUSE_3D_SCALE = 1.6;
 
+/** Plan item 968: the lane chevrons' resting opacity (they glow to CHEVRON_LIT as a round is called). */
+export const CHEVRON_REST = 0.14;
+export const CHEVRON_LIT = 0.8;
+
 /** Plan item 486: how an upright phone's lane ribbon is toned per act, apart from its beds (darker where the beds are
  *  light; lighter where they are dark earth). */
 const PHONE_LANE: Record<number, number> = {};
@@ -1334,6 +1338,42 @@ export function buildGround(level: Level, opts: { phone?: boolean; wet?: boolean
       mat.roughness = Math.min(mat.roughness, 0.42);
     }
     group.add(m);
+  }
+  // Plan item 968: faint chevrons painted down the lane's middle, a cell apart from the gate to the farmhouse, pointing
+  // the convoy's way; index.ts lights them for 1.2 s as each round is called. One instanced mesh (one draw call).
+  {
+    const marks: THREE.Matrix4[] = [];
+    for (const path of [level.path, level.path2].filter(Boolean) as Array<Level["path"]>) {
+      const cells: Array<[number, number]> = [];
+      for (let i = 1; i < path.length; i++) {
+        let [c, r] = path[i - 1]!;
+        const [bc, br] = path[i]!;
+        while (c !== bc || r !== br) {
+          cells.push([c, r]);
+          c += Math.sign(bc - c);
+          r += Math.sign(br - r);
+        }
+      }
+      // (not the gate's cell nor the last before the farmhouse: the vehicles queue and stop there)
+      for (let i = 1; i < cells.length - 1; i++) {
+        const [c, r] = cells[i]!;
+        const [nc, nr] = cells[i + 1]!;
+        const x = c + 0.5, z = r + 0.5;
+        const th = Math.atan2(-(nc - c), -(nr - r));
+        marks.push(new THREE.Matrix4().compose(new THREE.Vector3(x, heightAt(x, z) + 0.03, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), th), new THREE.Vector3(1, 1, 1)));
+      }
+    }
+    if (marks.length) {
+      const sh = new THREE.Shape([[-0.13, -0.09], [0, 0.05], [0.13, -0.09], [0.13, -0.02], [0, 0.12], [-0.13, -0.02]].map(([x, y]) => new THREE.Vector2(x, y)));
+      const geo = new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2);
+      const mat = new THREE.MeshBasicMaterial({ color: "#fff4d6", transparent: true, opacity: CHEVRON_REST, depthWrite: false, toneMapped: false });
+      const mesh = new THREE.InstancedMesh(geo, mat, marks.length);
+      marks.forEach((m, i) => mesh.setMatrixAt(i, m));
+      mesh.name = "lane-chevrons";
+      mesh.renderOrder = 1;
+      group.add(mesh);
+      group.userData.chevrons = mesh;
+    }
   }
   const loose = laneStyle(laneAct).looseStones;
   // Stones and gravel along the lane's verges, a few kicked into the ruts (not on a paved or boarded lane).
