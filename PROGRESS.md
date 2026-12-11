@@ -4,7 +4,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 
 ## Now
 - Lane A (07:51 12-11): **978 done** (49776c35, 453f1c08: two-line spines, 7 cards whole at 375, 8 at 390) and **979 slices 1-2** (70773647 Runnel Bea/walker at one scale, 50f51cc9 Cathnivore stall heads 1.24x); 979 handed back (the busts' HEAD_SCALE 0.77 + key art). Open: 319, 974, 979-984.
-- Lane B (07:21 12-11): **983 slice 1**: Hedgerow's phone map shows 5-6 stops above the card (was 4): rows closed up, the card's mist 16 px; handed back (375x667 banner, scrolled valley). Open: 319, 974, 978 (lane A), 979-984.
+- Lane B (08:21 12-11): **983 slice 2**: Hedgerow's short-phone banner 96 px: four stops at 375x667 (was two); the tall phone's 132 px banner (six at 390x844) broke item 347's colour sample and was reverted. Open: 319, 974, 979 (lane A), 980-984.
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 08:21 lane B:** 983 slice 2 (1 code commit). e2e hedgerow-map*, strip specs P+D (93).
 - **2026-12-11 07:51 lane A:** 978 slices 3-4 + close, 979 slices 1-2 (4 code commits). e2e phone-hand-*, hand-count, hand-lift-phone, card-art, phone-counter, tutorial* P (--retries=0, 31 passed; dock 4/4 repeated); e2e-site runnel-bea/-garden/-greened/-valley*/-walker/-win* P+D (83 passed, one load-timing fail passed alone); e2e setup-* D (43 passed); unit hand-fan, runnel-walker, keyart-fresh, ui-css-lint; tsc -b, eslint. Shots scratchpad c978, r979, s979. Full check: see below.
 - **2026-12-11 06:51 lane A:** 978 slices 1-2 (3 code commits). e2e phone-hand-dock/-whole/-targets/-held, card-art, hand-count, hand-lift-phone, phone-counter, tutorial P (--retries=0, pass); region-status and desktop hand-names-clear fail locally with or without the change (CI green on them); unit hand-fan (new), hand-count, ui-css-lint; tsc -b, eslint. Shots scratchpad b978. No full check.
 - **2026-12-11 07:21 lane B:** 983 slice 1 (1 code commit). e2e hedgerow-map*, -labels P (42).
