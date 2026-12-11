@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (14:51 12-11): **red E2E fix** (ad3aa485: hedgerow-fieldkit hue gap 14.4 after the warm bed multiply; neutral now) and **974 slices 7-9** (road 3:1 on every level at P and D incl. rain and drought as tints; field towers at the field's ink weight; stills of slice 6's 12 levels re-shot), handed back. Open: 319, 974 (one projection left), 982, 983 (lane B).
+- Lane A (15:51 12-11): **974 slice 10** (a tower under a road stands inside its plot, `roadScale`; hedgerow-overroad holds it at rest), handed back. E2E red on 268bcc95 was only fieldkit (already fixed in 77be30d6); every other red passed alone. Open: 319, 974 (one projection left), 982, 983 (lane B).
 - Lane B (16:21 12-11): **982 slice 6**: the 3D sandbags and dozer 1.5x for the stills. The E2E red on 268bcc9 (fieldkit hue, lane A's 974) passes on the head. Open: 319, 974 (lane A), 982, 983 (wants a decision: pin the act strip?).
 
 ## Blocked
@@ -33,6 +33,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 
 ## Session log (newest first, last 15)
 - **2026-12-11 16:21 lane B:** 982 slice 6 (1 code commit). unit landmark models, stills, landmarks, setpieces.
+- **2026-12-11 15:51 lane A:** 974 slice 10 + spec (2 code commits + key art). unit hedgerow-roadscale (new), -stack2d, keyart-fresh, stills; tsc -b, eslint; e2e-site hedgerow-overroad (+8 at-rest tests), -field, -fieldfit, -plots, -field-clear, -tower-lineup, -critique, -occluder, -towermarks, -silhouettes P+D (70 passed). Shots scratchpad b974/a974 (l27, l34 P+D overhang diffs). Full `npm run check` green (402 files, 3313 tests, fuzz, build).
 - **2026-12-11 15:21 lane B:** 983 slice 3 tried, reverted (2 commits). e2e hedgerow map/strip/critique P+D.
 - **2026-12-11 14:51 lane A:** red E2E fix + 974 slices 7-9 (4 code commits + 2 key art + stills). e2e-site hedgerow-fieldkit, -dayphase, -field, -plots, -grade, -critique, -weather P+D (51), -overroad; unit tests/hedgerow* (100 files), keyart-fresh, stills; tsc -b, eslint; full npm run check passed (15:37).
 - **2026-12-11 13:51 lane A:** 974 slice 6 (2 code commits + key art). unit tests/hedgerow* (100 files) + new hedgerow-gateout, keyart-fresh after re-shoot; tsc -b, eslint; e2e-site hedgerow-depot*, -doorstep, -gatequeue, -margins, -overroad P+D (67 passed; sweep l4 P fixed and rerun). Shots scratchpad lead (before/after/after2 l4, l12, l21, l45, l62 P+D). No full check.
