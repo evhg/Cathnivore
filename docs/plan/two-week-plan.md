@@ -9323,7 +9323,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 7. *(closed 2026-12-11 lane B by inspection: the '183' bubble stands about 9 px left of the depot, the plate is the depot's own sign; at D the depot stands whole on the field's foot)* hedge-l27-2d-P: '156 TO GO' (195-245 x 600-665) and the '183' bubble (130-185 x 635-655) overlap each other and the depot; hedge-l27-2d-D's depot cut by the field's foot (520-595 x 870-890).
 8. *(closed 2026-12-11 lane B by inspection: the tan line is item 564's field footpath through the band between the rows, not the lane; node 31's lane leaving the left edge is the road in from the act before)* hedge-menu-D: a tan path from node 34 (690 x 440) to node 40 (220 x 640) across the act out of order; node 31's path runs off the left edge.
 
-## 985. [ ] Runnel: dry channels drawn as built runnels *(plan1211b)* *(lane B, in progress)*
+## 985. [x] Runnel: dry channels drawn as built runnels *(plan1211b)* *(closed 2026-12-11 18:45 lane B: each ditch a trough lined with a pale stone coping inside a dark stone edge (bend curves too), walls inside it, the same lining dry and wet so the water fills its trough; item 772's rough-earth filter and spoil crumbs gone, sluice ring solid; the field's furrow stripes dropped (two ground textures a board: clover and cracks). runnel-route/tiles (3:1, lit wall 1.1x) and 63 runnel specs pass; dark scheme looked at; key art re-shot. Shots scratchpad r985a (before), r985c (after), scripts/runnel-985-zoom.mjs)*
 - **Today** (runnel-D board 470-1330 x 40-800, worse at P's ~55 px tiles): dry channels are flat dark-brown blobs with dashed ring joints on mixed grounds (beige stripes, pale dots, cracked tan): the unwatered board, where a player spends the solve, reads as muddy clutter beside the lovely watered one.
 - **Build:** dry channels as stone- or timber-lined troughs (edge stroke, inner shadow, a lit band) on one quiet ground per terrain; joints clean notches; dry and wet share the trough so the water visibly fills it.
 - **Accept:** each dry channel has an outline and a highlight; channel to tile 3:1 or more; two ground textures at most per board; every channel traceable under a greyscale filter; shots before and after at P and D; key art re-shot.
@@ -9335,7 +9335,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept (1440x900, 1280x800):** the lowest hex 8 px or more above the shelf; no bubble over a hex polygon; route SVGs clipped to the map wrapper (e2e).
 - **Size:** 1
 
-## 987. [ ] /games/ desktop: Cath once, as host; the games as clean posters *(plan1211b)*
+## 987. [ ] /games/ desktop: Cath once, as host; the games as clean posters *(plan1211b)* *(lane B, in progress)*
 - **Today** (games-D): five Caths in one viewport: the stall Cath plus cut-outs pasted on the Cathnivore (330-395), Runnel (440-475) and Hedgerow (925-990) cards and NIGHT SHIFT's own; the Hedgerow cut-out covers its field.
 - **Build:** each card a full-bleed poster of its game's hero moment, no Cath sticker (NIGHT SHIFT's art keeps hers); the stall Cath gestures to today's pick, which wears a 'Today' ribbon.
 - **Accept:** 2 Cath figures at most in the 1440x900 viewport and the phone's first two screens; no overlay over 10% of a card's art; key art re-shot (keyart-fresh).
