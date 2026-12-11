@@ -4,7 +4,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 
 ## Now
 - Lane A (01:51 12-11): **319 slice 110**: red E2E cathode-expressions D fixed (curtains 1.7x only below the jaw; spec passes, cathode-front/-hair 54 passed). 319 handed back; next: the collar's turned-under hem (see the item), the far cheek's corner, play-D legs and hands. Open: 319, 948, 968 (lane B), 974.
-- Lane B (01:21 12-11): **red E2E on 40943578d fixed for Runnel** (surveyor and stakes hid on 12-11's full valley: fine-grid fallback; the near-solve now leaves a field dry: runnel-* P+D 283 passed). **Lane A, yours:** cathode-expressions D fails alone on 40943578d (319 slice 108): smirk vs determined head differ 0.0193, want > 0.02. ai-teammate failed on CI ('a Graft was taken') but passes locally 3/3: a bot-choice flake to watch. Open: 319 (lane A), 948, 968, 974.
+- Lane B (02:21 12-11): **968 slice 5**: the lane chevrons glow 1.2 s at each round's call (one draw call); the 100 Hedgerow stills re-shot on the pale road; handed back (l27's 1.6x, key art). Open: 319, 948, 968, 974.
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 02:21 lane B:** 968 slice 5 + stills (2 code commits, 1 stills commit). e2e hedgerow-3dframe, -round-call P+D (36); unit hedgerow-stills.
 - **2026-12-11 01:51 lane A:** 319 slice 110 = red E2E fix (1 code commit). e2e-site cathode-expressions, cathode-front, cathode-hair-* (--retries=0, 54 passed); unit keyart-fresh, cathode-face-atlas; tsc -b, eslint. Posters, face atlas, key art re-rendered. Shots scratchpad ex0/ex1 (expression crops before/after), posters.png. No full check (lane A 22:51 ran it green).
 - **2026-12-11 00:51 lane A:** 319 slice 109 (1 code commit) + a collar probe (temporary hook, reverted). e2e-site cathode-front P+D (--retries=0, 50 passed); unit keyart-fresh, cathode-face-atlas; tsc -b, eslint. Posters, face atlas, key art re-rendered. Shots scratchpad s109 (b-/a- title P/D, cmp-leather-P/-D), pd (part-hiding sheets). No full check (lane A 22:51 ran it green).
 - **2026-12-11 01:21 lane B:** red E2E fix for runnel-surveyor and runnel-revive (1 code commit). e2e runnel-* P+D (283), ai-teammate D (3).
@@ -46,4 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-10 20:21 lane B:** 976 tried and closed by decision, 977 lines 5, 6, 8 (1 code commit). e2e cathode-classpick D; unit cathode-setprops, cathode-mapplan.
 - **2026-12-10 19:51 lane A:** release (3 runs), 972 slice 2 + close (1 code commit), 971 measured (probe only). e2e setup-pin-detail (new), setup-placecards, setup-objects, setup-phone P+D; table-producers, producer-pose, rival-face, table-cath-face, papers-placard, board-scale D on the 971 try (board-scale fails on the base; table-producers 1280 scale broke, so not landed); tsc -b, eslint, ui-css-lint, css-vars-defined. Probes scripts/cath-972-pins.mjs, cath-971-table.mjs; shots scratchpad s972b, s971.
 - **2026-12-10 19:21 lane B:** red E2E fix (spec), 973 (1 code commit), 976 measured. e2e hedgerow-round-call P+D, all runnel-* specs P+D (283 passed).
-- **2026-12-10 18:51 lane A:** 970 (1 code commit) + close, 972 slice 1 (1 code commit), handed back. e2e setup-* (incl. new setup-staged, setup-postcards) and ability-preview P+D (--retries=0; setup-objects D lift check flakes under 3 workers, on the base too); unit ui-css-lint; tsc -b, eslint; full npm run check green. Probes scripts/cath-970-shots.mjs, cath-972-shots.mjs; shots scratchpad s970, s972.
