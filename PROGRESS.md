@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (15:51 12-11): **974 slice 10** (a tower under a road stands inside its plot, `roadScale`; hedgerow-overroad holds it at rest), handed back. E2E red on 268bcc95 was only fieldkit (already fixed in 77be30d6); every other red passed alone. Open: 319, 974 (one projection left), 982, 983 (lane B).
+- Lane A (16:51 12-11): **974 closed** (slice 11: the 2D bulldozer 1.08, every lorry type 24 px+ at 390; all acceptance lines hold), **982 slices 7-8** (the river rises by the round before a flood; the scatter's standalone props 300 px apart, 0 repeats on 1-40 P+D), handed back. Next for 982: 2D ford water over the lane (2D draws none). Open: 319, 982, 983.
 - Lane B (17:21 12-11): planned **985-991** (plan1211b: two critics over shots1211b2; left out lighter 2D beds (974 darkened them for the road), the phone setup board (970) and depot signs already reworked); 991 lines 2, 5 closed by inspection. Open: 319, 982 (lane A), 983, 985-991.
 
 ## Blocked
@@ -33,6 +33,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 
 ## Session log (newest first, last 15)
 - **2026-12-11 17:21 lane B:** planning (985-991), 991 inspected (no code).
+- **2026-12-11 16:51 lane A:** 974 slice 11 + close, 982 slices 7-8 (3 code commits + 2 key art). unit hedgerow-setpieces (+creep test), -fleet-top, -convoy-outlines, -margins, -advice-twist, -roundchips, -water-lane, keyart-fresh, stills; tsc -b, eslint; e2e-site hedgerow-vehicles, -convoy*, -fleet-classes, -twists, -round-chips, -margins (+300 px check), -bark, -crayon, -critique, -critique166, -field, -patchwork P+D (88 passed, --retries=0). Probes hedgerow-974-len (all kinds), hedgerow-982-repeats 1-40 P+D. Shots scratchpad s974 (l34 convoy P+D), s982 (creep 2D/3D P+D, margins before/after l27/l34/l15 D). Full `npm run check` started 17:31, result below.
 - **2026-12-11 16:21 lane B:** 982 slice 6 (1 code commit). unit landmark models, stills, landmarks, setpieces.
 - **2026-12-11 15:51 lane A:** 974 slice 10 + spec (2 code commits + key art). unit hedgerow-roadscale (new), -stack2d, keyart-fresh, stills; tsc -b, eslint; e2e-site hedgerow-overroad (+8 at-rest tests), -field, -fieldfit, -plots, -field-clear, -tower-lineup, -critique, -occluder, -towermarks, -silhouettes P+D (70 passed). Shots scratchpad b974/a974 (l27, l34 P+D overhang diffs). Full `npm run check` green (402 files, 3313 tests, fuzz, build).
 - **2026-12-11 15:21 lane B:** 983 slice 3 tried, reverted (2 commits). e2e hedgerow map/strip/critique P+D.
@@ -46,4 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-11 11:21 lane B:** 982 slice 3 (1 code commit). unit hedgerow-levels-2, landmarks, setpieces, stills.
 - **2026-12-11 10:51 lane A:** 981 slices 1-2 + close (2 code commits). Unit cathode-phone-bloom (new), cathode-far-figures, keyart-fresh, cathode-poster; tsc -b, eslint; cathode-perf phone alone (222/253 of 260 calls). Shots scratchpad s981 (P before/a1-a7, D before/after). Full `npm run check` green (400 files, 3306 tests, fuzz, build). plan-shots ns-street-P now at full scale (rs=0.5 only as fallback).
 - **2026-12-11 10:21 lane B:** 982 slices 1-2 (2 code commits). unit hedgerow-levels 1-50, landmarks, setpieces, stills, keyart-fresh.
-- **2026-12-11 09:51 lane A:** 980 slices 1-2 (2 code commits). Unit cathode-* (136 files, 992 tests; cutaway-cost timed out under load, passes alone), new cathode-pin-grip; e2e-site cathode-phone-viewmodel, cathode-classpick P+D (--retries=0, 27 passed; the face-band test timed out beside the other worker, passed alone); tsc -b, eslint. Shots scratchpad v980 (in-game before/after/cuff P+D via cathode-751-pin.mjs, vm-lab orbits). No full check (lane A 08:51 ran it green).
