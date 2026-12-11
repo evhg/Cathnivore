@@ -41,6 +41,21 @@ export function pulse(t: number): number {
  * unlit core that reads without bloom (C3 review: the first gun's beam did not show at 844x390).
  */
 let profile: "phone" | "desktop" = "desktop";
+/**
+ * Plan item 948: while a takedown cutaway's lens is on Cath, every beacon (beam, ring and glint) is held hidden. Set
+ * per frame by `update`, so hiding the meshes from outside didn't hold, and the kill that starts a cutaway can raise
+ * the next objective's beacon in front of her lens (a white column through her, D and phone).
+ */
+export const beaconHold = {
+  on: false,
+  /** Sets the hold and applies it now to every live beacon (a loot beacon isn't updated while a takedown holds play). */
+  set(on: boolean): void {
+    this.on = on;
+    for (const b of LIVE) b.applyHold();
+  },
+};
+const LIVE = new Set<Beacon>();
+
 export function setBeaconProfile(p: "phone" | "desktop"): void {
   profile = p;
 }
@@ -252,6 +267,16 @@ export class Beacon {
       this.glint = sp;
     }
     if (opts.gun) rimOn(opts.gun, colour, this.rim);
+    LIVE.add(this);
+    this.applyHold();
+  }
+
+  /** Hides the beam, ring and glint under `beaconHold`; gives back what `update` last set otherwise. */
+  applyHold(): void {
+    const on = beaconHold.on;
+    this.beam.visible = this.strength > 0.001 && !on;
+    this.ring.visible = !on;
+    if (this.glint) this.glint.visible = (this.glint.material as THREE.SpriteMaterial).opacity > 0.01 && !on;
   }
 
   /**
@@ -262,7 +287,8 @@ export class Beacon {
     this.strength = beamFade(dist);
     this.uni.uAlpha.value = this.strength;
     this.uni.uTime.value = this.t;
-    this.beam.visible = this.strength > 0.001;
+    this.beam.visible = this.strength > 0.001 && !beaconHold.on;
+    this.ring.visible = !beaconHold.on;
     const p = pulse(this.t);
     this.rim.value = 0.8 * p;
     this.ringUni.uPulse.value = p;
@@ -275,7 +301,7 @@ export class Beacon {
       this.glint.position.x += sweep;
       this.glint.position.y += 0.02;
       (this.glint.material as THREE.SpriteMaterial).opacity = f;
-      this.glint.visible = f > 0.01;
+      this.glint.visible = f > 0.01 && !beaconHold.on;
       let size = 0.18;
       if (cam instanceof THREE.PerspectiveCamera) {
         // Metres that 14u covers at this distance: the star never shrinks below that on screen.
@@ -292,6 +318,7 @@ export class Beacon {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    LIVE.delete(this);
     this.group.removeFromParent();
     this.beam.geometry.dispose();
     (this.beam.material as THREE.Material).dispose();

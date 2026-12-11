@@ -2288,6 +2288,10 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
 .hud-root.td-cine .hud-wprompt,
 .hud-root.td-cine .hud-wp,
 .hud-root.td-cine .hud-cross,
+.hud-root.td-cine .hud-compass,
+.hud-root.td-cine .hud-elite,
+.hud-root.td-cine .hud-threats,
+.hud-root.td-cine .hud-focus,
 .hud-root.td-cine .hud-target { opacity: 0; transition: opacity 120ms var(--ease-out); }
 .hud-root.td-cine .hud-sub { bottom: calc(11vh * var(--td-bars, 0) + var(--sp-3)); }
 .hud-td-flash {

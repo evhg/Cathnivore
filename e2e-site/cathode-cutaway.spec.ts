@@ -2,7 +2,8 @@ import { expect, test } from './own-gpu'
 
 // Plan item 948: a takedown's lethal blow cuts to Cath herself (her title model in her class stance), from a low
 // three-quarter, for under 1.8 s, then eases home to first person; input is hers again on the next frame. The
-// setting persists, and 'off' means none. (High quality: on phone quality it is off for now, see session.ts.)
+// setting persists, and 'off' means none. Phone quality plays it too, with every beacon held hidden (the guard's
+// loot beacon, raised by the kill in front of her lens, drew as a white column through her).
 
 type V3 = { x: number; y: number; z: number; set(x: number, y: number, z: number): void; distanceTo(o: V3): number; clone(): V3; project(c: unknown): V3; applyMatrix4(m: unknown): V3; fromBufferAttribute(a: unknown, i: number): V3 }
 type E = { alive: boolean; position: V3; motion: { yaw: number } }
@@ -18,10 +19,10 @@ type C = {
   world: { camera: unknown; scene: { traverse(f: (o: unknown) => void): void } }
 }
 
-async function boot(page: import('@playwright/test').Page, cutaways: string): Promise<void> {
+async function boot(page: import('@playwright/test').Page, cutaways: string, quality = 'high'): Promise<void> {
   await page.setViewportSize({ width: 844, height: 390 })
   await page.goto('/nightshift/')
-  await page.evaluate((c) => localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full', quality: 'high', cutaways: c })), cutaways)
+  await page.evaluate(([c, q]) => localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full', quality: q, cutaways: c })), [cutaways, quality])
   await page.goto('/nightshift/?play&class=ghost&rs=0.5')
   await page.waitForFunction(() => ((window as unknown as { cathode?: { job?: unknown; stats: { frames: number } } }).cathode?.job ? 1 : 0) && (window as unknown as { cathode: { stats: { frames: number } } }).cathode.stats.frames >= 3, null, { timeout: 200_000 })
   // Behind the guard under the lamp, 1.3 m off, looking at his back.
@@ -80,6 +81,27 @@ test.describe('NIGHT SHIFT takedown cutaway', () => {
     expect(st.shown).toBe(1)
     console.log(`cutaway: input back ${st.returnMs.toFixed(0)} ms after the camera reached home`)
     expect(st.returnMs).toBeLessThanOrEqual(100)
+  })
+
+  test('phone quality cuts to her too, with no beacon beam in front of her lens', async ({ page, hasTouch }) => {
+    test.skip(hasTouch, 'one layout is enough: 844x390 is the phone held sideways')
+    test.setTimeout(400_000)
+    await boot(page, 'on', 'phone')
+    await page.waitForFunction(() => (window as unknown as { cathode: C }).cathode.cutaway().active && (window as unknown as { cathode: C }).cathode.cutaway().t > 150, null, { timeout: 200_000, polling: 50 })
+    const shown = await page.evaluate(() => {
+      const c = (window as unknown as { cathode: C }).cathode
+      const out: string[] = []
+      c.world.scene.traverse((o) => {
+        const m = o as { name: string; visible: boolean; parent: unknown }
+        if (m.name !== 'beacon-beam') return
+        let vis = true
+        for (let q = m as { visible: boolean; parent: unknown } | null; q; q = q.parent as typeof q) if (!q.visible) vis = false
+        if (vis) out.push(m.name)
+      })
+      return { active: c.cutaway().active, beams: out.length }
+    })
+    expect(shown.active).toBe(true)
+    expect(shown.beams).toBe(0)
   })
 
   test("'off' means no cutaway, and the setting persists", async ({ page, hasTouch }) => {

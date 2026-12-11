@@ -6,7 +6,7 @@ import { openPhotoMode } from "../ui/photomode";
 import { calmCameraOn, damageFxLevels, loadPrefs } from "../prefs";
 import * as THREE from "three";
 import { buildGunDisplay, type GunModel } from "./viewmodel";
-import { beamLook, setBeaconProfile } from "./beacon";
+import { beaconHold, beamLook, setBeaconProfile } from "./beacon";
 import { LASER_COOLDOWN, LASER_DAMAGE, laserState, laserTouches, lasersFrom } from "./lasers";
 import { createWorld } from "../render/world";
 import type { Quality, World } from "../render/types";
@@ -3547,6 +3547,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     if (heldCath) heldCath.held.group.visible = false;
     for (const b of cutBeams) b.visible = true;
     cutBeams = [];
+    if (beaconHold.on) beaconHold.set(false);
     const was = !!cut;
     cut = null;
     if (td.active) td.rig.group.visible = true;
@@ -3597,17 +3598,19 @@ export async function startSession(o: SessionOptions): Promise<Session> {
   };
   /** The lethal blow: cut to her, if the setting wants it this time. */
   const beginCutaway = (target: Enemy) => {
-    // (Not on phone quality yet: live at 844x390 full resolution her baked figure drew as a white column hazing the
-    // frame, scratchpad p948/d live-L; the staged half-resolution frame was fine. Plan item 948 has it open.)
-    if (o.quality === "phone" || !wantCutaway(cutSetting, cutsThisJob)) return;
+    // (Phone quality too: the 'white column' that kept it off phones was the next objective's beacon, raised by the
+    // kill 1.7 m in front of her lens; beacons now stay hidden through `beaconHold`.)
+    if (!wantCutaway(cutSetting, cutsThisJob)) return;
     cutsThisJob++;
     cut = { t: 0, side: placeCutaway(target), reduced: reduceMotionOn() };
+    beaconHold.set(true);
     td.rig.group.visible = false;
   };
   /** A staged cutaway frame (`takedown-<ms>-c`): her figure and the lens, held. */
   const stageCutaway = (target: Enemy) => {
     endCutaway();
     cut = { t: 0, side: placeCutaway(target), reduced: true };
+    beaconHold.set(true);
     td.rig.group.visible = false;
   };
   /** Advances a live cutaway by real ms; ends it once the camera is home. */
@@ -3641,6 +3644,8 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     // Her figure stays in shot until the lens is nearly home, then she is gone (she is the lens again).
     g.visible = ph.k < 0.85;
     for (const b of cutBeams) b.visible = ph.k >= 0.85;
+    // (Beacons set their own visibility every frame, and the kill may raise a new one: held through `beaconHold`.)
+    if (beaconHold.on !== ph.k < 0.85) beaconHold.set(ph.k < 0.85);
     world.camera.updateProjectionMatrix();
     world.camera.updateMatrixWorld();
     // The HUD steps back while the lens is on her (the takedown's cinema mode, no bars), and returns on the way home.
