@@ -911,6 +911,9 @@ function paintPuddle(ctx: CanvasRenderingContext2D, x: number, y: number, s: num
   ctx.restore();
 }
 
+/** Plan item 974: the multiply over every bed (about 0.7x its luminance). */
+const PLOT_DEEPEN = "rgb(184, 178, 164)";
+
 /** Plan item 52: a plot drawn by what lies under it; item 345: a field of `n` by `m` plots as one bed. */
 /**
  * Plan item 440: each bed lit by the act's sun: its sun-side edge catches the light and its far side falls into
@@ -921,6 +924,15 @@ function litBed(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, 
   const bx = x + i, by = y + i, bw = n * s - i * 2, bh = m * s - i * 2;
   const cx = bx + bw / 2, cy = by + bh / 2;
   const R = (Math.abs(away.x) * bw + Math.abs(away.y) * bh) / 2;
+  // Plan item 974: the bed a step deeper than the pale road (tilled beds against packed gravel), so the lane reads
+  // 3:1 or more over the plots at a glance; its own rounded box, so the grass between beds keeps its tone.
+  ctx.save();
+  ctx.globalCompositeOperation = "multiply";
+  ctx.fillStyle = PLOT_DEEPEN;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, bh, s * 0.18);
+  ctx.fill();
+  ctx.restore();
   const g = ctx.createLinearGradient(cx - away.x * R, cy - away.y * R, cx + away.x * R, cy + away.y * R);
   g.addColorStop(0, "rgba(255,244,214,0.16)");
   g.addColorStop(0.35, "rgba(255,244,214,0)");

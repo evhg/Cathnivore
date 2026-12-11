@@ -3967,7 +3967,8 @@ export class Renderer {
     const warm = dayWarmth(this.day);
     if (warm > 0) {
       ctx.globalCompositeOperation = "multiply";
-      ctx.fillStyle = `rgba(255,150,88,${(0.48 * warm).toFixed(3)})`;
+      // (item 974: 0.48 -> 0.55, so the evening still reads over the deeper beds)
+      ctx.fillStyle = `rgba(255,150,88,${(0.55 * warm).toFixed(3)})`;
       ctx.fillRect(0, 0, W, H);
     }
     ctx.restore();
