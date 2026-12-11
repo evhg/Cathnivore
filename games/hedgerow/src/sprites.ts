@@ -1873,6 +1873,10 @@ function baseEnemyScale(kind: EnemyKind): number {
       return 1.7;
     case "carrier":
       return 1.1;
+    // Plan item 974: the dozer from above is 0.63 of its scale long: 23 px on l34's 37 px cells at 390, under the
+    // 24 px that tells lorry types apart; 1.08 draws it 25.
+    case "bulldozer":
+      return 1.08;
     case "rival":
       return 1.15;
     case "influencer":
