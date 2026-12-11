@@ -205,6 +205,8 @@ const GAIN_LIFE = 0.7;
 const GAIN_MIN_PX = 14;
 /** Plan item 736: every number and text float stands this far (CSS px) inside the field's edge, at most MAX_FLOATS live. */
 const FIELD_MARGIN = 12;
+/** Plan item 989: how far down its lane (cells) a column's head may be drawn and still be counted only on its depot's board. */
+const GATE_FOLD = 3;
 /** Plan item 939: a queue's count badge keeps 8 px off the canvas's sides (at 4 px l34's left-lane badges touched the
  *  phone's edge). */
 const BADGE_EDGE = 8;
@@ -2403,7 +2405,12 @@ export class Renderer {
       const c = this.lay.columnOf.get(e.id);
       return !c || !this.onBoard(c);
     });
+    // Plan item 989: a lane with a depot has its count on the depot's board (a van and '52' beside '157 to go'): the lone
+    // '52' bubble floated a cell or more off the depot (l34 D at 270, 245) and said nothing of what it counted.
+    this.roadCounts = [0, 0];
+    for (const e of out) this.roadCounts[e.lane ? 1 : 0]!++;
     for (const sw of swarms(out)) byLane.set(sw.lane ?? 0, [...(byLane.get(sw.lane ?? 0) ?? []), sw]);
+    for (const lane of this.roadLanes) byLane.delete(lane);
     for (const k of [...this.tagDock.keys()]) if (!byLane.has(k)) this.tagDock.delete(k);
     for (const [lane, packs] of byLane) {
       const tally = new Map<EnemyKind, number>();
@@ -2864,6 +2871,8 @@ export class Renderer {
   shownQueue: { leads: Rect[]; plates: Rect[]; names: Rect[] } | null = null;
   /** Plan item 157: the lanes (0, 1) whose gate has a depot on screen, which shows the count. */
   depotLanes = new Set<number>();
+  /** Plan item 989: lanes whose depot's (big) board counts the vehicles on the road, a van beside 'to go': no swarm badge. */
+  roadLanes = new Set<number>();
   /** Plan item 537: the 2D depots' boxes (main.ts places them over the canvas), for the name tag to keep off. */
   depotBoxes: Rect[] = [];
   /** Plan item 754: the plots' boxes in CSS px, this frame (the badge keeps off them where it can). */
@@ -3128,6 +3137,16 @@ export class Renderer {
   private onBoard(c: ConvoyColumn): boolean {
     return c.at === undefined && this.depotLanes.has(c.lane ?? 0) && !this.badged.has(c);
   }
+  /**
+   * Plan item 989: a column just out of its depot's gate, its head drawn within GATE_FOLD cells of the lane's start:
+   * its '×N' stood a cell or more off the board (D l34 '×45' beside '159 TO GO'), and the board's van count beside
+   * 'to go' already holds it, so it has no chip of its own. Further down the lane its chip rides it as before.
+   */
+  private byGate(c: ConvoyColumn): boolean {
+    return c.at !== undefined && c.at <= GATE_FOLD && this.roadLanes.has(c.lane ?? 0);
+  }
+  /** Plan item 989: each lane's vehicles out on the road (not waiting at its gate), for the van count beside its depot board's 'to go'. */
+  roadCounts = [0, 0];
   /** Plan item 45: this frame's convoy layout (convoy.ts), laid out once per draw. */
   private lay: Convoy = noConvoy();
   /** Plan item 707: where each lane's drawn vehicles start, clear of the depot's plate (this frame's). */
@@ -3300,7 +3319,7 @@ export class Renderer {
         return;
       }
       // Plan item 989: a column waiting behind a depot's gate is counted on that depot's board ('TO GO'), not here.
-      if (this.onBoard(col)) {
+      if (this.onBoard(col) || this.byGate(col)) {
         this.boarded.add(col);
         ctx.restore();
         return;

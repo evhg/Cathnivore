@@ -184,7 +184,8 @@ test("during a round the depot's board counts what is still to leave, not '0 nex
     page.evaluate(() => {
       const g = (window as unknown as { hedgerow: { game: () => { spawnQueue: Array<{ lane?: number }> } } }).hedgerow.game()
       return {
-        texts: [...document.querySelectorAll('[data-depot] .depot-board')].map((b) => b.textContent),
+        // (plan item 989: without the van's on-the-road count beside it, checked below)
+        texts: [...document.querySelectorAll('[data-depot] .depot-board')].map((b) => [...b.childNodes].filter((n) => !(n as HTMLElement).classList?.contains('depot-road')).map((n) => n.textContent).join('')),
         counts: [...document.querySelectorAll<HTMLElement>('[data-depot]')].map((d) => ({
           lane: Number(d.dataset.depot),
           n: Number(d.querySelector('[data-depot-count]')!.getAttribute('data-depot-count')),
@@ -210,4 +211,46 @@ test("during a round the depot's board counts what is still to leave, not '0 nex
   // The board still fits its box with the longer word.
   const fit = await boards.evaluateAll((els) => els.every((e) => e.scrollWidth <= e.clientWidth + 1))
   expect(fit).toBe(true)
+})
+
+// Plan item 989: a lane with a depot has no swarm badge (an unlabelled '52' bubble a cell off the depot at l34 D);
+// its convoy out on the road is counted on the board beside 'to go', a van before the number, on the same line.
+test("the depot's board counts the convoy on the road, labelled, and the lane has no badge", async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'level 34 has no margin for its depots on a phone')
+  await page.goto('/hedgerow/?2d&sandbox=1&level=34')
+  await page.waitForFunction(() => !!(window as unknown as W).hedgerow?.game(), null, { timeout: 30_000 })
+  await page.evaluate(() => {
+    const hg = (window as unknown as { hedgerow: { game: () => unknown; sendWave: (g: unknown, f?: boolean) => void } }).hedgerow
+    for (let i = 0; i < 3; i++) hg.sendWave(hg.game(), true)
+  })
+  const road = page.locator('[data-depot] .depot-road:not([hidden])')
+  await expect.poll(() => road.count(), { timeout: 15_000 }).toBeGreaterThan(0)
+  const f = await page.evaluate(() => {
+    const hg = (window as unknown as { hedgerow: { game: () => { enemies: Array<{ lane?: number }> }; field2d: () => { badges: unknown[] } | null } }).hedgerow
+    const lanes = [...document.querySelectorAll<HTMLElement>('[data-depot]')].map((d) => Number(d.dataset.depot))
+    return {
+      lines: [...document.querySelectorAll<HTMLElement>('[data-depot] .depot-road:not([hidden])')].map((e) => ({
+        text: e.textContent,
+        van: !!e.querySelector('svg'),
+        oneLine: Math.abs(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2 - (() => { const n = e.parentElement!.querySelector('.depot-next')!.getBoundingClientRect(); return n.top + n.height / 2 })()) < 6,
+        inside: (() => {
+          const a = e.getBoundingClientRect(), b = e.closest('.depot-board')!.getBoundingClientRect()
+          return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && a.left >= b.left - 1 && a.right <= b.right + 1
+        })(),
+        lane: Number(e.closest<HTMLElement>('[data-depot]')!.dataset.depot),
+      })),
+      onRoad: [0, 1].map((l) => hg.game().enemies.filter((e) => (e.lane ?? 0) === l).length),
+      lanes,
+      badges: hg.field2d()?.badges.length ?? 0,
+    }
+  })
+  expect(f.lanes.length).toBe(2)
+  expect(f.badges, 'swarm badges on lanes with depots').toBe(0)
+  for (const l of f.lines) {
+    expect(l.text).toMatch(/^\d+$/)
+    expect(l.van, 'a van labels the count').toBe(true)
+    expect(l.oneLine, "on 'to go''s line").toBe(true)
+    expect(l.inside, 'the line is inside its board').toBe(true)
+    expect(Number(l.text!.split(' ')[0])).toBeLessThanOrEqual(f.onRoad[l.lane]!)
+  }
 })

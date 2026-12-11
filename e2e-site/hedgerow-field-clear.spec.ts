@@ -94,6 +94,8 @@ for (const level of [27, 34]) {
       await page.waitForTimeout(400)
       check(await sample(), 'round')
       // (plan item 989: a column waiting at its depot's gate is counted on the depot's board, not by a badge)
+      // (and a lane with a depot counts its vehicles on the road there too, a van and a number beside 'to go')
+      boarded += await page.locator('.depot-road:not([hidden])').count()
       boarded += await page.evaluate(() => ((window as unknown as { hedgerow: { convoy?: () => { cols: Array<{ boarded: boolean }> } | null } }).hedgerow.convoy?.()?.cols ?? []).filter((c) => c.boarded).length)
       if (PROBE && i % 7 === 3) await page.screenshot({ path: `${process.env.PROBE_825}/l${level}-round${i}.png` })
     }

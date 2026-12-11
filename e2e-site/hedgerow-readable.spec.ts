@@ -55,6 +55,8 @@ for (const level of [27, 34])
       const f = await page.evaluate(() => (window as unknown as { hedgerow: HG }).hedgerow.field2d())
       if (!f) continue
       badgesSeen += f.badges.length
+      // (plan item 989: a lane with a depot counts its convoy on the depot's board, its van and count beside 'to go', not a badge)
+      badgesSeen += await page.locator('.depot-road:not([hidden])').count()
       gainsSeen += f.gains.length
       for (const b of f.badges) {
         if (f.vehicles.some((v) => over(b, v))) bad.push(`t${i} badge ${JSON.stringify(b)} on a vehicle`)
@@ -71,6 +73,6 @@ for (const level of [27, 34])
     }
     await page.screenshot({ path: `e2e/screenshots/readable706/l${level}-${test.info().project.name}.png` })
     expect(gainsSeen, 'no gain numbers drawn').toBeGreaterThan(0)
-    if (level === 34) expect(badgesSeen, 'no swarm badges drawn').toBeGreaterThan(0)
+    if (level === 34) expect(badgesSeen, 'no swarm badges or on-road counts drawn').toBeGreaterThan(0)
     expect(bad.slice(0, 12)).toEqual([])
   })
