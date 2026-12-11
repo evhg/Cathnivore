@@ -351,7 +351,7 @@ export function buildAtmosphere(o: AtmoOptions, uniforms: AtmoUniforms): Atmosph
           float dist = length( toCam );
           vec3 side = normalize( cross( axis, toCam / dist ) );
           float len = ${sparse ? "0.7 + aSeed.w * 0.4" : "0.42 + aSeed.w * 0.25"};
-          float width = ${sparse ? "0.003 + dist * 0.0006" : "0.0045 + dist * 0.0009"};
+          float width = ${sparse ? "0.0036 + dist * 0.0008" : "0.0045 + dist * 0.0009"};
           vec3 wp = p + axis * position.y * len + side * position.x * width;
           vUv = uv;
           vCol = vec3( 0.16, 0.18, 0.22 ) + cLightAt( p ) * 0.35;
@@ -365,7 +365,9 @@ export function buildAtmosphere(o: AtmoOptions, uniforms: AtmoUniforms): Atmosph
         void main() {
           float across = 1.0 - abs( vUv.x - 0.5 ) * 2.0;
           float along = smoothstep( 0.0, 0.5, vUv.y ) * smoothstep( 1.0, 0.45, vUv.y );
-          gl_FragColor = vec4( vCol * across * along * vA * 0.5, 1.0 );
+          // Plan item 981: the phone's sparse streaks, a pixel wide at its 0.85 render scale, are drawn brighter so the
+          // rain catches the street's light as the title's does (they all but vanished in play).
+          gl_FragColor = vec4( vCol * across * along * vA * ${sparse ? "0.85" : "0.5"}, 1.0 );
         }`,
       transparent: true,
       depthWrite: false,
