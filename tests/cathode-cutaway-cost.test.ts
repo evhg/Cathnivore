@@ -149,5 +149,6 @@ describe("NIGHT SHIFT held figure (plan item 948)", () => {
         expect(hands["td-strike"]![1]).toBeLessThan(hands["td-choke"]![1]!);
         expect(hands["td-choke"]![1]).toBeLessThan(hands["td-shot"]![1]!);
       }
-  });
+    // Twelve full Cath builds (3 s alone); CI's shared runner took over 5 s (2026-12-11).
+  }, 30_000);
 });
