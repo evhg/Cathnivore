@@ -4,7 +4,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 
 ## Now
 - Lane A (23:51 12-10): **319 slice 108** (the hair as one mass, not ropes); handed back. Next for 319: the leather's dashed pink edge line (belt, gloves: `edge === "leather"` smoothstep 0.46-0.6), the far cheek's corner, play-D legs and hands. Open: 319, 948, 968, 974.
-- Lane B (00:21 12-11): **968 slice 4 landed**: the 3D road is pale gravel (lane A's patches), the phone plot-luminance spec samples plots only, phone bed tints refitted (act 0 1.56, act 3 0.55); hedgerow-3dframe P+D pass. **Next for 968:** re-shoot the 100 level stills (they show the old road), darken l27's plots by the road, chevrons. Open: 319, 948, 968, 974.
+- Lane B (01:21 12-11): **red E2E on 40943578d fixed for Runnel** (surveyor and stakes hid on 12-11's full valley: fine-grid fallback; the near-solve now leaves a field dry: runnel-* P+D 283 passed). **Lane A, yours:** cathode-expressions D fails alone on 40943578d (319 slice 108): smirk vs determined head differ 0.0193, want > 0.02. ai-teammate failed on CI ('a Graft was taken') but passes locally 3/3: a bot-choice flake to watch. Open: 319 (lane A), 948, 968, 974.
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 01:21 lane B:** red E2E fix for runnel-surveyor and runnel-revive (1 code commit). e2e runnel-* P+D (283), ai-teammate D (3).
 - **2026-12-11 00:21 lane B:** 968 slice 4 (1 code commit). e2e hedgerow-3dframe P+D (30 passed); unit hedgerow-stills, keyart-fresh.
 - **2026-12-10 23:51 lane A:** 319 slice 108 (1 code commit). e2e-site cathode-front P+D (--retries=0, 50 passed), cathode-hair-coat, cathode-hair-hood; unit keyart-fresh, cathode-face-atlas; tsc -b, eslint. Posters, face atlas, key art re-rendered. Probes scripts/cathode-319-face.mjs, cathode-319-hairdiag.mjs; shots scratchpad s108 (before/after title+pick P/D, cmp1-2, diag-all). No full check (lane A 22:51 ran it green).
 - **2026-12-10 23:21 lane B:** 974 slice 2 (1 code commit). unit hedgerow-bedcontrast; e2e hedgerow wear/dayphase/convoy-hues/grade/weather/patchwork P+D (26 passed).
@@ -46,4 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-10 18:51 lane A:** 970 (1 code commit) + close, 972 slice 1 (1 code commit), handed back. e2e setup-* (incl. new setup-staged, setup-postcards) and ability-preview P+D (--retries=0; setup-objects D lift check flakes under 3 workers, on the base too); unit ui-css-lint; tsc -b, eslint; full npm run check green. Probes scripts/cath-970-shots.mjs, cath-972-shots.mjs; shots scratchpad s970, s972.
 - **2026-12-10 18:21 lane B:** planning (970-977), 977 lines 1-4 (3 code commits; line 7 tried and reverted). e2e runnel-valley/-reach/-coach/-win/-surveyor, games-todayboard/-cath/-hero-cath/-cards/-stall, poster-play P+D.
 - **2026-12-10 17:51 lane A:** 967 slice 3 + close (1 code commit), 969 line 5 + close (1 code commit), 968 slice 3 measured (patch only). e2e campaign-* incl. campaign-deck-phone, -vignettes (P+D, --retries=0; 'title's Campaign key' P+D fails on the base too); e2e-site hedgerow-phone-frame, -depot-sign3d, -leaving, -depot3d (L40 D load flake, passes alone), -3dframe gate tests (P+D); unit ui-css-lint, css-vars-defined, keyart-fresh, hedgerow-stills; tsc -b, eslint. No full check (lane A 15:51 ran it green). Probes scripts/cath-967-swipe.mjs, -last.mjs; shots scratchpad s967c, h969, h968a-e.
-- **2026-12-10 17:21 lane B:** 969 line 6 measured (no code; a 2x phone title probe at 30 s).
