@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-11T23:33Z
+
 
 
 
@@ -9366,3 +9366,37 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 4. *(done 2026-12-11 lane A, ddf3c997: on tall desktops a short say is set at --fs-voice and meets the card (gap 68 -> 9 px at 1440, 88 -> 29 at 1920); a long say (`data-long`, over 170 characters: Hard on Dry Spell) keeps the small size; at 1280x800 a long say steps down to --fs-caption (Hard ran 16 px under the card, its first line hidden, before this). Growing the group instead was tried: the pair then crowded Cath)* cath-setup-D: ~70 px dead space between the Dry Spell card (ends ~275) and Cath's quote (~345) while her group is squeezed (470-770).
 5. *(closed 2026-12-11 lane B by inspection: the pin stands beside the medallion (item 124's side), its point touching the ring's edge, the coin and its name whole)* hedge-menu-D: Cath's pin (95-135 x 145-200) sits on 'The River Rises' medallion and its ring.
 6. *(2026-12-11 21:45 lane B: the 'FLICK UP: JUMP' tip's shade is now a pill as dense to its last letter (hud.css; the radial pool faded from 72% of its half-width over the lit stairs), shot at 844x390 before and after (scripts/cathode-991-tip.mjs); cathode-hud flicks and tutor pass P. **Left:** the HUD portrait as the 3D sculpt, a rendered bust image like the kit-up's)* ns-street-D/P: the HUD portrait is the flat 2D Cath while the title and kit-up use the 3D sculpt; P's 'FLICK UP: JUMP' (36-130, 216) unbacked over the stairs.
+
+## 992. [ ] Runnel: the water reaches Bea's garden, as a moment *(plan1212a)*
+- **Today** (runnel-solved-P/D, shots1212a): the solve is a card: at P the result sheet (y 705-835 at 1x) takes Cath's slot, so she is gone at the payoff and Bea is a 25 px figure (320-345 x 535-575); at D the card (565-1180 x 600-835) covers the board's two bottom rows and half of Bea's garden (1190-1400 x 740-835).
+- **Build:** a ~1.6 s choreographed solve: a bright pulse runs from the spring house along the solved network to the garden, the beds bloom in turn, Bea lifts her can, Cath steps in beside her (delighted) with her line; then the result docks without hiding the board (D: in the left panel in the almanac's place; P: a sheet under a board scaled to fit, Cath's bust on it). Reduced motion: fades only.
+- **Accept:** D: the card covers 0 px of the board's box; P: 90%+ of the board stays above the sheet; Cath visible after the solve (120 px+ tall at P, 300 px+ at D), Bea 60 px+ at P, 90 px+ at D; pulse and bloom done within 400-1600 ms, a spec on the reduced-motion path; sheet text 4.5:1+.
+- **Size:** 2
+
+## 993. [ ] Cathnivore phone: a hand you can read at a glance *(plan1212a)*
+- **Today** (cath-game-P): four of six hand cards (Sell, Graft, Open Stall, Injunction; 15-135 and 300-340 x 640-770) are rotated spines with sideways text; only one card shows its art, cost and effect; the draw pile reads 'NOT YET' in 9 px vertical type.
+- **Build:** a shallow fanned arc of upright mini-cards (art, name, cost badge, all horizontal); a tap lifts a card to full size (150 ms ease-out); a swipe scrolls past five cards; the pile's count horizontal. D's hand bar unchanged.
+- **Accept (390x844):** every card of a 6-card hand shows a horizontal name 12 px+ and its cost badge, no text rotated over 8 degrees; mini-cards 56x80 px+, tap targets 44x44+; the lifted card at today's full size (about 155x130) clear of the action bar; no horizontal scroll; the D shot unchanged.
+- **Size:** 2
+
+## 994. [ ] Hedgerow 2D: a lit field, as rich as the 3D one *(plan1212a)*
+- **Today** (hedge-l27-2d-P/D, hedge-l34-2d-D): every plot a flat dark-green rectangle under a grey wash (P top band 30-750 x 170-250 at 2x; D 540-800 x 320-380); the same level in 3D shows bright crop rows, lit soil and shadows; the D meadow beside the field (790-1040 x 80-890) is flat empty green. 2D is the no-WebGL fallback, so those players get the worse game.
+- **Build:** crop rows with warm soil, a light and a shadow side; no global darkening wash; hedges and plots cast soft shadows so the field reads as a raised table; the off-field margin dressed from the act's kit (fences, hay, the shore already on the left).
+- **Accept:** plots' mean luminance up 25%+ at P and D; path against plots 3:1+; 3+ distinct crop-row patterns a level; no 200x200 px+ single-colour region in the D margin; key art and stills re-shot.
+- **Size:** 2
+
+## 995. [ ] NIGHT SHIFT: Cath's hands, a first-person viewmodel *(plan1212a)*
+- **Today** (ns-street-D 1040-1240 x 760-900; ns-street-P 1090-1300 x 600-780 at 2x): the only Cath the player sees on the street is a blocky maroon glove on the baton, cut by the frame's foot; the sleeve a flat dark slab, no cuff, no detail; the baton ignores the light.
+- **Build:** a sculpted gloved hand (knuckles, stitched cuff), the trench sleeve with a button tab, her gold detail (a ring or a watch); rain beading and neon on the sleeve; idle sway, walk bob, a draw and holster per weapon; the FOV set so the hand is never cut by the frame.
+- **Accept:** hand and sleeve wholly in frame with 16 CSS px+ clearance at P (landscape) and D; 3+ material zones (leather, cloth, metal) distinct in the shot; scripts/cathode-perf.mjs budgets hold; draw motions for 5+ weapons.
+- **Size:** 3
+
+## 996. [ ] Critique bug batch *(plan1212a)*
+1. cath-game-P: Tomas's line ('Favourite pair, she says...') in a bubble (75-245 x 570-612) whose tail points left at Cath; Tomas sits at 255-310.
+2. cath-game-D: the ledger chart's note ('keep both off 0 for 10 rounds / dashes: the pace so far', 115-275 x 638-665) brown on dark brown over the gridlines.
+3. cath-campaign-P: chapter 1's three medals (228-312 x 645-672) sit on the card's picture; the next card peeks as a 15 px sliver (358-375 x 560-830) with no scroll cue.
+4. hedge-menu-P (2x): 'Sandbag Sunday' (235-490 x 735-785) detached left of its node (510-640 x 705-830); the 'Next' pill (280-355 x 515-545) on 31's flag and card.
+5. hedge-l27-3d-P (2x): the '51 TO GO' flag (0-235 x 1130-1215) over the left lane's lorries; 'CLOSER' (560-765 x 120-215) over the field's corner and the stall roof.
+6. ns-title-P (2x): the subtitle 'HOLLOWELL PROPER · 2079 · 5 NAMES LEFT' (30-535 x 310-345) runs into the storefront's 'HOLLO' (540-740); the 4th suspect card clipped at the right edge (730-780 x 1180-1255), no scroll cue.
+7. ns-street-D: '...to move, mouse to look.' (660-830 x 172-192) white without a plate over the lit skyline (only 'WASD' backed); ns-street-P: the 'UNDER THE LAMP · 8 m' tag's leader (455-780 x 305-345) crosses the crosshair.
+8. portfolio-D: Cath's pointing hand (1212-1232 x 282-302) looks detached from her sleeve at the Runnel tile's edge.
