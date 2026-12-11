@@ -2084,6 +2084,34 @@ export function laneCells(path: Level["path"]): Set<string> {
 const levelLaneCache = new WeakMap<object, Set<string>>();
 
 /** Every lane cell on the level, both lanes together. */
+/** The field edge a coastal act's sea lies off (acts 3, 4 and 6; as the 2D theme's water and the 3D sea). */
+export function seaSide(level: Pick<Level, "id">): "left" | "right" | "bottom" | null {
+  const act = Math.floor((level.id - 1) / 10);
+  return act === 2 ? "left" : act === 3 ? "right" : act === 5 ? "bottom" : null;
+}
+
+/**
+ * Plan item 974: the way a lane's road leaves the field at its gate (one cell step, dx/dy in -1..1): straight back
+ * from its first leg when that steps off the field, else out through the field edge the gate stands on (never into
+ * the act's sea: there it keeps the first leg's line). A lane that starts along an edge (l62's [8,4] then up the
+ * right-hand column) drew its lead-in down that column through placeable plots.
+ */
+export function gateOut(level: Pick<Level, "id" | "cols" | "rows">, path: readonly (readonly [number, number])[]): { dx: number; dy: number } {
+  const { cols, rows } = level;
+  const [c, r] = path[0]!;
+  const [c2, r2] = path[1] ?? path[0]!;
+  const dx = Math.sign(c - c2);
+  const dy = Math.sign(r - r2);
+  const off = (x: number, y: number) => x < 0 || y < 0 || x >= cols || y >= rows;
+  if (off(c + dx, r + dy) || (dx === 0 && dy === 0)) return { dx, dy };
+  const sea = seaSide(level);
+  if (c <= 0 && sea !== "left") return { dx: -1, dy: 0 };
+  if (c >= cols - 1 && sea !== "right") return { dx: 1, dy: 0 };
+  if (r <= 0) return { dx: 0, dy: -1 };
+  if (r >= rows - 1 && sea !== "bottom") return { dx: 0, dy: 1 };
+  return { dx, dy };
+}
+
 export function laneCellsOf(level: Pick<Level, "path" | "path2">): Set<string> {
   if (!level.path2) return laneCells(level.path);
   const hit = levelLaneCache.get(level);

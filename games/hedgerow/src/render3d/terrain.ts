@@ -5,7 +5,7 @@
 
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { hasTwist, isProtected, laneCellsOf, landmarks, plotKind, sceneryCells, type Level } from "../engine";
+import { gateOut, hasTwist, isProtected, laneCellsOf, landmarks, plotKind, sceneryCells, type Level } from "../engine";
 import { twistDressing } from "../landmarks";
 import { fieldAt, plotLooks, sameField, type PlotLook } from "../plotlook";
 import { bedBase } from "../fieldkit";
@@ -2177,15 +2177,13 @@ export function buildGround(level: Level, opts: { phone?: boolean; wet?: boolean
   group.userData.depots = depots;
   const gateAt = (path: Level["path"]) => {
     const [c, r] = path[0]!;
-    const [c2, r2] = path[1]!;
-    return { x: c + 0.5 + Math.sign(c - c2) * 1.1, z: r + 0.5 + Math.sign(r - r2) * 1.1 };
+    const { dx, dy } = gateOut(level, path);
+    return { x: c + 0.5 + dx * 1.1, z: r + 0.5 + dy * 1.1 };
   };
   const label = level.id >= 81 ? "HOLLOWCANDOR" : level.id >= 41 && level.id <= 60 ? "CANDOR" : "HOLLOWELL";
   for (const path of [level.path, level.path2].filter(Boolean) as Array<Level["path"]>) {
     const [c, r] = path[0]!;
-    const [c2, r2] = path[1]!;
-    const dx = Math.sign(c - c2);
-    const dy = Math.sign(r - r2);
+    const { dx, dy } = gateOut(level, path);
     const gate = buildGate(label);
     gate.position.set(c + 0.5 + dx * 1.1, heightAt(c + 0.5 + dx * 1.1, r + 0.5 + dy * 1.1), r + 0.5 + dy * 1.1);
     gate.rotation.y = dx !== 0 ? 0 : Math.PI / 2;

@@ -15,6 +15,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import {
+  gateOut,
   ENEMIES,
   MEGAS,
   bridgeOpen,
@@ -656,9 +657,7 @@ export class Renderer3D {
       const lv = game.level;
       const [ec] = lv.path[lv.path.length - 1]!;
       const [c, r] = lv.path[0]!;
-      const [c2, r2] = lv.path[1]!;
-      const dx = Math.sign(c - c2);
-      const dy = Math.sign(r - r2);
+      const { dx, dy } = gateOut(lv, lv.path);
       // Planted like an estate agent's board on the field's first corner (the gate itself often stands past the frame):
       // north of a lane that comes in across the field, beside one that comes in from the north or south, toward the middle.
       const bx = c + 0.5 - dx * 0.25 + (dx !== 0 ? 0 : c + 0.5 < lv.cols / 2 ? 0.55 : -0.55);

@@ -6,7 +6,7 @@
 // (one draw call), plus at most one instanced mesh of edge detail (puddles; the posts mesh is unused since item 269).
 
 import * as THREE from "three";
-import type { Level } from "../engine";
+import { gateOut, type Level } from "../engine";
 
 /** Half the lane's width, and how much of each side fades into the verge (fractions of the half-width). */
 interface LaneStyle {
@@ -401,7 +401,7 @@ interface Sample {
 }
 
 /** The lane's centreline, extended off the field where the convoys come in, its corners rounded. */
-function centreline(path: Level["path"], extend: number, step: number): Sample[] {
+function centreline(level: Level, path: Level["path"], extend: number, step: number): Sample[] {
   const raw = path.map(([c, r]) => [c + 0.5, r + 0.5] as [number, number]);
   // Drop the cells in the middle of straight runs: only the corners matter.
   const pts: Array<[number, number]> = [raw[0]!];
@@ -413,9 +413,10 @@ function centreline(path: Level["path"], extend: number, step: number): Sample[]
   }
   if (raw.length > 1) pts.push(raw[raw.length - 1]!);
   if (pts.length < 2) return [];
-  const [a, b] = [pts[0]!, pts[1]!];
-  const len0 = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
-  pts.unshift([a[0] + ((a[0] - b[0]) / len0) * extend, a[1] + ((a[1] - b[1]) / len0) * extend]);
+  // Plan item 974: out through the field edge its gate stands on (`gateOut`), not always straight back.
+  const a = pts[0]!;
+  const out0 = gateOut(level, path);
+  pts.unshift([a[0] + out0.dx * extend, a[1] + out0.dy * extend]);
   // Walk the polyline, swapping each corner for a quadratic curve.
   const out: Array<[number, number]> = [];
   const line = (p: [number, number], q: [number, number]) => {
@@ -484,7 +485,7 @@ export function buildLanes(
   const sc = new THREE.Vector3();
   const paths = [level.path, level.path2].filter(Boolean) as Array<Level["path"]>;
   paths.forEach((path, pi) => {
-    const line = centreline(path, 14, 0.12);
+    const line = centreline(level, path, 14, 0.12);
     if (line.length < 2) return;
     const lift = 0.008 + pi * 0.003;
     const base = pos.length / 3;

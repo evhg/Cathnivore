@@ -3,7 +3,7 @@
 // the level id, so a level always looks the same and nothing needs downloading.
 
 import { entrySide, nearSides, type Side } from "./depot";
-import { isPlot, isProtected, laneCellsOf, plotKind, sceneryCells, type Level } from "./engine";
+import { gateOut, isPlot, isProtected, laneCellsOf, plotKind, sceneryCells, type Level } from "./engine";
 import { fieldAt, plotLooks, sameField, type PlotLook } from "./plotlook";
 import { kitFor, type BedLook } from "./fieldkit";
 import { isKitBed, paintKitBed, paintKitWater, paintKnollDress } from "./fieldkitart";
@@ -254,9 +254,8 @@ export function lanePoints(level: Level, L: Layout, second = false): Array<[numb
     ([c, r]) =>
       [L.offX + (c + 0.5) * L.cell, L.offY + (r + 0.5) * L.cell] as [number, number],
   );
-  const [a, b] = [pts[0]!, pts[1]!];
-  const dx = Math.sign(a[0] - b[0]);
-  const dy = Math.sign(a[1] - b[1]);
+  const a = pts[0]!;
+  const { dx, dy } = gateOut(level, second && level.path2 ? level.path2 : level.path);
   const far = Math.max(L.width, L.height);
   return [[a[0] + dx * far, a[1] + dy * far], ...pts];
 }
@@ -707,8 +706,7 @@ function paintPlots(ctx: CanvasRenderingContext2D, level: Level, L: Layout): voi
   for (const path of [level.path, level.path2]) {
     if (!path || path.length < 2) continue;
     const [c, r] = path[0]!;
-    const dx = Math.sign(c - path[1]![0]);
-    const dy = Math.sign(r - path[1]![1]);
+    const { dx, dy } = gateOut(level, path);
     for (let k = 1; k < Math.max(level.cols, level.rows); k++) leadIn.add(`${c + dx * k},${r + dy * k}`);
   }
   const scenery = sceneryCells(level);
@@ -1215,9 +1213,7 @@ export function gateSignRect(
 ): { label: string; fs: number; sx: number; sy: number; sw: number; sh: number } {
   const s = L.cell;
   const [c, r] = path[0]!;
-  const [c2, r2] = path[1]!;
-  const dx = Math.sign(c - c2);
-  const dy = Math.sign(r - r2);
+  const { dx, dy } = gateOut(level, path);
   const x = L.offX + (c + 0.5 + dx * 0.95) * s;
   const y = L.offY + (r + 0.5 + dy * 0.95) * s;
   const label = level.id >= 81 ? "HOLLOWCANDOR" : level.id >= 41 ? "CANDOR" : "HOLLOWELL";
@@ -1346,8 +1342,7 @@ export function marginRoads(level: Level, L: Layout): Array<Box2 & { lane: numbe
   [level.path, level.path2].forEach((path, lane) => {
     if (!path || path.length < 2) return;
     const [c, r] = path[0]!;
-    const dx = Math.sign(c - path[1]![0]);
-    const dy = Math.sign(r - path[1]![1]);
+    const { dx, dy } = gateOut(level, path);
     const gx = L.offX + (c + 0.5) * s;
     const gy = L.offY + (r + 0.5) * s;
     // From the gate cell's outer edge to the canvas edge.
@@ -1454,9 +1449,7 @@ function paintOneGate(ctx: CanvasRenderingContext2D, level: Level, path: Level["
   // Where they come from: a glossy depot sign just off the field.
   const s = L.cell;
   const [c, r] = path[0]!;
-  const [c2, r2] = path[1]!;
-  const dx = Math.sign(c - c2);
-  const dy = Math.sign(r - r2);
+  const { dx, dy } = gateOut(level, path);
   const x = L.offX + (c + 0.5 + dx * 0.95) * s;
   const y = L.offY + (r + 0.5 + dy * 0.95) * s;
   if (x < -s || y < -s || x > L.width + s || y > L.height + s) return;

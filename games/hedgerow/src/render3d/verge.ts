@@ -2,7 +2,7 @@
 // wild flowers and an old scarecrow, out on the verges beyond the hedge and along the lane where it runs off the
 // field. Pure (no three.js), seeded by the level, so a level always looks the same and tests can check that
 // nothing lands on a plot, on the lane or in the sea.
-import type { Level } from "../engine";
+import { gateOut, type Level } from "../engine";
 import { rng } from "../theme";
 
 export type VergeKind = "sheep" | "pine" | "flowers" | "scarecrow";
@@ -23,9 +23,8 @@ export function laneDistance(level: Level, x: number, y: number): number {
   let best = Infinity;
   for (const path of [level.path, level.path2].filter(Boolean) as Array<Level["path"]>) {
     const pts = path.map(([c, r]) => [c + 0.5, r + 0.5] as const);
-    const [a, b] = [pts[0]!, pts[1]!];
-    const dx = Math.sign(a[0] - b[0]);
-    const dy = Math.sign(a[1] - b[1]);
+    const a = pts[0]!;
+    const { dx, dy } = gateOut(level, path);
     const all = [[a[0] + dx * 30, a[1] + dy * 30] as const, ...pts];
     for (let i = 1; i < all.length; i++) {
       const [ax, ay] = all[i - 1]!;

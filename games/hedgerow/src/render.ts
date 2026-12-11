@@ -10,6 +10,7 @@ import { PLOT_STITCH, PLOT_STITCH_UNDER } from "./plotlook";
 import { kitFor } from "./fieldkit";
 import { drawKitBarn } from "./fieldkitart";
 import {
+  gateOut,
   ENEMIES,
   HERO,
   MEGAS,
@@ -2310,8 +2311,7 @@ export class Renderer {
       const [ax, ay] = path[0]!;
       const sx = X(ax + 0.5);
       const sy = Y(ay + 0.5);
-      const dx = -Math.sign(path[1]![0] - ax);
-      const dy = -Math.sign(path[1]![1] - ay);
+      const { dx, dy } = gateOut(level, path);
       seg(sx, sy, dx < 0 ? 0 : dx > 0 ? W : sx, dy < 0 ? 0 : dy > 0 ? H : sy);
     }
     // and the barns (a badge docked over l34's farmhouse at P hid it)
