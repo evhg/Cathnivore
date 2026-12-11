@@ -173,9 +173,15 @@ function paint(g: CanvasRenderingContext2D, d: SignDef, c: Cell): void {
   if (d.style === "tube" || d.style === "bladeTube") {
     g.fillStyle = "#000";
     g.fillRect(c.x, c.y, c.w, c.h);
+    // Plan item 981: the glow passes are painted faint. The sign shader multiplies the texture by 5-5.5 for a tube, so
+    // a full-strength halo clipped to white with the letters inside it: on a phone 'COIN LAUNDRY' read as a white bar.
+    // Now only the core tube runs hot (and blooms); the halo stays its colour at about 1x, and the gaps read dark.
     const draw = (fill: (lw: number, color: string, blur: number) => void) => {
+      g.globalAlpha = 0.2;
       fill(0.16, css, 0.55);
+      g.globalAlpha = 0.45;
       fill(0.085, css, 0.22);
+      g.globalAlpha = 1;
       fill(0.035, core, 0.05);
     };
     if (vertical) {

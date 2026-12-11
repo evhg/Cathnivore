@@ -43,6 +43,8 @@ export interface SharedUniforms {
   uRefl: { value: THREE.Texture | null };
   uReflMatrix: { value: THREE.Matrix4 };
   uReflOn: { value: number };
+  /** Plan item 981: mip bias for the mirror's own scale (log2 of it: -1 for the phone's half-size mirror). */
+  uReflLod: { value: number };
   uRain: { value: number };
   uLightning: { value: number };
   uWind: { value: THREE.Vector2 };
@@ -59,6 +61,7 @@ export function createShared(): SharedUniforms {
     uRefl: { value: null },
     uReflMatrix: { value: new THREE.Matrix4() },
     uReflOn: { value: 1 },
+    uReflLod: { value: 0 },
     uRain: { value: 1 },
     uLightning: { value: 0 },
     uWind: { value: new THREE.Vector2(1.5, 0.3) },
@@ -309,11 +312,11 @@ export function patchMaterial(mat: THREE.MeshStandardMaterial, s: SharedUniforms
     fs = fs.replace("#include <lights_fragment_maps>", VOLUME_LIGHT);
     if (o.kind === "wall" || o.kind === "prop") fs = wetWall(fs);
     if (o.kind === "ground") {
-      Object.assign(shader.uniforms, { uRefl: s.uRefl, uReflMatrix: s.uReflMatrix, uReflOn: s.uReflOn });
+      Object.assign(shader.uniforms, { uRefl: s.uRefl, uReflMatrix: s.uReflMatrix, uReflOn: s.uReflOn, uReflLod: s.uReflLod });
       fs = mirrorGround(fs, false);
     }
     if (o.kind === "water") {
-      Object.assign(shader.uniforms, { uRefl: s.uRefl, uReflMatrix: s.uReflMatrix, uReflOn: s.uReflOn });
+      Object.assign(shader.uniforms, { uRefl: s.uRefl, uReflMatrix: s.uReflMatrix, uReflOn: s.uReflOn, uReflLod: s.uReflLod });
       fs = mirrorGround(fs, true);
     }
     shader.fragmentShader = fs;
@@ -410,7 +413,9 @@ function mirrorGround(fs: string, water: boolean): string {
         vec2 cUv = cRC.xy / cRC.w;
         vec3 cNW = inverseTransformDirection( normal, viewMatrix );
         cUv += cNW.xz * 0.035;
-        float cLod = clamp( material.roughness * 5.5 - 0.2, 0.0, 5.0 );
+        // Plan item 981: a smaller mirror is already blurred by its size: a phone's half-size one took the same mip for
+        // the same roughness, so its wet road read as a smear of light where high reads the signs' streaks.
+        float cLod = clamp( material.roughness * 5.5 - 0.2 + uReflLod, 0.0, 5.0 );
         vec2 cTap = vec2( 0.004 + material.roughness * 0.02, 0.0 );
         vec3 cRefl = textureLod( uRefl, cUv, cLod ).rgb * 0.4
           + textureLod( uRefl, cUv + cTap.xy, cLod ).rgb * 0.15
@@ -426,6 +431,7 @@ const MIRROR_DECL = /* glsl */ `
 uniform sampler2D uRefl;
 uniform mat4 uReflMatrix;
 uniform float uReflOn;
+uniform float uReflLod;
 `;
 
 /**

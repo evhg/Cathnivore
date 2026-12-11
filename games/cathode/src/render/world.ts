@@ -244,6 +244,7 @@ export const createWorld: CreateWorld = async (canvas, options, onProgress) => {
   const reflection = new PlanarReflection(0, P.reflScale, P.reflCull);
   shared.uRefl.value = reflection.target.texture;
   shared.uReflMatrix.value = reflection.matrix;
+  shared.uReflLod.value = Math.log2(P.reflScale);
   const post = createPost(renderer, scene, camera, viewScene, viewCamera, quality);
   const outlines = new Outlines();
   // Brighter than the moody first pass: people kept losing enemies in the dark (owner, 2026-10-04:
@@ -491,6 +492,7 @@ export const createWorld: CreateWorld = async (canvas, options, onProgress) => {
     calm(on) {
       shadowEvery = Math.max(cooled ? 4 : P.shadowEvery, on ? 2 : 1);
       reflection.setScale(on ? P.reflScale * 0.5 : P.reflScale);
+      shared.uReflLod.value = Math.log2(on ? P.reflScale * 0.5 : P.reflScale);
     },
     resize(width, height, pixelRatio, worldScale = 1) {
       renderer.setPixelRatio(pixelRatio);

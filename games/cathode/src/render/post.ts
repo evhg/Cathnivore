@@ -728,6 +728,15 @@ const GradeShader = {
     }`,
 };
 
+/** Plan item 981: the phone bloom's mip weights, tight to wide (it runs at half of a reduced render). */
+export const PHONE_BLOOM_FACTORS = [1.0, 0.75, 0.16, 0, 0];
+
+/** Plan item 981: a blur kernel's weights (centre first) with sigma half its radius, so its edge fades out. */
+export function softGaussian(radius: number): number[] {
+  const sigma = radius / 2;
+  return Array.from({ length: radius }, (_, i) => Math.exp((-0.5 * i * i) / (sigma * sigma)));
+}
+
 /**
  * Each slot's screen box for the grade (uv; min in xy, max in zw), from its place, size and drip: the splat's
  * cell turned any way fits in a circle of 0.34·size·0.71 of the height, and the drip moves it down 0.34·drip.
@@ -832,8 +841,16 @@ export function createPost(
   hp.needsUpdate = true;
   // Phone: the bloom runs at half of a reduced render, so its two widest mips are 1/64 of the screen or less. A
   // flash there bloomed as hard square blocks and a brown veil over half the frame (C18 review): keep the tight
-  // mips, fade the wide ones.
-  if (quality === "phone") (bloom.compositeMaterial.uniforms.bloomFactors as { value: number[] }).value = [1.0, 0.8, 0.42, 0.12, 0.03];
+  // mips, fade the wide ones. Plan item 981: the third mip still drew each lamp's reflection on the wet road as a hard
+  // orange square (40 px at 844x390) and laid a haze over the shop signs; it fades too, the widest two go.
+  if (quality === "phone") (bloom.compositeMaterial.uniforms.bloomFactors as { value: number[] }).value = PHONE_BLOOM_FACTORS;
+  // Plan item 981: and its blur is a Gaussian again. UnrealBloom weighs each mip's kernel with sigma = its radius, so
+  // the cut-off tail is 0.6 of the centre: a box. On a phone's coarse mips a lamp bloomed as a hard-edged square;
+  // sigma = radius / 2 (the tail 0.14) rounds it off at no cost (the same taps).
+  if (quality === "phone") for (const m of bloom.separableBlurMaterials) {
+    const c = m.uniforms.gaussianCoefficients as { value: number[] };
+    c.value = softGaussian(c.value.length);
+  }
   composer.addPass(bloom);
   const grade = new ShaderPass(GradeShader);
   grade.uniforms.uBloodTex!.value = lensBloodTexture();
