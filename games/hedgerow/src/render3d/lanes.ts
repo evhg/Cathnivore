@@ -331,8 +331,12 @@ const PAINT: Paint[] = [
   },
 ];
 
-/** Plan item 561: the warm shade multiplied over every act's lane surface (about 0.6 of its linear brightness). */
-export const LANE_SHADE = "#ccbba6";
+/** Plan item 968: the pale lift screened over every act's lane surface, so the road reads lighter than the plots beside
+ * it as the 2D field's gravel track does (item 561 multiplied a warm shade over it instead, and the lane sank to the
+ * soil's value: the path the game is about was the hardest thing to see). */
+export const LANE_LIFT = "#b4a486";
+/** The most a lifted road's mean sRGB luma may be (a pale gravel, under the bloom when sunlit). */
+export const LANE_LUMA = 0.8;
 
 function laneTexture(act: number): THREE.Texture {
   let t = texCache.get(act);
@@ -344,14 +348,27 @@ function laneTexture(act: number): THREE.Texture {
   let seed = 9001 + act * 31;
   const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   PAINT[Math.max(0, Math.min(PAINT.length - 1, act))]!(ctx, r);
-  // Plan item 561: the lane reads as a band: its surface a warm shade darker than the plots beside it (it shared their
-  // brightness, so the road the player defends was hard to follow) with a pale kerb along each edge, as the 2D track
-  // draws its edges.
-  ctx.globalCompositeOperation = "multiply";
-  ctx.fillStyle = LANE_SHADE;
+  // Plan item 968: the lane reads as a pale band, lighter than the plots beside it, with two worn wheel ruts and a
+  // grass verge along each edge (item 561's pale kerbs kept just inside the verge).
+  ctx.globalCompositeOperation = "screen";
+  ctx.fillStyle = LANE_LIFT;
   ctx.fillRect(0, 0, TW, TH);
+  // Every act's road lands on one gravel value: an act painted light (Rivermead's wet mud, the Merger's slabs) came out
+  // near white and, lit by the sun, over the bloom's threshold, which hazed the whole phone frame (plots 5x lighter).
+  const px = ctx.getImageData(0, 0, TW, TH).data;
+  let luma = 0;
+  for (let i = 0; i < px.length; i += 4) luma += 0.2126 * px[i]! + 0.7152 * px[i + 1]! + 0.0722 * px[i + 2]!;
+  luma /= (px.length / 4) * 255;
+  if (luma > LANE_LUMA) {
+    const k = Math.round((255 * LANE_LUMA) / luma);
+    ctx.globalCompositeOperation = "multiply";
+    ctx.fillStyle = `rgb(${k},${k},${k})`;
+    ctx.fillRect(0, 0, TW, TH);
+  }
   ctx.globalCompositeOperation = "source-over";
+  for (const u of [0.33, 0.67]) streak(ctx, u, 9, "rgba(96,78,56,1)", 0.4);
   for (const u of [0.165, 0.835]) streak(ctx, u, 5, "#f6ecd2", 0.9);
+  for (const u of [0.11, 0.89]) streak(ctx, u, 7, "#6f9a44", 0.85);
   // Fade the sides into the verge: an alpha ramp across the lane.
   const st = laneStyle(act);
   ctx.globalCompositeOperation = "destination-in";

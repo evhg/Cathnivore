@@ -308,7 +308,20 @@ async function plotLuminance(page: import('@playwright/test').Page, level: numbe
     const h = (window as unknown as { hedgerow: HGL }).hedgerow
     const g = h.game() as G
     const lv = g.level
-    const skip = new Set([...lv.path, ...(lv.path2 ?? []), ...g.towers.map((t) => [t.col, t.row] as [number, number])].map(([c, r]) => `${c},${r}`))
+    // Every lane cell, not just the path's corners: `path` lists waypoints, and the straight runs between them were
+    // sampled as plots (dark mud read as dark plots; plan item 968's pale road read as bright ones: D 0.012 -> 0.520).
+    const skip = new Set(g.towers.map((t) => `${t.col},${t.row}`))
+    for (const way of [lv.path, lv.path2 ?? []])
+      for (let i = 1; i < way.length; i++) {
+        let [c, r] = way[i - 1]!
+        const [bc, br] = way[i]!
+        skip.add(`${c},${r}`)
+        while (c !== bc || r !== br) {
+          c += Math.sign(bc - c)
+          r += Math.sign(br - r)
+          skip.add(`${c},${r}`)
+        }
+      }
     const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob())
     const x = new OffscreenCanvas(img.width, img.height).getContext('2d')!
     x.drawImage(img, 0, 0)

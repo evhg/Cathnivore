@@ -703,14 +703,17 @@ export const FARMHOUSE_3D_SCALE = 1.6;
 
 /** Plan item 486: how an upright phone's lane ribbon is toned per act, apart from its beds (darker where the beds are
  *  light; lighter where they are dark earth). */
-const PHONE_LANE: Record<number, number> = { 2: 0.55, 3: 5.4 };
+const PHONE_LANE: Record<number, number> = {};
 /** Plan item 735: an upright phone's bed tint per act (else 1.2): the flat 1.2 left act 1's top-down beds 21% darker
  *  than D's and act 3/4's 21-67% lighter and paler (milky); now within 5% of D at levels 1, 12, 27 and 12% at 34
  *  (plots the canvas shows, not under the HUD; e2e hedgerow-3dframe 'read as light'). Act 2 1.6 (2026-11-27): the
  *  735 fit had sampled the coach bubble's white paper as field at level 12 (the bubble is pointer-events: none), so
  *  its 1.2 read 14% darker than D once the spec looked only at the field. 1.36 (2026-12-04): 1.6 read 8-11% lighter
  *  on the same plots (red E2E on 1811c299). */
-const PHONE_BED: Record<number, number> = { 0: 1.75, 1: 1.36, 2: 0.92, 3: 0.15 };
+/** (Plan item 968: act 3 0.15 -> 0.55: the 735 fit counted level 34's straight lane cells as plots (the spec read only
+ *  the path's corners as lane), so with only plots sampled its phone beds read 0.067 against D's 0.117; act 0 1.75 -> 1.56:
+ *  level 1's read 0.357 against 0.318, 12% light.) */
+const PHONE_BED: Record<number, number> = { 0: 1.56, 1: 1.36, 2: 0.92, 3: 0.55 };
 /** Plan item 486: `phone` (an upright phone's frame, set at build): the lane's packed earth a shade darker and the
  *  beds a shade lighter, so at 390 px the lane reads apart from the plots (lane-to-plot contrast 1.0-1.3 on the
  *  darker acts before; `scripts/hedgerow-486-measure`). */
@@ -1323,7 +1326,7 @@ export function buildGround(level: Level, opts: { phone?: boolean; wet?: boolean
     // Plan item 486: on a phone the lane's ribbon (its textured surface, drawn first of the see-through things) a shade
     // darker, apart from the beds.
     // Rivermead's beds are dark tilled earth, as dark as its lane: there the lane goes the other way, a pale packed track.
-    if (phone && m instanceof THREE.Mesh && m.renderOrder === -1) (m.material as THREE.MeshStandardMaterial).color.multiplyScalar(PHONE_LANE[act] ?? 0.62);
+    if (phone && m instanceof THREE.Mesh && m.renderOrder === -1) (m.material as THREE.MeshStandardMaterial).color.multiplyScalar(PHONE_LANE[act] ?? 1);
     // Plan item 947: on a rain level the lane is soaked: darker and glossy, so it catches the grey sky's sheen.
     if (opts.wet && m instanceof THREE.Mesh && m.renderOrder === -1) {
       const mat = m.material as THREE.MeshStandardMaterial;
