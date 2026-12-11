@@ -1,11 +1,22 @@
 // Plan item 948: the takedown cutaway's rules, pure. On a takedown's lethal blow the camera cuts from her eyes to a
-// low three-quarter view of Cath herself (her title model, baked in her class stance, render/heldfigure.ts) standing
+// low three-quarter view of Cath herself (her title model, baked in the finisher's pose, render/heldfigure.ts) standing
 // over him as he goes down, holds, and eases back to first person. Input stays locked until the camera is home.
 //
 // Setting (Settings → Cutaways): every takedown, the first of each job only, or none. Reduced motion cuts both
 // ways and holds the lens still (no creep).
 
 export type CutawaySetting = "on" | "first" | "off";
+
+/**
+ * Her held pose on camera (render/frontcath.ts): the blunt finishers' follow-through, a pistol's aim, the choke;
+ * `class` is her class's own stance, for the finale frame over the case's last named target.
+ */
+export type CutPose = "td-strike" | "td-shot" | "td-choke" | "class";
+
+/** The pose for a takedown's kind (sim/takedown.ts `Variant.kind`); a blunt follow-through when unknown. */
+export function cutPose(kind: "blunt" | "shot" | "choke" | undefined): CutPose {
+  return kind === "shot" ? "td-shot" : kind === "choke" ? "td-choke" : "td-strike";
+}
 
 export const CUTAWAY = {
   /** Real ms on her before the camera heads home. */
@@ -20,10 +31,12 @@ export const CUTAWAY = {
   fov: 50,
   /** How far the lens creeps in toward her over the hold (metres; none under reduced motion). */
   creepM: 0.18,
+  /** The case's last named target down: the held frame on her while her line plays (real ms, before the ease home). */
+  finaleHoldMs: 2000,
 } as const;
 
 /** The whole cutaway, real ms (the plan's 1.2-1.8 s). */
-export const cutawayMs = (): number => CUTAWAY.holdMs + CUTAWAY.easeMs;
+export const cutawayMs = (holdMs: number = CUTAWAY.holdMs): number => holdMs + CUTAWAY.easeMs;
 
 /** Whether this takedown gets a cutaway: `shownThisJob` is how many have played since the job began. */
 export function wantCutaway(setting: CutawaySetting, shownThisJob: number): boolean {
@@ -36,12 +49,12 @@ export function wantCutaway(setting: CutawaySetting, shownThisJob: number): bool
  * Where the camera is in the cutaway at real ms `t`: `k` 0 on her, 1 home (first person); `creep` 0..1 of the
  * lens's push in; `done` once it has handed back.
  */
-export function cutawayPhase(t: number, reduced: boolean): { k: number; creep: number; done: boolean } {
-  const total = cutawayMs();
+export function cutawayPhase(t: number, reduced: boolean, holdMs: number = CUTAWAY.holdMs): { k: number; creep: number; done: boolean } {
+  const total = cutawayMs(holdMs);
   if (t >= total) return { k: 1, creep: 1, done: true };
-  const out = t - CUTAWAY.holdMs;
+  const out = t - holdMs;
   const k = out <= 0 ? 0 : reduced ? 1 : smooth(out / CUTAWAY.easeMs);
-  const creep = reduced ? 0 : smooth(Math.min(1, t / CUTAWAY.holdMs));
+  const creep = reduced ? 0 : smooth(Math.min(1, t / holdMs));
   return { k, creep, done: false };
 }
 

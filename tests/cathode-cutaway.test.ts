@@ -1,6 +1,6 @@
 // Plan item 948: the takedown cutaway's rules (sim/cutaway.ts).
 import { describe, expect, it } from "vitest";
-import { CUTAWAY, cutawayMs, cutawayPhase, cutawaySide, wantCutaway } from "../games/cathode/src/sim/cutaway";
+import { CUTAWAY, cutawayMs, cutawayPhase, cutawaySide, cutPose, wantCutaway } from "../games/cathode/src/sim/cutaway";
 
 describe("takedown cutaway", () => {
   it("lasts 1.2-1.8 s and hands back once home", () => {
@@ -34,5 +34,11 @@ describe("takedown cutaway", () => {
     expect(cutawaySide(2.5, { left: 1.0, right: 2.0 })).toBe(-1);
     expect(cutawaySide(2.5, { left: null, right: null }, { left: 0.9, right: 0.3 })).toBe(-1);
     expect(cutawaySide(2.5, { left: null, right: null }, { left: 0.4, right: 0.35 })).toBe(1);
+  });
+  it("poses her by the finisher's kind", () => {
+    expect(cutPose("blunt")).toBe("td-strike");
+    expect(cutPose("shot")).toBe("td-shot");
+    expect(cutPose("choke")).toBe("td-choke");
+    expect(cutPose(undefined)).toBe("td-strike");
   });
 });

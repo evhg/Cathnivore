@@ -17,7 +17,8 @@ for (const C of cases) {
   p.on('pageerror', (e) => console.log('page error:', e.message))
   await p.goto(`${base}?play&shot&class=${process.env.CLS ?? 'ghost'}${C.q}`, { waitUntil: 'domcontentloaded', timeout: 180_000 })
   await p.waitForFunction(() => (window.cathode?.stats.frames ?? 0) > 2 && typeof window.cathode?.stage === 'function', null, { timeout: 400_000 })
-  for (const st of [`takedown-${ms}`, `takedown-${ms}-c`]) {
+  // STAGES (comma list) overrides, e.g. takedown-behindChoke-1000-c for one variant's cutaway.
+  for (const st of process.env.STAGES ? process.env.STAGES.split(",") : [`takedown-${ms}`, `takedown-${ms}-c`]) {
     const res = await p.evaluate((s) => window.cathode.stage(s, 40), st)
     let calls = 0, tris = 0
     for (let k = 0; k < 6; k++) {
@@ -31,7 +32,7 @@ for (const C of cases) {
     const fig = await p.evaluate(() => {
       const w = window.cathode.world
       let g = null
-      w.scene.traverse((o) => { if (o.name === 'held-figure') g = o })
+      w.scene.traverse((o) => { if (o.name === 'held-figure' && o.visible) g = o })
       if (!g) return null
       const cam = w.camera
       g.updateMatrixWorld(true)

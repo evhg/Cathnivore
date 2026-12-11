@@ -124,4 +124,30 @@ describe("NIGHT SHIFT held figure (plan item 948)", () => {
       held.dispose();
     }
   }, 30_000);
+
+  it("the finishers' poses: each class's kit bakes to 40 calls or fewer, her hand where the pose puts it, the pistol only in the shot", () => {
+    for (const phone of [true, false])
+      for (const cls of ["ghost", "fixer"]) {
+        const hands: Record<string, number[]> = {};
+        for (const pose of ["td-strike", "td-shot", "td-choke"]) {
+          const c = buildFrontCath(phone);
+          c.kit(cls);
+          c.stance(pose, true);
+          c.update(1 / 60, 10, { x: 0, z: 0 });
+          const st = c.poseState;
+          expect(st.kind).toBe(pose);
+          expect(st.prop).toBe(pose === "td-shot" ? "revolver" : null);
+          hands[pose] = [...st.hand];
+          // Out in front of her (chest frame +z), not hanging at her side as the rest pose does.
+          expect(st.hand[2]).toBeGreaterThan(0.25);
+          if (pose === "td-shot") expect(c.weaponInCoat().depth).toBeLessThan(0.01);
+          const held = bakeHeldFigure(c.group);
+          expect(held.calls).toBeLessThanOrEqual(40);
+          held.dispose();
+        }
+        // Three distinct holds: the strike low across her, the shot at shoulder height, the choke at her collar.
+        expect(hands["td-strike"]![1]).toBeLessThan(hands["td-choke"]![1]!);
+        expect(hands["td-choke"]![1]).toBeLessThan(hands["td-shot"]![1]!);
+      }
+  });
 });

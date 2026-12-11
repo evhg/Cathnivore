@@ -7,7 +7,7 @@ import { expect, test } from './own-gpu'
 
 type V3 = { x: number; y: number; z: number; set(x: number, y: number, z: number): void; distanceTo(o: V3): number; clone(): V3; project(c: unknown): V3; applyMatrix4(m: unknown): V3; fromBufferAttribute(a: unknown, i: number): V3 }
 type E = { alive: boolean; position: V3; motion: { yaw: number } }
-type Cut = { active: boolean; t: number; side: number; k: number; calls: number; shown: number; returnMs: number }
+type Cut = { active: boolean; t: number; side: number; k: number; finale: boolean; calls: number; pose: string | null; shown: number; returnMs: number }
 type C = {
   stats: { frames: number }
   enemies: E[]
@@ -16,6 +16,7 @@ type C = {
   input: { forced: Record<string, boolean> }
   takedown: { active: boolean }
   cutaway(): Cut
+  stageFinale(): void
   world: { camera: unknown; scene: { traverse(f: (o: unknown) => void): void } }
 }
 
@@ -52,7 +53,7 @@ test.describe('NIGHT SHIFT takedown cutaway', () => {
       const c = (window as unknown as { cathode: C }).cathode
       let g: { traverse(f: (o: unknown) => void): void; updateMatrixWorld(b: boolean): void } | null = null
       c.world.scene.traverse((o) => {
-        if ((o as { name: string }).name === 'held-figure') g = o as typeof g
+        if ((o as { name: string; visible: boolean }).name === 'held-figure' && (o as { visible: boolean }).visible) g = o as typeof g
       })
       if (!g) return -1
       const fig = g as { traverse(f: (o: unknown) => void): void; updateMatrixWorld(b: boolean): void }
@@ -73,6 +74,8 @@ test.describe('NIGHT SHIFT takedown cutaway', () => {
     })
     console.log(`cutaway: her figure ${(share * 100).toFixed(0)}% of the frame`)
     expect(share).toBeGreaterThanOrEqual(0.45)
+    // In the finisher's pose (the blunt follow-through, the pistol's aim or the choke), not her class stance.
+    expect((await page.evaluate(() => (window as unknown as { cathode: C }).cathode.cutaway())).pose).toMatch(/^td-(strike|shot|choke)$/)
     // Input is locked through it: a trigger pull now is ignored.
     await page.evaluate(() => ((window as unknown as { cathode: C }).cathode.input.forced = { fire: true }))
     await page.waitForFunction(() => !(window as unknown as { cathode: C }).cathode.cutaway().active && !(window as unknown as { cathode: C }).cathode.takedown.active, null, { timeout: 300_000 })
@@ -116,5 +119,29 @@ test.describe('NIGHT SHIFT takedown cutaway', () => {
     expect(seen).toBe(false)
     expect(await page.evaluate(() => (window as unknown as { cathode: C }).cathode.cutaway().shown)).toBe(0)
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('cathode:prefs:v1')!).cutaways)).toBe('off')
+  })
+
+  test("a boss's fall holds the lens on her about 2 s in her class stance, then input is hers again", async ({ page, hasTouch }) => {
+    test.skip(hasTouch, 'one layout is enough')
+    test.setTimeout(400_000)
+    await page.setViewportSize({ width: 844, height: 390 })
+    await page.goto('/nightshift/')
+    await page.evaluate(() => localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full', quality: 'high', cutaways: 'first' })))
+    await page.goto('/nightshift/?play&class=ghost&rs=0.5')
+    await page.waitForFunction(() => ((window as unknown as { cathode?: { job?: unknown; stats: { frames: number } } }).cathode?.job ? 1 : 0) && (window as unknown as { cathode: C }).cathode.stats.frames >= 3, null, { timeout: 200_000 })
+    await page.evaluate(() => (window as unknown as { cathode: C }).cathode.job.skipTo(1))
+    await page.waitForFunction(() => (window as unknown as { cathode: C }).cathode.enemies.some((e) => e.alive), null, { timeout: 60_000 })
+    await page.evaluate(() => (window as unknown as { cathode: C }).cathode.stageFinale())
+    await page.waitForFunction(() => (window as unknown as { cathode: C }).cathode.cutaway().active, null, { timeout: 60_000 })
+    const on = await page.evaluate(() => (window as unknown as { cathode: C }).cathode.cutaway())
+    expect(on.finale).toBe(true)
+    expect(on.pose).toBe('class')
+    // Held on her (k 0) past the takedown's 1.15 s hold: the finale's is 2 s.
+    await page.waitForFunction(() => (window as unknown as { cathode: C }).cathode.cutaway().t > 1300, null, { timeout: 200_000, polling: 50 })
+    const mid = await page.evaluate(() => (window as unknown as { cathode: C }).cathode.cutaway())
+    if (mid.active && mid.t < 2000) expect(mid.k).toBe(0)
+    await page.waitForFunction(() => !(window as unknown as { cathode: C }).cathode.cutaway().active, null, { timeout: 300_000 })
+    await page.waitForFunction(() => (window as unknown as { cathode: C }).cathode.cutaway().returnMs >= 0, null, { timeout: 60_000 })
+    expect((await page.evaluate(() => (window as unknown as { cathode: C }).cathode.cutaway())).returnMs).toBeLessThanOrEqual(100)
   })
 })

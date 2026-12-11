@@ -3394,6 +3394,7 @@ float reliefShade( vec2 uv ) {
     const carryNow = false;
     let gunInHand: HeldProp | null = null;
     let gripping = false;
+    tdAim = null;
     let glint = 0;
     let rack = 0;
     let shellU = -1;
@@ -3562,6 +3563,43 @@ float reliefShade( vec2 uv ) {
             chest.rotation.z -= 0.05 * e;
             // The umbrella tipped back off her raised arm, so the halo and the hand stand clear of the canopy.
             umb.rotation.z += 0.16 * e;
+            break;
+          }
+          case "td-strike":
+          case "td-shot":
+          case "td-choke": {
+            // Plan item 948: the takedown cutaway's held poses (chest frame: +x her left, +z toward him). Held only,
+            // so no clip runs them: `stance(kind, true)` then one update, and the figure is baked.
+            // td-strike, the blunt finishers (the baton, a knee, the wall): the follow-through, her fist driven down and
+            // across her body, the chest turned with it and bent over him, chin down to where he drops.
+            // td-shot, the pistol finishers: her arm out level at him, the pistol along it, her left shoulder forward.
+            // td-choke, the choke-down: forearm locked across the front of her at his collar (he is on his knees), leaning back on it.
+            const kind = clip_.kind;
+            if (kind === "td-strike") {
+              reach(-0.06, -0.08, 0.34, 1, 0.4, -0.3, -0.6);
+              chest.rotation.y += 0.34 * e;
+              chest.rotation.x += 0.2 * e;
+              pelvis.rotation.y += 0.12 * e;
+              headPivot.rotation.x += 0.16 * e;
+              headPivot.rotation.y -= 0.12 * e;
+              gripping = true;
+            } else if (kind === "td-shot") {
+              reach(0.06, 0.2, 0.46, 1, -1, 0, -1.4);
+              chest.rotation.y -= 0.26 * e;
+              pelvis.rotation.y -= 0.1 * e;
+              headPivot.rotation.y += 0.2 * e;
+              headPivot.rotation.x += 0.08 * e;
+              gunInHand = e > 0.3 ? "revolver" : null;
+              tdAim = TD_AIM;
+              gripping = true;
+            } else {
+              reach(-0.03, 0.03, 0.34, 1, 0.1, 0.4, -1.2);
+              chest.rotation.x -= 0.07 * e;
+              chest.rotation.y += 0.12 * e;
+              headPivot.rotation.z += 0.1 * e;
+              headPivot.rotation.x += 0.12 * e;
+              gripping = true;
+            }
             break;
           }
           default:
@@ -4799,6 +4837,9 @@ float reliefShade( vec2 uv ) {
     launcher: [V(-0.16, -1, 0.2), V(1, 0, 0.1)],
   };
   const RIFLE_TOP = V(-1, 0, 0.35);
+  // Plan item 948: the pistol finisher's aim (muzzle along her outstretched arm, a little down at him; its top up).
+  const TD_AIM: [THREE.Vector3, THREE.Vector3] = [V(-0.1, -0.12, 1), V(0, 1, 0.12)];
+  let tdAim: [THREE.Vector3, THREE.Vector3] | null = null;
   const SHOT_DIR = V(0.38, 0.88, 0.28);
   const SHOT_TOP = V(0.2, 0.1, -1);
   let propNow: HeldProp | null = null;
@@ -4807,7 +4848,7 @@ float reliefShade( vec2 uv ) {
     propNow = inHand;
     for (const [k, g] of sideGuns) {
       g.visible = inHand === k;
-      if (g.visible) stand(g, SIDE_DIR[k][0], SIDE_DIR[k][1]);
+      if (g.visible) stand(g, (tdAim ?? SIDE_DIR[k])[0], (tdAim ?? SIDE_DIR[k])[1]);
     }
     // Plan item 449: one revolver: the holster's is empty while it is drawn; drawn, it spins on her finger (about
     // the axis through the trigger guard, the gun's side).
