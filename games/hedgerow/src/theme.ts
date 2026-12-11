@@ -909,8 +909,8 @@ function paintPuddle(ctx: CanvasRenderingContext2D, x: number, y: number, s: num
   ctx.restore();
 }
 
-/** Plan item 974: the multiply over every bed (about 0.7x its luminance). */
-const PLOT_DEEPEN = "rgb(184, 178, 164)";
+/** Plan item 974: the multiply over every bed (about 0.7x its luminance), neutral so each country keeps its hue (a warm grey closed Saltmarsh vs Rivermead to 14 degrees, hedgerow-fieldkit). */
+const PLOT_DEEPEN = "rgb(178, 178, 178)";
 
 /** Plan item 52: a plot drawn by what lies under it; item 345: a field of `n` by `m` plots as one bed. */
 /**
