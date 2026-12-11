@@ -22,6 +22,7 @@ import {
   charmed,
   isBig,
   isRevealed,
+  inFord,
   enemyPoint,
   headingAt,
   pointAt,
@@ -1708,6 +1709,26 @@ export class Renderer {
     // Plan item 871: the hit effects (rings, sparks, chips) under the vehicles, so a busy lane still shows what is
     // getting through; the smoke and the floating numbers draw over them later.
     this.drawParticles(dt, X, Y, s, "under");
+    // Plan item 982: a vehicle wading a ford stirs the water, under it: two pale rings spreading out round it in turn (only on
+    // the first lane, as the ford slows only that lane's vehicles). Rings, not arcs, so the wake needs no heading.
+    if (level.fords?.length) {
+      ctx.save();
+      for (const e of game.enemies) {
+        if (e.lane || ENEMIES[e.kind].flying || !inFord(level, e.dist) || this.lay.inColumn.has(e.id)) continue;
+        const p = this.placeEnemy(level, e);
+        const k = enemyScale(e.kind);
+        for (const ph of [0, 0.5]) {
+          const u = (t * 0.9 + e.id * 0.37 + ph) % 1;
+          ctx.strokeStyle = `rgba(244,250,252,${(0.95 * (1 - u * 0.8)).toFixed(3)})`;
+          ctx.lineWidth = Math.max(2, s * 0.05 * (1 - u * 0.5));
+          ctx.beginPath();
+          ctx.ellipse(X(p.x), Y(p.y + 0.12), s * k * (0.3 + 0.3 * u), s * k * (0.2 + 0.2 * u), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
     // Plan item 905: a turned-back vehicle brakes (its nose dips for 120 ms), then reverses off the way it came,
     // easing in and fading over 780 ms in all; under reduced motion it only fades where it stopped.
     this.turned = this.turned.filter((v) => (v.age += dt) < TURN_BACK_S);
