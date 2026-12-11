@@ -277,3 +277,4 @@ Newest at the bottom. At most 5 lines per entry, under 250 lines in all (SPEC 16
 - 2026-12-11 08:35 lane A (979): at the stall Cath came down to 216 px and the pair grew to 176 rather than the pair growing to her scale: the stall's 269-300 px can't hold three figures at her old size; her face stays above theirs (the pair stand lower at 1280x800).
 - 2026-12-11 08:45 lane A (979): handed back the busts measured (HEAD_SCALE 0.9 -> about 0.77 for 2.2x) rather than start a shared-art change at 40 minutes that forces every game's key art and the title board picture to be re-shot.
 - 2026-12-11 08:40 lane B (983 s2): kept the full 156 px banner on a tall phone (5 stops and most of a 6th) rather than weaken item 347's mist-colour check; the short phone's 96 px banner stays.
+- 2026-12-11 09:40 lane B (red E2E): gave back most of 983 slice 1's row gain (26 px, not 0) rather than loosen critique177: the lane over a sign is worse than one fewer stop in view.

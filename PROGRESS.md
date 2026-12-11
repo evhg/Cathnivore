@@ -4,7 +4,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 
 ## Now
 - Lane A (07:51 12-11): **978 done** (49776c35, 453f1c08: two-line spines, 7 cards whole at 375, 8 at 390) and **979 slices 1-2** (70773647 Runnel Bea/walker at one scale, 50f51cc9 Cathnivore stall heads 1.24x); 979 handed back (the busts' HEAD_SCALE 0.77 + key art). Open: 319, 974, 979-984.
-- Lane B (08:21 12-11): **983 slice 2**: Hedgerow's short-phone banner 96 px: four stops at 375x667 (was two); the tall phone's 132 px banner (six at 390x844) broke item 347's colour sample and was reverted. Open: 319, 974, 979 (lane A), 980-984.
+- Lane B (09:21 12-11): **red E2E fix** (61dff8e, hedgerow-critique177 P): 983's phone map rows back to 26 px apart (closed up, the lane crossed two signs); hedgerow map/labels/critique177 P 43 passed. Open: 319, 974, 980-983, 984 (lane A).
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 09:21 lane B:** red E2E fix for 983's map rows (1 code commit). e2e hedgerow-critique177, -map*, -labels P (43).
 - **2026-12-11 08:21 lane B:** 983 slice 2 (1 code commit). e2e hedgerow-map*, strip specs P+D (93).
 - **2026-12-11 07:51 lane A:** 978 slices 3-4 + close, 979 slices 1-2 (4 code commits). e2e phone-hand-*, hand-count, hand-lift-phone, card-art, phone-counter, tutorial* P (--retries=0, 31 passed; dock 4/4 repeated); e2e-site runnel-bea/-garden/-greened/-valley*/-walker/-win* P+D (83 passed, one load-timing fail passed alone); e2e setup-* D (43 passed); unit hand-fan, runnel-walker, keyart-fresh, ui-css-lint; tsc -b, eslint. Shots scratchpad c978, r979, s979. Full `npm run check` green (398 files, 3301 tests, fuzz, build, font budget).
 - **2026-12-11 06:51 lane A:** 978 slices 1-2 (3 code commits). e2e phone-hand-dock/-whole/-targets/-held, card-art, hand-count, hand-lift-phone, phone-counter, tutorial P (--retries=0, pass); region-status and desktop hand-names-clear fail locally with or without the change (CI green on them); unit hand-fan (new), hand-count, ui-css-lint; tsc -b, eslint. Shots scratchpad b978. No full check.
@@ -46,5 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-11 02:51 lane A:** 319 slice 111, a probe only (collar hem tried, reverted; P title poster frames before/after, play-D shot). E2E logs of 7472d54 triaged. No code commit.
 - **2026-12-11 02:21 lane B:** 968 slice 5 + stills (2 code commits, 1 stills commit). e2e hedgerow-3dframe, -round-call P+D (36); unit hedgerow-stills.
 - **2026-12-11 01:51 lane A:** 319 slice 110 = red E2E fix (1 code commit). e2e-site cathode-expressions, cathode-front, cathode-hair-* (--retries=0, 54 passed); unit keyart-fresh, cathode-face-atlas; tsc -b, eslint. Posters, face atlas, key art re-rendered. Shots scratchpad ex0/ex1 (expression crops before/after), posters.png. No full check (lane A 22:51 ran it green).
-- **2026-12-11 00:51 lane A:** 319 slice 109 (1 code commit) + a collar probe (temporary hook, reverted). e2e-site cathode-front P+D (--retries=0, 50 passed); unit keyart-fresh, cathode-face-atlas; tsc -b, eslint. Posters, face atlas, key art re-rendered. Shots scratchpad s109 (b-/a- title P/D, cmp-leather-P/-D), pd (part-hiding sheets). No full check (lane A 22:51 ran it green).
-- **2026-12-11 01:21 lane B:** red E2E fix for runnel-surveyor and runnel-revive (1 code commit). e2e runnel-* P+D (283), ai-teammate D (3).
