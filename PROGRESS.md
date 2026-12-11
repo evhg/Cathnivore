@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (16:51 12-11): **974 closed** (slice 11: the 2D bulldozer 1.08, every lorry type 24 px+ at 390; all acceptance lines hold), **982 slices 7-8** (the river rises by the round before a flood; the scatter's standalone props 300 px apart, 0 repeats on 1-40 P+D), handed back. Next for 982: 2D ford water over the lane (2D draws none). Open: 319, 982, 983, 985-991.
+- Lane A (17:51 12-11): **986 slice 1** (the desktop board's bottom plinths off the cloth's hem: lifted 4 px at 1440, 8 px + 6 px fit at 1280; table-clear checks it), handed back. Next for 986: Tomas's opener at 1440 off Rivermead's corner (into the gutter beside Hollowell's portrait), then a 'speech over a hex' check. Open: 319, 982, 983, 985-991.
 - Lane B (17:21 12-11): planned **985-991** (plan1211b: two critics over shots1211b2; left out lighter 2D beds (974 darkened them for the road), the phone setup board (970) and depot signs already reworked); 991 lines 2, 5 closed by inspection. Open: 319, 982 (lane A), 983, 985-991.
 
 ## Blocked
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 17:51 lane A:** 986 slice 1 (1 code commit). tsc -b, eslint, ui-css-lint; e2e table-clear (fails on base: gap 9/6), board-scale, board-scales, table-producers, -hand, -cath, -cath-face, -hand-fan, -one-voice, -zoom, board-frame D (4 fail identically on the unchanged base locally, CI green on them). Shots scratchpad s986 (before/final D, D2; bottom-edge crops). Full `npm run check`: see the end of this entry.
 - **2026-12-11 17:21 lane B:** planning (985-991), 991 inspected (no code).
 - **2026-12-11 16:51 lane A:** 974 slice 11 + close, 982 slices 7-8 (3 code commits + 2 key art). unit hedgerow-setpieces (+creep test), -fleet-top, -convoy-outlines, -margins, -advice-twist, -roundchips, -water-lane, keyart-fresh, stills; tsc -b, eslint; e2e-site hedgerow-vehicles, -convoy*, -fleet-classes, -twists, -round-chips, -margins (+300 px check), -bark, -crayon, -critique, -critique166, -field, -patchwork P+D (88 passed, --retries=0). Probes hedgerow-974-len (all kinds), hedgerow-982-repeats 1-40 P+D. Shots scratchpad s974 (l34 convoy P+D), s982 (creep 2D/3D P+D, margins before/after l27/l34/l15 D). Full `npm run check` green (402 files, 3314 tests, fuzz, build).
 - **2026-12-11 16:21 lane B:** 982 slice 6 (1 code commit). unit landmark models, stills, landmarks, setpieces.
@@ -46,4 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-11 12:21 lane B:** 982 slice 4 (1 code commit). unit hedgerow-levels-2, landmarks, setpieces, stills.
 - **2026-12-11 11:21 lane B:** 982 slice 3 (1 code commit). unit hedgerow-levels-2, landmarks, setpieces, stills.
 - **2026-12-11 10:51 lane A:** 981 slices 1-2 + close (2 code commits). Unit cathode-phone-bloom (new), cathode-far-figures, keyart-fresh, cathode-poster; tsc -b, eslint; cathode-perf phone alone (222/253 of 260 calls). Shots scratchpad s981 (P before/a1-a7, D before/after). Full `npm run check` green (400 files, 3306 tests, fuzz, build). plan-shots ns-street-P now at full scale (rs=0.5 only as fallback).
-- **2026-12-11 10:21 lane B:** 982 slices 1-2 (2 code commits). unit hedgerow-levels 1-50, landmarks, setpieces, stills, keyart-fresh.
