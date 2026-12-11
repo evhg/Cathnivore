@@ -84,6 +84,9 @@
   --lip-meadow: #7f9450;
   --lip-field: #a87a3c;
   --lip-wet: #5f8f3a;
+  /* Plan item 985: a built runnel's stone coping, the same lining dry and wet, so the water fills the trough it runs in */
+  --coping: #fdf6e6;
+  --coping-edge: #8c7c5e;
   --stake: #8a5a2e;
   /* plan item 840: the almanac's green bookcloth cover (D rail) */
   --book-cloth: #44602f;
@@ -237,6 +240,8 @@
     --pebble: #e8dcc4;
     --basin: #b8ae9c;
     --lip-fallow: #8a6c4c;
+    --coping: #8f8470;
+    --coping-edge: #5b5244;
     --lip-meadow: #66704a;
     --lip-field: #86663e;
     --lip-wet: #6f9a50;

@@ -787,7 +787,7 @@ button {
 @keyframes mill-turn { to { rotate: 360deg; } }
 /* Plan item 772: the ditch's walls wander and its earth is mottled (board.ts #ditch-rough), dry or wet: the water
    ribbon (its own layer, drawn true) covers the bed, so a solve doesn't snap the banks straight. */
-.grooves { filter: url(#ditch-rough); }
+/* (plan item 985: no longer: the runnels are built, their walls true; the turbulence read as blobs on P's 55 px tiles) */
 @media (prefers-reduced-motion: reduce) { .wet .mill-wheel { animation: none; } }
 .hub-bed {
   fill: var(--groove-bed);
@@ -6273,7 +6273,6 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   /* (a phone's tiles draw the cut line under 1.5 px, too thin to carry the route's 3:1 under golden light: there the
      line keeps item 783's width) */
   @media (max-width: 700px) { .cell:not(.wet) .groove-cut { stroke-width: 33; } }
-  .cell:not(.wet) .cuts { filter: url(#ditch-rough); }
   .cell:not(.wet) .hub-cut { fill: var(--ditch-ink); }
   .cell:not(.wet) .hub-groove { fill: var(--ditch-clay-shade); }
   .cell:not(.wet) .hub-bed { fill: var(--ditch-clay); }
@@ -6282,7 +6281,7 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
   /* Plan item 793: a dry sluice is a hollow, not a log end: its floor in the basin's shade (the pale clay disc inside
      a grey ring read as a sawn log's face), and its set stones separate, each its own stone. */
   .cell:not(.wet) .hub-bed { fill: color-mix(in oklab, var(--ditch-clay-shade) 55%, var(--ditch-ink)); }
-  .cell:not(.wet) .hub-basin { stroke: color-mix(in oklab, var(--pebble) 80%, var(--ditch-clay-shade)); stroke-width: 2.6; stroke-dasharray: 0.01 3.4; }
+  .cell:not(.wet) .hub-basin { stroke: color-mix(in oklab, var(--pebble) 80%, var(--ditch-clay-shade)); stroke-width: 2.6; }
   .cell:not(.wet) .bed-crack { stroke: color-mix(in srgb, var(--ditch-clay) 35%, var(--ditch-ink)); stroke-width: 1.1; opacity: 0.8; }
 }
 @media (prefers-color-scheme: light) {
@@ -7205,3 +7204,22 @@ body[data-coach="3"] .progress-tag {
   body:not(.in-lesson) .app > .host .host-face { width: 40px; height: 48px; }
   body:not(.in-lesson) .app > .host .host-line { font-size: var(--fs-small); line-height: 1.25; }
 }
+
+/* Plan item 985: dry channels drawn as built runnels. Each ditch is a trough lined with stone coping (a pale band
+   inside a dark stone edge), its shaded wall the inner shadow and its sunlit wall a lit band, on every ground and in
+   both schemes; watered, the same coping holds the water, so the water visibly fills the trough it runs in. */
+.cell .groove-lip,
+.cell.wet .groove-lip { display: inline; stroke: var(--coping); stroke-width: 23; }
+.cell .hub-lip,
+.cell.wet .hub-lip { fill: var(--coping); stroke: none; }
+.cell .groove-cut,
+.cell:not(.wet) .groove-cut { display: inline; stroke: var(--coping-edge); stroke-width: 25; }
+@media (max-width: 700px) { .cell .groove-cut, .cell:not(.wet) .groove-cut { stroke-width: 26; } }
+/* (the trough's walls inside the coping, so the stone band shows: 22 -> 19.4) */
+.cell .groove { stroke-width: 19.4; }
+/* (and its walls inside the groove, 10.6 -> 7.6, so they stop short of the coping: CW 1.23 puts their outer edge at 9.5) */
+.cell .bank { stroke-width: 7.6; }
+.cell .hub-cut,
+.cell:not(.wet) .hub-cut { fill: var(--coping-edge); }
+.join .join-lip,
+.join:not(.wet) .join-lip { fill: var(--coping); }

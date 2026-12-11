@@ -3,7 +3,7 @@
 // (`element.style.setProperty`), never through markup.
 
 import { boardSky, type TimeOfDay } from './sky'
-import { furrowAngle, groundFor } from './ground'
+import { groundFor } from './ground'
 import { arrivalMs, bankSunlit, CASCADE_MS } from './water'
 import { boardHexes, computeFlow, currentMask, DIRECTIONS, hashString, neighbourTable, type Cell, type Flow, type Puzzle } from './engine'
 
@@ -164,8 +164,8 @@ export class Board {
     el('circle', { cx: 10, cy: 9, r: 0.7, class: 'grain' }, grain)
     el('circle', { cx: 6, cy: 12, r: 0.6, class: 'grain' }, grain)
     // Plan item 50: the dry ground's dressing. A ploughed field's furrows, and a meadow's clover and flowers.
-    const furrows = el('pattern', { id: 'ground-furrows', width: 9, height: 9, patternUnits: 'userSpaceOnUse' }, defs)
-    el('rect', { x: 0, y: 0, width: 9, height: 3.2, class: 'furrow-line' }, furrows)
+    // (plan item 985: a field's furrow stripes are gone: two ground textures at most a board, the meadow's clover and
+    // the dry field's cracks, so the channels lead)
     const meadow = el('pattern', { id: 'ground-meadow', width: 26, height: 22, patternUnits: 'userSpaceOnUse' }, defs)
     for (const [cx, cy, k] of [[4, 5, 'clover'], [17, 3, 'flower'], [11, 13, 'clover'], [22, 16, 'clover'], [3, 18, 'flower']] as const)
       el('circle', { cx, cy, r: k === 'flower' ? 1.3 : 1.9, class: `meadow-${k}` }, meadow)
@@ -200,16 +200,7 @@ export class Board {
     el('stop', { offset: '0', class: 'tc-shade' }, cut)
     el('stop', { offset: '0.45', class: 'tc-mid' }, cut)
     el('stop', { offset: '1', class: 'tc-lit' }, cut)
-    // Plan item 772: a dug ditch's edges aren't ruled: the dry channels are drawn through a little turbulence (a
-    // 3-unit wobble), so their walls wander like cut earth instead of reading as milled timber...
-    const rough = el('filter', { id: 'ditch-rough', filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', x: -S * 1.2, y: -S * 1.2, width: S * 2.4, height: S * 2.4, 'color-interpolation-filters': 'sRGB' }, defs)
-    el('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.11', numOctaves: '2', seed: '7', result: 'n' }, rough)
-    el('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: '3.4', xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' }, rough)
-    // ...and the earth mottled, lighter and darker clods (+-6%), so the floor isn't one milled plank of brown.
-    el('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.09', numOctaves: '3', seed: '3', result: 'm' }, rough)
-    el('feColorMatrix', { in: 'm', type: 'matrix', values: '0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 0 1', result: 'g' }, rough)
-    el('feComposite', { in: 'd', in2: 'g', operator: 'arithmetic', k1: '0', k2: '1', k3: '0.12', k4: '-0.06', result: 'mo' }, rough)
-    el('feComposite', { in: 'mo', in2: 'd', operator: 'in' }, rough)
+    // (plan item 985: the ditch-rough filter, plan item 772's wandering cut earth, is gone: the runnels are built)
     const tileClip = el('clipPath', { id: 'tile-clip' }, defs)
     el('polygon', { points: hexPoints(S * 0.965 - 2.6) }, tileClip)
     const tiles = el('g', { class: 'tiles' }, svg)
@@ -334,7 +325,6 @@ export class Board {
     el('polygon', { class: 'tile-side', points: hexPoints(S * 0.965), transform: `translate(0 ${TILE_SIDE})` }, root)
     el('polygon', { class: 'tile', points: hexPoints(S * 0.965) }, root)
     el('polygon', { class: 'tile-grain', points: hexPoints(S * 0.965) }, root)
-    if (ground === 'field') el('polygon', { class: 'tile-dress', points: hexPoints(S * 0.9), fill: 'url(#ground-furrows)', transform: `rotate(${furrowAngle(this.puzzle.seed, cell.q, cell.r)})` }, root)
     // Plan item 277: a dry field cracks in the sun (three jagged lines from near its middle); water closes them (CSS).
     if (ground === 'field') el('path', { class: 'field-cracks', d: fieldCracks(`${this.puzzle.seed}:${cell.q},${cell.r}`) }, root)
     // ...and once watered it sprouts, in three waves after the water arrives (CSS staggers them from --delay).
@@ -476,10 +466,6 @@ export class Board {
         const f = 3.6 * CW * side
         const foot = el('line', { x1: st.x + nx * f, y1: st.y + ny * f, x2: end.x + nx * f, y2: end.y + ny * f, class: 'bank-foot' }, grooves)
         view.banks.push({ line: foot, dir: d, side })
-        // A ragged cut edge: spoil from the digging thrown just past the lip, so the edge is not ruled.
-        const r = 11.4 * CW * side
-        const crumb = el('line', { x1: st.x + nx * r, y1: st.y + ny * r, x2: end.x + nx * r, y2: end.y + ny * r, class: 'lip-crumb' }, grooves)
-        crumb.style.setProperty('stroke-dashoffset', `${((seed >>> (d * 3 + (side > 0 ? 1 : 0))) % 7) * 0.9}`)
       }
       el('line', { x1: st.x, y1: st.y, x2: end.x, y2: end.y, class: 'groove-bed' }, grooves)
       // Plan item 816: the trench's mouth at the tile's edge, flared a little wider than the bed, so two mouths meeting
@@ -548,6 +534,8 @@ export class Board {
       const [a, b] = bend
       const path = (o: number, cls: string, parent: SVGGElement, extra: Record<string, string | number> = {}) =>
         el('path', { d: straightRun ? meanderPath(a, o, sway) : bendPath(a, b, o), class: `${cls} bend`, ...extra }, parent) as SVGPathElement
+      // (plan item 985: the bend's curve carries the trough's stone edge too, as its spokes do)
+      path(0, 'groove-cut', cuts)
       path(0, 'groove-lip', lips)
       path(0, 'groove', grooves)
       for (const side of [1, -1] as const) view.banks.push({ line: path(4.6 * CW * side, 'bank', grooves), dir: a, side })

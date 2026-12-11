@@ -98,13 +98,13 @@ test('every hub is a six-spoked mill wheel, still and hidden until watered', asy
       dryShown: wheels.filter((w) => !w.closest('.wet') && Number(getComputedStyle(w.closest('.mill')!).opacity) > 0.01).length,
       wetShown: wheels.filter((w) => w.closest('.wet') && Number(getComputedStyle(w.closest('.mill')!).opacity) > 0.99).length,
       wet: wheels.filter((w) => w.closest('.wet')).length,
-      // ...and every ditch is drawn through the rough-earth filter (cut earth, not milled timber)
-      rough: [...document.querySelectorAll('.tiles > g.cell .grooves')].every((g) => getComputedStyle(g).filter.includes('ditch-rough')),
+      // ...and (plan item 985) every ditch is a built runnel: true walls, no rough-earth filter, a stone-coped lip
+      built: [...document.querySelectorAll('.tiles > g.cell .grooves')].every((g) => getComputedStyle(g).filter === 'none'),
     }
   })
   expect(m.dryShown).toBe(0)
   expect(m.wetShown).toBe(m.wet)
-  expect(m.rough).toBe(true)
+  expect(m.built).toBe(true)
   expect(m.wheels).toBeGreaterThan(0)
   expect(m.spokes).toBeGreaterThanOrEqual(6)
   expect(m.bars).toBe(0)
