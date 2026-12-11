@@ -459,6 +459,32 @@ const PAINT: Record<LandmarkKind, Painter> = {
       ctx.restore();
     }
   },
+  // Plan item 982: Hollowell's hoarding, seen from above at the field's angle: two posts, a white board with the orange
+  // band and the brand's slash, its shadow laid on trampled grass.
+  billboard(ctx, x, y, w, h, s) {
+    ctx.fillStyle = "rgba(120,110,95,0.3)";
+    ctx.beginPath();
+    ctx.roundRect(x + s * 0.06, y + s * 0.06, w - s * 0.12, h - s * 0.12, s * 0.08);
+    ctx.fill();
+    const bw = Math.min(w - s * 0.24, s * 1.6);
+    const bh = Math.min(h * 0.55, s * 0.62);
+    const bx = x + (w - bw) / 2;
+    const by = y + h * 0.22;
+    shadow(ctx, bx + bw / 2 + s * 0.08, by + bh + s * 0.12, bw * 0.5, s * 0.08, 0.3);
+    for (const fx of [0.22, 0.78]) {
+      ctx.fillStyle = "#5b4330";
+      ctx.fillRect(bx + bw * fx - s * 0.03, by + bh * 0.6, s * 0.06, bh * 0.75);
+    }
+    inked(ctx, "#f4f1ea", s, () => ctx.roundRect(bx, by, bw, bh, s * 0.04), 0.02);
+    ctx.fillStyle = "#d9772f";
+    ctx.fillRect(bx + s * 0.03, by + bh * 0.62, bw - s * 0.06, bh * 0.2);
+    ctx.strokeStyle = "#d9772f";
+    ctx.lineWidth = Math.max(2, s * 0.06);
+    ctx.beginPath();
+    ctx.moveTo(bx + bw * 0.38, by + bh * 0.5);
+    ctx.lineTo(bx + bw * 0.62, by + bh * 0.14);
+    ctx.stroke();
+  },
   silo(ctx, x, y, w, h, s) {
     const cx = x + w / 2;
     const cy = y + h / 2;

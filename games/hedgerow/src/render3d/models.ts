@@ -4164,6 +4164,16 @@ export function buildLandmark(kind: LandmarkKind, w: number, d: number, seed = 1
       }
       break;
     }
+    case "billboard": {
+      // Plan item 982: Hollowell's hoarding on two posts, its face to the camera: white board, the orange band and slash.
+      g.add(box(w - 0.16, 0.02, d - 0.16, matte("#8a8273"), 0, 0, 0));
+      const bw = Math.min(w - 0.3, 1.5);
+      for (const fx of [-0.36, 0.36]) g.add(box(0.06, 0.62, 0.06, matte("#5b4330"), fx * bw, 0.02, 0));
+      g.add(box(bw, 0.42, 0.04, matte("#f4f1ea"), 0, 0.5, 0.02));
+      g.add(box(bw - 0.04, 0.08, 0.045, matte("#d9772f"), 0, 0.56, 0.02));
+      g.add(rot(box(0.05, 0.26, 0.05, matte("#d9772f"), 0, 0.66, 0.03), 0, 0, -0.6));
+      break;
+    }
     case "silo": {
       g.add(box(w - 0.16, 0.02, d - 0.16, matte("#8a8273"), 0, 0, 0));
       const r = Math.min(w, d) * 0.3;

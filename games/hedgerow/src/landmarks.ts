@@ -18,6 +18,7 @@ export const LANDMARKS: Record<LandmarkKind, { name: string; note: string }> = {
   windmill: { name: "The windmill", note: "Sails turning on the rise. Bea's grandad built it." },
   lock: { name: "A canal lock", note: "Black and white gates on a strip of still water. No building on the towpath." },
   silo: { name: "The silo", note: "A tin grain tower with a ladder up the side. Hollowell's, and empty." },
+  billboard: { name: "The billboard", note: "Hollowell's hoarding on two posts: SAME DAY, EVERY DAY. Nothing grows in its shade." },
 };
 
 /** Each act's landmarks, in the order its levels take them (docs: map.ts paints the acts in the same order). */
@@ -75,19 +76,18 @@ function hash(n: number): number {
 const FULL_FIELD = new Set([50]);
 
 /** Plan item 982: a level named for a place stands that place on its field (Highmoor Market had the act's windmill,
- *  The Grain Silo a lock, The Ford a lock beside its own ford; Silt and Ruts takes the reeds then, so neighbours still differ), where the act's turn would give it another; a bank (plots kept as high ground) is never
+ *  The Grain Silo a lock, The Ford a lock beside its own ford, Brand Ambassador a lock where Hollowell's billboard now stands; Silt and Ruts takes the reeds then, so neighbours still differ), where the act's turn would give it another; a bank (plots kept as high ground) is never
  *  swapped, so the field's plots and the tuning hold. */
-const NAMED: Record<number, LandmarkKind> = { 11: "market", 34: "ford", 35: "reeds", 36: "farmyard", 38: "silo" };
+const NAMED: Record<number, LandmarkKind> = { 11: "market", 30: "billboard", 34: "ford", 35: "reeds", 36: "farmyard", 38: "silo" };
 
 /** Which landmark kinds a level takes: one per level, two on an act's boss field. */
 export function landmarkKinds(level: Pick<Level, "id" | "fords">): LandmarkKind[] {
   if (FULL_FIELD.has(level.id)) return ["bank"];
-  const named = NAMED[level.id];
-  if (named) return [named];
   const act = Math.min(ACT_KINDS.length, Math.max(1, Math.ceil(level.id / 10)));
   const kinds = ACT_KINDS[act - 1]!.filter((k) => k !== "ford" || !!level.fords?.length);
   const i = (level.id - 1) % 10;
-  const first = kinds[i % kinds.length]!;
+  // (a named level's own place stands first; a boss field keeps its act's second)
+  const first = NAMED[level.id] ?? kinds[i % kinds.length]!;
   if (level.id % 10 !== 0) return [first];
   return [first, kinds[(i + 1) % kinds.length]!];
 }
