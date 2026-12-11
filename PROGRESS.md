@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (09:51 12-11): **980** claimed (NIGHT SHIFT first-person hands and the Pin). Last E2E red (60e91b8e) was only critique177, fixed by lane B 170931d1.
+- Lane A (09:51 12-11): **980 slices 1-2** (oxblood gloves from the title model, the fist wrapped on the Pin's handle with its thumb closed, the trench cuff strap and buckle); handed back. Open: 319, 974, 980-983.
 - Lane B (09:21 12-11): **red E2E fix** (61dff8e, hedgerow-critique177 P): 983's phone map rows back to 26 px apart (closed up, the lane crossed two signs); hedgerow map/labels/critique177 P 43 passed. Open: 319, 974, 980-983, 984 (lane A).
 
 ## Blocked
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 09:51 lane A:** 980 slices 1-2 (2 code commits). Unit cathode-* (136 files, 992 tests; cutaway-cost timed out under load, passes alone), new cathode-pin-grip; e2e-site cathode-phone-viewmodel, cathode-classpick P+D (--retries=0); tsc -b, eslint. Shots scratchpad v980 (in-game before/after/cuff P+D via cathode-751-pin.mjs, vm-lab orbits). No full check (lane A 08:51 ran it green).
 - **2026-12-11 08:51 lane A:** 979 slice 3 + close, 984 lines 5-6 + close (2 code commits). e2e title*, setup-*, campaign-cath, companion* P+D (--retries=0, 86 passed; title-attract long task 51 ms once, 3/3 alone); e2e-site games-hero-cath, hedgerow-catdock/-cathface/-host/-map-you/-story/-debrief/-shelf/-actmap, portfolio-present, runnel-dock-cath/-lesson-frame/-one-cath/-rail-cath, site (161 passed; hedgerow-story L fixed, 10 passed); unit cath-full-body; tsc -b, eslint. Shots scratchpad b979 (Cath sheets before/a1-a3, Cathnivore shots before/after, Runnel/Hedgerow/games P+D, ps/ns-street-D). Full `npm run check` green (398 files, 3302 tests).
 - **2026-12-11 09:21 lane B:** red E2E fix for 983's map rows (1 code commit). e2e hedgerow-critique177, -map*, -labels P (43).
 - **2026-12-11 08:21 lane B:** 983 slice 2 (1 code commit). e2e hedgerow-map*, strip specs P+D (93).
@@ -46,4 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-11 03:51 lane A:** 948 slice 5 (1 code commit). e2e-site cathode-cutaway D (--retries=0, 3 passed, 1 new); unit cathode-pickup-beacon, -cutaway, -cutaway-cost, ui-css-lint, cathode-type; tsc -b, eslint. Shots scratchpad p948 (before), p948c (after, live-D/-L). No full check (lane A 22:51 ran it green).
 - **2026-12-11 03:21 lane B:** red E2E fix (1 code commit). e2e hedgerow-grade/-3dframe/-phone-crisp P+D (32).
 - **2026-12-11 02:51 lane A:** 319 slice 111, a probe only (collar hem tried, reverted; P title poster frames before/after, play-D shot). E2E logs of 7472d54 triaged. No code commit.
-- **2026-12-11 02:21 lane B:** 968 slice 5 + stills (2 code commits, 1 stills commit). e2e hedgerow-3dframe, -round-call P+D (36); unit hedgerow-stills.
