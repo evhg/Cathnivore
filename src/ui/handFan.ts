@@ -6,7 +6,7 @@
 /** The lifted card's width: wide enough to read its rules (the plan asks 150 px+). */
 export const FAN_LIFT_W = 156
 /** The narrowest strip that still carries a spine's name; below it the fan swipes sideways. */
-export const FAN_STRIP_MIN = 32
+export const FAN_STRIP_MIN = 26
 /** The widest strip: a short hand doesn't spread into gaps. */
 export const FAN_STRIP_MAX = 64
 

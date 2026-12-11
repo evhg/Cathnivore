@@ -13,7 +13,8 @@ export default function HandCount() {
     let frame = 0
     const read = () => {
       frame = 0
-      if (row.scrollWidth - row.clientWidth <= 2) {
+      // Plan item 978: a whole fan at rest needs no plate (its not-yet stub is at its end); it shows in the pile
+      if (row.scrollWidth - row.clientWidth <= 2 || (row.dataset.fanWhole !== undefined && row.scrollLeft < 8)) {
         setView(null)
         return
       }
@@ -38,7 +39,7 @@ export default function HandCount() {
     const ro = new ResizeObserver(later)
     ro.observe(row)
     const mo = new MutationObserver(later)
-    mo.observe(row, { childList: true })
+    mo.observe(row, { childList: true, attributes: true, attributeFilter: ['data-fan-whole'] })
     return () => {
       cancelAnimationFrame(frame)
       row.removeEventListener('scroll', later)

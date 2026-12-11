@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { fillSeed } from './setupSeed'
 
 // Plan item 405, as item 978 has it: on the phone counter (390x844) the playable cards are one held fan above the nav,
-// the whole hand between 16 px gutters: one card lifted whole (150 px+), every other a strip of 32 px+ that shows its
+// the whole hand between 16 px gutters: one card lifted whole (150 px+), every other a strip of 26 px+ that shows its
 // name up the card (its spine). A tap on a strip lifts that card without playing it. (`?e2eHandFan=1`: other specs
 // see the plain row, see Game.tsx.)
 async function dock(page: Page) {
@@ -59,7 +59,7 @@ test('phone counter: the hand is a fanned dock, every card readable, a tap lifts
     if (c.lifted) continue
     expect(c.spine.length, `${c.name} has a spine name`).toBeGreaterThan(2)
     expect(c.spineContent, `${c.name}'s spine draws its name`).toBe(JSON.stringify(c.spine))
-    expect(c.strip, `${c.name}'s strip shows`).toBeGreaterThanOrEqual(32)
+    expect(c.strip, `${c.name}'s strip shows`).toBeGreaterThanOrEqual(26)
   }
   const top = cards.find((c) => c.lifted)!
   expect(top.width).toBeGreaterThanOrEqual(150)
@@ -76,5 +76,17 @@ test('phone counter: the hand is a fanned dock, every card readable, a tap lifts
   const after = await dock(page)
   expect(after[target]!.width).toBeGreaterThanOrEqual(150)
   expect(after.filter((c) => c.lifted).length).toBe(1)
+  await expect(page.locator('.active-producer')).toHaveText(ledger ?? '')
+
+  // Plan item 978: the whole fan needs no count plate; the not-yet pile is a face-down stub at its end, and a tap on
+  // it brings the pile into view, where the plate shows to come back
+  await expect(page.locator('.action-tray .actions[data-fan-whole]')).toBeAttached()
+  await expect(page.getByTestId('hand-count')).toBeHidden()
+  const stub = page.locator('.action-tray .actions > .action-head-later')
+  const sb = (await stub.boundingBox())!
+  expect(sb.x + sb.width, 'the stub inside the gutter').toBeLessThanOrEqual(390 - 14)
+  await page.mouse.click(sb.x + sb.width / 2, sb.y + sb.height / 2)
+  await expect.poll(() => page.locator('.action-tray .actions').evaluate((r) => r.scrollLeft), { timeout: 3000 }).toBeGreaterThan(100)
+  await expect(page.getByTestId('hand-count')).toBeVisible()
   await expect(page.locator('.active-producer')).toHaveText(ledger ?? '')
 })

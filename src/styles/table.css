@@ -6189,6 +6189,48 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear; 
     box-shadow: inset 1px 0 0 var(--ink-a15);
   }
   .action-tray .actions[data-fan] > .action-item[data-fan][data-side][data-spine-long]::before { font-size: var(--fs-caption); letter-spacing: -.01em; }
+  /* the not-yet pile's stub at a whole fan's end: a face-down card back, its count and 'not yet' up it; a tap brings
+     the pile into view (Game.tsx) */
+  .action-tray .actions[data-fan][data-fan-whole] > .action-head-later {
+    position: relative;
+    box-sizing: border-box;
+    width: 34px;
+    /* (its end margin keeps the pile's first card wholly past the row's edge, not a sliver in the gutter) */
+    margin: 4px 40px 0 0;
+    margin-inline-start: var(--fan-stub-ml, 4px);
+    padding: 10px 0 30px;
+    border: 0;
+    border-radius: var(--r-card);
+    rotate: 180deg;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    font-size: 0;
+    color: var(--wood-ink);
+    background:
+      repeating-linear-gradient(45deg, color-mix(in srgb, var(--wood-lo) 45%, transparent) 0 4px, transparent 4px 9px),
+      var(--wood);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--wood-ink) 70%, transparent), 0 2px 3px rgb(var(--shadow-ink) / .25);
+    cursor: pointer;
+  }
+  .action-tray .actions[data-fan][data-fan-whole] > .action-head-later::before {
+    content: "Not yet";
+    font: 760 var(--fs-label)/1 var(--font-text);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .action-tray .actions[data-fan][data-fan-whole] > .action-head-later::after {
+    content: attr(data-later);
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    translate: -50% 0;
+    rotate: 180deg;
+    writing-mode: horizontal-tb;
+    font: 800 var(--fs-small)/1 var(--font-text);
+    letter-spacing: 0;
+  }
   /* a card after the lifted one lies under it, so its shadow falls right */
   .action-tray .actions[data-fan] > .action-item[data-fan][data-side='r'] { box-shadow: 3px 0 5px rgb(var(--shadow-ink) / .22); }
 }

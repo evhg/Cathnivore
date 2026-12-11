@@ -271,11 +271,15 @@ function layFan(row: HTMLElement, cards: HTMLElement[]) {
   const W = Math.max(FAN_LIFT_W, rest[lifted]!)
   const rs = getComputedStyle(row)
   const gap = parseFloat(rs.columnGap || '0') || 0
-  const avail = row.clientWidth - (parseFloat(rs.paddingLeft) || 0) - (parseFloat(rs.paddingRight) || 0)
+  const inner = row.clientWidth - (parseFloat(rs.paddingLeft) || 0) - (parseFloat(rs.paddingRight) || 0)
+  // the not-yet pile's stub (its head, face down) stands at the fan's end, inside the row
+  const stub = row.querySelector<HTMLElement>(':scope > .action-head-later')
+  const avail = inner - (stub ? FAN_STUB_W + FAN_STUB_GAP : 0)
   const { lefts, strip, span, sides } = fanLayout(rest, lifted, W, avail)
   const start = Math.max(0, Math.floor((avail - span) / 2))
   row.style.setProperty('--fan-strip', `${strip}px`)
-  if (span <= avail + 1) row.dataset.fanWhole = ''
+  const whole = span <= avail + 1
+  if (whole) row.dataset.fanWhole = ''
   else delete row.dataset.fanWhole
   const n = cards.length
   const mid = (n - 1) / 2
@@ -299,7 +303,11 @@ function layFan(row: HTMLElement, cards: HTMLElement[]) {
     const off = (i - mid) / Math.max(mid, 1)
     c.style.setProperty('--fan-tilt', i === lifted ? '0deg' : `${off.toFixed(2)}deg`)
   })
+  // the stub's start: FAN_STUB_GAP after the fan's end, whichever card ends it in the flex row
+  if (stub) row.style.setProperty('--fan-stub-ml', `${Math.round(start + span + FAN_STUB_GAP - end - gap)}px`)
 }
+const FAN_STUB_W = 34
+const FAN_STUB_GAP = 4
 
 // Plan item 701: the lifted card (Cath's pick, or the one tapped) rests wholly in view, clear of the right edge's fade,
 // at one of the row's snap starts so the mandatory snap doesn't push it back out. Geometry from the cards' layout
@@ -1266,6 +1274,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       delete row.dataset.fan
       delete row.dataset.fanWhole
       row.style.removeProperty('--fan-strip')
+      row.style.removeProperty('--fan-stub-ml')
       return
     }
     if (fanStateRef.current !== state) {
@@ -1313,6 +1322,15 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       if (held) swallow(e)
     }
     const onUpOrClick = (e: Event) => {
+      // Plan item 978: a tap on the not-yet stub at the whole fan's end brings the pile into view (the count plate
+      // then shows, to come back)
+      const stub = (e.target as HTMLElement | null)?.closest?.<HTMLElement>('.action-head-later')
+      if (e.type === 'click' && stub && stub.parentElement === row && row.dataset.fanWhole !== undefined) {
+        swallow(e)
+        const smooth = loadSettings().animations && !matchMedia('(prefers-reduced-motion: reduce)').matches
+        row.scrollTo({ left: stub.offsetLeft - 8, behavior: smooth ? 'smooth' : 'auto' })
+        return
+      }
       const card = held ?? strip(e)
       if (!card) return
       swallow(e)
@@ -3802,7 +3820,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
           {disabledSell.length + disabledInvest.length + disabledScheme.length + disabledSupplyOutlets.length + disabledRebut.length > 0 ||
           disabledOpenStall ||
           (disabledSupplyBuyoutReason && !groups.has('supplyBuyout')) ? (
-            <span className="action-head action-head-later" aria-hidden="true">
+            <span className="action-head action-head-later" aria-hidden="true" data-later={laterCount()}>
               {/* Plan item 225: with the hand on the table the rail's shelf is what she is saving for. */}
               {handOnTable || !isDesktop ? 'Saving for' : 'Not yet'}
             </span>
