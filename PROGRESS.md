@@ -4,7 +4,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 
 ## Now
 - Lane A (04:51 12-11): **948 slice 6** (2c35e018): takedown cutaways pose her as the finisher (strike/shot/choke, baked per pose); a boss's fall holds a 2 s finale frame on her in her class stance while her line plays. 948 handed back (left: finale shot, settings shot). Open: 319, 948, 974.
-- Lane B (04:21 12-11): **968 done**: Hedgerow key art re-shot on the pale road; Saltmarsh's beds darkened to half their lift so l27's road reads 1.86x (D) / 2.52x (P) the plots; act-2 stills re-shot. The E2E red on 3b9685f is the same two specs fixed in d72fe4f. Open: 319, 948 (lane A), 974.
+- Lane B (05:21 12-11): planned **978-984** (plan1211a, two critics over shots1211a); **984** lines 1-4, 7, 8 closed by inspection, 5 measured (ns-street-D is a stale compositor frame, not the board), 6 open. E2E red on d72fe4f (hedgerow-grade 22%) predates 4678f63's Saltmarsh beds (grade passes on it locally). Open: 319, 948 (lane A), 974, 978-984.
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 05:21 lane B:** planning (978-984), 984 by inspection (no code; probe scripts/cathode-984-street.mjs).
 - **2026-12-11 04:51 lane A:** 948 slice 6 (1 code commit). e2e-site cathode-cutaway D (--retries=0, 4 passed, 1 new); unit cathode-cutaway, -cutaway-cost, keyart-fresh, cathode-face-atlas, cathode-pickup-beacon; tsc -b, eslint. Posters, face atlas, key art re-rendered. Shots scratchpad p6b (before), p6a (after) L+D. No full check (lane A 22:51 ran it green).
 - **2026-12-11 04:21 lane B:** 968 done (key art, MARSH_DIM, stills: 3 commits). e2e hedgerow-grade/-3dframe P+D (31); unit keyart-fresh, hedgerow-stills.
 - **2026-12-11 03:51 lane A:** 948 slice 5 (1 code commit). e2e-site cathode-cutaway D (--retries=0, 3 passed, 1 new); unit cathode-pickup-beacon, -cutaway, -cutaway-cost, ui-css-lint, cathode-type; tsc -b, eslint. Shots scratchpad p948 (before), p948c (after, live-D/-L). No full check (lane A 22:51 ran it green).
@@ -46,4 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-10 23:21 lane B:** 974 slice 2 (1 code commit). unit hedgerow-bedcontrast; e2e hedgerow wear/dayphase/convoy-hues/grade/weather/patchwork P+D (26 passed).
 - **2026-12-10 22:51 lane A:** 971 slices 1-2 + close (2 code commits). e2e table-clear (new, fails on base), producer-line, table-producers, hollowell-desk, producer-pose, rival-face, table-cath-face, harvest-moment, table-hand, table-hand-fan, hand-shelf, board-scale(s), desktop-no-scroll, table-zoom, plan-memo/-strip D (--retries=0; board-scale D 713<718 and table-producers 1280 0.71 fail on the base too); unit ui-css-lint, css-vars-defined, keyart-fresh; tsc -b, eslint. Full npm run check green (397 files, 3,291 tests, fuzz, build, font budget). Probe scripts/cath-971-table.mjs; shots scratchpad s971 (shift-D before, fix3-D/-D2 after).
 - **2026-12-10 22:21 lane B:** 974 slice 1 (1 code commit). unit hedgerow-* (841); e2e hedgerow pixel specs P+D (117 passed, the pond-colour test failing on base too).
-- **2026-12-10 21:51 lane A:** 319 slice 107 (1 code commit). e2e-site cathode-front P+D (--retries=0, 50 passed); unit keyart-fresh, cathode-face-atlas, cathode-models/-classposes/-silhouettes; tsc -b, eslint. Shots scratchpad s107 (before/after/lip title P+D face crops, cmpz-P/-D). No full check (lane A 20:51 ran it green).
