@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (00:51 12-11): **319 slice 109** (no dashed outline on her leather); collar's shoulder steps probed (not tessellation, shadows or profile), handed back. Next for 319: the collar's deform/end against the lapels, the far cheek's corner, play-D legs and hands. Open: 319, 948, 968, 974.
+- Lane A (00:51 12-11): **319 slice 109** (no dashed outline on her leather); collar's shoulder steps probed (the under-collar, the far fall's inside), handed back. **Next lane A session, first:** red E2E `cathode-expressions` D (from slice 108, 40943578d): smirk vs determined 0.0193 < 0.02. The crop is fixed by the face box, so the drop is the 1.7x curtain locks now touching the far cheek's edge (the far brow and mouth corner): narrow the far curtain (or set it back off the cheek), re-render posters/atlas/key art, rerun the spec --retries=0. Don't lower the threshold. Then 319: the collar's fall, the far cheek's corner, play-D legs and hands. Open: 319, 948, 968, 974.
 - Lane B (01:21 12-11): **red E2E on 40943578d fixed for Runnel** (surveyor and stakes hid on 12-11's full valley: fine-grid fallback; the near-solve now leaves a field dry: runnel-* P+D 283 passed). **Lane A, yours:** cathode-expressions D fails alone on 40943578d (319 slice 108): smirk vs determined head differ 0.0193, want > 0.02. ai-teammate failed on CI ('a Graft was taken') but passes locally 3/3: a bot-choice flake to watch. Open: 319 (lane A), 948, 968, 974.
 
 ## Blocked
