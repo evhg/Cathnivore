@@ -7,7 +7,7 @@ import { expect, test } from './own-gpu'
 
 type V3 = { x: number; y: number; z: number; set(x: number, y: number, z: number): void; distanceTo(o: V3): number; clone(): V3; project(c: unknown): V3; applyMatrix4(m: unknown): V3; fromBufferAttribute(a: unknown, i: number): V3 }
 type E = { alive: boolean; position: V3; motion: { yaw: number } }
-type Cut = { active: boolean; t: number; side: number; k: number; finale: boolean; calls: number; pose: string | null; shown: number; returnMs: number }
+type Cut = { active: boolean; t: number; side: number; k: number; finale: boolean; calls: number; pose: string | null; shown: number; returnMs: number; blinking: boolean }
 type C = {
   stats: { frames: number }
   enemies: E[]
@@ -136,6 +136,8 @@ test.describe('NIGHT SHIFT takedown cutaway', () => {
     const on = await page.evaluate(() => (window as unknown as { cathode: C }).cathode.cutaway())
     expect(on.finale).toBe(true)
     expect(on.pose).toBe('class')
+    // her eyes open in the baked figure (the bake's clock once landed inside a blink: every pose had them shut)
+    expect(on.blinking).toBe(false)
     // Held on her (k 0) past the takedown's 1.15 s hold: the finale's is 2 s.
     await page.waitForFunction(() => (window as unknown as { cathode: C }).cathode.cutaway().t > 1300, null, { timeout: 200_000, polling: 50 })
     const mid = await page.evaluate(() => (window as unknown as { cathode: C }).cathode.cutaway())

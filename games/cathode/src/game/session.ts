@@ -362,7 +362,7 @@ export interface Session {
   /** Plan item 948: the takedown cutaway now (null when none): real ms since the cut, the lens's side, how far home, her figure's draw calls. */
   /** Plan item 948 (tests): plays the finale frame over the nearest live man, as a boss's fall does. */
   stageFinale?: () => void;
-  cutaway?: () => { active: boolean; t: number; side: number; k: number; finale: boolean; calls: number; pose: string | null; shown: number; returnMs: number };
+  cutaway?: () => { active: boolean; t: number; side: number; k: number; finale: boolean; calls: number; pose: string | null; shown: number; returnMs: number; blinking: boolean };
   /** Debug: what a round from `from` to `to` would do with the gun in hand. */
   traceShot?: (from: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }) => ReturnType<Combat["traceShot"]>;
 }
@@ -3584,6 +3584,9 @@ export async function startSession(o: SessionOptions): Promise<Session> {
       const fig = heldCath.fig;
       fig.stance(pose === "class" ? (cls ?? "ghost") : pose, true);
       fig.update(1 / 60, 10, { x: 0, z: 0 });
+      // t 10 s lands inside a blink, which baked every pose with her eyes shut: a second step on the same clock as a
+      // slow frame (item 205: a frame of 90 ms+ keeps her eyes open) leaves the open face as the map.
+      fig.update(0.1, 10, { x: 0, z: 0 });
       held = bakeHeldFigure(fig.group);
       held.group.scale.copy(fig.group.scale);
       held.group.visible = false;
@@ -7746,7 +7749,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
     const e = enemies.filter((x) => x.alive).sort((a, b) => a.position.distanceTo(player.pos) - b.position.distanceTo(player.pos))[0];
     if (e && !td.active && !cut) beginFinale(e);
   };
-  s.cutaway = () => ({ active: !!cut, t: cut?.t ?? 0, side: cut?.side ?? 0, k: cut ? cutawayPhase(cut.t, cut.reduced, cut.hold).k : 1, finale: !!cut?.finale, calls: heldCath?.held?.calls ?? 0, pose: heldCath ? [...heldCath.poses].find(([, h]) => h === heldCath!.held)?.[0] ?? null : null, shown: cutsThisJob, returnMs: cutBackMs });
+  s.cutaway = () => ({ active: !!cut, t: cut?.t ?? 0, side: cut?.side ?? 0, k: cut ? cutawayPhase(cut.t, cut.reduced, cut.hold).k : 1, finale: !!cut?.finale, calls: heldCath?.held?.calls ?? 0, pose: heldCath ? [...heldCath.poses].find(([, h]) => h === heldCath!.held)?.[0] ?? null : null, shown: cutsThisJob, returnMs: cutBackMs, blinking: !!heldCath?.fig.idle.blinking });
   // window.cathode.combat (S0): replay HitEvents through the bus exactly as combat emits them, and trace a shot.
   combat.held = () => ({ w: arsenal.weapon, build: build() });
   combat.replay = (events) => {
