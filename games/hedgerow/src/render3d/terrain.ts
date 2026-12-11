@@ -719,8 +719,9 @@ const PHONE_LANE: Record<number, number> = {};
  *  on the same plots (red E2E on 1811c299). */
 /** (Plan item 968: act 3 0.15 -> 0.66 (0.55 read 0.106 here, 0.097 on CI): the 735 fit counted level 34's straight lane cells as plots (the spec read only
  *  the path's corners as lane), so with only plots sampled its phone beds read 0.067 against D's 0.117; act 0 1.75 -> 1.56:
- *  level 1's read 0.357 against 0.318, 12% light.) */
-const PHONE_BED: Record<number, number> = { 0: 1.56, 1: 1.36, 2: 0.92, 3: 0.66 };
+ *  level 1's read 0.357 against 0.318, 12% light; act 2 0.92 -> 0.86 once its marsh beds were dimmed (MARSH_DIM): l27 P
+ *  0.177 against D 0.159 on CI.) */
+const PHONE_BED: Record<number, number> = { 0: 1.56, 1: 1.36, 2: 0.86, 3: 0.66 };
 /** Plan item 486: `phone` (an upright phone's frame, set at build): the lane's packed earth a shade darker and the
  *  beds a shade lighter, so at 390 px the lane reads apart from the plots (lane-to-plot contrast 1.0-1.3 on the
  *  darker acts before; `scripts/hedgerow-486-measure`). */
