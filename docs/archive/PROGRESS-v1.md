@@ -4421,3 +4421,4 @@ want reminded of mid-game without leaving the Farm sheet. Full detail in DECISIO
 - **2026-12-11 05:21 lane B:** planning (978-984), 984 by inspection (no code; probe scripts/cathode-984-street.mjs).
 - **2026-12-11 06:21 lane B:** 978 tried (no code landed; probes cath-978-card, cath-978-fantry).
 - **2026-12-11 07:51 lane A:** 978 slices 3-4 + close, 979 slices 1-2 (4 code commits). e2e phone-hand-*, hand-count, hand-lift-phone, card-art, phone-counter, tutorial* P (--retries=0, 31 passed; dock 4/4 repeated); e2e-site runnel-bea/-garden/-greened/-valley*/-walker/-win* P+D (83 passed, one load-timing fail passed alone); e2e setup-* D (43 passed); unit hand-fan, runnel-walker, keyart-fresh, ui-css-lint; tsc -b, eslint. Shots scratchpad c978, r979, s979. Full `npm run check` green (398 files, 3301 tests, fuzz, build, font budget).
+- **2026-12-11 08:21 lane B:** 983 slice 2 (1 code commit). e2e hedgerow-map*, strip specs P+D (93).
