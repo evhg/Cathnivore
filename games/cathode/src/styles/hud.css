@@ -1818,6 +1818,14 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
   color: rgb(var(--ink-rgb));
   background: radial-gradient(closest-side, rgb(var(--shade-rgb) / .92), rgb(var(--shade-rgb) / .82) 72%, transparent);
 }
+/* Plan item 991 line 6: a radial pool fades from 72% of its half-width, so a wide line's ends ('FLICK UP: JUMP' over
+   the lit stairs) sat on its thin edge: the tip's shade is a pill as dense to the last letter, soft only past it. */
+.stick-tip {
+  padding-inline: var(--sp-3);
+  border-radius: 999px; /* px-ok: a pill */
+  background: rgb(var(--shade-rgb) / .86);
+  box-shadow: 0 0 var(--sp-2) var(--sp-1) rgb(var(--shade-rgb) / .55);
+}
 .stick.on .stick-label { opacity: 0; }
 /* Plan item 44: Jump and Crouch are flicks of the move thumb. The tip shows under "Move" until the first flick. */
 .stick-tip {
