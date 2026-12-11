@@ -53,6 +53,9 @@ for (const [width, height] of [
             shapes.some((sh) => {
               const m = sh.getScreenCTM();
               if (!m || !sh.getClientRects().length) return false;
+              // isPointInFill ignores clip-paths: a clipped detail (a sleeve's fold) is only drawn inside the
+              // figure's own shapes, which are tested themselves (item 986: Mara's clipped sleeve read over a hex)
+              if (sh.parentElement?.closest("[clip-path]")) return false;
               return sh.isPointInFill(
                 new DOMPoint(x, y).matrixTransform(m.inverse()),
               );
@@ -91,8 +94,48 @@ for (const [width, height] of [
             r.top < b.bottom &&
             b.top < r.bottom,
         );
-      return { hits, faces: faces.length };
+      // Plan item 986: the board whole on the table: the lowest tile edge (the plinth drawn below each face) 12 px or
+      // more above the cloth's foot, so on its 13 px wooden hem's top line and not over it (it ran 4 px over; the hand's
+      // shelf is below the foot), and the board's own drawing (tile edges, dashed lines) inside the cloth.
+      const edges = [
+        ...document.querySelectorAll(".map .tile-edges polygon"),
+      ].map((e) => e.getBoundingClientRect());
+      const lowest = Math.max(...edges.map((r) => r.bottom));
+      const wrap = document.querySelector(".map-wrap")!.getBoundingClientRect();
+      // the cloth's foot, or a card's top if one stands higher
+      const shelf = Math.min(
+        wrap.bottom,
+        ...[...document.querySelectorAll(".table-hand .action-item")]
+          .map((e) => e.getBoundingClientRect())
+          .filter((r) => r.height > 0)
+          .map((r) => r.top),
+      );
+      const routes = [
+        ...document.querySelectorAll(
+          ".map .tile-edges polygon, .map [stroke-dasharray]",
+        ),
+      ]
+        .map((e) => e.getBoundingClientRect())
+        .filter(
+          (r) =>
+            r.width > 0 &&
+            (r.bottom > wrap.bottom + 1 ||
+              r.top < wrap.top - 1 ||
+              r.left < wrap.left - 1 ||
+              r.right > wrap.right + 1),
+        ).length;
+      return {
+        hits,
+        faces: faces.length,
+        gap: shelf - lowest,
+        routes,
+      };
     });
     expect(m.hits, "objects over a hex").toEqual([]);
     expect(m.faces, "the bubble over the other producer's face").toBe(0);
+    expect(
+      m.gap,
+      "the lowest tile above the cloth's foot",
+    ).toBeGreaterThanOrEqual(12);
+    expect(m.routes, "board drawing outside the cloth").toBe(0);
   });

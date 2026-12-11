@@ -9,6 +9,7 @@ for (const [n, w, h] of [['D', 1440, 900], ['D2', 1280, 800]]) {
   // a fixed deal: Math.random seeded (the Setup rolls the seed), so before and after are the same table
   await p.addInitScript(() => { let a = 971; Math.random = () => ((a = (a * 1664525 + 1013904223) >>> 0) / 4294967296) })
   await p.goto(base + '/?e2eHandFan=1')
+  if (process.env.CSS) await p.addStyleTag({ content: process.env.CSS })
   if (process.env.SHIFT) await p.addStyleTag({ content: `svg.map { --board-shift: ${process.env.SHIFT} !important }` })
   await p.getByText('Quick Game').click()
   await p.getByRole('button', { name: 'Start' }).click()
