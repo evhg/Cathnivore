@@ -151,6 +151,21 @@ export function stackScale(
   return Math.max(0.64, STACK_UP / up);
 }
 
+/**
+ * Plan item 974: how much a field tower shrinks (about its foot) when a road cell lies where its art reaches (the
+ * road row above it, or a road beside it under a wide plinth), so at rest it stands inside its own plot and the
+ * road reads whole. `up`/`half` are its drawn reach from the plot's centre and `foot` its base below it, in cells.
+ * Floored at ROAD_MIN, so a windmill stays a windmill; what still reaches over then ghosts under a vehicle.
+ */
+export const ROAD_UP = 0.48;
+export const ROAD_MIN = 0.6;
+export function roadScale(up: number, half: number, foot: number, roadAbove: boolean, roadSide: boolean): number {
+  let k = 1;
+  if (roadAbove && up > ROAD_UP) k = Math.min(k, (ROAD_UP + foot) / (up + foot));
+  if (roadSide && half > ROAD_UP) k = Math.min(k, ROAD_UP / half);
+  return Math.max(ROAD_MIN, k);
+}
+
 interface Shot {
   kind: TowerKind;
   spec: 0 | 1 | null;
@@ -1550,9 +1565,19 @@ export class Renderer {
       // Plan item 766: a tower with a built plot straight above it stands a little shorter, so a column of towers
       // reads as a row of separate buildings (at l34 a beehive, stall and beehive down one column each covered the
       // foot of the one above, with the lorries queueing over all three).
-      const stack = stackScale(game.towers, tw, reach.up);
-      const up = Math.max(1.05, reach.up * stack) * s;
-      const half = Math.max(0.5, reach.half) * s;
+      const lanes = laneCellsOf(level);
+      const footCells = 0.3 * FIELD_TOWER * fit.scale - fit.lift;
+      const spanCells = (n: number) => {
+        const out: number[] = [];
+        for (let c = Math.floor(tw.col + 0.5 - n); c <= Math.floor(tw.col + 0.5 + n - 1e-6); c++) out.push(c);
+        return out;
+      };
+      // Plan item 974: road in the row its art reaches up into, or beside a plinth wider than its plot
+      const roadAbove = reach.up > ROAD_UP && spanCells(Math.min(reach.half, 0.5)).some((c) => lanes.has(`${c},${tw.row - 1}`));
+      const roadSide = reach.half > ROAD_UP && (lanes.has(`${tw.col - 1},${tw.row}`) || lanes.has(`${tw.col + 1},${tw.row}`));
+      const stack = Math.min(stackScale(game.towers, tw, reach.up), roadScale(reach.up, reach.half, footCells, roadAbove, roadSide));
+      const up = Math.max(1.05, (stack * (reach.up + footCells) - footCells)) * s;
+      const half = Math.max(0.5, reach.half * stack) * s;
       const cover = { x: X(tw.col + 0.5) - half, y: Y(tw.row + 0.5) - up, w: half * 2, h: s * 0.5 + up };
       this.towerCovers.push(cover);
       // Plan item 974: the lane cells its sprite reaches into (the sails or roof over the road above, a wide plinth
@@ -1561,7 +1586,6 @@ export class Renderer {
       {
         const pad = 0.15 * s;
         const x0 = cover.x - pad, x1 = cover.x + cover.w + pad, y0 = cover.y - pad, y1 = cover.y + cover.h + pad;
-        const lanes = laneCellsOf(level);
         for (let r = Math.floor((y0 - offY) / s); r <= Math.floor((y1 - offY) / s); r++)
           for (let c = Math.floor((x0 - offX) / s); c <= Math.floor((x1 - offX) / s); c++)
             if (lanes.has(`${c},${r}`)) roadUnder.push({ x: X(c), y: Y(r), w: s, h: s });
