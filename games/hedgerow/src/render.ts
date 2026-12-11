@@ -16,6 +16,7 @@ import {
   MEGAS,
   bridgeOpen,
   setPiece,
+  floodCreep,
   hasTwist,
   maxHpOf,
   charmed,
@@ -2433,6 +2434,39 @@ export class Renderer {
           ctx.moveTo(xx, yy);
           ctx.quadraticCurveTo(xx + w * 0.09, yy - h * 0.07, xx + w * 0.18, yy);
           ctx.quadraticCurveTo(xx + w * 0.27, yy + h * 0.07, xx + w * 0.36, yy);
+          ctx.stroke();
+        }
+      }
+    }
+    // Plan item 982: the river rising by the round: before the flood, the plots it will take stand in spreading
+    // shallow water, nearest the crossing first, each puddle wider round by round (they stay buildable till it comes).
+    const creep = floodCreep(level, game.wave);
+    if (creep) {
+      const cw = X(1) - X(0);
+      const ch = Y(1) - Y(0);
+      for (const [key, a] of creep) {
+        const [c, r] = key.split(",").map(Number) as [number, number];
+        const w = (cw - 2) * (0.38 + 0.6 * a);
+        const h = (ch - 2) * (0.3 + 0.66 * a);
+        const x0 = X(c) + cw / 2 - w / 2 + Math.sin(c * 1.7 + r) * cw * 0.06 * (1 - a);
+        const y0 = Y(r) + ch / 2 - h / 2 + Math.cos(r * 1.3 + c) * ch * 0.06 * (1 - a);
+        ctx.fillStyle = `rgba(63,128,166,${0.34 + a * 0.3 + Math.sin(t * 2 + c) * 0.03})`;
+        ctx.beginPath();
+        ctx.roundRect(x0, y0, w, h, Math.min(w, h) * 0.45);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(214,236,246,0.5)";
+        ctx.lineWidth = Math.max(1, cw * 0.03);
+        ctx.stroke();
+        // one ripple across the wider puddles
+        if (a > 0.5) {
+          const phase = (t * 0.35 + (c * 0.37 + r * 0.61)) % 1;
+          const yy = y0 + h * 0.5;
+          const xx = x0 + w * (0.15 + phase * 0.4);
+          ctx.strokeStyle = "rgba(226,243,250,0.55)";
+          ctx.beginPath();
+          ctx.moveTo(xx, yy);
+          ctx.quadraticCurveTo(xx + w * 0.1, yy - h * 0.08, xx + w * 0.2, yy);
+          ctx.quadraticCurveTo(xx + w * 0.3, yy + h * 0.08, xx + w * 0.4, yy);
           ctx.stroke();
         }
       }

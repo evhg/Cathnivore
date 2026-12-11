@@ -3,6 +3,9 @@ import {
   NO_PERKS,
   STEP,
   bridgeOpen,
+  floodCreep,
+  flooded,
+  FLOOD_CREEP,
   isRevealed,
   makeEnemy,
   newGame,
@@ -102,5 +105,39 @@ describe("hedgerow set pieces", () => {
     expect(kinds(67)).toEqual(["blackout"]);
     const flood = LEVELS[33]!.setPieces![0]!;
     expect(flood.kind === "flood" && flood.cells.length).toBeGreaterThan(3);
+  });
+  it("plan item 982: the river rises by the round, over the plots it will take, and they stay buildable till it comes", () => {
+    for (const id of [34, 38]) {
+      const level = LEVELS[id - 1]!;
+      const f = level.setPieces!.find((p) => p.kind === "flood")!;
+      expect(f.kind).toBe("flood");
+      if (f.kind !== "flood") continue;
+      const cells = new Set(f.cells.map(([c, r]) => `${c},${r}`));
+      expect(floodCreep(level, f.wave - FLOOD_CREEP - 1)).toBeNull();
+      expect(floodCreep(level, f.wave)).toBeNull();
+      let last = 0;
+      let lastDepth = 0;
+      for (let w = f.wave - FLOOD_CREEP; w < f.wave; w++) {
+        const m = floodCreep(level, w)!;
+        expect(m.size, `l${id} round ${w}`).toBeGreaterThan(last);
+        expect(m.size).toBeLessThan(cells.size);
+        for (const [k, a] of m) {
+          expect(cells.has(k)).toBe(true);
+          expect(a).toBeGreaterThan(0);
+          expect(a).toBeLessThanOrEqual(1);
+        }
+        const depth = [...m.values()].reduce((s, a) => s + a, 0);
+        expect(depth).toBeGreaterThan(lastDepth);
+        last = m.size;
+        lastDepth = depth;
+        // drawing only: no creeping plot is flooded by the rules yet
+        const game = newGame(level, NO_PERKS, MANUAL);
+        game.wave = w;
+        for (const k of m.keys()) {
+          const [c, r] = k.split(",").map(Number) as [number, number];
+          expect(flooded(game, c, r)).toBe(false);
+        }
+      }
+    }
   });
 });

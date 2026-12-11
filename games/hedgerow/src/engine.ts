@@ -1544,6 +1544,30 @@ export function flooded(game: Game, col: number, row: number): boolean {
   return !!f && game.wave >= f.wave && f.cells.some(([c, r]) => c === col && r === row);
 }
 
+/** Plan item 982: how many rounds before the flood the water starts to creep over its plots. */
+export const FLOOD_CREEP = 3;
+
+/**
+ * Plan item 982: the river rising by the round. For the FLOOD_CREEP rounds before the flood, the plots it will take
+ * stand in growing water, nearest the stretch's middle first: a quarter of them after the first of those rounds,
+ * half after the second, three quarters (deeper) after the third. Each cell's wetness is in (0, 1]. Drawing only:
+ * the plots stay buildable until the flood itself (`flooded`). Null when nothing is creeping.
+ */
+export function floodCreep(level: Pick<Level, "setPieces" | "path">, wave: number): Map<string, number> | null {
+  const f = setPiece(level, "flood");
+  if (!f || wave >= f.wave || wave < f.wave - FLOOD_CREEP) return null;
+  const k = wave - (f.wave - FLOOD_CREEP) + 1;
+  const mid = pointAt(level.path, (f.from + f.to) / 2);
+  const cells = [...f.cells].sort((a, b) => Math.hypot(a[0] + 0.5 - mid.x, a[1] + 0.5 - mid.y) - Math.hypot(b[0] + 0.5 - mid.x, b[1] + 0.5 - mid.y) || a[0] - b[0] || a[1] - b[1]);
+  const share = k / (FLOOD_CREEP + 1);
+  const out = new Map<string, number>();
+  cells.forEach(([c, r], i) => {
+    const lead = share - i / cells.length;
+    if (lead > 0) out.set(`${c},${r}`, Math.min(1, 0.3 + lead * (FLOOD_CREEP + 1)));
+  });
+  return out;
+}
+
 /** Whether the swing bridge is open (impassable) right now. */
 export function bridgeOpen(game: Pick<Game, "level" | "tick">, tick = game.tick): boolean {
   const b = setPiece(game.level, "bridge");

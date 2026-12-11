@@ -20,6 +20,7 @@ import {
   MEGAS,
   bridgeOpen,
   setPiece,
+  floodCreep,
   charmed,
   enemyPoint,
   pathLength,
@@ -3651,7 +3652,7 @@ export class Renderer3D {
 
   // ---- set pieces: floodwater, the swing bridge, pools of light in a blackout ----
 
-  private pieces: { level: number; flood?: THREE.Group; bridge?: THREE.Group; deck?: THREE.Object3D; pools?: THREE.InstancedMesh } | null = null;
+  private pieces: { level: number; flood?: THREE.Group; bridge?: THREE.Group; deck?: THREE.Object3D; pools?: THREE.InstancedMesh; creep?: THREE.InstancedMesh; creepKey?: string; floodY?: number } | null = null;
 
   /** Thorn piles on the lane (Blackthorn path): one small heap of cut thorn each, shrinking as it's used. */
   private pileObjs = new Map<number, THREE.Object3D>();
@@ -3887,7 +3888,7 @@ export class Renderer3D {
   private syncSetPieces(game: Game, t: number): void {
     const lv = game.level;
     if (this.pieces?.level !== lv.id) {
-      if (this.pieces) for (const o of [this.pieces.flood, this.pieces.bridge, this.pieces.pools]) if (o) this.scene.remove(o);
+      if (this.pieces) for (const o of [this.pieces.flood, this.pieces.bridge, this.pieces.pools, this.pieces.creep]) if (o) this.scene.remove(o);
       this.pieces = { level: lv.id };
       const flood = setPiece(lv, "flood");
       if (flood) {
@@ -3911,6 +3912,7 @@ export class Renderer3D {
         );
         water.position.y = y + 0.03;
         mud.position.y = y + 0.015;
+        this.pieces.floodY = y;
         water.renderOrder = 2;
         mud.renderOrder = 1;
         water.receiveShadow = true;
@@ -3970,6 +3972,40 @@ export class Renderer3D {
     }
     const pc = this.pieces;
     if (pc.flood) pc.flood.visible = game.wave >= (setPiece(lv, "flood")?.wave ?? 99);
+    // Plan item 982: the river rising by the round: shallow water spreading over the plots the flood will take,
+    // nearest the crossing first, wider each round (the 2D field's puddles). One instanced draw, rebuilt per round.
+    const creep = pc.flood ? floodCreep(lv, game.wave) : null;
+    const creepKey = creep ? [...creep].map(([k, a]) => `${k}:${a.toFixed(2)}`).join("|") : "";
+    if (creepKey !== (pc.creepKey ?? "")) {
+      pc.creepKey = creepKey;
+      if (pc.creep) {
+        this.scene.remove(pc.creep);
+        pc.creep.geometry.dispose();
+        (pc.creep.material as THREE.Material).dispose();
+        pc.creep = undefined;
+      }
+      if (creep && creep.size) {
+        const mesh = new THREE.InstancedMesh(
+          new THREE.CircleGeometry(0.5, 20).rotateX(-Math.PI / 2),
+          // (sky-lit shallows, paler than the flood's deep sheet, so standing water reads between the crop rows)
+          new THREE.MeshStandardMaterial({ color: "#6fb4d2", emissive: "#1d4f66", emissiveIntensity: 0.35, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.88, depthWrite: false, normalMap: waterNormalTexture(), normalScale: new THREE.Vector2(0.25, 0.25) }),
+          creep.size,
+        );
+        const m = new THREE.Matrix4();
+        let i = 0;
+        for (const [key, a] of creep) {
+          const [c, r] = key.split(",").map(Number) as [number, number];
+          // (level with the flood's own sheet, so the raised beds stand in it rather than over it)
+          const y = (pc.floodY ?? this.height(c + 0.5, r + 0.5)) + 0.02 + 0.01 * a;
+          m.compose(new THREE.Vector3(c + 0.5, y, r + 0.5), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (c * 1.7 + r) % Math.PI), new THREE.Vector3(0.4 + 0.58 * a, 1, 0.32 + 0.64 * a));
+          mesh.setMatrixAt(i++, m);
+        }
+        mesh.renderOrder = 2;
+        mesh.receiveShadow = true;
+        this.scene.add(mesh);
+        pc.creep = mesh;
+      }
+    }
     if (pc.deck && pc.bridge) {
       const open = bridgeOpen(game);
       const want = open ? -1.1 : 0;
