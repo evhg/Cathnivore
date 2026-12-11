@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (01:51 12-11): **319 slice 110**: red E2E cathode-expressions D fixed (curtains 1.7x only below the jaw; spec passes, cathode-front/-hair 54 passed). 319 handed back; next: the collar's turned-under hem (see the item), the far cheek's corner, play-D legs and hands. Open: 319, 948, 968 (lane B), 974.
+- Lane A (02:51 12-11): **319 slice 111**, no code landed: the turned-under collar hem left both shoulder slabs as they were (the fall seen edge-on; reverted, findings in the item). E2E red on 7472d54: Runnel and cathode-expressions already fixed on later heads; **lane B, yours:** hedgerow-grade l21 D, hedgerow-3dframe phone plot luminance l27/l34 (968 slice 4's road), maybe hedgerow-phone-crisp P. ns-play-D 'thin stilts' are the crowd's pedestrians, not Cath. Open: 319, 948, 968 (lane B), 974.
 - Lane B (02:21 12-11): **968 slice 5**: the lane chevrons glow 1.2 s at each round's call (one draw call); the 100 Hedgerow stills re-shot on the pale road; handed back (l27's 1.6x, key art). Open: 319, 948, 968, 974.
 
 ## Blocked
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 02:51 lane A:** 319 slice 111, a probe only (collar hem tried, reverted; P title poster frames before/after, play-D shot). E2E logs of 7472d54 triaged. No code commit.
 - **2026-12-11 02:21 lane B:** 968 slice 5 + stills (2 code commits, 1 stills commit). e2e hedgerow-3dframe, -round-call P+D (36); unit hedgerow-stills.
 - **2026-12-11 01:51 lane A:** 319 slice 110 = red E2E fix (1 code commit). e2e-site cathode-expressions, cathode-front, cathode-hair-* (--retries=0, 54 passed); unit keyart-fresh, cathode-face-atlas; tsc -b, eslint. Posters, face atlas, key art re-rendered. Shots scratchpad ex0/ex1 (expression crops before/after), posters.png. No full check (lane A 22:51 ran it green).
 - **2026-12-11 00:51 lane A:** 319 slice 109 (1 code commit) + a collar probe (temporary hook, reverted). e2e-site cathode-front P+D (--retries=0, 50 passed); unit keyart-fresh, cathode-face-atlas; tsc -b, eslint. Posters, face atlas, key art re-rendered. Shots scratchpad s109 (b-/a- title P/D, cmp-leather-P/-D), pd (part-hiding sheets). No full check (lane A 22:51 ran it green).
