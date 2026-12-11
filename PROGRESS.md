@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (10:51 12-11): **981 done** (phone street: round bloom glows instead of squares, tube signs legible, rain catches light; acceptance measured, perf in budget). Open: 319, 974, 980, 982, 983.
+- Lane A (11:51 12-11): **980 done** (wrist gauntlet bends with the hand, no dome; Night Shift, Repossessor, Cat's Cradle made view models); **974 slice 3** (2D from-above vehicles show a side wall), handed back. Open: 319, 974, 982, 983.
 - Lane B (12:21 12-11): **982 slice 4**: Hedgerow landmarks for Sandbag Sunday (sandbags) and Dozer Alley (dozer), 2D and 3D; handed back (rising flood, margin repeats). Open: 319, 974 (lane A), 982, 983.
 
 ## Blocked
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 11:51 lane A:** 980 slices 3-6 + close, 974 slice 3 (5 code commits). Unit cathode-* view model set (16 files), keyart-fresh, hedgerow sprite tests; tsc -b, eslint; cathode-perf alone (phone 222/253 of 260, desktop 397/900); e2e-site cathode-phone-viewmodel P+D, hedgerow-vehicles/convoy*/fleet-classes/wear P+D (fleet-read 3D 40 px timed out locally). Shots scratchpad v980b, h974. Hedgerow key art re-shot. Full `npm run check` (result next session).
 - **2026-12-11 12:21 lane B:** 982 slice 4 (1 code commit). unit hedgerow-levels-2, landmarks, setpieces, stills.
 - **2026-12-11 11:21 lane B:** 982 slice 3 (1 code commit). unit hedgerow-levels-2, landmarks, setpieces, stills.
 - **2026-12-11 10:51 lane A:** 981 slices 1-2 + close (2 code commits). Unit cathode-phone-bloom (new), cathode-far-figures, keyart-fresh, cathode-poster; tsc -b, eslint; cathode-perf phone alone (222/253 of 260 calls). Shots scratchpad s981 (P before/a1-a7, D before/after). Full `npm run check` green (400 files, 3306 tests, fuzz, build). plan-shots ns-street-P now at full scale (rs=0.5 only as fallback).
@@ -46,4 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-11 06:21 lane B:** 978 tried (no code landed; probes cath-978-card, cath-978-fantry).
 - **2026-12-11 05:51 lane A:** 948 slice 7 + close (1 code commit). e2e-site cathode-cutaway D (--retries=0, 4 passed); unit cathode-cutaway, keyart-fresh; tsc -b, eslint. Shots scratchpad f948 (before: finale D/L eyes shut, settings D/L, front-collar/behind-pistol D/L), f948b (after: finale D/L). 978 baseline shots s978. No full check (lane A 22:51 ran it green).
 - **2026-12-11 05:21 lane B:** planning (978-984), 984 by inspection (no code; probe scripts/cathode-984-street.mjs).
-- **2026-12-11 04:51 lane A:** 948 slice 6 (1 code commit). e2e-site cathode-cutaway D (--retries=0, 4 passed, 1 new); unit cathode-cutaway, -cutaway-cost, keyart-fresh, cathode-face-atlas, cathode-pickup-beacon; tsc -b, eslint. Posters, face atlas, key art re-rendered. Shots scratchpad p6b (before), p6a (after) L+D. No full check (lane A 22:51 ran it green).
