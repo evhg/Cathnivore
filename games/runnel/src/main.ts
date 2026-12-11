@@ -553,6 +553,9 @@ function placeWeekValley(): void {
       const dx = ((sw / 2 + size / 2 + 4) / st.width) * 100
       spots.push([sx - dx, sy], [sx + dx, sy], [sx - dx * 2, sy], [sx + dx * 2, sy])
     }
+    // (E2E red on 40943578d, Friday 2026-12-11: that day's board and four earned keeps left none of the valley's spots
+    // free for the surveyor or his stakes, so both hid: they try the rest of the valley on a fine grid after its spots)
+    if (el.dataset.survey) for (let gy = 96; gy >= 24; gy -= 3) for (let gx = 4; gx <= 96; gx += 3) spots.push([gx, gy])
     for (let k = 0; k < spots.length && !placed; k++) {
       const [px, py] = spots[k]!
       // Plan item 259: an everyday prop stands on the fields, not on the hill crest against the sky.
@@ -3735,7 +3738,7 @@ function shotSolve(): void {
   if (game.solved) return
   const spring = puzzle.cells.findIndex((c) => c.kind === 'spring')
   const near = (i: number) => Math.abs(puzzle.cells[i]!.q - puzzle.cells[spring]!.q) + Math.abs(puzzle.cells[i]!.r - puzzle.cells[spring]!.r)
-  const last = puzzle.cells
+  const candidates = puzzle.cells
     .map((_, i) => i)
     .filter((i) => {
       const c = puzzle.cells[i]!
@@ -3743,11 +3746,15 @@ function shotSolve(): void {
       return c.kind !== 'stone' && c.kind !== 'spring' && !c.fixed && !c.reservoir && !c.bridge && rotateMask(c.solved, 1) !== c.solved
     })
     .sort((a, b) => near(a) - near(b))
-    // The nearest tile that one turn back really leaves dry (on some boards a turned tile still meets the water).
-    .find((i) => {
-      puzzle.cells.forEach((c, j) => (c.rot = j === i ? 5 : 0))
-      return !computeFlow(puzzle.cells).wet.has(i)
-    })
+  // The nearest tile that one turn back really leaves dry (on some boards a turned tile still meets the water), and
+  // first one that leaves a field dry with it (E2E red on 40943578d: on 2026-12-11's practice board the nearest such
+  // tile dried only itself, so no crop wilted for the revive spec).
+  const dries = (i: number, field: boolean) => {
+    puzzle.cells.forEach((c, j) => (c.rot = j === i ? 5 : 0))
+    const wet = computeFlow(puzzle.cells).wet
+    return !wet.has(i) && (!field || puzzle.cells.some((c, j) => c.kind === 'field' && !c.reservoir && !wet.has(j)))
+  }
+  const last = candidates.find((i) => dries(i, true)) ?? candidates.find((i) => dries(i, false))
   puzzle.cells.forEach((c, i) => {
     c.locked = false
     c.rot = i === last ? 5 : 0
