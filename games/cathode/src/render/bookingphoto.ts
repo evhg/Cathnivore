@@ -27,7 +27,9 @@ export interface BookingLook {
 const AIM_Y = 1.53;
 const LENS = { x: 0.16, y: 1.6, z: 1.38, fov: 23 };
 /** Plan item 957: the face atlas's lens: her head and the top of her collar, square, aimed between her eyes and chin. */
-export const FACE_LENS = { x: 0.09, y: 1.685, z: 0.86, aim: 1.65, fov: 22 };
+// (plan item 991 line 6: aimed lower and a step back, so the chin and the top of her neck are in the frame; at 1.65 the
+// chin sat on the image's bottom edge and the chip's top third was empty)
+export const FACE_LENS = { x: 0.09, y: 1.64, z: 0.98, aim: 1.6, fov: 22 };
 /** Plan item 957: the atlas's rim, the street's neon red-pink (linear RGB). */
 export const FACE_RIM: [number, number, number] = [0.62, 0.1, 0.19];
 /** How long her pose is run in before the shot (s at 30 fps): long enough for the stance's blend to finish. */
