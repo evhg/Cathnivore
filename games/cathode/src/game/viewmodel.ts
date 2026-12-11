@@ -503,18 +503,44 @@ function buildBlade(phone = false): GunRig {
   return r;
 }
 
-/** Cat's Cradle: a monowire on a knuckle ring, the filament glowing red and trailing past the fist. */
-function buildWire(): GunRig {
+/**
+ * Cat's Cradle: a monowire on a knuckle ring, the filament glowing red and trailing past the fist. Plan item 980:
+ * a made thing. A knurled steel toggle in her fist with brass caps; at its head the spool's housing, a red slit
+ * glowing round it where the wire pays out; a finger ring at its butt; the filament sagging out of the spool in a
+ * loose curve to a small steel weight, so it reads as a wire with weight, not a laser line.
+ */
+function buildWire(phone = false): GunRig {
   const r = rig(new THREE.Vector3(0.2, -0.2, -0.38), new THREE.Vector3(0.12, -0.16, -0.34), 70);
   const b = new THREE.Group();
-  b.add(at(cyl(0.018, 0.1, M.rubber, 14), 0, 0, 0.02)); // grip
-  b.add(at(box(0.05, 0.012, 0.02, M.steel, 0.003), 0, 0, -0.04)); // ring bar
-  b.add(at(box(0.002, 0.002, 0.7, M.red, 0.001), 0, 0.01, -0.4)); // the wire
+  const tag = <T extends THREE.Mesh>(m: T, surf: Finish): T => ((m.userData.surf = surf), m);
+  const sides = phone ? 12 : 18;
+  b.add(at(tag(cyl(0.0155, 0.1, M.steel, sides), FIN.knurl), 0, 0, 0.02));
+  for (const z of [-0.031, 0.071]) b.add(at(tag(cyl(0.0168, 0.006, M.brass, sides, 0.0172), FIN.brass), 0, 0, z));
+  // The spool housing and its glowing slit.
+  b.add(at(tag(cyl(0.021, 0.024, M.steel, sides, 0.019), FIN.housing), 0, 0, -0.046));
+  const slit = new THREE.Mesh(new THREE.TorusGeometry(0.0212, 0.0011, 4, sides * 2), M.red);
+  b.add(at(slit, 0, 0, -0.046));
+  b.add(at(tag(cyl(0.006, 0.008, M.steel, 10, 0.009), FIN.control), 0, 0, -0.061));
+  // The finger ring at the butt.
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0028, 8, sides * 2), M.steel);
+  ring.rotation.y = Math.PI / 2;
+  b.add(at(tag(ring, FIN.control), 0, -0.004, 0.088));
+  // The filament: out of the spool's nose, sagging under its weight and drifting out to the right.
+  const pts: THREE.Vector3[] = [];
+  const N = 12;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    pts.push(new THREE.Vector3(0.05 * t * t, -0.09 * Math.sin(t * Math.PI * 0.62) + 0.02 * t, -0.065 - 0.5 * t));
+  }
+  const wire = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), phone ? 24 : 40, 0.0009, 4), M.red);
+  b.add(wire);
+  const tip = pts[N]!;
+  b.add(at(tag(new THREE.Mesh(new THREE.SphereGeometry(0.0042, 10, 8), M.steel), { ...FIN.control, rough: 0.2 }), tip.x, tip.y, tip.z - 0.003));
   b.rotation.x = 0.5;
   b.position.set(0, 0.02, 0);
   r.root.add(b);
   r.action = b;
-  r.muzzle.position.set(0, 0.2, -0.6);
+  r.muzzle.position.copy(tip.clone().applyEuler(b.rotation).add(b.position));
   attachHands(r, [0, 0, 0.03], null, 0, b);
   return r;
 }
@@ -668,7 +694,7 @@ export function buildGun(model: GunModel, phone = false): GunRig {
     : model === "pistol" ? buildPistol(phone)
     : model === "sledge" ? buildSledge(phone)
     : model === "blade" ? buildBlade(phone)
-    : buildWire();
+    : buildWire(phone);
   // Older builds fold into the kit: a few merged meshes per moving part, the kit's shading and wear.
   if (model !== "pistol") {
     adoptMeshes(r.root, [r.action, r.mag].filter((x): x is THREE.Object3D => !!x), phone);
