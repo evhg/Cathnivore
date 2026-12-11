@@ -146,12 +146,13 @@ const jobs = {
     // Plan item 984 line 5: and the case file (#loading) closed: it eases its figure to 100% on its own frames, dozens
     // under SwiftShader, and stays over a street that already reports frames (ns-street-D was the case file).
     const drawn = () => p.waitForFunction(() => (window.cathode?.stats?.frames ?? 0) >= 3 && !!document.getElementById('loading')?.hidden, null, { timeout: 400000 }).then(() => true, () => false)
-    await p.goto(`${base}/nightshift/?play&class=ghost${s === 'D' ? '' : '&rs=0.5'}`)
+    // Plan item 981: P at full scale too (a phone draws its world at 0.85 of 2x, not at half): at rs=0.5 the critique
+    // read the street as 'near-black mud' and its signs as haze that no phone shows. It drew in under 45 s at 2x.
+    await p.goto(`${base}/nightshift/?play&class=ghost`)
     if (!(await drawn())) {
-      if (s !== 'D') throw new Error(`ns-street-${s}: the street never drew in 400 s`)
-      console.log(`ns-street-D: the full-scale street never drew in 400 s; shooting it at rs=0.5`)
+      console.log(`ns-street-${s}: the full-scale street never drew in 400 s; shooting it at rs=0.5`)
       await p.goto(`${base}/nightshift/?play&class=ghost&rs=0.5`)
-      if (!(await drawn())) throw new Error('ns-street-D: the street never drew at rs=0.5 either')
+      if (!(await drawn())) throw new Error(`ns-street-${s}: the street never drew at rs=0.5 either`)
     }
     // Plan item 665: item 639 holds the weapon below the frame until her first input, and a critique read the
     // untouched arrival as 'nothing in hand': shoot the street as it plays, after an input.
