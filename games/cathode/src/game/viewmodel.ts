@@ -340,21 +340,106 @@ function buildSledge(): GunRig {
   return r;
 }
 
-/** Night Shift: a short black-bladed security machete, quick and quiet. */
-function buildBlade(): GunRig {
-  const r = rig(new THREE.Vector3(0.2, -0.2, -0.38), new THREE.Vector3(0.12, -0.16, -0.34), 70);
+/**
+ * A flat blade part from a side profile: `top` and `bottom` run from the guard (u = 0) toward the tip (-Z),
+ * as [u, v] in metres, v up. Extruded `thick` across X (centred), the faces' rims bevelled.
+ */
+function bladePlate(top: Array<[number, number]>, bottom: Array<[number, number]>, thick: number, bevel: number): THREE.BufferGeometry {
+  const sh = new THREE.Shape();
+  sh.moveTo(top[0]![0], top[0]![1]);
+  for (const [u, v] of top.slice(1)) sh.lineTo(u, v);
+  for (const [u, v] of [...bottom].reverse()) sh.lineTo(u, v);
+  sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth: thick - bevel * 2, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1, curveSegments: 4 });
+  g.translate(0, 0, -(thick - bevel * 2) / 2);
+  g.rotateY(Math.PI / 2); // the profile's u runs down -Z, the extrusion across X
+  g.deleteAttribute("uv");
+  return g;
+}
+
+/**
+ * Night Shift: a short black-bladed security machete, quick and quiet. Plan item 980: a made tool, not a slab on
+ * a stick. A drop-point blade that widens toward its belly, coated black with the honed edge bright along its
+ * length and the spine worn to steel; a short finger guard; an oval handle in black micarta scales on a full tang,
+ * three steel rivets through them, a paracord wrap where her fist sits, a steel pommel with a lanyard ring. Held
+ * like the Pin, forward and leaning out to the right.
+ */
+function buildBlade(phone = false): GunRig {
+  const r = rig(phone ? new THREE.Vector3(0.16, -0.16, -0.38) : new THREE.Vector3(0.185, -0.178, -0.38), new THREE.Vector3(0.12, -0.16, -0.34), 70);
   const b = new THREE.Group();
-  b.add(at(cyl(0.016, 0.13, M.rubber, 14), 0, 0, 0.02)); // handle
-  b.add(at(box(0.07, 0.01, 0.02, M.steel, 0.003), 0, 0, -0.05)); // guard
-  const blade = at(box(0.006, 0.045, 0.42, M.blued, 0.002), 0, 0.005, -0.28);
-  b.add(blade);
-  b.add(at(box(0.002, 0.008, 0.4, M.steel, 0.001), 0, -0.018, -0.28)); // edge
-  b.rotation.x = 1.0;
+  const tag = <T extends THREE.Mesh>(m: T, surf: Finish): T => ((m.userData.surf = surf), m);
+  const coat: Finish = { color: 0x2a2d33, metal: 0.45, rough: 0.36, coat: 0.5, band: "peel", wear: 0.8 };
+  const honed: Finish = { color: 0xc8ced6, metal: 1, rough: 0.1, coat: 0.2, band: "brushed", scale: 2, wear: 0 };
+  const spine: Finish = { color: 0x8c939c, metal: 1, rough: 0.22, band: "brushed", wear: 1 };
+  const micarta: Finish = { color: 0x17171a, metal: 0, rough: 0.55, coat: 0.2, band: "grain", scale: 1.4, wear: 0.7 };
+  const cord: Finish = { color: 0x1e2024, metal: 0, rough: 0.85, sheen: 0.2, band: "nylon", wear: 0.4 };
+  const L = 0.36;
+  // The blade's profile (u back from the guard; the tip at u = L): the spine straight, dropping to the point over its
+  // last fifth; the edge sweeping down from a short ricasso into a deep belly, then rising to the point.
+  const top: Array<[number, number]> = [];
+  const bottom: Array<[number, number]> = [];
+  for (let i = 0; i <= 14; i++) {
+    const u = (i / 14) * L;
+    const t = u / L;
+    const drop = Math.max(0, (t - 0.78) / 0.22);
+    top.push([u, 0.017 - 0.024 * drop * drop]);
+    const belly = Math.sin(Math.min(1, t / 0.86) * Math.PI * 0.62) * 0.012;
+    const toTip = Math.max(0, (t - 0.86) / 0.14);
+    bottom.push([u, THREE.MathUtils.lerp(-0.019 - belly, -0.007, toTip * toTip * (3 - 2 * toTip))]);
+  }
+  bottom[0] = [0, -0.016];
+  bottom[bottom.length - 1] = [L, top[top.length - 1]![1]];
+  const body = bladePlate(top, bottom.map(([u, v], i) => [u, i === bottom.length - 1 ? v : v + 0.0055]), 0.0052, 0.0012);
+  b.add(at(tag(new THREE.Mesh(body, M.blued), coat), 0, 0, -0.02));
+  // The honed edge: a thinner band along the bottom, standing out under the coated flats.
+  const edge = bladePlate(
+    bottom.map(([u, v], i) => [u, i === bottom.length - 1 ? v : v + 0.0075]),
+    bottom,
+    0.0024,
+    0.0006,
+  );
+  b.add(at(tag(new THREE.Mesh(edge, M.steel), honed), 0, 0, -0.02));
+  // The spine worn bright where it rides the sheath.
+  const sp = bladePlate(top.slice(0, 12), top.slice(0, 12).map(([u, v]) => [u, v - 0.0022]), 0.0056, 0.0008);
+  b.add(at(tag(new THREE.Mesh(sp, M.steel), spine), 0, 0.0004, -0.02));
+  // The finger guard: a short lower quillon, its tip rounded.
+  b.add(at(tag(box(0.012, 0.03, 0.007, M.steel, 0.0028), { ...spine, color: 0x4a4f57 }), 0, -0.008, -0.016));
+  // The handle: an oval on the tang, scales and rivets, the cord wrap where the fist sits.
+  const h = cyl(0.0165, 0.13, M.rubber, phone ? 12 : 18, 0.0175);
+  h.scale.set(0.72, 1.12, 1);
+  b.add(at(tag(h, micarta), 0, -0.002, 0.048));
+  // The tang's edge between the scales, a steel line down the handle's back and belly.
+  b.add(at(tag(box(0.0034, 0.0405, 0.13, M.steel, 0.0012), spine), 0, -0.002, 0.048));
+  for (const z of [0.004, 0.058, 0.1])
+    for (const sx of [1, -1]) {
+      const rv = cyl(0.0032, 0.0016, M.steel, 10);
+      rv.rotation.y = Math.PI / 2;
+      b.add(at(tag(rv, { ...spine, rough: 0.16 }), sx * 0.0121, -0.002, z));
+    }
+  // Paracord: a wound band over the middle of the handle (between the rivets), in a slanted helix.
+  const helix: THREE.Vector3[] = [];
+  for (let i = 0; i <= 120; i++) {
+    const t = i / 120;
+    const a = t * Math.PI * 2 * 9;
+    helix.push(new THREE.Vector3(Math.cos(a) * 0.0128, -0.002 + Math.sin(a) * 0.0196, 0.016 + t * 0.036));
+  }
+  b.add(tag(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(helix), phone ? 120 : 200, 0.0019, phone ? 4 : 5), M.rubber), cord));
+  // The pommel: a steel cap and the lanyard ring through it.
+  const pm = cyl(0.0175, 0.012, M.steel, phone ? 12 : 18, 0.014);
+  pm.scale.set(0.75, 1.1, 1);
+  b.add(at(tag(pm, spine), 0, -0.002, 0.119));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0075, 0.0016, 6, phone ? 12 : 18), M.steel);
+  ring.rotation.y = Math.PI / 2;
+  b.add(at(tag(ring, { ...spine, rough: 0.16 }), 0, -0.002, 0.13));
+  // Rolled about its length, the edge turned out, so the flat faces her eye (square on it was a line, the spine).
+  b.rotation.set(0.45, phone ? -0.3 : -0.6, -0.9);
   b.position.set(0, 0.02, 0);
   r.root.add(b);
   r.action = b;
-  r.muzzle.position.set(0, 0.3, -0.25);
-  attachHands(r, [0, 0, 0.03], null, 0, b);
+  // The tip: the swing trail follows it.
+  r.muzzle.position.copy(new THREE.Vector3(0, -0.002, -0.02 - L).applyEuler(b.rotation).add(b.position));
+  attachHands(r, [0, 0, 0.045], null, 0, b);
+  r.shoulderR = phone ? new THREE.Vector3(0.36, -0.42, 0.22) : new THREE.Vector3(0.4, -0.44, 0.22);
   return r;
 }
 
@@ -522,7 +607,7 @@ export function buildGun(model: GunModel, phone = false): GunRig {
     model === "pin" ? buildPin(phone)
     : model === "pistol" ? buildPistol(phone)
     : model === "sledge" ? buildSledge()
-    : model === "blade" ? buildBlade()
+    : model === "blade" ? buildBlade(phone)
     : buildWire();
   // Older builds fold into the kit: a few merged meshes per moving part, the kit's shading and wear.
   if (model !== "pistol") {
