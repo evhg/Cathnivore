@@ -143,7 +143,9 @@ const jobs = {
     // caught the loading board at 91%), so wait up to 400 s.
     // Plan item 869: and never shoot the case board as 'the street': when the full-scale street hasn't drawn by then,
     // say so and shoot it at half scale like P (the D HUD is what critiques need); if that fails too, no shot.
-    const drawn = () => p.waitForFunction(() => (window.cathode?.stats?.frames ?? 0) >= 3, null, { timeout: 400000 }).then(() => true, () => false)
+    // Plan item 984 line 5: and the case file (#loading) closed: it eases its figure to 100% on its own frames, dozens
+    // under SwiftShader, and stays over a street that already reports frames (ns-street-D was the case file).
+    const drawn = () => p.waitForFunction(() => (window.cathode?.stats?.frames ?? 0) >= 3 && !!document.getElementById('loading')?.hidden, null, { timeout: 400000 }).then(() => true, () => false)
     await p.goto(`${base}/nightshift/?play&class=ghost${s === 'D' ? '' : '&rs=0.5'}`)
     if (!(await drawn())) {
       if (s !== 'D') throw new Error(`ns-street-${s}: the street never drew in 400 s`)
