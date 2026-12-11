@@ -129,12 +129,11 @@ test('the stat sheet reads at 4.5:1 on its plate; the phone names are 15 px and 
   expect(plate.title, ps).toBe(false)
   expect(plate.ghosts, ps).toBe(1)
   expect(plate.rows.length, ps).toBe(3)
-  // Plan item 709: the trees are one line of stamps; 'What they do' opens each to its effect (item 397's rows).
-  for (const r of plate.rows) expect(!r.shown && r.text.length > 8, ps).toBe(true)
-  await page.locator('.cp-trees-more').click()
-  const opened = await page.locator('.cp-sheet .skill-row .cp-tree-theme').evaluateAll((els) => els.map((e) => (e as HTMLElement).offsetParent !== null && parseFloat(getComputedStyle(e).fontSize) >= 12))
-  expect(opened, ps).toEqual([true, true, true])
-  await page.locator('.cp-trees-more').click()
+  // Plan item 990 (over item 709's line of stamps): at 390x844 each tree shows its effect from the start, as at D,
+  // and the sheet, its hold bar included, still fits the first screen.
+  for (const r of plate.rows) expect(r.shown && r.text.length > 8 && r.size >= 12, ps).toBe(true)
+  await expect(page.locator('.cp-trees-more')).toBeHidden()
+  expect((await page.locator('.cp-hold').boundingBox())!.y + (await page.locator('.cp-hold').boundingBox())!.height).toBeLessThanOrEqual(844)
   // Plan item 709 slice 3: the stats are one row of four ring dials (40 px); a tap opens the bars read against the
   // field (item 559's bars with her lead), and a second tap folds them.
   const statRow = () =>
@@ -944,16 +943,20 @@ test('upright phone: the picked role, its gun and the hold in view; tabs 44 px a
   const picked = await lum(m.tabs[2]!)
   const others = await Promise.all([0, 1, 3, 4].map((i) => lum(m.tabs[i]!)))
   for (const o of others) expect((Math.max(picked, o) + 0.05) / (Math.min(picked, o) + 0.05), 'picked rule against another').toBeGreaterThanOrEqual(3)
-  // The trees are one line of stamps until 'What they do' opens them to what each does.
-  const tops = await page.locator('.cp-tree').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)))
-  expect(new Set(tops).size, 'the trees on one line').toBe(1)
-  await expect(page.locator('.cp-tree-theme').first()).toBeHidden()
+  // The trees show what each does (plan item 990: from the start at 844 tall; item 709's 'What they do' toggle opens
+  // them on a shorter phone).
   const more = page.locator('.cp-trees-more')
-  await expect(more).toHaveAttribute('aria-expanded', 'false')
-  expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(44)
-  await more.click()
-  await expect(more).toHaveAttribute('aria-expanded', 'true')
-  await expect(page.locator('.cp-tree-theme').first()).toBeVisible()
+  if ((page.viewportSize()?.height ?? 0) >= 800) {
+    await expect(page.locator('.cp-tree-theme').first()).toBeVisible()
+    await expect(more).toBeHidden()
+  } else {
+    await expect(page.locator('.cp-tree-theme').first()).toBeHidden()
+    await expect(more).toHaveAttribute('aria-expanded', 'false')
+    expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await more.click()
+    await expect(more).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.locator('.cp-tree-theme').first()).toBeVisible()
+  }
 })
 
 // Plan item 932: the class pick as a kit-up. Cycling the classes, each one's pose has its own weapon in her hand

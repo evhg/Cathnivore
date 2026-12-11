@@ -3973,6 +3973,8 @@ body:has(.hud-pause:not([hidden])) .look-hint { visibility: hidden; }
     cursor: pointer;
   }
   .cp-sheet[data-dossier].cp-trees-open .cp-trees-more { align-self: flex-end; min-height: 32px; } /* px-ok */
+  /* Plan item 990: shown from the start on a tall phone, the perks need no toggle */
+  .cp-sheet[data-dossier].cp-trees-shown .cp-trees-more { display: none; }
 }
 .cp-trees-wrap { display: contents; }
 .cp-trees-more { display: none; }
@@ -4007,7 +4009,14 @@ body:has(.hud-pause:not([hidden])) .look-hint { visibility: hidden; }
     -webkit-mask: radial-gradient(closest-side, transparent 72%, var(--ink) 74% 99%, transparent);
     mask: radial-gradient(closest-side, transparent 72%, var(--ink) 74% 99%, transparent);
   }
-  .cp-sheet[data-dossier]:not(.cp-stats-open) :is(.cp-bar-fill, .cp-tick, .cp-mark, .cp-avg) { display: none; }
+  .cp-sheet[data-dossier]:not(.cp-stats-open) :is(.cp-bar-fill, .cp-tick, .cp-mark) { display: none; }
+  /* Plan item 990: the five classes' average marked on each ring (an ink notch across the band, where the arc of 270deg
+     from 225deg reaches it), so her lead beside the ring ('+7', '\2212 6') reads against something you can see. */
+  .cp-sheet[data-dossier]:not(.cp-stats-open) .cp-avg {
+    display: block; position: absolute; left: 50%; top: 50%; width: 3px; height: 10px; margin: -5px 0 0 -1.5px; /* px-ok */
+    background: var(--card-ink, var(--ink)); box-shadow: none;
+    transform: rotate(calc(225deg + var(--t) * 270deg)) translateY(-16px); /* px-ok: the band's middle */
+  }
   .cp-sheet[data-dossier]:not(.cp-stats-open) .cp-attr-n { grid-area: ring; place-self: center; text-align: center; font-size: var(--fs-2); }
   .cp-sheet[data-dossier]:not(.cp-stats-open) .cp-attr-d { grid-area: lead; align-self: start; min-width: 0; text-align: left; font-size: var(--fs-3); }
 }

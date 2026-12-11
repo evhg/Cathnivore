@@ -331,6 +331,13 @@ export function openClassPick(host: HTMLElement, onPick: (cls: ClassId) => void,
     treesMore.setAttribute("aria-expanded", String(open));
     treesMore.textContent = open ? "Fold" : "What they do";
   });
+  // Plan item 990: on an upright phone 800 px or taller the three perks show what they do from the start, as at D (the
+  // sheet still fits the first screen); the toggle is hidden there. A shorter phone keeps item 709's line of stamps.
+  if (typeof matchMedia === "function" && matchMedia("(max-width: 700px) and (orientation: portrait) and (min-height: 800px)").matches) {
+    sheet.classList.add("cp-trees-open", "cp-trees-shown");
+    treesMore.setAttribute("aria-expanded", "true");
+    treesMore.textContent = "Fold";
+  }
 
   // ---- the commit: hold the bar ----
   // Plan item 40: on an upright phone the sheet runs past the screen, so the foot (a "more below" cue over the
