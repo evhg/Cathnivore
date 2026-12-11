@@ -13,8 +13,8 @@ describe('the valley walker', () => {
     expect([...WALK_STOPS].sort((a, b) => a - b)).toEqual(WALK_STOPS)
     expect(WALK_POSES[4]).toBe('wave')
   })
-  it('stands 64 px tall on a phone and larger on wider valleys', () => {
-    expect(walkerHeight(386)).toBe(64)
-    expect(walkerHeight(1022)).toBeGreaterThan(64)
+  it('stands 72 px tall on a phone and larger on wider valleys (plan item 979: 1.6x Bea)', () => {
+    expect(walkerHeight(386)).toBe(72)
+    expect(walkerHeight(1022)).toBeGreaterThan(72)
   })
 })

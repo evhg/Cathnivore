@@ -102,5 +102,7 @@ export function walkStop(share: number, solved: boolean): number {
 
 /** Her height in CSS px for the valley frame's width: 64 on a phone, 80 on a tablet, 96 on a desktop. */
 export function walkerHeight(frameWidth: number): number {
-  return frameWidth < 600 ? 64 : frameWidth < 900 ? 80 : 96
+  // (plan item 979: one scale for the cast: she stands 1.6x her six-year-old's height or more, styles.css's
+  // .bea-runner, so she grew from 64/80/96 as Bea came down to the valley's scale)
+  return frameWidth < 600 ? 72 : frameWidth < 900 ? 88 : 116
 }

@@ -237,8 +237,9 @@ test('after a solve Bea stands by the new plant, large enough to read', async ({
   })
   test.skip(m.garden === 0, 'no valley garden at this size')
   expect(m.h).toBeGreaterThanOrEqual(innerWidthOf(page) >= 1100 ? 48 : 28)
-  // Plan item 697: at D the garden is the payoff: Bea 70 px or more as drawn (item 660's box drew her about 30)
-  if (innerWidthOf(page) >= 1100) expect(m.drawn).toBeGreaterThanOrEqual(70)
+  // Plan item 697: at D the garden is the payoff: Bea 56 px or more as drawn (item 660's box drew her about 30; plan
+  // item 979 holds her to a six-year-old beside her mum, 1/1.6 of the valley's Cath, so not item 914's 120)
+  if (innerWidthOf(page) >= 1100) expect(m.drawn).toBeGreaterThanOrEqual(56)
   expect(m.gap).toBeLessThanOrEqual(24)
   expect(m.onSign).toBe(false)
 })
@@ -591,9 +592,10 @@ test('under reduced motion the on-board postcard shows at once', async ({ page }
   expect(await page.locator('#win-strip').evaluate((el) => parseFloat(getComputedStyle(el).animationDuration))).toBeLessThanOrEqual(0.2)
 })
 
-// Plan item 914: Bea's run out is the solve's other half: once in her garden she stands 120 px+ drawn at D and 70 px+
-// on a phone, and the result card never covers her.
-test('after a solve Bea stands 120 px+ at D, 70 px+ on a phone, clear of the card', async ({ page }) => {
+// Plan item 914: Bea's run out is the solve's other half: once in her garden she stands 56 px+ drawn at D and 36 px+
+// on a phone (item 914's 120 and 70 stood her 1.5x her mum: plan item 979 brought her to the valley's scale, 1/1.6 of
+// Cath's walker, runnel-bea.spec.ts), and the result card never covers her.
+test('after a solve Bea stands 56 px+ at D, 36 px+ on a phone, clear of the card', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/runnel/?nohelp&shotsolve')
   await page.locator('[data-last]').click()
@@ -610,6 +612,6 @@ test('after a solve Bea stands 120 px+ at D, 70 px+ on a phone, clear of the car
     return { drawn: bottom - top, desk: matchMedia('(min-width: 1100px) and (min-height: 640px)').matches, card: left < s.right && right > s.left && top < s.bottom && bottom > s.top, garden: document.querySelector('.bea-garden')!.getBoundingClientRect().width }
   })
   test.skip(m.garden === 0, 'no valley garden at this size')
-  expect(m.drawn).toBeGreaterThanOrEqual(m.desk ? 120 : 70)
+  expect(m.drawn).toBeGreaterThanOrEqual(m.desk ? 56 : 36)
   expect(m.card).toBe(false)
 })
