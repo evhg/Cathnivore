@@ -459,6 +459,40 @@ const PAINT: Record<LandmarkKind, Painter> = {
       ctx.restore();
     }
   },
+  // Plan item 982: Sandbag Sunday's wall, seen from above: two staggered rows of fat hessian sacks on churned mud.
+  sandbags(ctx, x, y, w, h, s) {
+    ctx.fillStyle = "rgba(110,90,60,0.35)";
+    ctx.beginPath();
+    ctx.roundRect(x + s * 0.06, y + s * 0.06, w - s * 0.12, h - s * 0.12, s * 0.1);
+    ctx.fill();
+    const across = w >= h;
+    const len = across ? w : h;
+    const n = Math.max(3, Math.round((len / s) * 3.2));
+    for (let row = 0; row < 2; row++)
+      for (let k = 0; k < n - row; k++) {
+        const t = (k + 0.5 + row * 0.5) / n;
+        const cx = across ? x + w * t : x + w * (0.4 + row * 0.22);
+        const cy = across ? y + h * (0.4 + row * 0.22) : y + h * t;
+        shadow(ctx, cx + s * 0.03, cy + s * 0.06, s * 0.15, s * 0.05, 0.25);
+        inked(ctx, row ? "#c9b48a" : "#d6c39a", s, () => ctx.ellipse(cx, cy, s * (across ? 0.15 : 0.1), s * (across ? 0.1 : 0.15), 0, 0, Math.PI * 2), 0.015);
+      }
+  },
+  // Plan item 982: Dozer Alley's yellow dozer, blade down, parked on its own scrape.
+  dozer(ctx, x, y, w, h, s) {
+    ctx.fillStyle = "rgba(120,100,70,0.35)";
+    ctx.beginPath();
+    ctx.roundRect(x + s * 0.06, y + s * 0.06, w - s * 0.12, h - s * 0.12, s * 0.1);
+    ctx.fill();
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    const bw = s * 0.7;
+    const bh = s * 0.48;
+    shadow(ctx, cx + s * 0.08, cy + bh * 0.6, bw * 0.6, s * 0.1, 0.3);
+    for (const sy of [-1, 1]) inked(ctx, "#3b3029", s, () => ctx.roundRect(cx - bw / 2, cy + sy * bh * 0.42 - s * 0.07, bw, s * 0.14, s * 0.05), 0.012);
+    inked(ctx, "#f2b630", s, () => ctx.roundRect(cx - bw * 0.36, cy - bh * 0.34, bw * 0.62, bh * 0.68, s * 0.05), 0.015);
+    inked(ctx, "#2b2f36", s, () => ctx.roundRect(cx - bw * 0.2, cy - bh * 0.22, bw * 0.26, bh * 0.44, s * 0.03), 0.012);
+    inked(ctx, "#c99a26", s, () => ctx.roundRect(cx + bw * 0.34, cy - bh * 0.55, s * 0.08, bh * 1.1, s * 0.02), 0.015);
+  },
   // Plan item 982: Hollowell's hoarding, seen from above at the field's angle: two posts, a white board with the orange
   // band and the brand's slash, its shadow laid on trampled grass.
   billboard(ctx, x, y, w, h, s) {

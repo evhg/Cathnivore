@@ -4164,6 +4164,31 @@ export function buildLandmark(kind: LandmarkKind, w: number, d: number, seed = 1
       }
       break;
     }
+    case "sandbags": {
+      // Plan item 982: two staggered courses of hessian sacks along the cells' long way.
+      g.add(box(w - 0.16, 0.02, d - 0.16, matte("#7a6446"), 0, 0, 0));
+      const across = w >= d;
+      const len = (across ? w : d) - 0.3;
+      const n = Math.max(3, Math.round(len * 3.2));
+      for (let row = 0; row < 2; row++)
+        for (let k = 0; k < n - row; k++) {
+          const t = -len / 2 + ((k + 0.5 + row * 0.5) * len) / n;
+          const sack = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), matte(row ? "#c9b48a" : "#d6c39a"));
+          sack.scale.set(across ? 1.4 : 0.9, 0.7, across ? 0.9 : 1.4);
+          sack.position.set(across ? t : row * 0.1 - 0.05, 0.06 + row * 0.12, across ? row * 0.1 - 0.05 : t);
+          g.add(sack);
+        }
+      break;
+    }
+    case "dozer": {
+      // Plan item 982: Hollowell's yellow dozer parked, blade down, on a mud scrape.
+      g.add(box(w - 0.16, 0.02, d - 0.16, matte("#7a6446"), 0, 0, 0));
+      for (const z of [-0.16, 0.16]) g.add(box(0.56, 0.12, 0.1, matte("#3b3029"), 0, 0.02, z));
+      g.add(box(0.42, 0.18, 0.3, matte("#f2b630"), -0.04, 0.14, 0));
+      g.add(box(0.2, 0.2, 0.24, matte("#2b2f36"), -0.1, 0.32, 0));
+      g.add(box(0.05, 0.16, 0.46, matte("#c99a26"), 0.33, 0.02, 0));
+      break;
+    }
     case "billboard": {
       // Plan item 982: Hollowell's hoarding on two posts, its face to the camera: white board, the orange band and slash.
       g.add(box(w - 0.16, 0.02, d - 0.16, matte("#8a8273"), 0, 0, 0));

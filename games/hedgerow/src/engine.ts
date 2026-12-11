@@ -1506,7 +1506,9 @@ export type LandmarkKind =
   | "windmill"
   | "lock"
   | "silo"
-  | "billboard";
+  | "billboard"
+  | "sandbags"
+  | "dozer";
 
 /** A level's landmarks. */
 export function landmarks(level: Pick<Level, "setPieces">): Array<Extract<SetPiece, { kind: "landmark" }>> {
