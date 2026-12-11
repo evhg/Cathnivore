@@ -46,12 +46,19 @@ export function spineName(card: Element): string {
   copy
     .querySelectorAll('svg, .action-effect, .action-pick, .action-more, .action-region, .action-word, .visually-hidden, .action-family-where, .action-colon, .action-remove, .action-why-not')
     .forEach((n) => n.remove())
-  return (copy.textContent ?? '')
+  const name = (copy.textContent ?? '')
     // (soft hyphens stay: a long one-word name breaks at one onto its spine's second line)
     .replace(/\s+/g, ' ')
     .replace(/^(Buy|Scheme:)\s+/, '')
     .replace(/\s*[:…].*$/, '')
     .trim()
+  return SPINE_SHORT[name] ?? name
+}
+
+/** Spines for the names too long for two lines up a 375 px phone's card (about 80 px): the card's face keeps the
+ *  full name. (A name over 20 letters, tests/hand-fan.test.ts.) */
+export const SPINE_SHORT: Record<string, string> = {
+  'Wholesome Hollow Contract': 'Hollow Contract',
 }
 
 /** A spine name longer than this sets on two lines in the label size, so it stays whole up a phone card. */

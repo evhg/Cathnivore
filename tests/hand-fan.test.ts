@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { FAN_LIFT_MIN, FAN_LIFT_W, FAN_STRIP_MIN, SPINE_LONG, fanLayout, fanLiftWidth, spineLength } from '../src/ui/handFan'
+import { readFileSync, readdirSync } from 'node:fs'
+import { FAN_LIFT_MIN, SPINE_SHORT, FAN_LIFT_W, FAN_STRIP_MIN, SPINE_LONG, fanLayout, fanLiftWidth, spineLength } from '../src/ui/handFan'
 
 // Plan item 978: the phone hand as one held fan, the lifted card whole and every other card a strip with its name.
 // (spineName reads the DOM; e2e/phone-hand-whole.spec.ts checks the names the spines show.)
@@ -50,5 +51,13 @@ describe('spine names', () => {
     expect(spineLength('Recon\u00adnaissance')).toBe(14)
     expect(spineLength('Recon\u00adnaissance')).toBeGreaterThan(SPINE_LONG)
     expect(spineLength('Open Stall')).toBeLessThanOrEqual(SPINE_LONG)
+  })
+  it('gives every card name over 21 letters a short spine (two lines up a 375 px card hold about 21)', () => {
+    const dir = new URL('../src/content/', import.meta.url)
+    const names = readdirSync(dir)
+      .filter((f) => f.endsWith('.ts'))
+      .flatMap((f) => [...readFileSync(new URL(f, dir), 'utf8').matchAll(/name: '([^']+)'/g)].map((m) => m[1]!))
+    for (const n of names.filter((n) => spineLength(n) > 21)) expect(SPINE_SHORT[n], n).toBeTruthy()
+    for (const s of Object.values(SPINE_SHORT)) expect(spineLength(s)).toBeLessThanOrEqual(21)
   })
 })
