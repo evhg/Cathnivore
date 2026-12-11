@@ -298,6 +298,9 @@ const STANDING: Record<Crop, { colour: string; s: number; sy: number }> = {
 };
 
 /** Plan item 469: Saltmarsh's three beds in 3D (2D's fills in fieldkitart.ts): the texture they borrow and their tint. */
+/** Plan item 968: Saltmarsh's beds were lifted (items 469, 627) to stand apart from a lane darker than them; with the
+ *  lane a pale gravel road they matched it (l27 road over plots 1.0 at D), so they sit at half. */
+const MARSH_DIM = 0.5;
 const MARSH_BED = {
   samphire: { base: "sward", tint: "#9cc88a" },
   // Plan item 469: on the fine sward, not the clover blobs (a critique read the plots as blotchy); a mauve grey under
@@ -1056,7 +1059,7 @@ export function buildGround(level: Level, opts: { phone?: boolean; wet?: boolean
         const turn = across ? 0 : Math.PI / 2;
         const jitter = deco();
         const fieldJitter = field ? (((fc * 73 + fr * 151 + level.id * 29) % 97) + 0.5) / 97 : jitter;
-        const tint = new THREE.Color(marsh ? marsh.tint : bedTint[base]).multiplyScalar((0.92 + fieldJitter * 0.16) * (phone ? (PHONE_BED[act] ?? 1.2) : 1));
+        const tint = new THREE.Color(marsh ? marsh.tint : bedTint[base]).multiplyScalar((marsh ? MARSH_DIM : 1) * (0.92 + fieldJitter * 0.16) * (phone ? (PHONE_BED[act] ?? 1.2) : 1));
         beds[base].push({ x: c + 0.5, y: h, z: r + 0.5, ry: turn, s: 1, sy: 1, color: tint });
         bedTints.set(`${c},${r}`, tint);
         plotBedLooks.set(`${c},${r}`, look);
