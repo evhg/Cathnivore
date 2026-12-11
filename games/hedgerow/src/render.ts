@@ -32,6 +32,7 @@ import {
   plotKind,
   barnAt,
   isPlot,
+  laneCellsOf,
   isProtected,
   oakAt,
   type EnemyKind,
@@ -100,6 +101,34 @@ export function fieldReach(kind: TowerKind, tier: number, path?: readonly number
   const fit = fieldFit(kind, tier, path, FIELD_TOWER);
   const r = towerReach(kind, tier, path);
   return { up: r.up * FIELD_TOWER * fit.scale + fit.lift, half: r.half * FIELD_TOWER * fit.scale * fit.squeeze, fit };
+}
+
+/** Share of a tower's sprite drawn over a lane cell (its sails or roof over the road above) while a vehicle is there. */
+export const OVER_ROAD_ALPHA = 0.2;
+
+/**
+ * Plan item 974: draws `paint` whole off the road, and at `alpha` inside `road`'s cells (canvas px), so a tower's
+ * overhang never hides the lorries behind it. No road cells, or a whole alpha: one plain pass.
+ */
+export function ghostOverRoad(ctx: CanvasRenderingContext2D, road: readonly Rect[], alpha: number, paint: () => void): void {
+  if (!road.length || alpha >= 0.99) {
+    paint();
+    return;
+  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(-1e5, -1e5, 2e5, 2e5);
+  for (const r of road) ctx.rect(r.x, r.y, r.w, r.h);
+  ctx.clip("evenodd");
+  paint();
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath();
+  for (const r of road) ctx.rect(r.x, r.y, r.w, r.h);
+  ctx.clip();
+  ctx.globalAlpha *= alpha;
+  paint();
+  ctx.restore();
 }
 
 /**
@@ -1523,6 +1552,27 @@ export class Renderer {
       const half = Math.max(0.5, reach.half) * s;
       const cover = { x: X(tw.col + 0.5) - half, y: Y(tw.row + 0.5) - up, w: half * 2, h: s * 0.5 + up };
       this.towerCovers.push(cover);
+      // Plan item 974: the lane cells its sprite reaches into (the sails or roof over the road above, a wide plinth
+      // beside a bend); the part of it there is drawn as a ghost, so the road and its vehicles read through.
+      const roadUnder: Rect[] = [];
+      {
+        const pad = 0.15 * s;
+        const x0 = cover.x - pad, x1 = cover.x + cover.w + pad, y0 = cover.y - pad, y1 = cover.y + cover.h + pad;
+        const lanes = laneCellsOf(level);
+        for (let r = Math.floor((y0 - offY) / s); r <= Math.floor((y1 - offY) / s); r++)
+          for (let c = Math.floor((x0 - offX) / s); c <= Math.floor((x1 - offX) / s); c++)
+            if (lanes.has(`${c},${r}`)) roadUnder.push({ x: X(c), y: Y(r), w: s, h: s });
+      }
+      // Whole while the road there is empty (the field between rounds keeps its full towers); a vehicle in or entering
+      // one of those cells (last frame's boxes) fades the overhang to a ghost in about 0.15 s, and back when it has gone.
+      const m = s * 0.25;
+      const under =
+        roadUnder.length > 0 &&
+        this.vehicleBoxes.some((v) => roadUnder.some((r) => v.x < r.x + r.w + m && v.x + v.w > r.x - m && v.y < r.y + r.h + m && v.y + v.h > r.y - m));
+      const goal = under ? OVER_ROAD_ALPHA : 1;
+      const was = this.overRoad.get(tw.id) ?? 1;
+      const ghost = this.reducedMotion ? goal : was + (goal - was) * Math.min(1, dt * 14);
+      this.overRoad.set(tw.id, ghost);
       {
         const f = towerFoot(tw.kind, tw.tier, tw.path);
         const k = FIELD_TOWER * fit.scale * s;
@@ -1532,7 +1582,7 @@ export class Renderer {
       items.push({
         y: tw.row + 0.8,
         cover,
-        draw: () => {
+        draw: () => ghostOverRoad(ctx, roadUnder, ghost, () => {
           if (pop !== 1) {
             ctx.save();
             ctx.translate(X(tw.col + 0.5), Y(tw.row + 0.8));
@@ -1621,7 +1671,7 @@ export class Renderer {
           }
           if (pop !== 1) ctx.restore();
           this.knockedOut(tw.out ?? 0, X(tw.col + 0.5), Y(tw.row + 0.5), s, t);
-        },
+        }),
       });
     }
     // Plan item 871: the hit effects (rings, sparks, chips) under the vehicles, so a busy lane still shows what is
@@ -2712,6 +2762,8 @@ export class Renderer {
    *  it meets no tower or vehicle (no ring search a frame, and no jitter). */
   private tagDock = new Map<number, { at: [number, number]; t: number }>();
   vehicleBoxes: Rect[] = [];
+  /** Plan item 974: each tower's overhang alpha over the road (1 whole, OVER_ROAD_ALPHA under a vehicle), by id. */
+  overRoad = new Map<number, number>();
   /** Plan item 825: the road this frame (a box a run of each lane, and the off-grid entry lane, CSS px). */
   roadBoxes: Rect[] = [];
   /** Plan item 706: the lanes sampled every quarter cell (CSS px), and a lane's half-width, for the badges. */
