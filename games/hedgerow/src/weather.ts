@@ -163,15 +163,16 @@ export class Weather {
       const Y = (v: number) => offY + v * s;
       const d = step / 4;
       if (kind === "rain") {
-        // wet: the field darkens and cools, a little more as the rain sets in
-        g.fillStyle = `rgba(34, 52, 78, ${0.2 + 0.08 * d})`;
-        g.fillRect(0, 0, w, h);
+        // wet: the field darkens and cools, a little more as the rain sets in. A multiply, so the pale road and the
+        // beds darken by the same factor and the lane keeps its 3:1 over the plots (item 974; a dark blue wash
+        // closed it to 2.9:1)
+        // (the tint goes straight onto the field in `tint`: a blend on this transparent layer would do nothing)
         // a sheen across the lane: a pale streak along each lane cell's top edge
         for (const k of laneCellsOf(level)) {
           const [cc, rr] = k.split(",").map(Number) as [number, number];
           const sheen = g.createLinearGradient(X(cc), Y(rr), X(cc + 1), Y(rr + 1));
           sheen.addColorStop(0, "rgba(200, 222, 240, 0.0)");
-          sheen.addColorStop(0.45, "rgba(200, 222, 240, 0.16)");
+          sheen.addColorStop(0.45, "rgba(200, 222, 240, 0.24)");
           sheen.addColorStop(1, "rgba(200, 222, 240, 0.0)");
           g.fillStyle = sheen;
           g.fillRect(X(cc), Y(rr), s, s);
@@ -191,9 +192,10 @@ export class Weather {
           g.fill();
         }
       } else {
-        // drought: the beds bleach and warm, and crack in plates that spread round by round
-        g.fillStyle = `rgba(250, 222, 160, ${0.26 + 0.08 * d})`;
-        g.fillRect(0, 0, w, h);
+        // drought: the beds bleach and warm, and crack in plates that spread round by round. Bleached as colour
+        // drained (a saturation pass) and warmed by a multiply, not a cream wash, which lifted the beds toward the
+        // pale road (item 974: 2.25:1)
+        // (the tint goes straight onto the field in `tint`)
         const lane = laneCellsOf(level);
         g.strokeStyle = "rgba(92, 60, 30, 0.55)";
         g.lineWidth = Math.max(1, s * 0.022);
@@ -223,7 +225,30 @@ export class Weather {
       }
       this.groundKey = key;
     }
+    this.tint(ctx, kind, step / 4, w, h);
     if (this.ground) ctx.drawImage(this.ground, 0, 0, w, h);
+  }
+
+  /** The weather's colour over the field so far: blends that scale the road and the beds alike. */
+  private tint(ctx: CanvasRenderingContext2D, kind: WeatherKind, d: number, w: number, h: number): void {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const W = ctx.canvas.width, H = ctx.canvas.height;
+    void w;
+    void h;
+    if (kind === "rain") {
+      ctx.globalCompositeOperation = "multiply";
+      ctx.fillStyle = `rgba(120, 146, 184, ${(0.42 + 0.12 * d).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+    } else if (kind === "drought") {
+      ctx.globalCompositeOperation = "saturation";
+      ctx.fillStyle = `rgba(150, 140, 120, ${(0.4 + 0.12 * d).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "multiply";
+      ctx.fillStyle = `rgba(255, 226, 172, ${(0.5 + 0.12 * d).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
   }
 
   /** The moving part, over the pieces. Returns how many particles were drawn. */
