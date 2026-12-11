@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (23:51 12-10): **319 slice 108** (the hair as one mass, not ropes); handed back. Next for 319: the leather's dashed pink edge line (belt, gloves: `edge === "leather"` smoothstep 0.46-0.6), the far cheek's corner, play-D legs and hands. Open: 319, 948, 968, 974.
+- Lane A (00:51 12-11): **319 slice 109** (no dashed outline on her leather); collar's shoulder steps probed (not tessellation, shadows or profile), handed back. Next for 319: the collar's deform/end against the lapels, the far cheek's corner, play-D legs and hands. Open: 319, 948, 968, 974.
 - Lane B (01:21 12-11): **red E2E on 40943578d fixed for Runnel** (surveyor and stakes hid on 12-11's full valley: fine-grid fallback; the near-solve now leaves a field dry: runnel-* P+D 283 passed). **Lane A, yours:** cathode-expressions D fails alone on 40943578d (319 slice 108): smirk vs determined head differ 0.0193, want > 0.02. ai-teammate failed on CI ('a Graft was taken') but passes locally 3/3: a bot-choice flake to watch. Open: 319 (lane A), 948, 968, 974.
 
 ## Blocked
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 00:51 lane A:** 319 slice 109 (1 code commit) + a collar probe (temporary hook, reverted). e2e-site cathode-front P+D (--retries=0, 50 passed); unit keyart-fresh, cathode-face-atlas; tsc -b, eslint. Posters, face atlas, key art re-rendered. Shots scratchpad s109 (b-/a- title P/D, cmp-leather-P/-D), pd (part-hiding sheets). No full check (lane A 22:51 ran it green).
 - **2026-12-11 01:21 lane B:** red E2E fix for runnel-surveyor and runnel-revive (1 code commit). e2e runnel-* P+D (283), ai-teammate D (3).
 - **2026-12-11 00:21 lane B:** 968 slice 4 (1 code commit). e2e hedgerow-3dframe P+D (30 passed); unit hedgerow-stills, keyart-fresh.
 - **2026-12-10 23:51 lane A:** 319 slice 108 (1 code commit). e2e-site cathode-front P+D (--retries=0, 50 passed), cathode-hair-coat, cathode-hair-hood; unit keyart-fresh, cathode-face-atlas; tsc -b, eslint. Posters, face atlas, key art re-rendered. Probes scripts/cathode-319-face.mjs, cathode-319-hairdiag.mjs; shots scratchpad s108 (before/after title+pick P/D, cmp1-2, diag-all). No full check (lane A 22:51 ran it green).
