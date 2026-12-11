@@ -231,10 +231,21 @@ export class Arm {
     // C5 review: a hard cylinder with a ring seam read as blockout. Now it flares from the wrist to a rolled hem,
     // oval like the wrist (wider than thick), with a stitched welt above the hem and a short vent on the inside.
     // Bare hands: the same shape, slimmer, in her skin, so the wrist runs from the cuff into the hand.
-    add(fore, gauntlet(phone), D.handFin, { p: [0, ARM.fore - 0.039, 0], s: bareHand ? [0.94, 1, 0.74] : [1.1, 1, 0.86] });
-    // The wrist joint fills the gap between the gauntlet and the heel of the hand, flush with the back of the
-    // hand (C5 review: a full sphere here stood proud of the palm as a smooth dome).
-    add(hand, sphere(0.0245, phone), D.handFin, { p: [0, -0.002, -0.001], s: [1.04, 1.05, 0.62] });
+    {
+      // Plan item 980: its wrist end bends partly with the hand, so a flexed wrist (the reload's turn) closes over
+      // the joint instead of opening a gap the wrist ball had to fill as a smooth dome.
+      const gg = gauntlet(phone);
+      const gy = gg.getAttribute("position");
+      add(fore, gg, D.handFin, { p: [0, ARM.fore - 0.039, 0], s: bareHand ? [0.94, 1, 0.74] : [1.1, 1, 0.86] }, (i) => {
+        const k = THREE.MathUtils.smoothstep(gy.getY(i), 0.022, 0.04) * 0.6;
+        return [
+          [fore, 1 - k],
+          [hand, k],
+        ];
+      });
+    }
+    // Plan item 980: no wrist ball. The gauntlet's end bends with the hand and closes the joint; the ball it
+    // replaced (C5) stood out of a flexed wrist as a smooth dome, the 'mitten' in the reload.
     {
       // The palm: a soft, tapered slab (narrower at the wrist, the back domed), its heel bending with the wrist.
       const pg = palm(phone, side);
@@ -663,7 +674,7 @@ export function digit(lens: number[], radii: number[], opts: { seg: number; step
 
 /**
  * The glove's gauntlet along +Y in the forearm's frame, from the hem (y = 0, toward the elbow) to the wrist
- * (y = 0.047): a flared cuff with a rolled hem, a raised stitched welt 6 mm above it, tapering into the wrist.
+ * (y = 0.04): a flared cuff with a rolled hem, a raised stitched welt 6 mm above it, tapering into the wrist.
  */
 function gauntlet(phone: boolean): THREE.BufferGeometry {
   const prof: [number, number][] = [
@@ -675,11 +686,20 @@ function gauntlet(phone: boolean): THREE.BufferGeometry {
     [0.0287, 0.0066],
     [0.0279, 0.009],
     [0.0262, 0.026],
-    [0.025, 0.047],
+    [0.0252, 0.04],
   ];
   const pts = prof.map(([r, y]) => new THREE.Vector2(r, y));
   let g: THREE.BufferGeometry = new THREE.LatheGeometry(pts, phone ? 16 : 24);
   g.deleteAttribute("uv");
+  // Plan item 980: the wrist end flattens to the hand's own section (wider than thick), so the back of the hand
+  // runs on from the glove. A round tube there stood 9 mm proud of the palm and ended in a rim with the hand
+  // poking out of it: from her eye, in the reload, the hand read as a dome in a mitten.
+  const gp = g.getAttribute("position");
+  for (let i = 0; i < gp.count; i++) {
+    const k = THREE.MathUtils.smoothstep(gp.getY(i), 0.012, 0.04);
+    gp.setX(i, gp.getX(i) * (1 - 0.08 * k));
+    gp.setZ(i, gp.getZ(i) * (1 - 0.22 * k));
+  }
   // Smooth normals on the indexed lathe (its seam column welded), then expanded.
   g.deleteAttribute("normal");
   g = mergeVertices(g, 1e-6);
@@ -752,7 +772,7 @@ function palm(phone: boolean, side: 1 | -1): THREE.BufferGeometry {
       const u = x / (PALM.w * 0.5);
       if (z > 0) {
         // The back domes across the metacarpals.
-        z *= 1 + 0.18 * (1 - u * u);
+        z *= 1 + 0.1 * (1 - u * u);
         // Knuckles and tendon valleys at the knuckle line.
         let kn = 0;
         for (const fx of FINGER_X) {
@@ -761,7 +781,9 @@ function palm(phone: boolean, side: 1 | -1): THREE.BufferGeometry {
           kn += Math.exp(-dx * dx - dy * dy);
         }
         const tendon = Math.max(0, Math.cos(u * Math.PI * 1.9)) * Math.exp(-(((t - 0.55) / 0.25) ** 2));
-        z += (0.0034 * kn + 0.0006 * tendon) * Math.min(1, z / 0.004);
+        // Plan item 980: knuckles and tendons cut deeper and the dome flatter, so from her eye the back of the
+        // hand reads by its knuckle row and not as one smooth highlight.
+        z += (0.0046 * kn + 0.0014 * tendon) * Math.min(1, z / 0.004);
       } else {
         // The heel of the hand and the thenar mound on the thumb side, the hollow of the palm between.
         const th = Math.exp(-((((x * side) + 0.012) / 0.012) ** 2) - ((t - 0.3) / 0.24) ** 2);
