@@ -181,8 +181,28 @@ export class Arm {
     add(fore, sleeve(ARM.fore - 0.055, 0.045, 0.033, { seg: phone ? 16 : 28, phone, side, elbowAt: 0 }), D.sleeveFin);
     // The turned-back trench cuff: a wider band with a rolled lip, and its button on the outside.
     add(fore, tube(0.05, 0.0375, 0.04, { seg, caps: false, phone }), D.sleeveFin, { p: [0, ARM.fore - 0.09, 0] });
-    add(fore, tube(0.006, 0.0405, 0.0405, { seg, caps: true, phone }), (D.sleeve === "silkLinedCoat" ? LINING : D.sleeveFin), { p: [0, ARM.fore - 0.044, 0] });
+    // Plan item 980: the rolled lip at 28 sides on desktop (was 36, 648 triangles for a 6 mm roll), which pays for the trench's cuff strap.
+    add(fore, tube(0.006, 0.0405, 0.0405, { seg: phone ? seg : 28, caps: true, phone }), (D.sleeve === "silkLinedCoat" ? LINING : D.sleeveFin), { p: [0, ARM.fore - 0.044, 0] });
     add(fore, sphere(0.0062, phone), D.buttonFin, { p: [s * 0.026, ARM.fore - 0.065, 0.029] });
+    if (D.sleeve === "trench") {
+      // Plan item 980: the trench's own cuff, not a plain band. A strap of the same gabardine, a shade lighter and
+      // 1.3 mm proud, buckled on the outside of the wrist with a small gunmetal buckle, its tail tucked back. (Top-stitching
+      // round the cuff was tried: bright it read as rubber bands, dark it was invisible, and its 1.2k triangles broke
+      // the desktop viewmodel budget.)
+      const strapFin: Finish = { ...D.sleeveFin, color: 0x2a2d35, sheen: 0.14, rough: 0.74 };
+      add(fore, tube(0.013, 0.0397, 0.0399, { seg: phone ? 16 : 24, caps: false, phone }), strapFin, { p: [0, ARM.fore - 0.083, 0] });
+      const buckle = (w: number, h: number, d: number) => {
+        const g = new THREE.BoxGeometry(w, h, d);
+        g.deleteAttribute("uv");
+        g.userData.edge = new Float32Array(g.getAttribute("position").count);
+        return g;
+      };
+      const metal: Finish = { color: 0x4a4c52, metal: 1, rough: 0.3, coat: 0.3, wear: 0.6 };
+      // The frame (two bars across the strap and two along it) and its tongue; the strap's tail runs on past it.
+      for (const [x, y, w, h] of [[0, -0.0065, 0.0165, 0.0018], [0, 0.0065, 0.0165, 0.0018], [-0.0074, 0, 0.0018, 0.0148], [0.0074, 0, 0.0018, 0.0148], [0, 0, 0.0012, 0.0148]] as const)
+        add(fore, buckle(w, h, 0.0016), metal, { p: [s * (0.0055 + x), ARM.fore - 0.0765 + y, 0.0408] });
+      add(fore, buckle(0.022, 0.0122, 0.0012), strapFin, { p: [s * 0.022, ARM.fore - 0.0765, 0.0345], r: [0, s * 0.62, 0] });
+    }
     // The cream silk blouse cuff: a soft roll out from under the trench's lip, draping down onto the gauntlet
     // (C5 review: a 2 cm straight cylinder of cream read as a flat white stripe round the wrist).
     add(fore, silkCuff(phone), FIN.silk, { p: [0, ARM.fore - 0.046, 0], s: [1.1, 1, 0.86] });
