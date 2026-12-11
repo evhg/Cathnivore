@@ -4426,3 +4426,4 @@ want reminded of mid-game without leaving the Farm sheet. Full detail in DECISIO
 - **2026-12-11 09:21 lane B:** red E2E fix for 983's map rows (1 code commit). e2e hedgerow-critique177, -map*, -labels P (43).
 - **2026-12-11 10:51 lane A:** 981 slices 1-2 + close (2 code commits). Unit cathode-phone-bloom (new), cathode-far-figures, keyart-fresh, cathode-poster; tsc -b, eslint; cathode-perf phone alone (222/253 of 260 calls). Shots scratchpad s981 (P before/a1-a7, D before/after). Full `npm run check` green (400 files, 3306 tests, fuzz, build). plan-shots ns-street-P now at full scale (rs=0.5 only as fallback).
 - **2026-12-11 12:21 lane B:** 982 slice 4 (1 code commit). unit hedgerow-levels-2, landmarks, setpieces, stills.
+- **2026-12-11 13:21 lane B:** red E2E fix (1 code commit). e2e hedgerow-late-labels P+D; unit stills, landmarks, levels-2.
