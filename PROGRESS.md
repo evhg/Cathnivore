@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (04:51 12-11): **948 slice 6** (2c35e018): takedown cutaways pose her as the finisher (strike/shot/choke, baked per pose); a boss's fall holds a 2 s finale frame on her in her class stance while her line plays. 948 handed back (left: finale shot, settings shot). Open: 319, 948, 974.
+- Lane A (05:51 12-11): **948** (claimed): finale shot, collar-frame pistol, settings shot, then close.
 - Lane B (05:21 12-11): planned **978-984** (plan1211a, two critics over shots1211a); **984** lines 1-4, 7, 8 closed by inspection, 5 measured (ns-street-D is a stale compositor frame, not the board), 6 open. E2E red on d72fe4f (hedgerow-grade 22%) predates 4678f63's Saltmarsh beds (grade passes on it locally). Open: 319, 948 (lane A), 974, 978-984.
 
 ## Blocked
