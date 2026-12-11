@@ -4,7 +4,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 
 ## Now
 - Lane A (10:51 12-11): **981 done** (phone street: round bloom glows instead of squares, tube signs legible, rain catches light; acceptance measured, perf in budget). Open: 319, 974, 980, 982, 983.
-- Lane B (10:21 12-11): **982 slices 1-2**: Hedgerow levels named for a place stand it (11 market, 34 ford, 36 farmyard, 38 silo); tuning held (levels 1-50 pass); stills re-shot; handed back (new kinds for billboard, sandbags, dozers). The E2E red on 60e91b8 is critique177, fixed in last session's commit. Open: 319, 974, 980 (lane A), 981-983.
+- Lane B (11:21 12-11): **982 slice 3**: a new Hedgerow landmark, Hollowell's billboard (2D and 3D), on Brand Ambassador (30); handed back (sandbags, dozers, rising flood, margin repeats). Open: 319, 974, 980, 982, 983.
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 11:21 lane B:** 982 slice 3 (1 code commit). unit hedgerow-levels-2, landmarks, setpieces, stills.
 - **2026-12-11 10:51 lane A:** 981 slices 1-2 + close (2 code commits). Unit cathode-phone-bloom (new), cathode-far-figures, keyart-fresh, cathode-poster; tsc -b, eslint; cathode-perf phone alone (222/253 of 260 calls). Shots scratchpad s981 (P before/a1-a7, D before/after). Full `npm run check` green (400 files, 3306 tests, fuzz, build). plan-shots ns-street-P now at full scale (rs=0.5 only as fallback).
 - **2026-12-11 10:21 lane B:** 982 slices 1-2 (2 code commits). unit hedgerow-levels 1-50, landmarks, setpieces, stills, keyart-fresh.
 - **2026-12-11 09:51 lane A:** 980 slices 1-2 (2 code commits). Unit cathode-* (136 files, 992 tests; cutaway-cost timed out under load, passes alone), new cathode-pin-grip; e2e-site cathode-phone-viewmodel, cathode-classpick P+D (--retries=0, 27 passed; the face-band test timed out beside the other worker, passed alone); tsc -b, eslint. Shots scratchpad v980 (in-game before/after/cuff P+D via cathode-751-pin.mjs, vm-lab orbits). No full check (lane A 08:51 ran it green).
@@ -46,4 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-11 05:21 lane B:** planning (978-984), 984 by inspection (no code; probe scripts/cathode-984-street.mjs).
 - **2026-12-11 04:51 lane A:** 948 slice 6 (1 code commit). e2e-site cathode-cutaway D (--retries=0, 4 passed, 1 new); unit cathode-cutaway, -cutaway-cost, keyart-fresh, cathode-face-atlas, cathode-pickup-beacon; tsc -b, eslint. Posters, face atlas, key art re-rendered. Shots scratchpad p6b (before), p6a (after) L+D. No full check (lane A 22:51 ran it green).
 - **2026-12-11 04:21 lane B:** 968 done (key art, MARSH_DIM, stills: 3 commits). e2e hedgerow-grade/-3dframe P+D (31); unit keyart-fresh, hedgerow-stills.
-- **2026-12-11 03:51 lane A:** 948 slice 5 (1 code commit). e2e-site cathode-cutaway D (--retries=0, 3 passed, 1 new); unit cathode-pickup-beacon, -cutaway, -cutaway-cost, ui-css-lint, cathode-type; tsc -b, eslint. Shots scratchpad p948 (before), p948c (after, live-D/-L). No full check (lane A 22:51 ran it green).
