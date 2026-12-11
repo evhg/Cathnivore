@@ -89,14 +89,17 @@ for (const level of [27, 34]) {
       const h = (window as unknown as { hedgerow: HG }).hedgerow
       for (let i = 0; i < 3; i++) h.sendWave(h.game(), true)
     })
+    let boarded = 0
     for (let i = 0; i < 20; i++) {
       await page.waitForTimeout(400)
       check(await sample(), 'round')
+      // (plan item 989: a column waiting at its depot's gate is counted on the depot's board, not by a badge)
+      boarded += await page.evaluate(() => ((window as unknown as { hedgerow: { convoy?: () => { cols: Array<{ boarded: boolean }> } | null } }).hedgerow.convoy?.()?.cols ?? []).filter((c) => c.boarded).length)
       if (PROBE && i % 7 === 3) await page.screenshot({ path: `${process.env.PROBE_825}/l${level}-round${i}.png` })
     }
     if (PROBE) console.log('kinds', [...kinds].join(','), '\n' + bad.join('\n'))
     expect(kinds.has('name'), 'the lead carries its name between rounds').toBe(true)
-    expect(kinds.has('bar'), 'a convoy bar mid-round').toBe(true)
+    expect(kinds.has('bar') || boarded > 0, 'a convoy bar (or a column on its depot board) mid-round').toBe(true)
     expect(bad, 'readouts on towers, the road or each other').toEqual([])
   })
 }
