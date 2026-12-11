@@ -9359,7 +9359,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at 390x844 the weapon image and all three perk meanings in the first screen; every delta has a visible reference; the weapon render 4.5:1 against its backdrop.
 - **Size:** 2
 
-## 991. [ ] Critique bug batch *(plan1211b)* *(handed back 2026-12-11 by lane B: 1, 2, 5 closed by inspection; 3, 4, 6 open)*
+## 991. [ ] Critique bug batch *(plan1211b)* *(lane A, in progress)* *(handed back 2026-12-11 by lane B: 1, 2, 5 closed by inspection; 3, 4, 6 open)*
 1. *(closed 2026-12-11 19:00 lane B by inspection: on P the ditch (33 px, board edge to bed) carries water into the bed behind Bea, seen in a 3x crop (scripts/runnel-991-garden.cjs); on D it runs 374 px from the board to the bed and only its middle passes under the win card, which is the card's place; probe scripts/runnel-991-ditch.mjs)* runnel-solved-D/P: the solve's water never visibly reaches Bea's garden (D: the channel leaves the board at ~1060, 545 and goes under the win card; P: no water near the garden ~330, 560).
 2. *(closed 2026-12-11 lane B by inspection: the cut 'HOLL…' and 'LUNA' are background signs at the frame's edge; the crop holds Cath's face and shoulders, the poster's subject)* portfolio-D and games-D NIGHT SHIFT tiles: key art cropped mid-sign ('HOLL…' at ~645, 350; 'LUNA' clipped at the card edge ~1290, 620).
 3. cath-campaign-P: chapter 1's postcard art (568-675) cropped through its middle (stall tops and heads cut), the 'CHAPTER 1' stamp on the cut.
