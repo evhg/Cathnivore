@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { HEAD_SCALE } from '../shared/cath/cath'
 
 // Plan item 27: Hedgerow's story scenes on a full stage. Each speaker stands at half length, at least half the
 // viewport tall, with the face in view and clear of the line's band; Next, Skip and the keyboard work; reduced
@@ -17,13 +18,15 @@ async function openFirstScene(page: Page): Promise<void> {
 
 /** The speaker's figure and face on screen (the face box mapped through the SVG's own transform), and the band. */
 const measure = (page: Page) =>
-  page.evaluate(() => {
+  page.evaluate((headScale: Record<string, number>) => {
     const speech = document.querySelector('#story-speech')!.getBoundingClientRect()
     const who = document.querySelector('#story-speech')!.getAttribute('data-who')
     const el = document.querySelector<HTMLElement>(who === 'cath' ? '#story-left' : '#story-right')!
     const svg = el.querySelector('svg')!
     // Face boxes in each drawing's own units: Cath's (shared/cath, the `face` framing) and the cast's.
-    const box = svg.classList.contains('cast') ? [44, 36, 116, 142] : [122, 52, 278, 240]
+    // Plan item 979: Cath's head is drawn HEAD_SCALE[framing] about the collar (200, 262), so her face box is too.
+    const k = headScale[svg.getAttribute('data-framing') ?? 'face'] ?? 1
+    const box = svg.classList.contains('cast') ? [44, 36, 116, 142] : [122, 52, 278, 240].map((v, i) => (i % 2 ? 262 : 200) + (v - (i % 2 ? 262 : 200)) * k)
     const m = svg.getScreenCTM()!
     const pt = (x: number, y: number) => new DOMPoint(x, y).matrixTransform(m)
     const a = pt(box[0]!, box[1]!)
@@ -37,7 +40,7 @@ const measure = (page: Page) =>
       vw: innerWidth,
       vh: innerHeight,
     }
-  })
+  }, HEAD_SCALE)
 
 const SIZES = [
   ['P', { width: 390, height: 844 }],

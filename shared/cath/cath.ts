@@ -120,8 +120,10 @@ const VIEWBOX: Record<CathFraming, string> = {
   face: '122 52 156 188',
   // Plan item 961: both start lower, since the head is drawn HEAD_SCALE about the collar (the crown at 80 and 84); the half
   // also closes in 0.85x (same 2:3), so her face keeps its size (the desk's Cath reads at 70 px+).
-  bust: '80 56 240 288',
-  half: '64 54 272 408',
+  // Plan item 979: the head down to 0.76 (crown at 108); both start at 78 and the bust closes in 0.94x, so her face loses
+  // less size than the head did.
+  bust: '87 78 226 271',
+  half: '64 78 272 408',
   // Plan item 85: head to boots, standing on the ground (a contact shadow under her feet).
   // Plan item 292: longer legs (45%+ of her height, about 7.5 heads) standing with a weight shift.
   // Plan item 524: legs stretched by LEG_K; the top trimmed to 50, since the smaller head leaves only the flag above it.
@@ -285,7 +287,9 @@ let uid = 0
 export const FULL_HEAD = 0.67
 /** Plan item 961: the head's scale about the collar per framing. The bust and half keep a larger face than the full
  *  figure's (they are read at 40-120 px), but no longer the chibi's 1:1 head on the shoulders. */
-export const HEAD_SCALE: Record<CathFraming, number> = { face: 1, bust: 0.9, half: 0.88, full: FULL_HEAD }
+/** Plan item 979: 0.9/0.88 -> 0.76, so the bust's and half's shoulders (the jacket, 182 units) are 2.2x her face's
+ *  width (108 units), the full figure's ratio (2.26x), not 1.87x. */
+export const HEAD_SCALE: Record<CathFraming, number> = { face: 1, bust: 0.76, half: 0.76, full: FULL_HEAD }
 /** Plan item 524: the full figure's coat and arms, narrowed about x 200. */
 export const FULL_SLIM = 0.9
 

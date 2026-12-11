@@ -55,6 +55,16 @@ describe('Cath full-body figure (plan item 292)', () => {
       expect(crown - y).toBeLessThanOrEqual(50)
     }
   })
+  // Plan item 979: a bust keeps the full figure's head-to-shoulder ratio: her shoulders (the jacket's width) 2.2x her
+  // face's width or more in the bust and half framings (they were 1.87x and 1.91x, a big head on narrow shoulders).
+  it('the bust and half: shoulders 2.2x the head or wider', async () => {
+    const { HEAD_SCALE, fullProportions, FULL_HEAD, FULL_SLIM } = await import('../shared/cath/cath')
+    const p = fullProportions()
+    const face = p.headWidth / FULL_HEAD
+    const jacket = p.shoulders / FULL_SLIM
+    expect(p.shoulders / p.headWidth).toBeGreaterThanOrEqual(2.2)
+    for (const f of ['bust', 'half'] as const) expect(jacket / (face * HEAD_SCALE[f])).toBeGreaterThanOrEqual(2.2)
+  })
   it('her soles stand inside the full viewBox', async () => {
     const { FULL_SOLES } = await import('../shared/cath/cath')
     expect(FULL_SOLES + 12).toBeLessThanOrEqual(top + h)
