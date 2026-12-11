@@ -9347,7 +9347,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** three visible wear stages; front lorries show HP; ?2d spec asserts the wear state changes after a hit; shots at round 15 P and D.
 - **Size:** 2
 
-## 989. [ ] Hedgerow: every number by its depot, labelled *(plan1211b)*
+## 989. [ ] Hedgerow: every number by its depot, labelled *(plan1211b)* *(lane A, in progress)*
 - **Today:** 2D l34-D spreads '158 TO GO', a '51' bubble (270, 245) and a '×45' pill (305, 300) about a depot; l34-P a '46' bubble at (20-55, 140) away from its depot (100-165, 95-150); 3D l27-D '233' and '41' float over a strawberry field (470-530, 705-730) 350 px from the depot; l27-2d-P a '185' bubble points at empty grass. A player can't tell what 51, ×45 and 158 mean.
 - **Build:** one sign block on each depot with labelled lines ('Next: 51 HP ×45', '158 to go'), item 916's glossy Hollowell style, in both renderers.
 - **Accept:** every number within 60 px of its depot with a label or icon, P and D, 2D and 3D; no badge on the road; a spec checks badge-to-depot distance.
