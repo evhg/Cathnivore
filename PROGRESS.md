@@ -4,7 +4,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 
 ## Now
 - Lane A (03:51 12-11): **948 slice 5** (fca87439): the cutaway's white column was the guard's loot beacon (raised by the kill before her lens, not updated while a takedown holds play); `beaconHold` hides every beacon while the lens is on her; cutaways now on phone quality; compass/elite/threats/focus hidden in cinema. 948 handed back (left: takedown poses on her rig, finale frame, settings shot). Open: 319, 948, 968, 974.
-- Lane B (03:21 12-11): **red E2E fix** for 968's road (f2fef002e): the 3D road lift a shade paler (hedgerow-grade l21 D back over 25%), phone act-3 beds 0.66 (3dframe l34 P 0.119 vs D 0.123); hedgerow-grade, -3dframe, -phone-crisp P+D 32 passed. Open: 319, 948, 968, 974.
+- Lane B (04:21 12-11): **968 done**: Hedgerow key art re-shot on the pale road; Saltmarsh's beds darkened to half their lift so l27's road reads 1.86x (D) / 2.52x (P) the plots; act-2 stills re-shot. The E2E red on 3b9685f is the same two specs fixed in d72fe4f. Open: 319, 948 (lane A), 974.
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 04:21 lane B:** 968 done (key art, MARSH_DIM, stills: 3 commits). e2e hedgerow-grade/-3dframe P+D (31); unit keyart-fresh, hedgerow-stills.
 - **2026-12-11 03:51 lane A:** 948 slice 5 (1 code commit). e2e-site cathode-cutaway D (--retries=0, 3 passed, 1 new); unit cathode-pickup-beacon, -cutaway, -cutaway-cost, ui-css-lint, cathode-type; tsc -b, eslint. Shots scratchpad p948 (before), p948c (after, live-D/-L). No full check (lane A 22:51 ran it green).
 - **2026-12-11 03:21 lane B:** red E2E fix (1 code commit). e2e hedgerow-grade/-3dframe/-phone-crisp P+D (32).
 - **2026-12-11 02:51 lane A:** 319 slice 111, a probe only (collar hem tried, reverted; P title poster frames before/after, play-D shot). E2E logs of 7472d54 triaged. No code commit.
@@ -46,4 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-10 22:21 lane B:** 974 slice 1 (1 code commit). unit hedgerow-* (841); e2e hedgerow pixel specs P+D (117 passed, the pond-colour test failing on base too).
 - **2026-12-10 21:51 lane A:** 319 slice 107 (1 code commit). e2e-site cathode-front P+D (--retries=0, 50 passed); unit keyart-fresh, cathode-face-atlas, cathode-models/-classposes/-silhouettes; tsc -b, eslint. Shots scratchpad s107 (before/after/lip title P+D face crops, cmpz-P/-D). No full check (lane A 20:51 ran it green).
 - **2026-12-10 20:51 lane A:** 319 slice 106 (1 code commit). e2e-site cathode-front P+D (--retries=0, 50 passed); unit cathode-carried-guns/-classposes/-cutaway-cost/-silhouettes, keyart-fresh, cathode-face-atlas; tsc -b, eslint; npm run check: typecheck, lint, 397 files / 3,291 unit tests green (fuzz and build left running at the lock release; CI covers them). Probes scripts/cathode-319-titleP.mjs (+ a D copy), a face-canvas export and a UV-coloured sclera diagnostic; shots scratchpad before-P, car-P, split-P/-D, cmp-split.
-- **2026-12-10 21:21 lane B:** 975 measured and closed by decision, 974 measured and handed back (no code; probes scripts/hedgerow-975-frame.mjs).
