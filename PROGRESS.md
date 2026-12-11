@@ -4,7 +4,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 
 ## Now
 - Lane A (05:51 12-11): **948 done** (897791f3: the baked cutaway figure caught a blink, eyes shut at D and a blank face at P; finale and settings shots). **978** measured and handed back with a slice plan. Open: 319, 974, 978-984.
-- Lane B (06:21 12-11): **978** tried and handed back: the phone fan works as CSS alone (wrappers shrink, faces keep 110 px: all 7 cards at 390, the pager '1–7 of 7'), titles then need lane A's vertical strip; probe scripts/cath-978-fantry.mjs. CI and E2E green on 4678f63. Open: 319, 974, 978-984.
+- Lane B (07:21 12-11): **983 slice 1**: Hedgerow's phone map shows 5-6 stops above the card (was 4): rows closed up, the card's mist 16 px; handed back (375x667 banner, scrolled valley). Open: 319, 974, 978 (lane A), 979-984.
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 07:21 lane B:** 983 slice 1 (1 code commit). e2e hedgerow-map*, -labels P (42).
 - **2026-12-11 06:21 lane B:** 978 tried (no code landed; probes cath-978-card, cath-978-fantry).
 - **2026-12-11 05:51 lane A:** 948 slice 7 + close (1 code commit). e2e-site cathode-cutaway D (--retries=0, 4 passed); unit cathode-cutaway, keyart-fresh; tsc -b, eslint. Shots scratchpad f948 (before: finale D/L eyes shut, settings D/L, front-collar/behind-pistol D/L), f948b (after: finale D/L). 978 baseline shots s978. No full check (lane A 22:51 ran it green).
 - **2026-12-11 05:21 lane B:** planning (978-984), 984 by inspection (no code; probe scripts/cathode-984-street.mjs).
@@ -46,4 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-11 01:21 lane B:** red E2E fix for runnel-surveyor and runnel-revive (1 code commit). e2e runnel-* P+D (283), ai-teammate D (3).
 - **2026-12-11 00:21 lane B:** 968 slice 4 (1 code commit). e2e hedgerow-3dframe P+D (30 passed); unit hedgerow-stills, keyart-fresh.
 - **2026-12-10 23:51 lane A:** 319 slice 108 (1 code commit). e2e-site cathode-front P+D (--retries=0, 50 passed), cathode-hair-coat, cathode-hair-hood; unit keyart-fresh, cathode-face-atlas; tsc -b, eslint. Posters, face atlas, key art re-rendered. Probes scripts/cathode-319-face.mjs, cathode-319-hairdiag.mjs; shots scratchpad s108 (before/after title+pick P/D, cmp1-2, diag-all). No full check (lane A 22:51 ran it green).
-- **2026-12-10 23:21 lane B:** 974 slice 2 (1 code commit). unit hedgerow-bedcontrast; e2e hedgerow wear/dayphase/convoy-hues/grade/weather/patchwork P+D (26 passed).
