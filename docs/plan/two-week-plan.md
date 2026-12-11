@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-11 17:22 UTC
+
 
 
 
@@ -9322,3 +9322,47 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 6. *(closed 2026-12-11 lane A by measurement: the posters re-rendered at 05:30 (2c35e018), after the critique's shots; the silk reads hue 2, sat 0.15, L 0.70 on the portrait poster and hue 9, sat 0.17, L 0.77 on the 1440 one: the same warm off-white, the portrait's a step cooler beside the pink LUNA sign)* ns-title-P's blouse reads pink (160-215 x 300-410), D's cream: the phone poster stale or graded off the bible's cream silk.
 7. *(closed 2026-12-11 lane B by inspection: the '183' bubble stands about 9 px left of the depot, the plate is the depot's own sign; at D the depot stands whole on the field's foot)* hedge-l27-2d-P: '156 TO GO' (195-245 x 600-665) and the '183' bubble (130-185 x 635-655) overlap each other and the depot; hedge-l27-2d-D's depot cut by the field's foot (520-595 x 870-890).
 8. *(closed 2026-12-11 lane B by inspection: the tan line is item 564's field footpath through the band between the rows, not the lane; node 31's lane leaving the left edge is the road in from the act before)* hedge-menu-D: a tan path from node 34 (690 x 440) to node 40 (220 x 640) across the act out of order; node 31's path runs off the left edge.
+
+## 985. [ ] Runnel: dry channels drawn as built runnels *(plan1211b)*
+- **Today** (runnel-D board 470-1330 x 40-800, worse at P's ~55 px tiles): dry channels are flat dark-brown blobs with dashed ring joints on mixed grounds (beige stripes, pale dots, cracked tan): the unwatered board, where a player spends the solve, reads as muddy clutter beside the lovely watered one.
+- **Build:** dry channels as stone- or timber-lined troughs (edge stroke, inner shadow, a lit band) on one quiet ground per terrain; joints clean notches; dry and wet share the trough so the water visibly fills it.
+- **Accept:** each dry channel has an outline and a highlight; channel to tile 3:1 or more; two ground textures at most per board; every channel traceable under a greyscale filter; shots before and after at P and D; key art re-shot.
+- **Size:** 2
+
+## 986. [ ] Cathnivore desktop game: the whole board on the table again *(plan1211b)*
+- **Today** (cath-game-D): the hand shelf (top ~688) cuts ~30 px off Oakvale's and Shingle Bay's hexes; Tomas's bubble (1005-1240 x 352-430) covers Rivermead's art; Oakvale's dashed supply route runs over the shelf onto the 'Buy Market Day Banner' card (770 x 690-790). (Item 971 measured table-clear at 1440 and 1280; recheck its probe on this head.)
+- **Build:** the board scales or shifts so every hex and label clears the shelf; cast bubbles in the gutters; route lines clipped to the map.
+- **Accept (1440x900, 1280x800):** the lowest hex 8 px or more above the shelf; no bubble over a hex polygon; route SVGs clipped to the map wrapper (e2e).
+- **Size:** 1
+
+## 987. [ ] /games/ desktop: Cath once, as host; the games as clean posters *(plan1211b)*
+- **Today** (games-D): five Caths in one viewport: the stall Cath plus cut-outs pasted on the Cathnivore (330-395), Runnel (440-475) and Hedgerow (925-990) cards and NIGHT SHIFT's own; the Hedgerow cut-out covers its field.
+- **Build:** each card a full-bleed poster of its game's hero moment, no Cath sticker (NIGHT SHIFT's art keeps hers); the stall Cath gestures to today's pick, which wears a 'Today' ribbon.
+- **Accept:** 2 Cath figures at most in the 1440x900 viewport and the phone's first two screens; no overlay over 10% of a card's art; key art re-shot (keyart-fresh).
+- **Size:** 2
+
+## 988. [ ] Hedgerow 2D: lorries take hits and wear down *(plan1211b)*
+- **Today** (hedge-l34-2d-D left lane 340-370 x 105-580): eight clean flat lorries, no health, no damage state, no hit flash: a still can't tell which is about to fall or whether the towers work (3D has item 930's wear).
+- **Build:** three wear stages per lorry (dents, smoke, a limp), a thin health strip on each lane's front lorry, hit sparks or leaf-puffs by the tower that fired, a wreck tipping over before it fades.
+- **Accept:** three visible wear stages; front lorries show HP; ?2d spec asserts the wear state changes after a hit; shots at round 15 P and D.
+- **Size:** 2
+
+## 989. [ ] Hedgerow: every number by its depot, labelled *(plan1211b)*
+- **Today:** 2D l34-D spreads '158 TO GO', a '51' bubble (270, 245) and a '×45' pill (305, 300) about a depot; l34-P a '46' bubble at (20-55, 140) away from its depot (100-165, 95-150); 3D l27-D '233' and '41' float over a strawberry field (470-530, 705-730) 350 px from the depot; l27-2d-P a '185' bubble points at empty grass. A player can't tell what 51, ×45 and 158 mean.
+- **Build:** one sign block on each depot with labelled lines ('Next: 51 HP ×45', '158 to go'), item 916's glossy Hollowell style, in both renderers.
+- **Accept:** every number within 60 px of its depot with a label or icon, P and D, 2D and 3D; no badge on the road; a spec checks badge-to-depot distance.
+- **Size:** 2
+
+## 990. [ ] NIGHT SHIFT phone kit-up: the kit laid out, not described *(plan1211b)*
+- **Today** (ns-play-P): the weapon is text only ('WIDOWMAKER 55 DAMAGE', y 725); the dials read '15 −6', '25 +4' (680-700) against nothing; the leaning case (0-130 x 300-520) a black slab; D's rifle photo dark on brown (965-1410 x 235-415).
+- **Build:** a lit weapon strip on the phone; the three perks as clipped evidence tags with their meanings (as at D); deltas against a marked baseline; D's rifle photo rim-lit.
+- **Accept:** at 390x844 the weapon image and all three perk meanings in the first screen; every delta has a visible reference; the weapon render 4.5:1 against its backdrop.
+- **Size:** 2
+
+## 991. [ ] Critique bug batch *(plan1211b)* *(lane B, in progress)*
+1. runnel-solved-D/P: the solve's water never visibly reaches Bea's garden (D: the channel leaves the board at ~1060, 545 and goes under the win card; P: no water near the garden ~330, 560).
+2. portfolio-D and games-D NIGHT SHIFT tiles: key art cropped mid-sign ('HOLL…' at ~645, 350; 'LUNA' clipped at the card edge ~1290, 620).
+3. cath-campaign-P: chapter 1's postcard art (568-675) cropped through its middle (stall tops and heads cut), the 'CHAPTER 1' stamp on the cut.
+4. cath-setup-D: ~70 px dead space between the Dry Spell card (ends ~275) and Cath's quote (~345) while her group is squeezed (470-770).
+5. hedge-menu-D: Cath's pin (95-135 x 145-200) sits on 'The River Rises' medallion and its ring.
+6. ns-street-D/P: the HUD portrait is the flat 2D Cath while the title and kit-up use the 3D sculpt; P's 'FLICK UP: JUMP' (36-130, 216) unbacked over the stairs.
