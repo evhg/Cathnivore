@@ -1,6 +1,6 @@
 {
   "workflow": "ci",
-  "commit": "56f7d0d6ca41255b358e4b4c63a352c251e04134",
-  "success": true,
-  "time": "2026-12-11T12:14:02Z"
+  "commit": "f9b89220b3a4dca43e12765095c6fa3d2a778cde",
+  "success": false,
+  "time": "2026-12-11T12:50:30Z"
 }
