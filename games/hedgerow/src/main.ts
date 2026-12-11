@@ -6590,8 +6590,8 @@ function syncDepots(g: Game): void {
     }
   }
   r.depotLanes = new Set(spots.map((sp) => sp.lane));
-  // (plan item 989: a big board carries the lane's road count; a small one (a phone's, docked) keeps one width, the lane's badge with it)
-  r.roadLanes = new Set(spots.filter((sp) => sp.size >= 100).map((sp) => sp.lane));
+  // (plan item 989: each depot counts its lane's vehicles on the road: beside a big board's 'to go', on a small one's front)
+  r.roadLanes = new Set(spots.map((sp) => sp.lane));
   r.depotMouths = mouths;
   // Plan item 537: the depots' boxes in the canvas's CSS px, so the queue's name tag keeps off them (it lay under the
   // upper depot at D l34).
@@ -6626,7 +6626,7 @@ function syncDepots(g: Game): void {
       // badge, an unlabelled '52' bubble a cell off the depot, stands down for a lane with a depot).
       const road = board.querySelector<HTMLElement>(".depot-road");
       if (road) {
-        const on = going && sp.size >= 100 ? r.roadCounts[sp.lane] ?? 0 : 0;
+        const on = 0; // (plan item 989: the count stands on the depot's front instead, below)
         road.hidden = on === 0;
         // (empty while hidden, so the board's text stays '12 next' between rounds)
         if (!on) road.replaceChildren();
@@ -6636,6 +6636,16 @@ function syncDepots(g: Game): void {
           if (rb.textContent !== String(on)) rb.textContent = String(on);
         }
         board.toggleAttribute("data-road", on > 0);
+      }
+      // (a small board, a phone's docked beside its depot, keeps one width: the van and its count stand on the depot's
+      // own front instead, inside the building, off the towers the board's dock keeps clear of)
+      const out = el.querySelector<HTMLElement>(".depot-out");
+      if (out) {
+        const on = going ? r.roadCounts[sp.lane] ?? 0 : 0;
+        out.hidden = on === 0;
+        if (on && !out.firstChild) out.innerHTML = `${ROAD_VAN}<b></b>`;
+        const ob = out.querySelector("b");
+        if (ob && ob.textContent !== String(on)) ob.textContent = String(on);
       }
       board.toggleAttribute("data-going", going);
       el.toggleAttribute("data-spent", going && sp.count === 0);
@@ -6686,7 +6696,7 @@ function syncDepots(g: Game): void {
         el.style.setProperty("--yard-w", `${Math.round(sp.yard.w)}px`);
         el.style.setProperty("--yard-h", `${Math.round(sp.yard.h)}px`);
       }
-      el.innerHTML = `${yard}${sp.jetty ? jettySvg() : ""}${depotSvg()}${lead ? `<img class="depot-lead" src="${enemyIcon(lead)}" alt="">` : ""}<span class="depot-board" data-depot-count="${sp.count}"><b>${sp.count}</b><span class="depot-next"> next</span><span class="depot-road" title="on the road" hidden></span></span><span class="depot-rep">${repSvg(depotMood)}</span>`;
+      el.innerHTML = `${yard}${sp.jetty ? jettySvg() : ""}${depotSvg()}${lead ? `<img class="depot-lead" src="${enemyIcon(lead)}" alt="">` : ""}<span class="depot-board" data-depot-count="${sp.count}"><b>${sp.count}</b><span class="depot-next"> next</span><span class="depot-road" title="on the road" hidden></span></span><span class="depot-out" title="on the road" hidden></span><span class="depot-rep">${repSvg(depotMood)}</span>`;
       return el;
     }),
   );
@@ -6717,7 +6727,7 @@ function syncDepots(g: Game): void {
     // (plan item 989: with its van and count beside 'to go', three digits of it, as it reads mid-round)
     const road = bd.querySelector<HTMLElement>(".depot-road")!;
     const roadWas = { hidden: road.hidden, html: road.innerHTML, on: bd.hasAttribute("data-road") };
-    if (sp.size >= 100) {
+    if (false as boolean) {
       road.hidden = false;
       road.innerHTML = `${ROAD_VAN}<b>000</b>`;
       bd.setAttribute("data-road", "");

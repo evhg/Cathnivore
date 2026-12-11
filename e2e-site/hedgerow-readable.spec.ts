@@ -55,8 +55,8 @@ for (const level of [27, 34])
       const f = await page.evaluate(() => (window as unknown as { hedgerow: HG }).hedgerow.field2d())
       if (!f) continue
       badgesSeen += f.badges.length
-      // (plan item 989: a lane with a depot counts its convoy on the depot's board, its van and count beside 'to go', not a badge)
-      badgesSeen += await page.locator('.depot-road:not([hidden])').count()
+      // (plan item 989: a lane with a depot counts its convoy on the depot's board, its van and count beside 'to go' (on a phone, on its front), not a badge)
+      badgesSeen += await page.locator('.depot-road:not([hidden]), .depot-out:not([hidden])').count()
       gainsSeen += f.gains.length
       for (const b of f.badges) {
         if (f.vehicles.some((v) => over(b, v))) bad.push(`t${i} badge ${JSON.stringify(b)} on a vehicle`)

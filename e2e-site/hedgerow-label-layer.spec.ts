@@ -81,6 +81,8 @@ for (const level of [27, 34]) {
       // Plan item 888: nor on a vehicle by more than 2 px (plan1206b P l34's 'x72' over a lorry's cab)
       if (f.chipBoxes.some((q) => f.vehicles.some((v) => meet({ x: q.x + 2, y: q.y + 2, w: q.w - 4, h: q.h - 4 }, v)))) chipOnCar++
       chips += f.chips
+      // (plan item 989: or a column counted on its depot's board, just out of its gate or behind it)
+      chips += await page.evaluate(() => ((window as unknown as { hedgerow: { convoy?: () => { cols: Array<{ boarded: boolean }> } | null } }).hedgerow.convoy?.()?.cols ?? []).filter((c) => c.boarded).length)
       expect(f.gains.filter((g) => !g.fading).length, 'at most three numbers standing').toBeLessThanOrEqual(3)
       for (const [k, a] of reward.entries()) {
         for (const b of reward.slice(k + 1)) expect(meet(a, b), `reward ${JSON.stringify(a)} meets reward ${JSON.stringify(b)}`).toBe(false)

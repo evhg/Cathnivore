@@ -5741,6 +5741,31 @@ img.act-scene {
 .depot[data-small] .depot-board[data-going][data-road] { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: baseline; column-gap: 0; }
 .depot[data-small] .depot-board[data-going][data-road] > b { grid-column: 1 / -1; justify-self: center; }
 .depot[data-small] .depot-board[data-going] .depot-road { font-size: 0.75rem; line-height: 1; }
+/* Plan item 989: a depot shows its lane's road count on its own front, over the shutter: its board keeps its size (the
+   van beside 'to go' pushed boards onto towers on 12 levels at P, and onto the rep or towers at D). Same glossy plastic. */
+.depot-out {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--plastic), var(--plastic-shade));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--corp-ink) 35%, transparent), 0 1px 3px color-mix(in srgb, var(--corp-ink) 30%, transparent);
+  color: var(--corp);
+  font-family: var(--font-ui, sans-serif);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.depot-out[hidden] { display: none; }
+.depot-out svg { width: 1.1em; height: 0.75em; fill: currentColor; }
+.depot-out b { color: var(--corp-ink); }
 .depot-rep {
   position: absolute;
   /* Plan item 201: along the rail clear of the departures board (26-74%); at 72% his shoulder sat on its end. */
@@ -7606,7 +7631,6 @@ img.act-scene {
 }
 .depot:not([data-small]) .depot-board .depot-next { color: var(--corp); }
 /* Plan item 989: sized to its words with the van's count beside them (60% cut '157 TO GO | 52'). */
-.depot:not([data-small]) .depot-board[data-road] { max-width: none; width: max-content; }
 
 /* Plan item 955: Hollowell's man on the field: Pell, half-length behind his glossy lectern, beside a depot (main.ts
    syncDepots, theme.ts pellSpot). His mood is the rep's: smug at rest, gleeful at a leak, rattled at a wreck. */
