@@ -4931,6 +4931,11 @@ function clearOfFaces(el: HTMLElement, at: DOMRect, map: DOMRect, left0: number,
   }
   // only a face under it moves it: items 780 and 814 already placed it against the plates and the desk wing
   const faces = hard.length
+  // Plan item 986: the speaker's own face and chest stay clear of a bubble the search moves (one dropped beside him at
+  // 1440x900 covered Tomas from the chin down); its top may still brush their head from above, as item 780 lets it
+  const ownHead = own && union([...own.querySelectorAll('.fig-head, .fig-hair-back')])
+  // (inset 10 px at the sides: the head's box takes in the hair's outer curls)
+  if (ownHead) hard.push({ left: ownHead.left + 10, top: ownHead.top + 12, right: ownHead.right - 10, bottom: ownHead.bottom + 60 })
   for (const s of ['[data-desk-wing] .rival', '.table-head .rival', '.map-wrap .region-plaque', '.table-head .plan-strip']) {
     for (const e of document.querySelectorAll(s)) {
       const r = e.getBoundingClientRect()
@@ -4943,7 +4948,7 @@ function clearOfFaces(el: HTMLElement, at: DOMRect, map: DOMRect, left0: number,
   const foot0 = at.top + el.offsetTop + el.offsetHeight - dy0
   const meetsHard = (b: Box) => hard.some((o) => meets(b, o, 4))
   const first = { left: left0, top: foot0 + dy0 - height(), right: left0 + width0, bottom: foot0 + dy0 }
-  if (!hard.slice(0, faces).some((o) => meets(first, o, 4))) return null
+  const onFace = hard.slice(0, faces).some((o) => meets(first, o, 4))
   // Without Hollowell's desk wing the bubble never meets a hex's box (items 489, 632); only beside the wing may it lie
   // over a hex's outer corner (item 780).
   const wing = document.querySelector('[data-desk-wing] .rival')
@@ -4972,30 +4977,42 @@ function clearOfFaces(el: HTMLElement, at: DOMRect, map: DOMRect, left0: number,
       }
       return c
     })
+  // the hex points under a spot (a 12 px grid, its edges included, 6 px out: the land and rim are drawn past the outline)
+  const overHex = (b: Box) => {
+    let over = 0
+    const g = { left: b.left - 6, top: b.top - 6, right: b.right + 6, bottom: b.bottom + 6 }
+    if (pboxes.some((pb) => meets(g, pb, 0)))
+      for (let x = g.left; x <= g.right + 11; x += 12) for (let y = g.top; y <= g.bottom + 11; y += 12) if (inside(Math.min(x, g.right), Math.min(y, g.bottom))) over++
+    return over
+  }
+  // Plan item 986: a bubble over a hex is searched too, not only one over a face (Tomas's opener at 1440x900 lay over
+  // Rivermead's lower corner beside the desk wing); one clear of faces and hexes stays where it was placed
+  const over0 = onFace ? Infinity : overHex(first)
+  if (!over0) return null
   const seat = own?.getBoundingClientRect()
-  let best: { left: number; width: number; dy: number; score: number } | null = null
-  for (const width of [...new Set([width0, 200, 240, 280])]) {
+  let best: { left: number; width: number; dy: number; score: number; over: number } | null = null
+  for (const width of [...new Set([width0, 120, 140, 160, 200, 240, 280])]) {
     el.style.setProperty('--pl-w', `${width}px`)
     const h = height()
-    for (let dy = 40; dy >= -360; dy -= 8) {
+    for (let dy = 240; dy >= -360; dy -= 8) {
       const top = foot0 + dy - h
       if (top < map.top + 4 || top + h > map.bottom - 4) continue
-      for (let left = map.left + 8; left + width <= map.right - 8; left += 12) {
+      for (let left = map.left + 8; left + width <= map.right - 8; left += 4) {
         const b = { left, top, right: left + width, bottom: top + h }
         // near its speaker: the tail must read as theirs (a bubble slid off over Cath read as hers)
         const cx = left + width / 2
         if (seat && (cx < seat.left - 140 || cx > seat.right + 140)) continue
         const base = (seat ? Math.abs(cx - (seat.left + seat.right) / 2) * 0.15 + Math.max(0, seat.top - (top + h)) * 0.15 : 0) + Math.abs(width - width0) * 0.05
         if ((best && base >= best.score) || meetsHard(b)) continue
-        let over = 0
-        if (pboxes.some((pb) => meets(b, pb, 0)))
-          for (let x = left + 4; x < b.right; x += 12) for (let y = top + 4; y < b.bottom; y += 12) if (inside(x, y)) over++
+        const over = overHex(b)
         const score = over * 3 + base
-        if (!best || score < best.score) best = { left, width, dy, score }
+        if (!best || score < best.score) best = { left, width, dy, score, over }
       }
     }
   }
   el.style.setProperty('--pl-w', `${width0}px`)
+  // a hex-only search keeps the placed spot unless it finds one over less of the board
+  if (best && best.over >= over0) return null
   return best && { left: best.left, width: best.width, dy: best.dy }
 }
 
@@ -5118,6 +5135,20 @@ function ProducerLineBubble({ reply }: { reply: ProducerReply & { n: number } })
       }
       const seat = el.parentElement?.getBoundingClientRect()
       if (seat) el.style.setProperty('--pl-tail', `${Math.min(Math.max(seat.left + seat.width / 2 - left - 7, 14), width - 28)}px`)
+      // Plan item 986: a bubble dropped beside its speaker (left or right of their face, its foot below their chin)
+      // points sideways at their mouth, not down at the cloth
+      delete el.dataset.tail
+      el.style.removeProperty('--pl-tail-y')
+      const head = [...(el.parentElement?.querySelectorAll('.fig-head') ?? [])].map((e) => e.getBoundingClientRect()).find((r) => r.width > 0)
+      const now = el.getBoundingClientRect()
+      if (spot && head && now.bottom > head.bottom) {
+        const side = now.right <= head.left + 4 ? 'right' : now.left >= head.right - 4 ? 'left' : null
+        if (side) {
+          el.dataset.tail = side
+          const mouth = head.top + head.height * 0.62
+          el.style.setProperty('--pl-tail-y', `${Math.min(Math.max(mouth - now.top - 7, 12), now.height - 26)}px`)
+        }
+      }
       el.dataset.placed = 'map'
     }
     place()

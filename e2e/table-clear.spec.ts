@@ -94,6 +94,16 @@ for (const [width, height] of [
             r.top < b.bottom &&
             b.top < r.bottom,
         );
+      // Plan item 986: the opener's speech never over a hex (Tomas's lay over Rivermead's lower corner at 1440)
+      let speech = 0;
+      for (let x = b.left + 4; x < b.right - 4; x += 8)
+        for (let y = b.top + 4; y < b.bottom - 4; y += 8)
+          if (
+            document
+              .elementsFromPoint(x, y)
+              .some((el) => el.closest(".region-hex"))
+          )
+            speech++;
       // Plan item 986: the board whole on the table: the lowest tile edge (the plinth drawn below each face) 12 px or
       // more above the cloth's foot, so on its 13 px wooden hem's top line and not over it (it ran 4 px over; the hand's
       // shelf is below the foot), and the board's own drawing (tile edges, dashed lines) inside the cloth.
@@ -127,12 +137,14 @@ for (const [width, height] of [
       return {
         hits,
         faces: faces.length,
+        speech,
         gap: shelf - lowest,
         routes,
       };
     });
     expect(m.hits, "objects over a hex").toEqual([]);
     expect(m.faces, "the bubble over the other producer's face").toBe(0);
+    expect(m.speech, "the opener's speech over a hex").toBe(0);
     expect(
       m.gap,
       "the lowest tile above the cloth's foot",

@@ -6575,6 +6575,9 @@ html.no-animations .producer-line { animation-name: producer-line-fade; }
 .producer-line.producer-line[data-placed="dock"] { left: var(--pl-left); right: auto; top: var(--pl-top); bottom: auto; width: var(--pl-w); min-height: var(--pl-h); max-width: none; }
 .producer-line.producer-line[data-placed="map"] { left: var(--pl-left); right: auto; width: var(--pl-w); bottom: calc(100% + 4px - var(--pl-dy, 0px)); }
 .producer-line.producer-line[data-placed="map"]::after { right: auto; left: var(--pl-tail, calc(100% - 42px)); }
+/* item 986: dropped beside its speaker, the tail leaves the side facing them, at their mouth */
+.producer-line.producer-line[data-placed="map"][data-tail="right"]::after { left: auto; right: -8px; top: var(--pl-tail-y, 24px); bottom: auto; rotate: -45deg; }
+.producer-line.producer-line[data-placed="map"][data-tail="left"]::after { left: -8px; right: auto; top: var(--pl-tail-y, 24px); bottom: auto; rotate: 135deg; }
 /* item 553: on every hand card (the desktop table's too) the region takes its own line, so a wrap never leads with a
    stray '·' ('Supply 1 Outlet / · Brindle Hills' at 1440x900) */
 .action-item[data-hand-card] .action-region { display: block; }
