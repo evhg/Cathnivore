@@ -5,7 +5,7 @@
 // times here are short and only for show.
 
 import { CART_SECONDS, drawCart, drawDoorstep, drawSaleBoard, drawSweep, SWEEP_SECONDS, type DoorstepView } from "./doorstepart";
-import { P, PROPERTIES, RUNGS, wearStage } from "./fleet";
+import { nextRung, P, PROPERTIES, RUNGS, wearStage } from "./fleet";
 import { PLOT_STITCH, PLOT_STITCH_UNDER } from "./plotlook";
 import { kitFor } from "./fieldkit";
 import { drawKitBarn } from "./fieldkitart";
@@ -2286,14 +2286,37 @@ export class Renderer {
     }
 
     // Health bars over sprites.
+    // Plan item 988: and on each lane's front vehicle even at full health (the one the towers are working on), so a
+    // still shows whether the towers work and which vehicle falls next.
+    // Under Fleet rules (every level) most vehicles are one-layer shells: a hit pops the rung and the one under it
+    // drives on, so the front vehicle's strip is its rungs still to pop, each in its own colour (a box lorry six, a
+    // Same-Day van five), the current one first; long shells keep their layer bar.
+    const front = new Map<number, Enemy>();
+    for (const e of game.enemies) {
+      if (e.dist <= 0 || !isRevealed(game, e) || this.lay.inColumn.has(e.id)) continue;
+      const f = front.get(e.lane ?? 0);
+      if (!f || e.dist > f.dist) front.set(e.lane ?? 0, e);
+    }
+    const fronts = new Set([...front.values()].map((e) => e.id));
+    this.barBoxes = [];
     for (const e of game.enemies) {
       const max = maxHpOf(e);
+      const isFront = fronts.has(e.id);
+      const chain: string[] = [];
+      if (isFront && max <= 1) for (let k: EnemyKind | null = e.kind; k && RUNGS[k] && chain.length < 8; k = nextRung(k)) chain.push(RUNGS[k]!.colour);
       // Health bars only on shells with more than one layer to them (section 8's budget).
-      if (e.hp >= max || max <= 1 || !isRevealed(game, e) || this.lay.inColumn.has(e.id)) continue;
+      if ((e.hp >= max && !isFront) || (max <= 1 && chain.length < 2) || !isRevealed(game, e) || this.lay.inColumn.has(e.id)) continue;
       const p = this.placeEnemy(level, e);
       const k = enemyScale(e.kind);
       const top = Y(p.y + 0.2) - s * (0.5 * k + enemyLift(e.kind) + 0.12);
-      bar(ctx, X(p.x), top, s * 0.5 * Math.min(1.6, k), Math.max(3, s * 0.06), e.hp / max);
+      const w = s * 0.5 * Math.min(1.6, k);
+      const h = Math.max(3, s * 0.06);
+      // (a rung strip a little thicker than a bar: 4 px read as a hairline over a 2D lorry at D)
+      const hh = chain.length >= 2 ? Math.max(5, s * 0.08) : h;
+      const ww = chain.length >= 2 ? Math.max(w, chain.length * (hh + 2)) : w;
+      if (chain.length >= 2) rungStrip(ctx, X(p.x), top - (hh - h), ww, hh, chain);
+      else bar(ctx, X(p.x), top, w, h, e.hp / max);
+      this.barBoxes.push({ id: e.id, front: isFront, rungs: chain.length, frac: e.hp / max, x: X(p.x) - ww / 2, y: top - (hh - h), w: ww, h: hh });
     }
 
     // Swarms (plan item 10): a queue of more than 12 gets a count badge with its make-up by type.
@@ -2825,6 +2848,8 @@ export class Renderer {
    *  it meets no tower or vehicle (no ring search a frame, and no jitter). */
   private tagDock = new Map<number, { at: [number, number]; t: number }>();
   vehicleBoxes: Rect[] = [];
+  /** Plan item 988: the health bars drawn last frame (CSS px), the lanes' front vehicles marked. */
+  barBoxes: Array<Rect & { id: number; front: boolean; rungs: number; frac: number }> = [];
   /** Plan item 974: each tower's overhang alpha over the road (1 whole, OVER_ROAD_ALPHA under a vehicle), by id. */
   overRoad = new Map<number, number>();
   /** Plan item 825: the road this frame (a box a run of each lane, and the off-grid entry lane, CSS px). */
@@ -4133,6 +4158,23 @@ function bar(
   }
   ctx.fillStyle = "rgba(255,255,255,0.3)";
   ctx.fillRect(cx - w / 2 + 2, y + 1, Math.max(0, w * f - 4), Math.max(1, h * 0.3));
+}
+
+/** Plan item 988: a Fleet vehicle's rungs still to pop, left to right from the one it is now, each its own colour. */
+function rungStrip(ctx: CanvasRenderingContext2D, cx: number, y: number, w: number, h: number, colours: string[]): void {
+  ctx.fillStyle = "rgba(20,15,12,0.75)";
+  ctx.beginPath();
+  ctx.roundRect(cx - w / 2 - 1.5, y - 1.5, w + 3, h + 3, h);
+  ctx.fill();
+  const seg = w / colours.length;
+  colours.forEach((c, i) => {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.roundRect(cx - w / 2 + i * seg + 0.5, y, seg - 1, h, Math.min(h / 2, 2));
+    ctx.fill();
+  });
+  ctx.fillStyle = "rgba(255,255,255,0.3)";
+  ctx.fillRect(cx - w / 2 + 1, y + 1, Math.max(0, w - 2), Math.max(1, h * 0.3));
 }
 
 function svgImage(svg: string): HTMLImageElement {

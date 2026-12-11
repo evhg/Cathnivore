@@ -9341,7 +9341,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** 2 Cath figures at most in the 1440x900 viewport and the phone's first two screens; no overlay over 10% of a card's art; key art re-shot (keyart-fresh).
 - **Size:** 2
 
-## 988. [ ] Hedgerow 2D: lorries take hits and wear down *(plan1211b)* *(lane B, in progress)*
+## 988. [x] Hedgerow 2D: lorries take hits and wear down *(plan1211b)* *(closed 2026-12-11 19:50 lane B: every level runs Fleet rules, where a lorry is a one-layer shell that pops into the rung under it, so HP wear stages can't show on it; instead each lane's front vehicle carries a strip of its rungs still to pop, one segment each in its colour (a box lorry six, a Same-Day van five), long shells keep their layer bar. Wear stages, hit flinch and sparks (item 857) and the wreck tipping over already existed. e2e-site/hedgerow-rungstrip.spec.ts (new) checks the strip; hedgerow-wear and 43 field2d specs pass P+D. Shots scratchpad h988a/h988c (round 15, P and D); probe scripts/hedgerow-988-bars.mjs)*
 - **Today** (hedge-l34-2d-D left lane 340-370 x 105-580): eight clean flat lorries, no health, no damage state, no hit flash: a still can't tell which is about to fall or whether the towers work (3D has item 930's wear).
 - **Build:** three wear stages per lorry (dents, smoke, a limp), a thin health strip on each lane's front lorry, hit sparks or leaf-puffs by the tower that fired, a wreck tipping over before it fades.
 - **Accept:** three visible wear stages; front lorries show HP; ?2d spec asserts the wear state changes after a hit; shots at round 15 P and D.
