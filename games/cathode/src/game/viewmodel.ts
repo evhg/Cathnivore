@@ -322,15 +322,75 @@ function buildPistol(phone: boolean): GunRig {
   return r;
 }
 
-/** The Repossessor: a long-hafted sledge with a brass-banded head, swung from over the shoulder like the Pin. */
-function buildSledge(): GunRig {
+/** A turned part from a profile of [radius, y] pairs, around Y with `seg` sides (8: a forged octagon). */
+function turned(prof: Array<[number, number]>, seg: number, m: THREE.Material): THREE.Mesh {
+  const g = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+  g.deleteAttribute("uv");
+  return new THREE.Mesh(g, m);
+}
+
+/**
+ * The Repossessor: a long-hafted sledge swung from over the shoulder like the Pin. Plan item 980: a forged tool,
+ * not two boxes on a dowel. The head an octagon, waisted at the eye, its striking faces chamfered and battered
+ * bright, a brass band at each shoulder; a steel overstrike collar where the haft meets the head; a hickory haft
+ * swelling toward the butt, its last hand-span bound in black tape to a flared knob.
+ */
+function buildSledge(phone = false): GunRig {
   const r = rig(new THREE.Vector3(0.2, -0.22, -0.4), new THREE.Vector3(0.12, -0.16, -0.34), 70);
   const b = new THREE.Group();
-  b.add(at(cyl(0.017, 0.5, M.walnut, 14), 0, 0, -0.1)); // haft
-  b.add(at(cyl(0.019, 0.1, M.rubber, 14), 0, 0, 0.1)); // grip
-  b.add(at(box(0.07, 0.07, 0.17, M.steel, 0.008), 0, 0, -0.4)); // head
-  b.add(at(box(0.074, 0.074, 0.02, M.brass, 0.004), 0, 0, -0.33)); // band
-  b.add(at(box(0.074, 0.074, 0.02, M.brass, 0.004), 0, 0, -0.47));
+  const tag = <T extends THREE.Mesh>(m: T, surf: Finish): T => ((m.userData.surf = surf), m);
+  const forged: Finish = { color: 0x3a3e44, metal: 1, rough: 0.46, coat: 0.2, band: "peel", scale: 1.2, wear: 1 };
+  const face: Finish = { color: 0xaab0b8, metal: 1, rough: 0.2, band: "brushed", scale: 2, wear: 0.4 };
+  const hickory: Finish = { color: 0x7d6046, metal: 0, rough: 0.62, coat: 0.12, band: "grain", scale: 1.6, wear: 0.6 };
+  const tape: Finish = { color: 0x151517, metal: 0, rough: 0.7, sheen: 0.2, band: "leather", scale: 2.4, wear: 0.5 };
+  const sides = phone ? 8 : 16;
+  // The head, across the haft (its axis along X), centred 0.4 m out.
+  const head = new THREE.Group();
+  head.add(
+    tag(
+      turned(
+        [
+          [0, -0.081],
+          [0.027, -0.081],
+          [0.0335, -0.0745],
+          [0.0345, -0.052],
+          [0.0312, -0.018],
+          [0.0312, 0.018],
+          [0.0345, 0.052],
+          [0.0335, 0.0745],
+          [0.027, 0.081],
+          [0, 0.081],
+        ],
+        8,
+        M.steel,
+      ),
+      forged,
+    ),
+  );
+  // The striking faces, battered bright inside the chamfer.
+  for (const y of [-0.0812, 0.0812]) head.add(at(tag(new THREE.Mesh(new THREE.CylinderGeometry(0.0266, 0.0266, 0.0016, 8), M.steel), face), 0, y, 0));
+  for (const y of [-0.06, 0.06]) head.add(at(tag(turned([[0.0346, -0.0045], [0.0358, -0.003], [0.0358, 0.003], [0.0346, 0.0045]], 8, M.brass), FIN.brass), 0, y, 0));
+  head.rotation.z = Math.PI / 2;
+  b.add(at(head, 0, 0, -0.4));
+  // The overstrike collar and the haft (hickory, swelling toward the butt).
+  b.add(at(tag(cyl(0.0185, 0.045, M.steel, sides, 0.021), forged), 0, 0, -0.35));
+  const haft = cyl(0.0158, 0.5, M.walnut, sides, 0.0188);
+  haft.scale.set(0.85, 1.1, 1);
+  b.add(at(tag(haft, hickory), 0, 0, -0.1));
+  // The grip: tape bound over the last hand-span, a raised edge every wind, to a flared knob.
+  const grip = cyl(0.0196, 0.13, M.rubber, sides, 0.02);
+  grip.scale.set(0.86, 1.1, 1);
+  b.add(at(tag(grip, tape), 0, 0, 0.085));
+  const helix: THREE.Vector3[] = [];
+  for (let i = 0; i <= 110; i++) {
+    const t = i / 110;
+    const a = t * Math.PI * 2 * 8;
+    helix.push(new THREE.Vector3(Math.cos(a) * 0.0172, Math.sin(a) * 0.022, 0.024 + t * 0.122));
+  }
+  b.add(tag(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(helix), phone ? 110 : 180, 0.0013, 4), M.rubber), { ...tape, wear: 1 }));
+  const knob = cyl(0.0215, 0.016, M.rubber, sides, 0.024);
+  knob.scale.set(0.86, 1.1, 1);
+  b.add(at(tag(knob, tape), 0, 0, 0.158));
   b.rotation.x = 1.0;
   b.position.set(0, 0.02, 0);
   r.root.add(b);
@@ -606,7 +666,7 @@ export function buildGun(model: GunModel, phone = false): GunRig {
   const r =
     model === "pin" ? buildPin(phone)
     : model === "pistol" ? buildPistol(phone)
-    : model === "sledge" ? buildSledge()
+    : model === "sledge" ? buildSledge(phone)
     : model === "blade" ? buildBlade(phone)
     : buildWire();
   // Older builds fold into the kit: a few merged meshes per moving part, the kit's shading and wear.
