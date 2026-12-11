@@ -1927,6 +1927,53 @@ interface VehicleOpts {
 
 /** Plan item 285: set while a vehicle on an up/down run is drawn, so `vehicle` draws it from above. */
 let fromAbove = false;
+
+/** Plan item 974: each from-above body's shaded copy, by kind and device size (built once, drawn as its side wall). */
+const WALLS = new Map<string, HTMLCanvasElement>();
+/** The side wall's height on screen, as a share of the body's scale. */
+export const WALL_H = 0.1;
+/** Off while a body's outline is measured (enemySilhouette): the wall is shared shading, not the body's shape. */
+let wallsOn = true;
+/**
+ * Draws a from-above body's side wall: the body again, shaded, a little down the screen (toward the viewer of the
+ * board's 3/4 view) under where the roof is about to be drawn. Works in any rotation: the offset is taken through
+ * the current transform, so a van heading up, down or along the lane shows its wall on the screen's lower side.
+ */
+function sideWall(ctx: C, key: string, s: number, lineW: number, draw: (c: C) => void): void {
+  if (!wallsOn || typeof document === "undefined" || typeof ctx.getTransform !== "function") return;
+  const m = ctx.getTransform();
+  const k = Math.hypot(m.a, m.b) || 1;
+  const det = m.a * m.d - m.b * m.c;
+  if (!det) return;
+  const R = s * 1.05;
+  const px = Math.ceil(R * 2 * k);
+  const id = `${key}:${px}`;
+  let c = WALLS.get(id);
+  if (!c) {
+    if (WALLS.size > 160) WALLS.clear();
+    c = document.createElement("canvas");
+    c.width = c.height = px;
+    const cx = c.getContext("2d");
+    if (!cx) return;
+    cx.scale(px / (R * 2), px / (R * 2));
+    cx.translate(R, R);
+    cx.lineWidth = lineW;
+    cx.strokeStyle = INK;
+    cx.lineJoin = "round";
+    draw(cx);
+    // Shade it where it was drawn only: the wall is the body's own colours in shadow.
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    cx.globalCompositeOperation = "source-atop";
+    cx.fillStyle = "rgba(22,20,30,0.58)";
+    cx.fillRect(0, 0, px, px);
+    WALLS.set(id, c);
+  }
+  // The screen's 'down' in the body's own frame (the inverse of the transform's linear part on (0, H)).
+  const H = s * WALL_H * k;
+  const vx = (-m.c * H) / det;
+  const vy = (m.a * H) / det;
+  for (const f of [0.34, 0.67, 1]) ctx.drawImage(c, -R + vx * f, -R + vy * f, R * 2, R * 2);
+}
 /** The kinds drawn by `vehicle` alone, which have a from-above view; the rest keep their side view on any run. */
 export const TOP_DOWN: ReadonlySet<EnemyKind> = new Set(["van", "phantom", "truck", "tender", "director", "clinic", "hatchback", "sprinter", "lorry", "artic", "execcar", "rival", "boss", "convoy", "bus", "board", "pickup", "steel", "skip", "crane", "plantdozer", "transporter", "wrapped", "influencer", "bulldozer", "megadozer", "courier", "borer", "ship", "drone"]);
 
@@ -2267,6 +2314,10 @@ export function drawEnemy(ctx: C, look: EnemyLook, x: number, y: number, s0: num
   ctx.strokeStyle = INK;
   ctx.lineJoin = "round";
   const topView = fromAbove ? TOP_VIEW[kind] : undefined;
+  // Plan item 974: a vehicle seen from above stands in the board's elevated 3/4 view like the houses and towers: its
+  // side wall shows under the roof, toward the viewer, whichever way it is heading.
+  if (fleet) sideWall(ctx, `f${kind}`, s, lw(s0), (c) => fleetTop(c, kind, s));
+  else if (topView) sideWall(ctx, `t${kind}`, s, lw(s0), (c) => topView(c, s, 0));
   if (fleet) fleetTop(ctx, kind, s);
   else if (topView) topView(ctx, s, tt);
   else
@@ -3290,7 +3341,12 @@ export function enemySilhouette(kind: EnemyKind, cell = 64, above = false): { w:
   c.height = h;
   const ctx = c.getContext("2d")!;
   // Plan item 749: `above` draws it as a Fleet level's level run does (from above).
-  drawEnemy(ctx, { kind, facing: 1, hit: 9, ghost: false, phase: 0, still: true, above }, w / 2, h * 0.8, cell, 0);
+  wallsOn = false;
+  try {
+    drawEnemy(ctx, { kind, facing: 1, hit: 9, ghost: false, phase: 0, still: true, above }, w / 2, h * 0.8, cell, 0);
+  } finally {
+    wallsOn = true;
+  }
   const d = ctx.getImageData(0, 0, w, h).data;
   const mask: number[] = [];
   let x0 = w;
