@@ -5919,9 +5919,9 @@ img.act-scene {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: repeat(10, auto);
     /* the lane crosses the land between two bends, so the gap keeps the crossing off both signs */
-    /* (plan item 983: none, not 34: six stops above the docked card at 390x844, not four; the crossing still
-       passes between the signs, which stand on each bend's inner side) */
-    row-gap: 0;
+    /* (plan item 983: 26 px, not 34, the least that keeps the crossing off the signs: closed right up, the lane ran
+       across 'Highmoor Market' and 'Loyalty Cards', e2e critique177 red on 61dff8e) */
+    row-gap: 26px;
     column-gap: 0;
   }
   #screen-select .trail.has-home { grid-template-rows: auto repeat(10, auto); }
