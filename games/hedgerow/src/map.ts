@@ -3252,6 +3252,29 @@ export function renderMap(list: HTMLElement, levels: Level[], data: SaveData, op
         });
       } else list.scrollTo({ top: list.scrollTop + hr.top - lr.top - (list.clientHeight - hr.height) / 2, behavior: "instant" });
     }
+    // Plan item 983: on an upright phone her stop opens in the top third of the map above the docked card, so the act's
+    // road ahead of her shows under it (with five won it opened at the card's edge, 590 of 666 at 390x844); again
+    // once the fonts have reflowed the rows, unless the player has scrolled.
+    if (matchMedia("(max-width: 599px) and (orientation: portrait)").matches) {
+      let moved = false;
+      for (const t of ["wheel", "touchstart", "pointerdown", "keydown"]) list.addEventListener(t, () => (moved = true), { once: true, passive: true });
+      const third = () => {
+        if (moved || !here.isConnected) return;
+        const l = list.getBoundingClientRect();
+        const c = list.querySelector<HTMLElement>(".level-card")?.getBoundingClientRect();
+        const bottom = c && c.height > 0 && c.top > l.top + l.height / 2 ? c.top : l.top + list.clientHeight;
+        const coin = (here.querySelector<HTMLElement>(".level-num") ?? here).getBoundingClientRect();
+        const want = headBottom + (bottom - headBottom) * 0.3;
+        // (no further than keeps her act's foot at the view's foot: past it the card, sticky in the act, rides up with
+        // the act's end and stands mid-screen)
+        const act = here.closest<HTMLElement>("li.act")?.getBoundingClientRect();
+        const room = act ? act.bottom - (l.top + list.clientHeight) : Infinity;
+        const by = Math.min(coin.top - want, room);
+        if (coin.top > want + 24 && by > 0) list.scrollTo({ top: list.scrollTop + by, behavior: "instant" });
+      };
+      third();
+      void document.fonts?.ready.then(() => setTimeout(third, 60));
+    }
   }
   if (here && !matchMedia("(min-width: 1200px) and (min-height: 700px)").matches) {
     // Plan item 471: the lines above the map (Cath's week, her line, the kit row) can land after this first layout and
