@@ -4415,3 +4415,4 @@ want reminded of mid-game without leaving the Farm sheet. Full detail in DECISIO
 - **2026-12-11 00:21 lane B:** 968 slice 4 (1 code commit). e2e hedgerow-3dframe P+D (30 passed); unit hedgerow-stills, keyart-fresh.
 - **2026-12-11 00:51 lane A:** 319 slice 109 (1 code commit) + a collar probe (temporary hook, reverted). e2e-site cathode-front P+D (--retries=0, 50 passed); unit keyart-fresh, cathode-face-atlas; tsc -b, eslint. Posters, face atlas, key art re-rendered. Shots scratchpad s109 (b-/a- title P/D, cmp-leather-P/-D), pd (part-hiding sheets). No full check (lane A 22:51 ran it green).
 - **2026-12-11 01:21 lane B:** red E2E fix for runnel-surveyor and runnel-revive (1 code commit). e2e runnel-* P+D (283), ai-teammate D (3).
+- **2026-12-11 02:51 lane A:** 319 slice 111, a probe only (collar hem tried, reverted; P title poster frames before/after, play-D shot). E2E logs of 7472d54 triaged. No code commit.
