@@ -221,8 +221,9 @@ export interface Placed {
   look?: Look;
 }
 
-/** No two identical pieces closer than this (centre to centre, CSS px). */
-export const SAME_GAP = 200;
+/** No two identical pieces closer than this (centre to centre, CSS px). Plan item 982: 300, not 200 (l34 D drew two
+ *  watermill cottages 223 px apart down one margin). */
+export const SAME_GAP = 300;
 
 /** Seeded random in [0, 1) (mulberry32). */
 export function seeded(seed: number): () => number {
@@ -278,6 +279,9 @@ export function placeMargin(set: MarginSet, rects: Rect[], cell: number, seed: n
     const cx = box.x + w / 2;
     const cy = box.y + h / 2;
     if (out.some((o) => o.kind === spec.kind && Math.hypot(o.x - cx, o.y - cy) < SAME_GAP)) continue;
+    // (plan item 982: a building, a cell and a half or more across, stands once per margin: two watermill cottages
+    // down one stream read as a copy at any distance)
+    if (spec.w * spec.h >= 1.9 && out.some((o) => o.kind === spec.kind)) continue;
     out.push({ kind: spec.kind, x: cx, y: cy, w, h });
   }
   return out;
