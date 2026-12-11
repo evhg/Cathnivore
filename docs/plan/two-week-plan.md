@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-11 05:23 UTC
+
 
 
 
@@ -9276,3 +9276,49 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 6. *(fixed 2026-12-10 lane B: the Ghost's open case leans 0.3 m nearer her (x -1.0, was -1.3), clear of the class list at 1440x900 (shot scratchpad ns-977-pick); cathode-classpick D 15 passed)* ns-play-D: the leaning rifle case (380-470 x 390-700) shows through behind the WIREWITCH and FIXER icons.
 7. *(lane B note 2026-12-10 19:10: tried a locked stop's level-num box raised 8-12 px (its padlock shackle) as a prop obstacle in map.ts layoutScenery: the swans moved clear, but act 2 at 1440x900 upTo 13 then seats only 2 props of 100 px+ between the rows (hedgerow-map 377 wants 3): reverted; a fix wants the shackle as its own small box, or the swans' water line excluded from their box)* hedge-menu-D: the 'H|40' badge (155-205 x 595-620) collides with the swan.
 8. *(closed 2026-12-10 lane B by inspection: the subtitle stands on items 919/944/965's flat shade band (0.84) with a shade under its letters, and reads in the shot; the List strip's part-shown print is item 949's swipe cue, faded out over its last 36 units at the screen's edge, not a crop)* ns-title-P: the '…5 NAMES LEFT' subtitle (y ~330) runs into the shop sign behind it (530-740); The List clips a fourth card as a sliver at 730-750.
+
+## 978. [ ] Cathnivore phone: the whole hand at a glance *(plan1211a)*
+- **Today** (cath-game-P): the hand row (640-770) shows 3 of 5 cards behind a '‹ 3–5 of 5 · 10 not yet ›' pager (605-630, over Tomas's name tag); the third card runs to x 388 with no gutter; rule text about 12 px.
+- **Build:** the whole hand as an overlapping fan along the foot, each card's art and title peeking; a tap lifts one to full size with its rules; the pager goes.
+- **Accept (390x844, 375x667):** every card's title whole without paging (40 px+ of face each); the lifted card 150 px+ wide, text 14 px+; no card past the 16 px gutter; board height within ±8 px of today; the fan keyboard-steppable (e2e).
+- **Size:** 2
+
+## 979. [ ] One scale for the cast *(plan1211a)*
+- **Today:** cath-setup-D Cath's head about 220 px (1140-1360 x 445-690) beside Mara's and Tomas's about 90 at the same counter; Runnel Cath on the valley path about 90 px tall at D and 60 at P while Bea stands 150 (D) and 85 (P): the six-year-old 1.6x her mum; cath-title-D's bust a 200 px head over 300 px of shoulders.
+- **Build:** a shared scale rule in `shared/cath/`: figures in one scene at one scale; a bust keeps the full figure's head-to-shoulder ratio.
+- **Accept (measured boxes):** Runnel Cath 1.6x Bea's height or more at P and D; at the setup stall Cath's head at most 1.25x a producer's; any bust's shoulders 2.2x its head or wider; key art re-shot.
+- **Size:** 2
+
+## 980. [ ] NIGHT SHIFT: Cath's own hands and the Pin, made for first person *(plan1211a)*
+- **Today** (ns-street-P 560-750 x 130-390, about a quarter of play): flat block fingers, the Pin a grey tube with a cyan strip passing through the glove, the sleeve a black slab; black gloves where the title and class pick dress her in burgundy leather.
+- **Build:** her burgundy gloves with fingers and knuckles, a trench cuff with button and stitching; the Pin knurled with a brass ferrule and a wet highlight; each class's weapon its own view model; idle sway, walk bob, a 0.5 s draw.
+- **Accept:** glove colour from the title model's material; no hand-weapon intersection (bounds test); fingers 6+ meshes or one skinned mesh; cathode-perf P and D within budget, run alone; shots before and after.
+- **Size:** 3
+
+## 981. [ ] NIGHT SHIFT phone play: the street lit like the poster *(plan1211a)*
+- **Today** (ns-street-P): below the horizon (0-844 x 230-390) near-black mud; bloom haze over the shop signs (Noodle Bar 250-350 x 125-140); the crowd lost in the dark (240-340 x 180-270): the title's rain-lit look stops when play starts.
+- **Build:** pools of light under lamps and neon, coloured streaks on the wet road, rim light on passers-by, the bloom threshold raised so signs read.
+- **Accept:** the frame's lower half luma p90/p10 4 or more; every sign's words legible at 390 tall; passers-by 2:1 against the ground behind them; phone cathode-perf within budget.
+- **Size:** 2
+
+## 982. [ ] Hedgerow: each level's namesake staged on the field *(plan1211a)*
+- **Today:** l34 'The Ford' (FLOOD) has no ford (the river 75-160 x 80-880 never meets the road); its left margin repeats a watermill cottage, willows and ponds; l27's right margin is filler meadow with four identical ponds; 'Brand Deal' shows no branding.
+- **Build:** a set piece per level's name or twist in 2D and 3D (a ford the convoy splashes through, flood water rising by the round, a Hollowell billboard); margins from the act's kit with no prop repeated nearby.
+- **Accept:** levels 1-40 each carry a set-piece id (unit test); no identical prop within 300 px in the D shots (script); stills re-shot; tuning untouched.
+- **Size:** 3
+
+## 983. [ ] Hedgerow phone: an act map that shows the act *(plan1211a)*
+- **Today** (hedge-menu-P): only levels 31-34 above the briefing card, 35-40 hidden; the map washes to white at 560-665; Cath's pin jammed on the left edge (5-50 x 245-310); 'Sandbag Sunday' 40 px off its node.
+- **Build:** a winding valley that scrolls, the current level in its top third; the briefing a pull-up sheet (120 px or less closed); the finale shown as the goal; labels tied to their nodes.
+- **Accept (390x844, 375x667):** 6+ nodes visible without scrolling; no wash (the map's luma range held to the sheet); every label within 12 px of its node; the pin whole on screen.
+- **Size:** 2
+
+## 984. [ ] Critique bug batch *(plan1211a)* *(lane B, in progress)*
+1. cath-game-D: 'STAGE I' (1222-1300 x 104-118) floats between Squeeze and Expand; Hollowell's hands (1240-1330 x 228-252) over the right end of Scout's pips.
+2. cath-game-D: the '9 NOT YET' deck stub (1340-1412 x 795-885) cut by the table's right edge, jammed on the Injunction card; hand subtext ('Grafts +1 Mark') about 11 px.
+3. cath-setup-D: the check badges on Mara and Tomas (425-447, 615-637 x 122-145) cut the 'Recommended' ribbons' ends.
+4. runnel-D: the rail's red bookmark ribbon (305-318 x 160-220) crosses 'Cath's Week · Solve 3 dailies (0/3)', which is about 12 px and pale.
+5. ns-street-D is the loading case file, not the street: plan-shots should wait for a live frame (item 869 shoots rs=0.5 after 400 s).
+6. ns-title-P's blouse reads pink (160-215 x 300-410), D's cream: the phone poster stale or graded off the bible's cream silk.
+7. hedge-l27-2d-P: '156 TO GO' (195-245 x 600-665) and the '183' bubble (130-185 x 635-655) overlap each other and the depot; hedge-l27-2d-D's depot cut by the field's foot (520-595 x 870-890).
+8. hedge-menu-D: a tan path from node 34 (690 x 440) to node 40 (220 x 640) across the act out of order; node 31's path runs off the left edge.
