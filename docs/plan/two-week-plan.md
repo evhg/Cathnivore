@@ -9341,7 +9341,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** 2 Cath figures at most in the 1440x900 viewport and the phone's first two screens; no overlay over 10% of a card's art; key art re-shot (keyart-fresh).
 - **Size:** 2
 
-## 988. [ ] Hedgerow 2D: lorries take hits and wear down *(plan1211b)*
+## 988. [ ] Hedgerow 2D: lorries take hits and wear down *(plan1211b)* *(lane B, in progress)*
 - **Today** (hedge-l34-2d-D left lane 340-370 x 105-580): eight clean flat lorries, no health, no damage state, no hit flash: a still can't tell which is about to fall or whether the towers work (3D has item 930's wear).
 - **Build:** three wear stages per lorry (dents, smoke, a limp), a thin health strip on each lane's front lorry, hit sparks or leaf-puffs by the tower that fired, a wreck tipping over before it fades.
 - **Accept:** three visible wear stages; front lorries show HP; ?2d spec asserts the wear state changes after a hit; shots at round 15 P and D.
