@@ -7,10 +7,15 @@ await p.addInitScript(() => localStorage.setItem('cathode:prefs:v1', JSON.string
 await p.goto(`${process.env.BASE ?? 'http://localhost:4180'}/nightshift/?play`)
 await p.waitForFunction(() => document.querySelector('.cp-case.is-lit .cp-gun'), null, { timeout: 120000 })
 await p.waitForTimeout(3000)
+const out = []
+for (const key of (process.env.KEYS ?? '1').split('')) {
+  await p.keyboard.press(key)
+  await p.waitForTimeout(4000)
+  await p.waitForFunction(() => document.querySelector('.cp-case.is-lit .cp-gun'), null, { timeout: 60000 }).catch(() => {})
 const box = await p.locator('.cp-case.is-lit').boundingBox()
 const png = (await p.screenshot({ clip: box })).toString('base64')
-if (process.argv[2]) await p.screenshot({ path: process.argv[2], clip: box })
-console.log(JSON.stringify(await p.evaluate(async (png) => {
+if (process.argv[2]) await p.screenshot({ path: `${process.argv[2]}-${key}.png`, clip: box })
+out.push(await p.evaluate(async (png) => {
   const img = document.querySelector('.cp-case.is-lit .cp-gun')
   const r = img.getBoundingClientRect(); const a = img.closest('.cp-case').getBoundingClientRect()
   const shot = new Image(); shot.src = `data:image/png;base64,${png}`; await shot.decode()
@@ -29,6 +34,8 @@ console.log(JSON.stringify(await p.evaluate(async (png) => {
     if (m[i + 3] > 200) { gs += L; gn++ } else if (m[i + 3] < 10) { bs += L; bn++ }
   }
   const G = gs / gn, B = bs / bn
-  return { gun: +G.toFixed(4), mat: +B.toFixed(4), ratio: +((Math.max(G, B) + 0.05) / (Math.min(G, B) + 0.05)).toFixed(2), gunPx: gn, matPx: bn }
-}, png)))
+  return { cls: document.querySelector('canvas')?.dataset.class, gun: +G.toFixed(4), mat: +B.toFixed(4), ratio: +((Math.max(G, B) + 0.05) / (Math.min(G, B) + 0.05)).toFixed(2), gunPx: gn, matPx: bn }
+}, png))
+}
+console.log(JSON.stringify(out))
 await b.close()

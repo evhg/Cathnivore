@@ -3682,6 +3682,18 @@ body:has(.hud-pause:not([hidden])) .look-hint { visibility: hidden; }
     background: none; box-shadow: none; transform: rotate(86deg); overflow: visible;
   }
   .cp .cp-sheet[data-dossier] .cp-case.is-lit .cp-gun { object-fit: contain; object-position: 100% 50%; transform: none; filter: brightness(1.5) contrast(1.12) drop-shadow(0 0 8px rgb(var(--black-rgb) / .85)); } /* px-ok */
+  /* Plan item 990: the propped gun is an evidence print leaning on the wall, the gun on pale lamp-lit felt in a white
+     border, as at D: dark steel on the night street read at 1.1-1.5:1 for all five classes. */
+  .cp .cp-sheet[data-casefile][data-dossier] .cp-weapon-art.cp-case.is-lit {
+    background:
+      radial-gradient(58% 70% at 46% 34%, rgb(var(--amber-rgb) / .16), transparent 80%),
+      linear-gradient(90deg, color-mix(in srgb, var(--print-paper) 97%, var(--cork-lo)), color-mix(in srgb, var(--print-paper) 85%, var(--cork-lo)));
+    box-shadow: 0 0 0 calc(var(--u) * 4) var(--print-paper), calc(var(--u) * -6) calc(var(--u) * 4) calc(var(--u) * 10) rgb(var(--black-rgb) / .55);
+    /* (cropped to the gun: the 220x72 frame left half the print empty) */
+    width: 176px; height: 58px; right: -46px; overflow: hidden; /* px-ok */
+  }
+  .cp .cp-sheet[data-dossier] .cp-case.is-lit .cp-gun { filter: brightness(.62); object-fit: cover; object-position: 50% 50%; }
+  .cp .cp-sheet[data-dossier] .cp-case.is-lit::after { display: none; }
   .cp .cp-sheet[data-dossier] .cp-case::after {
     left: auto; right: -5%; width: 10%; top: 4%; height: 92%;
     background: radial-gradient(50% 50% at 50% 50%, rgb(var(--black-rgb) / .8), rgb(var(--black-rgb) / .35) 55%, transparent);
