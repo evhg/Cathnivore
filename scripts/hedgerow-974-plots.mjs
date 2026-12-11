@@ -1,5 +1,5 @@
 import { chromium } from 'playwright'
-const base = 'http://localhost:4180'
+const base = process.env.BASE ?? 'http://localhost:4180'
 const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH })
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } })
 await p.goto(`${base}/hedgerow/?sandbox=1&2d`)

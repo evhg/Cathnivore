@@ -38,7 +38,9 @@ for (const lv of levels) {
     let road = 0, nr = 0
     for (const key of lane) { const [c, rr] = key.split(',').map(Number); const q = hg.cellCenter(c, rr); if (!q || q.x < cr.left || q.x > cr.right || q.y < cr.top || q.y > cr.bottom) continue; road += mid(q.x, q.y); nr++ }
     let plot = 0, np = 0
-    for (const bx of hg.plotBoxes()) { plot += mid(bx.x + bx.w / 2, bx.y + bx.h / 2); np++ }
+    // A barn's cell can't be built on (engine barnAt), so it is a farmyard, not a plot
+    const barn = (lvl.barns ?? []).map(([c, rr]) => hg.cellCenter(c, rr))
+    for (const bx of hg.plotBoxes()) { const x = bx.x + bx.w / 2, y = bx.y + bx.h / 2; if (barn.some((q) => Math.abs(q.x - x) < cell / 2 && Math.abs(q.y - y) < cell / 2)) continue; plot += mid(x, y); np++ }
     road /= nr; plot /= np
     return { road: +road.toFixed(3), plot: +plot.toFixed(3), ratio: +((Math.max(road, plot) + 0.05) / (Math.min(road, plot) + 0.05)).toFixed(2), nr, np }
   })

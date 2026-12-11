@@ -219,9 +219,11 @@ function rows(ctx: C, look: BedLook, bx: number, by: number, bw: number, bh: num
       const [x0, y0] = at(s * 0.04, -w / 2);
       const tw = across ? len - s * 0.08 : w, th = across ? w : len - s * 0.08;
       const g = across ? ctx.createLinearGradient(0, y0, 0, y0 + th) : ctx.createLinearGradient(x0, 0, x0 + tw, 0);
-      g.addColorStop(0, "rgba(206,214,214,0.95)");
-      g.addColorStop(0.45, "rgba(252,252,250,0.97)");
-      g.addColorStop(1, "rgba(178,188,190,0.95)");
+      // (item 974: the film greyed toward the crop under it, so a tunnel bed no longer matches the pale road; the
+      // sheen keeps a near-white crown)
+      g.addColorStop(0, "rgba(150,170,160,0.92)");
+      g.addColorStop(0.45, "rgba(214,224,214,0.94)");
+      g.addColorStop(1, "rgba(128,148,140,0.92)");
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.roundRect(x0, y0, tw, th, s * 0.05);
