@@ -865,7 +865,10 @@ const skinLight =
             ${edge === "wool" ? `fr = smoothstep( ${woolFrom.toFixed(2)}, 0.9, fr0 ) * 0.5;` : ""}
             // Plan item 319: gloves, belt and umbrella are thin black leather: the flat lit whole fingers pale (the
             // umbrella fist read as a skeleton's bones), so leather keeps a narrow gloss line on its outer edge only.
-            ${edge === "leather" ? "fr = smoothstep( 0.46, 0.6, fr0 );" : ""}
+            // Slice 109: the narrow 0.46-0.6 line sat inside the last pixel of every glove finger, the umbrella's
+            // shaft and crook, the belt and the baton, and broke into a dashed pink-and-cyan outline at P and D
+            // (the 'dotted rim'): a wider, dimmer ramp reads as soft gloss rolling round the leather, no line.
+            ${edge === "leather" ? "fr = smoothstep( 0.22, 0.9, fr0 ) * 0.45;" : ""}
             float side = dot( rimN, uRimDir );
             vec3 rimC = uRimA * smoothstep( -0.2, 0.7, side ) + uRimB * smoothstep( 0.1, -0.8, side );
             // Plan item 463: the coat's far edge (from the pink sign) sat in the gap between the two terms and the cyan
