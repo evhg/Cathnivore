@@ -11,7 +11,7 @@ const faces = (page: Page) =>
       const r = e.getBoundingClientRect()
       return { left: r.left, right: r.right, lifted: e.hasAttribute('data-lifted'), down: e.hasAttribute('data-cut-right') }
     })
-    return { cards: out, fan: row.dataset.fan !== undefined, left: row.dataset.moreLeft ?? '', vw: innerWidth }
+    return { cards: out, fan: row.dataset.fan !== undefined, whole: row.dataset.fanWhole !== undefined, left: row.dataset.moreLeft ?? '', vw: innerWidth }
   })
 
 for (const [w, h] of [[390, 844], [375, 812], [430, 932]] as const) {
@@ -30,7 +30,8 @@ for (const [w, h] of [[390, 844], [375, 812], [430, 932]] as const) {
       const lifted = m.cards.find((c) => c.lifted)!
       expect(lifted, `${at}: a lifted card`).toBeTruthy()
       expect(lifted.left, `${at}: lifted card inside the left edge`).toBeGreaterThanOrEqual(-3)
-      expect(lifted.right, `${at}: lifted card clear of the right fade`).toBeLessThanOrEqual(m.vw - 36 + 4)
+      // (plan item 978: a whole fan has no fade over its end; its cards keep the 16 px gutter)
+      expect(lifted.right, `${at}: lifted card clear of the right fade`).toBeLessThanOrEqual(m.vw - (m.whole ? 16 : 36) + 4)
       for (const [i, c] of m.cards.entries()) {
         const showing = c.right > 3 && c.left < m.vw - 3
         if (showing && !c.down) {
@@ -48,7 +49,12 @@ for (const [w, h] of [[390, 844], [375, 812], [430, 932]] as const) {
       const card = page.locator('.action-tray .actions > .action-item[data-hand-card]').nth(i)
       await card.evaluate((e) => e.scrollIntoView({ inline: 'nearest', block: 'nearest' }))
       await page.waitForTimeout(400)
-      if ((await card.getAttribute('data-lifted')) === null) await card.locator('button').first().click()
+      // (plan item 978: a covered card shows a strip on its outer side; the tap lands there)
+      if ((await card.getAttribute('data-lifted')) === null) {
+        const box = (await card.boundingBox())!
+        const side = await card.getAttribute('data-side')
+        await page.mouse.click(side === 'r' ? box.x + box.width - 12 : box.x + 12, box.y + box.height / 2)
+      }
       await expect(card).toHaveAttribute('data-lifted', '')
       await check(`${w}x${h} after lifting card ${i}`)
     }

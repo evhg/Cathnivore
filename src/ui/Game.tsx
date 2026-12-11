@@ -100,6 +100,7 @@ import { matchesExpect, resumeIndex, stepMode, tutorialTargetId, upcomingExpect 
 import TutorialCoach from './TutorialCoach'
 import HandCount from './HandCount'
 import HandLift from './HandLift'
+import { FAN_LIFT_W, SPINE_LONG, fanLayout, spineName } from './handFan'
 import type { Scene as SceneData } from '../content/story/types'
 import { plural } from '../content/plural'
 
@@ -237,48 +238,66 @@ function fanCards(row: HTMLElement): HTMLElement[] {
 function clearFan(c: HTMLElement) {
   delete c.dataset.fan
   delete c.dataset.lifted
+  delete c.dataset.side
+  delete c.dataset.spine
+  delete c.dataset.spineLong
   for (const p of ['--fan-ml', '--fan-w', '--fan-z', '--fan-tilt']) c.style.removeProperty(p)
 }
-const FAN_SPACE = 6
-const FAN_LIFT_W = 144
-// Lays the fan out: every card at its rest width except the lifted one (FAN_LIFT_W), each later card over the one
-// before so a strip of each shows on its left (seal and price), the lifted card above them all and whole.
+// Lays the fan out (plan item 978, `fanLayout`): the lifted card whole on top at FAN_LIFT_W; the cards before it tuck
+// under it leftwards and the cards after it rightwards, each showing an even strip with its name up it (`data-spine`,
+// drawn by table.css), so the whole hand fits the row between 16 px gutters. Item 635 had dropped item 405's overlap
+// because a 30 px strip showed a cut word; the spine is the name turned to fit the strip.
+const fanRest = new WeakMap<HTMLElement, { key: string; w: number }>()
 function layFan(row: HTMLElement, cards: HTMLElement[]) {
   if (cards.length < 2) return
   row.dataset.fan = ''
   const keys = cards.map((c) => (c.querySelector('.action-label')?.textContent ?? '').replace(/\s+/g, ' ').trim())
   let lifted = row.dataset.lift !== undefined ? keys.indexOf(row.dataset.lift) : -1
   if (lifted < 0) lifted = Math.max(0, cards.findIndex((c) => c.dataset.suggested === 'true' || c.dataset.suggested === ''))
-  // rest widths, read with every card unlifted and the fan's transitions off for one layout
-  row.dataset.fanMeasure = ''
-  for (const c of cards) {
-    delete c.dataset.lifted
-    c.style.removeProperty('--fan-w')
+  // rest widths, read with a card unlifted and the fan's transitions off for one layout, and kept per card face: a
+  // re-render (a press on a card re-renders) must not drop the lift to measure, or the lifted card shrinks and the
+  // cards slide under the finger mid-tap (plan item 978)
+  const restKey = (i: number) => `${keys[i]}|${row.clientWidth}`
+  if (cards.some((c, i) => fanRest.get(c)?.key !== restKey(i))) {
+    row.dataset.fanMeasure = ''
+    for (const c of cards) {
+      delete c.dataset.lifted
+      c.style.removeProperty('--fan-w')
+    }
+    cards.forEach((c, i) => fanRest.set(c, { key: restKey(i), w: c.offsetWidth }))
+    delete row.dataset.fanMeasure
   }
-  const rest = cards.map((c) => c.offsetWidth)
-  delete row.dataset.fanMeasure
+  const rest = cards.map((c) => fanRest.get(c)!.w)
   const W = Math.max(FAN_LIFT_W, rest[lifted]!)
   const rs = getComputedStyle(row)
   const gap = parseFloat(rs.columnGap || '0') || 0
+  const avail = row.clientWidth - (parseFloat(rs.paddingLeft) || 0) - (parseFloat(rs.paddingRight) || 0)
+  const { lefts, strip, span, sides } = fanLayout(rest, lifted, W, avail)
+  const start = Math.max(0, Math.floor((avail - span) / 2))
+  row.style.setProperty('--fan-strip', `${strip}px`)
+  if (span <= avail + 1) row.dataset.fanWhole = ''
+  else delete row.dataset.fanWhole
   const n = cards.length
   const mid = (n - 1) / 2
+  let end = 0
   cards.forEach((c, i) => {
     c.dataset.fan = keys[i]!
+    const spine = spineName(c)
+    if (c.dataset.spine !== spine) c.dataset.spine = spine
+    c.toggleAttribute('data-spine-long', spine.length > SPINE_LONG)
+    if (sides[i]) c.dataset.side = sides[i]
+    else delete c.dataset.side
+    const w = i === lifted ? W : rest[i]!
     if (i === lifted) {
       c.dataset.lifted = ''
       c.style.setProperty('--fan-w', `${W}px`)
     } else delete c.dataset.lifted
-    if (i > 0) {
-      // how far this card starts after the previous card's left edge, less what the flex row already puts between them
-      // Plan item 635: no card lies over another any more (a strip of 30 px showed no readable name): each stands
-      // whole, FAN_SPACE after the one before, in the fan's arc, and the row swipes sideways.
-      const prevW = i - 1 === lifted ? W : rest[i - 1]!
-      const advance = prevW + FAN_SPACE
-      c.style.setProperty('--fan-ml', `${Math.round(advance - prevW - gap)}px`)
-    }
-    c.style.setProperty('--fan-z', String(i === lifted ? n + 1 : i + 1))
+    const left = start + lefts[i]!
+    c.style.setProperty('--fan-ml', `${Math.round(i === 0 ? left : left - end - gap)}px`)
+    end = left + w
+    c.style.setProperty('--fan-z', String(i === lifted ? 2 * n + 1 : i < lifted ? i + 1 : 2 * n - i))
     const off = (i - mid) / Math.max(mid, 1)
-    c.style.setProperty('--fan-tilt', i === lifted ? '0deg' : `${(off * 3).toFixed(2)}deg`)
+    c.style.setProperty('--fan-tilt', i === lifted ? '0deg' : `${off.toFixed(2)}deg`)
   })
 }
 
@@ -295,7 +314,8 @@ function showLifted(row: HTMLElement, smooth: boolean) {
   const right = left + w
   const view = row.clientWidth
   const at = row.scrollLeft
-  const fade = row.scrollWidth - (at + view) > 4 ? FAN_FADE : 0
+  // (plan item 978: a whole fan in the row has no fade over its end; only the not-yet pile lies past it)
+  const fade = row.dataset.fanWhole === undefined && row.scrollWidth - (at + view) > 4 ? FAN_FADE : 0
   if (left >= at + pad - 1 && right <= at + view - fade + 1) return
   let to = left - pad
   if (right > at + view - fade) {
@@ -1244,6 +1264,8 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
     if (cards.length < 2) {
       for (const c of row.querySelectorAll<HTMLElement>(':scope > [data-fan]')) clearFan(c)
       delete row.dataset.fan
+      delete row.dataset.fanWhole
+      row.style.removeProperty('--fan-strip')
       return
     }
     if (fanStateRef.current !== state) {

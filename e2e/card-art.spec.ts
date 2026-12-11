@@ -31,6 +31,8 @@ test('hand names are big enough and every chip stays on its own card', async ({ 
     }))
     const crossings: string[] = []
     onScreen.forEach((c, i) => {
+      // (plan item 978: a covered card in the phone fan shows only its spine, its name up the strip; its chip lies under)
+      if (c.dataset.side) return
       const chip = c.querySelector('.action-cost')?.getBoundingClientRect()
       const next = onScreen[i + 1]?.getBoundingClientRect()
       if (!chip || !next) return

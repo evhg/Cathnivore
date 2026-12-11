@@ -6144,6 +6144,53 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear; 
   /* a strip's 'i' would sit under the next card: only the lifted card's answers */
   .action-tray .actions[data-fan] > .action-item[data-fan]:not([data-lifted]) > .tooltip-trigger { visibility: hidden; }
   .action-tray .actions[data-fan] > .action-item[data-fan] > button:first-child { cursor: pointer; }
+  /* Plan item 978: the whole hand fits between 16 px gutters (layFan): the cards tuck under the lifted one on both
+     sides and each covered card's strip carries its name up the card, like a book's spine, on paper of its own. */
+  /* (18 px: the end cards' 1 degree tilt leans their tops 2 px outward, so they stay inside the 16 px gutters) */
+  .action-tray .actions[data-fan] { padding-inline: 18px; scroll-padding-inline: 18px; }
+  /* a whole fan rests at the row's start: its cards are no snap points, and its end has no fade (only the not-yet
+     pile lies past it, a swipe or the count plate away) */
+  .action-tray .actions[data-fan] > .action-item[data-fan] { scroll-snap-align: none; }
+  .action-tray .actions[data-fan][data-fan-whole] { scroll-snap-type: x proximity; }
+  .action-tray .actions.actions[data-fan][data-fan-whole][data-more] { -webkit-mask-image: none; mask-image: none; }
+  .action-tray .actions[data-fan] > .action-item[data-fan][data-side]::before {
+    content: attr(data-spine);
+    position: absolute;
+    z-index: var(--z-map-fx);
+    /* (physical sides: under its vertical writing mode the box's own inline axis runs down the card) */
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(var(--fan-strip, 40px) - 1px);
+    box-sizing: border-box;
+    display: block;
+    padding: 10px 0;
+    /* centred across the strip by its line, along it by text-align; a long name ends in an ellipsis */
+    line-height: calc(var(--fan-strip, 40px) - 1px);
+    text-align: center;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 700;
+    font-size: var(--fs-small);
+    font-family: var(--font-display);
+    color: var(--ink);
+    background: linear-gradient(90deg, var(--paper-hi), var(--paper));
+    border-radius: var(--r-card) 0 0 var(--r-card);
+    box-shadow: inset -1px 0 0 var(--ink-a15);
+    pointer-events: none;
+  }
+  .action-tray .actions[data-fan] > .action-item[data-fan][data-side='r']::before {
+    left: auto;
+    right: 0;
+    border-radius: 0 var(--r-card) var(--r-card) 0;
+    box-shadow: inset 1px 0 0 var(--ink-a15);
+  }
+  .action-tray .actions[data-fan] > .action-item[data-fan][data-side][data-spine-long]::before { font-size: var(--fs-caption); letter-spacing: -.01em; }
+  /* a card after the lifted one lies under it, so its shadow falls right */
+  .action-tray .actions[data-fan] > .action-item[data-fan][data-side='r'] { box-shadow: 3px 0 5px rgb(var(--shadow-ink) / .22); }
 }
 @media (prefers-reduced-motion: reduce) {
   .action-tray .actions[data-fan] > .action-item[data-fan] { transition: none; }

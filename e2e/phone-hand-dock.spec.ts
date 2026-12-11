@@ -1,38 +1,38 @@
 import { test, expect, type Page } from '@playwright/test'
 import { fillSeed } from './setupSeed'
 
-// Plan item 405: on the phone counter (390x844) the playable cards are a fanned dock above the nav. Every card's
-// family seal and price show on its strip, none lies under the nav, and one card is lifted whole (140 px+). A tap on
-// a strip lifts that card without playing it. (`?e2eHandFan=1`: other specs see the plain row, see Game.tsx.)
+// Plan item 405, as item 978 has it: on the phone counter (390x844) the playable cards are one held fan above the nav,
+// the whole hand between 16 px gutters: one card lifted whole (150 px+), every other a strip of 32 px+ that shows its
+// name up the card (its spine). A tap on a strip lifts that card without playing it. (`?e2eHandFan=1`: other specs
+// see the plain row, see Game.tsx.)
 async function dock(page: Page) {
   return page.evaluate(() => {
     const nav = document.querySelector<HTMLElement>('.controls')!.getBoundingClientRect()
     const row = document.querySelector<HTMLElement>('.action-tray .actions')!.getBoundingClientRect()
-    const shows = (card: Element, el: Element | null) => {
-      if (!el) return false
-      const r = el.getBoundingClientRect()
-      // a point 6 px in from the element's left edge, at mid-height: the strip's side
-      const x = Math.min(r.left + 6, r.right - 1)
-      const hit = document.elementFromPoint(x, r.top + r.height / 2)
-      return !!hit && card.contains(hit)
-    }
     return [...document.querySelectorAll<HTMLElement>('.action-tray .actions > .action-item[data-fan]')].map((c) => {
       const r = c.getBoundingClientRect()
       return {
         name: c.dataset.fan ?? '',
         lifted: c.dataset.lifted !== undefined,
         width: c.offsetWidth,
-        seal: shows(c, c.querySelector('.action-seal')),
-        cost: shows(c, c.querySelector('.action-cost')),
-        // plan item 635: its name shows whole, not under another card
+        // plan item 978: a covered card's strip, by its side, with its name (the ::before spine) on it
+        side: c.dataset.side ?? '',
+        spine: c.dataset.spine ?? '',
+        spineContent: getComputedStyle(c, '::before').content,
+        strip: (() => {
+          const s = parseFloat(getComputedStyle(c.parentElement!).getPropertyValue('--fan-strip')) || 0
+          const x = c.dataset.side === 'r' ? r.right - s / 2 : r.left + s / 2
+          const hit = document.elementFromPoint(x, r.top + r.height / 2)
+          return hit && c.contains(hit) ? s : 0
+        })(),
         title: (() => {
           const l = c.querySelector('.action-label')
           if (!l) return false
           const lr = l.getBoundingClientRect()
           const hit = document.elementFromPoint(Math.min(lr.left + lr.width / 2, row.right - 2), lr.top + lr.height / 2)
-          return !!hit && c.contains(hit) && parseFloat(getComputedStyle(l).fontSize) >= 12 && getComputedStyle(l).color !== 'rgba(0, 0, 0, 0)'
+          return !!hit && c.contains(hit) && parseFloat(getComputedStyle(l).fontSize) >= 14 && getComputedStyle(l).color !== 'rgba(0, 0, 0, 0)'
         })(),
-        inRow: r.left >= row.left - 2 && r.right <= row.right + 2,
+        inRow: r.left >= 16 - 2 && r.right <= innerWidth - 16 + 2,
         bottom: r.bottom,
         navTop: nav.top,
       }
@@ -54,26 +54,27 @@ test('phone counter: the hand is a fanned dock, every card readable, a tap lifts
   expect(cards.filter((c) => c.lifted).length).toBe(1)
   for (const c of cards) {
     expect(c.bottom, `${c.name} clear of the nav`).toBeLessThanOrEqual(c.navTop + 1)
-    if (!c.inRow) continue // a long hand scrolls; the cards in the row are checked
-    expect(c.seal, `${c.name}'s seal shows`).toBe(true)
-    expect(c.cost, `${c.name}'s price shows`).toBe(true)
+    // Plan item 978: the whole hand at a glance, no paging: every card between the gutters
+    expect(c.inRow, `${c.name} between the 16 px gutters`).toBe(true)
+    if (c.lifted) continue
+    expect(c.spine.length, `${c.name} has a spine name`).toBeGreaterThan(2)
+    expect(c.spineContent, `${c.name}'s spine draws its name`).toBe(JSON.stringify(c.spine))
+    expect(c.strip, `${c.name}'s strip shows`).toBeGreaterThanOrEqual(32)
   }
-  // Plan item 635 (was item 405's six strips in view): the cards no longer overlap, so three or more stand whole in
-  // the row and each in it shows its name; the rest are a swipe away
-  expect(cards.filter((c) => c.inRow).length).toBeGreaterThanOrEqual(Math.min(cards.length, 3))
-  for (const c of cards.filter((x) => x.inRow)) expect(c.title, `${c.name}'s name shows`).toBe(true)
-  expect(cards.find((c) => c.lifted)!.width).toBeGreaterThanOrEqual(140)
+  const top = cards.find((c) => c.lifted)!
+  expect(top.width).toBeGreaterThanOrEqual(150)
+  expect(top.title, 'the lifted card shows its name at 14 px+').toBe(true)
 
   // tap the strip of a card that isn't lifted
-  const target = cards.findIndex((c) => !c.lifted && c.inRow)
+  const target = cards.findIndex((c) => !c.lifted && c.side === 'l')
   const ledger = await page.locator('.active-producer').textContent()
   const card = page.locator('.action-tray .actions > .action-item[data-fan]').nth(target)
   const box = (await card.boundingBox())!
-  await page.mouse.click(box.x + 10, box.y + box.height / 2)
+  await page.mouse.click(box.x + 12, box.y + box.height / 2)
   await expect.poll(async () => (await dock(page))[target]!.lifted, { timeout: 3000 }).toBe(true)
   await page.waitForTimeout(400)
   const after = await dock(page)
-  expect(after[target]!.width).toBeGreaterThanOrEqual(140)
+  expect(after[target]!.width).toBeGreaterThanOrEqual(150)
   expect(after.filter((c) => c.lifted).length).toBe(1)
   await expect(page.locator('.active-producer')).toHaveText(ledger ?? '')
 })
