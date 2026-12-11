@@ -191,6 +191,12 @@ test("during a round the depot's board counts what is still to leave, not '0 nex
           spent: d.hasAttribute('data-spent'),
         })),
         queue: [0, 1].map((l) => g.spawnQueue.filter((q) => (q.lane ?? 0) === l).length),
+        // (plan item 989: the board counts those stacked behind its gate too)
+        waiting: [0, 1].map((l) =>
+          ((window as unknown as { hedgerow: { convoy(): { cols: Array<{ lane: number; at: number | null; boarded: boolean; count: number }> } | null } }).hedgerow.convoy()?.cols ?? [])
+            .filter((c) => c.lane === l && c.boarded)
+            .reduce((a, c) => a + c.count, 0),
+        ),
       }
     })
   const a = await read()
@@ -198,7 +204,7 @@ test("during a round the depot's board counts what is still to leave, not '0 nex
   expect(a.counts.some((c) => c.n > 0)).toBe(true)
   // The board's number is the lane's queue (read in the same frame, give or take the one that just left).
   for (const c of a.counts) {
-    expect(Math.abs(c.n - a.queue[c.lane]!)).toBeLessThanOrEqual(1)
+    expect(Math.abs(c.n - a.queue[c.lane]! - a.waiting[c.lane]!)).toBeLessThanOrEqual(1)
     expect(c.spent).toBe(c.n === 0)
   }
   // The board still fits its box with the longer word.

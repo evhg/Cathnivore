@@ -28,8 +28,14 @@ test('the depot counts down the round as its vehicles leave', async ({ page, has
   const [first, words] = await plate.evaluate((el) => [Number(el.getAttribute('data-left')), el.textContent])
   expect(words).toBe(`${first} to go`)
   await expect.poll(left, { timeout: 60_000 }).toBeLessThan(first)
-  const queued = await page.evaluate(() => (window as unknown as { hedgerow: HG }).hedgerow.game()!.spawnQueue.length)
-  expect(Math.abs((await left()) - queued)).toBeLessThanOrEqual(1)
+  // (plan item 989: with those stacked behind the gate, whose '×N' stands down while the plate shows)
+  const { queued, waiting } = await page.evaluate(() => {
+    const hg = (window as unknown as { hedgerow: HG & { convoy(): { cols: Array<{ lane: number; waiting: number }> } | null } }).hedgerow
+    return { queued: hg.game()!.spawnQueue.length, waiting: (hg.convoy()?.cols ?? []).reduce((a, c) => a + c.waiting, 0) }
+  })
+  const n = await left()
+  expect(n).toBeGreaterThanOrEqual(queued - 1)
+  expect(n).toBeLessThanOrEqual(queued + waiting + 1)
 })
 
 // Plan item 743: on the phone at level 27 the depot stands half off the frame's left edge; its 'N to go' plate stands

@@ -1417,8 +1417,9 @@ export class Renderer3D {
 
   /** Plan item 657: the 3D convoy for the e2e tests: how many each column holds and draws (a jam, never a stack)
    * and whether its count is on screen. */
-  convoyStats(): { drawn: number; column: number; cols: Array<{ dist: number; count: number; lane: number; shown: number; counted: boolean }> } {
-    const cols = this.lay.columns.map((c) => ({ dist: c.dist, count: c.count, lane: c.lane ?? 0, shown: this.jamDrawn.get(c) ?? 0, counted: this.countedCols.has(c) }));
+  convoyStats(): { drawn: number; column: number; cols: Array<{ dist: number; count: number; lane: number; shown: number; counted: boolean; waiting: number }> } {
+    // (plan item 989: `waiting` is the share of it on its depot's 'TO GO' plate: behind the gate, past the jam drawn)
+    const cols = this.lay.columns.map((c) => ({ dist: c.dist, count: c.count, lane: c.lane ?? 0, shown: this.jamDrawn.get(c) ?? 0, counted: this.countedCols.has(c), waiting: c.at === undefined && this.plateShown.has(c.lane ?? 0) ? Math.max(0, c.count - (this.jamDrawn.get(c) ?? 0)) : 0 }));
     return { drawn: this.lay.slots.size, column: this.lay.inColumn.size, cols };
   }
 
@@ -4189,10 +4190,18 @@ export class Renderer3D {
     // Plan item 657: a column no badge rides shows how many wait in it past the JAM_3D drawn.
     let n = 0;
     this.countedCols = new Set(ridden);
+    this.waitAt = [0, 0];
     if (game.phase === "wave")
       for (const col of this.lay.columns) {
         const shown = this.jamDrawn.get(col) ?? 0;
         if (ridden.has(col) || col.count <= shown) continue;
+        // Plan item 989: one waiting behind a depot's gate is counted on that depot's 'TO GO' plate (last frame's), not
+        // on a '×N' of its own beside it (two unlabelled numbers by one depot).
+        if (col.at === undefined && this.plateShown.has(col.lane ?? 0)) {
+          this.waitAt[col.lane ?? 0] = (this.waitAt[col.lane ?? 0] ?? 0) + col.count - shown;
+          this.countedCols.add(col);
+          continue;
+        }
         let el = this.columnEls[n];
         if (!el) {
           el = document.createElement("div");
@@ -5070,9 +5079,13 @@ export class Renderer3D {
   /** Plan item 450: during a round each depot's board counts its lane's vehicles still to leave, ticking down as
    *  each pulls out and gone once the last has left (between rounds the queue's plate says what comes next). */
   private leavePlates: HTMLElement[] = [];
+  /** Plan item 989: the lanes whose depot plate showed last frame, and how many wait behind each gate this frame. */
+  private plateShown = new Set<number>();
+  private waitAt = [0, 0];
   private syncLeaving(game: Game): void {
     const going = game.phase === "wave" && !!game.spawnQueue.length;
     const depots = ((this.ground?.group.userData.depots as THREE.Object3D[] | undefined) ?? []).length;
+    this.plateShown.clear();
     if (!going || !this.overlayEl) {
       for (const el of this.leavePlates) el.remove();
       this.leavePlates = [];
@@ -5081,7 +5094,9 @@ export class Renderer3D {
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
     for (let lane = 0; lane < depots; lane++) {
-      const left = game.spawnQueue.filter((q) => (q.lane ?? 0) === lane).length;
+      const queued = game.spawnQueue.filter((q) => (q.lane ?? 0) === lane).length;
+      // (plan item 989: with those stacked behind its gate, whose chip stands down while this plate shows)
+      const left = queued ? queued + (this.waitAt[lane] ?? 0) : 0;
       let el = this.leavePlates[lane];
       if (!el) {
         el = document.createElement("div");
@@ -5097,6 +5112,7 @@ export class Renderer3D {
       const off = left && !dock ? this.depotOff(lane, w, h) : null;
       el.hidden = !dock && !off;
       if (!dock && !off) continue;
+      this.plateShown.add(lane);
       setPlateCount(el, left, "to go");
       el.dataset.left = String(left);
       if (off) {

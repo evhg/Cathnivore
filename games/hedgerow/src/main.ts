@@ -6556,6 +6556,9 @@ function syncDepots(g: Game): void {
   const counts = [0, 0];
   if (going) for (const q of g.spawnQueue) counts[q.lane ? 1 : 0]!++;
   else if (L.waves[g.wave]) for (const q of waveSpawns(g, L.waves[g.wave]!, g.wave + 1)) counts[(q as { lane?: number }).lane ? 1 : 0]!++;
+  // Plan item 989: and those stacked behind its gate, still to pull out (their '×45' chip stood beside the board as a
+  // second unlabelled number; the renderer stands it down for a lane with a depot).
+  if (going) for (const lane of [0, 1]) counts[lane]! += r.waitingAt(lane);
   const lanes = [L.path, L.path2].map((path, i) => ({ path, i })).filter((l) => !!l.path);
   const spots: Array<{ x: number; y: number; count: number; lane: number; size: number; jetty: boolean; yard?: { x: number; y: number; w: number; h: number } | null }> = [];
   // Plan item 246: where no margin holds the full two-cell depot, a smaller one (1.3 cells, 48 px at least) is tried.

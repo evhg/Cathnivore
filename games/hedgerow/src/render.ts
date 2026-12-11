@@ -2376,7 +2376,13 @@ export class Renderer {
     // Plan item 706: one badge a lane, docked by its mouth (the depot), counting every pack on that lane: a badge per
     // pack (item 10) put seven pills over l34's late field at P. Its columns keep their own '+N' chips.
     const byLane = new Map<number, Swarm[]>();
-    for (const sw of swarms(game.enemies)) byLane.set(sw.lane ?? 0, [...(byLane.get(sw.lane ?? 0) ?? []), sw]);
+    // (plan item 989: not those waiting behind a depot's gate, which its board counts: the lane's badge read 33 by a
+    // board whose 280 held 30 of them)
+    const out = game.enemies.filter((e) => {
+      const c = this.lay.columnOf.get(e.id);
+      return !c || !this.onBoard(c);
+    });
+    for (const sw of swarms(out)) byLane.set(sw.lane ?? 0, [...(byLane.get(sw.lane ?? 0) ?? []), sw]);
     for (const k of [...this.tagDock.keys()]) if (!byLane.has(k)) this.tagDock.delete(k);
     for (const [lane, packs] of byLane) {
       const tally = new Map<EnemyKind, number>();
@@ -3064,14 +3070,15 @@ export class Renderer {
     column: number;
     marks: number;
     shards: number;
-    cols: Array<{ dist: number; count: number; lane: number; at: number | null; chip: number | null; badged: boolean }>;
+    cols: Array<{ dist: number; count: number; lane: number; at: number | null; chip: number | null; badged: boolean; boarded: boolean }>;
     places: Array<{ x: number; y: number }>;
   } {
     let marks = 0;
     for (const g of this.gains) if (g.tower !== undefined) marks = Math.max(marks, g.n);
     // Plan item 657: where each column stands, for the spec that keeps an ambush's overflow at the ambush.
     // Plan item 684: and where its head is drawn and what its chip says.
-    const cols = this.lay.columns.map((c) => ({ dist: c.dist, count: c.count, lane: c.lane ?? 0, at: c.at ?? null, chip: this.chipCount.get(c) ?? null, badged: this.badged.has(c) }));
+    // Plan item 989: `boarded` when its count is on its depot's board rather than a chip of its own.
+    const cols = this.lay.columns.map((c) => ({ dist: c.dist, count: c.count, lane: c.lane ?? 0, at: c.at ?? null, chip: this.chipCount.get(c) ?? null, badged: this.badged.has(c), boarded: this.boarded.has(c) }));
     // Plan item 684: the centre (cells) of every vehicle drawn on the field, columns' heads included.
     const places: Array<{ x: number; y: number }> = [];
     if (game)
@@ -3084,6 +3091,22 @@ export class Renderer {
   }
   /** Plan item 684: the number each column's chip showed this frame. */
   private chipCount = new Map<ConvoyColumn, number>();
+  /** Plan item 989: the columns waiting at a depot whose count its board carries this frame (no chip of their own). */
+  private boarded = new Set<ConvoyColumn>();
+  /**
+   * Plan item 989: how many wait at `lane`'s depot, behind its gate, counted on its board ('158 TO GO' with 45 more
+   * stacked at the gate read as two unlabelled numbers, the '×45' chip beside the board). A column a swarm badge rides
+   * keeps its count on the badge.
+   */
+  waitingAt(lane: number): number {
+    let n = 0;
+    for (const c of this.lay.columns) if ((c.lane ?? 0) === lane && this.onBoard(c)) n += c.count;
+    return n;
+  }
+  /** Plan item 989: a column waiting behind its depot's gate, with no swarm badge riding it (last frame's), is the board's. */
+  private onBoard(c: ConvoyColumn): boolean {
+    return c.at === undefined && this.depotLanes.has(c.lane ?? 0) && !this.badged.has(c);
+  }
   /** Plan item 45: this frame's convoy layout (convoy.ts), laid out once per draw. */
   private lay: Convoy = noConvoy();
   /** Plan item 707: where each lane's drawn vehicles start, clear of the depot's plate (this frame's). */
@@ -3129,6 +3152,7 @@ export class Renderer {
     this.laneStart = start;
     this.lay = layOutField(game.enemies, (k) => Math.max(drawnLen(k as EnemyKind) * ROAD_GAP, drawnLen(k as EnemyKind) + gap), start);
     this.chipCount.clear();
+    this.boarded.clear();
     return this.lay;
   }
   /** The box a vehicle is drawn in (CSS px). Plan item 707: a Fleet rung's is its from-above body, along or across
@@ -3251,6 +3275,12 @@ export class Renderer {
       const label = `×${col.count - layers}`;
       this.chipCount.set(col, col.count - layers);
       if (col.count - layers <= 0) {
+        ctx.restore();
+        return;
+      }
+      // Plan item 989: a column waiting behind a depot's gate is counted on that depot's board ('TO GO'), not here.
+      if (this.onBoard(col)) {
+        this.boarded.add(col);
         ctx.restore();
         return;
       }

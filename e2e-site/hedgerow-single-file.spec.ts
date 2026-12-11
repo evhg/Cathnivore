@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 // Plan item 684: the fleet drives the lane in single file. Level 34 (sandbox, 2D, no towers), round 15: ~180 vehicles
 // out of two depots. Every vehicle drawn stands on a lane cell (two abreast put them over the plots either side), no
 // column is a stack over the queue's leader (its head alone, in the file), and each column's chip counts the rest.
-type Col = { dist: number; count: number; lane: number; at: number | null; chip: number | null; badged: boolean }
+type Col = { dist: number; count: number; lane: number; at: number | null; chip: number | null; badged: boolean; boarded: boolean }
 type HG = {
   game(): { wave: number; enemies: unknown[]; level: { path: number[][]; path2?: number[][] } }
   sendWave(g: unknown, force?: boolean): void
@@ -46,6 +46,7 @@ test('a packed round drives in single file, the overflow counted on its chip', a
       }
     return { st: h.convoy()!, cells }
   })
+  const depots = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.depot[data-depot]')].map((d) => Number(d.dataset.depot)))
   expect(st.column).toBeGreaterThan(20)
   expect(st.places.length).toBeGreaterThan(10)
   const lane = new Set(cells)
@@ -54,6 +55,8 @@ test('a packed round drives in single file, the overflow counted on its chip', a
   for (const c of st.cols) {
     if (c.badged) continue
     expect(c.chip).toBe(c.count - (c.at === null ? 0 : 1))
+    // Plan item 989: one behind a depot's gate is counted on the depot's board, with no chip of its own.
+    if (c.at === null && depots.includes(c.lane)) expect(c.boarded).toBe(true)
   }
   await page.screenshot({ path: `e2e/screenshots/h684/l34-${hasTouch ? 'P' : 'D'}.png` })
 })
