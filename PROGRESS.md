@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (08:51 12-11): **979 done** (7f0f73cc: bust/half head 0.76, shoulders 2.2x the face; Runnel key art) and **984 done** (7b031801: plan-shots waits for NIGHT SHIFT's case file to close, so ns-street-D is the street; line 6 closed by measurement). Open: 319, 974, 980-983.
+- Lane A (09:51 12-11): **980** claimed (NIGHT SHIFT first-person hands and the Pin). Last E2E red (60e91b8e) was only critique177, fixed by lane B 170931d1.
 - Lane B (09:21 12-11): **red E2E fix** (61dff8e, hedgerow-critique177 P): 983's phone map rows back to 26 px apart (closed up, the lane crossed two signs); hedgerow map/labels/critique177 P 43 passed. Open: 319, 974, 980-983, 984 (lane A).
 
 ## Blocked

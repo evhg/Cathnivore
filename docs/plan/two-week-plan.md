@@ -9289,7 +9289,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept (measured boxes):** Runnel Cath 1.6x Bea's height or more at P and D; at the setup stall Cath's head at most 1.25x a producer's; any bust's shoulders 2.2x its head or wider; key art re-shot.
 - **Size:** 2
 
-## 980. [ ] NIGHT SHIFT: Cath's own hands and the Pin, made for first person *(plan1211a)*
+## 980. [ ] NIGHT SHIFT: Cath's own hands and the Pin, made for first person *(plan1211a)* *(lane A, in progress)*
 - **Today** (ns-street-P 560-750 x 130-390, about a quarter of play): flat block fingers, the Pin a grey tube with a cyan strip passing through the glove, the sleeve a black slab; black gloves where the title and class pick dress her in burgundy leather.
 - **Build:** her burgundy gloves with fingers and knuckles, a trench cuff with button and stitching; the Pin knurled with a brass ferrule and a wet highlight; each class's weapon its own view model; idle sway, walk bob, a 0.5 s draw.
 - **Accept:** glove colour from the title model's material; no hand-weapon intersection (bounds test); fingers 6+ meshes or one skinned mesh; cathode-perf P and D within budget, run alone; shots before and after.
