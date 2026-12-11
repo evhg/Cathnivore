@@ -23,6 +23,12 @@ for (const [width, height] of [[1440, 900], [1280, 800]] as const) {
       expect(b.x + b.width, 'inside the stall (right post)').toBeLessThanOrEqual(stand.x + stand.width + 20)
       if (flyer) expect(flyer.y + flyer.height, "the week's card clear above them").toBeLessThanOrEqual(b.y + 4)
     }
+    // Plan item 979: one scale for the cast: Cath's head (hair and all, by width) at most 1.25x a producer's
+    const heads = await page.evaluate(() => ({
+      cath: document.querySelector('.setup-cath-stand .cath-art .cath-head')!.getBoundingClientRect().width,
+      pair: Math.max(...[...document.querySelectorAll('.stall-pair-fig .fig-head')].map((e) => e.getBoundingClientRect().width)),
+    }))
+    expect(heads.cath / heads.pair, JSON.stringify(heads)).toBeLessThanOrEqual(1.25)
     // a new pick steps in: unpick the second producer, pick another
     await page.locator(`.producer-card[data-producer="${ids[1]}"]`).click()
     await expect(figs).toHaveCount(1)

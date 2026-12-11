@@ -6336,3 +6336,19 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
 }
 html.no-animations .end-tally-row, html.no-animations .end-tally, html.no-animations .end-bunting-flag, html.no-animations .end-screen-hero > .end-sold,
 html.no-animations .end-pennant, html.no-animations .end-screen-map .liberate-bloom, html.no-animations .end-screen-hero > .end-shop-sign { animation: none; }
+
+/* Plan item 979: one scale for the cast. At the stall Cath stands behind her counter with the picked pair at its
+   posts, so her head is at most 1.25x theirs (it was 2.1x at 1440x900 and 1.7x at 1280x800: her 314/262 px half
+   figure beside their 152 px ones); the pair grow a little (176 px) and she comes down to 216 px, her bust still above
+   the counter. */
+@media (min-width: 1280px) {
+  .setup[data-steps] .setup-cath-stand .cath-art.cath-art { width: 216px; transform: translateX(10px); margin-bottom: -8px; }
+  .setup[data-steps] .stall-pair-fig { width: 176px; }
+}
+@media (min-width: 1280px) and (max-height: 860px) {
+  /* (the stall is 269 px wide here: the pair stand lower at the posts, so her face stays clear above their heads) */
+  .setup[data-steps] .stall-pair-fig { bottom: -48px; }
+  .setup[data-steps] .stall-pair-fig[data-side='left'] { left: -22px; }
+  .setup[data-steps] .stall-pair-fig[data-side='right'] { right: -22px; }
+  .setup[data-steps] .setup-cath-stand .cath-art.cath-art { margin-bottom: -44px; }
+}
