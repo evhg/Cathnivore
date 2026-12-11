@@ -12,6 +12,8 @@ export const CATH_HERO = {
   skin: 0xd9ad98,
   /** The charcoal gabardine trench. */
   trench: 0x1d1f25,
+  /** Plan item 980: her oxblood kid gloves, frontcath's `gloveMat` colour (tests/cathode-armdress.test.ts holds them equal). */
+  glove: 0x5a1820,
 } as const;
 
 /** The sleeve for each coat base (and none: her blouse sleeve). */
@@ -75,8 +77,10 @@ const SKIN: Finish = { color: VIEW_SKIN, metal: 0, rough: 0.5, sheen: 0.12, band
 /** Oxblood lacquer: the one red she wears, the same family as the game's accent. */
 const NAILS: Finish = { color: 0x6a0f1c, metal: 0, rough: 0.16, coat: 1, band: "flat", wear: 0 };
 // Plan item 751: rained on, the leather wears a wet clear coat (0.4, was 0.12) so the fist takes highlights on its knuckles.
-const LEATHER: Finish = { color: 0x141214, metal: 0, rough: 0.34, sheen: 0.4, coat: 0.4, band: "leather", scale: 3, wear: 0.2 };
-const SEAM: Finish = { color: 0x1d1a18, metal: 0, rough: 0.48, sheen: 0.25, band: "leather", wear: 0 };
+// Plan item 980: the title's oxblood kid, not near-black (a black fist on a black grip read as one slab).
+const LEATHER: Finish = { color: CATH_HERO.glove, metal: 0, rough: 0.34, sheen: 0.4, coat: 0.4, band: "leather", scale: 3, wear: 0.2 };
+// The stitching a shade darker than the oxblood, so the three points on the back read as seams.
+const SEAM: Finish = { color: 0x2e0d12, metal: 0, rough: 0.48, sheen: 0.25, band: "leather", wear: 0 };
 
 /** Which sleeve a coat base wears. Unknown bases (future coats) fall back to the trench. */
 export function sleeveFor(base: string | undefined): SleeveId {
@@ -84,7 +88,7 @@ export function sleeveFor(base: string | undefined): SleeveId {
   return base === "duster" || base === "armouredMac" || base === "silkLinedCoat" || base === "trench" ? base : "trench";
 }
 
-/** Which glove a gloves base wears. Unknown bases fall back to black leather. */
+/** Which glove a gloves base wears. Unknown bases fall back to her oxblood leather. */
 export function gloveFor(base: string | undefined): GloveId {
   if (!base) return "bare";
   return base === "knuckleGloves" ? "knuckle" : base === "wiredGloves" ? "wired" : "leather";
@@ -119,5 +123,5 @@ export const ARM_SKIN = SKIN;
 /** A key that changes when the arms must be rebuilt. */
 export const dressKey = (d: ArmDress): string => `${d.sleeve}/${d.glove}`;
 
-/** Her starting outfit (the charcoal trench and black leather gloves): arms built before a save is read wear it. */
+/** Her starting outfit (the charcoal trench and oxblood leather gloves): arms built before a save is read wear it. */
 export const DEFAULT_DRESS: ArmDress = armDress({ coat: { base: "trench" }, gloves: { base: "leatherGloves" } });

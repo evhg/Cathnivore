@@ -66,7 +66,12 @@ export const POSES: Record<string, HandPose> = {
   /** A fist round a handle (batons, the sledge, the blade). */
   // Plan item 712: the thumb closes over the fingers round the handle (at [-1.1, 0.3, 0.6] it stood up off the grip
   // like a hook, the critique's 'grey blob').
-  fist: { curl: [1.35, 1.4, 1.45, 1.5], wrap: 0.45, thumb: [-0.5, -0.9, 1.4], thumbCurl: [1.4, 1.2] },
+  // Plan item 980: the thumb still stood off the back of the fist as a loop in the air (vm-lab orbit shots); now it
+  // comes down over the index and middle fingers' middle joints, its tip on the wrap, a closed fist.
+  // The fingers were curled for a fist round nothing (1.35-1.5, wrap 0.45): their middle and end joints sank 1 cm
+  // inside the Pin's 1.7 cm handle. Fitted per finger so every joint rides the wrap's surface (25-30 mm from its
+  // axis; the handle crosses the palm at a slant, so the little finger closes less); tests/cathode-pin-grip.test.ts.
+  fist: { curl: [1.2, 1.3, 1.2, 0.9], wrap: 0, thumb: [-0.2, -1.2, 0.6], thumbCurl: [0.5, 0.4] },
 };
 
 interface ArmBones {

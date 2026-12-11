@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { armDress, gloveFor, sleeveFor, CATH_HERO, VIEW_SKIN } from "../games/cathode/src/game/armdress";
@@ -20,13 +21,19 @@ const lin = (hex: number) => {
 };
 
 describe("plan item 26: Cath's arms dress from the wardrobe save", () => {
-  it("a fresh Cath wears the charcoal trench and black leather gloves", () => {
+  it("a fresh Cath wears the charcoal trench and oxblood leather gloves", () => {
     const ch = newCharacter("gunslinger");
     const d = armDress(ch.equipment);
     expect(d.sleeve).toBe("trench");
     expect(d.glove).toBe("leather");
     expect(d.sleeveFin.color).toBe(CATH_HERO.trench);
     expect(d.nails).toBeNull();
+    // Plan item 980: the gloves on the gun are the title model's (frontcath's gloveMat), not black.
+    expect(d.handFin.color).toBe(CATH_HERO.glove);
+    const front = readFileSync("games/cathode/src/render/frontcath.ts", "utf8");
+    const m = /const gloveMat = new THREE\.MeshStandardMaterial\(\{ color: (0x[0-9a-f]{6}|CATH_HERO\.glove)/.exec(front);
+    expect(m, "frontcath's gloveMat").not.toBeNull();
+    expect(m![1] === "CATH_HERO.glove" ? CATH_HERO.glove : Number(m![1])).toBe(CATH_HERO.glove);
   });
 
   it("each coat picks its own sleeve, each glove its own hand", () => {
