@@ -3780,7 +3780,15 @@ body:has(.hud-pause:not([hidden])) .look-hint { visibility: hidden; }
   }
   .cp-sheet[data-casefile] .cp-case-lamp { display: none; }
   /* and casts a soft shadow onto the mat */
-  .cp-sheet[data-casefile] .cp-case.is-lit .cp-gun { filter: drop-shadow(0 calc(var(--u) * 9) calc(var(--u) * 7) rgb(var(--black-rgb) / .6)); }
+  .cp-sheet[data-casefile] .cp-case.is-lit .cp-gun { filter: brightness(.82) drop-shadow(0 calc(var(--u) * 9) calc(var(--u) * 7) rgb(var(--black-rgb) / .45)); }
+  /* Plan item 990: the print is an evidence photo: the gun shot on pale felt under the lamp, so the dark steel reads at
+     4.5:1 or more (on item 538's dark hide it was 1.1:1, a shadow on brown) */
+  .cp-sheet[data-casefile] .cp-weapon-art.cp-case.is-lit {
+    background:
+      radial-gradient(58% 70% at 46% 34%, rgb(var(--amber-rgb) / .16), transparent 80%),
+      radial-gradient(130% 110% at 50% 40%, transparent 65%, rgb(var(--black-rgb) / .1)),
+      linear-gradient(180deg, color-mix(in srgb, var(--print-paper) 97%, var(--cork-lo)), color-mix(in srgb, var(--print-paper) 85%, var(--cork-lo)));
+  }
   /* A steel paperclip over the print's top edge: the wire's outer loop and the inner loop inside it. */
   .cp-sheet[data-casefile] .cp-weapon { position: relative; }
   .cp-sheet[data-casefile] .cp-weapon::before,
