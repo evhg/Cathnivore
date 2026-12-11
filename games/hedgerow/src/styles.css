@@ -7438,6 +7438,11 @@ img.act-scene {
    ending in the finale (won filled with their stars, Cath's face on her stop, locked muted). The banner grows 36 px
    to hold it. Wider screens show every stop already, so the strip is a phone's alone. */
 .act-strip { display: none; }
+/* Plan item 983: on a short upright phone (375x667) the banner is the title and the strip over a band of its painting
+   (96 px, not 156), so the act's road shows four stops above the docked card, not two. */
+@media (max-width: 600px) and (max-height: 700px) {
+  #screen-select li.act[data-strip] > .act-head { height: 96px; }
+}
 @media (max-width: 600px) {
   #screen-select .act[data-strip] > .act-head { height: 156px; }
   #screen-select .act[data-strip] .act-title { bottom: 48px; }
