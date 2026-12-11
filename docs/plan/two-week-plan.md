@@ -9329,7 +9329,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each dry channel has an outline and a highlight; channel to tile 3:1 or more; two ground textures at most per board; every channel traceable under a greyscale filter; shots before and after at P and D; key art re-shot.
 - **Size:** 2
 
-## 986. [ ] Cathnivore desktop game: the whole board on the table again *(plan1211b)*
+## 986. [ ] Cathnivore desktop game: the whole board on the table again *(plan1211b)* *(lane A, in progress)*
 - **Today** (cath-game-D): the hand shelf (top ~688) cuts ~30 px off Oakvale's and Shingle Bay's hexes; Tomas's bubble (1005-1240 x 352-430) covers Rivermead's art; Oakvale's dashed supply route runs over the shelf onto the 'Buy Market Day Banner' card (770 x 690-790). (Item 971 measured table-clear at 1440 and 1280; recheck its probe on this head.)
 - **Build:** the board scales or shifts so every hex and label clears the shelf; cast bubbles in the gutters; route lines clipped to the map.
 - **Accept (1440x900, 1280x800):** the lowest hex 8 px or more above the shelf; no bubble over a hex polygon; route SVGs clipped to the map wrapper (e2e).
