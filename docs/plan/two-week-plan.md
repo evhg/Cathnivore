@@ -9307,7 +9307,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** levels 1-40 each carry a set-piece id (unit test); no identical prop within 300 px in the D shots (script); stills re-shot; tuning untouched.
 - **Size:** 3
 
-## 983. [ ] Hedgerow phone: an act map that shows the act *(plan1211a)*
+## 983. [ ] Hedgerow phone: an act map that shows the act *(plan1211a)* *(lane B, in progress)*
 - **Today** (hedge-menu-P): only levels 31-34 above the briefing card, 35-40 hidden; the map washes to white at 560-665; Cath's pin jammed on the left edge (5-50 x 245-310); 'Sandbag Sunday' 40 px off its node.
 - **Build:** a winding valley that scrolls, the current level in its top third; the briefing a pull-up sheet (120 px or less closed); the finale shown as the goal; labels tied to their nodes.
 - **Accept (390x844, 375x667):** 6+ nodes visible without scrolling; no wash (the map's luma range held to the sheet); every label within 12 px of its node; the pin whole on screen.
