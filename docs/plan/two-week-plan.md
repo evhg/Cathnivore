@@ -9353,7 +9353,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** every number within 60 px of its depot with a label or icon, P and D, 2D and 3D; no badge on the road; a spec checks badge-to-depot distance.
 - **Size:** 2
 
-## 990. [ ] NIGHT SHIFT phone kit-up: the kit laid out, not described *(plan1211b)*
+## 990. [ ] NIGHT SHIFT phone kit-up: the kit laid out, not described *(plan1211b)* *(lane B, in progress)*
 - **Today** (ns-play-P): the weapon is text only ('WIDOWMAKER 55 DAMAGE', y 725); the dials read '15 −6', '25 +4' (680-700) against nothing; the leaning case (0-130 x 300-520) a black slab; D's rifle photo dark on brown (965-1410 x 235-415).
 - **Build:** a lit weapon strip on the phone; the three perks as clipped evidence tags with their meanings (as at D); deltas against a marked baseline; D's rifle photo rim-lit.
 - **Accept:** at 390x844 the weapon image and all three perk meanings in the first screen; every delta has a visible reference; the weapon render 4.5:1 against its backdrop.
