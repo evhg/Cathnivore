@@ -8,7 +8,7 @@ import { fieldAt, plotLooks, sameField, type PlotLook } from "./plotlook";
 import { kitFor, type BedLook } from "./fieldkit";
 import { isKitBed, paintKitBed, paintKitWater, paintKnollDress } from "./fieldkitart";
 import { shadowDir } from "./sunlight";
-import { paintLandmarks, paintTwistDressing } from "./landmarkart";
+import { paintFords, paintLandmarks, paintTwistDressing } from "./landmarkart";
 import { DECOR_PIECES, MARGIN_SETS, SAME_GAP, paintBoardwalk, paintGround, paintPiece, pieceLook, placeMargin, recordMargin, seeded, withLooks, type Look, type Placed, type Rect } from "./margins";
 
 export type Decor =
@@ -364,6 +364,8 @@ export function paintBackground(
   if (!margin) paintHinterland(ctx, level, L, theme);
   paintLane(ctx, level, L, theme, rand);
   paintPlots(ctx, level, L);
+  // Plan item 982: the fords that slow the first lane, painted as shallow water over it (3D drew them; 2D had none).
+  paintFords(ctx, level, L, theme.water?.color ?? "#5fa9c2", theme.water?.foam ?? "#e3f2f2");
   paintLandmarks(ctx, level, L);
   paintDecor(ctx, level, L, theme, rand, margin ?? undefined);
   paintGate(ctx, level, L);

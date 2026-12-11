@@ -57,6 +57,89 @@ function tree(ctx: Ctx, x: number, y: number, r: number, s: number, leaf: string
 }
 
 /** Paints every landmark on the level. `offX`, `offY` and `cell` are the field's layout in CSS pixels. */
+/**
+ * Plan item 982: every ford on the first lane (`level.fords`, where vehicles wade and slow) as shallow water running
+ * over the lane, as 3D draws it (render3d syncOaks): one ribbon whose banks wander, paler shallows at its edges, a few
+ * ripples across the flow and a line of stepping stones along each side.
+ */
+export function paintFords(ctx: Ctx, level: Level, L: { offX: number; offY: number; cell: number }, water: string, foam: string): void {
+  const s = L.cell;
+  const X = (v: number) => L.offX + v * s;
+  const Y = (v: number) => L.offY + v * s;
+  for (const f of level.fords ?? []) {
+    const left: Array<[number, number]> = [];
+    const right: Array<[number, number]> = [];
+    const mid: Array<{ x: number; y: number; nx: number; ny: number }> = [];
+    for (let d = f.from - 0.1; d <= f.to + 0.1 + 1e-6; d += 0.06) {
+      const q = enemyPoint(level, { dist: d });
+      const a = enemyPoint(level, { dist: d + 0.05 });
+      const ang = Math.atan2(a.y - q.y, a.x - q.x);
+      const nx = -Math.sin(ang);
+      const ny = Math.cos(ang);
+      const wl = 0.5 + 0.05 * Math.sin(d * 4.1 + 0.7) + 0.025 * Math.sin(d * 9.3);
+      const wr = 0.5 + 0.05 * Math.sin(d * 3.3 + 2.1) + 0.025 * Math.sin(d * 8.1 + 1.3);
+      left.push([X(q.x + nx * wl), Y(q.y + ny * wl)]);
+      right.push([X(q.x - nx * wr), Y(q.y - ny * wr)]);
+      mid.push({ x: q.x, y: q.y, nx, ny });
+    }
+    const ribbon = () => {
+      ctx.beginPath();
+      left.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      for (let i = right.length - 1; i >= 0; i--) ctx.lineTo(right[i]![0], right[i]![1]);
+      ctx.closePath();
+    };
+    ctx.save();
+    // the shallows: a pale band at the banks under the water's body
+    ribbon();
+    ctx.fillStyle = foam;
+    ctx.globalAlpha = 0.9;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(43,35,32,0.35)";
+    ctx.lineWidth = Math.max(1, s * 0.03);
+    ctx.stroke();
+    ctx.clip();
+    ctx.strokeStyle = water;
+    ctx.lineCap = "round";
+    ctx.lineWidth = s * 0.78;
+    ctx.beginPath();
+    mid.forEach((m, i) => (i ? ctx.lineTo(X(m.x), Y(m.y)) : ctx.moveTo(X(m.x), Y(m.y))));
+    ctx.stroke();
+    // ripples across the flow, pale and short
+    ctx.strokeStyle = foam;
+    ctx.globalAlpha = 0.7;
+    ctx.lineWidth = Math.max(1, s * 0.035);
+    for (let i = 3; i < mid.length - 3; i += 5) {
+      const m = mid[i]!;
+      const k = ((i * 37) % 7) / 7 - 0.5;
+      const cx = m.x + m.nx * k * 0.5;
+      const cy = m.y + m.ny * k * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(X(cx - m.nx * 0.12), Y(cy - m.ny * 0.12));
+      ctx.quadraticCurveTo(X(cx + m.ny * 0.05), Y(cy - m.nx * 0.05), X(cx + m.nx * 0.12), Y(cy + m.ny * 0.12));
+      ctx.stroke();
+    }
+    ctx.restore();
+    // stepping stones by the banks, one every 0.6 cells, left and right in turn (a stone every 0.3 cells on both
+    // banks drew a dotted chain round the water)
+    for (let i = 4, n = 0; i < mid.length - 2; i += 10, n++) {
+      const m = mid[i]!;
+      for (const side of [n % 2 ? 1 : -1]) {
+        const off = 0.36 + 0.04 * Math.sin(i * 1.7 + side);
+        const x = X(m.x + m.nx * off * side);
+        const y = Y(m.y + m.ny * off * side);
+        const r = s * (0.085 + 0.015 * Math.sin(i * 2.3 + side * 1.1));
+        ctx.fillStyle = "rgba(43,35,32,0.25)";
+        ctx.beginPath();
+        ctx.ellipse(x + s * 0.015, y + s * 0.02, r, r * 0.75, 0, 0, Math.PI * 2);
+        ctx.fill();
+        inked(ctx, "#b8b2a4", s, () => ctx.ellipse(x, y, r, r * 0.75, i * 0.4, 0, Math.PI * 2));
+      }
+    }
+  }
+}
+
 export function paintLandmarks(ctx: Ctx, level: Level, L: { offX: number; offY: number; cell: number }): void {
   const s = L.cell;
   for (const [n, m] of landmarks(level).entries()) {
