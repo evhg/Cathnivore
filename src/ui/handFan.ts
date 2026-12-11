@@ -5,8 +5,10 @@
 
 /** The lifted card's width: wide enough to read its rules (the plan asks 150 px+). */
 export const FAN_LIFT_W = 156
+/** The lifted card's floor when a big hand needs the room (plan item 978: 150 px+). */
+export const FAN_LIFT_MIN = 150
 /** The narrowest strip that still carries a spine's name; below it the fan swipes sideways. */
-export const FAN_STRIP_MIN = 26
+export const FAN_STRIP_MIN = 24
 /** The widest strip: a short hand doesn't spread into gaps. */
 export const FAN_STRIP_MAX = 64
 
@@ -45,12 +47,22 @@ export function spineName(card: Element): string {
     .querySelectorAll('svg, .action-effect, .action-pick, .action-more, .action-region, .action-word, .visually-hidden, .action-family-where, .action-colon, .action-remove, .action-why-not')
     .forEach((n) => n.remove())
   return (copy.textContent ?? '')
-    .replace(/\u00ad/g, '')
+    // (soft hyphens stay: a long one-word name breaks at one onto its spine's second line)
     .replace(/\s+/g, ' ')
     .replace(/^(Buy|Scheme:)\s+/, '')
     .replace(/\s*[:…].*$/, '')
     .trim()
 }
 
-/** A spine name longer than this sets in the caption size, so it stays whole up a phone card. */
-export const SPINE_LONG = 12
+/** A spine name longer than this sets on two lines in the label size, so it stays whole up a phone card. */
+export const SPINE_LONG = 11
+
+/** A spine name's length as read (soft hyphens don't count). */
+export const spineLength = (name: string) => name.replace(/\u00ad/g, '').length
+
+/** The lifted card's width for a hand of `n` in `avail` px: FAN_LIFT_W, or down to FAN_LIFT_MIN when that alone makes
+ *  the whole hand fit at FAN_STRIP_MIN strips. */
+export function fanLiftWidth(n: number, want: number, avail: number): number {
+  const fit = avail - (n - 1) * FAN_STRIP_MIN
+  return fit >= want ? want : fit >= FAN_LIFT_MIN ? Math.floor(fit) : want
+}

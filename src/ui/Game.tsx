@@ -100,7 +100,7 @@ import { matchesExpect, resumeIndex, stepMode, tutorialTargetId, upcomingExpect 
 import TutorialCoach from './TutorialCoach'
 import HandCount from './HandCount'
 import HandLift from './HandLift'
-import { FAN_LIFT_W, SPINE_LONG, fanLayout, spineName } from './handFan'
+import { FAN_LIFT_W, SPINE_LONG, fanLayout, fanLiftWidth, spineLength, spineName } from './handFan'
 import type { Scene as SceneData } from '../content/story/types'
 import { plural } from '../content/plural'
 
@@ -268,13 +268,13 @@ function layFan(row: HTMLElement, cards: HTMLElement[]) {
     delete row.dataset.fanMeasure
   }
   const rest = cards.map((c) => fanRest.get(c)!.w)
-  const W = Math.max(FAN_LIFT_W, rest[lifted]!)
   const rs = getComputedStyle(row)
   const gap = parseFloat(rs.columnGap || '0') || 0
   const inner = row.clientWidth - (parseFloat(rs.paddingLeft) || 0) - (parseFloat(rs.paddingRight) || 0)
   // the not-yet pile's stub (its head, face down) stands at the fan's end, inside the row
   const stub = row.querySelector<HTMLElement>(':scope > .action-head-later')
   const avail = inner - (stub ? FAN_STUB_W + FAN_STUB_GAP : 0)
+  const W = fanLiftWidth(cards.length, Math.max(FAN_LIFT_W, rest[lifted]!), avail)
   const { lefts, strip, span, sides } = fanLayout(rest, lifted, W, avail)
   const start = Math.max(0, Math.floor((avail - span) / 2))
   row.style.setProperty('--fan-strip', `${strip}px`)
@@ -288,7 +288,7 @@ function layFan(row: HTMLElement, cards: HTMLElement[]) {
     c.dataset.fan = keys[i]!
     const spine = spineName(c)
     if (c.dataset.spine !== spine) c.dataset.spine = spine
-    c.toggleAttribute('data-spine-long', spine.length > SPINE_LONG)
+    c.toggleAttribute('data-spine-long', spineLength(spine) > SPINE_LONG)
     if (sides[i]) c.dataset.side = sides[i]
     else delete c.dataset.side
     const w = i === lifted ? W : rest[i]!
@@ -304,9 +304,11 @@ function layFan(row: HTMLElement, cards: HTMLElement[]) {
     c.style.setProperty('--fan-tilt', i === lifted ? '0deg' : `${off.toFixed(2)}deg`)
   })
   // the stub's start: FAN_STUB_GAP after the fan's end, whichever card ends it in the flex row
+  // the lifted card's settled left in the row's scroll box, for showLifted (its offsetLeft eases)
+  row.dataset.fanLiftAt = String(Math.round((parseFloat(rs.paddingLeft) || 0) + start + lefts[lifted]!))
   if (stub) row.style.setProperty('--fan-stub-ml', `${Math.round(start + span + FAN_STUB_GAP - end - gap)}px`)
 }
-const FAN_STUB_W = 34
+const FAN_STUB_W = 30
 const FAN_STUB_GAP = 4
 
 // Plan item 701: the lifted card (Cath's pick, or the one tapped) rests wholly in view, clear of the right edge's fade,
@@ -316,6 +318,14 @@ const FAN_FADE = 36
 function showLifted(row: HTMLElement, smooth: boolean) {
   const card = row.querySelector<HTMLElement>(':scope > .action-item[data-lifted]')
   if (!card) return
+  // a whole fan (plan item 978) lies in view from the row's start, the lifted card with it; its cards' offsets are
+  // read mid-transition otherwise (the margins ease), which once scrolled the row out to the not-yet pile
+  if (row.dataset.fanWhole !== undefined) {
+    const l = Number(row.dataset.fanLiftAt)
+    const r = l + (parseFloat(card.style.getPropertyValue('--fan-w')) || card.offsetWidth)
+    if (row.scrollLeft > 1 && (l < row.scrollLeft || r > row.scrollLeft + row.clientWidth)) row.scrollTo({ left: 0, behavior: smooth ? 'smooth' : 'auto' })
+    return
+  }
   const pad = parseFloat(getComputedStyle(row).scrollPaddingInlineStart || '8') || 8
   const w = parseFloat(card.style.getPropertyValue('--fan-w')) || card.offsetWidth
   const left = card.offsetLeft
@@ -1273,6 +1283,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
       for (const c of row.querySelectorAll<HTMLElement>(':scope > [data-fan]')) clearFan(c)
       delete row.dataset.fan
       delete row.dataset.fanWhole
+      delete row.dataset.fanLiftAt
       row.style.removeProperty('--fan-strip')
       row.style.removeProperty('--fan-stub-ml')
       return

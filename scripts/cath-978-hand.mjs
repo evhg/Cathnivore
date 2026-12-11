@@ -10,7 +10,7 @@ for (const [w, h] of [[390, 844], [375, 667]]) {
   const p = await ctx.newPage()
   await p.goto(`${base}/cathnivore/?e2eHandFan=1`); await p.waitForTimeout(1500)
   await p.getByText('Quick Game').click(); await p.waitForTimeout(800)
-  await p.getByRole('button', { name: 'Start' }).click(); await p.waitForTimeout(2500)
+  await p.getByRole('button', { name: 'Start' }).click(); await p.waitForTimeout(Number(process.env.WAIT ?? 2500))
   await p.screenshot({ path: `${out}/${tag}-hand-${w}x${h}.png` })
   const m = await p.evaluate(() => {
     const row = document.querySelector('.actions')

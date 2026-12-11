@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FAN_LIFT_W, FAN_STRIP_MIN, fanLayout } from '../src/ui/handFan'
+import { FAN_LIFT_MIN, FAN_LIFT_W, FAN_STRIP_MIN, SPINE_LONG, fanLayout, fanLiftWidth, spineLength } from '../src/ui/handFan'
 
 // Plan item 978: the phone hand as one held fan, the lifted card whole and every other card a strip with its name.
 // (spineName reads the DOM; e2e/phone-hand-whole.spec.ts checks the names the spines show.)
@@ -29,5 +29,26 @@ describe('fanLayout', () => {
     expect(f.strip).toBe(FAN_STRIP_MIN)
     expect(f.span).toBeGreaterThan(358)
   })
+  it('fits seven cards whole at 375 and eight at 390 beside the not-yet stub (34 px), the lifted card 150 px+', () => {
+    for (const [n, row] of [[7, 375], [8, 390]] as const) {
+      const avail = row - 36 - 34
+      const W = fanLiftWidth(n, FAN_LIFT_W, avail)
+      expect(W).toBeGreaterThanOrEqual(FAN_LIFT_MIN)
+      const f = fanLayout(Array(n).fill(104), 2, W, avail)
+      expect(f.span, `${n} cards at ${row}`).toBeLessThanOrEqual(avail)
+      expect(f.strip).toBeGreaterThanOrEqual(FAN_STRIP_MIN)
+    }
+  })
+  it('keeps the lifted card at full width when the hand fits anyway, and never under 150 px', () => {
+    expect(fanLiftWidth(5, FAN_LIFT_W, 305)).toBe(FAN_LIFT_W)
+    expect(fanLiftWidth(14, FAN_LIFT_W, 305)).toBe(FAN_LIFT_W)
+  })
 })
 
+describe('spine names', () => {
+  it('counts a soft hyphen as nothing, so Reconnaissance sets on two lines at its hyphen', () => {
+    expect(spineLength('Recon\u00adnaissance')).toBe(14)
+    expect(spineLength('Recon\u00adnaissance')).toBeGreaterThan(SPINE_LONG)
+    expect(spineLength('Open Stall')).toBeLessThanOrEqual(SPINE_LONG)
+  })
+})

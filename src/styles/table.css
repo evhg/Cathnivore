@@ -6188,13 +6188,26 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear; 
     border-radius: 0 var(--r-card) var(--r-card) 0;
     box-shadow: inset 1px 0 0 var(--ink-a15);
   }
-  .action-tray .actions[data-fan] > .action-item[data-fan][data-side][data-spine-long]::before { font-size: var(--fs-caption); letter-spacing: -.01em; }
+  .action-tray .actions[data-fan] > .action-item[data-fan][data-side][data-spine-long]::before {
+    /* a long name sets on two balanced lines across the strip ('Market Day / Banner'), a long word breaking at its
+       soft hyphen ('Recon- / naissance'), centred across the strip as one block (plan item 978, slice 3) */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 0;
+    font-size: var(--fs-label);
+    line-height: 1.02;
+    letter-spacing: -.01em;
+    white-space: normal;
+    text-wrap: balance;
+    hyphens: manual;
+  }
   /* the not-yet pile's stub at a whole fan's end: a face-down card back, its count and 'not yet' up it; a tap brings
      the pile into view (Game.tsx) */
   .action-tray .actions[data-fan][data-fan-whole] > .action-head-later {
     position: relative;
     box-sizing: border-box;
-    width: 34px;
+    width: 30px;
     /* (its end margin keeps the pile's first card wholly past the row's edge, not a sliver in the gutter) */
     margin: 4px 40px 0 0;
     margin-inline-start: var(--fan-stub-ml, 4px);

@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { fillSeed } from './setupSeed'
 
 // Plan item 405, as item 978 has it: on the phone counter (390x844) the playable cards are one held fan above the nav,
-// the whole hand between 16 px gutters: one card lifted whole (150 px+), every other a strip of 26 px+ that shows its
+// the whole hand between 16 px gutters: one card lifted whole (150 px+), every other a strip of 24 px+ that shows its
 // name up the card (its spine). A tap on a strip lifts that card without playing it. (`?e2eHandFan=1`: other specs
 // see the plain row, see Game.tsx.)
 async function dock(page: Page) {
@@ -59,7 +59,7 @@ test('phone counter: the hand is a fanned dock, every card readable, a tap lifts
     if (c.lifted) continue
     expect(c.spine.length, `${c.name} has a spine name`).toBeGreaterThan(2)
     expect(c.spineContent, `${c.name}'s spine draws its name`).toBe(JSON.stringify(c.spine))
-    expect(c.strip, `${c.name}'s strip shows`).toBeGreaterThanOrEqual(26)
+    expect(c.strip, `${c.name}'s strip shows`).toBeGreaterThanOrEqual(24)
   }
   const top = cards.find((c) => c.lifted)!
   expect(top.width).toBeGreaterThanOrEqual(150)
