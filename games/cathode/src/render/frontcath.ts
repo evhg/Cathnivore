@@ -855,7 +855,8 @@ const skinLight =
             // edge, and a two-sided sheet's inside keeps little of it, so her hair reads dark and glossy.
             // Plan item 319 slice 56: a softer, dimmer band (0.5-0.62 at full -> 0.42-0.82 at 0.45): the thin locks' turned
             // edges flipped pixels in and out of the hard band, a jagged pale fringe down every lock at 4x.
-            ${hair ? "fr = smoothstep( 0.42, 0.82, fr0 ) * 0.45 * ( gl_FrontFacing ? 1.0 : 0.25 ) * uHairRim;" : ""}
+            // Slice 108: 0.45 -> 0.3: a pale line down both edges of every lock drew each one as a separate rope.
+            ${hair ? "fr = smoothstep( 0.42, 0.82, fr0 ) * 0.3 * ( gl_FrontFacing ? 1.0 : 0.25 ) * uHairRim;" : ""}
             // Plan item 319: the coat is wool, which takes a back light as a soft, dim bloom along its turn, not item
             // 254's hard flat (a bright white band down the coat's edge read as vinyl); its own weave normal breaks it.
             // Plan item 319 slice 102: a sleeve is a thin cylinder, so most of what the lens sees of it is turned and fell in
@@ -2349,9 +2350,11 @@ float reliefShade( vec2 uv ) {
       [0.098, -0.06, 1.35],
       [0.135, -0.13, 1.25],
       [0.172, -0.19, 1.18],
-      [0.19, -0.3, 1.1],
-      [0.188, -0.44, 1.02],
-      [0.18, -0.56, 0.95],
+      // Plan item 319 slice 108: the lower lengths sit further round her back (1.1/1.02/0.95 -> 1.16/1.2/1.22 rad from
+      // her front), so the sheet's front edge falls behind her arms, not as loose strings down the umbrella sleeve.
+      [0.19, -0.3, 1.16],
+      [0.188, -0.44, 1.2],
+      [0.18, -0.56, 1.22],
     ];
     const at = (t: number) => {
       const k = Math.min(prof.length - 2, Math.floor(t * (prof.length - 1)));
@@ -2618,7 +2621,9 @@ float reliefShade( vec2 uv ) {
           const f = Math.max(0, (n - 5) / 4);
           return V(q.x + spread * f * sx, q.y + (k === 0 ? 0 : 0.01 * f), q.z + Math.abs(spread) * f * 0.6 + k * 0.002);
         });
-        strand(ks, sx, 1.25 * wk, 1, true, ph);
+        // Slice 108: 1.25 -> 1.7 wide, so the three overlap into one mass of hair over the shoulder (the 12-10
+        // critique: 'dark ropes'), the coat no longer showing between them.
+        strand(ks, sx, 1.7 * wk, 1, true, ph);
       }
     }
     const locks = new THREE.BufferGeometry();
