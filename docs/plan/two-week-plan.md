@@ -9295,7 +9295,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** glove colour from the title model's material; no hand-weapon intersection (bounds test); fingers 6+ meshes or one skinned mesh; cathode-perf P and D within budget, run alone; shots before and after.
 - **Size:** 3
 
-## 981. [ ] NIGHT SHIFT phone play: the street lit like the poster *(plan1211a)*
+## 981. [ ] NIGHT SHIFT phone play: the street lit like the poster *(plan1211a)* *(lane A, in progress)*
 - **Today** (ns-street-P): below the horizon (0-844 x 230-390) near-black mud; bloom haze over the shop signs (Noodle Bar 250-350 x 125-140); the crowd lost in the dark (240-340 x 180-270): the title's rain-lit look stops when play starts.
 - **Build:** pools of light under lamps and neon, coloured streaks on the wet road, rim light on passers-by, the bloom threshold raised so signs read.
 - **Accept:** the frame's lower half luma p90/p10 4 or more; every sign's words legible at 390 tall; passers-by 2:1 against the ground behind them; phone cathode-perf within budget.
