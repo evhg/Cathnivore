@@ -3464,7 +3464,7 @@ img.act-scene {
       "stage panel"
       "stage controls";
     column-gap: 10px;
-    row-gap: 6px;
+    row-gap: 0;
   }
   .hud { grid-area: hud; min-height: 40px; }
   .hud-title { display: grid; }
@@ -5293,7 +5293,8 @@ img.act-scene {
   }
   #screen-select .level-card::before {
     bottom: 100%;
-    height: 44px;
+    /* (plan item 983: 16 px, not 44: the mist washed the act's last visible stop to white at 390x844) */
+    height: 16px;
     background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--paper) 88%, transparent));
   }
   #screen-select .level-card::after {
@@ -5918,7 +5919,9 @@ img.act-scene {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: repeat(10, auto);
     /* the lane crosses the land between two bends, so the gap keeps the crossing off both signs */
-    row-gap: 34px;
+    /* (plan item 983: none, not 34: six stops above the docked card at 390x844, not four; the crossing still
+       passes between the signs, which stand on each bend's inner side) */
+    row-gap: 0;
     column-gap: 0;
   }
   #screen-select .trail.has-home { grid-template-rows: auto repeat(10, auto); }
