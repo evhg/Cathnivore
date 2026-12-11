@@ -14,8 +14,16 @@ export const INK = "#2b2320";
 
 type C = CanvasRenderingContext2D;
 
+/** Plan item 974: the outline's weight. The field draws its towers at the field's own ink (FIELD_INK), the tray
+ * and icons at full weight. */
+let inkK = 1;
+export const FIELD_INK = 0.7;
+export function setInk(k: number): void {
+  inkK = k;
+}
+
 function lw(s: number): number {
-  return Math.max(1.4, s * 0.032);
+  return Math.max(1.4 * inkK, s * 0.032 * inkK);
 }
 
 export function groundShadow(ctx: C, x: number, y: number, w: number, h = w * 0.32, a = 0.25): void {

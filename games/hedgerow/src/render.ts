@@ -71,6 +71,8 @@ import {
   heroSize,
   HERO_SCALE,
   drawTower,
+  FIELD_INK,
+  setInk,
   towerReach,
   fieldFit,
   towerFoot,
@@ -1625,6 +1627,8 @@ export class Renderer {
             ctx.scale(stack, stack);
             ctx.translate(-X(tw.col + 0.5), -footY);
           }
+          // Plan item 974: the field's ink weight, as its houses, trees and vehicles
+          setInk(FIELD_INK);
           drawTower(
             ctx,
             {
@@ -1642,6 +1646,7 @@ export class Renderer {
             s * FIELD_TOWER * fit.scale,
             t + tw.id * 0.37,
           );
+          setInk(1);
           vivid(ctx, 1);
           if (stack !== 1) ctx.restore();
           if (fitted) ctx.restore();
