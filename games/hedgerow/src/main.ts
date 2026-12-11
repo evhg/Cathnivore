@@ -222,7 +222,7 @@ const SPEAKER_NAME: Record<CorpSpeaker, string> = { pell: "Pell", crisp: "Crisp"
 import { holdsKnockout, KNOCKOUT_MS, renderStep } from "./knockout";
 import { doorstepCleared, doorstepLeak, doorstepRound, doorstepShown, doorstepSwept, newDoorstep, saleBoard, type Doorstep } from "./doorstep";
 import { dayLamps, dayPhase } from "./sunlight";
-import { boardDock, boxesMeet, depotSpots, lastCrayon, mouthDepot, pellSize, pellSpot, PHONE_DEPOT, setWonLevels, slotBoxes, type Box2 } from "./theme";
+import { boardDock, boxesMeet, depotSpots, lastCrayon, lastDecor, mouthDepot, pellSize, pellSpot, PHONE_DEPOT, setWonLevels, slotBoxes, type Box2 } from "./theme";
 import { KITS, xpFor } from "./hero";
 import { OUTFITS, dressForWeather, isUnlocked as outfitUnlocked, outfitFor, shareOutfit, wear, wornOutfit } from "./wardrobe";
 import { actScene, postcardMarks, renderMap } from "./map";
@@ -910,6 +910,7 @@ if (SANDBOX)
     plotLooks: () => (game ? [...plotLooks(game.level)] : []),
     // Plan item 202: what the 2D field painted in its margins (the act's set and its pieces).
     margin2d: () => lastMargin,
+    decor2d: () => lastDecor,
     // Plan item 224: the advert Bea crayoned on this field (2D canvas px), or null.
     crayon: () => lastCrayon,
     // Plan item 66: the share of the 3D frame's height that is painted sky (null in 2D).

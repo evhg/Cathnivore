@@ -9,7 +9,7 @@ import { kitFor, type BedLook } from "./fieldkit";
 import { isKitBed, paintKitBed, paintKitWater, paintKnollDress } from "./fieldkitart";
 import { shadowDir } from "./sunlight";
 import { paintLandmarks, paintTwistDressing } from "./landmarkart";
-import { DECOR_PIECES, MARGIN_SETS, paintBoardwalk, paintGround, paintPiece, pieceLook, placeMargin, recordMargin, seeded, withLooks, type Look, type Placed, type Rect } from "./margins";
+import { DECOR_PIECES, MARGIN_SETS, SAME_GAP, paintBoardwalk, paintGround, paintPiece, pieceLook, placeMargin, recordMargin, seeded, withLooks, type Look, type Placed, type Rect } from "./margins";
 
 export type Decor =
   | "oak"
@@ -1708,6 +1708,16 @@ function paintHinterland(ctx: CanvasRenderingContext2D, level: Level, L: Layout,
   }
 }
 
+/**
+ * Plan item 982: the scatter's standalone props (a pool, a hut, a billboard, a stall): no two of a kind within the act
+ * margins' SAME_GAP, as `placeMargin` holds its own pieces (l27 D drew four identical pools down one margin). Trees,
+ * bushes, reeds, rocks and sheep are the land's texture and may stand in groups.
+ */
+const SOLO_DECOR: ReadonlySet<Decor> = new Set<Decor>(["pool", "hut", "billboard", "tower", "stall", "deadtree", "boat"]);
+
+/** Plan item 982: what the last painted 2D field scattered past its edges (`window.hedgerow.decor2d()`). */
+export let lastDecor: Array<{ kind: Decor; x: number; y: number }> = [];
+
 function paintDecor(
   ctx: CanvasRenderingContext2D,
   level: Level,
@@ -1803,9 +1813,11 @@ function paintDecor(
     if (items.some((it) => Math.hypot(it.x - x, it.y - y) < (reedPair(it.kind) ? s * 0.3 : Math.max(berth(kind), berth(it.kind))))) continue;
     if (kind === "reeds" && inWater(x, y) && rand() < 0.75 && !items.some((it) => it.kind === "reeds" && Math.hypot(it.x - x, it.y - y) < s * 0.8)) continue;
     if (inMargin) continue;
+    if (SOLO_DECOR.has(kind) && items.some((it) => it.kind === kind && Math.hypot(it.x - x, it.y - y) < SAME_GAP)) continue;
     items.push({ kind, x, y, k: 0.75 + rand() * 0.5 });
   }
   items.sort((a, b) => a.y - b.y);
+  lastDecor = items.map(({ kind, x, y }) => ({ kind, x, y }));
   for (const it of items) {
     // Plan item 388: a boat at anchor sits in its own shadow on the water.
     if (it.kind === "boat" && inWater(it.x, it.y)) {
