@@ -17,7 +17,9 @@ describe("gateOut", () => {
         if (!off) {
           // Only a coastal gate on its sea edge keeps the first leg's line (l21's road runs on down the shore column).
           const side = c <= 0 ? "left" : c >= l.cols - 1 ? "right" : r >= l.rows - 1 ? "bottom" : null;
-          expect(side, `l${l.id} lead-in at ${nc},${nr}`).toBe(seaSide(l));
+          // (a gate on the top edge keeps its line too: no room for a depot under a phone's HUD)
+          if (side !== null) expect(side, `l${l.id} lead-in at ${nc},${nr}`).toBe(seaSide(l));
+          else expect(r, `l${l.id}`).toBe(0);
           expect(laneCellsOf(l).has(`${c - dx},${r - dy}`), `l${l.id}`).toBe(true);
         }
       }

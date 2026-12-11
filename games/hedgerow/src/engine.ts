@@ -2093,7 +2093,7 @@ export function seaSide(level: Pick<Level, "id">): "left" | "right" | "bottom" |
 /**
  * Plan item 974: the way a lane's road leaves the field at its gate (one cell step, dx/dy in -1..1): straight back
  * from its first leg when that steps off the field, else out through the field edge the gate stands on (never into
- * the act's sea: there it keeps the first leg's line). A lane that starts along an edge (l62's [8,4] then up the
+ * the act's sea or out of the top: there it keeps the first leg's line). A lane that starts along an edge (l62's [8,4] then up the
  * right-hand column) drew its lead-in down that column through placeable plots.
  */
 export function gateOut(level: Pick<Level, "id" | "cols" | "rows">, path: readonly (readonly [number, number])[]): { dx: number; dy: number } {
@@ -2107,7 +2107,8 @@ export function gateOut(level: Pick<Level, "id" | "cols" | "rows">, path: readon
   const sea = seaSide(level);
   if (c <= 0 && sea !== "left") return { dx: -1, dy: 0 };
   if (c >= cols - 1 && sea !== "right") return { dx: 1, dy: 0 };
-  if (r <= 0) return { dx: 0, dy: -1 };
+  // (not out of the top: on a phone the top margin under the HUD has no room for the depot beside a turned road; l4's
+  // board then stood over the first row's towers)
   if (r >= rows - 1 && sea !== "bottom") return { dx: 0, dy: 1 };
   return { dx, dy };
 }
