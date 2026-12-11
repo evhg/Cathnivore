@@ -78,6 +78,15 @@ test('phone counter: the hand is a fanned dock, every card readable, a tap lifts
   expect(after.filter((c) => c.lifted).length).toBe(1)
   await expect(page.locator('.active-producer')).toHaveText(ledger ?? '')
 
+  // Plan item 978: the fan steps by keyboard: focus lifts a card, Tab lifts the next (past the lifted card's 'i' and Sell's coins)
+  const fanCard = (i: number) => page.locator('.action-tray .actions > .action-item[data-fan]').nth(i)
+  await fanCard(0).locator('button').first().focus()
+  await expect(fanCard(0)).toHaveAttribute('data-lifted', '')
+  for (let k = 0; k < 8 && (await fanCard(1).getAttribute('data-lifted')) === null; k++) await page.keyboard.press('Tab')
+  await expect(fanCard(1)).toHaveAttribute('data-lifted', '')
+  await expect(page.locator('.active-producer')).toHaveText(ledger ?? '')
+  await page.locator('.action-tray .actions').evaluate((r) => r.scrollTo({ left: 0 }))
+
   // Plan item 978: the whole fan needs no count plate; the not-yet pile is a face-down stub at its end, and a tap on
   // it brings the pile into view, where the plate shows to come back
   await expect(page.locator('.action-tray .actions[data-fan-whole]')).toBeAttached()
