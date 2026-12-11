@@ -2469,7 +2469,8 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
     border-radius: 3px;
     background: var(--paper);
     box-shadow: 0 0 0 3px var(--paper), 0 3px 5px 2px rgb(var(--shadow-ink) / .25);
-    color: var(--clay);
+    /* (axe, 2026-12-11: clay read 4.26:1 on the paper at 12 px; a share of the ink takes it past 4.5 in both themes) */
+    color: color-mix(in srgb, var(--clay) 72%, var(--ink));
     rotate: -4deg;
   }
 }

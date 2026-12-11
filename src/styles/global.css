@@ -5966,7 +5966,8 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
   .setup[data-phone-steps] .setup-producers .producer-card .pc-portrait { border-width: 2px; }
   .setup[data-phone-steps] .setup-producers .producer-card .pc-portrait svg { width: auto; height: clamp(86.4px, calc(100dvh - 725px), 144px); aspect-ratio: 5 / 6; }
   .setup[data-phone-steps] .setup-producers .producer-card .pc-short { margin-top: 2px; font-family: var(--font-display); font-size: var(--fs-h3); line-height: 1.05; }
-  .setup[data-phone-steps] .setup-producers .producer-card .pc-farm { display: block; font-size: var(--fs-caption); line-height: 1.2; color: var(--ink-muted); }
+  .setup[data-phone-steps] .setup-producers .producer-card .pc-farm { display: block; font-size: var(--fs-caption); line-height: 1.2; color: color-mix(in srgb, var(--ink-muted) 75%, var(--ink)); }
+  /* (release gate 6, 2026-12-11: --ink-muted read 4.47:1 on Tomas's tinted card (#eeddd2); a quarter of the ink takes it past 4.5) */
   .setup[data-phone-steps] .setup-producers .producer-card .pc-stamp {
     display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; padding: 2px 8px 2px 4px; border-radius: 999px;
     font-size: var(--fs-caption); font-weight: 800; line-height: 1.15; color: var(--ink);
