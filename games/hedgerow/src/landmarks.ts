@@ -78,9 +78,9 @@ function hash(n: number): number {
 const FULL_FIELD = new Set([50]);
 
 /** Plan item 982: a level named for a place stands that place on its field (Highmoor Market had the act's windmill,
- *  The Grain Silo a lock, The Ford a lock beside its own ford, Brand Ambassador a lock where Hollowell's billboard now stands; Silt and Ruts takes the reeds then, so neighbours still differ), where the act's turn would give it another; a bank (plots kept as high ground) is never
+ *  The Grain Silo a lock, Brand Ambassador a lock where Hollowell's billboard now stands), where the act's turn would give it another; a bank (plots kept as high ground) is never
  *  swapped, so the field's plots and the tuning hold. */
-const NAMED: Record<number, LandmarkKind> = { 11: "market", 30: "billboard", 32: "sandbags", 34: "ford", 35: "reeds", 36: "farmyard", 37: "dozer", 38: "silo" };
+const NAMED: Record<number, LandmarkKind> = { 11: "market", 30: "billboard", 32: "sandbags", 36: "farmyard", 37: "dozer", 38: "silo" };
 
 /** Which landmark kinds a level takes: one per level, two on an act's boss field. */
 export function landmarkKinds(level: Pick<Level, "id" | "fords">): LandmarkKind[] {
