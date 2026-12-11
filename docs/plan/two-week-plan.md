@@ -9335,7 +9335,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept (1440x900, 1280x800):** the lowest hex 8 px or more above the shelf; no bubble over a hex polygon; route SVGs clipped to the map wrapper (e2e).
 - **Size:** 1
 
-## 987. [ ] /games/ desktop: Cath once, as host; the games as clean posters *(plan1211b)* *(lane B, in progress)*
+## 987. [x] /games/ desktop: Cath once, as host; the games as clean posters *(plan1211b)* *(closed 2026-12-11 19:00 lane B: the posters' Cath cut-outs (items 96-892) and the shelf card's face medallion are gone; each poster keeps its undrawn tag, the data the phone's mini Cath dresses from. games-D: the stall Cath plus NIGHT SHIFT's own art; phone's first two screens: the mini Cath plus NIGHT SHIFT. e2e-site/games-cath.spec.ts rewritten to check it (two at most in view, none on posters), games-cards' count 0. Deviation: the stall Cath already stands by the 'Today's pick' card, so no new gesture or ribbon. No key art changes (the site isn't a key art source). Shots scratchpad g987a/g987b; probe scripts/games-987-caths.mjs)*
 - **Today** (games-D): five Caths in one viewport: the stall Cath plus cut-outs pasted on the Cathnivore (330-395), Runnel (440-475) and Hedgerow (925-990) cards and NIGHT SHIFT's own; the Hedgerow cut-out covers its field.
 - **Build:** each card a full-bleed poster of its game's hero moment, no Cath sticker (NIGHT SHIFT's art keeps hers); the stall Cath gestures to today's pick, which wears a 'Today' ribbon.
 - **Accept:** 2 Cath figures at most in the 1440x900 viewport and the phone's first two screens; no overlay over 10% of a card's art; key art re-shot (keyart-fresh).

@@ -1514,6 +1514,8 @@ body {
 /* Plan item 203: NIGHT SHIFT's key art is Cath herself under her umbrella on the title street, so its poster drops the
    sticker (two Caths side by side read as a ghost). */
 .hero-game-nightshift .hero-game-cath { display: none; }
+/* Plan item 987: ...and now every poster drops her: Cath once, as the stall's host; the games as clean posters. */
+.hero-game-art .hero-game-cath { display: none; }
 .hero-game-text {
   display: grid;
   gap: 4px;

@@ -51,22 +51,11 @@ try {
   boardMood = null
 }
 let outfit = chosenOutfit()
-const phoneCards = matchMedia('(max-width: 599.98px)').matches
 function showCath(expression: CathExpression): void {
   if (heroCath) heroCath.innerHTML = cathSvg({ framing: 'full', expression: boardMood?.expression ?? expression, pose: boardMood?.pose ?? SCREEN_POSE['site:games'], outfit, animate: !reducedMotion })
-  // Plan item 96: each game's poster carries Cath in that game's dress. Plan item 108: and in its own pose and
-  // mood (`data-pose`, `data-expression`), at half length, so the four cards don't repeat one smiling head.
-  for (const el of document.querySelectorAll<HTMLElement>('.hero-game-cath')) {
-    el.innerHTML ||= cathSvg({
-      // Plan item 563: each card its own framing too (a bust, a small full figure, half length), so they don't blur
-      // Plan item 677: a phone's card is 170 px wide and the full figure drew 24 px across beside 40 px busts, so a
-      // card may name a phone framing (`data-framing-phone`)
-      framing: ((phoneCards && el.dataset.framingPhone) || el.dataset.framing || 'half') as 'bust' | 'half' | 'full',
-      expression: (el.dataset.expression ?? 'delighted') as CathExpression,
-      pose: (el.dataset.pose ?? 'clasped') as CathPoseId,
-      outfit: el.dataset.outfit as CathOutfit,
-    })
-  }
+  // Plan item 987: the posters no longer carry Cath (items 96-892's per-game cut-outs put five Caths in one
+  // viewport and covered the art): the stall's Cath hosts. Each poster's `.hero-game-cath` tag stays, undrawn, as the
+  // data the phone's mini Cath dresses from (its outfit and mood).
 }
 showCath('smirk')
 
@@ -166,13 +155,7 @@ document.querySelectorAll<HTMLElement>('.card[data-cath]').forEach((card) => {
   card.addEventListener('pointerleave', rest)
   card.addEventListener('blur', rest)
 })
-const cardFace = document.querySelector('.art-cath')
-if (cardFace) {
-  const face = document.createElement('span')
-  face.className = 'mm-cath'
-  face.innerHTML = cathSvg({ framing: 'face', expression: 'smirk' })
-  cardFace.appendChild(face)
-}
+// (plan item 987: the shelf's Cathnivore card no longer adds Cath's face medallion: Cath once, as host)
 
 const canvas = document.getElementById('scene') as HTMLCanvasElement
 let scene = null

@@ -169,7 +169,8 @@ test('the four games are posters on the first screen', async ({ page }) => {
     if (vp.width >= 900) for (const n of m.lines) expect(n).toBeLessThan(2.5)
     for (const w of m.art) expect(w).toBeGreaterThanOrEqual(art)
     for (const f of m.copy) expect(f).toBeGreaterThanOrEqual(14)
-    expect(m.caths).toBe(4)
+    // (plan item 987: the posters carry no Cath now; the stall's Cath hosts)
+    expect(m.caths).toBe(0)
     expect(m.scroll).toBeLessThanOrEqual(0)
     if (vp.width >= 900) for (const [l = -1, t = -1, r = 1e9, b = 1e9] of m.boxes) expect(l >= 0 && t >= 0 && r <= vp.width && b <= vp.height).toBe(true)
   }
