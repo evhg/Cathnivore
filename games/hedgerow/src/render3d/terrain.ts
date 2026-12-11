@@ -714,10 +714,10 @@ const PHONE_LANE: Record<number, number> = {};
  *  735 fit had sampled the coach bubble's white paper as field at level 12 (the bubble is pointer-events: none), so
  *  its 1.2 read 14% darker than D once the spec looked only at the field. 1.36 (2026-12-04): 1.6 read 8-11% lighter
  *  on the same plots (red E2E on 1811c299). */
-/** (Plan item 968: act 3 0.15 -> 0.55: the 735 fit counted level 34's straight lane cells as plots (the spec read only
+/** (Plan item 968: act 3 0.15 -> 0.66 (0.55 read 0.106 here, 0.097 on CI): the 735 fit counted level 34's straight lane cells as plots (the spec read only
  *  the path's corners as lane), so with only plots sampled its phone beds read 0.067 against D's 0.117; act 0 1.75 -> 1.56:
  *  level 1's read 0.357 against 0.318, 12% light.) */
-const PHONE_BED: Record<number, number> = { 0: 1.56, 1: 1.36, 2: 0.92, 3: 0.55 };
+const PHONE_BED: Record<number, number> = { 0: 1.56, 1: 1.36, 2: 0.92, 3: 0.66 };
 /** Plan item 486: `phone` (an upright phone's frame, set at build): the lane's packed earth a shade darker and the
  *  beds a shade lighter, so at 390 px the lane reads apart from the plots (lane-to-plot contrast 1.0-1.3 on the
  *  darker acts before; `scripts/hedgerow-486-measure`). */

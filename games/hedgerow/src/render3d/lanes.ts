@@ -334,7 +334,7 @@ const PAINT: Paint[] = [
 /** Plan item 968: the pale lift screened over every act's lane surface, so the road reads lighter than the plots beside
  * it as the 2D field's gravel track does (item 561 multiplied a warm shade over it instead, and the lane sank to the
  * soil's value: the path the game is about was the hardest thing to see). */
-export const LANE_LIFT = "#b4a486";
+export const LANE_LIFT = "#bcae90";
 /** The most a lifted road's mean sRGB luma may be (a pale gravel, under the bloom when sunlit). */
 export const LANE_LUMA = 0.8;
 
