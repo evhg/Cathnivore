@@ -2511,7 +2511,7 @@ float reliefShade( vec2 uv ) {
     // Plan item 275: one waved strand of the given width (wk) and wave (wa) along `keys`; the curtains, and the loose
     // wisps at the temples, all in the one lock mesh (no draw call).
     const STRAND_COLS = 5;
-    const strand = (keys: THREE.Vector3[], sx: number, wk: number, wa: number, sway: boolean, phase = 0): void => {
+    const strand = (keys: THREE.Vector3[], sx: number, wk: number, wa: number, sway: boolean, phase = 0, widen = 1): void => {
       const curve = new THREE.CatmullRomCurve3(keys, false, "centripetal");
       const N = 40;
       const base = lp.length / 3;
@@ -2527,7 +2527,9 @@ float reliefShade( vec2 uv ) {
         // Narrow at the parting, full past the cheek, then to a point; a soft wave across the lower length.
         // Plan item 319: the ends blunt (to 45%, not 10%) and the wave long and shallow (1.4 cycles, 6 mm; was 2.5
         // cycles of 8 mm to a point), so a lock over the coat reads as a soft wave of hair, not a flame.
-        const w = wk * (0.008 + 0.02 * Math.min(1, s / 0.35)) * (1 - 0.55 * Math.pow(Math.max(0, (s - 0.7) / 0.3), 1.5));
+        const w = wk * (0.008 + 0.02 * Math.min(1, s / 0.35)) * (1 - 0.55 * Math.pow(Math.max(0, (s - 0.7) / 0.3), 1.5))
+          // `widen` grows the lock only below the jaw (s 0.62 -> 0.76), so a fuller lock over the coat leaves her cheek alone.
+          * (1 + (widen - 1) * THREE.MathUtils.smoothstep(s, 0.62, 0.76));
         const wave = s > 0.4 ? Math.sin((s - 0.4) * 15 + phase * THREE.MathUtils.smoothstep(s, 0.62, 0.85)) * 0.006 * wa * Math.min(1, (s - 0.4) / 0.15) : 0;
         // Plan item 319 slice 41: five columns in a rounded arch whose edges sink back (was three in a shallow tent
         // with the edges level with the base), so a lock over the coat turns round its width like a bundle of hair,
@@ -2626,7 +2628,9 @@ float reliefShade( vec2 uv ) {
         });
         // Slice 108: 1.25 -> 1.7 wide, so the three overlap into one mass of hair over the shoulder (the 12-10
         // critique: 'dark ropes'), the coat no longer showing between them.
-        strand(ks, sx, 1.7 * wk, 1, true, ph);
+        // Slice 110: 1.7 below the jaw only; round the face they keep 1.25, as the full width laid the far curtain over
+        // her cheek's edge and hid the far brow's and mouth's change between faces (cathode-expressions D).
+        strand(ks, sx, 1.25 * wk, 1, true, ph, 1.7 / 1.25);
       }
     }
     const locks = new THREE.BufferGeometry();
