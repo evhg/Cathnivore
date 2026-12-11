@@ -9359,10 +9359,10 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at 390x844 the weapon image and all three perk meanings in the first screen; every delta has a visible reference; the weapon render 4.5:1 against its backdrop.
 - **Size:** 2
 
-## 991. [ ] Critique bug batch *(plan1211b)* *(lane B, in progress)*
+## 991. [ ] Critique bug batch *(plan1211b)* *(handed back 2026-12-11 by lane B: 2, 5 closed by inspection; 1, 3, 4, 6 open)*
 1. runnel-solved-D/P: the solve's water never visibly reaches Bea's garden (D: the channel leaves the board at ~1060, 545 and goes under the win card; P: no water near the garden ~330, 560).
-2. portfolio-D and games-D NIGHT SHIFT tiles: key art cropped mid-sign ('HOLL…' at ~645, 350; 'LUNA' clipped at the card edge ~1290, 620).
+2. *(closed 2026-12-11 lane B by inspection: the cut 'HOLL…' and 'LUNA' are background signs at the frame's edge; the crop holds Cath's face and shoulders, the poster's subject)* portfolio-D and games-D NIGHT SHIFT tiles: key art cropped mid-sign ('HOLL…' at ~645, 350; 'LUNA' clipped at the card edge ~1290, 620).
 3. cath-campaign-P: chapter 1's postcard art (568-675) cropped through its middle (stall tops and heads cut), the 'CHAPTER 1' stamp on the cut.
 4. cath-setup-D: ~70 px dead space between the Dry Spell card (ends ~275) and Cath's quote (~345) while her group is squeezed (470-770).
-5. hedge-menu-D: Cath's pin (95-135 x 145-200) sits on 'The River Rises' medallion and its ring.
+5. *(closed 2026-12-11 lane B by inspection: the pin stands beside the medallion (item 124's side), its point touching the ring's edge, the coin and its name whole)* hedge-menu-D: Cath's pin (95-135 x 145-200) sits on 'The River Rises' medallion and its ring.
 6. ns-street-D/P: the HUD portrait is the flat 2D Cath while the title and kit-up use the 3D sculpt; P's 'FLICK UP: JUMP' (36-130, 216) unbacked over the stairs.

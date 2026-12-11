@@ -4,7 +4,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 
 ## Now
 - Lane A (15:51 12-11): **974 slice 10** (a tower under a road stands inside its plot, `roadScale`; hedgerow-overroad holds it at rest), handed back. E2E red on 268bcc95 was only fieldkit (already fixed in 77be30d6); every other red passed alone. Open: 319, 974 (one projection left), 982, 983 (lane B).
-- Lane B (16:21 12-11): **982 slice 6**: the 3D sandbags and dozer 1.5x for the stills. The E2E red on 268bcc9 (fieldkit hue, lane A's 974) passes on the head. Open: 319, 974 (lane A), 982, 983 (wants a decision: pin the act strip?).
+- Lane B (17:21 12-11): planned **985-991** (plan1211b: two critics over shots1211b2; left out lighter 2D beds (974 darkened them for the road), the phone setup board (970) and depot signs already reworked); 991 lines 2, 5 closed by inspection. Open: 319, 982 (lane A), 983, 985-991.
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 17:21 lane B:** planning (985-991), 991 inspected (no code).
 - **2026-12-11 16:21 lane B:** 982 slice 6 (1 code commit). unit landmark models, stills, landmarks, setpieces.
 - **2026-12-11 15:51 lane A:** 974 slice 10 + spec (2 code commits + key art). unit hedgerow-roadscale (new), -stack2d, keyart-fresh, stills; tsc -b, eslint; e2e-site hedgerow-overroad (+8 at-rest tests), -field, -fieldfit, -plots, -field-clear, -tower-lineup, -critique, -occluder, -towermarks, -silhouettes P+D (70 passed). Shots scratchpad b974/a974 (l27, l34 P+D overhang diffs). Full `npm run check` green (402 files, 3313 tests, fuzz, build).
 - **2026-12-11 15:21 lane B:** 983 slice 3 tried, reverted (2 commits). e2e hedgerow map/strip/critique P+D.
@@ -46,5 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-11 10:51 lane A:** 981 slices 1-2 + close (2 code commits). Unit cathode-phone-bloom (new), cathode-far-figures, keyart-fresh, cathode-poster; tsc -b, eslint; cathode-perf phone alone (222/253 of 260 calls). Shots scratchpad s981 (P before/a1-a7, D before/after). Full `npm run check` green (400 files, 3306 tests, fuzz, build). plan-shots ns-street-P now at full scale (rs=0.5 only as fallback).
 - **2026-12-11 10:21 lane B:** 982 slices 1-2 (2 code commits). unit hedgerow-levels 1-50, landmarks, setpieces, stills, keyart-fresh.
 - **2026-12-11 09:51 lane A:** 980 slices 1-2 (2 code commits). Unit cathode-* (136 files, 992 tests; cutaway-cost timed out under load, passes alone), new cathode-pin-grip; e2e-site cathode-phone-viewmodel, cathode-classpick P+D (--retries=0, 27 passed; the face-band test timed out beside the other worker, passed alone); tsc -b, eslint. Shots scratchpad v980 (in-game before/after/cuff P+D via cathode-751-pin.mjs, vm-lab orbits). No full check (lane A 08:51 ran it green).
-- **2026-12-11 08:51 lane A:** 979 slice 3 + close, 984 lines 5-6 + close (2 code commits). e2e title*, setup-*, campaign-cath, companion* P+D (--retries=0, 86 passed; title-attract long task 51 ms once, 3/3 alone); e2e-site games-hero-cath, hedgerow-catdock/-cathface/-host/-map-you/-story/-debrief/-shelf/-actmap, portfolio-present, runnel-dock-cath/-lesson-frame/-one-cath/-rail-cath, site (161 passed; hedgerow-story L fixed, 10 passed); unit cath-full-body; tsc -b, eslint. Shots scratchpad b979 (Cath sheets before/a1-a3, Cathnivore shots before/after, Runnel/Hedgerow/games P+D, ps/ns-street-D). Full `npm run check` green (398 files, 3302 tests).
-- **2026-12-11 09:21 lane B:** red E2E fix for 983's map rows (1 code commit). e2e hedgerow-critique177, -map*, -labels P (43).
