@@ -577,7 +577,9 @@ function ChapterVignette({ chapter, state, mini = false, slice = false }: { chap
     <svg
       className={(locked ? 'cmp-vignette is-sealed' : state === 'done' ? 'cmp-vignette is-won' : 'cmp-vignette') + (mini ? ' is-mini' : '')}
       viewBox={`0 0 ${VIG_W} ${VIG_H}`}
-      preserveAspectRatio={mini || slice ? `${scene?.crop ?? 'xMidYMax'} slice` : undefined}
+      // Plan item 991 (line 3): a scene-less print (chapter 1's barn, beds and stall) crops through its middle on a phone's
+      // postcard, not to its foot: from the foot the barn and the stall's roof were cut through, under the stamp
+      preserveAspectRatio={mini || slice ? `${scene?.crop ?? (slice && !mini ? 'xMidYMid' : 'xMidYMax')} slice` : undefined}
       data-regions={regions.join(' ')}
       data-chapter-art={mini ? undefined : state}
       data-chapter={chapter.id}

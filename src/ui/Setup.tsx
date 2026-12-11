@@ -885,7 +885,10 @@ function SetupCath({ producers, difficulty, event }: { producers: readonly Produ
     <div className="setup-cath-stand">
       {/* Plan item 367: her bubble carries the week's event, then her advice on the pick. Plan item 390: as one thing
           she says (two quoted lines in one bubble read as two speakers). */}
-      <p className="setup-cath-says" data-hello={hello && producers.includes(hello) ? hello : undefined}>
+      {/* Plan item 991 (line 4): a short say is set at her speaking size on a tall desktop, so the bubble rises to meet
+          the week's card (it left ~70 px of bare post at 1440x900); a long one (Hard's extra line on the longest week)
+          keeps the small size, so it never reaches the card */}
+      <p className="setup-cath-says" data-hello={hello && producers.includes(hello) ? hello : undefined} data-long={event.length + cath.line.length > 170 || undefined}>
         <span className="says-cath">
           “<span className="says-event">{event}</span> <span className="says-pick" aria-live="polite">{cath.line}</span>”
         </span>
