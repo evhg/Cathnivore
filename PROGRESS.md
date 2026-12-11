@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (05:51 12-11): **948 done** (897791f3: the baked cutaway figure caught a blink, eyes shut at D and a blank face at P; finale and settings shots). **978** measured and handed back with a slice plan. Open: 319, 974, 978-984.
+- Lane A (06:51 12-11): **978 slices 1-2** (fa21dc04, 6cd36a39, 61dff8e7): the phone hand is one held fan with name spines and a not-yet stub, no pager at rest; handed back (long spine names cut; 7+ cards at 375 swipe). Open: 319, 974, 978-984.
 - Lane B (07:21 12-11): **983 slice 1**: Hedgerow's phone map shows 5-6 stops above the card (was 4): rows closed up, the card's mist 16 px; handed back (375x667 banner, scrolled valley). Open: 319, 974, 978 (lane A), 979-984.
 
 ## Blocked
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-11 06:51 lane A:** 978 slices 1-2 (3 code commits). e2e phone-hand-dock/-whole/-targets/-held, card-art, hand-count, hand-lift-phone, phone-counter, tutorial P (--retries=0, pass); region-status and desktop hand-names-clear fail locally with or without the change (CI green on them); unit hand-fan (new), hand-count, ui-css-lint; tsc -b, eslint. Shots scratchpad b978. No full check.
 - **2026-12-11 07:21 lane B:** 983 slice 1 (1 code commit). e2e hedgerow-map*, -labels P (42).
 - **2026-12-11 06:21 lane B:** 978 tried (no code landed; probes cath-978-card, cath-978-fantry).
 - **2026-12-11 05:51 lane A:** 948 slice 7 + close (1 code commit). e2e-site cathode-cutaway D (--retries=0, 4 passed); unit cathode-cutaway, keyart-fresh; tsc -b, eslint. Shots scratchpad f948 (before: finale D/L eyes shut, settings D/L, front-collar/behind-pistol D/L), f948b (after: finale D/L). 978 baseline shots s978. No full check (lane A 22:51 ran it green).
@@ -46,4 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-11 00:51 lane A:** 319 slice 109 (1 code commit) + a collar probe (temporary hook, reverted). e2e-site cathode-front P+D (--retries=0, 50 passed); unit keyart-fresh, cathode-face-atlas; tsc -b, eslint. Posters, face atlas, key art re-rendered. Shots scratchpad s109 (b-/a- title P/D, cmp-leather-P/-D), pd (part-hiding sheets). No full check (lane A 22:51 ran it green).
 - **2026-12-11 01:21 lane B:** red E2E fix for runnel-surveyor and runnel-revive (1 code commit). e2e runnel-* P+D (283), ai-teammate D (3).
 - **2026-12-11 00:21 lane B:** 968 slice 4 (1 code commit). e2e hedgerow-3dframe P+D (30 passed); unit hedgerow-stills, keyart-fresh.
-- **2026-12-10 23:51 lane A:** 319 slice 108 (1 code commit). e2e-site cathode-front P+D (--retries=0, 50 passed), cathode-hair-coat, cathode-hair-hood; unit keyart-fresh, cathode-face-atlas; tsc -b, eslint. Posters, face atlas, key art re-rendered. Probes scripts/cathode-319-face.mjs, cathode-319-hairdiag.mjs; shots scratchpad s108 (before/after title+pick P/D, cmp1-2, diag-all). No full check (lane A 22:51 ran it green).
