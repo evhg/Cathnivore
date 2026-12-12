@@ -4053,8 +4053,12 @@ export class Renderer3D {
     let cars: Array<{ x: number; y: number }> | null = null;
     const onCar = (b: Rect) =>
       (cars ??= (this.rungs?.drawnBoxes(this.camera, w, h) ?? []).map((v) => ({ x: v.x + v.w / 2, y: v.y + v.h / 2 }))).some((v) => v.x > b.x - 2 && v.x < b.x + b.w + 2 && v.y > b.y - 2 && v.y < b.y + b.h + 2);
+    // Plan item 1000 (line 2): and off a live word callout ('Bridge up!'): the callout dodges the chips as it rises,
+    // but a chip riding its column moved onto one already up (l27 D: the pill over '×259')
+    let words: Rect[] | null = null;
+    const onWord = (b: Rect) => (words ??= this.floaters.boxes().filter((f) => /[a-z]{3}/i.test(f.text))).some((t) => meets(b, t));
     const onTower = (b: Rect, depot = true) =>
-      towers.some((t) => meets(b, t)) || this.threatBoxes.some((t) => meets(b, t)) || onCar(b) || (depot && ((depots ??= this.depotRects()).some((t) => meets(b, t)) || onBoard(b)));
+      towers.some((t) => meets(b, t)) || this.threatBoxes.some((t) => meets(b, t)) || onCar(b) || onWord(b) || (depot && ((depots ??= this.depotRects()).some((t) => meets(b, t)) || onBoard(b)));
     // The depots' count plates ('166 TO GO', the overlay's gate plates, in the canvas's frame): a badge may cross a depot's roof, never its sign.
     let boards: Rect[] | null = null;
     const onBoard = (b: Rect) => {
