@@ -1436,6 +1436,16 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
 }
 .hud-teach.on { opacity: 1; }
 .hud-teach .c-key { margin: 0 .2em; vertical-align: .05em; }
+/* Plan item 996 line 7: the radial pool faded from 70% of its half-width, so a long line's words past its keycap
+   ('...to move, mouse to look.') stood bare on the lit skyline: a pill of shade as dense to the last word, soft only
+   past it (the phone's landscape HUD keeps its blurred band, below). */
+@media not ((pointer: coarse) and (orientation: landscape) and (max-height: 480px)) {
+  .hud-teach {
+    border-radius: 999px; /* px-ok: a pill */
+    background: rgb(var(--shade-rgb) / .78);
+    box-shadow: 0 0 var(--sp-3) var(--sp-2) rgb(var(--shade-rgb) / .5);
+  }
+}
 
 /* ---- objective marker (S7.2): an 18u diamond, a 2u cyan stroke, the distance in mono at 14u under it; off screen a
    22u chevron on an ellipse points the way (S7.1 layer 6), with the distance at 13u ---- */
