@@ -3729,6 +3729,10 @@ function shotWin(): void {
   // and Cath says her solve line (the bubble kept her greeting beside the solved card)
   host.react(1, true)
   render()
+  // Plan item 992: the valley's folk are laid out after this first render (it found no #valley-folk to tell her stop
+  // to), so every solved shot left Cath at the spring house; once they're there, render again and she walks down to
+  // Bea's garden as on a real solve.
+  window.setTimeout(render, 1200)
 }
 // Screenshot hook: `?shotsolve` sets every piece to its solution except the first turnable one next to
 // the spring, which is left one clockwise tap away (marked `data-last`), so a single tap shows the whole
