@@ -5095,7 +5095,9 @@ export class Renderer3D {
   private plateShown = new Set<number>();
   private waitAt = [0, 0];
   private syncLeaving(game: Game): void {
-    const going = game.phase === "wave" && !!game.spawnQueue.length;
+    // (plan item 989: and while the round's vehicles are still on the road, as 2D's board stays at '0 to go' with its van
+    // count: gone with the last of them, the lane's badges came back over the field late in every round)
+    const going = game.phase === "wave" && (!!game.spawnQueue.length || game.enemies.some((e) => e.hp > 0));
     const depots = ((this.ground?.group.userData.depots as THREE.Object3D[] | undefined) ?? []).length;
     this.plateShown.clear();
     if (!going || !this.overlayEl) {
@@ -5109,27 +5111,30 @@ export class Renderer3D {
       const queued = game.spawnQueue.filter((q) => (q.lane ?? 0) === lane).length;
       // (plan item 989: with those stacked behind its gate, whose chip stands down while this plate shows)
       const left = queued ? queued + (this.waitAt[lane] ?? 0) : 0;
+      // Plan item 989: the lane's vehicles out on the road (not those waiting behind the gate, which 'to go' holds).
+      const road = Math.max(0, game.enemies.filter((e) => e.hp > 0 && (e.lane ? 1 : 0) === lane).length - (queued ? this.waitAt[lane] ?? 0 : 0));
       let el = this.leavePlates[lane];
       if (!el) {
         el = document.createElement("div");
         el.className = "gate-plate";
         el.dataset.leaving = "";
         el.dataset.onDepot = "";
+        el.dataset.lane = String(lane);
         el.setAttribute("aria-hidden", "true");
         this.overlayEl.append(el);
         this.leavePlates[lane] = el;
       }
-      const dock = left ? this.depotDock(lane, w, h) : null;
+      const dock = left || road ? this.depotDock(lane, w, h) : null;
       // Plan item 890: a depot past an upright phone's side keeps its count on the edge chip pointing out to it.
-      const off = left && !dock ? this.depotOff(lane, w, h) : null;
+      const off = (left || road) && !dock ? this.depotOff(lane, w, h) : null;
       el.hidden = !dock && !off;
       if (!dock && !off) continue;
       this.plateShown.add(lane);
       setPlateCount(el, left, "to go");
       el.dataset.left = String(left);
-      // Plan item 989: the lane's vehicles out on the road (not those waiting behind the gate, which 'to go' holds), a
-      // van and the count on a chip hung on the depot's front under the plate (in line on an edge chip).
-      const road = Math.max(0, game.enemies.filter((e) => e.hp > 0 && (e.lane ? 1 : 0) === lane).length - (this.waitAt[lane] ?? 0));
+      el.toggleAttribute("data-spent", left === 0);
+      // Plan item 989: those on the road, a van and the count on a chip hung on the depot's front under the plate (in
+      // line on an edge chip).
       let out = el.querySelector<HTMLElement>(".gate-plate-out");
       if (!out) {
         out = document.createElement("span");
