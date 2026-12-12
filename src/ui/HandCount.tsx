@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { handView, handViewLabel, type HandView } from './handCount'
 
-// Plan item 895: the phone hand's count plate, docked on the hand's top edge: '‹ 3-5 of 6 · 9 saving ›'. The arrows
-// page the row by about a hand's width (the row's snap settles the cards); the plate hides when the hand fits.
+// Plan item 895: the phone hand's pager. The arrows page the row by about a hand's width (the row's snap settles the
+// cards); it hides when the hand fits. Plan item 997: no plate in the band between the counter and the hand any more:
+// the arrows are tabs on the hand row's two edges, each shown only while there is a page that way, the count
+// ('3–5 of 6 · 9 not yet') is read out to a screen reader (a whole fan's not-yet stub shows its count).
 // It reads the row it sits beside (`.actions` in the same `.actions-well`), on scroll, resize and DOM change.
 export default function HandCount() {
   const [host, setHost] = useState<HTMLElement | null>(null)
@@ -61,7 +63,7 @@ export default function HandCount() {
           <button type="button" className="hand-count-step" aria-label="Earlier cards" disabled={!view!.canBack} onClick={() => page(-1)}>
             {'‹'}
           </button>
-          <span className="hand-count-words">
+          <span className="hand-count-words sr-only" aria-live="polite">
             <span className="hand-count-hand">{words.hand}</span>
             {words.deck && <span className="hand-count-deck">{words.deck}</span>}
           </span>

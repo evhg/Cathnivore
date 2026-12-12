@@ -8420,54 +8420,40 @@ html.no-animations .bea-page * { animation: none; }
   .actions-sheet .rail-book .round-ledger[data-empty] .bea-page-art { flex: 1 1 auto; height: auto; min-height: 52px; max-height: 70cqi; }
 }
 
-/* Plan item 895: the phone hand's count plate, '‹ 3–5 of 6 · 9 saving ›' (HandCount.tsx): a paper tab on the hand's
-   top edge, so the row's swipe is never the only sign there are more cards, and its arrows page the hand for a
-   thumb that doesn't swipe. Only the upright phone's hand (item 800's fan); elsewhere the item 266 tabs speak. */
+/* Plan item 895: the phone hand's pager (HandCount.tsx), so the row's swipe is never the only way to its other cards.
+   Plan item 997: it was a '‹ 3–5 of 6 · 9 not yet ›' plate in the band between the counter and the hand, over the
+   counter's foot; now its arrows are paper tabs on the hand row's two edges, low over the edge cards' blank feet (a tap
+   on a card's face still lifts it), each shown only while
+   there is a page that way, and the words are for a screen reader (a whole fan's not-yet stub shows its own count).
+   Only the upright phone's hand (item 800's fan); elsewhere the item 266 tabs speak. */
 .hand-count { display: none; }
 @media (max-width: 599.98px) and (min-height: 640px) and (orientation: portrait) {
-  .action-tray .hand-count:not([hidden]) {
-    position: absolute;
-    top: -21px;
-    left: 50%;
-    translate: -50% 0;
-    z-index: var(--z-sticky);
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    height: 24px;
-    padding: 0 2px;
-    border-radius: var(--r-pill);
-    background: var(--paper-hi);
-    box-shadow: 0 1px 3px var(--ink-a35), inset 0 0 0 1px var(--ink-a15);
-    color: var(--ink);
-    font: 700 var(--fs-label)/1 var(--font-ui);
-    white-space: nowrap;
-  }
-  .hand-count-words { display: flex; align-items: center; gap: 6px; padding: 0 2px; }
-  .hand-count-deck { color: var(--ink-muted); font-weight: 600; }
-  .hand-count-deck::before { content: "\00B7"; margin-inline-end: 6px; color: var(--ink-muted); }
-  .hand-count[data-in-deck] .hand-count-hand { color: var(--ink-muted); font-weight: 600; }
-  .hand-count[data-in-deck] .hand-count-deck { color: var(--ink); font-weight: 700; }
+  .action-tray .hand-count:not([hidden]) { display: contents; }
   .hand-count-step {
+    position: absolute;
+    bottom: 4px;
+    z-index: var(--z-sticky);
     display: grid;
     place-items: center;
-    width: 30px;
-    height: 24px;
+    width: 24px;
+    min-width: 0;
+    height: 36px;
     min-height: 0;
-    padding: 0 0 2px;
+    padding: 0 0 3px;
     border: 0;
-    border-radius: var(--r-pill);
-    background: none;
-    box-shadow: none;
+    background: var(--paper-hi);
+    box-shadow: 0 1px 4px var(--ink-a35), inset 0 0 0 1px var(--ink-a15);
     color: var(--ink);
     font: 700 var(--fs-h3)/1 var(--font-ui);
   }
-  .hand-count-step:disabled { opacity: .3; }
-  /* a 44 px touch target from the 24 px plate's foot upward (plan item 902: it reached 10 px down over the cards'
-     tops, where a card's 'i' now sits); a disabled arrow takes no taps */
-  .hand-count-step { position: relative; }
-  .hand-count-step::after { content: ""; position: absolute; inset: -20px -4px 0; }
-  .hand-count-step:disabled { pointer-events: none; }
+  /* (the well sits 8 px in from the screen: the tabs stand on the screen's edges, rounded on their inner side) */
+  .hand-count-step:first-child { left: -8px; border-radius: 0 var(--r-pill) var(--r-pill) 0; padding-right: 3px; }
+  .hand-count-step:last-child { right: -8px; border-radius: var(--r-pill) 0 0 var(--r-pill); padding-left: 3px; }
+  /* no page that way: no tab, and no tap */
+  .hand-count-step:disabled { visibility: hidden; pointer-events: none; }
+  /* a 44 px touch target: 8 px over the tab and 20 px toward the cards, still clear of a card's middle */
+  .hand-count-step::after { content: ""; position: absolute; inset: -8px -20px 0 0; }
+  .hand-count-step:last-child::after { inset: -8px 0 0 -20px; }
 }
 
 /* Plan item 895: a hand card held still rises out of the phone's hand to read (HandLift.tsx): a 176 px copy over the
