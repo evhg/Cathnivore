@@ -8276,6 +8276,15 @@ html.no-animations .actions-sheet .rail-book .round-ledger-roll { animation: non
 .bea-todo { fill: none; stroke: color-mix(in srgb, var(--chalk) 55%, transparent); stroke-width: 1; stroke-linecap: round; }
 .bea-sketch { animation: bea-fade 600ms linear both; }
 .bea-note { fill: var(--chalk); font: italic 500 9.4px var(--font-voice); letter-spacing: -0.01em; }
+/* Plan item 996 line 2: Bea's how-to sits over the slate's gridlines; a halo in the slate's own colour lifts it clear of
+   them (the lines ran through every letter at D). */
+.bea-chart[data-board] .bea-sketch .bea-note,
+.bea-chart[data-board] .bea-sketch .bea-chalk-how {
+  paint-order: stroke;
+  stroke: color-mix(in srgb, var(--wood-lo) 45%, var(--ink-on-fixed-fill));
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
 .bea-chalk { fill: color-mix(in srgb, var(--chalk) 92%, transparent); font: italic 500 9.6px var(--font-voice); letter-spacing: 0.02em; }
 .bea-chalk.bea-round-no { fill: var(--chalk); font: 600 9.6px var(--font-text); letter-spacing: 0; }
 .bea-words { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
