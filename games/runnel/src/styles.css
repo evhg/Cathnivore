@@ -7224,3 +7224,35 @@ body[data-coach="3"] .progress-tag {
 .cell:not(.wet) .hub-cut { fill: var(--coping-edge); }
 .join .join-lip,
 .join:not(.wet) .join-lip { fill: var(--coping); }
+
+/* Plan item 998: at D today's almanac (the day, the date, the sky, Bea's note) is one paper card pinned to the rail's
+   page, not lines ruled across it: a paler sheet with a soft shadow, turned a touch, a strip of tape at its head. Its
+   height holds (3 px padding top and foot replace the 2 px rule and its 4 px under it), so Cath keeps her room below:
+   runnel-rail-cath's long line drops her as far as her head allows. */
+@media (min-width: 1100px) and (min-height: 640px) {
+  .rail > .almanac-head {
+    position: relative;
+    padding: 3px 10px;
+    border-bottom: 0;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--surface) 88%, var(--wheat));
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--soil) 16%, transparent),
+      0 3px 0 color-mix(in srgb, var(--soil) 8%, transparent),
+      0 8px 16px color-mix(in srgb, var(--ink) 14%, transparent);
+    rotate: -0.6deg;
+  }
+  .rail > .almanac-head::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    width: 64px;
+    height: 14px;
+    translate: -50% 0;
+    rotate: 2deg;
+    background: color-mix(in srgb, var(--wheat) 55%, transparent);
+    box-shadow: 0 1px 1px color-mix(in srgb, var(--soil) 14%, transparent);
+    pointer-events: none;
+  }
+}
