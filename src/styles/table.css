@@ -6253,7 +6253,7 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear; 
     width: 64px;
     min-width: 64px;
     height: 96px;
-    --art-h: 44px;
+    --art-h: 52px;
     align-self: flex-end;
     margin-bottom: 4px;
     box-shadow: 0 2px 4px rgb(var(--shadow-ink) / .22);
@@ -6262,7 +6262,7 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear; 
      balanced lines; the face's own label keeps its art and stays for screen readers */
   .action-tray .actions.actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted])::before {
     content: attr(data-spine);
-    inset: 48px 2px 4px;
+    inset: 56px 2px 4px;
     width: auto;
     display: block;
     padding: 0;
@@ -6295,13 +6295,14 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear; 
     align-items: stretch;
     justify-content: flex-start;
   }
-  /* (the picture's middle, cropped: its 2.3:1 scene at the mini's width would letterbox to a 24 px band) */
+  /* (the picture's middle, cropped: its 2.3:1 scene at the mini's width would letterbox to a 24 px band; 52 px tall, so
+     the art fills the card's top half and the name the rest) */
   .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) svg.action-art {
     position: absolute;
     top: 2px;
     left: 50%;
     width: 100px;
-    height: 44px;
+    height: 52px;
     margin: 0;
     translate: -50% 0;
     rotate: none;
@@ -6322,7 +6323,7 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear; 
   }
   .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) .action-cost {
     position: absolute;
-    inset: 30px auto auto 3px;
+    inset: 34px auto auto 3px;
     translate: none;
     height: 20px;
     min-width: 0;
