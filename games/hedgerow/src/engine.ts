@@ -2164,9 +2164,16 @@ export function plotKind(level: Level, col: number, row: number): PlotKind {
   return "plain";
 }
 
+/** Plan item 1000: how far (cells along the lane) Cath's post keeps from a ford's water. */
+const FORD_CLEAR = 1;
 /** Where Cath stands at the start: on the lane, two thirds of the way down. */
 export function heroPost(level: Level): { x: number; y: number } {
-  return pointAt(level.path, pathLength(level.path) * 0.66);
+  let d = pathLength(level.path) * 0.66;
+  // Plan item 1000: never in a ford (she stood in its water, in 2D and 3D): on the nearer bank, a cell clear (half a
+  // cell left her figure, which stands taller than a cell, over the water at l27).
+  const f = level.fords?.find((r) => d >= r.from - FORD_CLEAR && d <= r.to + FORD_CLEAR);
+  if (f) d = d - (f.from - FORD_CLEAR) <= f.to + FORD_CLEAR - d ? f.from - FORD_CLEAR : f.to + FORD_CLEAR;
+  return pointAt(level.path, d);
 }
 
 /** Cath's abilities that can be cast by hand or left on Auto. */
