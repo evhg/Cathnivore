@@ -9379,7 +9379,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept (390x844):** every card of a 6-card hand shows a horizontal name 12 px+ and its cost badge, no text rotated over 8 degrees; mini-cards 56x80 px+, tap targets 44x44+; the lifted card at today's full size (about 155x130) clear of the action bar; no horizontal scroll; the D shot unchanged.
 - **Size:** 2
 
-## 994. [ ] Hedgerow 2D: a lit field, as rich as the 3D one *(plan1212a)*
+## 994. [ ] Hedgerow 2D: a lit field, as rich as the 3D one *(plan1212a)* *(lane B, in progress)*
 - **Today** (hedge-l27-2d-P/D, hedge-l34-2d-D): every plot a flat dark-green rectangle under a grey wash (P top band 30-750 x 170-250 at 2x; D 540-800 x 320-380); the same level in 3D shows bright crop rows, lit soil and shadows; the D meadow beside the field (790-1040 x 80-890) is flat empty green. 2D is the no-WebGL fallback, so those players get the worse game.
 - **Build:** crop rows with warm soil, a light and a shadow side; no global darkening wash; hedges and plots cast soft shadows so the field reads as a raised table; the off-field margin dressed from the act's kit (fences, hay, the shore already on the left).
 - **Accept:** plots' mean luminance up 25%+ at P and D; path against plots 3:1+; 3+ distinct crop-row patterns a level; no 200x200 px+ single-colour region in the D margin; key art and stills re-shot.
