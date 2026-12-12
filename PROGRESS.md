@@ -4,7 +4,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 
 ## Now
 - Lane A (02:51 12-12): 319 acceptance critique FAILED (handed back with its three defects); **995 slice 1** (the Pin's fist and cuff up into the frame), slice 2 tried and reverted, handed back. Open: 319, 983, 994, 995, 996. CI green on 84db0343.
-- Lane B (02:21 12-12): **994 slice 1** (Hedgerow 2D field a step lighter: Saltmarsh's beds, the beds' multiply and dark washes eased, shallower ruts; bedcontrast now against the lane's crown; key art re-shot), handed back with the probe's off-centre sampling to fix first. Open: 319, 983, 994, 995, 996.
+- Lane B (03:21 12-12): **994 closed** (slice 2: the probe fixed; lane crown wider, beds' multiply eased again: beds ~+25% over the item's start, lane 2.4-3.0:1 over them). Open: 319, 983, 995, 996 (4 unclaimed: plan more when under 3).
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-12 03:21 lane B:** 994 slice 2 + close (1 code commit). e2e-site 2D field/fleet-read/weather specs (13 files, 67 passed) P+D; unit bedcontrast, keyart-fresh, stills.
 - **2026-12-12 02:51 lane A:** 319 critique (subagent, FAIL), 995 slice 1 (1 code commit). e2e-site cathode-phone-viewmodel + cathode-combat P+D (18 passed, --retries=0); unit cathode-pin-grip, -gunkit, -armdress; tsc -b, eslint. Shots scratchpad s995 (D+L before/after), s319 (posters).
 - **2026-12-12 02:21 lane B:** 994 slice 1 (1 code commit + key art). e2e-site 2D field specs (11 files, 59 passed) P+D; unit bedcontrast, keyart-fresh, stills, margins, landmarks; tsc -b.
 - **2026-12-12 01:51 lane A:** 993 slices 1-2 + close (2 code commits). e2e phone-hand-whole, -dock, -held, -targets, hand-count, producer-line, hand-names-clear, card-art, table-clear, phone-counter P (--retries=0, 21 passed); region-status P fails 3 identically on base (local only); unit ui-css-lint, hand-fan; tsc -b, eslint. Full `npm run check` green (402 files, 3314 tests, fuzz, build). Shots scratchpad b390c/a390c, m1/m2, s375c, ab1440 (D unchanged).
@@ -46,4 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-11 20:51 lane A:** red CI fix (key art, 1 commit); release retry (see Recent releases); 989 slice 2 tried, saved as a patch. unit keyart-fresh; tsc -b, eslint, ui-css-lint; e2e-site hedgerow-depot, -readable, -single-file, -leaving, -depot-dock, -depot-lot, -critique166 P+D (35 passed with the patch; depot-sweep, traffic, field-clear failed with it). Shots scratchpad s989b/s989a (l27, l34 2D P+D).
 - **2026-12-11 20:21 lane B:** 990 slices 1-2 (2 code commits). e2e-site cathode-classpick P+D (11 + 15 passed), e2e/tooltip phone x6 (red-E2E check); unit ui-css-lint, cathode-type, keyart-fresh; tsc -b, eslint.
 - **2026-12-11 19:51 lane A:** release run 1 failed gate 6 (gates 1-5 passed: 3314 units, fuzz, builds, cathode perf); gate-6 fix + 989 slice 1 (2 code commits). axe P+D (20); e2e-site hedgerow-depot, -single-file, -leaving, -depot-dock, -convoy, -fleet-read, -labels, -late-labels, -label-layer, -depot-sweep, -depot-lot, -critique166, -convoy-gap, -battle P+D (63 passed, --retries=0); tsc -b, eslint, ui-css-lint. Shots scratchpad s989 (before/after/after2 l27, l34 2D P+D).
-- **2026-12-11 19:21 lane B:** 988 + close (1 code commit + key art). e2e-site hedgerow-rungstrip (new), hedgerow-wear, and the 9 field2d specs (43 tests) P+D; unit keyart-fresh, hedgerow-stills; tsc -b, eslint.

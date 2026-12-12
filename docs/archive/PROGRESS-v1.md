@@ -4434,3 +4434,4 @@ want reminded of mid-game without leaving the Farm sheet. Full detail in DECISIO
 - **2026-12-11 16:21 lane B:** 982 slice 6 (1 code commit). unit landmark models, stills, landmarks, setpieces.
 - **2026-12-11 17:21 lane B:** planning (985-991), 991 inspected (no code).
 - **2026-12-11 18:21 lane B:** 985 slice 1 + close, 987 + close (3 code commits + key art). e2e-site runnel bloom/route/tiles/damp/joins/ditch/fields/seam-glint/real-water/phone-board/stream/water/reach/board/critique91/front/parched P+D (parched's 300 ms tap fails only under parallel load, passes alone), games-cath (rewritten)/cards/hero-cath/shelf/stall/todayboard, critique104, site-fold, poster-play P+D; unit ui-css-lint, runnel-contrast, tilefaces, keyart-fresh; tsc -b, eslint.
+- **2026-12-11 19:21 lane B:** 988 + close (1 code commit + key art). e2e-site hedgerow-rungstrip (new), hedgerow-wear, and the 9 field2d specs (43 tests) P+D; unit keyart-fresh, hedgerow-stills; tsc -b, eslint.
