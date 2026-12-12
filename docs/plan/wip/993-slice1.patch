@@ -1,0 +1,299 @@
+diff --git a/e2e/card-art.spec.ts b/e2e/card-art.spec.ts
+index c8e56848..83e8e8e5 100644
+--- a/e2e/card-art.spec.ts
++++ b/e2e/card-art.spec.ts
+@@ -27,11 +27,13 @@ test('hand names are big enough and every chip stays on its own card', async ({
+     const fonts = onScreen.map((c) => ({
+       name: c.textContent ?? '',
+       tight: !!c.querySelector(':scope > button[data-tight]'),
++      // plan item 993: a phone fan's mini-card (off the lifted one) names itself across the card in 12 px+
++      mini: c.dataset.fan !== undefined && c.dataset.lifted === undefined,
+       px: parseFloat(getComputedStyle(c.querySelector('.action-label')!).fontSize),
+     }))
+     const crossings: string[] = []
+     onScreen.forEach((c, i) => {
+-      // (plan item 978: a covered card in the phone fan shows only its spine, its name up the strip; its chip lies under)
++      // (plan item 993: a phone fan's mini-cards stand side by side; their chips sit on their own art)
+       if (c.dataset.side) return
+       const chip = c.querySelector('.action-cost')?.getBoundingClientRect()
+       const next = onScreen[i + 1]?.getBoundingClientRect()
+@@ -59,7 +61,7 @@ test('hand names are big enough and every chip stays on its own card', async ({
+   })
+   expect(m.fonts.length).toBeGreaterThan(1)
+   const desk = width >= 1400
+-  for (const f of m.fonts) expect(f.px, f.name).toBeGreaterThanOrEqual(desk ? (f.tight ? 14 : 16) : 15)
++  for (const f of m.fonts) expect(f.px, f.name).toBeGreaterThanOrEqual(desk ? (f.tight ? 14 : 16) : f.mini ? 12 : 15)
+   expect(m.crossings).toEqual([])
+   expect(m.crowded).toEqual([])
+   expect(m.bottom).toBeLessThanOrEqual(m.vh)
+diff --git a/e2e/phone-hand-dock.spec.ts b/e2e/phone-hand-dock.spec.ts
+index d90cf7af..312b0784 100644
+--- a/e2e/phone-hand-dock.spec.ts
++++ b/e2e/phone-hand-dock.spec.ts
+@@ -1,9 +1,9 @@
+ import { test, expect, type Page } from '@playwright/test'
+ import { fillSeed } from './setupSeed'
+ 
+-// Plan item 405, as item 978 has it: on the phone counter (390x844) the playable cards are one held fan above the nav,
+-// the whole hand between 16 px gutters: one card lifted whole (150 px+), every other a strip of 24 px+ that shows its
+-// name up the card (its spine). A tap on a strip lifts that card without playing it. (`?e2eHandFan=1`: other specs
++// Plan item 405, as item 993 has it: on the phone counter (390x844) the playable cards are one held fan above the nav:
++// one card lifted whole (150 px+), every other an upright mini-card (56x80 px+) with its name across it in 12 px+, no
++// word turned on its side; the row swipes past the screen's edge. A tap on a mini-card lifts it without playing it. (`?e2eHandFan=1`: other specs
+ // see the plain row, see Game.tsx.)
+ async function dock(page: Page) {
+   return page.evaluate(() => {
+@@ -33,6 +33,12 @@ async function dock(page: Page) {
+           return !!hit && c.contains(hit) && parseFloat(getComputedStyle(l).fontSize) >= 14 && getComputedStyle(l).color !== 'rgba(0, 0, 0, 0)'
+         })(),
+         inRow: r.left >= 16 - 2 && r.right <= innerWidth - 16 + 2,
++        height: c.offsetHeight,
++        nameTurn: Math.abs(parseFloat(getComputedStyle(c).rotate) || 0),
++        // (a mini-card's name is its ::before, the face's short name across the card under its art)
++        nameMode: getComputedStyle(c, '::before').writingMode,
++        namePx: parseFloat(getComputedStyle(c, '::before').fontSize),
++        nameShown: getComputedStyle(c, '::before').display !== 'none' && getComputedStyle(c, '::before').content === JSON.stringify(c.dataset.spine ?? ''),
+         bottom: r.bottom,
+         navTop: nav.top,
+       }
+@@ -54,12 +60,14 @@ test('phone counter: the hand is a fanned dock, every card readable, a tap lifts
+   expect(cards.filter((c) => c.lifted).length).toBe(1)
+   for (const c of cards) {
+     expect(c.bottom, `${c.name} clear of the nav`).toBeLessThanOrEqual(c.navTop + 1)
+-    // Plan item 978: the whole hand at a glance, no paging: every card between the gutters
+-    expect(c.inRow, `${c.name} between the 16 px gutters`).toBe(true)
+     if (c.lifted) continue
+-    expect(c.spine.length, `${c.name} has a spine name`).toBeGreaterThan(2)
+-    expect(c.spineContent, `${c.name}'s spine draws its name`).toBe(JSON.stringify(c.spine))
+-    expect(c.strip, `${c.name}'s strip shows`).toBeGreaterThanOrEqual(24)
++    // Plan item 993: an upright mini-card, its name across it (not item 978's spine up a strip)
++    expect(c.width, `${c.name} a mini-card 56 px+ wide`).toBeGreaterThanOrEqual(56)
++    expect(c.height, `${c.name} a mini-card 80 px+ tall`).toBeGreaterThanOrEqual(80)
++    expect(c.nameTurn, `${c.name} upright`).toBeLessThanOrEqual(8)
++    expect(c.nameMode, `${c.name}'s name runs across`).toBe('horizontal-tb')
++    expect(c.namePx, `${c.name}'s name 12 px+`).toBeGreaterThanOrEqual(12)
++    expect(c.nameShown, `${c.name}'s name on its card`).toBe(true)
+   }
+   const top = cards.find((c) => c.lifted)!
+   expect(top.width).toBeGreaterThanOrEqual(150)
+@@ -85,17 +93,4 @@ test('phone counter: the hand is a fanned dock, every card readable, a tap lifts
+   for (let k = 0; k < 8 && (await fanCard(1).getAttribute('data-lifted')) === null; k++) await page.keyboard.press('Tab')
+   await expect(fanCard(1)).toHaveAttribute('data-lifted', '')
+   await expect(page.locator('.active-producer')).toHaveText(ledger ?? '')
+-  await page.locator('.action-tray .actions').evaluate((r) => r.scrollTo({ left: 0 }))
+-
+-  // Plan item 978: the whole fan needs no count plate; the not-yet pile is a face-down stub at its end, and a tap on
+-  // it brings the pile into view, where the plate shows to come back
+-  await expect(page.locator('.action-tray .actions[data-fan-whole]')).toBeAttached()
+-  await expect(page.getByTestId('hand-count')).toBeHidden()
+-  const stub = page.locator('.action-tray .actions > .action-head-later')
+-  const sb = (await stub.boundingBox())!
+-  expect(sb.x + sb.width, 'the stub inside the gutter').toBeLessThanOrEqual(390 - 14)
+-  await page.mouse.click(sb.x + sb.width / 2, sb.y + sb.height / 2)
+-  await expect.poll(() => page.locator('.action-tray .actions').evaluate((r) => r.scrollLeft), { timeout: 3000 }).toBeGreaterThan(100)
+-  await expect(page.getByTestId('hand-count')).toBeVisible()
+-  await expect(page.locator('.active-producer')).toHaveText(ledger ?? '')
+ })
+diff --git a/e2e/phone-hand-targets.spec.ts b/e2e/phone-hand-targets.spec.ts
+index 88d6a6d9..357ba145 100644
+--- a/e2e/phone-hand-targets.spec.ts
++++ b/e2e/phone-hand-targets.spec.ts
+@@ -17,14 +17,14 @@ test('phone: the held fan is whole in view and its small controls take a 44 px f
+   const fan = await page.evaluate(() =>
+     [...document.querySelectorAll('.action-tray .actions[data-fan] > .action-item[data-fan]')].map((c) => {
+       const r = c.getBoundingClientRect()
+-      return { l: r.left, r: r.right }
++      return { l: r.left, r: r.right, w: (c as HTMLElement).offsetWidth, h: (c as HTMLElement).offsetHeight }
+     }),
+   )
+   expect(fan.length).toBeGreaterThan(2)
+-  // Plan item 978 (was item 635's cards apart, a swipe away): the whole fan in view between the 16 px gutters
++  // Plan item 993 (was item 978's whole fan of spines): every card a finger's target, a mini-card 56x80 px+
+   for (const c of fan) {
+-    expect(c.l).toBeGreaterThanOrEqual(14)
+-    expect(c.r).toBeLessThanOrEqual(390 - 14)
++    expect(c.w).toBeGreaterThanOrEqual(56)
++    expect(c.h).toBeGreaterThanOrEqual(80)
+   }
+ 
+   // lift Sell (a tap on its strip), then probe its coins and its 'i' 20 px above and below their centres
+diff --git a/scripts/cath-993-hand.mjs b/scripts/cath-993-hand.mjs
+new file mode 100644
+index 00000000..94e0d170
+--- /dev/null
++++ b/scripts/cath-993-hand.mjs
+@@ -0,0 +1,14 @@
++import { chromium } from 'playwright'
++const [out, w = 390, h = 844, seed = '7'] = process.argv.slice(2)
++const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH })
++const mob = +w < 600
++const p = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 2, hasTouch: mob, isMobile: mob })
++await p.addInitScript(() => localStorage.setItem('cathnivore:campaign:v1', JSON.stringify({ version: 1, completed: [], playedAny: true })))
++await p.goto(`http://localhost:4173/cathnivore/?e2eHandFan=1&seed=${seed}`)
++await p.getByText('Quick Game').click()
++await p.getByRole('button', { name: 'Start' }).click()
++await p.locator('.game').waitFor(); await p.waitForTimeout(3500)
++await p.screenshot({ path: out })
++const info = await p.evaluate(() => [...document.querySelectorAll('.action-tray .action-item')].map(c => { const r = c.getBoundingClientRect(); return { cls: c.className, n: c.querySelector('.action-name')?.innerText.replace(/\n/g,' '), box: [r.x, r.y, r.width, r.height].map(Math.round), tr: getComputedStyle(c).transform } }))
++console.log(JSON.stringify(info, null, 0))
++await b.close()
+diff --git a/src/styles/table.css b/src/styles/table.css
+index e12bb4c9..c6b2e6b4 100644
+--- a/src/styles/table.css
++++ b/src/styles/table.css
+@@ -6246,6 +6246,93 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear;
+   }
+   /* a card after the lifted one lies under it, so its shadow falls right */
+   .action-tray .actions[data-fan] > .action-item[data-fan][data-side='r'] { box-shadow: 3px 0 5px rgb(var(--shadow-ink) / .22); }
++  /* Plan item 993: the cards off the lifted one stand upright as mini-cards, side by side (layFan's fixed step): the
++     top of their art, the cost badge on it and the name across the card in 12 px, no word turned on its side. A tap
++     lifts one to full size (the 180 ms settle above); the row swipes when the hand runs past the screen. */
++  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) {
++    width: 64px;
++    min-width: 64px;
++    height: 96px;
++    --art-h: 44px;
++    align-self: flex-end;
++    margin-bottom: 4px;
++    box-shadow: 0 2px 4px rgb(var(--shadow-ink) / .22);
++  }
++  /* its name across the card under the art: the face's short name (spineName: no region, no 'Buy'), on two or three
++     balanced lines; the face's own label keeps its art and stays for screen readers */
++  .action-tray .actions.actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted])::before {
++    content: attr(data-spine);
++    inset: 48px 2px 4px;
++    width: auto;
++    display: block;
++    padding: 0;
++    writing-mode: horizontal-tb;
++    rotate: none;
++    font: 750 var(--fs-label)/1.1 var(--font-text);
++    letter-spacing: -.02em;
++    text-align: center;
++    white-space: normal;
++    text-overflow: clip;
++    text-wrap: balance;
++    hyphens: manual;
++    overflow: hidden;
++    background: none;
++    box-shadow: none;
++    border-radius: 0;
++  }
++  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) .action-label { color: transparent; }
++  /* (the row's own snap points are its group heads; a mandatory snap pulled the lifted card back out of view) */
++  .action-tray .actions.actions[data-fan] { scroll-snap-type: x proximity; }
++  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) > button:first-child {
++    width: 100%;
++    height: 100%;
++    min-width: 0;
++    padding: 2px 3px 4px;
++    overflow: hidden;
++    display: flex;
++    flex-direction: column;
++    align-items: stretch;
++    justify-content: flex-start;
++  }
++  /* (the picture's middle, cropped: its 2.3:1 scene at the mini's width would letterbox to a 24 px band) */
++  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) svg.action-art {
++    position: absolute;
++    top: 2px;
++    left: 50%;
++    width: 100px;
++    height: 44px;
++    margin: 0;
++    translate: -50% 0;
++    rotate: none;
++  }
++  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) :is(.action-seal, .action-region, .action-effect, .action-pick, .action-more, .action-word, .action-verb, .action-family-where, .action-why-not) { display: none; }
++  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) .action-label {
++    position: static;
++    width: 100%;
++    margin: 0;
++    padding: 0;
++    font: 700 var(--fs-label)/1.08 var(--font-display);
++    letter-spacing: -.02em;
++    text-align: center;
++    text-wrap: balance;
++    hyphens: manual;
++    rotate: none;
++    writing-mode: horizontal-tb;
++  }
++  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) .action-cost {
++    position: absolute;
++    inset: 30px auto auto 3px;
++    translate: none;
++    height: 20px;
++    min-width: 0;
++    padding: 0 5px 0 3px;
++    gap: 1px;
++    font-size: var(--fs-label);
++    transform: none;
++  }
++  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) .action-cost svg { width: 13px; height: 13px; }
++  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) .suggest-leaf { scale: .8; transform-origin: 100% 0; }
++  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) .sell-count { display: none; }
+ }
+ @media (prefers-reduced-motion: reduce) {
+   .action-tray .actions[data-fan] > .action-item[data-fan] { transition: none; }
+diff --git a/src/ui/Game.tsx b/src/ui/Game.tsx
+index 10a2b117..9ea297de 100644
+--- a/src/ui/Game.tsx
++++ b/src/ui/Game.tsx
+@@ -100,7 +100,7 @@ import { matchesExpect, resumeIndex, stepMode, tutorialTargetId, upcomingExpect
+ import TutorialCoach from './TutorialCoach'
+ import HandCount from './HandCount'
+ import HandLift from './HandLift'
+-import { FAN_LIFT_W, SPINE_LONG, fanLayout, fanLiftWidth, spineLength, spineName } from './handFan'
++import { FAN_LIFT_W, FAN_MINI_GAP, FAN_MINI_W, SPINE_LONG, fanLayout, spineLength, spineName } from './handFan'
+ import type { Scene as SceneData } from '../content/story/types'
+ import { plural } from '../content/plural'
+ 
+@@ -260,7 +260,9 @@ function layFan(row: HTMLElement, cards: HTMLElement[]) {
+   const restKey = (i: number) => `${keys[i]}|${row.clientWidth}`
+   if (cards.some((c, i) => fanRest.get(c)?.key !== restKey(i))) {
+     row.dataset.fanMeasure = ''
+-    for (const c of cards) {
++    for (const [i, c] of cards.entries()) {
++      // (plan item 993: measured as mini-cards, the rest face a card off the lifted one takes)
++      c.dataset.fan = keys[i]!
+       delete c.dataset.lifted
+       c.style.removeProperty('--fan-w')
+     }
+@@ -274,8 +276,10 @@ function layFan(row: HTMLElement, cards: HTMLElement[]) {
+   // the not-yet pile's stub (its head, face down) stands at the fan's end, inside the row
+   const stub = row.querySelector<HTMLElement>(':scope > .action-head-later')
+   const avail = inner - (stub ? FAN_STUB_W + FAN_STUB_GAP : 0)
+-  const W = fanLiftWidth(cards.length, Math.max(FAN_LIFT_W, rest[lifted]!), avail)
+-  const { lefts, strip, span, sides } = fanLayout(rest, lifted, W, avail)
++  // Plan item 993: the cards off the lifted one stand upright as mini-cards (their art, cost and name, horizontal),
++  // side by side; the hand swipes when they don't all fit beside the lifted card
++  const W = Math.max(FAN_LIFT_W, rest[lifted]!)
++  const { lefts, strip, span, sides } = fanLayout(rest, lifted, W, avail, Math.max(FAN_MINI_W, ...rest.filter((_, i) => i !== lifted)) + FAN_MINI_GAP)
+   const start = Math.max(0, Math.floor((avail - span) / 2))
+   row.style.setProperty('--fan-strip', `${strip}px`)
+   const whole = span <= avail + 1
+diff --git a/src/ui/handFan.ts b/src/ui/handFan.ts
+index 0a99030d..d2fa8296 100644
+--- a/src/ui/handFan.ts
++++ b/src/ui/handFan.ts
+@@ -23,11 +23,17 @@ export interface FanLayout {
+   sides: ('l' | 'r' | '')[]
+ }
+ 
+-/** Lays out `rest` card widths in `avail` px with card `lifted` at `liftW`. */
+-export function fanLayout(rest: number[], lifted: number, liftW: number, avail: number): FanLayout {
++/** Plan item 993: the cards off the lifted one are upright mini-cards (art, cost, a horizontal name), this wide. */
++export const FAN_MINI_W = 64
++/** The gap between two mini-cards. */
++export const FAN_MINI_GAP = 4
++
++/** Lays out `rest` card widths in `avail` px with card `lifted` at `liftW`. With `fixedStrip` (plan item 993's
++ *  mini-cards) each card off the lifted one takes that step, side by side, and the row swipes when they don't fit. */
++export function fanLayout(rest: number[], lifted: number, liftW: number, avail: number, fixedStrip?: number): FanLayout {
+   const n = rest.length
+   const raw = n > 1 ? (avail - liftW) / (n - 1) : 0
+-  const strip = Math.floor(Math.min(FAN_STRIP_MAX, Math.max(FAN_STRIP_MIN, raw)))
++  const strip = fixedStrip ?? Math.floor(Math.min(FAN_STRIP_MAX, Math.max(FAN_STRIP_MIN, raw)))
+   const liftLeft = lifted * strip
+   const lefts = rest.map((w, i) => {
+     if (i <= lifted) return i * strip
