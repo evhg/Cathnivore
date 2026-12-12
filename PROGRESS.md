@@ -4,7 +4,7 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 
 ## Now
 - Lane A (02:51 12-12): 319 acceptance critique FAILED (handed back with its three defects); **995 slice 1** (the Pin's fist and cuff up into the frame), slice 2 tried and reverted, handed back. Open: 319, 983, 994, 995, 996. CI green on 84db0343.
-- Lane B (03:21 12-12): **994 closed** (slice 2: the probe fixed; lane crown wider, beds' multiply eased again: beds ~+25% over the item's start, lane 2.4-3.0:1 over them). Open: 319, 983, 995, 996 (4 unclaimed: plan more when under 3).
+- Lane B (03:21 12-12): **994 closed** (slice 2: probe fixed; lane crown wider, beds' multiply eased again: beds ~+25%, lane 2.4-3.0:1 over them); **996** lines 4, 5, 7 P closed by inspection/decision, handed back (3 and 9 open). Open: 319, 983, 995, 996.
 
 ## Blocked
 None (the 2026-11-29 release went through at 11:15 after four classifier denials). (Vercel deployed 9aee11e on 2026-10-12.) (The App Store launch is postponed by the owner, not blocked; see ROADMAP "Postponed".)
