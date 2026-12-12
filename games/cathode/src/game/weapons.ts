@@ -1265,6 +1265,9 @@ export class Arsenal {
     // and comes up at the raise's speed with her first input.
     if (this.lowered) dip = Math.max(dip, 1.25);
     a.dip = THREE.MathUtils.damp(a.dip, dip, this.lowered ? 30 : 12, dt);
+    // Plan item 995: the weapon's own draw rides the raise (not a reload's or the arrival's dip).
+    a.drawPose = clipGun ? undefined : r.draw;
+    a.draw = clipGun || this.lowered ? 0 : this.raising / 0.35;
     const cycle = def.cycle;
     const since = cycle - Math.max(0, this.cd);
     a.action = def.weaponClass === "pistol" ? Math.max(0, 1 - since / 0.07) : def.weaponClass === "shotgun" || def.weaponClass === "sniper" ? Math.max(0, Math.sin(Math.min(1, Math.max(0, (since - 0.15) / (cycle * 0.6))) * Math.PI)) : 0;

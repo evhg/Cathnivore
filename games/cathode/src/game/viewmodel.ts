@@ -77,6 +77,9 @@ export interface GunRig {
   /** A rest rotation at the hip (radians, XYZ), blended out as she aims: the muzzle turned a touch out and the
    * slide canted in, so the left flank and the top read instead of the slide's back plate. */
   hipRot?: [number, number, number];
+  /** Plan item 995: the weapon's own draw, a turn (radians, XYZ) and an offset (m, camera space) it starts from as it
+   * comes up and eases out of over the raise, on top of the common dip (the clip guns draw with their clips). */
+  draw?: { rot: [number, number, number]; pos: [number, number, number] };
   /** The firing arm's shoulder at the hip (camera space), when this gun wants its own (default hands.ts's). */
   shoulderR?: THREE.Vector3;
   /** C18: the support arm's shoulder at the hip, when this gun wants its own. */
@@ -700,6 +703,13 @@ export function buildGun(model: GunModel, phone = false): GunRig {
     : model === "sledge" ? buildSledge(phone)
     : model === "blade" ? buildBlade(phone)
     : buildWire(phone);
+  // Plan item 995: a draw of its own for each: the Pin flicked over from a reversed grip, the blade drawn across
+  // from her left hip, the sledge brought down off her shoulder, the wire snapped taut with a twist.
+  r.draw = model === "pin" ? { rot: [0.25, 0.2, 1.3], pos: [0.06, -0.02, 0] }
+    : model === "blade" ? { rot: [0.1, -1.0, -0.5], pos: [-0.14, -0.04, 0.02] }
+    : model === "sledge" ? { rot: [1.9, 0.25, 0.35], pos: [0.04, 0.12, 0.06] }
+    : model === "wire" ? { rot: [-0.2, 0.55, -0.9], pos: [0.03, -0.05, 0] }
+    : undefined;
   // Older builds fold into the kit: a few merged meshes per moving part, the kit's shading and wear.
   if (model !== "pistol") {
     adoptMeshes(r.root, [r.action, r.mag].filter((x): x is THREE.Object3D => !!x), phone);
@@ -799,6 +809,9 @@ export class ViewAnim {
   /** -1..0..1 reload/raise curves set by the weapon. */
   dip = 0;
   roll = 0;
+  /** Plan item 995: 1 at the start of a draw .. 0 raised, and the rig's own draw (GunRig.draw). */
+  draw = 0;
+  drawPose: GunRig["draw"] = undefined;
   /** Pump/slide/bolt travel 0..1. */
   action = 0;
   swing = 0;
@@ -864,11 +877,20 @@ export class ViewAnim {
       m.z + this.kick * 0.06,
     );
     this.pos.y += m.y;
+    const dp = this.drawPose, dk = dp ? ease(Math.min(1, Math.max(0, this.draw))) : 0;
     this.rot.set(
       -mr.x + this.kickRot * 0.09 + this.sway.y * 0.04 * steady - this.dip * 0.9 + this.swing * 1.4,
       mr.y + this.sway.x * 0.05 * steady + sprintTilt * 0.5 - this.swing * 0.6,
       mr.z + this.roll + this.sway.x * 0.03 * steady + sprintTilt * 0.25,
     );
+    if (dp && dk > 0) {
+      this.pos.x += dp.pos[0] * dk;
+      this.pos.y += dp.pos[1] * dk;
+      this.pos.z += dp.pos[2] * dk;
+      this.rot.x += dp.rot[0] * dk;
+      this.rot.y += dp.rot[1] * dk;
+      this.rot.z += dp.rot[2] * dk;
+    }
   }
 }
 
