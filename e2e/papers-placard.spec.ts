@@ -2,7 +2,9 @@ import { test, expect } from '@playwright/test'
 
 // Plan item 212: on an upright phone Hollowell's three moves fold into one placard hung from Pell's portrait, so
 // the board starts near the top; a tap opens the memos as a sheet, and tapping one marks its hexes and closes it.
-test('the phone placard is 52 px or less, the board starts by y 110, and the sheet opens and marks', async ({ page }) => {
+// Plan item 997: the placard is now a chip in the board's top-right corner (Pell and three intent pips), with no
+// band of its own: the board starts right under the header and the chip lies on no hex.
+test('the phone Pell chip lies on no hex, the board starts under the header, and the sheet opens and marks', async ({ page }) => {
   const vp = page.viewportSize()!
   test.skip(vp.width >= 600 || vp.width > vp.height, 'an upright phone')
   await page.goto('/')
@@ -13,14 +15,25 @@ test('the phone placard is 52 px or less, the board starts by y 110, and the she
   const placard = page.locator('[data-intent-placard]')
   await expect(placard).toBeVisible()
   await expect(page.locator('.plan-strip')).toBeHidden()
-  const pb = (await placard.boundingBox())!
-  expect(pb.height).toBeLessThanOrEqual(52)
+  const header = (await page.locator('.market-board').boundingBox())!
   const board = (await page.locator('.map-wrap').boundingBox())!
-  expect(board.y).toBeLessThanOrEqual(110)
-  // Plan item 519: the placard hangs on the board frame's top edge, inside it, clear of every hex
-  expect(pb.y).toBeGreaterThanOrEqual(board.y - 1)
-  const hexTop = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.region-hex polygon')].map((p) => p.getBoundingClientRect()).filter((r) => r.height > 0).map((r) => r.top)))
-  expect(pb.y + pb.height).toBeLessThanOrEqual(hexTop)
+  expect(board.y).toBeLessThanOrEqual(header.y + header.height + 16)
+  await expect(placard.locator('.papers-placard-slot')).toHaveCount(3)
+  // No point of the chip (a 3 px grid over its box) inside a hex polygon.
+  const onHex = await page.evaluate(() => {
+    const chip = document.querySelector('[data-intent-placard]')!.getBoundingClientRect()
+    const polys = [...document.querySelectorAll<SVGPolygonElement>('.region-hex polygon')].filter((p) => p.getBoundingClientRect().height > 0)
+    const hits: string[] = []
+    for (let x = chip.left + 1; x < chip.right - 1; x += 3)
+      for (let y = chip.top + 1; y < chip.bottom - 1; y += 3)
+        for (const p of polys) {
+          const m = p.getScreenCTM()!.inverse()
+          const pt = new DOMPoint(x, y).matrixTransform(m)
+          if (p.isPointInFill(pt)) hits.push(`${Math.round(x)},${Math.round(y)} ${p.closest('[data-sign]')?.getAttribute('data-sign') ?? ''}`)
+        }
+    return hits.slice(0, 5)
+  })
+  expect(onHex).toEqual([])
   await expect(placard).toHaveAccessibleName(/Squeeze .*Expand .*Scout/)
 
   // No word on the placard under 13 px.

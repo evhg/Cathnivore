@@ -8732,3 +8732,96 @@ html.no-animations .cath-dock[data-table-first] .cath-dock-line { animation: non
 @media (min-width: 1240px) and (min-height: 760px) and (max-height: 860px) {
   .game.game[data-table-cath] .map-wrap svg.map { translate: 0 -8px; padding-bottom: 6px; box-sizing: border-box; }
 }
+
+/* ---- plan item 997: on an upright phone the table comes first ----
+   Hollowell's clipboard (a 52 px band over the board) folds into one chip in the board's empty top-right corner:
+   Pell at half length, his nameplate, and three intent pips (Scout, Expand, Squeeze; filled where a card waits,
+   ringed where it is marked on the board). The chip is the same button: a tap opens the Quarterly Plan sheet beside
+   him. The band's height goes to the board, which rises under the header. */
+@media (max-width: 599.98px) and (orientation: portrait) {
+  .papers {
+    height: 0;
+    margin: 0;
+  }
+
+  /* The chip keeps to the board's corner, which shrinks with the board: the ring is as wide as the screen on tall
+     phones and as tall as its band on short ones (72 px wide at 390x844, 63 at 360x780, 53 at 375x667). */
+  .papers-placard {
+    --chip-w: max(44px, min(72px, 30vw - 45px, 20.4svh - 83px));
+    position: absolute;
+    top: 2px;
+    right: -6px;
+    left: auto;
+    display: block;
+    width: var(--chip-w);
+    height: auto;
+    aspect-ratio: 72 / 118;
+    padding: 0;
+    border-radius: 14px;
+    background: none;
+    box-shadow: none;
+  }
+
+  .papers-placard:focus-visible { outline-offset: -2px; }
+
+  .papers-placard-bust {
+    top: 0;
+    right: 5.5%;
+    width: 89%;
+    height: 80%;
+  }
+
+  /* The three pips: a row of glossy plastic studs under his nameplate, in conveyor order (Scout, Expand, Squeeze). */
+  .papers-placard-slots {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: 2px;
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: center;
+    gap: calc(var(--chip-w) / 14);
+    padding: calc(var(--chip-w) / 18) 0;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--corp-plaque-hi), var(--corp-acrylic-lo));
+    box-shadow: inset 0 0 0 1px var(--corp-chrome), var(--e2);
+  }
+
+  .papers-placard-slot {
+    flex: none;
+    width: calc(var(--chip-w) / 6);
+    height: calc(var(--chip-w) / 6);
+    padding: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, white 70%, var(--hollowell)) 0 18%, var(--hollowell) 55%, var(--hollowell-lo));
+    box-shadow: 0 1px 1px color-mix(in srgb, var(--corp-slate) 40%, transparent);
+  }
+
+  .papers-placard-slot[data-empty] {
+    background: var(--corp-lightbox);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--corp-slate) 45%, transparent);
+  }
+
+  .papers-placard-slot[data-hot] {
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, white 70%, var(--hollowell)) 0 18%, var(--hollowell) 55%, var(--hollowell-lo));
+    box-shadow: 0 0 0 2px var(--corp-plaque-hi), 0 0 0 3.5px var(--hollowell-ink);
+  }
+
+  .papers-placard-slot > * { display: none; }
+
+  .papers-placard-name { bottom: 1px; }
+
+  /* The board takes the band's height: it starts just under the header, the pennant on its rim. */
+  .game-layout .game.game .map-wrap { margin-top: 0; padding-top: 4px; }
+  .game-layout .game.game .event-ticket { top: 3px; }
+  /* The ring is as wide as the screen already, so the band it freed sits around it: centred in its column. */
+  .game-layout .game.game .map-wrap > svg.map { margin-block: auto; }
+  /* The key goes to the board's top-left corner, Pell holds the right. */
+  .game-layout .game.game .map-wrap > .map-key { translate: none; top: 6px; right: auto; left: 6px; }
+
+  /* The Quarterly Plan sheet opens beside him, over the board. */
+  .plan-strip[data-open] {
+    top: 2px;
+    right: 70px;
+  }
+}

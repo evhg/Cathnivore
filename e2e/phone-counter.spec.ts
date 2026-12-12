@@ -256,9 +256,9 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(m.lead.height).toBeGreaterThanOrEqual(90)
     expect(m.beaInDock).toBe(true)
     expect(m.board.height).toBeGreaterThanOrEqual(371)
-    // Hollowell's clipboard sits on the frame's top edge and ends where the board begins (item 945: Pell himself stands
-    // over the board's empty top-right corner; papers-placard.spec checks he meets no label).
-    expect(m.pell.y + m.pell.height).toBeLessThanOrEqual(m.board.y + 0.5)
+    // Plan item 997: Hollowell's chip (Pell and his pips) stands in the board's empty top-right corner, at the screen's
+    // right edge; papers-placard.spec checks it lies on no hex and meets no label.
+    expect(m.pell.x).toBeGreaterThanOrEqual(m.board.x + m.board.width - 80)
     for (const h of m.hexes) expect(meets(m.bea, h), JSON.stringify(m.bea)).toBe(false)
     for (const p of m.plates) {
       expect(meets(m.cath, p)).toBe(false)

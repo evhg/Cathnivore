@@ -4287,7 +4287,8 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
           <ExecPortrait mood={pellBeat ?? rivalMood(cathReaction.expression)} crop="half" />
           <span className="papers-placard-name">G. Pell</span>
         </span>
-        <span className="papers-placard-clip" aria-hidden="true" />
+        {/* Plan item 997: the three moves are three pips under him (the sheet holds their words). */}
+        <span className="papers-placard-slots" aria-hidden="true">
         {(['squeeze', 'expand', 'scout'] as const).map((slot) => {
           const card = state[slot]
           const hits = card ? planPreview(state, slot).regions : []
@@ -4326,7 +4327,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
             </span>
           )
         })}
-        <span className="papers-placard-caret" aria-hidden="true" />
+        </span>
       </button>
       <section ref={planStripRef} id="papers-sheet" className="plan-strip" aria-label="Tomorrow's papers" data-round={state.round} data-corp="hollowell" data-open={papersOpen || undefined}>
         {(['squeeze', 'expand', 'scout'] as const).map((slot) => {
