@@ -36,9 +36,14 @@ describe('pointerPath', () => {
   })
   it('at P runs down the right margin and ends on the sign top, inside the screen', () => {
     const p = pointerPath({ left: 166, top: 151, right: 376, bottom: 219 }, { left: 19, top: 607, right: 370, bottom: 688 }, 390)
-    expect(p.end).toEqual({ x: 340, y: 599 })
-    for (const n of p.d.match(/-?\d+(\.\d+)?/g)!.filter((_, i) => i % 2 === 0)) expect(Number(n)).toBeLessThanOrEqual(382)
+    expect(p.end).toEqual({ x: 352, y: 604 })
+    for (const n of p.d.match(/-?\d+(\.\d+)?/g)!.filter((_, i) => i % 2 === 0)) expect(Number(n)).toBeLessThanOrEqual(378)
+    // plan item 1000 line 7: the head points down onto the sign, not sideways into the board's corner
+    const [x0, y0, , , x1, y1] = p.head.match(/-?\d+(\.\d+)?/g)!.map(Number)
+    expect(y0).toBeLessThan(p.end.y)
+    expect(y1).toBeLessThan(p.end.y)
+    expect(Math.abs((x0! + x1!) / 2 - p.end.x)).toBeLessThan(6)
     // plan item 944 line 1: between the bubble and the sign it runs straight down the margin, off the board's hexes
-    expect(p.d).toContain('L382 543')
+    expect(p.d).toContain('L378 564')
   })
 })

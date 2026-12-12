@@ -4343,7 +4343,7 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
           // Plan item 951: at a desktop table the targets stand under the move as chips of their own (buttons can't nest).
           const memoChips = deskTableCath && preview.regions.length > 0
           return (
-            <span key={`${slot}-${card?.id ?? "none"}`} className="plan-strip-item" data-memo-chips={memoChips || undefined}>
+            <span key={`${slot}-${card?.id ?? "none"}`} className="plan-strip-item" data-slot={slot} data-memo-chips={memoChips || undefined}>
               <button
                 type="button"
                 aria-pressed={planHighlightSlot === slot}

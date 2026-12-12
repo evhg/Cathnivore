@@ -7880,6 +7880,9 @@ html.no-animations .folk-walk, html.no-animations .folk-walk .folk-face[data-dir
     pointer-events: none;
     filter: drop-shadow(0 2px 2px rgb(var(--shadow-ink) / .35));
   }
+  /* Plan item 1000 (line 5): his thumbs pinched the Scout row's first and last pips (the dial at the sheet's foot,
+     between his hands); the dial stands 7 px up and 4 px in, clear above the thumbs and off the 'i' */
+  .game.game[data-table-cath] .table-head[data-hollowell-stage="desk"] .plan-strip-item[data-slot="scout"] .plan-strip-dateline { translate: -4px -7px; }
   /* Plan item 966: on his round end he lifts the memo to read it out: the sheet, his hands and the clip rise 10 px
      and tilt toward the table, and he leans up in his window; they settle back when the turn is done. Reduced
      motion: still. */

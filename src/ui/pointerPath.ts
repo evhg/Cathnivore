@@ -32,14 +32,16 @@ export function pointerPath(b: Box, c: Box, w: number): PointerPath {
   } else {
     // Plan item 944 line 1: one curve bowed toward the margin still crossed the board's right column (Salt, River,
     // Shingle); it now turns into the gutter at once, runs straight down it, and only turns in onto the sign below
-    const margin = w - 8
+    // Plan item 1000 line 7: 12 px in from the screen's edge (at 8 its halo grazed it), and the head lands on the
+    // sign's top pointing down at it (it ended 8 px above, aimed down-left into the board's corner)
+    const margin = w - 12
     s = [Math.min(b.right - 24, margin - 10), b.bottom + 2]
-    e = [Math.min(c.right - 30, margin - 18), c.top - 8]
-    const down = Math.max(s[1] + 30, e[1] - 56)
-    c2 = [e[0] + 16, e[1] - 30]
+    e = [Math.min(c.right - 18, margin - 14), c.top - 3]
+    const down = Math.max(s[1] + 30, e[1] - 40)
+    c2 = [e[0] + 4, e[1] - 22]
     d =
       `M${r(s[0])} ${r(s[1])}Q${r(margin)} ${r(s[1])} ${r(margin)} ${r(s[1] + 30)}` +
-      `L${r(margin)} ${r(down)}C${r(margin)} ${r(e[1] - 24)} ${r(c2[0])} ${r(c2[1])} ${r(e[0])} ${r(e[1])}`
+      `L${r(margin)} ${r(down)}C${r(margin)} ${r(e[1] - 18)} ${r(c2[0])} ${r(c2[1])} ${r(e[0])} ${r(e[1])}`
   }
   // the arrowhead: two strokes back from the tip along the curve's last direction
   const dx = e[0] - c2[0]
