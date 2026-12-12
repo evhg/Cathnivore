@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-12T04:21Z
+
 
 
 
@@ -9401,3 +9401,31 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 7. *(P closed 2026-12-12 03:45 lane B by decision: the first objective is dead ahead under the crosshair by design (item 658) and its tag hangs from a leader footed on it (items 827, 849; cathode-hud's first-frame test checks both), so the leader crossing the crosshair there is that design)* *(D done 2026-12-12 00:35 lane B: the lesson line's shade is a pill dense to its last word (hud.css, not on the phone's landscape HUD), shot before/after (scripts/cathode-996-teach.mjs); cathode-tutor/hud lesson specs pass D. P's tag leader still open)* ns-street-D: '...to move, mouse to look.' (660-830 x 172-192) white without a plate over the lit skyline (only 'WASD' backed); ns-street-P: the 'UNDER THE LAMP · 8 m' tag's leader (455-780 x 305-345) crosses the crosshair.
 8. *(closed 2026-12-12 00:38 lane B by inspection: at 2x her fist meets her cuff and holds the pointer stick to the Runnel print; not detached)* portfolio-D: Cath's pointing hand (1212-1232 x 282-302) looks detached from her sleeve at the Runnel tile's edge.
 9. *(done 2026-12-12 04:00 lane A: the phone bench's name plates stand 15 px up the seat's foot (9 px on a short phone's smaller seat, where 15 covered Mara's mouth), 4 px+ clear of the count plate at 390x844 and 360x780; hand-count, phone-counter, producer-*, table-producers, phone-hand-targets pass P (two desktop table-producers/producer-faces checks fail on base too, local). Probe scripts/cath-996-plate.mjs, shots scratchpad p996b/p996a)* cath-game-P (390x844, seed 7): the hand's count plate ('‹ 4–7 of 7 · 8 not yet ›', 89-301 x 612-636 CSS px) overlaps Tomas's name tag (259-311 x 602-619) by 7 px; item 993's swiped mini hand shows the plate on most turns. Lowering it 9 px onto the lifted card blocked the card's 'i' 44 px target (phone-hand-targets): move it sideways or drop the tags' foot instead.
+
+## 997. [ ] Cathnivore phone: the table first *(plan1212b)*
+- **Today** (cath-game-P, shots1212b, CSS px): the board's hexes get y 118-540, about half the screen, inside seven bands of chrome: the status bar (0-55), Hollowell's intent strip (62-112), G. Pell's portrait on the board's top-right corner (320-385 x 58-155), an 'i' on the Saltmarsh hex (345-370 x 160-185), the Cath/Tomas line band (545-612), the pager (612-636), the hand (640-770) and the nav (780-844); Cath is about 60x130 crammed under the board (25-110 x 485-620). VISION 2: the table is the hero.
+- **Build:** Hollowell's Squeeze/Expand/Scout folded into one chip (Pell's head and three intent pips) that opens the Quarterly Plan sheet; the producers' lines in a bubble anchored at the board's lower-left, shown only while live; the pager into the Log; the freed height to the board; Cath at 100 px+ with three poses (smirk, delighted, worried).
+- **Accept (390x844):** the hexes' box 520 px+ tall and 370 px+ wide; no chrome box over a hex polygon (a live bubble for 4 s at most excepted); every hand card wholly on screen; D unchanged but the Pell chip.
+- **Size:** 3
+
+## 998. [ ] Runnel: the board first on a phone, an almanac card at D *(plan1212b)*
+- **Today** (runnel-P/D, CSS px): P: the Daily HUD panel (175-375 x 118-190) lies over the top-right ring of hexes; Cath and her bubble (20-375 x 590-735) and the fields bar (625-642) crowd the garden corner and its label. D: the left rail (15-350 x 160-890) is nine text blocks at 12-13 px (week, daily line, tip, almanac, quote, par diagram, this week); Cath cut off at the foot (185-345 x 650-900), her bubble over a doodle.
+- **Build:** P: time, taps and par as three figures in the header ribbon; the fields/par bar docked under the board, never over it; Cath's tip a once-shown bubble from a Cath 110 px+ by the spring-house path, off the board. D: the rail one designed 'Bea's almanac' paper card (day, sky vignette, quote, week stamps) with Cath standing whole beside it; the par diagram and tip text into Help.
+- **Accept:** P: no HUD box over the hexes (0 px), the hexes 360+ x 470+ px; D: no rail text under 14 px, every block 4.5:1+, Cath wholly on screen and 260 px+ tall.
+- **Size:** 2
+
+## 999. [ ] Hedgerow 3D: the corporate fleet, glossy and branded *(plan1212b)*
+- **Today** (hedge-l27-3d-P 40-470 x 570-1120 at 2x; hedge-l27-3d-D 230-650 x 330-740): the column reads as near-identical purple boxes; vans, lorries and reefers differ by length; no readable wheels, cab, windscreen or logo, where VISION wants the corporations glossy, plastic, over-lit and clinical against the hand-made farm. (Check items 539/857/930's wheels, materials and wear first: the critique may be reading a far camera.)
+- **Build:** one model per kind (box lorry, same-day van, quadcopter, plated lorry, reefer, dozer): a cab and trailer that turn on corners, four+ wheels that roll, a glossy clearcoat with a highlight, Hollowell livery on each side, damage (dents and smoke under 50%) and a blow-out; the reefer's frost vent and the plated lorry's panels. 2D sprites keep their colour key.
+- **Accept:** each kind told apart by silhouette alone in a greyscale shot at P (body 24 px+); the livery readable at D (logo 12 px+); phone firefight frames within budget (200k tris, 20 or fewer extra draw calls with instancing); the damage visible in a scripted mid-wave shot.
+- **Size:** 3
+
+## 1000. [ ] Critique bug batch *(plan1212b)*
+1. hedge-l27-3d-P/2d-P (2x 580-665 x 530-760): Cath stands in the pond (feet on water in 3D) and on l34-2d-P (690-760 x 455-600) wedged against the field's edge; her post should be dry land.
+2. hedge-l27-3d-D (410-560 x 205-250): the 'Bridge up!' pill overlaps the '×259' bubble; its pink type on a dark translucent pill low in contrast (P 2x 250-435 x 250-295).
+3. hedge-l34-2d-D: the '160 TO GO' and '280 TO GO' signs sit on the depots' red HOLLOWELL bands (180-305 x 112-135, 605-628).
+4. Every Hedgerow P shot (2x 600-690 x 1420-1550): the tray's 4th card ghosted under the next-page arrow, reading as a render fault, not a page hint.
+5. cath-game-D: the 'Buy Harbour Stall Licence' card (510-670 x 735-870) over the Sell card's right edge; Injunction under the '7 NOT YET' deck (1325-1345 x 790-860); Hollowell's hands (1235-1335 x 232-252) on SCOUT's pips and 'i'.
+6. cath-game-P (CSS): a stray card sliver at the hand row's left (0-10 x 670-770) and Injunction cut at 385-390; the Scout intent card (218-315 x 68-108) butts G. Pell's portrait.
+7. cath-title-P (CSS): the dotted guide from Cath's bubble runs down the right edge (370-390 x 220-600), partly off screen, its head (~345, 595) pointing into the board, not at the Campaign sign (610-665).
+8. cath-campaign-P (CSS): the '›' button (350-375 x 680-705) sits on the peeking next card (355-390), so the card looks clipped, not peeking.
