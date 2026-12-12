@@ -4432,3 +4432,4 @@ want reminded of mid-game without leaving the Farm sheet. Full detail in DECISIO
 - **2026-12-11 13:51 lane A:** 974 slice 6 (2 code commits + key art). unit tests/hedgerow* (100 files) + new hedgerow-gateout, keyart-fresh after re-shoot; tsc -b, eslint; e2e-site hedgerow-depot*, -doorstep, -gatequeue, -margins, -overroad P+D (67 passed; sweep l4 P fixed and rerun). Shots scratchpad lead (before/after/after2 l4, l12, l21, l45, l62 P+D). No full check.
 - **2026-12-11 14:51 lane A:** red E2E fix + 974 slices 7-9 (4 code commits + 2 key art + stills). e2e-site hedgerow-fieldkit, -dayphase, -field, -plots, -grade, -critique, -weather P+D (51), -overroad; unit tests/hedgerow* (100 files), keyart-fresh, stills; tsc -b, eslint; full npm run check passed (15:37).
 - **2026-12-11 16:21 lane B:** 982 slice 6 (1 code commit). unit landmark models, stills, landmarks, setpieces.
+- **2026-12-11 17:21 lane B:** planning (985-991), 991 inspected (no code).
