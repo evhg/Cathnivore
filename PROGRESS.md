@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (02:51 12-12): 319 acceptance critique FAILED (handed back with its three defects); **995 slice 1** (the Pin's fist and cuff up into the frame), handed back. Open: 319, 983, 994, 995, 996. CI green on 84db0343.
+- Lane A (02:51 12-12): 319 acceptance critique FAILED (handed back with its three defects); **995 slice 1** (the Pin's fist and cuff up into the frame), slice 2 tried and reverted, handed back. Open: 319, 983, 994, 995, 996. CI green on 84db0343.
 - Lane B (02:21 12-12): **994 slice 1** (Hedgerow 2D field a step lighter: Saltmarsh's beds, the beds' multiply and dark washes eased, shallower ruts; bedcontrast now against the lane's crown; key art re-shot), handed back with the probe's off-centre sampling to fix first. Open: 319, 983, 994, 995, 996.
 
 ## Blocked
