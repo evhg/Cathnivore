@@ -193,8 +193,9 @@ function buildPin(phone = false): GunRig {
   // moved down the grip to show its cap and ferrule.
   // Plan item 995: still the fist's lower knuckles and the cuff fell under the frame's foot (D and a sideways phone),
   // and at D the HUD's weapon name sat on her knuckles: up 4.8 cm (5 on a phone) and in 1.5 cm, so the whole fist,
-  // its cuff and the silk under it stand in the frame clear of the weapon name and the FIRE key.
-  const r = rig(phone ? new THREE.Vector3(0.148, -0.11, -0.38) : new THREE.Vector3(0.17, -0.13, -0.38), new THREE.Vector3(0.12, -0.16, -0.34), 70);
+  // its cuff and the silk under it stand in the frame clear of the weapon name and the FIRE key. On a phone in to
+  // 0.12 (red E2E 2026-12-12: at 0.148 the raised fist held 8% of the sideways FIRE key, cathode-phone-controls).
+  const r = rig(phone ? new THREE.Vector3(0.12, -0.11, -0.38) : new THREE.Vector3(0.17, -0.13, -0.38), new THREE.Vector3(0.12, -0.16, -0.34), 70);
   const b = new THREE.Group();
   // Plan item 712: the Pin as an old, cared-for tool, not a silver tube. The grip is a leather wrap wound in a helix
   // (a raised tape edge every 1.4 cm), the steel is brushed along its length and worn bright at its edges, a darker
@@ -429,7 +430,7 @@ function bladePlate(top: Array<[number, number]>, bottom: Array<[number, number]
  */
 function buildBlade(phone = false): GunRig {
   // Plan item 995: the Pin's hip (held the same way), so her fist and cuff stand in the frame.
-  const r = rig(phone ? new THREE.Vector3(0.148, -0.11, -0.38) : new THREE.Vector3(0.17, -0.13, -0.38), new THREE.Vector3(0.12, -0.16, -0.34), 70);
+  const r = rig(phone ? new THREE.Vector3(0.12, -0.11, -0.38) : new THREE.Vector3(0.17, -0.13, -0.38), new THREE.Vector3(0.12, -0.16, -0.34), 70);
   const b = new THREE.Group();
   const tag = <T extends THREE.Mesh>(m: T, surf: Finish): T => ((m.userData.surf = surf), m);
   const coat: Finish = { color: 0x2a2d33, metal: 0.45, rough: 0.36, coat: 0.5, band: "peel", wear: 0.8 };
