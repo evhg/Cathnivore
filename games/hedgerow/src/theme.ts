@@ -631,7 +631,9 @@ function paintOneLane(
   strokePath(ctx, pts);
   ctx.globalAlpha = 1;
   ctx.strokeStyle = gravel(theme.dirt[1], 0.86);
-  ctx.lineWidth = s * 0.4;
+  // (plan item 994: the crown wider, 0.4 -> 0.52 of a cell, so the lane's middle reads as its pale gravel, the ruts at
+  // its sides, and the beds beside it can be lit while the lane keeps its lead)
+  ctx.lineWidth = s * 0.52;
   strokePath(ctx, pts);
   ctx.strokeStyle = "rgba(110,140,60,0.22)";
   ctx.lineWidth = s * 0.12;
@@ -917,9 +919,9 @@ function paintPuddle(ctx: CanvasRenderingContext2D, x: number, y: number, s: num
 }
 
 /** Plan item 974: the multiply over every bed (about 0.64x its luminance), neutral so each country keeps its hue (a warm grey closed Saltmarsh vs Rivermead to 14 degrees, hedgerow-fieldkit). */
-// (plan item 994: eased 170 -> 205 with the kit fills lifted, so the field reads lit as the 3D one does; the beds stay
+// (plan item 994: eased 170 -> 205 -> 225 with the kit fills lifted, so the field reads lit as the 3D one does; the beds stay
 // 3:1 under the lane's crown, tests/hedgerow-bedcontrast)
-const PLOT_DEEPEN = "rgb(205, 205, 205)";
+const PLOT_DEEPEN = "rgb(225, 225, 225)";
 
 /** Plan item 52: a plot drawn by what lies under it; item 345: a field of `n` by `m` plots as one bed. */
 /**

@@ -22,7 +22,6 @@ for (const [s, o] of [['P', { viewport: { width: 390, height: 844 }, hasTouch: t
     const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }); const g = c.getContext('2d'); g.drawImage(img, 0, 0)
     const d = g.getImageData(0, 0, img.width, img.height).data
     const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
-    const cv = document.querySelector('#canvas').getBoundingClientRect()
     const a = h.cellCenter(0, 0), z = h.cellCenter(1, 0), cell = Math.abs(z.x - a.x)
     // every cell along the lane's waypoints, past its first two (the depot's gate and the waiting queue)
     const lane = new Set()
@@ -39,7 +38,7 @@ for (const [s, o] of [['P', { viewport: { width: 390, height: 844 }, hasTouch: t
     const tow = new Set((h.game().towers ?? []).map((t) => `${t.col},${t.row}`))
     const mean = (cc, rr) => {
       const m = h.cellCenter(cc, rr); let t = 0, n = 0
-      const x0 = Math.round(cv.left + m.x - cell / 4), y0 = Math.round(cv.top + m.y - cell / 4)
+      const x0 = Math.round(m.x - cell / 4), y0 = Math.round(m.y - cell / 4) // (cellCenter is already in page px)
       for (let y = y0; y < y0 + cell / 2; y++) for (let x = x0; x < x0 + cell / 2; x++) { const i = (y * img.width + x) * 4; if (i < 0 || i >= d.length) continue; t += 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]); n++ }
       return n ? t / n : null
     }
