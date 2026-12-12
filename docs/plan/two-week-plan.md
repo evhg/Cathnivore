@@ -9420,7 +9420,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** each kind told apart by silhouette alone in a greyscale shot at P (body 24 px+); the livery readable at D (logo 12 px+); phone firefight frames within budget (200k tris, 20 or fewer extra draw calls with instancing); the damage visible in a scripted mid-wave shot.
 - **Size:** 3
 
-## 1000. [ ] Critique bug batch *(plan1212b)* *(handed back 2026-12-12 04:45 by lane B: 1 done; 2-8 open)*
+## 1000. [ ] Critique bug batch *(plan1212b)* *(lane A, in progress)* *(lane B 04:45: 1 done)*
 1. *(done 2026-12-12 04:40 lane B: her post (66% down the lane) keeps a cell clear of any ford, on the nearer bank (engine.ts heroPost, FORD_CLEAR): levels 24, 25, 27, 32, 35, 37, 39, 40 move; their level tests (best bot wins) pass, 802 hedgerow unit tests and hero/cath/bark/field-clear specs P+D pass; l27 P shot. l34's 'wedged against the field's edge' is its lane's corner, not a ford, left as is)* hedge-l27-3d-P/2d-P (2x 580-665 x 530-760): Cath stands in the pond (feet on water in 3D) and on l34-2d-P (690-760 x 455-600) wedged against the field's edge; her post should be dry land.
 2. hedge-l27-3d-D (410-560 x 205-250): the 'Bridge up!' pill overlaps the '×259' bubble; its pink type on a dark translucent pill low in contrast (P 2x 250-435 x 250-295).
 3. hedge-l34-2d-D: the '160 TO GO' and '280 TO GO' signs sit on the depots' red HOLLOWELL bands (180-305 x 112-135, 605-628).
