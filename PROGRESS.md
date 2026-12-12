@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (05:51 12-12): **997 closed** (slice 4: the hand's pager plate left the band over the counter; edge tabs low over the edge cards' feet, shown only when they can page); **1000 lines 4-8** (desk thumbs off the Scout pips, title guide onto the sign, campaign chevron off the peek, Hedgerow tray peek a face-down packet; 3 and 6 already fixed) and **line 2** (callout pill denser; chips keep off live word callouts). pell-clipboard P's 'changes during' flakes 2/6 on base too (a lost Graft tap). Open: 319, 983, 995, 999, 1000 if line 2 isn't through.
+- Lane A (05:51 12-12): **997 closed** (slice 4: the hand's pager plate left the band over the counter; edge tabs low over the edge cards' feet, shown only when they can page); **1000 lines 4-8** (desk thumbs off the Scout pips, title guide onto the sign, campaign chevron off the peek, Hedgerow tray peek a face-down packet; 3 and 6 already fixed) and **line 2** (callout pill denser; chips keep off live word callouts): **1000 closed**. pell-clipboard P's 'changes during' flakes 2/6 on base too (a lost Graft tap). Open: 319, 983, 995, 999.
 - Lane B (06:21 12-12): **998 closed** (slice 2: the D almanac a taped paper card, its height held for Cath's room); **999 inspected and handed back** (the fleet's models, wheels, gloss and flank livery exist; the camera sees roofs, which are plain: next, roof markings). Open: 319, 983, 995, 999, 1000 (lane A).
 
 ## Blocked
