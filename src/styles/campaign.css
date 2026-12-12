@@ -2471,13 +2471,15 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
   .campaign-screen > .cmp-path > .cmp-stop > .cmp-card > .cmp-card-foot .cmp-seal svg { width: 28px; height: 28px; }
   .campaign-screen > .cmp-path > .cmp-stop > .cmp-card:not(.chapter-completed) > .cmp-card-foot .cmp-seals { display: none; }
   .campaign-screen > .cmp-path > .cmp-stop > .cmp-card.chapter-completed .cmp-badge { display: none; }
-  /* ...and a chevron stands over the gap to the next card's peek, the deck's cue that it goes on to the right */
+  /* ...and a chevron, the deck's cue that it goes on to the right. Plan item 1000 (line 8): it stood over the gap and
+     11 px onto the next card's peek, so the peek read as a clipped card; it now sits on the open card's own right
+     edge beside its print, over the deck's stacked edges (the stop's box), 5 px clear of the peek */
   .campaign-screen > .cmp-path > .cmp-stop.is-open:not(:last-child)::after {
     content: "\203A";
     position: absolute;
     z-index: var(--z-raised);
-    top: calc(50% - 15px);
-    right: -24px;
+    top: 50px;
+    right: 2px;
     display: grid;
     place-items: center;
     width: 30px;
