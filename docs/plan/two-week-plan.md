@@ -9414,7 +9414,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** P: no HUD box over the hexes (0 px), the hexes 360+ x 470+ px; D: no rail text under 14 px, every block 4.5:1+, Cath wholly on screen and 260 px+ tall.
 - **Size:** 2
 
-## 999. [ ] Hedgerow 3D: the corporate fleet, glossy and branded *(plan1212b)*
+## 999. [ ] Hedgerow 3D: the corporate fleet, glossy and branded *(plan1212b)* *(lane B, in progress)*
 - **Today** (hedge-l27-3d-P 40-470 x 570-1120 at 2x; hedge-l27-3d-D 230-650 x 330-740): the column reads as near-identical purple boxes; vans, lorries and reefers differ by length; no readable wheels, cab, windscreen or logo, where VISION wants the corporations glossy, plastic, over-lit and clinical against the hand-made farm. (Check items 539/857/930's wheels, materials and wear first: the critique may be reading a far camera.)
 - **Build:** one model per kind (box lorry, same-day van, quadcopter, plated lorry, reefer, dozer): a cab and trailer that turn on corners, four+ wheels that roll, a glossy clearcoat with a highlight, Hollowell livery on each side, damage (dents and smoke under 50%) and a blow-out; the reefer's frost vent and the plated lorry's panels. 2D sprites keep their colour key.
 - **Accept:** each kind told apart by silhouette alone in a greyscale shot at P (body 24 px+); the livery readable at D (logo 12 px+); phone firefight frames within budget (200k tris, 20 or fewer extra draw calls with instancing); the damage visible in a scripted mid-wave shot.
