@@ -573,6 +573,10 @@ function paintLane(
 
 /** Plan item 974: sun-bleached gravel, what the 2D track's dirt lifts towards. */
 const GRAVEL = "#f4ecd8";
+/** Plan item 994: the lane's crown as paintLane draws it (the act's track dirt most of the way to gravel), for the beds' 3:1. */
+export function laneCrown(theme: Theme): string {
+  return mixHex(theme.dirt[1], GRAVEL, 0.86);
+}
 /** `a` mixed `k` of the way to `b` (#rrggbb). */
 function mixHex(a: string, b: string, k: number): string {
   const p = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
@@ -616,11 +620,12 @@ function paintOneLane(
   ctx.lineWidth = s * 0.76;
   strokePath(ctx, pts);
   // Two wheel ruts worn into the track: a shallow groove with a lit far edge, a paler crown between them.
+  // (plan item 994: shallower, 0.6 -> 0.4 and its dirt 0.18 -> 0.1, so the lane's middle reads as the pale gravel it is)
   ctx.strokeStyle = gravel(theme.dirt[2], 0.62);
-  ctx.globalAlpha = 0.6;
+  ctx.globalAlpha = 0.4;
   ctx.lineWidth = s * 0.54;
   strokePath(ctx, pts);
-  ctx.globalAlpha = 0.18;
+  ctx.globalAlpha = 0.1;
   ctx.strokeStyle = theme.dirt[0];
   ctx.lineWidth = s * 0.5;
   strokePath(ctx, pts);
@@ -912,7 +917,9 @@ function paintPuddle(ctx: CanvasRenderingContext2D, x: number, y: number, s: num
 }
 
 /** Plan item 974: the multiply over every bed (about 0.64x its luminance), neutral so each country keeps its hue (a warm grey closed Saltmarsh vs Rivermead to 14 degrees, hedgerow-fieldkit). */
-const PLOT_DEEPEN = "rgb(170, 170, 170)";
+// (plan item 994: eased 170 -> 205 with the kit fills lifted, so the field reads lit as the 3D one does; the beds stay
+// 3:1 under the lane's crown, tests/hedgerow-bedcontrast)
+const PLOT_DEEPEN = "rgb(205, 205, 205)";
 
 /** Plan item 52: a plot drawn by what lies under it; item 345: a field of `n` by `m` plots as one bed. */
 /**
@@ -961,13 +968,15 @@ function litBed(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, 
  * own marks show through, so neighbouring fields differ in hue and value rather than all sitting under one grey-green.
  * Consecutive field ids take washes far apart in value.
  */
+// (plan item 994: the three deep washes eased, 0.6 -> 0.4 and a step lighter: half the fields sank to a dark green-teal
+// where the 3D field's beds read lit; neighbours still differ in value)
 const PATCH: ReadonlyArray<string> = [
   "rgba(255,214,120,0.36)",
-  "rgba(14,46,14,0.62)",
+  "rgba(30,72,26,0.4)",
   "rgba(196,112,44,0.34)",
-  "rgba(10,40,44,0.58)",
+  "rgba(24,64,66,0.38)",
   "rgba(206,232,120,0.32)",
-  "rgba(44,60,8,0.6)",
+  "rgba(66,86,20,0.4)",
 ];
 /** Plan item 841: a bed's soft shadow on the grass, cast down-sun (the 3D beds' contact shadow). Baked once. */
 function plotShadow(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, n: number, m: number, away: { x: number; y: number }): void {

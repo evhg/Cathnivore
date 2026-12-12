@@ -21,15 +21,17 @@ function rng(seed: number): () => number {
 
 /** The bed fills: each act's own ground colour (top, foot). */
 const FILL: Partial<Record<BedLook, [string, string]>> = {
+  // Plan item 994: a step lighter (about 1.45x their luminance), so the field reads lit beside the 3D one; still 3:1 under
+  // the lane's crown as drawn (tests/hedgerow-bedcontrast).
   // Plan item 688: Saltmarsh's beds and margins are deep and near-opaque, so the pale sand lane reads 3:1 against them
   // (the old 0.72-alpha pale fills sat at 1.35-1.9:1 and read as a tinted grid).
   // Glassy samphire: a deep green flush, darker toward the foot.
-  samphire: ["rgba(66,116,46,0.95)", "rgba(54,100,40,0.96)"],
+  samphire: ["rgba(80,138,56,0.95)", "rgba(66,120,48,0.96)"],
   // Sea-lavender: grey-green rosettes under a haze of mauve. Plan item 440: the bed itself is the rosettes' grey-green
   // (a mauve fill read as purple board tiles); the mauve is only the flower sprays, a step down in value and chroma.
-  lavender: ["rgba(86,106,70,0.95)", "rgba(72,92,58,0.96)"],
+  lavender: ["rgba(102,126,84,0.95)", "rgba(86,110,70,0.96)"],
   // Salt grazing: a short, deep sea-green sward.
-  saltgrass: ["rgba(50,108,84,0.95)", "rgba(42,92,72,0.96)"],
+  saltgrass: ["rgba(60,128,100,0.95)", "rgba(50,110,86,0.96)"],
   // Hill oats: a green-gold crop in ear.
   oats: ["rgba(206,200,120,0.7)", "rgba(178,172,96,0.74)"],
   // Turnips: dark leafy rows on red-brown hill soil.
@@ -44,11 +46,11 @@ const FILL: Partial<Record<BedLook, [string, string]>> = {
   // (green ground: a blue fill read as water, which can't be built on)
   bluebell: ["rgba(104,146,96,0.72)", "rgba(88,128,84,0.76)"],
   // Sea kale: wet grey shingle with big glaucous leaves.
-  seakale: ["rgba(112,116,110,0.94)", "rgba(96,100,96,0.95)"],
+  seakale: ["rgba(128,132,126,0.94)", "rgba(112,116,112,0.95)"],
   // Lazybeds: dark ridges of soil mulched with wrack.
   lazybed: ["rgba(104,84,62,0.82)", "rgba(86,70,52,0.86)"],
   // Thrift: short cliff turf studded with pink cushions.
-  thrift: ["rgba(84,120,70,0.94)", "rgba(72,104,62,0.95)"],
+  thrift: ["rgba(98,140,82,0.94)", "rgba(86,124,74,0.95)"],
   // Oilseed rape in flower: a hard chemical yellow.
   rape: ["rgba(238,214,58,0.82)", "rgba(220,192,40,0.86)"],
   // Sugar beet: glossy leaf rows on grey-brown soil.
