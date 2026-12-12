@@ -346,6 +346,12 @@ function showLifted(row: HTMLElement, smooth: boolean) {
     const starts = fanCards(row).map((c) => c.offsetLeft - pad).filter((x) => x >= need && x <= left - pad)
     to = starts.length ? Math.min(...starts) : left - pad
   }
+  // Plan item 997: a card cut at the left edge peeks face down (item 800); under 20 px it reads as a stray sliver,
+  // not a card, so the row steps past it and its edge falls between two cards.
+  for (const c of fanCards(row)) {
+    const peek = c.offsetLeft + c.offsetWidth - Math.max(0, to)
+    if (c !== card && c.offsetLeft < Math.max(0, to) && peek > 0 && peek < 20) to = c.offsetLeft + c.offsetWidth
+  }
   row.scrollTo({ left: Math.max(0, to), behavior: smooth ? 'smooth' : 'auto' })
 }
 function showLiftedSoon(row: HTMLElement) {
