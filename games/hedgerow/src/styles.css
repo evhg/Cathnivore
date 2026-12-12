@@ -2651,8 +2651,9 @@ dialog.sheet.story #story-skip {
 .floater[data-word] {
   padding: 0.1em 0.55em 0.15em;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ink-on-fixed-fill) 82%, transparent);
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--ink-on-fixed-fill) 40%, transparent);
+  /* (plan item 1000 line 2: at 82% the field's lights showed through and the pink read soft; near-opaque now) */
+  background: color-mix(in srgb, var(--ink-on-fixed-fill) 94%, transparent);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ink-on-fixed-fill) 40%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--c, #fff) 35%, transparent);
   text-shadow: none;
 }
 .bossbar {
