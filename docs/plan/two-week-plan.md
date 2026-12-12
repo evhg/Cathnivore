@@ -9373,7 +9373,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** D: the card covers 0 px of the board's box; P: 90%+ of the board stays above the sheet; Cath visible after the solve (120 px+ tall at P, 300 px+ at D), Bea 60 px+ at P, 90 px+ at D; pulse and bloom done within 400-1600 ms, a spec on the reduced-motion path; sheet text 4.5:1+.
 - **Size:** 2
 
-## 993. [ ] Cathnivore phone: a hand you can read at a glance *(plan1212a)*
+## 993. [ ] Cathnivore phone: a hand you can read at a glance *(plan1212a)* *(lane A, in progress)*
 - **Today** (cath-game-P): four of six hand cards (Sell, Graft, Open Stall, Injunction; 15-135 and 300-340 x 640-770) are rotated spines with sideways text; only one card shows its art, cost and effect; the draw pile reads 'NOT YET' in 9 px vertical type.
 - **Build:** a shallow fanned arc of upright mini-cards (art, name, cost badge, all horizontal); a tap lifts a card to full size (150 ms ease-out); a swipe scrolls past five cards; the pile's count horizontal. D's hand bar unchanged.
 - **Accept (390x844):** every card of a 6-card hand shows a horizontal name 12 px+ and its cost badge, no text rotated over 8 degrees; mini-cards 56x80 px+, tap targets 44x44+; the lifted card at today's full size (about 155x130) clear of the action bar; no horizontal scroll; the D shot unchanged.
