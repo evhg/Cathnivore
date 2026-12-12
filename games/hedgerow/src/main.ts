@@ -222,6 +222,7 @@ const SPEAKER_NAME: Record<CorpSpeaker, string> = { pell: "Pell", crisp: "Crisp"
 import { holdsKnockout, KNOCKOUT_MS, renderStep } from "./knockout";
 import { doorstepCleared, doorstepLeak, doorstepRound, doorstepShown, doorstepSwept, newDoorstep, saleBoard, type Doorstep } from "./doorstep";
 import { dayLamps, dayPhase } from "./sunlight";
+import { ROAD_VAN } from "./roadvan";
 import { boardDock, boxesMeet, depotSpots, lastCrayon, lastDecor, mouthDepot, pellSize, pellSpot, PHONE_DEPOT, setWonLevels, slotBoxes, type Box2 } from "./theme";
 import { KITS, xpFor } from "./hero";
 import { OUTFITS, dressForWeather, isUnlocked as outfitUnlocked, outfitFor, shareOutfit, wear, wornOutfit } from "./wardrobe";
@@ -6438,9 +6439,6 @@ let depotMood: RepMood = "smug";
 let depotJudged = 0;
 let depotKey = "";
 let depotLevel = -1;
-/** Plan item 989: the van that labels a depot board's on-the-road count (a side-on van, cab to the right). */
-const ROAD_VAN =
-  '<svg viewBox="0 0 18 12" aria-hidden="true"><path d="M1 2.5h10v6.5H1zM11.5 4.5h3.2l2.3 2.6V9h-5.5z"/><circle cx="4.5" cy="10" r="1.7"/><circle cx="14" cy="10" r="1.7"/></svg>';
 function syncDepots(g: Game): void {
   const layer0 = document.getElementById("depots");
   const show = !!renderer && g.phase !== "won" && g.phase !== "lost";

@@ -73,6 +73,7 @@ import { fadeTower, hidesFrom } from "./occlude";
 import { Doorstep3D } from "./doorstep";
 import type { DoorstepView } from "../doorstepart";
 import { driverFace } from "../fleetfaces";
+import { ROAD_VAN } from "../roadvan";
 /** Plan item 703: the share of the sun a shadow takes at noon (1 a black-hard shadow); 0.68 at morning and dusk. */
 const SHADOW_NOON = 0.8;
 
@@ -103,6 +104,8 @@ interface BuildUp {
 /** How long each part of a tower takes to rise into place, and the spread of their start times. */
 /** Plan item 280: how much larger the gate queue's models stand than the lane's traffic. */
 const QUEUE_SCALE_3D = 1.45;
+/** Plan item 989: a column whose head is this far down its lane (units) or less is in its depot plate's van count. */
+const GATE_FOLD_3D = 3;
 /** Plan item 743: the depot and queue plates stand this many CSS px inside the frame (at 4 px the phone l27's
  *  "86 TO GO" read as cut by the left edge beside its half-shown depot); the 2D field keeps its numbers 12 px in too. */
 const PLATE_EDGE = 12;
@@ -1648,7 +1651,7 @@ export class Renderer3D {
   countBoards(): Rect[] {
     const cv = this.canvas.getBoundingClientRect();
     const root = this.canvas.closest("#stage") ?? document;
-    return [...root.querySelectorAll<HTMLElement>(".depot-board, .gate-plate:not([hidden])")]
+    return [...root.querySelectorAll<HTMLElement>(".depot-board, .gate-plate:not([hidden]), .gate-plate:not([hidden]) > .gate-plate-out:not([hidden])")]
       .map((e) => e.getBoundingClientRect())
       .filter((r) => r.width > 0)
       .map((r) => ({ x: r.left - cv.left, y: r.top - cv.top, w: r.width, h: r.height }));
@@ -4032,7 +4035,10 @@ export class Renderer3D {
 
   /** A badge over each swarm: its total and its make-up by type, pinned above the middle of the queue. */
   private syncSwarms(game: Game): void {
-    const list = game.phase === "wave" ? swarms(game.enemies) : [];
+    // Plan item 989: a lane whose depot shows its 'TO GO' plate counts its vehicles on the road on that plate (a van and
+    // the count on the depot's front), so its packs' badges stand down: D l27's '134' and '41' floated over the
+    // strawberry field 350 px from the depot, saying nothing of what they counted (2D did the same in slice 3).
+    const list = game.phase === "wave" ? swarms(game.enemies).filter((sw) => !this.plateShown.has(sw.lane ?? 0)) : [];
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
     const ridden = new Set<ConvoyColumn>();
@@ -4054,7 +4060,7 @@ export class Renderer3D {
     const onBoard = (b: Rect) => {
       if (!boards) {
         const cv = this.canvas.getBoundingClientRect();
-        boards = [...this.overlayEl.querySelectorAll<HTMLElement>(".gate-plate:not([hidden])")]
+        boards = [...this.overlayEl.querySelectorAll<HTMLElement>(".gate-plate:not([hidden]), .gate-plate:not([hidden]) > .gate-plate-out:not([hidden])")]
           .map((e) => e.getBoundingClientRect())
           .filter((r) => r.width > 0)
           .map((r) => ({ x: r.left - cv.left, y: r.top - cv.top, w: r.width, h: r.height }));
@@ -4199,6 +4205,12 @@ export class Renderer3D {
         // on a '×N' of its own beside it (two unlabelled numbers by one depot).
         if (col.at === undefined && this.plateShown.has(col.lane ?? 0)) {
           this.waitAt[col.lane ?? 0] = (this.waitAt[col.lane ?? 0] ?? 0) + col.count - shown;
+          this.countedCols.add(col);
+          continue;
+        }
+        // (and one just out of the gate, its head within GATE_FOLD_3D of the lane's start, is in the plate's van count:
+        // its '×N' stood beside the depot as a second unlabelled number, as 2D's '×45' did)
+        if (col.at !== undefined && col.at <= GATE_FOLD_3D && this.plateShown.has(col.lane ?? 0)) {
           this.countedCols.add(col);
           continue;
         }
@@ -5115,6 +5127,21 @@ export class Renderer3D {
       this.plateShown.add(lane);
       setPlateCount(el, left, "to go");
       el.dataset.left = String(left);
+      // Plan item 989: the lane's vehicles out on the road (not those waiting behind the gate, which 'to go' holds), a
+      // van and the count on a chip hung on the depot's front under the plate (in line on an edge chip).
+      const road = Math.max(0, game.enemies.filter((e) => e.hp > 0 && (e.lane ? 1 : 0) === lane).length - (this.waitAt[lane] ?? 0));
+      let out = el.querySelector<HTMLElement>(".gate-plate-out");
+      if (!out) {
+        out = document.createElement("span");
+        out.className = "gate-plate-out";
+        out.title = "on the road";
+        out.innerHTML = `${ROAD_VAN}<b></b>`;
+        el.append(out);
+      }
+      out.hidden = road === 0;
+      el.dataset.road = String(road);
+      const ob = out.querySelector("b")!;
+      if (ob.textContent !== String(road)) ob.textContent = String(road);
       if (off) {
         const pw = el.offsetWidth;
         const ph = el.offsetHeight;

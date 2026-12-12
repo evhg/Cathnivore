@@ -135,7 +135,8 @@ test('3D level 34 mid-round: rewards never stand on a convoy badge', async ({ pa
     const f = await page.evaluate(() => {
       const c = (window as unknown as { hedgerow: { callouts(): { callouts: Array<R & { text: string }>; marks: R[]; towers: R[] } | null } }).hedgerow.callouts()
       const cv = document.getElementById('canvas')!.getBoundingClientRect()
-      const threats = [...document.querySelectorAll<HTMLElement>('.swarm-badge:not([hidden])')]
+      // (plan item 989: a lane whose depot shows its plate counts its road on the plate's van chip, its badges down)
+      const threats = [...document.querySelectorAll<HTMLElement>('.swarm-badge:not([hidden]), .gate-plate:not([hidden]) > .gate-plate-out:not([hidden])')]
         .map((e) => e.getBoundingClientRect())
         .filter((r) => r.width)
         .map((r) => ({ x: r.left - cv.left, y: r.top - cv.top, w: r.width, h: r.height }))

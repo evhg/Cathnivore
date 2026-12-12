@@ -6461,6 +6461,33 @@ body:has(#dlg-pause[open]) .paused-note {
   padding: 3px 4px 2px;
 }
 .gate-plate[data-on-depot][data-town] .gate-plate-town { margin: 0; padding-inline: 5px; letter-spacing: 0.02em; }
+/* Plan item 989: the lane's vehicles out on the road, a van and the count on a small glossy chip hung on the depot's
+   front under its 'to go' plate (as 2D's .depot-out over the shutter); in line on an edge chip, over a plate hung
+   under the depot. The lane's swarm badges stand down while it shows (render3d syncSwarms). */
+.gate-plate-out {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 12px);
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--plastic), var(--plastic-shade));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--corp-ink) 35%, transparent), 0 1px 3px color-mix(in srgb, var(--corp-ink) 30%, transparent);
+  color: var(--corp);
+  font: 800 0.8125rem / 1.25 var(--font-ui, sans-serif);
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.gate-plate-out[hidden] { display: none; }
+.gate-plate-out svg { width: 1.1em; height: 0.75em; fill: currentColor; }
+.gate-plate-out b { color: var(--corp-ink); }
+.gate-plate[data-under] .gate-plate-out { top: auto; bottom: calc(100% + 14px); }
+.gate-plate[data-off] .gate-plate-out { position: static; translate: none; margin-inline-start: 0.2em; font-size: var(--fs-small); }
 
 /* Plan item 935: an upright phone's packet says what the tower does, as the desktop's does: its role word as a chip
    in the colour of its base on the field (item 926: red shoots, blue slows, purple splashes, gold earns, rose boosts),
