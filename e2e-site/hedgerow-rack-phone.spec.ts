@@ -59,29 +59,27 @@ test('plan item 698: the phone rack has no blank strip, every seed swipes into v
     [...document.querySelectorAll('.tray > .tray-peek :is(.build-cost, .tray-name)')].filter((e) => getComputedStyle(e).visibility !== 'hidden').length,
   )
   expect(peekWords).toBe(0)
-  // Plan item 888: nor its paper: no card, band or shadow (a blank faded card read as a ghost under the tab).
-  const peekPaper = await page.evaluate(() => {
+  // Plan item 1000 (line 4; replaces items 854 and 888's faded picture, which still read as a render fault): the peek
+  // lies face down, a packet's back: no picture shows, its kraft back does, and it slides whole under the tab (the
+  // rack's mask only hides what lies under the tab itself, a 10 px edge, not a packet-wide fade).
+  const peek = await page.evaluate(() => {
     const k = document.querySelector('.tray > .tray-peek')
     if (!k) return null
-    return [k, ...k.querySelectorAll(':scope > :not(img)')].concat()
-      .flatMap((e) => [getComputedStyle(e), getComputedStyle(e, '::before'), getComputedStyle(e, '::after')])
-      .filter((cs) => cs.visibility !== 'hidden' && cs.display !== 'none' && (cs.backgroundImage !== 'none' || !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor))).length
+    const pics = [...k.querySelectorAll('img, svg')].filter((e) => getComputedStyle(e).visibility !== 'hidden').length
+    return { pics, back: getComputedStyle(k).backgroundImage !== 'none' }
   })
-  if (peekPaper !== null) expect(peekPaper, 'paper on the peeking packet').toBe(0)
-  // Plan item 854: the rack fades out over a packet's width before the tab (gone under the tab's 34 px, whole 104 px
-  // in), so the peek dissolves into 'more' rather than reading as clipped by the tab (the 26 -> 64 px ramp left it crisp).
+  if (peek) {
+    expect(peek.pics, 'a picture on the face-down packet').toBe(0)
+    expect(peek.back, 'the packet back drawn').toBe(true)
+  }
   const fade = await page.evaluate(() => {
     const t = document.querySelector<HTMLElement>('.tray-wrap.more-shown .tray')
     if (!t) return null
-    const peek = t.querySelector('.tray-peek')?.getBoundingClientRect()
     const m = getComputedStyle(t).maskImage || getComputedStyle(t).webkitMaskImage
     const stops = [...m.matchAll(/(\d+)px/g)].map((x) => +x[1]!)
-    return { ramp: (stops[stops.length - 1] ?? 0) - (stops[stops.length - 2] ?? 0), solid: stops[stops.length - 1] ?? 0, peekW: peek?.width ?? 0 }
+    return { ramp: (stops[stops.length - 1] ?? 0) - (stops[stops.length - 2] ?? 0) }
   })
-  if (fade) {
-    expect(fade.ramp).toBeGreaterThanOrEqual(60)
-    expect(fade.solid).toBeGreaterThanOrEqual(fade.peekW)
-  }
+  if (fade) expect(fade.ramp).toBeLessThanOrEqual(16)
 
   // Every packet in the rack is wholly shown at some point as the rack is swiped along.
   const seen = new Set<string>()

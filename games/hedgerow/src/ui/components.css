@@ -6762,3 +6762,24 @@ body:has(#dlg-pause[open]) .paused-note {
    says whose it is), so on a phone it stands on the frame's edge (about 100 px, was 205 with HOLLOWELL), not across
    the lane beside it. */
 .gate-plate[data-off] .gate-plate-town { display: none; }
+
+/* Plan item 1000 (line 4): the peek's faded picture still read as a render fault (critique 1212b, every P shot), however
+   faint (items 854, 876, 888). Now the next packet lies face down: the back of a seed packet, kraft with a stitched
+   border and a sprig, whole until the brass tab, which it slides under like a card under a deck's lid. The tab's count
+   ('3/10') says how many; the back says 'another packet', not 'a broken one'. */
+.play .tray-wrap.more-shown .tray {
+  -webkit-mask: linear-gradient(to left, transparent 0 30px, var(--ink) 40px);
+  mask: linear-gradient(to left, transparent 0 30px, var(--ink) 40px);
+}
+.play .tray-wrap.more-shown .tray > .tray-tower.tray-peek[data-kind] {
+  background:
+    radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--pasture) 70%, transparent) 0 7px, transparent 8px),
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--line) 10%, transparent) 0 3px, transparent 3px 8px),
+    var(--mat-kraft);
+  background-blend-mode: normal, normal, multiply, normal;
+  box-shadow: 0 0 0 1.5px var(--line), 0 3px 0 var(--line), inset 0 0 0 4px var(--kraft), inset 0 0 0 5px color-mix(in srgb, var(--line) 45%, transparent);
+  rotate: 1.5deg;
+}
+.play .tray-wrap.more-shown .tray > .tray-tower.tray-peek[data-kind] :is(img, svg, .tray-icon) {
+  visibility: hidden;
+}
