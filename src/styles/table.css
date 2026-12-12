@@ -6246,6 +6246,94 @@ html.no-animations .mat-art-slot[data-bump] { animation: mat-fade 240ms linear; 
   }
   /* a card after the lifted one lies under it, so its shadow falls right */
   .action-tray .actions[data-fan] > .action-item[data-fan][data-side='r'] { box-shadow: 3px 0 5px rgb(var(--shadow-ink) / .22); }
+  /* Plan item 993: the cards off the lifted one stand upright as mini-cards, side by side (layFan's fixed step): the
+     top of their art, the cost badge on it and the name across the card in 12 px, no word turned on its side. A tap
+     lifts one to full size (the 180 ms settle above); the row swipes when the hand runs past the screen. */
+  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) {
+    width: 64px;
+    min-width: 64px;
+    height: 96px;
+    --art-h: 44px;
+    align-self: flex-end;
+    margin-bottom: 4px;
+    box-shadow: 0 2px 4px rgb(var(--shadow-ink) / .22);
+  }
+  /* its name across the card under the art: the face's short name (spineName: no region, no 'Buy'), on two or three
+     balanced lines; the face's own label keeps its art and stays for screen readers */
+  .action-tray .actions.actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted])::before {
+    content: attr(data-spine);
+    inset: 48px 2px 4px;
+    width: auto;
+    display: block;
+    padding: 0;
+    writing-mode: horizontal-tb;
+    rotate: none;
+    font: 750 var(--fs-label)/1.1 var(--font-text);
+    letter-spacing: -.02em;
+    text-align: center;
+    white-space: normal;
+    text-overflow: clip;
+    text-wrap: balance;
+    hyphens: manual;
+    overflow: hidden;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) .action-label { color: transparent; }
+  /* (the row's own snap points are its group heads, far apart under the minis: a snap, mandatory or proximity, pulled
+     the lifted card back out of view after showLifted scrolled it in, so the mini row scrolls free) */
+  .action-tray .actions.actions[data-fan] { scroll-snap-type: none; }
+  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) > button:first-child {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 2px 3px 4px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+  /* (the picture's middle, cropped: its 2.3:1 scene at the mini's width would letterbox to a 24 px band) */
+  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) svg.action-art {
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    width: 100px;
+    height: 44px;
+    margin: 0;
+    translate: -50% 0;
+    rotate: none;
+  }
+  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) :is(.action-seal, .action-region, .action-effect, .action-pick, .action-more, .action-word, .action-verb, .action-family-where, .action-why-not) { display: none; }
+  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) .action-label {
+    position: static;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font: 700 var(--fs-label)/1.08 var(--font-display);
+    letter-spacing: -.02em;
+    text-align: center;
+    text-wrap: balance;
+    hyphens: manual;
+    rotate: none;
+    writing-mode: horizontal-tb;
+  }
+  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) .action-cost {
+    position: absolute;
+    inset: 30px auto auto 3px;
+    translate: none;
+    height: 20px;
+    min-width: 0;
+    padding: 0 5px 0 3px;
+    gap: 1px;
+    font-size: var(--fs-label);
+    transform: none;
+  }
+  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) .action-cost svg { width: 13px; height: 13px; }
+  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) .suggest-leaf { scale: .8; transform-origin: 100% 0; }
+  .action-tray .actions.actions[data-fan] > .action-item.action-item[data-fan]:not([data-lifted]) .sell-count { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .action-tray .actions[data-fan] > .action-item[data-fan] { transition: none; }

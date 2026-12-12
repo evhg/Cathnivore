@@ -27,11 +27,13 @@ test('hand names are big enough and every chip stays on its own card', async ({ 
     const fonts = onScreen.map((c) => ({
       name: c.textContent ?? '',
       tight: !!c.querySelector(':scope > button[data-tight]'),
+      // plan item 993: a phone fan's mini-card (off the lifted one) names itself across the card in 12 px+
+      mini: c.dataset.fan !== undefined && c.dataset.lifted === undefined,
       px: parseFloat(getComputedStyle(c.querySelector('.action-label')!).fontSize),
     }))
     const crossings: string[] = []
     onScreen.forEach((c, i) => {
-      // (plan item 978: a covered card in the phone fan shows only its spine, its name up the strip; its chip lies under)
+      // (plan item 993: a phone fan's mini-cards stand side by side; their chips sit on their own art)
       if (c.dataset.side) return
       const chip = c.querySelector('.action-cost')?.getBoundingClientRect()
       const next = onScreen[i + 1]?.getBoundingClientRect()
@@ -59,7 +61,7 @@ test('hand names are big enough and every chip stays on its own card', async ({ 
   })
   expect(m.fonts.length).toBeGreaterThan(1)
   const desk = width >= 1400
-  for (const f of m.fonts) expect(f.px, f.name).toBeGreaterThanOrEqual(desk ? (f.tight ? 14 : 16) : 15)
+  for (const f of m.fonts) expect(f.px, f.name).toBeGreaterThanOrEqual(desk ? (f.tight ? 14 : 16) : f.mini ? 12 : 15)
   expect(m.crossings).toEqual([])
   expect(m.crowded).toEqual([])
   expect(m.bottom).toBeLessThanOrEqual(m.vh)

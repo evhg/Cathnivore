@@ -23,11 +23,17 @@ export interface FanLayout {
   sides: ('l' | 'r' | '')[]
 }
 
-/** Lays out `rest` card widths in `avail` px with card `lifted` at `liftW`. */
-export function fanLayout(rest: number[], lifted: number, liftW: number, avail: number): FanLayout {
+/** Plan item 993: the cards off the lifted one are upright mini-cards (art, cost, a horizontal name), this wide. */
+export const FAN_MINI_W = 64
+/** The gap between two mini-cards. */
+export const FAN_MINI_GAP = 4
+
+/** Lays out `rest` card widths in `avail` px with card `lifted` at `liftW`. With `fixedStrip` (plan item 993's
+ *  mini-cards) each card off the lifted one takes that step, side by side, and the row swipes when they don't fit. */
+export function fanLayout(rest: number[], lifted: number, liftW: number, avail: number, fixedStrip?: number): FanLayout {
   const n = rest.length
   const raw = n > 1 ? (avail - liftW) / (n - 1) : 0
-  const strip = Math.floor(Math.min(FAN_STRIP_MAX, Math.max(FAN_STRIP_MIN, raw)))
+  const strip = fixedStrip ?? Math.floor(Math.min(FAN_STRIP_MAX, Math.max(FAN_STRIP_MIN, raw)))
   const liftLeft = lifted * strip
   const lefts = rest.map((w, i) => {
     if (i <= lifted) return i * strip

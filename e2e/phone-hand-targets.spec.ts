@@ -17,14 +17,14 @@ test('phone: the held fan is whole in view and its small controls take a 44 px f
   const fan = await page.evaluate(() =>
     [...document.querySelectorAll('.action-tray .actions[data-fan] > .action-item[data-fan]')].map((c) => {
       const r = c.getBoundingClientRect()
-      return { l: r.left, r: r.right }
+      return { l: r.left, r: r.right, w: (c as HTMLElement).offsetWidth, h: (c as HTMLElement).offsetHeight }
     }),
   )
   expect(fan.length).toBeGreaterThan(2)
-  // Plan item 978 (was item 635's cards apart, a swipe away): the whole fan in view between the 16 px gutters
+  // Plan item 993 (was item 978's whole fan of spines): every card a finger's target, a mini-card 56x80 px+
   for (const c of fan) {
-    expect(c.l).toBeGreaterThanOrEqual(14)
-    expect(c.r).toBeLessThanOrEqual(390 - 14)
+    expect(c.w).toBeGreaterThanOrEqual(56)
+    expect(c.h).toBeGreaterThanOrEqual(80)
   }
 
   // lift Sell (a tap on its strip), then probe its coins and its 'i' 20 px above and below their centres

@@ -1,9 +1,9 @@
 import { test, expect, type Page } from '@playwright/test'
 import { fillSeed } from './setupSeed'
 
-// Plan item 405, as item 978 has it: on the phone counter (390x844) the playable cards are one held fan above the nav,
-// the whole hand between 16 px gutters: one card lifted whole (150 px+), every other a strip of 24 px+ that shows its
-// name up the card (its spine). A tap on a strip lifts that card without playing it. (`?e2eHandFan=1`: other specs
+// Plan item 405, as item 993 has it: on the phone counter (390x844) the playable cards are one held fan above the nav:
+// one card lifted whole (150 px+), every other an upright mini-card (56x80 px+) with its name across it in 12 px+, no
+// word turned on its side; the row swipes past the screen's edge. A tap on a mini-card lifts it without playing it. (`?e2eHandFan=1`: other specs
 // see the plain row, see Game.tsx.)
 async function dock(page: Page) {
   return page.evaluate(() => {
@@ -33,6 +33,12 @@ async function dock(page: Page) {
           return !!hit && c.contains(hit) && parseFloat(getComputedStyle(l).fontSize) >= 14 && getComputedStyle(l).color !== 'rgba(0, 0, 0, 0)'
         })(),
         inRow: r.left >= 16 - 2 && r.right <= innerWidth - 16 + 2,
+        height: c.offsetHeight,
+        nameTurn: Math.abs(parseFloat(getComputedStyle(c).rotate) || 0),
+        // (a mini-card's name is its ::before, the face's short name across the card under its art)
+        nameMode: getComputedStyle(c, '::before').writingMode,
+        namePx: parseFloat(getComputedStyle(c, '::before').fontSize),
+        nameShown: getComputedStyle(c, '::before').display !== 'none' && getComputedStyle(c, '::before').content === JSON.stringify(c.dataset.spine ?? ''),
         bottom: r.bottom,
         navTop: nav.top,
       }
@@ -54,23 +60,27 @@ test('phone counter: the hand is a fanned dock, every card readable, a tap lifts
   expect(cards.filter((c) => c.lifted).length).toBe(1)
   for (const c of cards) {
     expect(c.bottom, `${c.name} clear of the nav`).toBeLessThanOrEqual(c.navTop + 1)
-    // Plan item 978: the whole hand at a glance, no paging: every card between the gutters
-    expect(c.inRow, `${c.name} between the 16 px gutters`).toBe(true)
     if (c.lifted) continue
-    expect(c.spine.length, `${c.name} has a spine name`).toBeGreaterThan(2)
-    expect(c.spineContent, `${c.name}'s spine draws its name`).toBe(JSON.stringify(c.spine))
-    expect(c.strip, `${c.name}'s strip shows`).toBeGreaterThanOrEqual(24)
+    // Plan item 993: an upright mini-card, its name across it (not item 978's spine up a strip)
+    expect(c.width, `${c.name} a mini-card 56 px+ wide`).toBeGreaterThanOrEqual(56)
+    expect(c.height, `${c.name} a mini-card 80 px+ tall`).toBeGreaterThanOrEqual(80)
+    expect(c.nameTurn, `${c.name} upright`).toBeLessThanOrEqual(8)
+    expect(c.nameMode, `${c.name}'s name runs across`).toBe('horizontal-tb')
+    expect(c.namePx, `${c.name}'s name 12 px+`).toBeGreaterThanOrEqual(12)
+    expect(c.nameShown, `${c.name}'s name on its card`).toBe(true)
   }
   const top = cards.find((c) => c.lifted)!
   expect(top.width).toBeGreaterThanOrEqual(150)
   expect(top.title, 'the lifted card shows its name at 14 px+').toBe(true)
 
-  // tap the strip of a card that isn't lifted
+  // tap a mini-card that isn't lifted, swiped into view, on its middle
   const target = cards.findIndex((c) => !c.lifted && c.side === 'l')
   const ledger = await page.locator('.active-producer').textContent()
   const card = page.locator('.action-tray .actions > .action-item[data-fan]').nth(target)
+  await card.evaluate((e) => e.scrollIntoView({ inline: 'nearest', block: 'nearest' }))
+  await page.waitForTimeout(400)
   const box = (await card.boundingBox())!
-  await page.mouse.click(box.x + 12, box.y + box.height / 2)
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
   await expect.poll(async () => (await dock(page))[target]!.lifted, { timeout: 3000 }).toBe(true)
   await page.waitForTimeout(400)
   const after = await dock(page)
@@ -84,18 +94,5 @@ test('phone counter: the hand is a fanned dock, every card readable, a tap lifts
   await expect(fanCard(0)).toHaveAttribute('data-lifted', '')
   for (let k = 0; k < 8 && (await fanCard(1).getAttribute('data-lifted')) === null; k++) await page.keyboard.press('Tab')
   await expect(fanCard(1)).toHaveAttribute('data-lifted', '')
-  await expect(page.locator('.active-producer')).toHaveText(ledger ?? '')
-  await page.locator('.action-tray .actions').evaluate((r) => r.scrollTo({ left: 0 }))
-
-  // Plan item 978: the whole fan needs no count plate; the not-yet pile is a face-down stub at its end, and a tap on
-  // it brings the pile into view, where the plate shows to come back
-  await expect(page.locator('.action-tray .actions[data-fan-whole]')).toBeAttached()
-  await expect(page.getByTestId('hand-count')).toBeHidden()
-  const stub = page.locator('.action-tray .actions > .action-head-later')
-  const sb = (await stub.boundingBox())!
-  expect(sb.x + sb.width, 'the stub inside the gutter').toBeLessThanOrEqual(390 - 14)
-  await page.mouse.click(sb.x + sb.width / 2, sb.y + sb.height / 2)
-  await expect.poll(() => page.locator('.action-tray .actions').evaluate((r) => r.scrollLeft), { timeout: 3000 }).toBeGreaterThan(100)
-  await expect(page.getByTestId('hand-count')).toBeVisible()
   await expect(page.locator('.active-producer')).toHaveText(ledger ?? '')
 })

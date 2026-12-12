@@ -100,7 +100,7 @@ import { matchesExpect, resumeIndex, stepMode, tutorialTargetId, upcomingExpect 
 import TutorialCoach from './TutorialCoach'
 import HandCount from './HandCount'
 import HandLift from './HandLift'
-import { FAN_LIFT_W, SPINE_LONG, fanLayout, fanLiftWidth, spineLength, spineName } from './handFan'
+import { FAN_LIFT_W, FAN_MINI_GAP, FAN_MINI_W, SPINE_LONG, fanLayout, spineLength, spineName } from './handFan'
 import type { Scene as SceneData } from '../content/story/types'
 import { plural } from '../content/plural'
 
@@ -260,7 +260,9 @@ function layFan(row: HTMLElement, cards: HTMLElement[]) {
   const restKey = (i: number) => `${keys[i]}|${row.clientWidth}`
   if (cards.some((c, i) => fanRest.get(c)?.key !== restKey(i))) {
     row.dataset.fanMeasure = ''
-    for (const c of cards) {
+    for (const [i, c] of cards.entries()) {
+      // (plan item 993: measured as mini-cards, the rest face a card off the lifted one takes)
+      c.dataset.fan = keys[i]!
       delete c.dataset.lifted
       c.style.removeProperty('--fan-w')
     }
@@ -274,8 +276,10 @@ function layFan(row: HTMLElement, cards: HTMLElement[]) {
   // the not-yet pile's stub (its head, face down) stands at the fan's end, inside the row
   const stub = row.querySelector<HTMLElement>(':scope > .action-head-later')
   const avail = inner - (stub ? FAN_STUB_W + FAN_STUB_GAP : 0)
-  const W = fanLiftWidth(cards.length, Math.max(FAN_LIFT_W, rest[lifted]!), avail)
-  const { lefts, strip, span, sides } = fanLayout(rest, lifted, W, avail)
+  // Plan item 993: the cards off the lifted one stand upright as mini-cards (their art, cost and name, horizontal),
+  // side by side; the hand swipes when they don't all fit beside the lifted card
+  const W = Math.max(FAN_LIFT_W, rest[lifted]!)
+  const { lefts, strip, span, sides } = fanLayout(rest, lifted, W, avail, Math.max(FAN_MINI_W, ...rest.filter((_, i) => i !== lifted)) + FAN_MINI_GAP)
   const start = Math.max(0, Math.floor((avail - span) / 2))
   row.style.setProperty('--fan-strip', `${strip}px`)
   const whole = span <= avail + 1
