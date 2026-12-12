@@ -76,15 +76,30 @@ test('on a phone the reply lies over her settled dock line, beside the busts', a
     await expect(line).toHaveAttribute('data-placed', 'bench')
     await expect(line).toHaveAttribute('data-tail', 'near')
     const lead = (await page.locator('.counter-bench [data-lead]').boundingBox())!
-    expect(box.x + box.width).toBeLessThanOrEqual(lead.x - 4)
-    const tail = await line.evaluate((e) => {
-      const r = e.getBoundingClientRect()
-      const a = getComputedStyle(e, '::after')
-      return { x: r.right - parseFloat(a.right), y: r.top + parseFloat(a.top) + 7 }
-    })
-    expect(tail.x).toBeGreaterThanOrEqual(lead.x - 4)
-    expect(tail.y).toBeGreaterThanOrEqual(lead.y)
-    expect(tail.y).toBeLessThanOrEqual(lead.y + lead.height)
+    if (page.viewportSize()!.height >= 800) {
+      // Plan item 997: a tall phone's risen board leaves a band over the counter; the reply hangs there, its tail down
+      // over the speaker, and the counter's goods stay in view.
+      expect(box.y + box.height).toBeLessThanOrEqual(lead.y + 8)
+      const tail = await line.evaluate((e) => {
+        const r = e.getBoundingClientRect()
+        const a = getComputedStyle(e, '::after')
+        return r.right - parseFloat(a.right) - 5
+      })
+      expect(tail).toBeGreaterThanOrEqual(lead.x)
+      expect(tail).toBeLessThanOrEqual(lead.x + lead.width)
+      const goods = await page.locator('.cath-dock .active-producer').boundingBox()
+      if (goods) expect(meets(box, goods), 'the goods').toBe(false)
+    } else {
+      expect(box.x + box.width).toBeLessThanOrEqual(lead.x - 4)
+      const tail = await line.evaluate((e) => {
+        const r = e.getBoundingClientRect()
+        const a = getComputedStyle(e, '::after')
+        return { x: r.right - parseFloat(a.right), y: r.top + parseFloat(a.top) + 7 }
+      })
+      expect(tail.x).toBeGreaterThanOrEqual(lead.x - 4)
+      expect(tail.y).toBeGreaterThanOrEqual(lead.y)
+      expect(tail.y).toBeLessThanOrEqual(lead.y + lead.height)
+    }
     // clear of the hand's count plate under the counter
     const plate = await page.locator('.hand-count').boundingBox()
     if (plate) expect(meets(box, plate), 'the count plate').toBe(false)
