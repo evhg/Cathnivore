@@ -348,3 +348,4 @@ Newest at the bottom. At most 5 lines per entry, under 250 lines in all (SPEC 16
 - 2026-12-12 05:10 lane A (997 s1): Pell's chip is sized by `max(44px, min(72px, 30vw - 45px, 20.4svh - 83px))` so it keeps inside the board's top-right corner on width-bound and height-bound phones alike (no hex or label at 320-430 px).
 - 2026-12-12 05:15 lane A (997 s2): on phones 800 px+ tall the producers' reply hangs in the freed band over the speaker (item 960's over-the-goods placement stays on shorter phones, where there is no band).
 - 2026-12-12 05:35 lane B (998): kept Runnel's D host as item 694's half-length figure cut at the window (face 75 px) over the plan's whole Cath at 260 px (face ~35 px); RAIL_CATH_MIN 250 -> 240 to keep her in the rail with 14 px labels.
+- 2026-12-12 06:30 lane B (998): the par diagram and the tip line stay in Runnel's D rail (Cath's daily coach, her voice on the day's board), not moved into Help as the plan asked.
