@@ -3,7 +3,7 @@
 Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every session's notes and the full deploy log) is in `docs/archive/PROGRESS-v1.md`; search it with grep and never read it in full.
 
 ## Now
-- Lane A (02:51 12-12): 319 acceptance critique FAILED (handed back with its three defects); **995 slice 1** (the Pin's fist and cuff up into the frame), slice 2 tried and reverted, handed back. Open: 319, 983, 994, 995, 996. CI green on 84db0343.
+- Lane A (03:51 12-12): **red E2E fixed** (995 slice 1's raised phone fist held 8% of the sideways FIRE key: in to 0.12; ai-teammate desktop red judged a flake, no Cathnivore change since green); **996 closed** (line 9 bench plates up, line 3 seals in the deck's foot + peek chevron); **995 slice 3** (own draws for Pin, blade, sledge, wire), handed back. Open: 319, 983, 995. CI green on 90b44dc6.
 - Lane B (03:21 12-12): **994 closed** (slice 2: probe fixed; lane crown wider, beds' multiply eased again: beds ~+25%, lane 2.4-3.0:1 over them); **996** lines 4, 5, 7 P closed by inspection/decision, handed back (3 and 9 open). Open: 319, 983, 995, 996.
 
 ## Blocked
@@ -32,6 +32,7 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - 2026-11-29 11:15 `c18b4307`: items since 653df213 (Cathnivore 760 title picture and the gate-7 root fix 358cd5d4, 763, 766 slice 1; Hedgerow 757, 761 slices 1-2; Runnel 764; NIGHT SHIFT 755, 762, 765; site 766). The build head wasn't through E2E, so the newest commit E2E passed shipped. Gates 1-8 passed (Lighthouse 92); live version.json matches, smoke test passed outright; tag push 403 (harmless).
 
 ## Session log (newest first, last 15)
+- **2026-12-12 03:51 lane A:** red E2E fix, 996 lines 9 and 3 + close, 995 slice 3 (4 code commits). e2e-site cathode-phone-controls, -phone-viewmodel, -combat P (--retries=0); e2e hand-count, phone-counter, producer-*, table-producers, phone-hand-targets, campaign* P+D (local reds on base: campaign-map:218, table-producers:117 D, producer-faces:42 D); ai-teammate D x3; unit cathode-draws (new), -gunkit, -weapons-play, ui-css-lint; tsc -b, eslint. Shots scratchpad p996b/a (+360, 375), d996b/a (+dark, D), ns995-L-fix, draw995-mid/start.
 - **2026-12-12 03:21 lane B:** 994 slice 2 + close (1 code commit). e2e-site 2D field/fleet-read/weather specs (13 files, 67 passed) P+D; unit bedcontrast, keyart-fresh, stills.
 - **2026-12-12 02:51 lane A:** 319 critique (subagent, FAIL), 995 slice 1 (1 code commit). e2e-site cathode-phone-viewmodel + cathode-combat P+D (18 passed, --retries=0); unit cathode-pin-grip, -gunkit, -armdress; tsc -b, eslint. Shots scratchpad s995 (D+L before/after), s319 (posters).
 - **2026-12-12 02:21 lane B:** 994 slice 1 (1 code commit + key art). e2e-site 2D field specs (11 files, 59 passed) P+D; unit bedcontrast, keyart-fresh, stills, margins, landmarks; tsc -b.
@@ -46,4 +47,3 @@ None (the 2026-11-29 release went through at 11:15 after four classifier denials
 - **2026-12-11 21:21 lane B:** 990 slice 3 + close, 991 line 6 (2 code commits). e2e-site cathode-classpick/armoury/testfire/testtarget P (14 passed), cathode-hud flicks + tutor P; unit ui-css-lint, cathode-type; eslint.
 - **2026-12-11 20:51 lane A:** red CI fix (key art, 1 commit); release retry (see Recent releases); 989 slice 2 tried, saved as a patch. unit keyart-fresh; tsc -b, eslint, ui-css-lint; e2e-site hedgerow-depot, -readable, -single-file, -leaving, -depot-dock, -depot-lot, -critique166 P+D (35 passed with the patch; depot-sweep, traffic, field-clear failed with it). Shots scratchpad s989b/s989a (l27, l34 2D P+D).
 - **2026-12-11 20:21 lane B:** 990 slices 1-2 (2 code commits). e2e-site cathode-classpick P+D (11 + 15 passed), e2e/tooltip phone x6 (red-E2E check); unit ui-css-lint, cathode-type, keyart-fresh; tsc -b, eslint.
-- **2026-12-11 19:51 lane A:** release run 1 failed gate 6 (gates 1-5 passed: 3314 units, fuzz, builds, cathode perf); gate-6 fix + 989 slice 1 (2 code commits). axe P+D (20); e2e-site hedgerow-depot, -single-file, -leaving, -depot-dock, -convoy, -fleet-read, -labels, -late-labels, -label-layer, -depot-sweep, -depot-lot, -critique166, -convoy-gap, -battle P+D (63 passed, --retries=0); tsc -b, eslint, ui-css-lint. Shots scratchpad s989 (before/after/after2 l27, l34 2D P+D).
