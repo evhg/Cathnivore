@@ -1364,7 +1364,9 @@ function placeValleyCath(): void {
  *  the almanac page: her bubble to the left of her face, Bea's drawing pinned under it, the tap hint at the foot
  *  beside her. The valley figure and her bubble move into the rail's host box; where the foot lacks the room (a short
  *  desktop, the month open, the result docked in the rail, the lesson) they go back to the valley as before. */
-const RAIL_CATH_MIN = 250
+// (plan item 998: 250 -> 240, as the rail's labels went to 14 px and took 2-3 px of her room at 1440x900; she still stands
+// 267 px+, room / 0.9)
+const RAIL_CATH_MIN = 240
 function placeRailCath(cath: HTMLElement): boolean {
   const app = document.querySelector<HTMLElement>('.app')
   const rail = document.getElementById('rail')

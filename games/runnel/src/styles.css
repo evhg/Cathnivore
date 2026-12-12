@@ -5178,11 +5178,12 @@ body[data-mode='sunday'] .rail > .cal-title:first-of-type {
     background: radial-gradient(circle at 40% 35%, var(--paper), var(--stake-hi) 70%);
     color: var(--soil);
   }
-  /* ...and nothing in the column under 13 px (the shared Cath's Week chip sits at the 12 px floor elsewhere). */
-  .app .week-chip { font-size: var(--fs-label); }
+  /* ...and nothing in the column under 14 px (plan item 998, was 13; the shared Cath's Week chip sits at the 12 px floor
+     elsewhere). */
+  .app .week-chip { font-size: var(--fs-small); }
   .top[data-signboard] .icon-label {
     display: block;
-    font: 700 var(--fs-label) / 1 var(--font-ui);
+    font: 700 var(--fs-small) / 1 var(--font-ui);
     letter-spacing: 0.04em;
     color: var(--paper);
     text-shadow: 0 1px 0 color-mix(in srgb, var(--soil) 70%, transparent);
