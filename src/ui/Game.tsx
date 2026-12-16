@@ -420,7 +420,9 @@ function Rival({ mood }: { mood: PellPose }) {
       </span>
       <span className="rival-plate" aria-hidden="true">
         <HollowellLogo size={11} />
-        Hollowell
+        {/* Plan item 1010: the man's name, as the phone's chip has it ('Hollowell' here and 'G. Pell' there read as two
+            people); the logo beside it is the company's */}
+        G. Pell
       </span>
       {/* Plan item 951: at a tall desktop's desk he holds the memo up from his window: two hands in suit cuffs grip
           its foot, thumbs over the sheet (table.css shows them on the desk stage only). */}
