@@ -3102,8 +3102,12 @@ function plant(g: Game, kind: TowerKind, sel: { col: number; row: number }): boo
 const RING_PX = 52;
 let ringKey = "";
 let ringAt = "";
-/** On touch the first tap on a packet previews its range; the second plants it. */
+/** Plan item 1004: on touch a tap on a packet plants it (two taps from an empty plot); a press-and-hold previews its
+ * range and name instead (`ringArmed`), and the click that ends that hold plants nothing. */
 let ringArmed: TowerKind | null = null;
+const RING_HOLD_MS = 380;
+let ringHoldTimer = 0;
+let ringHeld = false;
 
 /** An upright phone (the panel's peek and sheet styles: max-width 520px, portrait). */
 function uprightPhone(): boolean {
@@ -3183,15 +3187,30 @@ function syncRing(): void {
       b.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && hide());
       b.addEventListener("focus", show);
       b.addEventListener("blur", hide);
-      b.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (!game || !selected) return;
-        const touch = (e as PointerEvent).pointerType === "touch" || (e as PointerEvent).pointerType === "pen";
-        if (touch && ringArmed !== kind) {
-          // First tap on touch: show its reach and name; a second tap plants.
+      // Press and hold on touch: its reach and name, with nothing planted.
+      b.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse") return;
+        ringHeld = false;
+        window.clearTimeout(ringHoldTimer);
+        ringHoldTimer = window.setTimeout(() => {
+          ringHeld = true;
           ringArmed = kind;
           for (const o of el.querySelectorAll<HTMLElement>(".ring-packet")) o.toggleAttribute("data-armed", o === b);
           show();
+          haptic.ready();
+        }, RING_HOLD_MS);
+      });
+      const endHold = () => window.clearTimeout(ringHoldTimer);
+      b.addEventListener("pointerup", endHold);
+      b.addEventListener("pointercancel", endHold);
+      b.addEventListener("pointerleave", endHold);
+      b.addEventListener("contextmenu", (e) => e.preventDefault());
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!game || !selected) return;
+        if (ringHeld) {
+          // The click that ends a hold: the preview stays up, the next tap plants.
+          ringHeld = false;
           return;
         }
         if (b.dataset.wet) {

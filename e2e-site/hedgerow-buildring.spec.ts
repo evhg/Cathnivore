@@ -69,8 +69,12 @@ test('pressing a packet previews its range, and it plants on the plot', async ({
   const packet = page.locator('.ring-packet[data-kind="scarecrow"]')
   await expect(packet).toBeVisible()
   await page.waitForTimeout(300)
-  if (hasTouch) await packet.tap()
-  else await packet.hover()
+  // Plan item 1004: on touch a press-and-hold previews (a tap plants at once).
+  if (hasTouch) {
+    await packet.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true })
+    await page.waitForTimeout(600)
+    await packet.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true })
+  } else await packet.hover()
   await expect(packet.locator('.ring-name')).toBeVisible()
   await expect.poll(() => hg(page)(() => (window as unknown as { hedgerow: HG }).hedgerow.ring()?.range ?? 0)).toBeGreaterThan(0)
   const m = await hg(page)(() => {
@@ -82,6 +86,21 @@ test('pressing a packet previews its range, and it plants on the plot', async ({
   const before = await hg(page)(() => (window as unknown as { hedgerow: HG }).hedgerow.game()!.towers.length)
   if (hasTouch) await packet.tap()
   else await packet.click()
+  await expect.poll(() => hg(page)(() => (window as unknown as { hedgerow: HG }).hedgerow.game()!.towers.length)).toBe(before + 1)
+  await expect(page.locator('[data-build-ring]')).toBeHidden()
+})
+
+// Plan item 1004: on a phone a tower is planted in two taps: the empty plot, then its packet.
+test('on touch a tower plants in two taps: the plot, then the packet', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'touch only')
+  await open(page)
+  const plot = (await plots(page))[2]!
+  const before = await hg(page)(() => (window as unknown as { hedgerow: HG }).hedgerow.game()!.towers.length)
+  await page.touchscreen.tap(plot.x + plot.w / 2, plot.y + plot.h / 2)
+  const packet = page.locator('.ring-packet[data-kind="scarecrow"]')
+  await expect(packet).toBeVisible()
+  await page.waitForTimeout(300)
+  await packet.tap()
   await expect.poll(() => hg(page)(() => (window as unknown as { hedgerow: HG }).hedgerow.game()!.towers.length)).toBe(before + 1)
   await expect(page.locator('[data-build-ring]')).toBeHidden()
 })
