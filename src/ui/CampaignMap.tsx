@@ -449,8 +449,21 @@ export default function CampaignMap({
     const a = pins[j]!
     const mx = (a.x + p.x) / 2 + (p.y - a.y) * 0.18
     const my = (a.y + p.y) / 2 - (p.x - a.x) * 0.18
-    return { d: `M${a.x.toFixed(1)} ${a.y.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`, walked: walked.includes(chapters[j]!.id) }
+    return { d: `M${a.x.toFixed(1)} ${a.y.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`, walked: walked.includes(chapters[j]!.id), a, m: { x: mx, y: my }, b: p }
   })
+  // Plan item 1007: a won chapter's road to the next stop is strung with bunting, little pennants hung along the leg
+  // (clear of both stops' discs); the leg a win has just opened strings its flags one after another as Cath walks it.
+  const legFlags = (leg: (typeof legs)[number]) => {
+    const at = (t: number) => ({
+      x: (1 - t) ** 2 * leg.a.x + 2 * (1 - t) * t * leg.m.x + t ** 2 * leg.b.x,
+      y: (1 - t) ** 2 * leg.a.y + 2 * (1 - t) * t * leg.m.y + t ** 2 * leg.b.y,
+    })
+    const len = Math.hypot(leg.b.x - leg.a.x, leg.b.y - leg.a.y)
+    const n = Math.max(2, Math.round((len - 28) / 9))
+    // the leg's ends sit under the stops' 11-unit discs: start and stop 15 units in
+    const t0 = 15 / len
+    return Array.from({ length: n }, (_, k) => at(t0 + ((1 - 2 * t0) * (k + 0.5)) / n))
+  }
   // Plan item 753: choosing a chapter (the phone's open stop, the desktop's pointed or next one) draws the road from
   // Cath's stop to it, leg by leg along the lane, then on to its other home regions; keyed by the target, so each new
   // choice draws afresh (a 600 ms reveal; reduced motion fades it in).
@@ -600,6 +613,27 @@ export default function CampaignMap({
         </g>
         <g className="cmp-map-trail" aria-hidden="true">
           {legs.map((leg, j) => (leg.walked ? <path key={j} d={leg.d} data-leg={j} pathLength={1} /> : null))}
+        </g>
+        <g className="cmp-map-legflags" aria-hidden="true">
+          {legs.map((leg, j) =>
+            leg.walked ? (
+              <g
+                key={j}
+                data-flag-leg={j}
+                data-new={celebrate === chapters[j]!.id && phase === 'walk' ? 'true' : undefined}
+                style={{ '--step': `${Math.round(600 / legFlags(leg).length)}ms` } as CSSProperties}
+              >
+                {legFlags(leg).map((f, k) => (
+                  <path
+                    key={k}
+                    d={`M${(f.x - 2.8).toFixed(1)} ${(f.y + 0.6).toFixed(1)} H${(f.x + 2.8).toFixed(1)} L${f.x.toFixed(1)} ${(f.y + 6).toFixed(1)} Z`}
+                    className={`cmp-flag cmp-flag-${k % 3} cmp-legflag`}
+                    style={{ '--k': k } as CSSProperties}
+                  />
+                ))}
+              </g>
+            ) : null,
+          )}
         </g>
         {route && (
           <g className="cmp-map-route" data-to={chapters[target]!.id} key={`route-${chapters[target]!.id}`} aria-hidden="true">

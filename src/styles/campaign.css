@@ -2576,3 +2576,14 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
   :root:not([data-theme='light']) .cmp-map-veil { fill: var(--surface); }
 }
 :root[data-theme='dark'] .cmp-map-veil { fill: var(--surface); }
+
+/* Plan item 1007: bunting strung along the won legs of the road. A leg a win just opened strings its flags one by one
+   as Cath walks it (the last lands about 920 ms in, however long the leg); reduced motion fades the string in. */
+.cmp-legflag { transform-box: fill-box; transform-origin: 50% 0; filter: drop-shadow(0 0.6px 0.3px color-mix(in srgb, var(--ink) 30%, transparent)); }
+.cmp-map-legflags [data-new='true'] .cmp-legflag { animation: cmp-legflag-in 320ms var(--ease-pop) both; animation-delay: calc(var(--k) * var(--step, 70ms)); }
+@keyframes cmp-legflag-in { from { opacity: 0; scale: 1 0.1; } to { opacity: 1; scale: 1 1; } }
+@keyframes cmp-legflag-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .campaign-screen .cmp-map-legflags [data-new='true'] .cmp-legflag { animation: cmp-legflag-fade 600ms ease both !important; }
+}
+:root.reduce-motion .campaign-screen .cmp-map-legflags [data-new='true'] .cmp-legflag { animation: cmp-legflag-fade 600ms ease both !important; }

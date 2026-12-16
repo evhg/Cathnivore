@@ -41,3 +41,50 @@ test('each chapter lights exactly the regions it plays on', async ({ page }, tes
   await expect.poll(() => veil('saltmarsh'), { timeout: 2_000 }).toBeGreaterThan(0.45)
   expect(await veil('oakvale')).toBe(0)
 })
+
+test('a won chapter strings bunting along its road to the next stop, and a fresh win strings it as Cath walks', async ({ page }, testInfo) => {
+  test.skip(!['phone', 'desktop-chromium'].includes(testInfo.project.name), 'phone and desktop layouts')
+  // two chapters won: three regions free (chapter 1's two homes and Saltmarsh), stop 3 active; chapter 2 just won
+  await page.addInitScript(
+    (k) => localStorage.setItem(k, JSON.stringify({ version: 1, completed: ['fresh-meat', 'word-of-mouth'], tutorialDone: true, pendingMoment: 'word-of-mouth' })),
+    KEY,
+  )
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Campaign' }).click()
+  const map = page.locator('.cmp-map')
+  // the old leg (1 to 2) is strung already; the new one (2 to 3) strings itself in the walk
+  await expect(page.locator('[data-flag-leg="0"] .cmp-legflag').first()).toBeAttached()
+  await expect(map).toHaveAttribute('data-phase', 'walk', { timeout: 3_000 })
+  const fresh = page.locator('[data-flag-leg="1"][data-new="true"]')
+  await expect(fresh).toBeAttached()
+  const span = await fresh.locator('.cmp-legflag').evaluateAll((els) => {
+    const ends = els.map((e) => {
+      const cs = getComputedStyle(e)
+      return parseFloat(cs.animationDelay) * 1000 + parseFloat(cs.animationDuration) * 1000
+    })
+    return { n: els.length, ms: Math.max(...ends), name: getComputedStyle(els[0]!).animationName }
+  })
+  expect(span.name).toBe('cmp-legflag-in')
+  expect(span.n).toBeGreaterThanOrEqual(2)
+  expect(span.ms).toBeGreaterThanOrEqual(600)
+  expect(span.ms).toBeLessThanOrEqual(1200)
+  await expect(map).toHaveAttribute('data-phase', 'done', { timeout: 6_000 })
+  await expect(page.locator('.cmp-map [data-liberated="true"]')).toHaveCount(3)
+  await expect(page.locator('.cmp-pin.cmp-pin-current')).toHaveAttribute('data-chapter', 'growing-season')
+  await expect(page.locator('[data-flag-leg="1"] .cmp-legflag').first()).toBeAttached()
+  await expect(page.locator('[data-flag-leg="2"]')).toHaveCount(0)
+})
+
+test('under reduced motion the fresh bunting only fades in', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chromium', 'one layout')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(
+    (k) => localStorage.setItem(k, JSON.stringify({ version: 1, completed: ['fresh-meat'], tutorialDone: true, pendingMoment: 'fresh-meat' })),
+    KEY,
+  )
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Campaign' }).click()
+  await expect(page.locator('.cmp-map')).toHaveAttribute('data-phase', 'walk', { timeout: 3_000 })
+  const flag = page.locator('[data-flag-leg="0"][data-new="true"] .cmp-legflag').first()
+  expect(await flag.evaluate((e) => getComputedStyle(e).animationName)).toBe('cmp-legflag-fade')
+})
