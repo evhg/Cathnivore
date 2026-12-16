@@ -1661,6 +1661,8 @@ export function buildRung(kind: EnemyKind): THREE.Group | null {
       for (const side of [-1, 1]) g.add(box(0.025, 0.05, 0.02, metal("#3a3d42", 0.5), -0.3, 0.41, side * 0.1));
       g.add(box(0.12, 0.022, 0.48, gloss("#6d3aa8"), -0.32, 0.46, 0), box(0.03, 0.006, 0.46, glow("#ffd23f", 0.9), -0.28, 0.482, 0));
       for (const side of [-1, 1]) g.add(box(0.13, 0.07, 0.008, gloss("#6d3aa8"), -0.32, 0.42, side * 0.24));
+      // Plan item 999: a Same-Day yellow stripe down the roof, what the camera sees of it from above.
+      g.add(livery(box(0.4, 0.006, 0.07, gloss("#ffd23f"), -0.02, 0.41, 0)));
       return g;
     }
     case "lorry": {
@@ -1679,6 +1681,11 @@ export function buildRung(kind: EnemyKind): THREE.Group | null {
       g.add(livery(rot(cyl(0.05, 0.05, 0.356, glow("#5ab0ff", 2), -0.2, 0.255 - 0.178, 0, 14), Math.PI / 2)));
       g.add(livery(rot(cyl(0.028, 0.028, 0.36, cream, -0.2, 0.255 - 0.18, 0, 12), Math.PI / 2)));
       g.add(livery(box(0.008, 0.15, 0.16, cream, -0.414, 0.2, 0)), livery(box(0.012, 0.07, 0.07, glow("#5ab0ff", 2), -0.416, 0.24, 0)));
+      // Plan item 999: the game's camera looks down on the fleet, so the mark goes on the box's roof too: a cream panel
+      // with Hollowell's lit ring, which is what a player sees of a lorry (its flanks are edge-on from above).
+      g.add(livery(box(0.42, 0.006, 0.26, cream, -0.12, 0.46, 0)));
+      g.add(livery(cyl(0.078, 0.078, 0.008, glow("#5ab0ff", 2), -0.12, 0.466, 0, 18)));
+      g.add(livery(cyl(0.044, 0.044, 0.01, cream, -0.12, 0.468, 0, 14)));
       for (const x of [-0.3, -0.12, 0.33]) for (const side of [-1, 1]) g.add(wheel(0.07, x, side * 0.16));
       g.add(box(0.7, 0.04, 0.3, matte("#26282d", 0.6, false), 0.02, 0.04, 0));
       return g;
