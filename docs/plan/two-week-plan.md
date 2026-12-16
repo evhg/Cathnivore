@@ -9436,7 +9436,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at D after the sequence Bea's garden box (200x120+) is 0% under the card and the board's width is 90%+ of its pre-solve width; at P the card is 250 px tall or less and the garden shows above it; runnel shotwin/walker specs P+D.
 - **Size:** 2
 
-## 1002. [ ] Cathnivore phone: Hollowell's next moves marked on the map *(plan1216a)*
+## 1002. [ ] Cathnivore phone: Hollowell's next moves marked on the map *(plan1216a)* *(lane A, in progress)*
 - **Today** (cath-game-P): D's Quarterly Plan (1135-1335 x 15-245) names Squeeze, Expand Rivermead + Oakvale and Scout with timers; at P item 997 folded it into Pell's chip (320-385 x 65-180, three pips), and nothing on the map says which regions are threatened. VISION: the table is the hero, big, rich, legible.
 - **Build:** keep 997's chip (the board's height is won); put the plan on the map instead: a glossy orange Hollowell stamp (Expand) or hatching (Squeeze) on each targeted region, a small timer pip on it; the chip's pips carry the verb's icon. Tapping a stamp opens the plan sheet at that line.
 - **Accept (390x844, fresh game, no taps):** every region Hollowell targets this round marked on the board, the three actions' verbs readable from the chip (icons 16 px+); no stamp over a region's name or a piece; the board's box unchanged from item 997; D unchanged.
