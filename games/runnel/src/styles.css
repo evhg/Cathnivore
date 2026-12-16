@@ -6063,6 +6063,42 @@ body:has(.tiles > g.cell.lesson-target) #hint { visibility: hidden; }
 .win-strip[data-dock-top] .strip-say { display: block; margin: 2px 0 4px; font-size: var(--fs-voice); color: var(--water); }
 }
 
+/* Plan item 1001: at D the on-board result lands folded, a low strip at the board's foot (the day, the headline, the
+   figures, Share and More), so the solved board keeps most of its size (the whole postcard's room settled the tiles to
+   68% of their width at 1440x900). More opens the postcard upward over the board's lower rows; Less folds it back. */
+@media (min-width: 1100px) and (min-height: 640px) {
+  .win-strip[data-onboard] .strip-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1.5px solid color-mix(in srgb, var(--soil) 35%, transparent);
+    border-radius: 22px;
+    background: var(--paper-2);
+    color: var(--soil);
+    font: 700 var(--fs-small)/1 var(--font-ui, inherit);
+    cursor: pointer;
+  }
+  .win-strip[data-onboard] .strip-more[hidden] { display: none; }
+  .win-strip[data-onboard] .strip-more svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: rotate var(--dur-2) ease; }
+  .win-strip[data-onboard] .strip-more[aria-expanded='true'] svg { rotate: 180deg; }
+  .win-strip[data-onboard]:not([data-peek]) .strip-more { position: absolute; top: 12px; right: 14px; min-height: 36px; padding: 0 10px; }
+  .win-strip[data-onboard][data-peek] {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0 12px;
+    padding: 10px 14px 10px 18px;
+    cursor: pointer;
+  }
+  .win-strip[data-onboard][data-peek] :is(.strip-say, .strip-plant, .strip-toast) { display: none; }
+  .win-strip[data-onboard][data-peek] .strip-text > :not(.strip-plant) { grid-column: 1; }
+  .win-strip[data-onboard][data-peek] .eyebrow { display: none; }
+  .win-strip[data-onboard][data-peek] .strip-text h2 { font-size: var(--fs-title, 1.375rem); line-height: 1.15; }
+  .win-strip[data-onboard][data-peek] .strip-actions { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; }
+  .win-strip[data-onboard][data-peek] .strip-actions > :not(#strip-share) { display: none; }
+  .win-strip[data-onboard][data-peek] .strip-more { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+}
+
 /* Plan item 711: a field waiting for water reads parched: its plot a sun-baked clay (no crop green until the water
    comes), crazed all over, its seedling drooped and browned; the water closes the cracks and greens it (the rules
    above). Reduced motion swaps the states without the fade. */

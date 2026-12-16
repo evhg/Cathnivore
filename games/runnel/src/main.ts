@@ -2137,9 +2137,14 @@ function showStrip(isDaily: boolean, streak: number): void {
   $<HTMLButtonElement>('strip-watch').hidden = !replayOf()
   // Plan item 801: on an upright phone the result rises as a peek (the figures, 140 px at most) under the whole board,
   // so the watered board and Bea's garden stay in view; a tap or an upward drag opens it for the buttons.
-  setStripPeek(matchMedia(PEEK_MQ).matches)
+  // (plan item 1001: at D it lands folded too, on the board: placeOnBoard)
+  setStripPeek(matchMedia(PEEK_MQ).matches || matchMedia(DESK_PEEK_MQ).matches)
   strip.root.hidden = false
   document.body.classList.remove('win-pending')
+  // (plan item 1001: at D the card lands on the board, item 914, so the stage keeps no under-board strip's room while its
+  // first place is measured: that room had it measure a 711 px board for an 841 px one at 1440x900; placeStrip drops
+  // the class where it docks elsewhere)
+  if (matchMedia(DESK_PEEK_MQ).matches) document.body.classList.add('has-onboard')
   document.body.classList.add('has-win-strip')
   placeStrip()
   // (Plan item 694: a result docked in the rail takes its foot, so she steps back to the valley)
@@ -2152,10 +2157,12 @@ function showStrip(isDaily: boolean, streak: number): void {
 
 /** Plan item 801: the phone result's two steps. Peeked, the figures alone; open, Cath's line, the crop and the buttons. */
 const PEEK_MQ = '(max-width: 600px) and (orientation: portrait)'
+/** Plan item 1001: at D the on-board result lands folded, a low strip that keeps the solved board's size. */
+const DESK_PEEK_MQ = '(min-width: 1100px) and (min-height: 640px)'
 const stripMore = $<HTMLButtonElement>('strip-more')
 function setStripPeek(peek: boolean): void {
   strip.root.toggleAttribute('data-peek', peek)
-  stripMore.hidden = !matchMedia(PEEK_MQ).matches
+  stripMore.hidden = !matchMedia(PEEK_MQ).matches && !matchMedia(DESK_PEEK_MQ).matches
   stripMore.setAttribute('aria-expanded', String(!peek))
   stripMore.querySelector('.sm-word')!.textContent = peek ? 'More' : 'Less'
   stripMore.setAttribute('aria-label', peek ? 'Show the result in full' : 'Fold the result down')
@@ -2295,7 +2302,7 @@ const ONBOARD_MIN = 520
  *  and place settle late: the plant, the fonts, Bea's sign coming back) grows the room by it, a few times at most. */
 function settleCheck(tries: number): void {
   const stage = ui.board.closest<HTMLElement>('.stage')
-  if (!stage?.hasAttribute('data-card-room') || strip.root.hidden || !strip.root.hasAttribute('data-onboard')) return
+  if (!stage?.hasAttribute('data-card-room') || strip.root.hidden || !strip.root.hasAttribute('data-onboard') || !strip.root.hasAttribute('data-peek')) return
   window.setTimeout(() => {
     const tiles = [...document.querySelectorAll<SVGPolygonElement>('#board polygon.tile')].map((e) => e.getBoundingClientRect())
     const card = strip.root.getBoundingClientRect()
@@ -2402,7 +2409,8 @@ function placeOnBoard(svg: DOMRect): boolean {
   const atFoot = bottom >= svg.bottom - 40 && roomFor <= svg.height * 0.38
   // (and it grows, never shrinks, as the card's own height settles after landing: fonts and the plant, item 694)
   const had = stage ? parseFloat(stage.style.getPropertyValue('--card-room')) || 0 : 0
-  if (stage && atFoot && roomFor > had + 1) {
+  // (plan item 1001: the room is the folded strip's; opened, the postcard rises over the board's lower rows)
+  if (stage && atFoot && roomFor > had + 1 && strip.root.hasAttribute('data-peek')) {
     if (!had) strip.root.dataset.held = String(Math.round(width))
     stage.style.setProperty('--card-room', `${roomFor}px`)
     stage.toggleAttribute('data-card-room', true)

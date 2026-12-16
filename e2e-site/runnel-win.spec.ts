@@ -319,6 +319,15 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { 
       expect(Math.abs(after[1]! - before[1]!), 'board top moved').toBeLessThanOrEqual(12)
       expect(Math.abs((after[0]! + after[2]!) / 2 - (before[0]! + before[2]!) / 2), 'board centre moved').toBeLessThanOrEqual(4)
     } else for (let i = 0; i < 4; i++) expect(Math.abs(after[i]! - before[i]!), `board edge ${i} moved`).toBeLessThanOrEqual(2)
+    // Plan item 1001: it lands folded, a low strip (the board's room is the strip's); More opens the postcard over the
+    // board's lower rows, and the board keeps its size
+    expect(await card.evaluate((el) => el.hasAttribute('data-peek'))).toBe(true)
+    expect((await card.boundingBox())!.height).toBeLessThanOrEqual(130)
+    const room = await page.evaluate(() => document.querySelector<HTMLElement>('.stage')!.style.getPropertyValue('--card-room'))
+    await page.locator('#strip-more').click()
+    await expect(card).not.toHaveAttribute('data-peek', '')
+    await page.waitForTimeout(500)
+    expect(await page.evaluate(() => document.querySelector<HTMLElement>('.stage')!.style.getPropertyValue('--card-room'))).toBe(room)
     expect(Math.min((await page.locator('#strip-plant svg').boundingBox())!.width, (await page.locator('#strip-plant svg').boundingBox())!.height)).toBeGreaterThanOrEqual(80)
     for (const b of await page.locator('#win-strip .strip-actions .btn:visible').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   })
@@ -573,6 +582,8 @@ test('a solve stages its postcard on the board within 2.5 s', async ({ page }) =
   expect(m.cardMs + 620).toBeLessThanOrEqual(2200)
   expect(Date.now() - t0, 'landed within 2.5 s (wall clock, with the test overhead)').toBeLessThanOrEqual(4000)
   expect(m.almanac).toBe(true)
+  // (plan item 1001: folded, Share and More are its keys; More opens the rest)
+  await page.locator('#strip-more').click()
   for (const id of ['strip-share', 'strip-card', 'strip-next']) {
     await page.locator(`#${id}`).focus()
     await expect(page.locator(`#${id}`)).toBeFocused()
