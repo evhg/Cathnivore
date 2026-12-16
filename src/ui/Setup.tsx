@@ -472,6 +472,15 @@ export default function Setup({ onStart }: Props) {
           </p>
         )}
         <OpeningPreview picks={picks} seed={seed} showcase={preview} />
+        {/* Plan item 1003: on step 1 the picked pair stand either side of the board you'll trade on, as D stands them
+            at Cath's stall's posts; a new pick steps in. Decoration: the picker below names them. */}
+        <div className="setup-stage-pair" aria-hidden="true" data-count={producers.length}>
+          {producers.slice(0, 2).map((id, i) => (
+            <span key={id} className="stage-pair-fig" data-producer={id} data-side={i === 0 ? 'left' : 'right'}>
+              <Figure character={id} expression={producers.length === 2 ? 'delighted' : 'smirk'} />
+            </span>
+          ))}
+        </div>
         {/* Plan item 893: on a short phone a tall board (the Long Coast at 360x780) sets its names at 9 px in this
             stage; a tap opens it full screen, where they read at 12 px or more. */}
         {!rail && (

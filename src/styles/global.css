@@ -5604,6 +5604,32 @@ html.no-animations .end-cast, html.no-animations .end-cast-producer > svg { anim
   .setup[data-steps] .setup-table[data-setup-table] .pin-tin ul::before { top: 16px; height: 20px; }
 }
 
+/* Plan item 1003: an upright phone's step 1 stands the picked pair either side of the small opening board (the stage's
+   bare flanks), feet on the step rail's line, each stepping in when picked. Hidden on the other steps, where the board
+   takes the stage's width. */
+.setup-stage-pair { display: none; }
+@media (max-width: 599px) and (orientation: portrait) {
+  .setup[data-phone-steps][data-step="1"] .setup-stage-pair {
+    display: block; position: absolute; inset: 0; z-index: var(--z-raise, 1); pointer-events: none;
+  }
+  .setup[data-phone-steps] .stage-pair-fig {
+    position: absolute; bottom: -4px; width: min(23vw, 90px);
+    filter: drop-shadow(0 3px 5px rgb(var(--shadow-ink) / .2));
+    animation: stall-step-in 300ms var(--ease-settle) both;
+  }
+  .setup[data-phone-steps] .stage-pair-fig svg { display: block; width: 100%; height: auto; }
+  .setup[data-phone-steps] .stage-pair-fig[data-side='left'] { left: 10px; --step-from: -30px; }
+  .setup[data-phone-steps] .stage-pair-fig[data-side='right'] { right: 10px; --step-from: 30px; }
+  /* the lens steps down beside the board's foot, off the right pick's face */
+  .setup[data-phone-steps][data-step="1"] .setup-board-zoom { align-items: flex-end; justify-content: center; padding: 0 0 10px 140px; }
+}
+/* a short phone's stage is about 110 px tall: the pair at 64 px, so their heads stay under the week's pennant */
+@media (max-width: 599px) and (orientation: portrait) and (max-height: 740px) {
+  .setup[data-phone-steps] .stage-pair-fig { width: 62px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .setup[data-phone-steps] .stage-pair-fig { animation: none; }
+}
 /* Plan item 693: the picked pair stand at Cath's stall, one at each post, half length at her scale (230 px+), a step in
    front of her and greeting the pick; each steps in when picked. Under 1280 px or an upright phone they stay hidden
    (the picker's cards carry them). */
