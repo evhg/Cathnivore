@@ -9454,7 +9454,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept (390x844):** all unlocked towers visible at once without paging; labels 12 px+ with 4 px padding; the field 50 px+ taller; a tower placed in two taps or fewer; hedgerow shop/tray specs P pass, D unchanged.
 - **Size:** 3
 
-## 1005. [ ] Critique bug batch *(plan1216a)*
+## 1005. [ ] Critique bug batch *(plan1216a)* *(lane B, in progress)*
 1. portfolio-D: "155 sessions" in the strip header (315-590 x 728-744) against "154 Sessions, last 7 days" in the footer (250-425 x 868-890): one count, one source.
 2. hedge-l27-2d-P (195-243 x 642-672): the '149 TO GO' counter pale grey on white (under AA) and clipped by the field's foot; same grey at D (525-590 x 770-840).
 3. hedge-l27-2d-P (142-230 x 505-535, 20-95 x 230-420): queued lorry sprites drawn over each other, uncountable.
