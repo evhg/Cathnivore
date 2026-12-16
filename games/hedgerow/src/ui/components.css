@@ -4624,6 +4624,23 @@ body:has(#dlg-pause[open]) .paused-note {
 .play :is(.ring-packet, .ring-seed):is(:hover, :focus-visible, [data-armed]) .ring-name {
   opacity: 1;
 }
+/* Plan item 1004: the packet that answers the soonest unanswered lock wears the tray's green seed tag (the lock's icon)
+   on its corner, and a green edge. */
+.play .ring-packet[data-answers] {
+  box-shadow: 0 0 0 2px var(--pasture-ink), 0 3px 0 var(--line), 0 6px 14px var(--black-a25);
+}
+.play .ring-packet .ring-answers {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 22px;
+  height: 22px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--pasture-ink);
+  box-shadow: 0 0 0 1.5px var(--on-fill), 0 1px 3px var(--black-a25);
+  pointer-events: none;
+}
 .play :is(.ring-packet, .ring-seed):active {
   transform: translate(var(--x), calc(var(--y) + 2px));
 }

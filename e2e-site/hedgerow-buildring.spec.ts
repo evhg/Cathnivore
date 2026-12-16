@@ -157,3 +157,19 @@ test('a Seed Bank packet the player holds stands in the ring and plants free', a
   await expect(page.locator('#hud-marks')).toHaveText(marks!)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hedgerow:v1')!).packets?.['cannon-302'] ?? 0)).toBe(0)
 })
+
+// Plan item 1004: the ring carries the tray's seed tag: a packet that answers the soonest lock nothing on the field
+// answers wears the lock's icon on its corner (level 27 opens on one: Airborne).
+test('a packet that answers the next unanswered lock wears its tag in the ring', async ({ page, hasTouch }) => {
+  await page.goto('/hedgerow/?2d&sandbox=1&level=27')
+  await page.waitForFunction(() => !!(window as unknown as { hedgerow?: HG }).hedgerow?.game(), null, { timeout: 30_000 })
+  await page.waitForTimeout(600)
+  const plot = (await plots(page))[2]!
+  await tap(page, hasTouch, plot.x + plot.w / 2, plot.y + plot.h / 2)
+  const tagged = page.locator('.ring-packet[data-answers]')
+  await expect(tagged.first()).toBeVisible()
+  expect(await tagged.count()).toBeLessThan(await page.locator('.ring-packet').count())
+  const t = await tagged.first().locator('.ring-answers').boundingBox()
+  expect(t!.width).toBeGreaterThanOrEqual(20)
+  await expect(tagged.first()).toHaveAttribute('aria-label', /Answers/)
+})

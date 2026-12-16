@@ -3150,7 +3150,9 @@ function syncRing(): void {
     !(g.heroic && isFleet(g.level)) && !SANDBOX && dailyDay === null
       ? PACKETS.filter((pk) => packetCount(data, pk.id) >= 1 && g.level.towers.includes(pk.kind))
       : [];
-  const key = `${sel.col},${sel.row}|${kinds.join(",")}|${seeds.map((pk) => `${pk.id}:${packetCount(data, pk.id)}`).join(",")}|${g.level.id}`;
+  // Plan item 1004: the packet that answers the soonest lock nothing on the field answers wears the tray's seed tag.
+  const gap = soonestGap(g);
+  const key = `${sel.col},${sel.row}|${kinds.join(",")}|${seeds.map((pk) => `${pk.id}:${packetCount(data, pk.id)}`).join(",")}|${g.level.id}|${gap ?? ""}`;
   if (key !== ringKey) {
     ringKey = key;
     ringAt = "";
@@ -3174,6 +3176,10 @@ function syncRing(): void {
       name.className = "ring-name";
       name.textContent = TOWERS[kind].name;
       b.append(img(towerIcon(kind), "ring-icon"), price, name);
+      if (gap && towerBadges({ kind, tier: 1, spec: null }).find((x) => x.prop === gap)?.ok) {
+        b.dataset.answers = gap;
+        b.append(img(propIcon(gap), "ring-answers"));
+      }
       const show = () => {
         ringFor(kind);
         el.dataset.preview = kind;
@@ -3279,7 +3285,7 @@ function placeRing(): void {
       b.dataset.affordable = String(ok);
       b.setAttribute(
         "aria-label",
-        `Plant a ${TOWERS[kind].name} here, ${cost} Marks.${b.dataset.wet ? " Too wet here." : ok ? "" : " Not enough Marks yet."} ${TOWERS[kind].blurb}`,
+        `Plant a ${TOWERS[kind].name} here, ${cost} Marks.${b.dataset.wet ? " Too wet here." : ok ? "" : " Not enough Marks yet."} ${TOWERS[kind].blurb}${b.dataset.answers ? ` Answers ${PROPERTIES[b.dataset.answers as Property].name}, which nothing on your field can yet.` : ""}`,
       );
     }
   }
