@@ -1,5 +1,7 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
+> **Closed (owner, 2026-12-16).** This was the hourly lanes' queue; the lanes are closed and the games are frozen apart from bug fixes (`GOALS.md`). Still open and waiting: 319, 1004, 1006, 1008, 1009 (two slices on `build`, unfinished) and 1010. Nobody takes an item from here unless the owner reopens that game.
+
 
 
 
@@ -9483,7 +9485,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at D focusing each tile changes the bubble and lands her pointing vector inside its box; each loop 400 KB or less, lazy; reduced motion keeps the still; LCP under 2 s.
 - **Size:** 3
 
-## 1009. [ ] NIGHT SHIFT phone: touch controls drawn for the noir, the viewmodel off the crosshair *(plan1216b)* *(lane B, in progress)*
+## 1009. [ ] NIGHT SHIFT phone: touch controls drawn for the noir, the viewmodel off the crosshair *(plan1216b)* *(slices 1-2 on `build`; lane B stopped 2026-12-16, unfinished)*
 - **Today** (ns-street-P, 844x390): MOVE stick (35-155 x 230-350), AIM (673-735 x 190-253) and FIRE (750-833 x 245-325) plain translucent circles, 'FLICK UP: JUMP' and 'DRAG TO AIM' generic pills; the baton runs 500-670 across, its tip (548,140) near the crosshair (422,195). VISION: "Every screen is designed, not laid out."
 - **Build:** a brass-rimmed stick, FIRE and AIM as the Ledger's stamps with a pressed state and haptics, the hints in the caption style once; the viewmodel anchored by aspect so a 2.16:1 phone keeps it in the right third.
 - **Accept (844x390):** the viewmodel's box right of 66% of the width, clear of a 120 px circle round the crosshair; each control's pressed state within 120 ms; D unchanged.

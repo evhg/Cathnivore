@@ -1,5 +1,7 @@
 # CATHNIVORE: v1 Build Spec
 
+> **Superseded in part (owner, 2026-12-16): read `GOALS.md` and `CLAUDE.md` first.** The unattended hourly build this spec was written for has ended. Sections 1.1, 1.2, 1.9 to 1.11 and section 16's "the run never ends" no longer apply: work now happens in owner chats and the owner decides at the gates. Still in force: the priority order (1.3), branches (1.4), secrets (1.6), Cathnivore's rules and content (sections 2 to 10), the gates (11.4, 11.5), save compatibility and the notes' size limits (16).
+
 This file is the single source of truth for building Cathnivore v1. It is written for unattended Claude Code cloud sessions (Opus 5.5) that a routine on claude.ai starts every hour. The owner will not answer questions or approve anything during the build. Everything needed to finish is in this file; where it is silent, decide and log (section 1).
 
 ## 0. The job in one paragraph
@@ -13,6 +15,8 @@ One or two players, or one player with an AI teammate, run small farms in the fi
 There is a hard cap of 7 days from the time in `DEADLINE`. The run ends when the iPhone build has been submitted for App Review; Apple's review and the release happen after the run. From day 1 onward, the live site must always serve the latest build that passed every check in section 11.4.
 
 ## 1. Autonomy rules (re-read every session)
+
+*(2026-12-16: rules 1, 2 and 9 to 11 were for the unattended hourly run and are history; see the note at the top. Rules 3 to 8 and 12 stand. On rule 7: free tools first, and a paid service needs the owner's yes; the owner may create accounts and save their keys as network secrets.)*
 
 1. **Never ask the owner anything, never wait for input, never pause for approval.** No one will answer.
 2. When this spec is silent or ambiguous, decide using the priority order below. Write one line in `DECISIONS.md` (date, decision, reason) and continue.
@@ -547,6 +551,8 @@ Online play on separate devices, accounts, leaderboards, sound and music, transl
 ## 15. The cathnivore.com games portfolio (added by the owner, 2026-09-27)
 The owner turned cathnivore.com into the landing page for a small portfolio of games. This section overrides anything above that says the game is served at the site root.
 
+*(Since 2026-10-29: `/` is the portfolio of apps (`portfolio/`), the games landing page moved to `/games/`, and Hedgerow (`/hedgerow/`) and NIGHT SHIFT (`/nightshift/`) joined; see CLAUDE.md's Portfolio note. `GOALS.md` goal 1 replaces the portfolio with a 3D site.)*
+
 - **Site layout.** `/` is the games landing page (`site/`): a full-screen WebGL animation of hexagonal farmland at dusk, the title, and one card per game. `/cathnivore/` is Cathnivore. `/runnel/` is Runnel (`games/runnel/`). `/privacy`, `/support`, `/fonts`, the icons and `version.json` stay at the root.
 - **Builds.** `npm run build` still builds Cathnivore alone at `/` into `dist/`; the iPhone app, the Cathnivore e2e suite and gates 5-8 use it unchanged. `npm run build:site` (`scripts/build-site.ts`) builds the whole website into `dist-site/`, which is what Vercel deploys. It also writes a self-removing `sw.js` at the root, which moves players who have the pre-portfolio offline copy of Cathnivore on to the new site. Never remove it.
 - **Runnel** is a finished daily hex irrigation puzzle: turn the channels so water from the central spring reaches every tile with no spills. There is one Daily puzzle per UTC day (Daily #1 was 2026-09-27) plus Practice in three sizes. Logic lives in `games/runnel/src/engine.ts` and is tested in `tests/runnel.test.ts`. The site suite (`npm run e2e:site`, run by gate 5) covers the landing page, Runnel and the game under `/cathnivore/`. Maintain it like the rest of the site: fix bugs, keep its tests green, no new features after M7 starts.
@@ -554,6 +560,8 @@ The owner turned cathnivore.com into the landing page for a small portfolio of g
 - **The iPhone app** is still Cathnivore only. Its links out are still just Privacy and Support; the web version's title screen also links to `/` ("More games").
 
 ## 16. Continuous improvement (owner decision, 2026-09-28): the run never ends
+
+*(Ended by the owner on 2026-12-16: the hourly routines are closed and the four games are frozen apart from bug fixes (`GOALS.md`). Of this section, only the gates, save compatibility, the postponed App Store launch and the notes' size limits below still apply.)*
 The owner wants the hourly routine to **keep improving and beautifying the games indefinitely, until they are world-class** (`VISION.md`). This section overrides every earlier rule that ends the run or freezes features.
 
 **What changes**

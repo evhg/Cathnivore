@@ -1,5 +1,7 @@
 # Setup: everything happens in a web browser
 
+> **History (2026-12-16).** This is the owner's setup guide for the v1 build of September 2026. The hourly routine in step 9 is closed (don't recreate it), and the App Store launch is postponed. The Vercel, GitHub and domain steps describe how the live site is still set up. See `GOALS.md`.
+
 This takes about an hour of clicking, spread over a day or two because Apple has to approve your developer account. After step 9, nothing will ask you anything until the build is done.
 
 **Costs:**

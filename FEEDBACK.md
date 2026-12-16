@@ -1,12 +1,12 @@
 # Owner feedback
 
-Owner, write anything here at any time: bugs, likes, dislikes, ideas, priorities. Edit this file on GitHub (the `build` branch) or ask Claude in a chat session to add a note. Each improvement session reads this file first, and your notes outrank everything in `ROADMAP.md`.
+Owner, write anything here at any time: bugs, likes, dislikes, ideas, priorities. Edit this file on GitHub (the `build` branch) or ask Claude in a chat session to add a note. Each session reads the open notes here, after `GOALS.md`; your notes outrank everything in `ROADMAP.md`.
 
 Sessions: handle every note under "Open". When a note is done (or turned into a ROADMAP item), move it to "Handled" with the date and the commit or ROADMAP item. Keep "Handled" to the last 20 notes; move older ones to `docs/archive/`.
 
 ## Open
 
-- **2026-12-16 (owner chat): STOPPED. "Close down lane A and lane B. Completely rethink the way we plan, design, build, improve." Every builder session (lane A and lane B) ends at once, with no lock, no commits and no release, until the owner removes this note. There is no end date.**
+- **2026-12-16 (owner chat): STOPPED. "Close down lane A and lane B. Completely rethink the way we plan, design, build, improve." Every builder session (lane A and lane B) ends at once, with no lock, no commits and no release, until the owner removes this note. There is no end date.** Since then (same day): the owner deleted lane A's routine, lane B's is switched off, and the new direction and way of working are in `GOALS.md` and `CLAUDE.md`. The notes below are about the frozen games and wait for the owner's verdict; they are not a queue.
 
 - 2026-11-02 (owner chat, Cathnivore): **"when I play for the first time and click on campaign I should be in a tutorial that tells me baby step by baby step what to do and why, teaching the game by example; where to click should be super obvious ... what is clickable should be easily identified as clickable through nice design."** The owner session built:
   - **Spotlight coach:** `src/content/tutorial.ts` plus `TutorialCoach.tsx`, 15 steps. It covers chapter 1's first round end to end and the start of round 2, then hands over to free play.

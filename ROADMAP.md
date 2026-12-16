@@ -1,5 +1,7 @@
 # Roadmap
 
+> **Frozen (owner, 2026-12-16).** The hourly builders are closed and the four games are frozen apart from bug fixes. The direction and the order of work are in `GOALS.md`. Everything below is history and a backlog: open items wait until the owner reopens a game. The rules below about taking the first open item and never running out no longer apply.
+
 **Owner, 2026-11-01: the queue is now `docs/plan/two-week-plan.md`** (whole features with specs and acceptance). Take its first open item. The phases below are history and a backlog; their open items wait unless the plan names them.
 
 The ordered plan for improvement sessions (SPEC 16). **New plan set by the owner on 2026-09-28.** Work from the top: take the first item that isn't done or blocked. Big items are split into slices, and each slice must ship on its own, leaving the games better and never half-broken.

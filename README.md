@@ -1,5 +1,7 @@
 # Cathnivore
 
+> This repository holds all of **[cathnivore.com](https://cathnivore.com)**: the portfolio at `/`, and the games Cathnivore, Runnel, Hedgerow and NIGHT SHIFT. Where the site is going is in [`GOALS.md`](GOALS.md). The rest of this page is about Cathnivore, the first game.
+
 A free, cooperative, engine-building strategy game set in the fictional Republic of Marrow. One or two
 producers — played by humans, or by one human and an AI teammate — build up small farms and push two
 satirical corporations, Hollowell Group and Candor Health, out of the country one region at a time.
@@ -27,8 +29,7 @@ tracking, no accounts and no ads — every save stays on your device.
 ## Playing it
 
 The live web version is at **[cathnivore.com](https://cathnivore.com)**. It works offline after the first
-visit and can be added to your home screen like an app. An iPhone app is in progress; see
-[`PROGRESS.md`](PROGRESS.md) for its current status.
+visit and can be added to your home screen like an app. An iPhone app was started and is postponed.
 
 ## Running it locally
 
@@ -79,3 +80,6 @@ Each hourly session read the spec fresh, picked up the next unfinished task from
 about 50 minutes, and committed and pushed its progress before releasing a lock file so the next session
 could pick up cleanly. When the spec was silent or ambiguous, the session made a call and logged it in
 `DECISIONS.md` rather than stopping to ask — there was no one to ask.
+
+The hourly build ran from September to December 2026 and was closed down on 2026-12-16. Work now happens in
+fewer, larger steps that the owner judges one at a time; see [`GOALS.md`](GOALS.md).
