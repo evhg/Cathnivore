@@ -63,6 +63,8 @@ test('the solve strip draws the streak as jars 14 px across, with its count in w
   const jars = page.locator('#strip-nums .sn-jars i')
   await expect(jars).toHaveCount(7, { timeout: 10_000 })
   await expect(page.locator('#win-strip')).toBeVisible({ timeout: 10_000 })
+  // (plan item 1001: at D the strip lands folded, its jars in the opened card)
+  if (await page.locator('#win-strip[data-onboard][data-peek]').count()) await page.locator('#strip-more').click()
   for (const box of await jars.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ w: r.width, h: r.height })))) {
     expect(box.w).toBeGreaterThanOrEqual(14)
     expect(box.h).toBeGreaterThanOrEqual(18)

@@ -2405,7 +2405,9 @@ function placeOnBoard(svg: DOMRect): boolean {
   // more room; at most 38% of the board's height (1440x900 asks 36%): at 1280x800 the card already stands above the garden, mid-board)
   const stage = ui.board.closest<HTMLElement>('.stage')
   // (24 px over its height: a hand's gap under the tiles, and room for a line more once it narrows off Bea's sign)
-  const roomFor = Math.round(svg.bottom - (bottom - strip.root.offsetHeight) + 24)
+  // (plan item 1001: folded, less 16: the board's view box keeps its own margin under the tiles, so the full 24 left a
+  // 69 px gap over the strip at 1440x900; settleCheck still grows it where a tile would meet the card)
+  const roomFor = Math.round(svg.bottom - (bottom - strip.root.offsetHeight) + (strip.root.hasAttribute('data-peek') ? -16 : 24))
   const atFoot = bottom >= svg.bottom - 40 && roomFor <= svg.height * 0.38
   // (and it grows, never shrinks, as the card's own height settles after landing: fonts and the plant, item 694)
   const had = stage ? parseFloat(stage.style.getPropertyValue('--card-room')) || 0 : 0
