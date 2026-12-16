@@ -1,0 +1,73 @@
+--- a/shared/cath/cath.ts
++++ b/shared/cath/cath.ts
+@@ -201,7 +201,7 @@
+  *  on the weight leg's side (the viewer's left) and the shoulders down on it, about the waist at y `waist`; the weight
+  *  leg slants in under her; the free leg bends, its thigh turned in (`freeThigh`) and its shin out (`freeShin`, both
+  *  against the plumb), about the knee at FREE_KNEE. Not used by the walking pose, which has its own stride. */
+-export const STANCE = { hipTilt: 2, shoulderTilt: -2.5, weightLeg: -4.5, freeThigh: 3, freeShin: -3, waist: 470 } as const
++export const STANCE = { hipTilt: 0, shoulderTilt: 0, weightLeg: 0, freeThigh: 0, freeShin: 0, waist: 470 } as const
+ 
+ /** Plan item 886: the free leg's knee (the viewer's right), at full length on screen. */
+ export const FREE_KNEE = [231, Math.round(490 + (688 - 490) * LEG_K_VB)] as const
+@@ -829,8 +829,8 @@
+  *  shoulder like a puffed sleeve; the waist-up framings keep the fuller cut, read at icon size). */
+ function slimSides(d: string): string {
+   return d
+-    .replace('C160 256 134 262 121 280\nC111 296 109 322 111 350\nC112 372 120 390 138 406', 'C160 256 136 262 124 280\nC116 296 114 322 116 350\nC118 372 124 390 138 406')
+-    .replace('C280 390 288 372 289 350\nC291 322 289 296 279 280\nC266 262 240 256 217 250', 'C276 390 282 372 284 350\nC286 322 284 296 276 280\nC264 262 240 256 217 250')
++    .replace('C160 256 134 262 121 280\nC111 296 109 322 111 350\nC112 372 120 390 138 406', 'C160 256 146 260 138 274\nC141 296 143 322 143 350\nC143 372 140 390 138 406')
++    .replace('C280 390 288 372 289 350\nC291 322 289 296 279 280\nC266 262 240 256 217 250', 'C260 390 257 372 257 350\nC257 322 259 296 262 274\nC254 260 240 256 217 250')
+ }
+ const JACKET_LONG = slimSides(JACKET).replace(
+   `${'C132 440 125 472 123 495'}
+@@ -865,9 +865,6 @@
+   `C128 444 120 494 114 550
+ C109 600 104 650 102 ${TRENCH_HEM - 10}
+ Q101 ${TRENCH_HEM} 110 ${TRENCH_HEM}
+-L188 ${TRENCH_HEM}
+-L199 ${TRENCH_HEM - 46}
+-L212 ${TRENCH_HEM}
+ L290 ${TRENCH_HEM}
+ Q299 ${TRENCH_HEM} 298 ${TRENCH_HEM - 10}
+ C296 650 291 600 286 550
+@@ -897,7 +894,7 @@
+ <path fill="#160C08" transform="translate(-4 6)" d="${lockD(-1)}"/>
+ <path fill="#160C08" d="M178 252 C186 266 214 266 222 252 L222 262 C212 276 188 276 178 262 Z"/>
+ </g>
+-${band(`${id}-${key}rim`, d, -3, 2, C.rim, 0.55)}`
++`
+ }
+ 
+ /** Plan item 961 (critique: 'a coat with no waist'): at full length the field coat ties at the waist with a belt of its
+@@ -1053,7 +1050,7 @@
+ <path fill="#7E5A2E" opacity="0.45" transform="translate(-3 4)" d="${lapel(-1)}"/>
+ <path fill="${C.camel}" stroke="${C.camelLine}" stroke-width="1.6" stroke-linejoin="round" d="${lapel(1)}"/>
+ <path fill="${C.camelLight}" stroke="${C.camelLine}" stroke-width="1.6" stroke-linejoin="round" d="${lapel(-1)}"/>
+-<path fill="none" stroke="${C.camelShade}" stroke-width="0.9" stroke-dasharray="2.2 2" d="M178 258 L156 276 M222 258 L244 276 M120 300 C116 336 120 372 134 400 M280 300 C284 336 280 372 266 400"/>
++<path fill="none" stroke="${C.camelShade}" stroke-width="0.9" stroke-dasharray="2.2 2" d="M178 258 L156 276 M222 258 L244 276"/>
+ <path fill="${C.camelShade}" stroke="${C.camelLine}" stroke-width="1.6" d="M135 412 C176 420 224 420 265 412 L266 428 C224 436 176 436 134 428 Z"/>
+ <path fill="none" stroke="${C.camelLight}" stroke-width="1.2" stroke-linecap="round" opacity="0.6" d="M140 414 Q200 421 260 414"/>
+ <rect x="191" y="410" width="18" height="24" rx="3" fill="none" stroke="url(#${id}-gold)" stroke-width="2.4"/>
+@@ -1083,7 +1080,7 @@
+ <path fill="#41434B" stroke="#0E0F12" stroke-width="1.6" stroke-linejoin="round" d="${lapel(-1)}"/>
+ <path fill="#2A2B31" stroke="#0E0F12" stroke-width="1.6" stroke-linejoin="round" d="${collar}"/>
+ ${brush([222, 248], [238, 256], [246, 264], 0.3, 1.6, 0.3, '#6A6D78', ' opacity="0.8"')}
+-<path fill="none" stroke="#4A4C55" stroke-width="0.9" stroke-dasharray="2.2 2" d="M178 258 L154 274 M222 258 L246 274 M120 300 C116 336 120 372 134 400 M280 300 C284 336 280 372 266 400"/>
++<path fill="none" stroke="#4A4C55" stroke-width="0.9" stroke-dasharray="2.2 2" d="M178 258 L154 274 M222 258 L246 274"/>
+ <path fill="#1C1D22" stroke="#0E0F12" stroke-width="1.6" d="M135 412 C176 420 224 420 265 412 L266 428 C224 436 176 436 134 428 Z"/>
+ <rect x="191" y="410" width="18" height="24" rx="3" fill="none" stroke="#8A8F96" stroke-width="2.4"/>
+ ${brush([136, 318], [142, 370], [138, 412], 0.3, 2.2, 0.3, '#0E0F12', ' opacity="0.7"')}
+@@ -1469,6 +1466,13 @@
+         hand('rest', 193, y + 9, 80, cl)
+       )
+     }
++    case 'apose' as never:
++      return layer === 'front'
++        ? sleeve('M142 288 Q112 328 90 366 Q78 388 68 404', 24, cl, 'M72 398 Q69 403 66 408') +
++            sleeve('M258 288 Q288 328 310 366 Q322 388 332 404', 24, cl, 'M328 398 Q331 403 334 408') +
++            hand('open', 56, 420, 222, cl) +
++            hand('open', 344, 420, 138, cl)
++        : ''
+     case 'present':
+       // Plan item 961: presenting, a host's gesture: her left arm (the viewer's right) opens out from the elbow at her
+       // waist, palm up and fingers out toward the thing she shows; the other hand in her pocket.

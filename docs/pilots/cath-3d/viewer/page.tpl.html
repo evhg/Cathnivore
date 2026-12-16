@@ -1,0 +1,224 @@
+<title>Cath in 3D</title>
+<meta name="claude:search" content="The result of the 3D Cath pilot for cathnivore.com. A rigged, animated 3D model of Cath in her charcoal trench coat that you can turn, zoom and make wave, built with free tools from the site's own drawing and played with Three.js. It sits beside today's in-game Cath, the source drawing and the first pass, with the steps taken and a verdict on what works and what does not yet.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a stage on top (the model, playable) with its controls beside it, a three-step "before" strip, then the making-of and a plain verdict. */
+:root {
+  color-scheme: dark;
+  --ink: #07060b;            /* the portfolio's ground */
+  --ink-raised: #14111d;
+  --stage: #1a1d27;          /* the studio floor she stands on */
+  --text: #f3eee4;
+  --text-muted: rgba(243, 238, 228, 0.74);
+  --text-faint: rgba(243, 238, 228, 0.54);
+  --line: rgba(240, 235, 225, 0.12);
+  --line-strong: rgba(240, 235, 225, 0.24);
+  --leaf: #c6ec6a;           /* her hair clip */
+  --leaf-soft: rgba(198, 236, 106, 0.14);
+  --warn: #f4c774;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+body { background: var(--ink); color: var(--text); font-family: var(--font-ui); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 56px; }
+h1, h2 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.04; }
+h2 { font-size: 1.6rem; line-height: 1.15; }
+h3 { font-family: var(--font-ui); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-faint); margin: 0; }
+p { margin: 0; max-width: 65ch; }
+.muted { color: var(--text-muted); }
+
+.top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 36px; align-items: center; }
+.stage { position: relative; aspect-ratio: 4 / 5; max-width: 100%; background: var(--stage) center / cover no-repeat; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); touch-action: none; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.4s; cursor: grab; }
+.stage canvas.on { opacity: 1; }
+.stage canvas:active { cursor: grabbing; }
+.status { position: absolute; left: 12px; bottom: 10px; font-size: 0.78rem; color: var(--text-faint); font-variant-numeric: tabular-nums; pointer-events: none; }
+.intro { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.eyebrow { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--leaf); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: 500 0.92rem var(--font-ui); color: var(--text); background: var(--ink-raised); border: 1px solid var(--line-strong); border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+button:hover { border-color: var(--text-muted); }
+button:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--leaf-soft); border-color: var(--leaf); color: var(--leaf); }
+button:disabled { opacity: 0.45; cursor: default; }
+.facts { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 6px 28px; margin: 0; }
+.facts div { display: flex; flex-direction: column; }
+.facts dt { font-size: 0.74rem; color: var(--text-faint); letter-spacing: 0.04em; order: 2; }
+.facts dd { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+
+section { display: flex; flex-direction: column; gap: 20px; }
+.strip { display: grid; grid-template-columns: repeat(3, minmax(0, 250px)); gap: 20px; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+figure img { width: 100%; aspect-ratio: 5 / 11; object-fit: cover; object-position: center top; border-radius: 4px; border: 1px solid var(--line); background: var(--ink-raised); }
+figcaption { font-size: 0.9rem; color: var(--text-muted); }
+figcaption b { display: block; color: var(--text); font-weight: 600; }
+
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0; border-top: 1px solid var(--line-strong); counter-reset: s; }
+ol.steps li { counter-increment: s; padding: 16px 18px 4px 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.92rem; color: var(--text-muted); min-width: 0; }
+ol.steps li::before { content: counter(s); font-family: var(--font-display); font-size: 1.3rem; color: var(--leaf); line-height: 1; }
+ol.steps b { color: var(--text); font-weight: 600; }
+
+.verdict { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.verdict ul { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.verdict li { padding-left: 18px; position: relative; color: var(--text-muted); font-size: 0.95rem; }
+.verdict li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 8px; height: 2px; background: var(--leaf); }
+.verdict .no li::before { background: var(--warn); }
+.verdict li b { color: var(--text); font-weight: 600; }
+.call { border-top: 1px solid var(--line-strong); padding-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+
+@media (max-width: 760px) {
+  .top { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .wrap { gap: 44px; }
+  .facts { grid-template-columns: repeat(2, auto); gap: 12px 32px; }
+  .verdict { grid-template-columns: minmax(0, 1fr); }
+  .strip { gap: 10px; }
+  figcaption { font-size: 0.8rem; }
+}
+@media (prefers-reduced-motion: reduce) { .stage canvas { transition: none; } }
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="stage" id="stage" style="background-image:url(__POSTER__)">
+      <canvas id="view" aria-label="Cath as a 3D model. Drag to turn her, pinch or scroll to zoom."></canvas>
+      <div class="status" id="status">Loading the model…</div>
+    </div>
+    <div class="intro">
+      <div class="eyebrow">3D pilot, second pass</div>
+      <h1>Cath, modelled, rigged and waving</h1>
+      <p class="muted">This is the pilot's result, running live in your browser with Three.js. Drag to turn her. The whole chain used free tools: our own drawing, a free generator for the shape, and Blender driven by script for the skeleton and the motion.</p>
+      <div class="controls">
+        <button id="b-wave" disabled>Wave</button>
+        <button id="b-turn" aria-pressed="false" disabled>Turn slowly</button>
+        <button id="b-bones" aria-pressed="false" disabled>Show skeleton</button>
+        <button id="b-back" disabled>See her back</button>
+      </div>
+      <dl class="facts">
+        <div><dd>13,272</dd><dt>triangles</dt></div>
+        <div><dd>17</dd><dt>bones</dt></div>
+        <div><dd>2</dd><dt>animations</dt></div>
+        <div><dd>0.8 MB</dd><dt>one file</dt></div>
+      </dl>
+    </div>
+  </div>
+
+  <section>
+    <h2>What she is compared with</h2>
+    <div class="strip">
+      <figure><img alt="Cath in NIGHT SHIFT today: hooded, holding a rifle, in a neon street" src="__TODAY__"><figcaption><b>In NIGHT SHIFT today</b>Built by hand in code, part by part.</figcaption></figure>
+      <figure><img alt="The 2D drawing of Cath in a charcoal trench coat, arms held out" src="__DRAWING__"><figcaption><b>The drawing we started from</b>Our own art, redrawn arms-out.</figcaption></figure>
+      <figure><img alt="The first pass: a stiff 3D figurine with clasped hands" src="__PASS1__"><figcaption><b>First pass</b>A statue: arms fused, flat back, no skeleton.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>How this one was made</h2>
+    <ol class="steps">
+      <li><b>Our drawing, arms out</b>Cath is drawn by code, so I added a pose with her arms clear of her coat, a straight hem and flat colours. Arms that touch the body come out fused.</li>
+      <li><b>A free generator makes the shape</b>TRELLIS on Hugging Face, on your free account, turns the one drawing into a full 3D shape with a back.</li>
+      <li><b>Our art goes back on</b>The generator's colouring lost her face. Every surface that faces the front is painted from the drawing again; the back takes our palette.</li>
+      <li><b>Blender, by script</b>A 17-bone skeleton placed from measurements of the mesh, a leg the generator left detached joined up, and two animations keyed: a 4 second idle and a 3 second wave.</li>
+      <li><b>Three.js plays it</b>Model, skeleton, texture and both animations travel in one 0.8 MB file. This page loads it the way a game would.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Verdict</h2>
+    <div class="verdict">
+      <div>
+        <h3>What works</h3>
+        <ul>
+          <li><b>She is recognisably Cath.</b> The face is our own drawing on a real head, and it holds up at three-quarter view.</li>
+          <li><b>It is real 3D all the way round.</b> Separate arms, legs, long hair down her back, the coat with its belt.</li>
+          <li><b>The skeleton and motion work in the browser.</b> Idle and wave blend into each other.</li>
+          <li><b>It cost nothing and repeats.</b> A new outfit is a new drawing and a rerun of the same scripts.</li>
+        </ul>
+      </div>
+      <div class="no">
+        <h3>What doesn't yet</h3>
+        <ul>
+          <li><b>She reads as a vinyl doll.</b> Short arms and thin legs come straight from proportions drawn for 2D. Today's in-game Cath still looks more finished.</li>
+          <li><b>Her face is painted on.</b> No blink, no mouth movement, and her profile is nearly flat.</li>
+          <li><b>Rough spots.</b> A dark tuft at her hairline where the generator modelled the leaf clip, a hard shadow under her chin, mitten hands.</li>
+          <li><b>Stiff cloth and hair.</b> The shoulder pinches when the arm lifts, the coat does not swing and the hair is one solid piece.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="call">
+      <h3>My read</h3>
+      <p>The method is proven end to end and it is free. The quality is not yet above what the games already have, so I would not swap her in. The gap is in the input and the clean-up, not in the tools: a drawing made for 3D with front, side and back views, a clean-up pass on hands and hairline, eyes and mouth that can move, and bones for the coat and hair.</p>
+    </div>
+  </section>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const stage = document.getElementById('stage'), canvas = document.getElementById('view'), status = document.getElementById('status');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const q = new URLSearchParams(location.search);
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: q.has('still') });
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a1d27); scene.fog = new THREE.Fog(0x1a1d27, 7, 15);
+const cam = new THREE.PerspectiveCamera(30, 0.8, 0.1, 40); cam.position.set(1.25, 1.2, 3.55);
+scene.add(new THREE.HemisphereLight(0xe6ebff, 0x3a332c, 1.9));
+const key = new THREE.DirectionalLight(0xfff0dc, 2.3); key.position.set(2.4, 3.8, 3.2); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
+Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 2.3, bottom: -0.4, near: 0.5, far: 12 }); key.shadow.bias = -0.002; key.shadow.radius = 6; scene.add(key);
+const fill = new THREE.DirectionalLight(0xcfd8ff, 0.9); fill.position.set(-3, 1.6, 2.4); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xa9c4ff, 1.5); rim.position.set(-2.2, 2.8, -3.2); scene.add(rim);
+const backfill = new THREE.DirectionalLight(0xffe6cc, 0.7); backfill.position.set(2.5, 1.8, -2.5); scene.add(backfill);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(7, 72), new THREE.MeshStandardMaterial({ color: 0x242834, roughness: 0.92 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.635, 96), new THREE.MeshBasicMaterial({ color: 0xc6ec6a, transparent: true, opacity: 0.5 }));
+ring.rotation.x = -Math.PI / 2; ring.position.y = 0.004; scene.add(ring);
+
+const controls = new OrbitControls(cam, canvas); controls.target.set(0, 0.92, 0); controls.enablePan = false; controls.enableDamping = true;
+controls.minDistance = 1.6; controls.maxDistance = 7; controls.minPolarAngle = 0.5; controls.maxPolarAngle = Math.PI / 2 - 0.02; controls.autoRotateSpeed = 2.2; controls.update();
+
+function fit() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+new ResizeObserver(fit).observe(stage); fit();
+
+let mixer, idle, wave, bones, waving = false;
+const btn = id => document.getElementById(id);
+function ready(gltf) {
+  const root = gltf.scene;
+  root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; o.material.roughness = 0.86; o.material.metalness = 0; } });
+  scene.add(root);
+  mixer = new THREE.AnimationMixer(root);
+  idle = mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, 'Idle')); wave = mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, 'Wave'));
+  wave.setLoop(THREE.LoopOnce, 1); wave.clampWhenFinished = true; idle.play();
+  mixer.addEventListener('finished', () => { idle.reset().play(); wave.crossFadeTo(idle, 0.25, false); waving = false; btn('b-wave').disabled = false; });
+  bones = new THREE.SkeletonHelper(root); bones.visible = false; bones.material.depthTest = false; bones.material.color = new THREE.Color(0xc6ec6a); bones.material.vertexColors = false; scene.add(bones);
+  for (const id of ['b-wave', 'b-turn', 'b-bones', 'b-back']) btn(id).disabled = false;
+  status.textContent = 'Drag to turn · pinch or scroll to zoom';
+  canvas.classList.add('on'); window.cathReady = true;
+  if (!calm && !q.has('still')) setTimeout(doWave, 900);
+}
+function doWave() { if (!wave || waving) return; waving = true; btn('b-wave').disabled = true; wave.reset().play(); idle.crossFadeTo(wave, 0.25, false); }
+btn('b-wave').addEventListener('click', doWave);
+btn('b-turn').addEventListener('click', e => { controls.autoRotate = !controls.autoRotate; e.currentTarget.setAttribute('aria-pressed', String(controls.autoRotate)); });
+btn('b-bones').addEventListener('click', e => { bones.visible = !bones.visible; e.currentTarget.setAttribute('aria-pressed', String(bones.visible)); });
+let facing = 0;
+btn('b-back').addEventListener('click', e => { facing = facing ? 0 : 1; const d = cam.position.distanceTo(controls.target), a = facing ? Math.PI - 0.5 : 0.35; cam.position.set(Math.sin(a) * d, 1.25, Math.cos(a) * d); e.currentTarget.textContent = facing ? 'See her front' : 'See her back'; });
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05); if (mixer && !q.has('still')) mixer.update(calm && !waving ? 0 : dt); controls.update(); renderer.render(scene, cam); });
+window.cathStill = t => { if (mixer) { idle.play(); mixer.setTime(t); } controls.update(); renderer.render(scene, cam); };
+
+(async () => {
+  try {
+    const res = await fetch('./cath.gltf.json'); if (!res.ok) throw new Error('HTTP ' + res.status);
+    const reader = res.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; status.textContent = 'Loading the model… ' + Math.round(got / 1024) + ' KB'; }
+    const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+    new GLTFLoader().parse(new TextDecoder().decode(buf), '', ready, err => { status.textContent = 'The model could not be read. Reload the page to try again.'; console.error(err); });
+  } catch (err) { status.textContent = 'The model could not be loaded. Reload the page to try again.'; console.error(err); }
+})();
+</script>
