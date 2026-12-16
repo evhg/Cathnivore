@@ -2543,6 +2543,24 @@ body:has(.lvl-toast) .look-hint { opacity: 0; }
   background-color: rgb(var(--shade-rgb) / .22);
   box-shadow: inset 0 0 0 1.5px rgb(var(--ink-rgb) / .42), inset 0 0 0 4.5px transparent, inset 0 0 0 5.5px rgb(var(--ink-rgb) / .16);
 }
+/* Plan item 1009: AIM and FIRE wear the stick's brass bezel round their stamped ring (one set of made objects under
+   the thumbs), and FIRE presses as a stamp: its face inks red under the thumb. */
+.tbtn:is(.tbtn-fire, .tbtn-aim) {
+  box-shadow:
+    0 0 0 2px var(--brass),
+    0 0 0 3px color-mix(in srgb, var(--brass-lo) 80%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--brass-hi) 60%, transparent),
+    inset 0 0 0 4.5px rgb(var(--shade-rgb) / .2),
+    inset 0 0 0 5.5px rgb(var(--ink-rgb) / .3),
+    0 3px 8px rgb(var(--shade-rgb) / .5);
+}
+.tbtn.used:is(.tbtn-fire, .tbtn-aim) {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--brass) 75%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--brass-lo) 60%, transparent),
+    inset 0 0 0 5.5px rgb(var(--ink-rgb) / .16);
+}
+.tbtn-fire:active { background-color: color-mix(in srgb, var(--stamp-red) 62%, transparent); color: var(--ink); }
 /* FIRE's red index tab: a filing tab standing on the ring's top edge, the only red in the controls (it replaces
    the stroke under the word). */
 .tbtn-fire::before {
