@@ -8,10 +8,22 @@ describe('privacy and support pages', () => {
   const privacy = fs.readFileSync(path.join(__dirname, '../public/privacy/index.html'), 'utf8')
   const support = fs.readFileSync(path.join(__dirname, '../public/support/index.html'), 'utf8')
 
-  it('privacy page says no data is collected or tracked', () => {
-    expect(privacy).toMatch(/collects no data/i)
-    expect(privacy).toMatch(/does not track/i)
-    expect(privacy).toMatch(/saves and campaign progress stay on your device/i)
+  // Owner, 2026-12-16 (GOALS.md goal 4): the site counts visits and plays anonymously. The page must say exactly what
+  // `shared/count/count.ts` does; change the two together, in one release.
+  it('privacy page says what is counted, how, and how to opt out', () => {
+    expect(privacy).toMatch(/counts visits and plays, anonymously/i)
+    expect(privacy).toMatch(/no account, no login, no advertising and no cookie/i)
+    expect(privacy).toMatch(/saves and campaign progress stay\s+on\s+your device/i)
+    expect(privacy).toMatch(/throws it away\s+after 24 hours/i)
+    expect(privacy).toMatch(/date you last played/i)
+    expect(privacy).toMatch(/Do Not Track or Global Privacy Control/)
+    expect(privacy).toMatch(/iPhone app\s+counts nothing/i)
+  })
+
+  it('privacy page no longer makes the old promises', () => {
+    expect(privacy).not.toMatch(/collects no data/i)
+    expect(privacy).not.toMatch(/no analytics/i)
+    expect(privacy).not.toMatch(/does not track/i)
   })
 
   it('support page explains how to play and gives the OWNER.md support email', () => {

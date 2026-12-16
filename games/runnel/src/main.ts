@@ -46,7 +46,11 @@ import { boardCode, parseBoardCode } from './code'
 import { initWorkshop } from './workshopui'
 import { encodeLayout, isWorkshopSeed, parseLayout, workshopPuzzle, workshopSeed } from './workshop'
 import { mountWeekChip } from '../../../shared/cath/weekchip'
+import { countFinish, countPlay, initCounts } from '../../../shared/count/count'
 import { dailyStats, formatTime, load, save, saveView, SIZE_RADIUS, type SavedGame, type Size } from './store'
+
+// GOALS 4: one anonymous count of this page (live site only; see shared/count/count.ts and /privacy).
+initCounts()
 
 type Mode = 'daily' | 'practice' | 'orchard' | 'sunday' | 'climb'
 
@@ -255,6 +259,7 @@ function onTurn(index: number, clockwise: boolean): void {
     return
   }
   game.taps++
+  if (game.taps === 1) countPlay('runnel') // GOALS 4: a puzzle's first turn (taps come back with a save, so a reload doesn't recount)
   game.rots[index] = puzzle.cells[index]!.rot
   // Plan item 864: the sluice drains a notch; reaching par passes the brass peg with a click, and the first tap past
   // it has Cath say her line, once a board.
@@ -297,6 +302,7 @@ function finish(): void {
   game.elapsedMs = elapsed()
   pauseClock()
   game.solved = true
+  countFinish('runnel', 'won')
   if (mode === 'daily') {
     data.dailyCoach = true
     if (coachStep >= 0) endCoach()

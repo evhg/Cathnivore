@@ -4,6 +4,7 @@ import { LANDMARKS, landmarkKinds } from "./landmarks";
 import "../../../shared/ui/base.css";
 import "../../../shared/ui/palette.css";
 import { mountWeekChip } from "../../../shared/cath/weekchip";
+import { countFinish, countPlay, initCounts } from "../../../shared/count/count";
 import "./fonts.css";
 import "./tokens.css";
 import "./styles.css";
@@ -242,6 +243,9 @@ import {
   talentsWaiting,
   xpOf,
 } from "./cath";
+
+// GOALS 4: one anonymous count of this page (live site only; see shared/count/count.ts and /privacy).
+initCounts();
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -1291,6 +1295,7 @@ function doAct(a: Action): boolean {
   const g = game;
   const ok = act(() => (recorder ? recorder.act(g, a) : applyAction(g, a)));
   if (ok && a.t === "wave") markShowdown(g);
+  if (ok && a.t === "wave" && g.wave === 1) countPlay("hedgerow"); // GOALS 4: a run's first wave (never a replay: `player`)
   return ok;
 }
 
@@ -7063,6 +7068,7 @@ function frame(now: number): void {
   drawDuel(g);
   if (!finished && !player && (g.phase === "won" || g.phase === "lost")) {
     finished = true;
+    countFinish("hedgerow", g.phase);
     clearRun();
     lastReplay = recorder?.replay() ?? null;
     ui.resultWatch.hidden = ui.resultShare.hidden = !lastReplay;

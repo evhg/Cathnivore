@@ -51,7 +51,7 @@ Costs are rough, at API prices.
 - Open choice: which game. Claude's suggestion is a third-person market town, because it shows off characters and Cath fits it.
 
 **4. Real players**
-- Measure first: privacy-friendly numbers on every game (players, session length, returns).
+- Measure first: privacy-friendly numbers on every game (visits, plays, finishes, returning players). Session length is not measured: the free plan counts page views only.
 - A reason to share: a daily challenge with a shareable result, starting with Runnel, which already has one.
 - Launch moments: each breakthrough gets one public launch, with goal 6's post.
 - First milestone: measurement live and a first week of real numbers. About 2 days, about $50.
@@ -69,14 +69,14 @@ Costs are rough, at API prices.
 ## Order of work
 
 1. ~~Cath pilot~~ (done 2026-12-16).
-2. **Measurement** (goal 4), so every later step is judged against real numbers. Blocked on the first open decision below.
+2. **Measurement** (goal 4), so every later step is judged against real numbers. Built on `build` (2026-12-16); it starts counting with the next release.
 3. **A third pass on Cath.** The site and the flagship game both stand on a Cath that looks good, and the pilot's does not yet. Try the generated route once more with drawings made for 3D (front, side, back; longer limbs) and a multi-view generator; fall back to a Cath built part by part in Blender by script if she still reads as a doll.
 4. **The 3D site's first room** (goal 1), once step 3 gives a Cath worth putting in it.
 5. **The game's vertical slice** (goal 3), then **the incubator kit** (goal 5).
 
 ## Open decisions (the owner's)
 
-- **Measurement against the "no tracking" promise.** The live privacy page says "no analytics of any kind", the title screen says "No tracking", and `tests/pages.test.ts` holds both. Goal 4's numbers and goal 5's sign-in change that promise. Nothing that measures players ships until the owner has chosen the approach (for example cookieless, anonymous counts with no personal data) and the privacy page, the footer and the test are rewritten in the same release.
+- ~~Measurement against the "no tracking" promise.~~ **Decided 2026-12-16: "add anonymous counts".** Built as `shared/count/count.ts`: visits and plays counted through Vercel Web Analytics (free plan, no cookies, nothing that identifies a player), with the privacy page, the title footer and their tests rewritten in the same change. Anything beyond that (sign-in, identifying a player, a paid plan) is a new decision.
 - **The unreleased lane work.** `build` is 161 code commits ahead of the live site (everything since the 2026-12-10 release, including two slices of the unfinished item 1009). E2E is red on its last code commit, so a release ships the newest commit that passed or needs a fix first. Release it once through the gates, or leave the live site as it is.
 - **Which game** the flagship is (goal 3).
 - **Sign-off on the lower-level goals** above.
@@ -84,4 +84,5 @@ Costs are rough, at API prices.
 ## Status
 
 - **2026-12-16:** lanes A and B closed (lane A's routine deleted by the owner, lane B's switched off, the weekly budget checker off). Goals set. **Cath pilot finished** (`docs/pilots/cath-3d/`): a rigged, animated 3D Cath from our own drawing with free tools (a Hugging Face generator, Blender by script, Three.js), 0.8 MB, two animations. Verdict: the method works end to end, but she reads as a vinyl doll and does not beat the code-built Cath in NIGHT SHIFT, so nothing is wired in.
-- **Next:** the owner's answer on measurement, then steps 2 and 3 above.
+- **2026-12-16, later:** anonymous counts built (`shared/count/count.ts`, `/privacy` rewritten); the red E2E on `build` fixed (a Hedgerow contrast miss). Not live until a release.
+- **Next:** the owner's go for a release (it carries the lanes' unreleased work too), a first week of numbers, then the third pass on Cath.

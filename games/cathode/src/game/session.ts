@@ -123,6 +123,7 @@ import { LAST_CASE_KEY, type LastCase } from "../sim/frontpage";
 import { openDebrief } from "../ui/debrief";
 import { Tutor, tutorSeen } from "../ui/tutor";
 import { makeUnique, UNIQUE_BY_ID } from "../sim/loot";
+import { countFinish } from "../../../../shared/count/count";
 
 export interface SessionOptions {
   canvas: HTMLCanvasElement;
@@ -3007,6 +3008,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
   function showDebrief(caseId: string): void {
     const info = CLOSING_CASES[caseId];
     if (!info || ended) return;
+    countFinish("nightshift", "won"); // GOALS 4: a case closed
     const c = progress.character;
     visit.ledger.xp = Math.max(0, c.xp - visit.xp0);
     visit.ledger.scrip = Math.max(0, c.scrip - visit.scrip0);
@@ -3984,6 +3986,7 @@ export async function startSession(o: SessionOptions): Promise<Session> {
 
   /** The killing blow (S6.6 t = 0): input locks, the body cam takes over, the sound and the grade start. */
   function beginDeath(seedOverride?: number, fromMs = 0): void {
+    if (!dead) countFinish("nightshift", "lost"); // GOALS 4: a death (a visit can hold several)
     dead = true;
     const killer = lastHurt?.key instanceof Enemy ? lastHurt.key : null;
     const cam = new DeathCam();

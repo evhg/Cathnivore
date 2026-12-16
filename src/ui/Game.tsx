@@ -103,6 +103,7 @@ import HandLift from './HandLift'
 import { FAN_LIFT_W, FAN_MINI_GAP, FAN_MINI_W, SPINE_LONG, fanLayout, spineLength, spineName } from './handFan'
 import type { Scene as SceneData } from '../content/story/types'
 import { plural } from '../content/plural'
+import { countFinish } from '../../shared/count/count'
 
 interface Props {
   initial: GameState
@@ -2188,6 +2189,21 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
   // Plan item 938: the first finished game of any kind ends the title's first-visit pointer into Chapter 1.
   useEffect(() => {
     if (state.result) markGamePlayed()
+  }, [state.result])
+
+  // GOALS 4: one anonymous count per game that ends here. A finished save that is reopened mounts already ended and
+  // is not counted again; a new game in the same view (Play Again) clears both marks.
+  const endedAtMount = useRef(!!state.result)
+  const countedEnd = useRef(false)
+  useEffect(() => {
+    if (!state.result) {
+      endedAtMount.current = false
+      countedEnd.current = false
+      return
+    }
+    if (endedAtMount.current || countedEnd.current) return
+    countedEnd.current = true
+    countFinish('cathnivore', state.result.won ? 'won' : 'lost')
   }, [state.result])
 
   // Plan item 15: a Daily Market's first finish of the day is recorded; the end screen shows the streak.

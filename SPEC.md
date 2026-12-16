@@ -371,7 +371,7 @@ Follow `STYLE.md` for everything visual: colour tokens, fonts, icons, pieces, ma
 ### 10.5 Text
 - All rules text is generated from card and rules data, or checked against it by tests.
 - Use plain English. Every game term (Squeeze, Expand, Scout, Liberated, Rift and so on) is explained in the rules reference and in a tap or hover tooltip.
-- The title screen footer reads: "A work of satire. All places, companies and people are fictional." and "No tracking. Your saves stay on your device."
+- The title screen footer reads: "A work of satire. All places, companies and people are fictional." and "No accounts, no ads. Your saves stay on your device." *(Until 2026-12-16 the second line began "No tracking."; the owner then approved anonymous visit and play counts, `shared/count/count.ts`, GOALS.md goal 4.)*
 
 ## 11. Technology and quality gates
 
@@ -448,7 +448,7 @@ public/        icons, manifest assets, privacy and support pages
   
   If the smoke test fails, push a revert commit on `main` back to `deploy-<n-1>` (never force-push), log it, and fix the problem on `build`. If the domain isn't resolving yet (DNS changes can take hours), use the Vercel address from `OWNER.md` and retry the domain next session.
 - **Pages the App Store needs,** served by the site in the `STYLE.md` look:
-  - `/privacy`: no data collected, no tracking, saves stay on the device;
+  - `/privacy`: anonymous visit and play counts only (no cookie, no account, nothing that identifies a player; owner, 2026-12-16), saves stay on the device;
   - `/support`: how to play, plus the support email from `OWNER.md`.
 - **Also ship:** a favicon, web app icons, a web manifest and the social preview image.
 

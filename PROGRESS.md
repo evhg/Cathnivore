@@ -5,8 +5,9 @@ Short by design (SPEC 16: under 150 lines). v1's full history (M0 to M7, every s
 ## Now
 - **The hourly lanes are closed (owner, 2026-12-16).** Direction, order of work and open decisions: `GOALS.md`. Work happens in owner chats.
 - **Done 2026-12-16:** goals set; the 3D Cath pilot (`docs/pilots/cath-3d/`: works end to end with free tools, not good enough to wire in); `CLAUDE.md`, `VISION.md` and the other notes brought in line with `GOALS.md`.
-- **Next, waiting on the owner:** how to measure players given the site's "no tracking" promise (GOALS 4), then measurement, then a third pass on Cath.
-- **Unreleased on `build`:** 161 code commits since the 2026-12-10 release (lane items 972 slice 2 to 1007, and two slices of the unfinished 1009). Not released; the owner decides whether to ship them. On the last code commit (`e249009b7`, 1009 slice 2) CI is green and **E2E is red** (`origin/ci-status`, 2026-12-16 07:32 UTC; cause not looked at): a release would ship the newest commit E2E passed, or needs that fixed first.
+- **Anonymous counts built (owner's go, 2026-12-16):** `shared/count/count.ts` wired into all six apps, `/privacy` and the title footer rewritten, Vercel Web Analytics switched on for the project. It counts nothing until a release.
+- **Next, waiting on the owner:** the go for that release, then a first week of numbers, then a third pass on Cath.
+- **Unreleased on `build`:** 161 code commits since the 2026-12-10 release (lane items 972 slice 2 to 1007, and two slices of the unfinished 1009). Not released; the owner decides whether to ship them. E2E was red since `5527413e7` on one real failure (Hedgerow's pinned act strip: a locked stop's number at 4.46:1, from item 983); fixed with the counts commit (`--ink-2`). Read `origin/ci-status` for that commit before a release.
 - **Frozen plan items (nobody takes these unless the owner reopens the game):** 319, 1004, 1006, 1008, 1009, 1010.
 
 ## Blocked

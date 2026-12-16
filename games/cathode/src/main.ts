@@ -29,7 +29,11 @@ import { BUST_FOR_CASE, mugshotSvg } from "./ui/busts";
 import { listSeen, openLoading } from "./ui/loadingview";
 import { FrontAudio, renderRack } from "./ui/frontaudio";
 import { el, reducedMotion } from "./ui/dom";
+import { countPlay, initCounts } from "../../../shared/count/count";
 import { frontPageFor, LAST_CASE_KEY, MASTHEAD, PAPER_SEEN_KEY, parseLastCase, type LastCase } from "./sim/frontpage";
+
+// GOALS 4: one anonymous count of this page (live site only; see shared/count/count.ts and /privacy).
+initCounts();
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -1195,6 +1199,7 @@ async function begin(fromTitle: boolean): Promise<void> {
     // A death while the case file is still easing out drops it: the fall is never played under the loading card.
     onDying: () => loading?.close(),
   });
+  countPlay("nightshift"); // GOALS 4: a visit to a district began (each travel is its own page load)
   $("front-fallback").classList.add("is-off");
   if (loading) {
     // A long load waits for the player (S9.6); a quick one walks straight in. Automated runs never wait.

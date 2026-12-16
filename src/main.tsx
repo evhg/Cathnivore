@@ -21,6 +21,10 @@ import { applyAnimationsSetting, applyThemeSetting, loadSettings } from './platf
 import { preloadNativeStorage } from './platform/storage'
 import { applyStatusBarStyle } from './platform/statusBar'
 import { hideSplashScreen } from './platform/splash'
+import { initCounts } from '../shared/count/count'
+
+// GOALS 4: one anonymous count of this page. Live website only: the iPhone app's host is never counted.
+initCounts()
 
 const rootEl = document.getElementById('root')
 if (!rootEl) {

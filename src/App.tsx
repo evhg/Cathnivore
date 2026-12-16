@@ -50,6 +50,7 @@ import { PRODUCERS } from './content/producers'
 import { MARKET_EVENTS } from './engine/marketEvent'
 import { loadFullCss } from './platform/fullCss'
 import { OPENING_MS, openingThisLoad } from './ui/titleOpening'
+import { countPlay } from '../shared/count/count'
 
 // Gate 7 (Lighthouse mobile >= 85): the title paints from the first chunk; every other screen loads on demand
 // (the service worker precaches every chunk, so offline play is unchanged).
@@ -173,6 +174,7 @@ function Screens() {
   }, [])
 
   function start(config: GameConfig, seed: number, mode: Mode): void {
+    countPlay('cathnivore') // GOALS 4: a fresh game, never a resumed save
     setScreen({ name: 'game', state: createGame(config, seed), seed, mode })
   }
 
@@ -255,6 +257,7 @@ function Screens() {
     // (a fresh chapter start, "Retry (new shuffle)", "Play on Easy") draws a new one.
     const seed = seedOverride ?? Date.now()
     const config = configForChapter(chapter, difficultyOverride)
+    countPlay('cathnivore') // GOALS 4: a fresh chapter (or a retry), never a resumed save
     setScreen({ name: 'chapterGame', chapter, state: createGame(config, seed), seed, mode, tutorial: tutorialFor(chapter, config, replayTutorial) })
   }
 
@@ -394,10 +397,10 @@ function Screens() {
         {first && <TitlePointer />}
         <footer className="title-footer">
           <p>A work of satire. All places, companies and people are fictional.</p>
-          <p>No tracking. Your saves stay on your device.</p>
+          <p>No accounts, no ads. Your saves stay on your device.</p>
           <p>
             {/* Plan item 453: a tall phone prints the footer as one line; the two sentences above say it in full. */}
-            <span className="title-footer-short">Fictional satire · No tracking ·{' '}</span>
+            <span className="title-footer-short">Fictional satire · No ads ·{' '}</span>
             <a href="/privacy" onClick={(e) => { e.preventDefault(); openExternalLink('/privacy') }}>Privacy</a> ·{' '}
             <a href="/support" onClick={(e) => { e.preventDefault(); openExternalLink('/support') }}>Support</a>
             {/* The website's root is the games landing page. The iPhone app keeps SPEC 11.6's only two links out. */}

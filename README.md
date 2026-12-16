@@ -8,8 +8,9 @@ satirical corporations, Hollowell Group and Candor Health, out of the country on
 A six-chapter story campaign doubles as the tutorial; Quick Game is a standalone full game once you know
 the rules.
 
-Cathnivore is a work of satire. All places, companies and people in it are fictional. There is no
-tracking, no accounts and no ads — every save stays on your device.
+Cathnivore is a work of satire. All places, companies and people in it are fictional. There are no
+accounts and no ads, and every save stays on your device. The site counts visits and plays anonymously, with
+no cookies ([privacy](https://cathnivore.com/privacy)).
 
 ## How to play
 

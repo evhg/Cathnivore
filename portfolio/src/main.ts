@@ -4,6 +4,7 @@ import './tokens.css'
 import './styles.css'
 import '../../shared/cath/cath.css'
 import { watchCathLines } from '../../shared/cath/lines'
+import { initCounts } from '../../shared/count/count'
 import { cathSvg, type CathExpression } from '../../shared/cath/cath'
 import { fitWand } from '../../shared/cath/aim'
 import { SCREEN_POSE } from '../../shared/cath/screenposes'
@@ -14,6 +15,8 @@ import { loadStudio, renderStudio } from './studio'
 
 // Plan item 442: her line weight at small sizes, including a figure prerendered into the page.
 watchCathLines()
+// GOALS 4: one anonymous count of this page (live site only; see shared/count/count.ts and /privacy).
+initCounts()
 
 // Every page (the home page and each /work/<id>/ case study) runs this. The HTML is complete without
 // it; this adds the shader field, the kinetic type and the motion.
