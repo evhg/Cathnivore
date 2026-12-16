@@ -9448,7 +9448,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept (390x844):** each page fits without scrolling; step 2's preview 300 px+ wide; every option on D reachable; setup specs P pass, D unchanged.
 - **Size:** 3
 
-## 1004. [ ] Hedgerow phone: every seed in one build sheet *(plan1216a)*
+## 1004. [ ] Hedgerow phone: every seed in one build sheet *(plan1216a)* *(lane B, in progress)*
 - **Today** (hedge-l27-3d-P, -2d-P, l34-2d-P): the tray (8-375 x 708-775) shows three tower cards and a sliver, with a '3/10' pager; labels touch the card edges; D shows all 10 with prices and Cath's pick. The HUD stack (y 672-844) is dense. VISION: "Everything responds... no dead clicks."
 - **Build:** tapping an empty plot opens a two-row sheet of every unlocked tower (icon, role chip, price, affordable or not), Cath's pick ringed; it replaces the carousel, the freed height going to the field.
 - **Accept (390x844):** all unlocked towers visible at once without paging; labels 12 px+ with 4 px padding; the field 50 px+ taller; a tower placed in two taps or fewer; hedgerow shop/tray specs P pass, D unchanged.
