@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-16T05:21Z
+
 
 
 
@@ -9463,3 +9463,37 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 6. *(not reproduced 2026-12-16 lane B: the bubble (y 645+) sits under the '0/12 fields' bar (625-642) and Bea's garden, on the panel, not the board)* runnel-P (125-375 x 645-730): Cath's tip bubble covers the '0/12 fields' bar and the board's garden corner.
 7. *(by design 2026-12-16 lane B: item 769 props Bea's drawing on the counter in front of Cath, who stands behind the stall; kept)* cath-game-P (5-80 x 487-625): Cath squeezed behind the resource strip, the Bea drawing over her knees.
 8. *(not reproduced 2026-12-16 lane B: the badge is whole, its circle ~15 px under the viewport's top, inside the cabinet's frame)* cath-game-D (1405-1425 x 12-30): the Market '1' badge clipped by the viewport's top.
+
+## 1006. [ ] NIGHT SHIFT play: Cath reacts, in her own voice, on the street *(plan1216b)*
+- **Today** (ns-street-D/P, shots plan1216b, CSS px): Cath is a 64 px HUD medallion (D 58-125 x 688-750; P 235-288 x 50-105) and her hands; the objective is a flat 'Walk down the street.' (D 58-262 x 68-88) beside a generic 'WASD to move' toast (D 610-845 x 170-195). VISION: "She reacts to what the player does"; story beats "staged like a graphic novel, not a chat log".
+- **Build:** check first what the HUD portrait and barks already do (items 957, 991); then five portrait expressions (smirk default, determined aiming, worried under 30 HP, delighted on a headshot, wink on a silent takedown), Bodoni-italic caption boxes for her barks at the story beats (the street, first sighting, first kill, low HP, the waypoint), the objectives rewritten in her voice.
+- **Accept:** a test hook fires each of the five events and the portrait's `data-expr` changes within 250 ms; captions 2 lines at most, never over the compass, waypoint or touch controls at D or P; reduced motion fades only.
+- **Size:** 3
+
+## 1007. [ ] Cathnivore campaign: the map tells the campaign *(plan1216b)*
+- **Today** (cath-campaign-D/P): at D the map (60-705 x 170-860) is a static legend, seven even pastels with numbered dots and one leaf pin; chapters 2-6 identical envelopes on a dotted rail (965-1010 x 380-840); picking chapter 1 lights nothing on the map; at P one chapter card shows (18-345 x 560-830). VISION: choreographed moments; the table is the hero.
+- **Build:** picking or hovering a chapter lights its regions and draws its route on the map; liberated regions warm paper with bunting, Hollowell's held ones glossy and clinical; finishing a chapter plays a 600-1200 ms moment (a seal on the envelope, bunting along the route to the next number, Cath's line).
+- **Accept:** chapter N lights exactly its spec's regions (a data attribute) at D and P; a seeded save with two chapters won shows 2+ liberated regions and node 3 active; the moment 600-1200 ms, a fade under reduced motion.
+- **Size:** 3
+
+## 1008. [ ] Portfolio: the game wall comes alive and Cath answers it *(plan1216b)*
+- **Today** (portfolio-D/P): four still tiles (D 630-1190 x 150-515); Cath (1200-1330 x 200-670) points at nothing, one fixed line in her bubble. VISION: "Everything responds... no dead clicks"; Cath the landing page's centrepiece.
+- **Build:** a tile on hover or focus plays a 3-5 s loop from its game's `?keyart` frame; Cath's line turns to that game and her arm and gaze to the tile; at P the loop starts as the card scrolls into view.
+- **Accept:** at D focusing each tile changes the bubble and lands her pointing vector inside its box; each loop 400 KB or less, lazy; reduced motion keeps the still; LCP under 2 s.
+- **Size:** 3
+
+## 1009. [ ] NIGHT SHIFT phone: touch controls drawn for the noir, the viewmodel off the crosshair *(plan1216b)*
+- **Today** (ns-street-P, 844x390): MOVE stick (35-155 x 230-350), AIM (673-735 x 190-253) and FIRE (750-833 x 245-325) plain translucent circles, 'FLICK UP: JUMP' and 'DRAG TO AIM' generic pills; the baton runs 500-670 across, its tip (548,140) near the crosshair (422,195). VISION: "Every screen is designed, not laid out."
+- **Build:** a brass-rimmed stick, FIRE and AIM as the Ledger's stamps with a pressed state and haptics, the hints in the caption style once; the viewmodel anchored by aspect so a 2.16:1 phone keeps it in the right third.
+- **Accept (844x390):** the viewmodel's box right of 66% of the width, clear of a 120 px circle round the crosshair; each control's pressed state within 120 ms; D unchanged.
+- **Size:** 2
+
+## 1010. [ ] Critique bug batch *(plan1216b)*
+1. cath-title-P (0-130 x 375-420): Cath's lower jacket fades out, the street showing through her; and the board (90-375 x 345-595) sits over her: an edge (a stall post or awning), not a fade.
+2. cath-title-P (312-362 x 383-418): Bea's 'MUM' drawing over Saltmarsh's hex and its outlets.
+3. cath-game-P (170-182 x 470-640): the dashed card-target line runs through Tomas's bubble and the Mark figure ('2 +1' reads '2|1').
+4. cath-game-P (375-390 x 655-745): a vertical '...VING FOR' cut at the right edge behind the hand's › key.
+5. hedge-l27-3d-P (0-176 x 565-608): the depot off frame, its '51 TO GO / 279' edge flag over the crop rows mid-field.
+6. hedge-menu-D (190-265 x 293-385): Cath's pin over level 31's flag and the node's rim, 'Next' under its point.
+7. cath-game-D vs -P: Hollowell's portrait reads 'HOLLOWELL' at D (1265-1385 x 393-405), 'G. Pell' at P (325-385 x 125-145): one name.
+8. ns-street-D vs -P: the objective and HP set in upright sans at D, Bodoni italic at P: one type system.

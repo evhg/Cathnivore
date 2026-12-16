@@ -242,3 +242,4 @@ Newest at the bottom. At most 5 lines per entry, under 250 lines in all (SPEC 16
 - 2026-12-16 05:05 lane A (1004): the phone ring plants on the first tap and previews on a 380 ms hold, the accept's "two taps" over the old arm-then-plant; the hold's own click is swallowed so a preview never plants.
 - 2026-12-16 05:15 lane A (1004): the tray stays on the phone this session: retiring it moves Cath's chip, the 3D opening frame and 13 spec files, more than a session's tail; handed back with that list.
 - 2026-12-16 05:35 lane A (983): the pinned act strip should be a clone outside the scroller, not a sticky banner: making the banner sticky needs the act's overflow clip, which also unsticks the docked briefing card inside the act.
+- 2026-12-16 lane B: plan1216b (1006-1010) from a second critique (shots plan1216b); its Cathnivore phone-title point became bug line 1 rather than an item (item 760's title board picture is recent).
