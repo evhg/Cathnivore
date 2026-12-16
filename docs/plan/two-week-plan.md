@@ -9488,7 +9488,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept (844x390):** the viewmodel's box right of 66% of the width, clear of a 120 px circle round the crosshair; each control's pressed state within 120 ms; D unchanged.
 - **Size:** 2
 
-## 1010. [ ] Critique bug batch *(plan1216b)* *(handed back 2026-12-16 06:00 by lane B: line 7 done; 1-6, 8 open)*
+## 1010. [ ] Critique bug batch *(plan1216b)* *(lane B, in progress)* *(line 7 done)*
 1. cath-title-P (0-130 x 375-420): Cath's lower jacket fades out, the street showing through her; and the board (90-375 x 345-595) sits over her: an edge (a stall post or awning), not a fade.
 2. cath-title-P (312-362 x 383-418): Bea's 'MUM' drawing over Saltmarsh's hex and its outlets.
 3. cath-game-P (170-182 x 470-640): the dashed card-target line runs through Tomas's bubble and the Mark figure ('2 +1' reads '2|1').
