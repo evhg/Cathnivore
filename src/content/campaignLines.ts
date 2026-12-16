@@ -29,6 +29,19 @@ export const SEALED_TEASERS: Record<string, string> = {
   kingsmarket: 'The big one. No peeking, love.',
 }
 
+/**
+ * Plan item 1007: what she says the moment a chapter is won for the first time, while the map frees its regions and
+ * she walks on to the next stop (then she turns to the next chapter's line).
+ */
+export const WIN_LINES: Record<string, string> = {
+  'fresh-meat': 'Bunting up, love. Two regions back, and Saltmarsh is already gossiping about us.',
+  'word-of-mouth': 'They are talking, and they are being kind. Pack a jumper, we are off to Oakvale.',
+  'growing-season': 'Oakvale is ours, and the weather behaved. Mostly. Rivermead next.',
+  'the-plan': 'His clipboard, our friend. Told you. On to the docks.',
+  'friends-in-low-places': 'The docks are singing. One stop left, and it is the big one.',
+  kingsmarket: 'The Kingsmarket is ours. Every stall in Marrow. Somebody find me a kettle.',
+}
+
 /** Her line once every chapter is done. */
 export const CAMPAIGN_DONE_LINE: CampaignLine = { line: 'Every stall in Marrow is ours. Play any of it again. I will put the kettle on.', expression: 'delighted' }
 

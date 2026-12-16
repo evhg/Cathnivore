@@ -15,7 +15,7 @@ import { fitWand } from '../../shared/cath/aim'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DEPART_MS, DEPART_STILL_MS, departFrame, departureOn } from './departure'
 import { playCues } from '../platform/sound'
-import { campaignFace, campaignLine, SEALED_TEASERS } from '../content/campaignLines'
+import { campaignFace, campaignLine, SEALED_TEASERS, WIN_LINES } from '../content/campaignLines'
 import { buntingFlags, chaptersWon } from './campaignBunting'
 
 // SPEC 10.1 campaign screen, drawn as a journey across Marrow (ROADMAP 9): each chapter is a stop on a
@@ -127,6 +127,8 @@ function Medallion({ n, state }: { n: number; state: 'done' | 'current' | 'locke
 // landmark art, `Landmark.tsx`) on hills in their region colours, at full ink; a locked chapter's is in pencil.
 // The regions winning it frees come first and stand largest.
 const VIG_W = 132
+/** Plan item 1007: how long her win line holds after a first win (the map's moment is about 2.95 s, then a beat). */
+const CHEER_MS = 4500
 /** Plan item 325: Cath's pose as she presents each chapter (with campaignLines' expressions, no two chapters alike). */
 const CHAPTER_POSE: Record<string, CathPoseId> = {
   'fresh-meat': 'point',
@@ -722,6 +724,12 @@ export default function CampaignScreen({
   // Plan item 113: Cath speaks about the chapter under the pointer or focus, else the next one to play.
   // Focus wins over hover: a focus scroll can slide another card under a resting pointer.
   const [hovered, setHovered] = useState<string | null>(null)
+  const [cheering, setCheering] = useState(!!celebrate)
+  useEffect(() => {
+    if (!celebrate) return
+    const t = window.setTimeout(() => setCheering(false), CHEER_MS)
+    return () => window.clearTimeout(t)
+  }, [celebrate])
   const [focused, setFocused] = useState<string | null>(null)
   const pointed = focused ?? hovered
   // Plan item 766: whether the pointing came from the rail (a card hovered or focused) rather than the atlas or the
@@ -816,7 +824,12 @@ export default function CampaignScreen({
   const sayState = sayAt >= 0 ? stateOf(sayAt) : undefined
   const said = campaignLine(sayId, done === chapters.length)
   // Plan item 669: her face follows the chapter's state (won, next, not yet open)
-  const say = { ...said, expression: done === chapters.length && sayAt < 0 ? said.expression : campaignFace(sayState, said) }
+  const chapterSay = { ...said, expression: done === chapters.length && sayAt < 0 ? said.expression : campaignFace(sayState, said) }
+  // Plan item 1007: a fresh win's moment has her line too: delighted, about the chapter just won, while the map frees
+  // its regions and she walks on (about 4.5 s, or until the player points at a chapter).
+  // (on a phone the open card takes focus by itself, so there only a pick ends it)
+  const cheer = cheering && celebrate && (phone ? picked === null : !pointed) ? WIN_LINES[celebrate] : undefined
+  const say = cheer ? { line: cheer, expression: 'delighted' as CathExpression } : chapterSay
 
   const ticketId = held ?? pointed ?? next?.id ?? chapters[chapters.length - 1]!.id
   const ticketAt = chapters.findIndex((c) => c.id === ticketId)
@@ -841,7 +854,7 @@ export default function CampaignScreen({
   // narrates at half length in the map's sea beside the island (item 325); on a phone she stands beside her line in the header.
   // One copy in the DOM (mounted by viewport), so `.cmp-cath` and its line stay single for tests and screen readers.
   const host = (
-    <figure className="cmp-cath" data-chapter={pointed ?? (phone ? open : next?.id) ?? 'done'} data-host={wide ? 'map' : 'header'} data-pose={wide ? 'point' : (CHAPTER_POSE[pointed ?? (phone ? open : next?.id) ?? ''] ?? SCREEN_POSE['cathnivore:campaign'])} data-expression={say.expression} data-state={sayState}>
+    <figure className="cmp-cath" data-moment={cheer ? 'win' : undefined} data-chapter={pointed ?? (phone ? open : next?.id) ?? 'done'} data-host={wide ? 'map' : 'header'} data-pose={wide ? 'point' : (CHAPTER_POSE[pointed ?? (phone ? open : next?.id) ?? ''] ?? SCREEN_POSE['cathnivore:campaign'])} data-expression={say.expression} data-state={sayState}>
       <p className="cmp-cath-line" aria-live="polite">
         {say.line}
       </p>
@@ -855,7 +868,7 @@ export default function CampaignScreen({
             className="cmp-header-cath"
             // Plan item 669: the phone's header keeps her half-length bust, her face a narrator's size.
             framing="half"
-            pose={CHAPTER_POSE[pointed ?? (phone ? open : next?.id) ?? ''] ?? SCREEN_POSE['cathnivore:campaign']}
+            pose={cheer ? 'cheer' : (CHAPTER_POSE[pointed ?? (phone ? open : next?.id) ?? ''] ?? SCREEN_POSE['cathnivore:campaign'])}
             expression={say.expression}
             animate
             title="Cath"

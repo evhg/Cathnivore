@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { CHAPTERS } from '../src/content/chapters'
 import { CHAPTER_HOMES } from '../src/content/campaignMap'
+import { WIN_LINES } from '../src/content/campaignLines'
 
 // Plan item 1007: picking or pointing at a chapter lights exactly the regions it plays on: its home regions
 // (`data-play="home"`), the rest of its board (`"field"`), and nothing else, which recedes under a paper veil.
@@ -54,6 +55,11 @@ test('a won chapter strings bunting along its road to the next stop, and a fresh
   const map = page.locator('.cmp-map')
   // the old leg (1 to 2) is strung already; the new one (2 to 3) strings itself in the walk
   await expect(page.locator('[data-flag-leg="0"] .cmp-legflag').first()).toBeAttached()
+  // Cath speaks to the win, delighted, while the map frees its land and she walks on
+  const cath = page.locator('.cmp-cath')
+  await expect(cath).toHaveAttribute('data-moment', 'win')
+  await expect(cath).toHaveAttribute('data-expression', 'delighted')
+  await expect(cath.locator('.cmp-cath-line')).toHaveText(WIN_LINES['word-of-mouth']!)
   await expect(map).toHaveAttribute('data-phase', 'walk', { timeout: 3_000 })
   const fresh = page.locator('[data-flag-leg="1"][data-new="true"]')
   await expect(fresh).toBeAttached()
@@ -73,6 +79,9 @@ test('a won chapter strings bunting along its road to the next stop, and a fresh
   await expect(page.locator('.cmp-pin.cmp-pin-current')).toHaveAttribute('data-chapter', 'growing-season')
   await expect(page.locator('[data-flag-leg="1"] .cmp-legflag').first()).toBeAttached()
   await expect(page.locator('[data-flag-leg="2"]')).toHaveCount(0)
+  // then she turns to the next chapter's line
+  await expect(cath).not.toHaveAttribute('data-moment', 'win', { timeout: 4_000 })
+  await expect(cath.locator('.cmp-cath-line')).not.toHaveText(WIN_LINES['word-of-mouth']!)
 })
 
 test('under reduced motion the fresh bunting only fades in', async ({ page }, testInfo) => {
