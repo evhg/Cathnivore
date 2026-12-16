@@ -3,7 +3,9 @@
 import { chromium } from 'playwright'
 const base = process.env.BASE ?? 'http://localhost:4180'
 const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH })
-const p = await b.newPage({ viewport: { width: 1440, height: 900 } })
+// VP=390x844 for the phone (at 2x), ZOOM to change the camera's zoom.
+const [vw, vh] = (process.env.VP ?? '1440x900').split('x').map(Number)
+const p = await b.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: vw < 600 ? 2 : 1 })
 await p.goto(`${base}/hedgerow/?sandbox=1`)
 await p.evaluate(() => localStorage.setItem('hedgerow:v1', JSON.stringify({ version: 3, stars: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [String(i + 1), 3])), seenBefore: { 27: true }, seen: {}, tips: { all: true } })))
 await p.goto(`${base}/hedgerow/?sandbox=1&level=27`)
@@ -12,7 +14,8 @@ await p.addStyleTag({ content: '#intro { display: none !important; }' })
 await p.waitForFunction(() => window.hedgerow.camSettled?.() ?? true, null, { timeout: 60000 }).catch(() => {})
 // KINDS='[["steel",6],...]' spawns other rungs.
 const kinds = JSON.parse(process.env.KINDS ?? 'null') ?? [['lorry', 6], ['sprinter', 7.2], ['artic', 8.6], ['quad', 10]]
-await p.evaluate((kinds) => { const h = window.hedgerow; for (const [k, d] of kinds) h.spawn(k, d); h.freeze?.(); const r = h.renderer(); r.zoomBy?.(2.6) }, kinds)
+const zoom = Number(process.env.ZOOM ?? 2.6)
+await p.evaluate(([kinds, zoom]) => { const h = window.hedgerow; for (const [k, d] of kinds) h.spawn(k, d); h.freeze?.(); const r = h.renderer(); r.zoomBy?.(zoom) }, [kinds, zoom])
 await p.waitForTimeout(9000)
 await p.screenshot({ path: process.argv[2], timeout: 120000 })
 await b.close()
