@@ -46,6 +46,8 @@ export interface HandPose {
   thumbCurl: [number, number];
   /** The index finger's swing toward the thumb side at its knuckle (radians): lays it along a pistol's frame. */
   indexLift?: number;
+  /** How far (m) the trench's cuff rides back up the forearm: an arm reaching forward pulls its sleeve up. */
+  ride?: number;
 }
 
 export const POSES: Record<string, HandPose> = {
@@ -71,7 +73,9 @@ export const POSES: Record<string, HandPose> = {
   // The fingers were curled for a fist round nothing (1.35-1.5, wrap 0.45): their middle and end joints sank 1 cm
   // inside the Pin's 1.7 cm handle. Fitted per finger so every joint rides the wrap's surface (25-30 mm from its
   // axis; the handle crosses the palm at a slant, so the little finger closes less); tests/cathode-pin-grip.test.ts.
-  fist: { curl: [1.2, 1.3, 1.2, 0.9], wrap: 0, thumb: [-0.2, -1.2, 0.6], thumbCurl: [0.5, 0.4] },
+  // Plan item 995: held out in front, the sleeve rides 2.6 cm up the forearm, so from her eye the blouse cuff, the
+  // gold chain and the glove's gauntlet show past the trench's lip (at 0 the lip hid her whole wrist).
+  fist: { curl: [1.2, 1.3, 1.2, 0.9], wrap: 0, thumb: [-0.2, -1.2, 0.6], thumbCurl: [0.5, 0.4], ride: 0.026 },
 };
 
 interface ArmBones {
@@ -86,6 +90,8 @@ interface ArmBones {
 export class Arm {
   readonly mesh: THREE.SkinnedMesh;
   readonly bones: ArmBones;
+  /** The trench cuff's bone, slid back up the forearm by `HandPose.ride`. */
+  private readonly cuff: THREE.Bone;
   private readonly ik: TwoBoneResult = { root: new THREE.Vector3(), mid: new THREE.Vector3(), end: new THREE.Vector3(), reached: true };
 
   constructor(
@@ -109,6 +115,9 @@ export class Arm {
     const upper = bone("upper", [0, 0, 0]);
     const fore = bone("fore", [0, ARM.upper, 0]);
     const hand = bone("hand", [0, ARM.upper + ARM.fore, 0]);
+    // The trench's cuff rides on a bone of its own along the forearm (`HandPose.ride`).
+    const cuff = bone("cuff", [0, 0, 0], fore);
+    this.cuff = cuff;
     const fingers = FINGERS.map((lens, f) => {
       const b0 = bone(`f${f}a`, [s * FINGER_X[f]!, PALM.len - 0.004 - (f === 3 ? 0.007 : f === 0 ? 0.002 : 0), -0.002], hand);
       const b1 = bone(`f${f}b`, [0, lens[0], 0], b0);
@@ -178,19 +187,34 @@ export class Arm {
     // its folds twisting down to a crease at the elbow, the seam along the underside, no bunching.
     add(upper, sleeve(ARM.upper + 0.03, 0.05, 0.045, { seg: phone ? 12 : 18, phone, side, elbowAt: 1, bunch: false }), D.sleeveFin, { p: [0, -0.01, 0] });
     add(fore, sphere(0.044, phone), D.sleeveFin);
-    add(fore, sleeve(ARM.fore - 0.055, 0.045, 0.033, { seg: phone ? 16 : 28, phone, side, elbowAt: 0 }), D.sleeveFin);
+    {
+      // Its wrist end gathers with the riding cuff (the folds bunch up), the elbow end stays.
+      const sg = sleeve(ARM.fore - 0.055, 0.045, 0.033, { seg: phone ? 16 : 28, phone, side, elbowAt: 0 });
+      const sy = sg.getAttribute("position");
+      add(fore, sg, D.sleeveFin, undefined, (i) => {
+        const k = THREE.MathUtils.smoothstep(sy.getY(i), 0.11, ARM.fore - 0.06);
+        return [
+          [fore, 1 - k],
+          [cuff, k],
+        ];
+      });
+    }
+    // The blouse's own sleeve under the trench, hidden until the cuff rides up; it covers the gauntlet's hem. Its
+    // sides line up with the silk cuff's and the gauntlet's (16/24) and it sits between their radii, so the three
+    // don't cut through each other in a zigzag.
+    add(fore, tube(0.04, 0.0291, 0.0291, { seg: phone ? 16 : 24, caps: false, phone }), FIN.silk, { p: [0, ARM.fore - 0.076, 0], s: [1.1, 1, 0.86] });
     // The turned-back trench cuff: a wider band with a rolled lip, and its button on the outside.
-    add(fore, tube(0.05, 0.0375, 0.04, { seg, caps: false, phone }), D.sleeveFin, { p: [0, ARM.fore - 0.09, 0] });
+    add(cuff, tube(0.05, 0.0375, 0.04, { seg, caps: false, phone }), D.sleeveFin, { p: [0, ARM.fore - 0.09, 0] });
     // Plan item 980: the rolled lip at 28 sides on desktop (was 36, 648 triangles for a 6 mm roll), which pays for the trench's cuff strap.
-    add(fore, tube(0.006, 0.0405, 0.0405, { seg: phone ? seg : 28, caps: true, phone }), (D.sleeve === "silkLinedCoat" ? LINING : D.sleeveFin), { p: [0, ARM.fore - 0.044, 0] });
-    add(fore, sphere(0.0062, phone), D.buttonFin, { p: [s * 0.026, ARM.fore - 0.065, 0.029] });
+    add(cuff, tube(0.006, 0.0405, 0.0405, { seg: phone ? seg : 28, caps: true, phone }), (D.sleeve === "silkLinedCoat" ? LINING : D.sleeveFin), { p: [0, ARM.fore - 0.044, 0] });
+    add(cuff, sphere(0.0062, phone), D.buttonFin, { p: [s * 0.026, ARM.fore - 0.065, 0.029] });
     if (D.sleeve === "trench") {
       // Plan item 980: the trench's own cuff, not a plain band. A strap of the same gabardine, a shade lighter and
       // 1.3 mm proud, buckled on the outside of the wrist with a small gunmetal buckle, its tail tucked back. (Top-stitching
       // round the cuff was tried: bright it read as rubber bands, dark it was invisible, and its 1.2k triangles broke
       // the desktop viewmodel budget.)
       const strapFin: Finish = { ...D.sleeveFin, color: 0x2a2d35, sheen: 0.14, rough: 0.74 };
-      add(fore, tube(0.013, 0.0397, 0.0399, { seg: phone ? 16 : 24, caps: false, phone }), strapFin, { p: [0, ARM.fore - 0.083, 0] });
+      add(cuff, tube(0.013, 0.0397, 0.0399, { seg: phone ? 16 : 24, caps: false, phone }), strapFin, { p: [0, ARM.fore - 0.083, 0] });
       const buckle = (w: number, h: number, d: number) => {
         const g = new THREE.BoxGeometry(w, h, d);
         g.deleteAttribute("uv");
@@ -200,12 +224,12 @@ export class Arm {
       const metal: Finish = { color: 0x4a4c52, metal: 1, rough: 0.3, coat: 0.3, wear: 0.6 };
       // The frame (two bars across the strap and two along it) and its tongue; the strap's tail runs on past it.
       for (const [x, y, w, h] of [[0, -0.0065, 0.0165, 0.0018], [0, 0.0065, 0.0165, 0.0018], [-0.0074, 0, 0.0018, 0.0148], [0.0074, 0, 0.0018, 0.0148], [0, 0, 0.0012, 0.0148]] as const)
-        add(fore, buckle(w, h, 0.0016), metal, { p: [s * (0.0055 + x), ARM.fore - 0.0765 + y, 0.0408] });
-      add(fore, buckle(0.022, 0.0122, 0.0012), strapFin, { p: [s * 0.022, ARM.fore - 0.0765, 0.0345], r: [0, s * 0.62, 0] });
+        add(cuff, buckle(w, h, 0.0016), metal, { p: [s * (0.0055 + x), ARM.fore - 0.0765 + y, 0.0408] });
+      add(cuff, buckle(0.022, 0.0122, 0.0012), strapFin, { p: [s * 0.022, ARM.fore - 0.0765, 0.0345], r: [0, s * 0.62, 0] });
     }
     // The cream silk blouse cuff: a soft roll out from under the trench's lip, draping down onto the gauntlet
     // (C5 review: a 2 cm straight cylinder of cream read as a flat white stripe round the wrist).
-    add(fore, silkCuff(phone), FIN.silk, { p: [0, ARM.fore - 0.046, 0], s: [1.1, 1, 0.86] });
+    add(cuff, silkCuff(phone), FIN.silk, { p: [0, ARM.fore - 0.046, 0], s: [1.1, 1, 0.86] });
     if (side < 0) {
       // The pearl bracelet (C4 review: big pearls read as teeth): a strand of small pearls sitting snug on the
       // gauntlet, tucked half under the silk cuff, with a small gold clasp underneath.
@@ -350,6 +374,7 @@ export class Arm {
     boneQuat(r.mid, r.end, this._z, b.fore.quaternion);
     b.hand.position.copy(this._w);
     b.hand.quaternion.copy(this._q);
+    this.cuff.position.y = -(hp.ride ?? 0);
     // Fingers: one scalar per finger, the index blending to the trigger curl.
     const s = this.side;
     b.fingers.forEach((chain, f) => {
