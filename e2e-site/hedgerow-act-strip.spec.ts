@@ -23,7 +23,10 @@ test('phone: the act at a glance, and a pip brings its stop into view', async ({
   test.skip(page.viewportSize()!.width > 600, 'phone only')
   await seed(page, 33)
   const act = page.locator('#screen-select li.act', { has: page.locator('.node[data-level="34"]') })
-  const pips = act.locator('.act-strip .strip-pip')
+  // (plan item 983: the map opens with her stop in its top third, the act pinned under the header as the banner's twin)
+  const pin = page.locator('#screen-select > .act-strip-pin:not([hidden])')
+  const strip = (await pin.count()) ? pin : act.locator('.act-strip')
+  const pips = strip.locator('.strip-pip')
   await expect(pips).toHaveCount(10)
   const vw = page.viewportSize()!.width
   for (let i = 0; i < 10; i++) {
@@ -45,7 +48,7 @@ test('phone: the act at a glance, and a pip brings its stop into view', async ({
   expect(bar).toContain('gradient')
   // A tap on a stop far down the act brings it whole between the header and the briefing sheet.
   for (const id of [38, 40, 31]) {
-    await act.locator(`.strip-pip[data-stop="${id}"]`).click()
+    await strip.locator(`.strip-pip[data-stop="${id}"]`).click()
     await page.waitForTimeout(900)
     const r = await page.evaluate((id) => {
       const stop = document.querySelector(`#screen-select button.node[data-level="${id}"]`)!.closest('li')!.getBoundingClientRect()

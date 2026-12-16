@@ -7480,6 +7480,22 @@ img.act-scene {
   .depot[data-going]::after { animation: none; }
 }
 
+/* Plan item 983: the open act's strip pinned under the header once its banner has scrolled up (map.ts watchPins): the
+   same pips over a paper bar, so the act stays at a glance while its road scrolls. A phone's alone, as the strip is. */
+.act-strip-pin { display: none; }
+@media (max-width: 600px) {
+  #screen-select > .act-strip.act-strip-pin:not([hidden]) {
+    position: fixed;
+    top: calc(var(--pin-top, 56px) + 4px);
+    bottom: auto;
+    left: 10px;
+    right: 10px;
+    z-index: var(--z-raise);
+    display: grid;
+    background: color-mix(in srgb, var(--paper-hi) 96%, transparent);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brass) 60%, transparent), 0 3px 10px var(--ink-a14);
+  }
+}
 /* Plan item 878: on an upright phone the act's banner carries the whole act at a glance: ten pips on a little lane
    ending in the finale (won filled with their stars, Cath's face on her stop, locked muted). The banner grows 36 px
    to hold it. Wider screens show every stop already, so the strip is a phone's alone. */

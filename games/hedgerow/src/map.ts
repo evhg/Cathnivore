@@ -2743,6 +2743,50 @@ function actStrip(list: HTMLElement, n: number, lvs: Level[], data: SaveData, ne
   return nav;
 }
 
+/** Plan item 983: where the pinned act strips live: the map's screen, outside the scrolling list. */
+function pinHost(list: HTMLElement): HTMLElement | null {
+  return list.closest<HTMLElement>(".screen");
+}
+
+/** Plan item 983: show the pinned twin of the act whose banner strip has scrolled under the header while its road is
+ *  still on screen (one listener per list; the pins are rebuilt with the map). */
+const pinWatched = new WeakSet<HTMLElement>();
+function watchPins(list: HTMLElement): void {
+  if (pinWatched.has(list)) return;
+  pinWatched.add(list);
+  let queued = false;
+  const update = (): void => {
+    queued = false;
+    const host = pinHost(list);
+    if (!host) return;
+    const head = host.querySelector<HTMLElement>(":scope > header")?.getBoundingClientRect();
+    const top = head ? head.bottom : list.getBoundingClientRect().top;
+    let show: string | null = null;
+    for (const li of list.querySelectorAll<HTMLElement>(":scope > li.act[data-strip]")) {
+      const strip = li.querySelector<HTMLElement>(":scope > .act-head .act-strip")?.getBoundingClientRect();
+      const r = li.getBoundingClientRect();
+      if (!strip || strip.height === 0) continue;
+      if (strip.top < top + 2 && r.bottom > top + 96) {
+        show = li.querySelector<HTMLElement>(".strip-pip")?.dataset.stop ?? null;
+        break;
+      }
+    }
+    for (const p of host.querySelectorAll<HTMLElement>(".act-strip-pin")) {
+      const on = show !== null && p.querySelector<HTMLElement>(".strip-pip")?.dataset.stop === show;
+      p.hidden = !on;
+      if (on) p.style.setProperty("--pin-top", `${Math.round(top)}px`);
+    }
+  };
+  const queue = (): void => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+  list.addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
+  queue();
+}
+
 /** Plan item 878: scroll the map (only the map) so a stop stands whole between the header and the briefing sheet. */
 function bringStopIntoView(list: HTMLElement, stop: HTMLElement): void {
   const lr = list.getBoundingClientRect();
@@ -2758,6 +2802,8 @@ function bringStopIntoView(list: HTMLElement, stop: HTMLElement): void {
 
 export function renderMap(list: HTMLElement, levels: Level[], data: SaveData, open: (lv: Level) => void, openEndless?: (act: number) => void, showAll = false): void {
   list.replaceChildren();
+  for (const p of pinHost(list)?.querySelectorAll(".act-strip-pin") ?? []) p.remove();
+  watchPins(list);
   const acts = new Map<number, Level[]>();
   for (const lv of levels) {
     const n = Math.floor((lv.id - 1) / 10) + 1;
@@ -2842,6 +2888,14 @@ export function renderMap(list: HTMLElement, levels: Level[], data: SaveData, op
     if (!pencil && firstUnlocked) {
       head.append(actStrip(list, n, lvs, data, nextId, () => card));
       li.dataset.strip = "";
+      // Plan item 983: and its twin, pinned under the header outside the scroller, shown once the banner's own strip has
+      // scrolled up under the header, so the act stays at a glance while its road scrolls (a sticky banner needs the
+      // act's overflow clip, which also unsticks the docked briefing card inside it)
+      const pin = actStrip(list, n, lvs, data, nextId, () => card);
+      pin.classList.add("act-strip-pin");
+      pin.dataset.act = String(n);
+      pin.hidden = true;
+      pinHost(list)?.append(pin);
     }
     let pencilNote: HTMLElement | null = null;
     if (pencil) {
@@ -3270,6 +3324,30 @@ export function renderMap(list: HTMLElement, levels: Level[], data: SaveData, op
     };
     requestAnimationFrame(() => requestAnimationFrame(clear));
     void document.fonts?.ready.then(() => setTimeout(clear, 50));
+  }
+  // Plan item 983: on an upright phone, with the act pinned under the header as a strip (watchPins), the map opens with
+  // her stop in its top third, so the stops ahead of her show under it (at 390x844 she opened at the card's edge with
+  // the act's banner over the screen's top half). Not on her act's first stop (a fresh farm keeps its top, item 40).
+  if (here && matchMedia("(max-width: 600px) and (orientation: portrait)").matches) {
+    const actLi = here.closest<HTMLElement>("li.act");
+    const first = actLi?.querySelector<HTMLElement>("button.node");
+    if (actLi?.hasAttribute("data-strip") && first && !here.contains(first) && !first.closest("li")?.contains(here)) {
+      let touched = false;
+      for (const t of ["wheel", "touchstart", "pointerdown", "keydown"]) list.addEventListener(t, () => (touched = true), { once: true, passive: true });
+      const third = () => {
+        if (touched || !here.isConnected) return;
+        const l = list.getBoundingClientRect();
+        const head = document.querySelector("#screen-select > header")?.getBoundingClientRect().bottom ?? l.top;
+        const c = list.querySelector<HTMLElement>(".level-card")?.getBoundingClientRect();
+        const foot = c && c.height && c.top > l.top + l.height / 2 ? c.top : l.top + list.clientHeight;
+        // (under the pinned strip, 46 px, a sixth of the room down)
+        const want = head + 46 + (foot - head - 46) / 6;
+        const delta = here.getBoundingClientRect().top - want;
+        if (delta > 8) list.scrollTo({ top: list.scrollTop + delta, behavior: "instant" });
+      };
+      requestAnimationFrame(() => requestAnimationFrame(third));
+      void document.fonts?.ready.then(() => setTimeout(third, 80));
+    }
   }
   const you = here?.querySelector<HTMLElement>(".you");
   if (you && from && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
