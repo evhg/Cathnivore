@@ -1548,8 +1548,8 @@ export default function Map({ state, enemyTurn, highlight, threat, onSelect, onI
                   }}
                 >
                   <title>{label}</title>
-                  {/* a hit area a finger can find (44 px) round the drawn seal */}
-                  <circle className="plan-stamp-hit" r={Math.max(rs, 22 * k)} />
+                  {/* a hit area a finger can find (36 px) round the drawn seal, short of the pieces beside it */}
+                  <circle className="plan-stamp-hit" r={Math.max(rs, 18 * k)} />
                   <g className="plan-stamp-press">
                   <g transform={`rotate(-8) scale(${(rs / 20).toFixed(3)})`}>
                     <circle className="plan-stamp-shadow" cy={1.6} r={20} />
