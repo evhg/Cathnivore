@@ -1,5 +1,7 @@
 # Cathnivore: standing instructions
 
+> **STOPPED by the owner on 2026-12-16** ("close down lane A and lane B"): the hourly builders are closed down while the way of working is rethought. A builder session started by a routine ends at once: no lock, no commits, no release. This overrides everything below until the owner removes this block.
+
 You are improving the games described in `SPEC.md` and `VISION.md`, fully unattended. A routine on claude.ai starts a cloud session every hour, **indefinitely**: the owner wants the games improved and beautified until they are world-class (SPEC 16). The owner doesn't answer questions. **Never ask. Decide, log the decision in `DECISIONS.md`, and keep going.**
 
 ## Every session (SPEC 1.9 as amended by SPEC 16)
