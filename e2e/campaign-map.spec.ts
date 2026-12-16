@@ -380,6 +380,8 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(page.locator('.cmp-map [data-liberated="true"]')).toHaveCount(4)
     await page.waitForTimeout(900)
     await page.mouse.move(1, 1)
+    // the pointer off the chapters, so the map is at rest (item 1007's veil gone: 450 ms to let go, 400 ms to fade)
+    await page.waitForTimeout(1000)
     await page.addStyleTag({ content: '.cmp-ticket, .cmp-ticket-lead, .cmp-pin, .cmp-map-pennant { visibility: hidden !important; }' })
     // saturation as seen (markers and all); hue and luminance of the land itself, with what stands on it hidden
     const shot = (await page.screenshot()).toString('base64')

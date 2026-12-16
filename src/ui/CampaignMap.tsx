@@ -348,6 +348,7 @@ export default function CampaignMap({
   onPoint,
   overlay,
   departing,
+  chosen,
 }: {
   chapters: Chapter[]
   completed: string[]
@@ -367,6 +368,9 @@ export default function CampaignMap({
   overlay?: ReactNode
   /** Plan item 483: the chapter being started; its home regions lift and glow while the atlas zooms in on them. */
   departing?: string
+  /** Plan item 1007: the lit chapter was pointed at or picked by the player (not just the next one, at rest): the
+   *  regions outside its field recede. */
+  chosen?: boolean
 }) {
   const phase = useCelebration(celebrate && savedCompleted.includes(celebrate) ? celebrate : undefined)
   // Until the flood, the chapter just won still reads as not won; Cath waits at its pin until she walks.
@@ -385,6 +389,12 @@ export default function CampaignMap({
   const regionIds = Object.keys(MAP_AXIAL) as RegionId[]
   const nextHomes = new Set(allDone ? [] : (CHAPTER_HOMES[herChapter.id] ?? []))
   const litHomes = new Set(lit ? (CHAPTER_HOMES[lit] ?? []) : [])
+  // Plan item 1007: the chapter lit (pointed, chosen or next) shows the whole field it plays on, not just its home:
+  // its home regions glow (`data-play="home"`), the rest of its board wears a dashed wheat border (`"field"`), and the
+  // regions it doesn't play on recede under a paper veil. Chapters 5 and 6 play on all of Marrow, so nothing recedes.
+  const litChapter = lit ? chapters.find((c) => c.id === lit) : undefined
+  const playOf = (id: RegionId): 'home' | 'field' | undefined =>
+    !litChapter ? undefined : litHomes.has(id) ? 'home' : litChapter.activeRegions.includes(id) ? 'field' : undefined
   const departHomes = new Set(departing ? (CHAPTER_HOMES[departing] ?? chapters.find((c) => c.id === departing)?.activeRegions ?? []) : [])
   // Plan item 373: on a desktop the large presenter stands beside the map, so her marker on it is a small leaf pin
   // (one Cath on the screen). Plan item 386: the phone too, where she presents from the header.
@@ -481,7 +491,7 @@ export default function CampaignMap({
     : `Map of Marrow: ${freedCount} of 7 regions liberated. Next: chapter ${here + 1}, ${herChapter.title}.`
 
   return (
-    <figure className="cmp-map" data-free={freedCount} data-phase={phase}>
+    <figure className="cmp-map" data-free={freedCount} data-phase={phase} data-lit-chapter={litChapter && !(celebrate && phase !== 'done') ? litChapter.id : undefined} data-chosen={chosen && litChapter ? 'true' : undefined}>
       <svg ref={svgRef} className="cmp-map-svg" viewBox={`-160 -150 320 ${296 + extra}`} preserveAspectRatio={host ? "xMinYMin meet" : undefined} role="img" aria-label={label}>
         <defs>
           <pattern id="cmp-hold-hatch" width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
@@ -555,7 +565,7 @@ export default function CampaignMap({
           // Plan item 248: freed (full colour, a market), current (the next chapter's home), locked (Hollowell's grey).
           const state = isFree ? 'freed' : nextHomes.has(id) ? 'current' : 'locked'
           return (
-            <g key={id} data-region={id} data-state={state} data-liberated={isFree ? 'true' : 'false'} data-lit={litHomes.has(id) ? 'true' : undefined} className={cls} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})`}>
+            <g key={id} data-region={id} data-state={state} data-liberated={isFree ? 'true' : 'false'} data-lit={litHomes.has(id) ? 'true' : undefined} data-play={playOf(id)} className={cls} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})`}>
               <polygon points={hexPoints(MAP_FACE_R)} className="cmp-map-ground" />
               {/* The board's own painted ground for this region type, scaled down to the map's hex. */}
               <g transform={`scale(${GROUND_SCALE.toFixed(4)})`} className="cmp-map-paint">
@@ -572,6 +582,8 @@ export default function CampaignMap({
                 <polygon points={hexPoints(MAP_FACE_R)} fill="url(#cmp-wrap-film)" />
                 <polygon points={hexPoints(MAP_FACE_R)} fill="url(#cmp-wrap-streak)" />
               </g>
+              <polygon points={hexPoints(MAP_FACE_R)} className="cmp-map-veil" />
+              <polygon points={hexPoints(MAP_FACE_R - 3.2)} className="cmp-map-field" />
             </g>
           )
         })}
@@ -604,7 +616,7 @@ export default function CampaignMap({
           const post = postAt(id)
           const showPost = !isFree && id !== herHome
           return (
-            <g key={id} className={`cmp-map-dress ${isFree ? 'is-free' : 'is-held'}${flooding.has(id) ? ' is-flooding' : ''}`} aria-hidden="true">
+            <g key={id} className={`cmp-map-dress ${isFree ? 'is-free' : 'is-held'}${flooding.has(id) ? ' is-flooding' : ''}`} data-play={playOf(id)} aria-hidden="true">
               {/* item 885: the glass's shards fall over the neighbouring land, under the landmarks and names */}
               {flooding.has(id) && phase !== 'before' && (
                 <g transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})`}>

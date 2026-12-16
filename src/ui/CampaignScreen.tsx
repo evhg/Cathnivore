@@ -956,6 +956,7 @@ export default function CampaignScreen({
         departing={departing?.id}
         // Plan item 607: at rest a desktop lights the next chapter's regions too, as the phone lights its open one.
         lit={pointed ?? (phone ? open : next?.id)}
+        chosen={(pointed ?? (phone ? open : next?.id)) !== next?.id}
         host={wide ? host : undefined}
         onPick={phone ? (c) => pick(c.id) : undefined}
         picked={phone ? open : undefined}

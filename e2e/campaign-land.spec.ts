@@ -15,6 +15,9 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.goto('/')
       await page.getByRole('button', { name: 'Campaign' }).click()
       await expect(page.locator('.cmp-map')).toHaveAttribute('data-phase', 'done')
+      // the pointer off the chapters, so the map is at rest (item 1007 veils the land a pointed chapter doesn't play on)
+      await page.mouse.move(1, 1)
+      await expect(page.locator('.cmp-map')).not.toHaveAttribute('data-chosen', 'true')
       // only the tiles (land, tint and glass): names, landmarks, pins and roads hidden
       await page.addStyleTag({ content: '.cmp-map-svg > :not([data-region]):not(defs) { visibility: hidden !important; } .cmp-map-svg * { transition: none !important; animation: none !important; }' })
       await page.waitForTimeout(300)

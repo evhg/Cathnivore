@@ -2553,3 +2553,26 @@ html[data-arrived] #root > * { animation: cmp-arrive 300ms ease-out both; }
   .cmp-sealed-wax { width: 34px; height: 34px; }
   .cmp-sealed-when { display: none; }
 }
+
+/* Plan item 1007: the lit chapter's whole field. Its home regions glow (above); the rest of the board it plays on wears
+   a dashed wheat border inside the hex; the regions it doesn't play on recede under a paper veil, their landmarks and
+   buildings faded, their names kept, once the player points at or picks a chapter (at rest the map keeps its colour). 400 ms; reduced motion keeps the fade (no movement here). */
+.cmp-map-veil { fill: var(--paper); opacity: 0; pointer-events: none; transition: opacity 400ms ease-out; }
+.cmp-map-field {
+  fill: none;
+  stroke: var(--wheat);
+  stroke-width: 2.4;
+  stroke-dasharray: 5 3.5;
+  stroke-linejoin: round;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms ease-out;
+}
+.cmp-map-hex[data-play='field'] > .cmp-map-field { opacity: 1; }
+.cmp-map[data-lit-chapter][data-chosen] .cmp-map-hex:not([data-play]) > .cmp-map-veil { opacity: 0.5; }
+.cmp-map-dress :is(.cmp-landmark, [data-building], .cmp-bunting, .cmp-tape) { transition: opacity 400ms ease-out; }
+.cmp-map[data-lit-chapter][data-chosen] .cmp-map-dress:not([data-play]) :is(.cmp-landmark, [data-building], .cmp-bunting, .cmp-tape) { opacity: 0.45; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .cmp-map-veil { fill: var(--surface); }
+}
+:root[data-theme='dark'] .cmp-map-veil { fill: var(--surface); }
