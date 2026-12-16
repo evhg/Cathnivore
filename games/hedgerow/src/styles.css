@@ -7564,7 +7564,7 @@ img.act-scene {
   }
   .strip-pip[data-state="won"] .pip-disc { background: var(--pasture); color: var(--pasture-ink); box-shadow: inset 0 0 0 1.5px var(--pasture-ink); }
   .strip-pip[data-gold] .pip-disc { box-shadow: inset 0 0 0 2px var(--brass-mid), 0 0 0 1px var(--brass); }
-  .strip-pip[data-state="locked"] .pip-disc { background: var(--paper-shade); color: var(--ink-3); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--oak-lo) 40%, transparent); }
+  .strip-pip[data-state="locked"] .pip-disc { background: var(--paper-shade); color: var(--ink-2); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--oak-lo) 40%, transparent); }
   .strip-pip[data-state="next"] .pip-disc {
     width: 30px;
     height: 30px;
