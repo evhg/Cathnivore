@@ -1705,6 +1705,10 @@ export function buildRung(kind: EnemyKind): THREE.Group | null {
         for (const x of [-0.33, -0.1, 0.13]) g.add(rot(box(0.19, 0.17, 0.02, plate, x, 0.1, side * 0.225), side * 0.38));
       for (const side of [-1, 1]) g.add(rot(box(0.02, 0.24, 0.24, plate, 0.53, 0.04, side * 0.085), 0, -side * 0.62, 0));
       g.add(box(0.5, 0.05, 0.3, plate, -0.14, 0.49, 0), box(0.3, 0.06, 0.22, metal("#7d8894", 0.3), -0.18, 0.54, 0));
+      // Plan item 999: what the field camera sees of it is that roof, so it carries the hazard marks of an armoured
+      // truck: a yellow edge down each side of the lower plate, and dark seams across the upper one.
+      for (const side of [-1, 1]) g.add(livery(box(0.48, 0.006, 0.03, gloss("#f2c230"), -0.14, 0.54, side * 0.13)));
+      for (const x of [-0.26, -0.18, -0.1]) g.add(livery(box(0.008, 0.004, 0.22, matte("#3a4048", 0.5), x, 0.6, 0)));
       for (const x of [-0.32, -0.12, 0.35]) for (const side of [-1, 1]) g.add(wheel(0.075, x, side * 0.17));
       g.add(box(0.74, 0.04, 0.3, matte("#26282d", 0.6, false), 0.02, 0.04, 0));
       return g;
@@ -1748,6 +1752,8 @@ export function buildRung(kind: EnemyKind): THREE.Group | null {
       for (const side of [-1, 1]) g.add(box(0.36, 0.07, 0.005, glass("#3d5c78"), -0.05, 0.245, side * 0.131), ball(0.022, glow("#fff2b0", 2.5), 0.45, 0.15, side * 0.1, 0), ...tailLights(-0.45, 0.15, 0.3));
       for (const side of [-1, 1]) g.add(box(0.8, 0.02, 0.006, glow("#d4ae58", 0.9), 0, 0.17, side * 0.153));
       g.add(box(0.005, 0.07, 0.22, glass("#3d5c78"), 0.165, 0.235, 0));
+      // Plan item 999: the field camera sees its black roof, so the gold pinstripes run over it too.
+      for (const side of [-1, 1]) g.add(livery(box(0.36, 0.004, 0.012, glow("#d4ae58", 0.9), -0.05, 0.33, side * 0.08)));
       for (const x of [-0.3, 0.3]) for (const side of [-1, 1]) g.add(wheel(0.07, x, side * 0.15));
       return g;
     }
@@ -1792,6 +1798,10 @@ export function buildRung(kind: EnemyKind): THREE.Group | null {
         g.add(mesh(geo("quadrotor", () => new THREE.CylinderGeometry(0.09, 0.09, 0.005, 12)), matte("#5d666e", 0.5), x, 0.1, z));
       }
       g.add(box(0.2, 0.14, 0.2, matte("#c79a62"), 0, -0.2, 0), box(0.21, 0.03, 0.03, matte("#e0c48a"), 0, -0.13, 0));
+      // Plan item 999: Hollowell's ring on top, as on the box lorry's roof: from the field camera the quad is its top.
+      g.add(livery(cyl(0.085, 0.085, 0.006, matte("#fbf7ee", 0.45), 0, 0.08, 0, 16)));
+      g.add(livery(cyl(0.062, 0.062, 0.008, glow("#5ab0ff", 2), 0, 0.083, 0, 16)));
+      g.add(livery(cyl(0.034, 0.034, 0.01, matte("#fbf7ee", 0.45), 0, 0.085, 0, 12)));
       return g;
     }
     default:

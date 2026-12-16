@@ -10,7 +10,9 @@ await p.goto(`${base}/hedgerow/?sandbox=1&level=27`)
 await p.waitForFunction(() => !!window.hedgerow?.game(), null, { timeout: 120000 })
 await p.addStyleTag({ content: '#intro { display: none !important; }' })
 await p.waitForFunction(() => window.hedgerow.camSettled?.() ?? true, null, { timeout: 60000 }).catch(() => {})
-await p.evaluate(() => { const h = window.hedgerow; for (const [k, d] of [['lorry', 6], ['sprinter', 7.2], ['artic', 8.6], ['quad', 10]]) h.spawn(k, d); h.freeze?.(); const r = h.renderer(); r.zoomBy?.(2.6) })
+// KINDS='[["steel",6],...]' spawns other rungs.
+const kinds = JSON.parse(process.env.KINDS ?? 'null') ?? [['lorry', 6], ['sprinter', 7.2], ['artic', 8.6], ['quad', 10]]
+await p.evaluate((kinds) => { const h = window.hedgerow; for (const [k, d] of kinds) h.spawn(k, d); h.freeze?.(); const r = h.renderer(); r.zoomBy?.(2.6) }, kinds)
 await p.waitForTimeout(9000)
 await p.screenshot({ path: process.argv[2], timeout: 120000 })
 await b.close()
