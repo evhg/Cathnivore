@@ -69,7 +69,7 @@ Costs are rough, at API prices.
 ## Order of work
 
 1. ~~Cath pilot~~ (done 2026-12-16).
-2. **Measurement** (goal 4), so every later step is judged against real numbers. Built on `build` (2026-12-16); it starts counting with the next release.
+2. ~~Measurement~~ (goal 4): live since 2026-12-16. A first week of numbers comes next; every later step is judged against them.
 3. **A third pass on Cath.** The site and the flagship game both stand on a Cath that looks good, and the pilot's does not yet. Try the generated route once more with drawings made for 3D (front, side, back; longer limbs) and a multi-view generator; fall back to a Cath built part by part in Blender by script if she still reads as a doll.
 4. **The 3D site's first room** (goal 1), once step 3 gives a Cath worth putting in it.
 5. **The game's vertical slice** (goal 3), then **the incubator kit** (goal 5).
@@ -77,12 +77,13 @@ Costs are rough, at API prices.
 ## Open decisions (the owner's)
 
 - ~~Measurement against the "no tracking" promise.~~ **Decided 2026-12-16: "add anonymous counts".** Built as `shared/count/count.ts`: visits and plays counted through Vercel Web Analytics (free plan, no cookies, nothing that identifies a player), with the privacy page, the title footer and their tests rewritten in the same change. Anything beyond that (sign-in, identifying a player, a paid plan) is a new decision.
-- **The unreleased lane work.** `build` is 161 code commits ahead of the live site (everything since the 2026-12-10 release, including two slices of the unfinished item 1009). E2E is red on its last code commit, so a release ships the newest commit that passed or needs a fix first. Release it once through the gates, or leave the live site as it is.
+- ~~The unreleased lane work.~~ **Decided 2026-12-16: "Release build".** Released the same day.
 - **Which game** the flagship is (goal 3).
 - **Sign-off on the lower-level goals** above.
 
 ## Status
 
 - **2026-12-16:** lanes A and B closed (lane A's routine deleted by the owner, lane B's switched off, the weekly budget checker off). Goals set. **Cath pilot finished** (`docs/pilots/cath-3d/`): a rigged, animated 3D Cath from our own drawing with free tools (a Hugging Face generator, Blender by script, Three.js), 0.8 MB, two animations. Verdict: the method works end to end, but she reads as a vinyl doll and does not beat the code-built Cath in NIGHT SHIFT, so nothing is wired in.
-- **2026-12-16, later:** anonymous counts built (`shared/count/count.ts`, `/privacy` rewritten); the red E2E on `build` fixed (a Hedgerow contrast miss). Not live until a release.
-- **Next:** the owner's go for a release (it carries the lanes' unreleased work too), a first week of numbers, then the third pass on Cath.
+- **2026-12-16, later:** anonymous counts built (`shared/count/count.ts`, `/privacy` rewritten); the red E2E on `build` fixed (a Hedgerow contrast miss). 
+- **2026-12-16 15:27 UTC: released** (`1afd867fe`, the owner's go): the counts, the new privacy page and the lanes' unreleased work are live.
+- **Next:** a first week of numbers, then the third pass on Cath.
