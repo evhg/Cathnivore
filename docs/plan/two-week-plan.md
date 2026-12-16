@@ -9470,7 +9470,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** a test hook fires each of the five events and the portrait's `data-expr` changes within 250 ms; captions 2 lines at most, never over the compass, waypoint or touch controls at D or P; reduced motion fades only.
 - **Size:** 3
 
-## 1007. [ ] Cathnivore campaign: the map tells the campaign *(plan1216b)*
+## 1007. [ ] Cathnivore campaign: the map tells the campaign *(plan1216b)* *(lane A, in progress)*
 - **Today** (cath-campaign-D/P): at D the map (60-705 x 170-860) is a static legend, seven even pastels with numbered dots and one leaf pin; chapters 2-6 identical envelopes on a dotted rail (965-1010 x 380-840); picking chapter 1 lights nothing on the map; at P one chapter card shows (18-345 x 560-830). VISION: choreographed moments; the table is the hero.
 - **Build:** picking or hovering a chapter lights its regions and draws its route on the map; liberated regions warm paper with bunting, Hollowell's held ones glossy and clinical; finishing a chapter plays a 600-1200 ms moment (a seal on the envelope, bunting along the route to the next number, Cath's line).
 - **Accept:** chapter N lights exactly its spec's regions (a data attribute) at D and P; a seeded save with two chapters won shows 2+ liberated regions and node 3 active; the moment 600-1200 ms, a fade under reduced motion.
