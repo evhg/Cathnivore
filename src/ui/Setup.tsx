@@ -63,6 +63,8 @@ export default function Setup({ onStart }: Props) {
   // Plan item 461: on a phone and a tablet the setup is three swiped steps (who, where, how hard) under a dot rail; the
   // track's scroll position is the step, so a swipe, a rail tap or a keyboard focus landing in a panel all agree.
   const [step, setStep] = useState(0);
+  // Plan item 1003: on a phone's step 1 a new pick greets from beside the opening board.
+  const stageHello = usePickHello(producers);
   // Plan item 572: on a phone a picked producer's rule is read on a tap of their power's stamp, in Cath's bubble.
   const [rule, setRule] = useState<ProducerId | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -774,6 +776,7 @@ export default function Setup({ onStart }: Props) {
             at Cath's stall's posts; a new pick steps in. Decoration: the picker below names them. */}
         <div
           className="setup-stage-pair"
+          data-hello={stageHello ?? undefined}
           aria-hidden="true"
           data-count={producers.length}
         >
@@ -790,6 +793,17 @@ export default function Setup({ onStart }: Props) {
               />
             </span>
           ))}
+          {/* ...and a new pick says hello from beside the board for a moment, as D's do in Cath's stall bubble. */}
+          {stageHello && (
+            <span
+              key={stageHello}
+              className="stage-pair-hello"
+              data-side={producers.indexOf(stageHello) === 0 ? "left" : "right"}
+            >
+              <b>{shortName(PRODUCERS[stageHello].name)}</b> “
+              {STALL_HELLO[stageHello]}”
+            </span>
+          )}
         </div>
         {/* Plan item 893: on a short phone a tall board (the Long Coast at 360x780) sets its names at 9 px in this
             stage; a tap opens it full screen, where they read at 12 px or more. */}
@@ -1200,6 +1214,22 @@ const POWER_EXAMPLE: Record<ProducerId, string> = {
   sol: "Public Trust +1, or 2 Goodwill.",
 };
 
+/** Plan items 784 and 1003: a single new pick (not the first render's pair) says hello for 2.6 s. */
+function usePickHello(producers: readonly ProducerId[]): ProducerId | null {
+  const prev = useRef(producers);
+  const [hello, setHello] = useState<ProducerId | null>(null);
+  useEffect(() => {
+    const was = prev.current;
+    prev.current = producers;
+    const added = producers.filter((id) => !was.includes(id));
+    if (added.length !== 1) return;
+    setHello(added[0]!);
+    const t = window.setTimeout(() => setHello(null), 2600);
+    return () => window.clearTimeout(t);
+  }, [producers]);
+  return hello && producers.includes(hello) ? hello : null;
+}
+
 /** Plan item 784: what a producer says stepping into the stall, in their own voice (`producerLines.ts`). */
 const STALL_HELLO: Record<ProducerId, string> = {
   mara: "Count me in. Bring the paperwork.",
@@ -1387,15 +1417,14 @@ function SetupCath({
 }) {
   const cath = setupCath(producers, difficulty, PRODUCER_NAMES);
   // Plan item 784: a single new pick says hello from their post (2.6 s); an unpicked figure fades out (240 ms).
+  const hello = usePickHello(producers);
   const prev = useRef(producers);
-  const [hello, setHello] = useState<ProducerId | null>(null);
   const [leaving, setLeaving] = useState<
     Array<{ id: ProducerId; side: "left" | "right" }>
   >([]);
   useEffect(() => {
     const was = prev.current;
     prev.current = producers;
-    const added = producers.filter((id) => !was.includes(id));
     const gone = was
       .slice(0, 2)
       .flatMap((id, i) =>
@@ -1404,10 +1433,6 @@ function SetupCath({
           : [{ id, side: i === 0 ? ("left" as const) : ("right" as const) }],
       );
     const timers: number[] = [];
-    if (added.length === 1) {
-      setHello(added[0]!);
-      timers.push(window.setTimeout(() => setHello(null), 2600));
-    }
     if (gone.length) {
       setLeaving(gone);
       timers.push(window.setTimeout(() => setLeaving([]), 240));
@@ -1423,7 +1448,7 @@ function SetupCath({
           keeps the small size, so it never reaches the card */}
       <p
         className="setup-cath-says"
-        data-hello={hello && producers.includes(hello) ? hello : undefined}
+        data-hello={hello ?? undefined}
         data-long={event.length + cath.line.length > 170 || undefined}
       >
         <span className="says-cath">
@@ -1435,7 +1460,7 @@ function SetupCath({
         </span>
         {/* Plan item 784: a new pick greets in the stall's bubble for a moment, over Cath's line (kept, so the bubble
             keeps its size), then she has her say again. */}
-        {hello && producers.includes(hello) && (
+        {hello && (
           <span key={hello} className="says-hello" aria-hidden="true">
             <b className="says-hello-who">{shortName(PRODUCERS[hello].name)}</b>{" "}
             “{STALL_HELLO[hello]}”

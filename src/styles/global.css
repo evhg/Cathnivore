@@ -6442,3 +6442,22 @@ html.no-animations .end-pennant, html.no-animations .end-screen-map .liberate-bl
   .setup[data-steps] .stall-pair-fig[data-side='right'] { right: -22px; }
   .setup[data-steps] .setup-cath-stand .cath-art.cath-art { margin-bottom: -44px; }
 }
+/* Plan item 1003 (slice 3): on an upright phone's step 1 a new pick says hello in a small bubble over the board's
+   upper corner on their side, for the 2.6 s D gives the stall's bubble; the picker below names them for good. */
+.stage-pair-hello { display: none; }
+@media (max-width: 599px) and (orientation: portrait) {
+  .setup[data-phone-steps][data-step="1"] .stage-pair-hello {
+    display: block; position: absolute; top: 34px; max-width: min(58vw, 220px); padding: 6px 10px; border-radius: 12px;
+    background: var(--paper-hi); color: var(--ink); font-family: var(--font-display); font-style: italic; font-size: var(--fs-small); line-height: 1.25;
+    box-shadow: 0 4px 10px color-mix(in srgb, var(--ink) 22%, transparent), 0 0 0 1px var(--rule);
+    animation: stall-hello 2600ms ease both;
+  }
+  /* (over the Enlarge lens while it speaks; taps still pass through to it) */
+  .setup[data-phone-steps][data-step="1"] .setup-stage-pair[data-hello] { z-index: var(--z-map-fx); }
+  .setup[data-phone-steps] .stage-pair-hello b { display: block; font-family: var(--font-ui); font-style: normal; font-size: var(--fs-label); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soil); }
+  .setup[data-phone-steps] .stage-pair-hello[data-side='left'] { left: 12px; border-bottom-left-radius: 3px; }
+  .setup[data-phone-steps] .stage-pair-hello[data-side='right'] { right: 12px; border-bottom-right-radius: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .setup[data-phone-steps] .stage-pair-hello { animation: none; }
+}
