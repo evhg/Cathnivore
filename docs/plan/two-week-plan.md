@@ -9442,7 +9442,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept (390x844, fresh game, no taps):** every region Hollowell targets this round marked on the board, the three actions' verbs readable from the chip (icons 16 px+); no stamp over a region's name or a piece; the board's box unchanged from item 997; D unchanged.
 - **Size:** 2
 
-## 1003. [ ] Cathnivore phone setup: three staged pages, like D's stall *(plan1216a)*
+## 1003. [ ] Cathnivore phone setup: three staged pages, like D's stall *(plan1216a)* *(lane A, in progress)*
 - **Today** (cath-setup-P): the board preview is a ~50 px thumbnail (70-120 x 105-155); the steps collapse into pennant labels ("Who's at the stall / The Ring / Normal", 5-345 x 160-182); the board choice and Hollowell's memo are hidden; below, four producer cards and two text rows read as a form. D is a three-step stall. VISION: "Nothing looks like a default form."
 - **Build:** a swipeable three-page phone setup mirroring D: 1 Who (Cath and the two picked producers at the stall, the picker beneath), 2 Where (the board preview 300 px+ wide with the map chips), 3 Hollowell's memo with its difficulty stamps; a sticky Open button across all three, its label once (see 1005 line 5).
 - **Accept (390x844):** each page fits without scrolling; step 2's preview 300 px+ wide; every option on D reachable; setup specs P pass, D unchanged.
