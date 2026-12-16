@@ -302,7 +302,9 @@ export class Arm {
       if (D.nails) add(chain[2]!, sphere(r * 0.72, phone), D.nails, { p: [0, lens[2] * 0.62, r * 0.6], s: [0.95, 1.45, 0.34] });
     });
     {
-      const d = digit([...THUMB], [0.0108, 0.0095, 0.0088, 0.0079], { seg: dSeg, step: dStep, root: 0.012, flat: 0.84, detail: !phone });
+      // Plan item 995: its root stub 6 mm into the palm (was 12): with the fist's thumb turned across the handle
+      // (-1.2 rad), the longer stub's blend into the hand pushed a dark spike out of the back of the glove.
+      const d = digit([...THUMB], [0.0108, 0.0095, 0.0088, 0.0079], { seg: dSeg, step: dStep, root: 0.006, flat: 0.84, detail: !phone });
       const cut = D.bareFrom === null ? null : D.bareFrom * 1.3;
       add(thumb[0]!, d.geo, D.handFin, undefined, chainSkin(hand, thumb, [THUMB[0], THUMB[0] + THUMB[1]], d.along, 0.009), cut === null ? undefined : (i) => (d.along[i]! > cut ? ARM_SKIN : null));
       if (cut !== null) add(thumb[0]!, tube(0.004, 0.0118, 0.0114, { seg: phone ? 8 : 12, caps: false, phone }), D.handFin, { p: [0, cut, 0], s: [1, 1, 0.84] });

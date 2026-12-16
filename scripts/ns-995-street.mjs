@@ -9,7 +9,7 @@ for (const [s, [opts, q]] of Object.entries(sizes)) {
   if (process.env.ONLY && !process.env.ONLY.includes(s)) continue
   const p = await b.newPage(opts)
   await p.addInitScript((q) => localStorage.setItem('cathode:prefs:v1', JSON.stringify({ adult: true, intensity: 'full', quality: q })), q)
-  await p.goto(`${base}/nightshift/?play&class=ghost&rs=0.5`)
+  await p.goto(`${base}/nightshift/?play&class=ghost&rs=0.5${process.env.Q ?? ''}`)
   await p.waitForFunction(() => (window.cathode?.stats?.frames ?? 0) >= 3 && !!document.getElementById('loading')?.hidden, null, { timeout: 400000 }).catch(() => console.log(s, 'no frames'))
   // A first input raises the weapon (item 639 holds it low until then), as plan-shots does.
   await p.evaluate(() => { if (window.cathode) window.cathode.input.forced = { reload: true } })
