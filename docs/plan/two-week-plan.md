@@ -1,6 +1,6 @@
 # Two-week plan (2026-11-01 to 2026-11-15, extended 2026-11-02 twice)
 
-Planning: lane B, 2026-12-16T03:30Z
+
 
 
 
@@ -9429,3 +9429,37 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 6. *(done by item 997: the sliver (slice 3), Injunction whole at rest (phone-hand-whole), the intent strip folded into Pell's chip (slice 1))* cath-game-P (CSS): a stray card sliver at the hand row's left (0-10 x 670-770) and Injunction cut at 385-390; the Scout intent card (218-315 x 68-108) butts G. Pell's portrait.
 7. *(done 2026-12-12 06:25 lane A: the guide runs 12 px in from the screen's edge (was 8, its halo grazed it) and lands on the Campaign sign's top pointing down, its tip 3 px above it (was 8 px above, aimed down-left into the board's corner); `pointerPath` unit test checks the head points down; title-first P+D pass; shots scratchpad t390/t390a, t360a)* cath-title-P (CSS): the dotted guide from Cath's bubble runs down the right edge (370-390 x 220-600), partly off screen, its head (~345, 595) pointing into the board, not at the Campaign sign (610-665).
 8. *(done 2026-12-12 lane A: the deck's chevron moved off the gap and the peek onto the open card's own right edge beside its print, 5 px clear of the next card's strip, so the peek reads as a whole card; campaign-deck-phone, -prints, -cath, -map P pass (local reds identical on base: campaign-map:218, chapter-seals:16); shots scratchpad c390/c390a, c360a, c430a)* cath-campaign-P (CSS): the '›' button (350-375 x 680-705) sits on the peeking next card (355-390), so the card looks clipped, not peeking.
+
+## 1001. [ ] Runnel: the solve staged, the board kept whole and the garden clear *(plan1216a)*
+- **Today** (runnel-solved-D, shots plan1216, CSS px): at solve the board shrinks from about 850 px wide (x 470-1330) to about 460 (690-1150); the result card (540-1180 x 598-835) covers the lower third, the river's run to Bea's garden among it; Bea (1290-1400 x 760-830) sits in the corner beside the card. At P the board shrinks too, a blank band at y 590-700, and the card takes y 705-835. VISION: "Choreographed moments... a small staged moment, with timing, easing and a payoff, never just a text line." (Item 992 staged the surge and Bea's run; this is the framing round it.)
+- **Build:** the board holds its size through the solve; the surge (item 992) runs, then the camera eases toward the garden; the result card arrives only after Bea's reaction and docks where it covers neither the board nor the garden (D: the left rail or top right; P: a bottom sheet under 30% of the height). Reduced motion: a fade.
+- **Accept:** at D after the sequence Bea's garden box (200x120+) is 0% under the card and the board's width is 90%+ of its pre-solve width; at P the card is 250 px tall or less and the garden shows above it; runnel shotwin/walker specs P+D.
+- **Size:** 2
+
+## 1002. [ ] Cathnivore phone: Hollowell's next moves marked on the map *(plan1216a)*
+- **Today** (cath-game-P): D's Quarterly Plan (1135-1335 x 15-245) names Squeeze, Expand Rivermead + Oakvale and Scout with timers; at P item 997 folded it into Pell's chip (320-385 x 65-180, three pips), and nothing on the map says which regions are threatened. VISION: the table is the hero, big, rich, legible.
+- **Build:** keep 997's chip (the board's height is won); put the plan on the map instead: a glossy orange Hollowell stamp (Expand) or hatching (Squeeze) on each targeted region, a small timer pip on it; the chip's pips carry the verb's icon. Tapping a stamp opens the plan sheet at that line.
+- **Accept (390x844, fresh game, no taps):** every region Hollowell targets this round marked on the board, the three actions' verbs readable from the chip (icons 16 px+); no stamp over a region's name or a piece; the board's box unchanged from item 997; D unchanged.
+- **Size:** 2
+
+## 1003. [ ] Cathnivore phone setup: three staged pages, like D's stall *(plan1216a)*
+- **Today** (cath-setup-P): the board preview is a ~50 px thumbnail (70-120 x 105-155); the steps collapse into pennant labels ("Who's at the stall / The Ring / Normal", 5-345 x 160-182); the board choice and Hollowell's memo are hidden; below, four producer cards and two text rows read as a form. D is a three-step stall. VISION: "Nothing looks like a default form."
+- **Build:** a swipeable three-page phone setup mirroring D: 1 Who (Cath and the two picked producers at the stall, the picker beneath), 2 Where (the board preview 300 px+ wide with the map chips), 3 Hollowell's memo with its difficulty stamps; a sticky Open button across all three, its label once (see 1005 line 5).
+- **Accept (390x844):** each page fits without scrolling; step 2's preview 300 px+ wide; every option on D reachable; setup specs P pass, D unchanged.
+- **Size:** 3
+
+## 1004. [ ] Hedgerow phone: every seed in one build sheet *(plan1216a)*
+- **Today** (hedge-l27-3d-P, -2d-P, l34-2d-P): the tray (8-375 x 708-775) shows three tower cards and a sliver, with a '3/10' pager; labels touch the card edges; D shows all 10 with prices and Cath's pick. The HUD stack (y 672-844) is dense. VISION: "Everything responds... no dead clicks."
+- **Build:** tapping an empty plot opens a two-row sheet of every unlocked tower (icon, role chip, price, affordable or not), Cath's pick ringed; it replaces the carousel, the freed height going to the field.
+- **Accept (390x844):** all unlocked towers visible at once without paging; labels 12 px+ with 4 px padding; the field 50 px+ taller; a tower placed in two taps or fewer; hedgerow shop/tray specs P pass, D unchanged.
+- **Size:** 3
+
+## 1005. [ ] Critique bug batch *(plan1216a)*
+1. portfolio-D: "155 sessions" in the strip header (315-590 x 728-744) against "154 Sessions, last 7 days" in the footer (250-425 x 868-890): one count, one source.
+2. hedge-l27-2d-P (195-243 x 642-672): the '149 TO GO' counter pale grey on white (under AA) and clipped by the field's foot; same grey at D (525-590 x 770-840).
+3. hedge-l27-2d-P (142-230 x 505-535, 20-95 x 230-420): queued lorry sprites drawn over each other, uncountable.
+4. ns-title-P (363-390 x 590-625): the List's fourth card cut at the right edge; the strip slices Cath's coat at mid-thigh (15-375 x 650-810).
+5. cath-setup-P (15-375 x 785-835) and -D (1075-1345 x 790-860): the start button reads "OPEN Start", two labels for one action.
+6. runnel-P (125-375 x 645-730): Cath's tip bubble covers the '0/12 fields' bar and the board's garden corner.
+7. cath-game-P (5-80 x 487-625): Cath squeezed behind the resource strip, the Bea drawing over her knees.
+8. cath-game-D (1405-1425 x 12-30): the Market '1' badge clipped by the viewport's top.
