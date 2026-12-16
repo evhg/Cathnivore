@@ -6616,7 +6616,9 @@ function syncDepots(g: Game): void {
         b.textContent = n;
         // Plan item 916: a clinical tick as the count steps down: 120 ms, linear, no overshoot; none under reduced motion
         if (was !== undefined && Number(n) < Number(was) && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-          b.animate([{ transform: "translateY(-0.18em)", opacity: 0.55 }, { transform: "none", opacity: 1 }], { duration: 120, easing: "linear" });
+          // (plan item 1005: no fade in the step: at 0.55 the count read 3.6:1 grey on the white whenever a shot or a
+          // busy lane caught a tick; the drop alone marks it)
+          b.animate([{ transform: "translateY(-0.18em)" }, { transform: "none" }], { duration: 120, easing: "linear" });
       }
       const w = board.querySelector<HTMLElement>(".depot-next")!;
       if (w.textContent !== word) w.textContent = word;
