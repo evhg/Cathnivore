@@ -4661,6 +4661,17 @@ export default function Game({ initial, seed, mode, onExit, onPlayAgain, onNewGa
                 : undefined
           }
           threat={pendingEnemyTurn.length > 0 || drag || selectedGroup ? undefined : planThreat}
+          onPlanStamp={
+            phoneTableFirst && !guidedActive && pendingEnemyTurn.length === 0 && !drag && !selectedGroup && !teammatePick
+              ? (slot) => {
+                  // Plan item 1002: a stamp opens the Quarterly Plan at its move, that move pinned (its targets traced).
+                  setPlanPeekSlot(null)
+                  setPlanHighlightSlot(slot)
+                  setPapersOpen(true)
+                  requestAnimationFrame(() => document.querySelector<HTMLElement>(`.plan-strip-item[data-slot="${slot}"] > button`)?.focus({ preventScroll: true }))
+                }
+              : undefined
+          }
           onSelect={
             selectedGroup
               ? (region) => {

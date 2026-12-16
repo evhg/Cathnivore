@@ -6,6 +6,9 @@ import { atTheEdge, gripStage, regionControl, squeezedLastTurn, type GripStage }
 import { COUNT_FROM, ENEMY_Y, outletStage, type OutletStage, PRODUCER_H, PRODUCER_W, PRODUCER_Y, STACK_H, STACK_W, pieceLayout, type PieceRect } from './pieceLayout'
 import { BOARD_LANDMARKS, boxAt, DRESSING_BOX, dressingSpot, LANDMARK_ART_H, landmarkMinScale, pickSpot, scaled } from './landmarkSpot'
 import { regionGround } from './regionGround'
+import { normalOffsets, stampRadiusPx, stampSpot } from './planStamp'
+import type { Box } from './landmarkSpot'
+import { PlanGlyph } from './icons/HollowellArt'
 import RegionGroundArt from './RegionGroundArt'
 import RegionFolk from './RegionFolk'
 import { folkScale, regionFolk } from './regionFolk'
@@ -108,6 +111,9 @@ interface Props {
   highlight?: RegionId[]
   /** Plan item 25: the plan card being looked at marks the hexes it will hit (`data-threat="squeeze"`). */
   threat?: { slot: 'squeeze' | 'expand' | 'scout'; regions: RegionId[] }
+  /** Plan item 1002: on an upright phone each region Hollowell's next Squeeze or Expand hits wears a stamp; a tap on
+   *  one opens the plan at that move. */
+  onPlanStamp?: (slot: 'squeeze' | 'expand', region: RegionId) => void
   onSelect?: (region: RegionId) => void
   /** Plan item 109: with nothing to pick, a tap on a region opens it up close (phones). */
   onInspect?: (region: RegionId) => void
@@ -930,7 +936,7 @@ export function TerrainArt({ type, id }: { type: RegionType; id: string }) {
   )
 }
 
-export default function Map({ state, enemyTurn, highlight, threat, onSelect, onInspect, inspected, faces, underNames, shortNames, centreLow, ghost, pick, aim, stamp, featured, aiming, onHoverRegion, showcase, peekPieces }: Props) {
+export default function Map({ state, enemyTurn, highlight, threat, onSelect, onInspect, inspected, faces, underNames, shortNames, centreLow, ghost, pick, aim, stamp, featured, aiming, onHoverRegion, showcase, peekPieces, onPlanStamp }: Props) {
   const active = state.config.activeRegions
   const layout = placedLayout(state.config.layout ?? 'ring', state.config.placement)
   const fit = layoutFit(layout, active)
@@ -1163,6 +1169,64 @@ export default function Map({ state, enemyTurn, highlight, threat, onSelect, onI
   // Gate 7 (2026-11-26): until the board is measured (the layout effect above, before the first paint) the svg is drawn
   // empty, at its CSS size, so the board is built once at its measured size rather than twice in the page's first task.
   if (hexPx === null) return <svg ref={svgRef} {...svgProps} />
+  // Plan item 63: a tile's piece tray (`pieceLayout`), sized to the hex as it renders on screen; the landmark takes the
+  // first flank spot clear of its slots.
+  const tileOf = (id: RegionId) => {
+    const r = state.regions[id]
+    const stalls = Object.entries(r.stalls).filter(([, n]) => (n ?? 0) > 0) as [ProducerId, number][]
+    const tray = pieceLayout(
+      {
+        outlets: r.outlets,
+        buyouts: r.buyouts,
+        doubt: r.doubt,
+        producers: stalls.length,
+        stallCounts: stalls.map(([, n]) => n),
+        scheme: false,
+        labelWidth: REGIONS[id].name.length * 8.6 + 16,
+        // Plan item 554: no room kept for a threat badge: item 550 made the target the hex's lit rim (threat-edge),
+        // so the badge box only cost a targeted hex's pieces their size.
+        badge: false,
+        landmark: BOARD_LANDMARKS[id],
+      },
+      hexPx,
+    )
+    // The landmark's flank spot, which the dressing and the ground marks also keep clear of.
+    return { tray, spot: pickSpot(tray.rects, 0, BOARD_LANDMARKS[id]) }
+  }
+  const tiles = new globalThis.Map(active.map((id) => [id, tileOf(id)] as const))
+  // Plan item 1002: where each targeted hex's stamp goes, clear of every plate and piece on it and round it.
+  const stampAt = new globalThis.Map<RegionId, { x: number; y: number; r: number; clear: boolean }>()
+  if (onPlanStamp) {
+    const rs = (stampRadiusPx(hexPx) * HEX_R) / hexPx
+    // a plate's status disc (item 550's size), which fitPlaques may put at either end
+    const sr = Math.max(13, (11.5 * HEX_R) / Math.max(24, hexPx))
+    const centres = new globalThis.Map(active.map((o) => [o, hexCenter(o, layout)] as const))
+    for (const id of active) {
+      if (!squeezeTargets.includes(id) && !expandTargets.includes(id)) continue
+      const { x, y } = centres.get(id)!
+      const hard: Box[] = []
+      const soft: Box[] = []
+      for (const o of active) {
+        const c = centres.get(o)!
+        const ox = c.x - x
+        const oy = c.y - y
+        if (Math.abs(ox) > HEX_R * 2.2 || Math.abs(oy) > HEX_R * 2.2) continue
+        const plateW = ((shortNames && SHORT_NAMES[o]) || REGIONS[o].name).length * 8.6 + 16
+        const ny = oy + (centreLow && o === 'kingsmarket' ? HEX_R * 0.34 : -HEX_R * 0.62)
+        hard.push({ x0: ox - plateW / 2 - 2 * sr - 8, y0: ny - 22, x1: ox + plateW / 2 + 2 * sr + 8, y1: ny + 10 })
+        const t = tiles.get(o)!
+        for (const p of t.tray.rects) if (p.kind !== 'label') hard.push({ x0: ox + p.x0, y0: oy + p.y0, x1: ox + p.x1, y1: oy + p.y1 })
+        if (t.spot) {
+          const b = boxAt(t.spot, t.spot.scale, BOARD_LANDMARKS[o])
+          soft.push({ x0: ox + b.x0, y0: oy + b.y0, x1: ox + b.x1, y1: oy + b.y1 })
+        }
+      }
+      const open = normalOffsets(RING_DISTANCE).map((d) => ![...centres.values()].some((c) => Math.hypot(c.x - x - d.x, c.y - y - d.y) < HEX_R * 0.5))
+      // the viewBox (less a margin) in this hex's units, through the board's fit
+      const vb = { x0: (-SIZE + 4 - fit.tx) / fit.k - x, x1: (SIZE - 4 - fit.tx) / fit.k - x, y0: (-SIZE + 16 - fit.ty) / fit.k - y, y1: (SIZE - 16 - fit.ty) / fit.k - y }
+      stampAt.set(id, { ...stampSpot(hard, soft, rs, open, vb), r: rs })
+    }
+  }
   return (
     <svg ref={svgRef} {...svgProps}>
       <RegionTextureDefs />
@@ -1216,26 +1280,7 @@ export default function Map({ state, enemyTurn, highlight, threat, onSelect, onI
         const control = regionControl(r)
         const dimmed = targeting && !highlighted.has(id)
         const glow = targeting && highlighted.has(id)
-        // Plan item 63: the tile's piece tray (`pieceLayout`), sized to the hex as it renders on screen; the landmark
-        // takes the first flank spot clear of its slots.
-        const tray = hexPx === null ? null : pieceLayout(
-          {
-            outlets: r.outlets,
-            buyouts: r.buyouts,
-            doubt: r.doubt,
-            producers: stalls.length,
-            stallCounts: stalls.map(([, n]) => n),
-            scheme: false,
-            labelWidth: REGIONS[id].name.length * 8.6 + 16,
-            // Plan item 554: no room kept for a threat badge: item 550 made the target the hex's lit rim (threat-edge),
-            // so the badge box only cost a targeted hex's pieces their size.
-            badge: false,
-            landmark: BOARD_LANDMARKS[id],
-          },
-          hexPx,
-        )
-        // The landmark's flank spot, which the dressing and the ground marks also keep clear of.
-        const spot = tray ? pickSpot(tray.rects, 0, BOARD_LANDMARKS[id]) : null
+        const { tray, spot } = tiles.get(id)!
         // Plan item 144: the event's dressing keeps to the hex's foot, but steps aside (and down in size) when the
         // stalls, pushed down the tile by Hollowell's stacks, reach there; it never meets a piece or the landmark.
         const dress =
@@ -1467,6 +1512,55 @@ export default function Map({ state, enemyTurn, highlight, threat, onSelect, onI
                   <title>{squeeze ? 'Hollowell squeezes here next' : 'Hollowell expands here next'}</title>
                   <polygon points={pts} fill="none" stroke={ink} strokeWidth={HEX_R * 0.2} strokeLinejoin="round" opacity={0.45} />
                   <polygon points={pts} fill="none" stroke={ink} strokeWidth={HEX_R * 0.07} strokeLinejoin="round" strokeDasharray={`${HEX_R * 0.32} ${HEX_R * 0.14}`} />
+                </g>
+              )
+            })()}
+
+            {/* Plan item 1002: the move's stamp on the rim, clear of the plate, the pieces and the landmark. */}
+            {onPlanStamp && stampAt.has(id) && (() => {
+              const slot = squeezeTargets.includes(id) ? 'squeeze' : 'expand'
+              const at = stampAt.get(id)!
+              const rs = at.r
+              const k = HEX_R / hexPx
+              const verb = slot === 'squeeze' ? 'squeezes' : 'expands into'
+              const label = `Hollowell ${verb} ${REGIONS[id].name} at round end. Open the plan.`
+              const open = (e: { stopPropagation: () => void }) => {
+                e.stopPropagation()
+                onPlanStamp(slot, id)
+              }
+              return (
+                <g
+                  className="plan-stamp"
+                  data-slot={slot}
+                  data-region={id}
+                  data-clear={at.clear || undefined}
+                  transform={`translate(${(x + at.x).toFixed(1)} ${(y + at.y).toFixed(1)})`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={label}
+                  onClick={open}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      open(e)
+                    }
+                  }}
+                >
+                  <title>{label}</title>
+                  {/* a hit area a finger can find (44 px) round the drawn seal */}
+                  <circle className="plan-stamp-hit" r={Math.max(rs, 22 * k)} />
+                  <g className="plan-stamp-press">
+                  <g transform={`rotate(-8) scale(${(rs / 20).toFixed(3)})`}>
+                    <circle className="plan-stamp-shadow" cy={1.6} r={20} />
+                    <circle className="plan-stamp-seal" r={20} />
+                    <circle className="plan-stamp-face" r={16.5} />
+                    <g transform="translate(-16.4 -16.4) scale(0.82)">
+                      <PlanGlyph kind={slot} />
+                    </g>
+                    <path className="plan-stamp-gloss" d="M-15 -7 A 16 16 0 0 1 15 -7 Q 0 -11 -15 -7 Z" />
+                  </g>
+                  </g>
                 </g>
               )
             })()}

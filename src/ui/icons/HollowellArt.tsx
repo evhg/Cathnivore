@@ -111,3 +111,9 @@ export function PlanArt({ kind, size }: { kind: PlanKind; size?: number }) {
     </Panel>
   )
 }
+
+/** Plan item 1002: a move's picture alone (its 40-unit box, no plastic panel), for a stamp drawn inside the board's SVG. */
+export function PlanGlyph({ kind }: { kind: PlanKind }) {
+  const Art = ART[kind]
+  return <Art />
+}

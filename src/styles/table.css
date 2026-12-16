@@ -8760,17 +8760,19 @@ html.no-animations .cath-dock[data-table-first] .cath-dock-line { animation: non
     height: 80%;
   }
 
-  /* The three pips: a row of glossy plastic studs under his nameplate, in conveyor order (Scout, Expand, Squeeze). */
+  /* The three pips: a row of glossy plastic studs under his nameplate, in conveyor order (Scout, Expand, Squeeze).
+     Plan item 1002: each stud is its move's own picture (18 px at 390 px), so the verbs read without opening the
+     plan; an empty slot's picture is greyed. The regions they hit are stamped on the board. */
   .papers-placard-slots {
     position: absolute;
-    left: 8%;
-    right: 8%;
-    bottom: 2px;
+    left: 2%;
+    right: 2%;
+    bottom: 1px;
     display: flex;
     flex-direction: row-reverse;
     justify-content: center;
-    gap: calc(var(--chip-w) / 14);
-    padding: calc(var(--chip-w) / 18) 0;
+    gap: calc(var(--chip-w) / 36);
+    padding: calc(var(--chip-w) / 36) calc(var(--chip-w) / 36);
     border-radius: 999px;
     background: linear-gradient(180deg, var(--corp-plaque-hi), var(--corp-acrylic-lo));
     box-shadow: inset 0 0 0 1px var(--corp-chrome), var(--e2);
@@ -8778,25 +8780,28 @@ html.no-animations .cath-dock[data-table-first] .cath-dock-line { animation: non
 
   .papers-placard-slot {
     flex: none;
-    width: calc(var(--chip-w) / 6);
-    height: calc(var(--chip-w) / 6);
+    width: calc(var(--chip-w) / 4);
+    height: calc(var(--chip-w) / 4);
     padding: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, white 70%, var(--hollowell)) 0 18%, var(--hollowell) 55%, var(--hollowell-lo));
+    border-radius: 28%;
+    background: none;
     box-shadow: 0 1px 1px color-mix(in srgb, var(--corp-slate) 40%, transparent);
   }
 
-  .papers-placard-slot[data-empty] {
-    background: var(--corp-lightbox);
-    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--corp-slate) 45%, transparent);
-  }
+  .papers-placard-slot[data-empty] { box-shadow: none; }
+  .papers-placard-slot[data-empty] svg.plan-art { filter: grayscale(1); opacity: 0.45; }
 
   .papers-placard-slot[data-hot] {
-    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, white 70%, var(--hollowell)) 0 18%, var(--hollowell) 55%, var(--hollowell-lo));
-    box-shadow: 0 0 0 2px var(--corp-plaque-hi), 0 0 0 3.5px var(--hollowell-ink);
+    background: none;
+    box-shadow: 0 0 0 1.5px var(--corp-plaque-hi), 0 0 0 3px var(--hollowell-ink);
   }
 
   .papers-placard-slot > * { display: none; }
+  .papers-placard-slot > .papers-placard-head,
+  .papers-placard-slot[data-more] > .papers-placard-head { display: block; width: 100%; height: 100%; padding: 0; }
+  .papers-placard-slot > .papers-placard-head b { display: none; }
+  .papers-placard-slot[data-more] .papers-placard-head svg.plan-art,
+  .papers-placard-slot .papers-placard-head svg.plan-art { display: block; width: 100%; height: 100%; }
 
   .papers-placard-name { bottom: 1px; }
 

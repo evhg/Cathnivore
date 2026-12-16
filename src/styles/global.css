@@ -2532,6 +2532,40 @@ html.no-animations .setup .difficulty-sheet { animation: none; }
     animation: none;
   }
 }
+/* Plan item 1002: Hollowell's next move stamped on each region it hits (upright phones): a glossy seal in Hollowell's
+   orange (Expand) or clay (Squeeze) round a white plastic face holding the move's picture. It presses in once. */
+.plan-stamp { cursor: pointer; }
+.plan-stamp-press {
+  transform-origin: 0 0;
+  animation: plan-stamp-in 420ms var(--ease-out) both;
+}
+.plan-stamp-hit { fill: transparent; }
+.plan-stamp-shadow { fill: color-mix(in srgb, var(--ink) 35%, transparent); }
+.plan-stamp-seal {
+  fill: var(--hollowell);
+  stroke: var(--hollowell-ink);
+  stroke-width: 1.6;
+}
+.plan-stamp[data-slot="squeeze"] .plan-stamp-seal {
+  fill: var(--clay-deep);
+  stroke: color-mix(in srgb, var(--clay-deep) 60%, var(--ink));
+}
+.plan-stamp-face {
+  fill: var(--plastic-white, var(--paper));
+  stroke: color-mix(in srgb, var(--hollowell-ink) 45%, transparent);
+  stroke-width: 1;
+}
+.plan-stamp-gloss { fill: color-mix(in srgb, white 70%, transparent); }
+.plan-stamp:focus-visible { outline: none; }
+.plan-stamp:focus-visible .plan-stamp-seal { stroke: var(--focus, var(--ink)); stroke-width: 3; }
+@keyframes plan-stamp-in {
+  from { opacity: 0; transform: scale(1.5); }
+  60% { opacity: 1; transform: scale(0.92); }
+  to { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-stamp-press { animation: none; }
+}
 .flight-trail {
   fill: none;
   stroke: var(--ink);
