@@ -9478,6 +9478,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 
 ## 1008. [ ] Portfolio: the game wall comes alive and Cath answers it *(plan1216b)*
 - **Today** (portfolio-D/P): four still tiles (D 630-1190 x 150-515); Cath (1200-1330 x 200-670) points at nothing, one fixed line in her bubble. VISION: "Everything responds... no dead clicks"; Cath the landing page's centrepiece.
+- **Note (lane A, 2026-12-16 06:35):** check first: `portfolio/src/main.ts` already turns her line (`SHOW_LINES`, item 454), face and gallery pointer (`aimAt`, item 778) to the print hovered or focused, and on a phone the prints play in turn with a short line (item 718). Measure what's missing (the critique's shot was at rest) before building; the loops may be the real gap.
 - **Build:** a tile on hover or focus plays a 3-5 s loop from its game's `?keyart` frame; Cath's line turns to that game and her arm and gaze to the tile; at P the loop starts as the card scrolls into view.
 - **Accept:** at D focusing each tile changes the bubble and lands her pointing vector inside its box; each loop 400 KB or less, lazy; reduced motion keeps the still; LCP under 2 s.
 - **Size:** 3
