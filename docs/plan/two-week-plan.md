@@ -9455,11 +9455,11 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Size:** 3
 
 ## 1005. [ ] Critique bug batch *(plan1216a)* *(lane B, in progress)*
-1. portfolio-D: "155 sessions" in the strip header (315-590 x 728-744) against "154 Sessions, last 7 days" in the footer (250-425 x 868-890): one count, one source.
+1. *(done 2026-12-16 lane B: one source already (the studio log's session count); the footer's count-up ran 900 ms + 25 ms a session, 4.8 s for 155, and the 3.5 s shot caught it at 154: now capped at 1.6 s (fx.ts counters); D at 3.5 s reads 155 twice)* portfolio-D: "155 sessions" in the strip header (315-590 x 728-744) against "154 Sessions, last 7 days" in the footer (250-425 x 868-890): one count, one source.
 2. hedge-l27-2d-P (195-243 x 642-672): the '149 TO GO' counter pale grey on white (under AA) and clipped by the field's foot; same grey at D (525-590 x 770-840).
 3. hedge-l27-2d-P (142-230 x 505-535, 20-95 x 230-420): queued lorry sprites drawn over each other, uncountable.
 4. ns-title-P (363-390 x 590-625): the List's fourth card cut at the right edge; the strip slices Cath's coat at mid-thigh (15-375 x 650-810).
-5. cath-setup-P (15-375 x 785-835) and -D (1075-1345 x 790-860): the start button reads "OPEN Start", two labels for one action.
+5. *(done 2026-12-16 lane B: the sign's kicker names the day, 'Market day' over 'Start' (was 'Open'); P and D shot, setup-desktop passes)* cath-setup-P (15-375 x 785-835) and -D (1075-1345 x 790-860): the start button reads "OPEN Start", two labels for one action.
 6. runnel-P (125-375 x 645-730): Cath's tip bubble covers the '0/12 fields' bar and the board's garden corner.
 7. cath-game-P (5-80 x 487-625): Cath squeezed behind the resource strip, the Bea drawing over her knees.
 8. cath-game-D (1405-1425 x 12-30): the Market '1' badge clipped by the viewport's top.

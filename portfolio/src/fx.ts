@@ -116,7 +116,9 @@ export function counters(root: ParentNode, reduced: boolean): void {
         const el = e.target as HTMLElement
         const to = Number(el.dataset.count)
         const t0 = performance.now()
-        const dur = 900 + to * 25
+        // Plan item 1005: capped, so a big number (155 sessions took 4.8 s) lands while it is still being read, not
+        // a beat off the strip's own '155 sessions' above it.
+        const dur = Math.min(1600, 900 + to * 25)
         const step = (now: number) => {
           const k = Math.min(1, (now - t0) / dur)
           // plan item 689: read the target each frame (the studio log can set it after the count began)

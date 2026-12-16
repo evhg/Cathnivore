@@ -323,7 +323,8 @@ export default function Setup({ onStart }: Props) {
     >
       <span className="shutter">
         <span className="open-sign-kicker" aria-hidden="true">
-          {canStart ? 'Open' : 'Closed · pick two'}
+          {/* Plan item 1005: the sign's kicker names the day, not the action ('Open' over 'Start' read as two labels for one press) */}
+          {canStart ? 'Market day' : 'Closed · pick two'}
         </span>
         <span className="open-sign-word">Start</span>
       </span>
