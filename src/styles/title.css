@@ -1727,7 +1727,9 @@ html.no-animations .title-screen * {
   }
   /* Bea's drawing pins the cloth lower, clear of her line even while the line fades up into place */
   /* (item 960 line 6: 52 px and lower, under Saltmarsh's count badge on the board picture, which it covered) */
-  .title-art.title-table .title-bea { top: 40px; width: 52px; }
+  /* (plan item 1010 line 2: at 40 px it lay over Saltmarsh's outlets: it pins the cloth's free bottom-left corner,
+     beside Oakvale, clear of every hex) */
+  .title-art.title-table .title-bea { top: auto; bottom: 10px; left: 4px; right: auto; width: 52px; transform: rotate(-7deg); }
 }
 @media (max-width: 600px) and (max-height: 720px) {
   .title-art.title-table .title-board { margin: 0 -4px -10px 0; }

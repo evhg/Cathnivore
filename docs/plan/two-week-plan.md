@@ -9488,11 +9488,11 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept (844x390):** the viewmodel's box right of 66% of the width, clear of a 120 px circle round the crosshair; each control's pressed state within 120 ms; D unchanged.
 - **Size:** 2
 
-## 1010. [ ] Critique bug batch *(plan1216b)* *(lane B, in progress)* *(line 7 done)*
+## 1010. [ ] Critique bug batch *(plan1216b)* *(handed back 2026-12-16 06:00 by lane B: lines 2 and 7 done, 4 looked at; 1, 3-6, 8 open)*
 1. cath-title-P (0-130 x 375-420): Cath's lower jacket fades out, the street showing through her; and the board (90-375 x 345-595) sits over her: an edge (a stall post or awning), not a fade.
-2. cath-title-P (312-362 x 383-418): Bea's 'MUM' drawing over Saltmarsh's hex and its outlets.
+2. *(done 2026-12-16 lane B: on a phone the drawing pins the cloth's free bottom-left corner beside Oakvale (title.css), clear of every hex at 390x844, 375x667 and 360x780; title specs P pass, D's two fails passed alone (load))* cath-title-P (312-362 x 383-418): Bea's 'MUM' drawing over Saltmarsh's hex and its outlets.
 3. cath-game-P (170-182 x 470-640): the dashed card-target line runs through Tomas's bubble and the Mark figure ('2 +1' reads '2|1').
-4. cath-game-P (375-390 x 655-745): a vertical '...VING FOR' cut at the right edge behind the hand's › key.
+4. *(looked at 2026-12-16 lane B: the vertical 'Saving for' is the pile's head scrolling with the hand row, cut by the row's own overflow under the › key; a fix wants the row's edge fade over it or the head hidden until whole)* cath-game-P (375-390 x 655-745): a vertical '...VING FOR' cut at the right edge behind the hand's › key.
 5. hedge-l27-3d-P (0-176 x 565-608): the depot off frame, its '51 TO GO / 279' edge flag over the crop rows mid-field.
 6. hedge-menu-D (190-265 x 293-385): Cath's pin over level 31's flag and the node's rim, 'Next' under its point.
 7. *(done 2026-12-16 lane B: D's plate reads 'G. Pell' beside the Hollowell mark, as the phone's chip; shot scratchpad pell.png)* cath-game-D vs -P: Hollowell's portrait reads 'HOLLOWELL' at D (1265-1385 x 393-405), 'G. Pell' at P (325-385 x 125-145): one name.
