@@ -9482,7 +9482,7 @@ Planning 2026-11-30 06:25 lane A: shots `e2e/screenshots/plan1130a` (P 390x844, 
 - **Accept:** at D focusing each tile changes the bubble and lands her pointing vector inside its box; each loop 400 KB or less, lazy; reduced motion keeps the still; LCP under 2 s.
 - **Size:** 3
 
-## 1009. [ ] NIGHT SHIFT phone: touch controls drawn for the noir, the viewmodel off the crosshair *(plan1216b)*
+## 1009. [ ] NIGHT SHIFT phone: touch controls drawn for the noir, the viewmodel off the crosshair *(plan1216b)* *(lane B, in progress)*
 - **Today** (ns-street-P, 844x390): MOVE stick (35-155 x 230-350), AIM (673-735 x 190-253) and FIRE (750-833 x 245-325) plain translucent circles, 'FLICK UP: JUMP' and 'DRAG TO AIM' generic pills; the baton runs 500-670 across, its tip (548,140) near the crosshair (422,195). VISION: "Every screen is designed, not laid out."
 - **Build:** a brass-rimmed stick, FIRE and AIM as the Ledger's stamps with a pressed state and haptics, the hints in the caption style once; the viewmodel anchored by aspect so a 2.16:1 phone keeps it in the right third.
 - **Accept (844x390):** the viewmodel's box right of 66% of the width, clear of a 120 px circle round the crosshair; each control's pressed state within 120 ms; D unchanged.
